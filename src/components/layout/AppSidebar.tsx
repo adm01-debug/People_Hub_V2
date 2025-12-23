@@ -1,0 +1,245 @@
+import { 
+  LayoutDashboard, 
+  ClipboardCheck, 
+  Target, 
+  TrendingUp, 
+  Users, 
+  MessageSquare, 
+  BarChart3, 
+  GraduationCap,
+  Settings,
+  LogOut,
+  ChevronLeft,
+  ChevronRight,
+  Bell,
+  Search,
+  User
+} from "lucide-react";
+import { NavLink, useLocation } from "react-router-dom";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { 
+  Tooltip, 
+  TooltipContent, 
+  TooltipTrigger 
+} from "@/components/ui/tooltip";
+
+const menuItems = [
+  { 
+    title: "Dashboard", 
+    url: "/", 
+    icon: LayoutDashboard,
+    description: "Visão geral"
+  },
+  { 
+    title: "Avaliação de Desempenho", 
+    url: "/avaliacao", 
+    icon: ClipboardCheck,
+    description: "Ciclos e avaliações"
+  },
+  { 
+    title: "Metas e OKRs", 
+    url: "/metas", 
+    icon: Target,
+    description: "Objetivos e resultados"
+  },
+  { 
+    title: "PDI", 
+    url: "/pdi", 
+    icon: TrendingUp,
+    description: "Plano de desenvolvimento"
+  },
+  { 
+    title: "1:1", 
+    url: "/one-on-one", 
+    icon: Users,
+    description: "Reuniões individuais"
+  },
+  { 
+    title: "Feedback", 
+    url: "/feedback", 
+    icon: MessageSquare,
+    description: "Feedback contínuo"
+  },
+  { 
+    title: "Pesquisa de Clima", 
+    url: "/clima", 
+    icon: BarChart3,
+    description: "Engajamento"
+  },
+  { 
+    title: "Treinamentos", 
+    url: "/treinamentos", 
+    icon: GraduationCap,
+    description: "Cursos e trilhas"
+  },
+];
+
+const bottomMenuItems = [
+  { title: "Configurações", url: "/configuracoes", icon: Settings },
+];
+
+interface AppSidebarProps {
+  collapsed: boolean;
+  onToggle: () => void;
+}
+
+export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
+  const location = useLocation();
+
+  const isActive = (path: string) => {
+    if (path === "/") return location.pathname === "/";
+    return location.pathname.startsWith(path);
+  };
+
+  return (
+    <aside 
+      className={cn(
+        "h-screen flex flex-col gradient-sidebar border-r border-sidebar-border transition-all duration-300 ease-in-out fixed left-0 top-0 z-40",
+        collapsed ? "w-[72px]" : "w-[280px]"
+      )}
+    >
+      {/* Logo */}
+      <div className={cn(
+        "h-16 flex items-center border-b border-sidebar-border px-4",
+        collapsed ? "justify-center" : "justify-between"
+      )}>
+        {!collapsed && (
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center shadow-glow">
+              <span className="text-lg font-bold text-primary-foreground">R</span>
+            </div>
+            <div>
+              <h1 className="font-bold text-sidebar-foreground text-lg leading-none">
+                RH<span className="text-sidebar-primary">360</span>
+              </h1>
+              <p className="text-[10px] text-sidebar-muted">Gestão de Pessoas</p>
+            </div>
+          </div>
+        )}
+        {collapsed && (
+          <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center shadow-glow">
+            <span className="text-lg font-bold text-primary-foreground">R</span>
+          </div>
+        )}
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 overflow-y-auto scrollbar-thin py-4 px-3">
+        <div className="space-y-1">
+          {menuItems.map((item) => (
+            <Tooltip key={item.url} delayDuration={0}>
+              <TooltipTrigger asChild>
+                <NavLink
+                  to={item.url}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative",
+                    isActive(item.url) 
+                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow" 
+                      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                    collapsed && "justify-center px-0"
+                  )}
+                >
+                  <item.icon className={cn(
+                    "h-5 w-5 flex-shrink-0 transition-transform group-hover:scale-110",
+                    isActive(item.url) && "drop-shadow-lg"
+                  )} />
+                  {!collapsed && (
+                    <div className="flex flex-col">
+                      <span className="text-sm font-medium">{item.title}</span>
+                      <span className={cn(
+                        "text-[10px] leading-tight",
+                        isActive(item.url) 
+                          ? "text-sidebar-primary-foreground/70" 
+                          : "text-sidebar-muted"
+                      )}>
+                        {item.description}
+                      </span>
+                    </div>
+                  )}
+                  {isActive(item.url) && (
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-sidebar-primary-foreground" />
+                  )}
+                </NavLink>
+              </TooltipTrigger>
+              {collapsed && (
+                <TooltipContent side="right" className="flex flex-col">
+                  <span className="font-medium">{item.title}</span>
+                  <span className="text-xs text-muted-foreground">{item.description}</span>
+                </TooltipContent>
+              )}
+            </Tooltip>
+          ))}
+        </div>
+      </nav>
+
+      {/* Bottom section */}
+      <div className="border-t border-sidebar-border p-3 space-y-2">
+        {bottomMenuItems.map((item) => (
+          <Tooltip key={item.url} delayDuration={0}>
+            <TooltipTrigger asChild>
+              <NavLink
+                to={item.url}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200",
+                  isActive(item.url) 
+                    ? "bg-sidebar-primary text-sidebar-primary-foreground" 
+                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  collapsed && "justify-center px-0"
+                )}
+              >
+                <item.icon className="h-5 w-5 flex-shrink-0" />
+                {!collapsed && <span className="text-sm font-medium">{item.title}</span>}
+              </NavLink>
+            </TooltipTrigger>
+            {collapsed && (
+              <TooltipContent side="right">{item.title}</TooltipContent>
+            )}
+          </Tooltip>
+        ))}
+
+        {/* User profile */}
+        <div className={cn(
+          "flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50",
+          collapsed && "justify-center px-2"
+        )}>
+          <Avatar className="h-8 w-8">
+            <AvatarImage src="" />
+            <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground text-xs">
+              JD
+            </AvatarFallback>
+          </Avatar>
+          {!collapsed && (
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-sidebar-foreground truncate">
+                João Silva
+              </p>
+              <p className="text-[10px] text-sidebar-muted truncate">
+                Gestor de RH
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Collapse toggle */}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onToggle}
+        className={cn(
+          "absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-md hover:bg-accent transition-all",
+          "text-foreground hover:text-foreground"
+        )}
+      >
+        {collapsed ? (
+          <ChevronRight className="h-3 w-3" />
+        ) : (
+          <ChevronLeft className="h-3 w-3" />
+        )}
+      </Button>
+    </aside>
+  );
+}
