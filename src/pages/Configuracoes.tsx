@@ -1,0 +1,117 @@
+import { 
+  Settings, 
+  User,
+  Bell,
+  Shield,
+  Palette,
+  Database,
+  Users,
+  Building
+} from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AppLayout } from "@/components/layout";
+
+export default function Configuracoes() {
+  return (
+    <AppLayout>
+      <div className="space-y-6 animate-fade-in">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
+          <p className="text-muted-foreground">Gerencie as configurações do sistema</p>
+        </div>
+
+        <Tabs defaultValue="profile" className="space-y-6">
+          <TabsList className="bg-muted/50">
+            <TabsTrigger value="profile">Perfil</TabsTrigger>
+            <TabsTrigger value="notifications">Notificações</TabsTrigger>
+            <TabsTrigger value="organization">Organização</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="profile">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <User className="h-5 w-5" />
+                  Perfil do Usuário
+                </CardTitle>
+                <CardDescription>Atualize suas informações pessoais</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Nome</label>
+                    <Input defaultValue="João Silva" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Email</label>
+                    <Input defaultValue="joao.silva@empresa.com" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Cargo</label>
+                    <Input defaultValue="Gestor de RH" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Departamento</label>
+                    <Input defaultValue="Recursos Humanos" />
+                  </div>
+                </div>
+                <Button className="gradient-primary">Salvar Alterações</Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="notifications">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bell className="h-5 w-5" />
+                  Notificações
+                </CardTitle>
+                <CardDescription>Configure suas preferências de notificação</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {[
+                  { label: "Novas avaliações", desc: "Receber notificação quando houver novas avaliações" },
+                  { label: "Feedbacks recebidos", desc: "Notificar quando receber um feedback" },
+                  { label: "Lembretes de 1:1", desc: "Lembrar sobre reuniões agendadas" },
+                  { label: "Prazos de PDI", desc: "Alertar sobre prazos próximos" },
+                ].map((item) => (
+                  <div key={item.label} className="flex items-center justify-between p-3 rounded-lg border">
+                    <div>
+                      <p className="font-medium">{item.label}</p>
+                      <p className="text-sm text-muted-foreground">{item.desc}</p>
+                    </div>
+                    <Switch defaultChecked />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="organization">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Building className="h-5 w-5" />
+                  Organização
+                </CardTitle>
+                <CardDescription>Configurações da organização</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Nome da Empresa</label>
+                  <Input defaultValue="Empresa LTDA" />
+                </div>
+                <Button className="gradient-primary">Salvar</Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </AppLayout>
+  );
+}
