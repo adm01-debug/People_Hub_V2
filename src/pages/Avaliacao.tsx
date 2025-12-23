@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { 
   ClipboardCheck, 
   Plus, 
@@ -25,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { AppLayout } from "@/components/layout";
 import { PerformanceRadarChart, TeamProgressChart } from "@/components/charts";
+import { EvaluationForm } from "@/components/evaluation";
 
 const cycles = [
   {
@@ -96,6 +98,23 @@ const getStatusBadge = (status: string) => {
 };
 
 export default function Avaliacao() {
+  const [selectedEvaluation, setSelectedEvaluation] = useState<{
+    evaluee: { name: string; role: string; avatar: string };
+    type: string;
+  } | null>(null);
+
+  if (selectedEvaluation) {
+    return (
+      <AppLayout>
+        <EvaluationForm
+          evaluee={selectedEvaluation.evaluee}
+          evaluationType={selectedEvaluation.type}
+          onClose={() => setSelectedEvaluation(null)}
+        />
+      </AppLayout>
+    );
+  }
+
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
@@ -266,7 +285,17 @@ export default function Avaliacao() {
                           </p>
                         </div>
                         {getStatusBadge(evaluation.status)}
-                        <Button size="sm">
+                        <Button 
+                          size="sm"
+                          onClick={() => setSelectedEvaluation({
+                            evaluee: {
+                              name: evaluation.evaluee,
+                              role: evaluation.type,
+                              avatar: evaluation.evaluee.split(" ").map(n => n[0]).join("")
+                            },
+                            type: evaluation.type
+                          })}
+                        >
                           Avaliar
                           <ChevronRight className="h-4 w-4 ml-1" />
                         </Button>
