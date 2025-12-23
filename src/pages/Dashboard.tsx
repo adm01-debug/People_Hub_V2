@@ -8,7 +8,8 @@ import {
   Award,
   BarChart3,
   ArrowUpRight,
-  ArrowDownRight
+  ArrowDownRight,
+  PieChart
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AppLayout } from "@/components/layout";
+import { PerformanceRadarChart, FeedbackTrendChart, TeamProgressChart } from "@/components/charts";
 
 const stats = [
   {
@@ -125,6 +127,37 @@ export default function Dashboard() {
           })}
         </div>
 
+        {/* Charts Row */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Feedback Trend Chart */}
+          <Card className="shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquare className="h-5 w-5 text-primary" />
+                Tendência de Feedbacks
+              </CardTitle>
+              <CardDescription>Evolução mensal por tipo de feedback</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FeedbackTrendChart />
+            </CardContent>
+          </Card>
+
+          {/* Team Progress Chart */}
+          <Card className="shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-primary" />
+                Progresso por Equipe
+              </CardTitle>
+              <CardDescription>Metas concluídas por departamento</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <TeamProgressChart />
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Main Content Grid */}
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Cycle Progress */}
@@ -189,7 +222,21 @@ export default function Dashboard() {
         </div>
 
         {/* Bottom Grid */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Performance Radar */}
+          <Card className="shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <PieChart className="h-5 w-5 text-primary" />
+                Competências Médias
+              </CardTitle>
+              <CardDescription>Visão geral do time</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <PerformanceRadarChart />
+            </CardContent>
+          </Card>
+
           {/* Recent Feedbacks */}
           <Card className="shadow-card">
             <CardHeader>
