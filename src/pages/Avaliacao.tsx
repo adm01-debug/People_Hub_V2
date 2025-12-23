@@ -13,7 +13,8 @@ import {
   Eye,
   FileText,
   Filter,
-  Search
+  Search,
+  PieChart
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { AppLayout } from "@/components/layout";
+import { PerformanceRadarChart, TeamProgressChart } from "@/components/charts";
 
 const cycles = [
   {
@@ -164,7 +166,7 @@ export default function Avaliacao() {
           <TabsList className="bg-muted/50">
             <TabsTrigger value="cycles">Ciclos de Avaliação</TabsTrigger>
             <TabsTrigger value="pending">Minhas Avaliações</TabsTrigger>
-            <TabsTrigger value="types">Tipos de Avaliação</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
           {/* Cycles Tab */}
@@ -276,25 +278,34 @@ export default function Avaliacao() {
             </Card>
           </TabsContent>
 
-          {/* Evaluation Types Tab */}
-          <TabsContent value="types" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
-              {evaluationTypes.map((type, index) => (
-                <Card key={index} className="shadow-card hover:shadow-lg transition-all cursor-pointer group">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4">
-                      <div className={`p-3 rounded-xl bg-${type.color}-light group-hover:scale-110 transition-transform`}>
-                        <type.icon className={`h-6 w-6 text-${type.color}`} />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lg mb-1">{type.label}</h3>
-                        <p className="text-sm text-muted-foreground">{type.description}</p>
-                      </div>
-                      <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card className="shadow-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <PieChart className="h-5 w-5 text-primary" />
+                    Competências Médias
+                  </CardTitle>
+                  <CardDescription>Visão geral das competências avaliadas</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <PerformanceRadarChart />
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-primary" />
+                    Desempenho por Equipe
+                  </CardTitle>
+                  <CardDescription>Média de notas por departamento</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TeamProgressChart />
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
         </Tabs>

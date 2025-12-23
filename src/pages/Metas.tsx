@@ -15,7 +15,8 @@ import {
   MoreVertical,
   Edit,
   Trash2,
-  Eye
+  Eye,
+  BarChart3
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AppLayout } from "@/components/layout";
+import { OKRProgressChart, TeamProgressChart } from "@/components/charts";
 
 const objectives = [
   {
@@ -206,7 +208,7 @@ export default function Metas() {
           <TabsList className="bg-muted/50">
             <TabsTrigger value="objectives">Objetivos</TabsTrigger>
             <TabsTrigger value="teams">Por Equipe</TabsTrigger>
-            <TabsTrigger value="timeline">Timeline</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
           {/* Objectives Tab */}
@@ -351,20 +353,35 @@ export default function Metas() {
             </div>
           </TabsContent>
 
-          {/* Timeline Tab */}
-          <TabsContent value="timeline" className="space-y-4">
-            <Card className="shadow-card">
-              <CardHeader>
-                <CardTitle>Timeline de Objetivos</CardTitle>
-                <CardDescription>Visualize a distribuição temporal dos objetivos</CardDescription>
-              </CardHeader>
-              <CardContent className="h-64 flex items-center justify-center text-muted-foreground">
-                <div className="text-center">
-                  <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>Gráfico de timeline será exibido aqui</p>
-                </div>
-              </CardContent>
-            </Card>
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card className="shadow-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <BarChart3 className="h-5 w-5 text-primary" />
+                    Progresso por Trimestre
+                  </CardTitle>
+                  <CardDescription>OKRs concluídos vs em andamento vs atrasados</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <OKRProgressChart />
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Target className="h-5 w-5 text-primary" />
+                    Desempenho por Equipe
+                  </CardTitle>
+                  <CardDescription>Taxa de conclusão de metas por departamento</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TeamProgressChart />
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
       </div>
