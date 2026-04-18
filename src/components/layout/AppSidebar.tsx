@@ -147,10 +147,12 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
               <TooltipTrigger asChild>
                 <NavLink
                   to={item.url}
+                  aria-current={isActive(item.url) ? "page" : undefined}
+                  aria-label={item.title}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative",
-                    isActive(item.url) 
-                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow" 
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background",
+                    isActive(item.url)
+                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow"
                       : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                     collapsed && "justify-center px-0"
                   )}
@@ -195,10 +197,12 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
             <TooltipTrigger asChild>
               <NavLink
                 to={item.url}
+                aria-current={isActive(item.url) ? "page" : undefined}
+                aria-label={item.title}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200",
-                  isActive(item.url) 
-                    ? "bg-sidebar-primary text-sidebar-primary-foreground" 
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background",
+                  isActive(item.url)
+                    ? "bg-sidebar-primary text-sidebar-primary-foreground"
                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                   collapsed && "justify-center px-0"
                 )}
