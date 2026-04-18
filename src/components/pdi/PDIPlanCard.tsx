@@ -1,0 +1,158 @@
+import { useState } from "react";
+import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Checkbox } from "@/components/ui/checkbox";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { PDIActionForm } from "./PDIActionForm";
+import { usePDI, type PDIPlan } from "@/hooks/usePDI";
+
+const statusBadge = (status: PDIPlan["status"]) => {
+  switch (status) {
+    case "active":
+      return <Badge className="bg-info text-info-foreground">Ativo</Badge>;
+    case "completed":
+      return <Badge className="bg-success text-success-foreground">Concluído</Badge>;
+    case "draft":
+      return <Badge variant="outline">Rascunho</Badge>;
+    case "cancelled":
+      return <Badge variant="secondary">Cancelado</Badge>;
+  }
+};
+
+interface Props {
+  plan: PDIPlan;
+}
+
+export function PDIPlanCard({ plan }: Props) {
+  const { toggleAction, deleteAction, deletePlan, updatePlan } = usePDI();
+  const [expanded, setExpanded] = useState(true);
+  const initials = plan.employee?.full_name?.split(" ").map((n) => n[0]).slice(0, 2).join("") || "?";
+
+  return (
+    <Card className="shadow-card hover:shadow-lg transition-shadow">
+      <CardContent className="p-6 space-y-4">
+        <div className="flex flex-col lg:flex-row gap-6">
+          <div className="flex items-start gap-4 lg:w-64 flex-shrink-0">
+            <Avatar className="h-12 w-12">
+              <AvatarFallback className="bg-primary text-primary-foreground">{initials}</AvatarFallback>
+            </Avatar>
+            <div>
+              <h3 className="font-semibold">{plan.employee?.full_name}</h3>
+              <p className="text-sm text-muted-foreground">{plan.employee?.job_title || "—"}</p>
+              <div className="mt-2">{statusBadge(plan.status)}</div>
+            </div>
+          </div>
+
+          <div className="flex-1 space-y-4">
+            <div>
+              <h4 className="font-semibold">{plan.title}</h4>
+              {plan.focus_area && (
+                <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                  <Target className="h-4 w-4 text-primary" /> Foco: {plan.focus_area}
+                </div>
+              )}
+              <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                <Calendar className="h-4 w-4" />
+                {new Date(plan.start_date).toLocaleDateString("pt-BR")} —{" "}
+                {new Date(plan.end_date).toLocaleDateString("pt-BR")}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-sm">
+                <span>Progresso</span>
+                <span className="font-semibold">{Math.round(Number(plan.progress))}%</span>
+              </div>
+              <Progress value={Number(plan.progress)} className="h-2" />
+            </div>
+          </div>
+
+          <div className="flex lg:flex-col gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {plan.status === "active" ? (
+                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "completed" })}>
+                    <CheckCircle2 className="h-4 w-4 mr-2" /> Marcar concluído
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "active" })}>
+                    <Play className="h-4 w-4 mr-2" /> Reativar
+                  </DropdownMenuItem>
+                )}
+                {plan.status === "active" && (
+                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "cancelled" })}>
+                    <Pause className="h-4 w-4 mr-2" /> Cancelar
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem
+                  className="text-destructive"
+                  onClick={() => {
+                    if (confirm("Excluir este PDI e todas as ações?")) deletePlan(plan.id);
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" /> Excluir
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+
+        <div className="border-t pt-4">
+          <div className="flex items-center justify-between mb-3">
+            <Button variant="ghost" size="sm" onClick={() => setExpanded((e) => !e)} className="px-2">
+              {expanded ? <ChevronUp className="h-4 w-4 mr-1" /> : <ChevronDown className="h-4 w-4 mr-1" />}
+              Ações ({plan.actions?.length || 0})
+            </Button>
+            <PDIActionForm planId={plan.id} />
+          </div>
+          {expanded && (
+            <div className="space-y-2">
+              {plan.actions?.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  Nenhuma ação ainda. Adicione a primeira para acompanhar o progresso.
+                </p>
+              ) : (
+                plan.actions?.map((a) => (
+                  <div key={a.id} className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 group">
+                    <Checkbox
+                      checked={a.completed}
+                      onCheckedChange={(v) => toggleAction(a.id, !!v)}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-sm ${a.completed ? "line-through text-muted-foreground" : ""}`}>{a.title}</p>
+                      {a.description && (
+                        <p className="text-xs text-muted-foreground truncate">{a.description}</p>
+                      )}
+                    </div>
+                    {a.due_date && (
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        {new Date(a.due_date).toLocaleDateString("pt-BR")}
+                      </span>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 opacity-0 group-hover:opacity-100"
+                      onClick={() => deleteAction(a.id)}
+                    >
+                      <Trash2 className="h-3 w-3 text-destructive" />
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
