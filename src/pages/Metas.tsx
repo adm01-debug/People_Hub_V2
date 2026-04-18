@@ -1,390 +1,210 @@
-import { 
-  Target, 
-  Plus, 
-  TrendingUp,
-  TrendingDown,
-  Minus,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  ChevronRight,
-  Calendar,
-  Users,
-  Filter,
-  Search,
-  MoreVertical,
-  Edit,
-  Trash2,
-  Eye,
-  BarChart3
-} from "lucide-react";
+import { useMemo, useState } from "react";
+import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
-import { OKRProgressChart, TeamProgressChart } from "@/components/charts";
+import { ObjectiveCard, ObjectiveForm } from "@/components/objectives";
+import { useObjectives } from "@/hooks/useObjectives";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, Legend,
+} from "recharts";
 
-const objectives = [
-  {
-    id: 1,
-    title: "Aumentar receita em 30%",
-    type: "OKR",
-    owner: "Maria Silva",
-    team: "Vendas",
-    period: "Q4 2024",
-    progress: 75,
-    status: "on_track",
-    keyResults: [
-      { title: "Fechar 50 novos contratos", progress: 80, target: 50, current: 40 },
-      { title: "Aumentar ticket médio em 20%", progress: 65, target: 20, current: 13 },
-      { title: "Reduzir churn para 5%", progress: 90, target: 5, current: 4.5 },
-    ]
-  },
-  {
-    id: 2,
-    title: "Melhorar satisfação do cliente",
-    type: "OKR",
-    owner: "Carlos Souza",
-    team: "Produto",
-    period: "Q4 2024",
-    progress: 45,
-    status: "at_risk",
-    keyResults: [
-      { title: "NPS acima de 70", progress: 50, target: 70, current: 58 },
-      { title: "Tempo de resposta < 2h", progress: 80, target: 2, current: 1.8 },
-      { title: "Taxa de resolução 95%", progress: 30, target: 95, current: 82 },
-    ]
-  },
-  {
-    id: 3,
-    title: "Lançar nova funcionalidade de IA",
-    type: "Meta",
-    owner: "Ana Costa",
-    team: "Tecnologia",
-    period: "Q4 2024",
-    progress: 100,
-    status: "completed",
-    keyResults: [
-      { title: "MVP desenvolvido", progress: 100, target: 1, current: 1 },
-      { title: "Testes com 100 usuários", progress: 100, target: 100, current: 100 },
-      { title: "Deploy em produção", progress: 100, target: 1, current: 1 },
-    ]
-  },
-  {
-    id: 4,
-    title: "Reduzir custos operacionais em 15%",
-    type: "Meta",
-    owner: "Pedro Lima",
-    team: "Operações",
-    period: "Q4 2024",
-    progress: 20,
-    status: "behind",
-    keyResults: [
-      { title: "Automatizar 5 processos", progress: 40, target: 5, current: 2 },
-      { title: "Renegociar contratos", progress: 10, target: 10, current: 1 },
-      { title: "Reduzir headcount temporário", progress: 15, target: 20, current: 3 },
-    ]
-  },
-];
-
-const teams = [
-  { name: "Vendas", objectives: 5, avgProgress: 68, trend: "up" },
-  { name: "Tecnologia", objectives: 8, avgProgress: 82, trend: "up" },
-  { name: "Produto", objectives: 4, avgProgress: 55, trend: "down" },
-  { name: "Operações", objectives: 3, avgProgress: 42, trend: "neutral" },
-  { name: "Marketing", objectives: 6, avgProgress: 71, trend: "up" },
-];
-
-const getStatusInfo = (status: string) => {
-  switch (status) {
-    case "on_track":
-      return { label: "No caminho", color: "success", icon: TrendingUp };
-    case "at_risk":
-      return { label: "Em risco", color: "warning", icon: AlertTriangle };
-    case "behind":
-      return { label: "Atrasado", color: "destructive", icon: TrendingDown };
-    case "completed":
-      return { label: "Concluído", color: "primary", icon: CheckCircle2 };
-    default:
-      return { label: status, color: "secondary", icon: Minus };
-  }
+const STATUS_COLORS: Record<string, string> = {
+  not_started: "hsl(var(--muted-foreground))",
+  in_progress: "hsl(var(--primary))",
+  at_risk: "hsl(var(--destructive))",
+  completed: "hsl(142 70% 45%)",
+  cancelled: "hsl(var(--muted))",
 };
 
-const getTrendIcon = (trend: string) => {
-  switch (trend) {
-    case "up":
-      return <TrendingUp className="h-4 w-4 text-success" />;
-    case "down":
-      return <TrendingDown className="h-4 w-4 text-destructive" />;
-    default:
-      return <Minus className="h-4 w-4 text-muted-foreground" />;
-  }
+const STATUS_LABEL: Record<string, string> = {
+  not_started: "Não iniciado",
+  in_progress: "Em andamento",
+  at_risk: "Em risco",
+  completed: "Concluído",
+  cancelled: "Cancelado",
 };
 
 export default function Metas() {
+  const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
+  const [period, setPeriod] = useState<string>("all");
+
+  const { objectives, periods, loading } = useObjectives({
+    scope,
+    period: period === "all" ? undefined : period,
+  });
+
+  const stats = useMemo(() => {
+    const total = objectives.length;
+    const avg = total ? objectives.reduce((s, o) => s + Number(o.progress), 0) / total : 0;
+    const completed = objectives.filter((o) => o.status === "completed").length;
+    const atRisk = objectives.filter((o) => o.status === "at_risk").length;
+    return { total, avg: Math.round(avg), completed, atRisk };
+  }, [objectives]);
+
+  const groupedByStatus = useMemo(() => {
+    const groups: Record<string, typeof objectives> = {
+      in_progress: [], at_risk: [], not_started: [], completed: [], cancelled: [],
+    };
+    objectives.forEach((o) => groups[o.status]?.push(o));
+    return groups;
+  }, [objectives]);
+
+  const progressChartData = useMemo(
+    () =>
+      objectives.slice(0, 8).map((o) => ({
+        name: o.title.length > 30 ? o.title.slice(0, 28) + "…" : o.title,
+        progresso: Math.round(Number(o.progress)),
+      })),
+    [objectives]
+  );
+
+  const statusDistData = useMemo(() => {
+    return Object.entries(groupedByStatus)
+      .filter(([, list]) => list.length > 0)
+      .map(([status, list]) => ({
+        name: STATUS_LABEL[status],
+        value: list.length,
+        color: STATUS_COLORS[status],
+      }));
+  }, [groupedByStatus]);
+
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
-        {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Metas e OKRs</h1>
-            <p className="text-muted-foreground">
-              Defina, acompanhe e gerencie objetivos e resultados-chave
-            </p>
+            <p className="text-muted-foreground">Defina, acompanhe e gerencie objetivos e resultados-chave</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline">
-              <Calendar className="h-4 w-4 mr-2" />
-              Q4 2024
-            </Button>
-            <Button className="gradient-primary shadow-glow">
-              <Plus className="h-4 w-4 mr-2" />
-              Novo Objetivo
-            </Button>
+            <Select value={period} onValueChange={setPeriod}>
+              <SelectTrigger className="w-[140px]">
+                <Calendar className="h-4 w-4 mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos períodos</SelectItem>
+                {periods.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <ObjectiveForm
+              trigger={
+                <Button className="gradient-primary shadow-glow">
+                  <Plus className="h-4 w-4 mr-2" />Novo Objetivo
+                </Button>
+              }
+            />
           </div>
         </div>
 
-        {/* Quick Stats */}
         <div className="grid gap-4 md:grid-cols-4">
-          <Card className="shadow-card">
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="p-2 rounded-lg bg-primary-light">
-                <Target className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">26</p>
-                <p className="text-sm text-muted-foreground">Objetivos Ativos</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-card">
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="p-2 rounded-lg bg-success-light">
-                <TrendingUp className="h-5 w-5 text-success" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">68%</p>
-                <p className="text-sm text-muted-foreground">Progresso Médio</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-card">
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="p-2 rounded-lg bg-success-light">
-                <CheckCircle2 className="h-5 w-5 text-success" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">8</p>
-                <p className="text-sm text-muted-foreground">Concluídos</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className="shadow-card">
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="p-2 rounded-lg bg-warning-light">
-                <AlertTriangle className="h-5 w-5 text-warning" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold">4</p>
-                <p className="text-sm text-muted-foreground">Em Risco</p>
-              </div>
-            </CardContent>
-          </Card>
+          <StatCard icon={Target} label="Objetivos" value={stats.total} color="primary" />
+          <StatCard icon={TrendingUp} label="Progresso médio" value={`${stats.avg}%`} color="success" />
+          <StatCard icon={CheckCircle2} label="Concluídos" value={stats.completed} color="success" />
+          <StatCard icon={AlertTriangle} label="Em risco" value={stats.atRisk} color="warning" />
         </div>
 
-        {/* Main Content */}
-        <Tabs defaultValue="objectives" className="space-y-6">
+        <Tabs value={scope} onValueChange={(v) => setScope(v as any)} className="space-y-6">
           <TabsList className="bg-muted/50">
-            <TabsTrigger value="objectives">Objetivos</TabsTrigger>
-            <TabsTrigger value="teams">Por Equipe</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsTrigger value="all">Todos</TabsTrigger>
+            <TabsTrigger value="mine">Meus</TabsTrigger>
+            <TabsTrigger value="team">Equipe</TabsTrigger>
+            <TabsTrigger value="company">Empresa</TabsTrigger>
           </TabsList>
 
-          {/* Objectives Tab */}
-          <TabsContent value="objectives" className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Buscar objetivos..." className="pl-10" />
+          <TabsContent value={scope} className="space-y-6">
+            {loading ? (
+              <div className="grid gap-4">
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-48 w-full" />)}
               </div>
-              <Button variant="outline" size="icon">
-                <Filter className="h-4 w-4" />
-              </Button>
-            </div>
-
-            <div className="grid gap-4">
-              {objectives.map((objective) => {
-                const statusInfo = getStatusInfo(objective.status);
-                return (
-                  <Card key={objective.id} className="shadow-card hover:shadow-lg transition-shadow">
-                    <CardContent className="p-6">
-                      <div className="space-y-4">
-                        {/* Header */}
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <Badge variant="outline">{objective.type}</Badge>
-                              <Badge 
-                                className={`bg-${statusInfo.color} text-${statusInfo.color}-foreground`}
-                              >
-                                <statusInfo.icon className="h-3 w-3 mr-1" />
-                                {statusInfo.label}
-                              </Badge>
-                            </div>
-                            <h3 className="font-semibold text-lg">{objective.title}</h3>
-                            <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                              <span className="flex items-center gap-1">
-                                <Avatar className="h-5 w-5">
-                                  <AvatarFallback className="text-[8px] bg-muted">
-                                    {objective.owner.split(" ").map(n => n[0]).join("")}
-                                  </AvatarFallback>
-                                </Avatar>
-                                {objective.owner}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Users className="h-4 w-4" />
-                                {objective.team}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Calendar className="h-4 w-4" />
-                                {objective.period}
-                              </span>
-                            </div>
-                          </div>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem>
-                                <Eye className="h-4 w-4 mr-2" />
-                                Visualizar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem>
-                                <Edit className="h-4 w-4 mr-2" />
-                                Editar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem className="text-destructive">
-                                <Trash2 className="h-4 w-4 mr-2" />
-                                Excluir
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-
-                        {/* Progress Bar */}
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between text-sm">
-                            <span>Progresso geral</span>
-                            <span className="font-semibold">{objective.progress}%</span>
-                          </div>
-                          <Progress value={objective.progress} className="h-2" />
-                        </div>
-
-                        {/* Key Results */}
-                        <div className="space-y-3 pt-2 border-t">
-                          <p className="text-sm font-medium text-muted-foreground">Key Results</p>
-                          {objective.keyResults.map((kr, index) => (
-                            <div key={index} className="flex items-center gap-3">
-                              <div className="flex-1">
-                                <div className="flex items-center justify-between mb-1">
-                                  <span className="text-sm">{kr.title}</span>
-                                  <span className="text-xs text-muted-foreground">
-                                    {kr.current}/{kr.target}
-                                  </span>
-                                </div>
-                                <Progress value={kr.progress} className="h-1.5" />
-                              </div>
-                              <span className="text-sm font-medium w-10 text-right">{kr.progress}%</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </TabsContent>
-
-          {/* Teams Tab */}
-          <TabsContent value="teams" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {teams.map((team) => (
-                <Card key={team.name} className="shadow-card hover:shadow-lg transition-all cursor-pointer group">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-semibold text-lg">{team.name}</h3>
-                      {getTrendIcon(team.trend)}
-                    </div>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm text-muted-foreground">Objetivos</span>
-                        <span className="font-semibold">{team.objectives}</span>
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-sm">
-                          <span>Progresso médio</span>
-                          <span className="font-semibold">{team.avgProgress}%</span>
-                        </div>
-                        <Progress value={team.avgProgress} className="h-2" />
-                      </div>
-                    </div>
-                    <Button variant="ghost" className="w-full mt-4 group-hover:bg-muted">
-                      Ver objetivos
-                      <ChevronRight className="h-4 w-4 ml-2" />
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* Analytics Tab */}
-          <TabsContent value="analytics" className="space-y-6">
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Card className="shadow-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <BarChart3 className="h-5 w-5 text-primary" />
-                    Progresso por Trimestre
-                  </CardTitle>
-                  <CardDescription>OKRs concluídos vs em andamento vs atrasados</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <OKRProgressChart />
+            ) : objectives.length === 0 ? (
+              <Card>
+                <CardContent className="py-16 text-center">
+                  <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-lg font-medium">Nenhum objetivo encontrado</p>
+                  <p className="text-sm text-muted-foreground mt-1">Crie seu primeiro objetivo para começar.</p>
                 </CardContent>
               </Card>
+            ) : (
+              <>
+                {(["in_progress", "at_risk", "not_started", "completed"] as const).map((s) =>
+                  groupedByStatus[s].length > 0 ? (
+                    <div key={s} className="space-y-3">
+                      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                        {STATUS_LABEL[s]} · {groupedByStatus[s].length}
+                      </h2>
+                      <div className="grid gap-4">
+                        {groupedByStatus[s].map((o) => <ObjectiveCard key={o.id} objective={o} />)}
+                      </div>
+                    </div>
+                  ) : null
+                )}
 
-              <Card className="shadow-card">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Target className="h-5 w-5 text-primary" />
-                    Desempenho por Equipe
-                  </CardTitle>
-                  <CardDescription>Taxa de conclusão de metas por departamento</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <TeamProgressChart />
-                </CardContent>
-              </Card>
-            </div>
+                {objectives.length > 0 && (
+                  <div className="grid gap-6 lg:grid-cols-2 pt-4">
+                    <Card className="shadow-card">
+                      <CardHeader>
+                        <CardTitle>Progresso por objetivo</CardTitle>
+                        <CardDescription>Top objetivos do filtro atual</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <ResponsiveContainer width="100%" height={300}>
+                          <BarChart data={progressChartData} layout="vertical" margin={{ left: 10, right: 20 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                            <XAxis type="number" domain={[0, 100]} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                            <YAxis type="category" dataKey="name" width={140} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                            <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                            <Bar dataKey="progresso" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="shadow-card">
+                      <CardHeader>
+                        <CardTitle>Distribuição por status</CardTitle>
+                        <CardDescription>Visão geral do portfólio de OKRs</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <ResponsiveContainer width="100%" height={300}>
+                          <PieChart>
+                            <Pie data={statusDistData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={2}>
+                              {statusDistData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                            </Pie>
+                            <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                            <Legend />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+              </>
+            )}
           </TabsContent>
         </Tabs>
       </div>
     </AppLayout>
+  );
+}
+
+function StatCard({ icon: Icon, label, value, color }: { icon: any; label: string; value: string | number; color: string }) {
+  return (
+    <Card className="shadow-card">
+      <CardContent className="p-4 flex items-center gap-4">
+        <div className={`p-2 rounded-lg bg-${color}-light`}>
+          <Icon className={`h-5 w-5 text-${color}`} />
+        </div>
+        <div>
+          <p className="text-2xl font-bold">{value}</p>
+          <p className="text-sm text-muted-foreground">{label}</p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
