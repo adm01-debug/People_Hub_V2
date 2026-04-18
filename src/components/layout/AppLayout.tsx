@@ -47,7 +47,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       <div
         className={cn(
           "flex flex-col min-h-screen transition-all duration-300",
-          "md:" + (sidebarCollapsed ? "ml-[72px]" : "ml-[280px]"),
           sidebarCollapsed ? "md:ml-[72px]" : "md:ml-[280px]",
         )}
       >
