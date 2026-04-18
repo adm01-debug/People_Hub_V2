@@ -1,314 +1,397 @@
-import { 
-  Users, 
-  TrendingUp, 
-  Target, 
-  MessageSquare, 
-  ClipboardCheck,
+import {
+  Target,
+  MessageSquare,
   Calendar,
-  Award,
-  BarChart3,
-  ArrowUpRight,
-  ArrowDownRight,
-  PieChart
+  GraduationCap,
+  TrendingUp,
+  TrendingDown,
+  Smile,
+  Star,
+  ArrowRight,
+  Activity,
+  ClipboardCheck,
+  BookOpen,
+  Users,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import { AppLayout } from "@/components/layout";
-import { PerformanceRadarChart, FeedbackTrendChart, TeamProgressChart } from "@/components/charts";
+import {
+  FeedbackTrendChart,
+  TeamProgressChart,
+  PerformanceRadarChart,
+  OneOnOneFrequencyChart,
+} from "@/components/charts";
+import { useDashboard } from "@/hooks/useDashboard";
+import { formatDistanceToNow, format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
-const stats = [
-  {
-    title: "Colaboradores",
-    value: "247",
-    change: "+12",
-    trend: "up",
-    icon: Users,
-    color: "primary"
-  },
-  {
-    title: "Avaliações Pendentes",
-    value: "18",
-    change: "-5",
-    trend: "down",
-    icon: ClipboardCheck,
-    color: "warning"
-  },
-  {
-    title: "Metas Concluídas",
-    value: "73%",
-    change: "+8%",
-    trend: "up",
-    icon: Target,
-    color: "success"
-  },
-  {
-    title: "Feedbacks no Mês",
-    value: "156",
-    change: "+23",
-    trend: "up",
-    icon: MessageSquare,
-    color: "info"
-  },
-];
+const ACTIVITY_ICONS = {
+  feedback: MessageSquare,
+  kr_update: Target,
+  one_on_one: Calendar,
+  training: GraduationCap,
+  evaluation: ClipboardCheck,
+} as const;
 
-const upcomingOneOnOnes = [
-  { name: "Maria Silva", role: "Desenvolvedora Senior", time: "14:00", date: "Hoje", avatar: "MS" },
-  { name: "Carlos Souza", role: "Designer UX", time: "10:00", date: "Amanhã", avatar: "CS" },
-  { name: "Ana Costa", role: "Product Manager", time: "15:30", date: "Amanhã", avatar: "AC" },
-];
-
-const recentFeedbacks = [
-  { from: "João Pedro", to: "Maria Silva", type: "Elogio", message: "Excelente trabalho no projeto X!", time: "2h" },
-  { from: "Ana Costa", to: "Carlos Souza", type: "Construtivo", message: "Podemos melhorar a comunicação...", time: "5h" },
-  { from: "Pedro Lima", to: "João Pedro", type: "Elogio", message: "Ótima apresentação na reunião!", time: "1d" },
-];
-
-const cycleProgress = [
-  { name: "Avaliação de Desempenho Q4", progress: 65, total: 247, completed: 160 },
-  { name: "Pesquisa de Clima 2024", progress: 89, total: 247, completed: 220 },
-  { name: "Definição de Metas 2025", progress: 42, total: 50, completed: 21 },
-];
-
-const topPerformers = [
-  { name: "Maria Silva", score: 98, department: "Tecnologia" },
-  { name: "Carlos Souza", score: 95, department: "Design" },
-  { name: "Ana Costa", score: 94, department: "Produto" },
-  { name: "Pedro Lima", score: 92, department: "Vendas" },
-];
-
-const getColorClasses = (color: string) => {
-  const colors: Record<string, { bg: string; text: string; icon: string }> = {
-    primary: { bg: "bg-primary-light", text: "text-primary", icon: "text-primary" },
-    success: { bg: "bg-success-light", text: "text-success", icon: "text-success" },
-    warning: { bg: "bg-warning-light", text: "text-warning", icon: "text-warning" },
-    info: { bg: "bg-info-light", text: "text-info", icon: "text-info" },
-  };
-  return colors[color] || colors.primary;
-};
+const UPCOMING_ICONS = {
+  one_on_one: Calendar,
+  evaluation: ClipboardCheck,
+  kr_deadline: Target,
+} as const;
 
 export default function Dashboard() {
+  const { loading, kpis, feedbackTrend, oneOnOneFreq, competencies, objectivesBars, activities, upcoming } =
+    useDashboard();
+
+  const trendDeltaPositive = kpis.feedbacksMonthDelta >= 0;
+
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
-        {/* Page Header */}
+        {/* Header */}
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
-            Bem-vindo de volta! Aqui está um resumo da sua gestão de pessoas.
+            Visão geral da sua jornada — dados em tempo real.
           </p>
         </div>
 
-        {/* Stats Grid */}
+        {/* KPI Grid */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat, index) => {
-            const colors = getColorClasses(stat.color);
-            return (
-              <Card key={stat.title} className="shadow-card hover:shadow-lg transition-shadow animate-fade-in" style={{ animationDelay: `${index * 0.1}s` }}>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div className={`p-2 rounded-lg ${colors.bg}`}>
-                      <stat.icon className={`h-5 w-5 ${colors.icon}`} />
-                    </div>
-                    <div className={`flex items-center gap-1 text-sm ${stat.trend === 'up' ? 'text-success' : 'text-destructive'}`}>
-                      {stat.trend === 'up' ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownRight className="h-4 w-4" />}
-                      {stat.change}
-                    </div>
-                  </div>
-                  <div className="mt-4">
-                    <p className="text-3xl font-bold">{stat.value}</p>
-                    <p className="text-sm text-muted-foreground">{stat.title}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+          <KpiCard
+            loading={loading}
+            icon={Target}
+            label="Progresso de Objetivos"
+            value={`${kpis.objectivesAvgProgress}%`}
+            sub={`${kpis.objectivesCount} objetivos ativos`}
+            tone="primary"
+          />
+          <KpiCard
+            loading={loading}
+            icon={MessageSquare}
+            label="Feedbacks no Mês"
+            value={kpis.feedbacksMonth.toString()}
+            sub={
+              <span className={`flex items-center gap-1 ${trendDeltaPositive ? "text-success" : "text-destructive"}`}>
+                {trendDeltaPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                {Math.abs(kpis.feedbacksMonthDelta)} vs mês anterior
+              </span>
+            }
+            tone="info"
+          />
+          <KpiCard
+            loading={loading}
+            icon={Calendar}
+            label="1:1s"
+            value={kpis.oneOnOnesUpcoming.toString()}
+            sub={`${kpis.oneOnOnesCompleted} realizadas`}
+            tone="warning"
+          />
+          <KpiCard
+            loading={loading}
+            icon={GraduationCap}
+            label="Treinamentos"
+            value={kpis.trainingsInProgress.toString()}
+            sub={`${kpis.trainingsCompleted} concluídos`}
+            tone="success"
+          />
         </div>
 
-        {/* Charts Row */}
+        {/* eNPS + Score */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card className="shadow-card">
+            <CardContent className="p-6 flex items-center gap-4">
+              <div className="p-3 rounded-lg bg-primary-light">
+                <Smile className="h-6 w-6 text-primary" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm text-muted-foreground">eNPS atual</p>
+                {loading ? (
+                  <Skeleton className="h-8 w-20 mt-1" />
+                ) : kpis.enps === null ? (
+                  <p className="text-sm text-muted-foreground mt-1">Sem pesquisa ativa</p>
+                ) : (
+                  <p className="text-3xl font-bold">{kpis.enps}</p>
+                )}
+              </div>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/clima">
+                  Ver <ArrowRight className="h-4 w-4 ml-1" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-card">
+            <CardContent className="p-6 flex items-center gap-4">
+              <div className="p-3 rounded-lg bg-warning-light">
+                <Star className="h-6 w-6 text-warning" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm text-muted-foreground">Score médio em avaliações</p>
+                {loading ? (
+                  <Skeleton className="h-8 w-20 mt-1" />
+                ) : kpis.evaluationsAvgScore === null ? (
+                  <p className="text-sm text-muted-foreground mt-1">Sem avaliações recebidas</p>
+                ) : (
+                  <p className="text-3xl font-bold">{kpis.evaluationsAvgScore.toFixed(1)}</p>
+                )}
+                {kpis.evaluationsPending > 0 && (
+                  <Badge variant="secondary" className="mt-1">
+                    {kpis.evaluationsPending} para responder
+                  </Badge>
+                )}
+              </div>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/avaliacao">
+                  Ver <ArrowRight className="h-4 w-4 ml-1" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Charts row 1 */}
         <div className="grid gap-6 lg:grid-cols-2">
-          {/* Feedback Trend Chart */}
           <Card className="shadow-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <MessageSquare className="h-5 w-5 text-primary" />
                 Tendência de Feedbacks
               </CardTitle>
-              <CardDescription>Evolução mensal por tipo de feedback</CardDescription>
+              <CardDescription>Últimos 6 meses por tipo</CardDescription>
             </CardHeader>
             <CardContent>
-              <FeedbackTrendChart />
+              {loading ? <Skeleton className="h-[300px] w-full" /> : <FeedbackTrendChart data={feedbackTrend} />}
             </CardContent>
           </Card>
 
-          {/* Team Progress Chart */}
           <Card className="shadow-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="h-5 w-5 text-primary" />
-                Progresso por Equipe
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Target className="h-5 w-5 text-primary" />
+                Progresso por Objetivo
               </CardTitle>
-              <CardDescription>Metas concluídas por departamento</CardDescription>
+              <CardDescription>Seus objetivos do período</CardDescription>
             </CardHeader>
             <CardContent>
-              <TeamProgressChart />
+              {loading ? (
+                <Skeleton className="h-[300px] w-full" />
+              ) : objectivesBars.length === 0 ? (
+                <EmptyState icon={Target} message="Nenhum objetivo cadastrado" cta="Criar objetivo" link="/metas" />
+              ) : (
+                <TeamProgressChart data={objectivesBars} />
+              )}
             </CardContent>
           </Card>
         </div>
 
-        {/* Main Content Grid */}
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* Cycle Progress */}
-          <Card className="lg:col-span-2 shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="h-5 w-5 text-primary" />
-                Ciclos em Andamento
-              </CardTitle>
-              <CardDescription>Acompanhe o progresso dos ciclos ativos</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {cycleProgress.map((cycle) => (
-                <div key={cycle.name} className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">{cycle.name}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {cycle.completed}/{cycle.total}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Progress value={cycle.progress} className="h-2 flex-1" />
-                    <span className="text-sm font-semibold w-12 text-right">{cycle.progress}%</span>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          {/* Upcoming 1:1s */}
+        {/* Charts row 2 */}
+        <div className="grid gap-6 lg:grid-cols-2">
           <Card className="shadow-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <Calendar className="h-5 w-5 text-primary" />
-                Próximas 1:1s
+                Frequência de 1:1s
               </CardTitle>
-              <CardDescription>Reuniões agendadas</CardDescription>
+              <CardDescription>Últimas 8 semanas</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {upcomingOneOnOnes.map((meeting, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-                  <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                      {meeting.avatar}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{meeting.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">{meeting.role}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-medium">{meeting.time}</p>
-                    <p className="text-xs text-muted-foreground">{meeting.date}</p>
-                  </div>
-                </div>
-              ))}
-              <Button variant="outline" className="w-full mt-2">
-                Ver todas as reuniões
-              </Button>
+            <CardContent>
+              {loading ? <Skeleton className="h-[260px] w-full" /> : <OneOnOneFrequencyChart data={oneOnOneFreq} />}
+            </CardContent>
+          </Card>
+
+          <Card className="shadow-card">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Users className="h-5 w-5 text-primary" />
+                Competências
+              </CardTitle>
+              <CardDescription>Média das suas avaliações recebidas</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <Skeleton className="h-[300px] w-full" />
+              ) : competencies.length === 0 ? (
+                <EmptyState icon={Users} message="Sem avaliações submetidas ainda" cta="Ir para avaliações" link="/avaliacao" />
+              ) : (
+                <PerformanceRadarChart data={competencies} />
+              )}
             </CardContent>
           </Card>
         </div>
 
-        {/* Bottom Grid */}
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* Performance Radar */}
+        {/* Activities + Upcoming */}
+        <div className="grid gap-6 lg:grid-cols-2">
           <Card className="shadow-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <PieChart className="h-5 w-5 text-primary" />
-                Competências Médias
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Activity className="h-5 w-5 text-primary" />
+                Atividades recentes
               </CardTitle>
-              <CardDescription>Visão geral do time</CardDescription>
+              <CardDescription>O que aconteceu por aqui</CardDescription>
             </CardHeader>
-            <CardContent>
-              <PerformanceRadarChart />
+            <CardContent className="space-y-3">
+              {loading ? (
+                <SkeletonList />
+              ) : activities.length === 0 ? (
+                <EmptyState icon={Activity} message="Sem atividades recentes" />
+              ) : (
+                activities.map((a) => {
+                  const Icon = ACTIVITY_ICONS[a.kind];
+                  return (
+                    <Link
+                      key={a.id}
+                      to={a.link}
+                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 transition-colors"
+                    >
+                      <div className="p-2 rounded-md bg-primary-light shrink-0">
+                        <Icon className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{a.title}</p>
+                        <p className="text-xs text-muted-foreground truncate">{a.description}</p>
+                      </div>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
+                      </span>
+                    </Link>
+                  );
+                })
+              )}
             </CardContent>
           </Card>
 
-          {/* Recent Feedbacks */}
           <Card className="shadow-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="h-5 w-5 text-primary" />
-                Feedbacks Recentes
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <BookOpen className="h-5 w-5 text-primary" />
+                Próximas ações
               </CardTitle>
-              <CardDescription>Últimos feedbacks enviados na equipe</CardDescription>
+              <CardDescription>O que precisa da sua atenção</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {recentFeedbacks.map((feedback, index) => (
-                <div key={index} className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/30 transition-colors">
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">{feedback.from}</span>
-                      <span className="text-xs text-muted-foreground">→</span>
-                      <span className="text-sm font-medium">{feedback.to}</span>
-                      <Badge 
-                        variant={feedback.type === "Elogio" ? "default" : "secondary"}
-                        className={feedback.type === "Elogio" ? "bg-success text-success-foreground" : ""}
-                      >
-                        {feedback.type}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground truncate">{feedback.message}</p>
-                  </div>
-                  <span className="text-xs text-muted-foreground whitespace-nowrap">{feedback.time}</span>
-                </div>
-              ))}
-              <Button variant="outline" className="w-full">
-                Ver todos os feedbacks
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Top Performers */}
-          <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-primary" />
-                Destaques do Mês
-              </CardTitle>
-              <CardDescription>Colaboradores com melhor desempenho</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {topPerformers.map((performer, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-muted/30 transition-colors">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary-light text-primary font-bold text-sm">
-                    {index + 1}
-                  </div>
-                  <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-muted text-muted-foreground text-xs">
-                      {performer.name.split(" ").map(n => n[0]).join("")}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{performer.name}</p>
-                    <p className="text-xs text-muted-foreground">{performer.department}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-primary">{performer.score}</p>
-                    <p className="text-[10px] text-muted-foreground">pontos</p>
-                  </div>
-                </div>
-              ))}
-              <Button variant="outline" className="w-full">
-                Ver ranking completo
-              </Button>
+            <CardContent className="space-y-3">
+              {loading ? (
+                <SkeletonList />
+              ) : upcoming.length === 0 ? (
+                <EmptyState icon={BookOpen} message="Tudo em dia!" />
+              ) : (
+                upcoming.map((u) => {
+                  const Icon = UPCOMING_ICONS[u.kind];
+                  return (
+                    <Link
+                      key={u.id}
+                      to={u.link}
+                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 transition-colors"
+                    >
+                      <div className="p-2 rounded-md bg-warning-light shrink-0">
+                        <Icon className="h-4 w-4 text-warning" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{u.title}</p>
+                        <p className="text-xs text-muted-foreground truncate">{u.description}</p>
+                      </div>
+                      {u.at && (
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">
+                          {format(new Date(u.at), "dd/MM HH:mm", { locale: ptBR })}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
     </AppLayout>
+  );
+}
+
+interface KpiCardProps {
+  loading: boolean;
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+  sub: React.ReactNode;
+  tone: "primary" | "success" | "warning" | "info";
+}
+
+function KpiCard({ loading, icon: Icon, label, value, sub, tone }: KpiCardProps) {
+  const toneMap = {
+    primary: { bg: "bg-primary-light", text: "text-primary" },
+    success: { bg: "bg-success-light", text: "text-success" },
+    warning: { bg: "bg-warning-light", text: "text-warning" },
+    info: { bg: "bg-info-light", text: "text-info" },
+  };
+  const t = toneMap[tone];
+  return (
+    <Card className="shadow-card hover:shadow-lg transition-shadow">
+      <CardContent className="p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div className={`p-2 rounded-lg ${t.bg}`}>
+            <Icon className={`h-5 w-5 ${t.text}`} />
+          </div>
+        </div>
+        {loading ? (
+          <>
+            <Skeleton className="h-8 w-20 mb-2" />
+            <Skeleton className="h-4 w-32" />
+          </>
+        ) : (
+          <>
+            <p className="text-3xl font-bold">{value}</p>
+            <p className="text-sm text-muted-foreground mt-1">{label}</p>
+            <div className="text-xs text-muted-foreground mt-2">{sub}</div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function EmptyState({
+  icon: Icon,
+  message,
+  cta,
+  link,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  message: string;
+  cta?: string;
+  link?: string;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center text-center py-10 gap-3">
+      <div className="p-3 rounded-full bg-muted">
+        <Icon className="h-6 w-6 text-muted-foreground" />
+      </div>
+      <p className="text-sm text-muted-foreground">{message}</p>
+      {cta && link && (
+        <Button variant="outline" size="sm" asChild>
+          <Link to={link}>{cta}</Link>
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function SkeletonList() {
+  return (
+    <>
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 p-3 rounded-lg border">
+          <Skeleton className="h-8 w-8 rounded-md" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </>
   );
 }
