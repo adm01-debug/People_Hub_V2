@@ -1,9 +1,10 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
 import type { Database } from "@/integrations/supabase/types";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 
 export type FeedbackType = Database["public"]["Enums"]["feedback_type"];
 
@@ -30,18 +31,36 @@ export interface FeedbackWithRelations {
 export type FeedbackFilter = "all" | "received" | "sent";
 
 /**
- * List hook — owns state + single realtime subscription per (user, filter).
- * Use ONLY in page-level containers (one instance per filter on screen).
+ * Module-level shared cache: ensures a SINGLE realtime channel + single fetch
+ * across the whole app, regardless of how many components call useFeedbacksList.
  */
-export function useFeedbacksList(filter: FeedbackFilter = "all") {
-  const { user } = useAuth();
-  const [feedbacks, setFeedbacks] = useState<FeedbackWithRelations[]>([]);
-  const [loading, setLoading] = useState(true);
+type Listener = (state: { data: FeedbackWithRelations[]; loading: boolean }) => void;
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
-    let query = supabase
+interface SharedCache {
+  userId: string;
+  data: FeedbackWithRelations[];
+  loading: boolean;
+  channel: RealtimeChannel | null;
+  listeners: Set<Listener>;
+  refCount: number;
+  inflight: Promise<void> | null;
+}
+
+let cache: SharedCache | null = null;
+
+function notify() {
+  if (!cache) return;
+  const snapshot = { data: cache.data, loading: cache.loading };
+  cache.listeners.forEach((l) => l(snapshot));
+}
+
+async function fetchAll(userId: string) {
+  if (!cache || cache.userId !== userId) return;
+  if (cache.inflight) return cache.inflight;
+  cache.loading = true;
+  notify();
+  const p = (async () => {
+    const { data, error } = await supabase
       .from("feedbacks")
       .select(
         `id, message, type, is_public, created_at, from_id, to_id,
@@ -50,46 +69,110 @@ export function useFeedbacksList(filter: FeedbackFilter = "all") {
          reactions:feedback_reactions(id, emoji, user_id)`
       )
       .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (filter === "received") query = query.eq("to_id", user.id);
-    else if (filter === "sent") query = query.eq("from_id", user.id);
-
-    const { data, error } = await query;
+      .limit(200);
+    if (!cache || cache.userId !== userId) return;
     if (error) {
       toast.error("Erro ao carregar feedbacks");
-      setLoading(false);
+      cache.loading = false;
+      notify();
       return;
     }
-    setFeedbacks((data ?? []) as unknown as FeedbackWithRelations[]);
-    setLoading(false);
-  }, [user, filter]);
+    cache.data = (data ?? []) as unknown as FeedbackWithRelations[];
+    cache.loading = false;
+    notify();
+  })();
+  cache.inflight = p;
+  try {
+    await p;
+  } finally {
+    if (cache) cache.inflight = null;
+  }
+}
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useEffect(() => {
-    if (!user) return;
-    const channelName = `feedbacks-rt-${user.id}-${filter}-${Math.random().toString(36).slice(2, 8)}`;
+function ensureCache(userId: string) {
+  if (cache && cache.userId !== userId) {
+    // user changed — tear down
+    if (cache.channel) supabase.removeChannel(cache.channel);
+    cache = null;
+  }
+  if (!cache) {
+    cache = {
+      userId,
+      data: [],
+      loading: true,
+      channel: null,
+      listeners: new Set(),
+      refCount: 0,
+      inflight: null,
+    };
     const ch = supabase
-      .channel(channelName)
-      .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => load())
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "feedback_reactions" },
-        () => load()
+      .channel(`feedbacks-rt-${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () =>
+        fetchAll(userId)
+      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "feedback_reactions" }, () =>
+        fetchAll(userId)
       )
       .subscribe();
+    cache.channel = ch;
+    fetchAll(userId);
+  }
+  return cache;
+}
+
+function releaseCache() {
+  if (!cache) return;
+  if (cache.refCount > 0) return;
+  if (cache.listeners.size > 0) return;
+  if (cache.channel) supabase.removeChannel(cache.channel);
+  cache = null;
+}
+
+/**
+ * List hook — shares a single realtime channel + single fetch across all callers.
+ * `filter` is applied client-side from the shared dataset.
+ */
+export function useFeedbacksList(filter: FeedbackFilter = "all") {
+  const { user } = useAuth();
+  const [state, setState] = useState<{ data: FeedbackWithRelations[]; loading: boolean }>({
+    data: cache?.data ?? [],
+    loading: cache?.loading ?? true,
+  });
+  const listenerRef = useRef<Listener | null>(null);
+
+  useEffect(() => {
+    if (!user) {
+      setState({ data: [], loading: false });
+      return;
+    }
+    const c = ensureCache(user.id);
+    c.refCount += 1;
+    const listener: Listener = (s) => setState({ data: s.data, loading: s.loading });
+    listenerRef.current = listener;
+    c.listeners.add(listener);
+    // sync initial
+    setState({ data: c.data, loading: c.loading });
     return () => {
-      supabase.removeChannel(ch);
+      if (cache && listenerRef.current) {
+        cache.listeners.delete(listenerRef.current);
+        cache.refCount = Math.max(0, cache.refCount - 1);
+        // defer teardown to next tick to avoid thrashing during route changes
+        setTimeout(releaseCache, 0);
+      }
     };
-  }, [user, filter, load]);
+  }, [user]);
+
+  const feedbacks = useMemo(() => {
+    if (!user) return [];
+    if (filter === "received") return state.data.filter((f) => f.to_id === user.id);
+    if (filter === "sent") return state.data.filter((f) => f.from_id === user.id);
+    return state.data;
+  }, [state.data, filter, user]);
 
   const toggleReaction = useCallback(
     async (feedback_id: string, emoji = "❤️") => {
       if (!user) return;
-      const fb = feedbacks.find((f) => f.id === feedback_id);
+      const fb = (cache?.data ?? state.data).find((f) => f.id === feedback_id);
       const existing = fb?.reactions.find((r) => r.user_id === user.id && r.emoji === emoji);
       if (existing) {
         await supabase.from("feedback_reactions").delete().eq("id", existing.id);
@@ -101,15 +184,18 @@ export function useFeedbacksList(filter: FeedbackFilter = "all") {
         });
       }
     },
-    [feedbacks, user]
+    [state.data, user]
   );
 
-  return { feedbacks, loading, toggleReaction, reload: load };
+  const reload = useCallback(() => {
+    if (user) fetchAll(user.id);
+  }, [user]);
+
+  return { feedbacks, loading: state.loading, toggleReaction, reload };
 }
 
 /**
- * Mutations hook — stateless. Safe to call from any child component
- * (forms, dialogs, cards) without creating extra subscriptions or refetches.
+ * Mutations hook — stateless. Safe to call from any child component.
  */
 export function useFeedbackMutations() {
   const { user } = useAuth();
