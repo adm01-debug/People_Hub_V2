@@ -1017,6 +1017,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_climate_enps_history: {
+        Args: never
+        Returns: {
+          created_at: string
+          enps: number
+          name: string
+          survey_id: string
+        }[]
+      }
+      get_climate_metrics: {
+        Args: { _survey_id: string }
+        Returns: {
+          detractors: number
+          enps: number
+          neutrals: number
+          promoters: number
+          respondent_count: number
+          response_count: number
+          response_rate: number
+          satisfaction: number
+          total_audience: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
