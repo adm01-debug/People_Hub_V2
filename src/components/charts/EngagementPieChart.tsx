@@ -1,20 +1,22 @@
-import { 
-  PieChart, 
-  Pie, 
-  Cell, 
-  ResponsiveContainer, 
-  Tooltip,
-  Legend
-} from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 
-const data = [
-  { name: "Muito Satisfeito", value: 42, color: "hsl(142 70% 45%)" },
-  { name: "Satisfeito", value: 35, color: "hsl(210 90% 55%)" },
-  { name: "Neutro", value: 15, color: "hsl(38 92% 50%)" },
-  { name: "Insatisfeito", value: 8, color: "hsl(0 84% 60%)" },
-];
+interface Props {
+  data?: { name: string; value: number; color: string }[];
+}
 
-export function EngagementPieChart() {
+const DEFAULT: { name: string; value: number; color: string }[] = [];
+
+export function EngagementPieChart({ data = DEFAULT }: Props) {
+  const total = data.reduce((a, d) => a + d.value, 0);
+
+  if (total === 0) {
+    return (
+      <div className="h-[300px] flex items-center justify-center text-sm text-muted-foreground">
+        Sem respostas suficientes para calcular distribuição.
+      </div>
+    );
+  }
+
   return (
     <ResponsiveContainer width="100%" height={300}>
       <PieChart>
@@ -26,23 +28,23 @@ export function EngagementPieChart() {
           outerRadius={100}
           paddingAngle={4}
           dataKey="value"
-          label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
+          label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
           labelLine={false}
         >
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
         </Pie>
-        <Tooltip 
-          contentStyle={{ 
-            backgroundColor: "hsl(var(--card))", 
+        <Tooltip
+          contentStyle={{
+            backgroundColor: "hsl(var(--card))",
             border: "1px solid hsl(var(--border))",
-            borderRadius: "8px"
+            borderRadius: "8px",
           }}
-          formatter={(value: number) => [`${value}%`, "Porcentagem"]}
+          formatter={(value: number, name: string) => [`${value} resposta${value === 1 ? "" : "s"}`, name]}
         />
-        <Legend 
-          verticalAlign="bottom" 
+        <Legend
+          verticalAlign="bottom"
           height={36}
           formatter={(value) => <span style={{ color: "hsl(var(--foreground))" }}>{value}</span>}
         />
