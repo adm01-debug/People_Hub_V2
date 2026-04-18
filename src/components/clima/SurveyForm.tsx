@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+
+interface Props {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  onSubmit: (data: {
+    name: string;
+    description?: string;
+    start_date: string;
+    end_date: string;
+    is_anonymous: boolean;
+  }) => Promise<any>;
+}
+
+export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
+  const today = new Date().toISOString().slice(0, 10);
+  const in30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [startDate, setStartDate] = useState(today);
+  const [endDate, setEndDate] = useState(in30);
+  const [isAnon, setIsAnon] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setSaving(true);
+    const res = await onSubmit({
+      name: name.trim(),
+      description: description.trim() || undefined,
+      start_date: startDate,
+      end_date: endDate,
+      is_anonymous: isAnon,
+    });
+    setSaving(false);
+    if (res) {
+      setName(""); setDescription("");
+      onOpenChange(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Nova pesquisa de clima</DialogTitle>
+          <DialogDescription>Crie um rascunho. Adicione perguntas e ative quando estiver pronto.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Nome</Label>
+            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Pesquisa de Clima Q1 2026" required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="desc">Descrição</Label>
+            <Textarea id="desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contexto e objetivos da pesquisa" rows={3} />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="start">Início</Label>
+              <Input id="start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="end">Término</Label>
+              <Input id="end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+            </div>
+          </div>
+          <div className="flex items-center justify-between rounded-lg border p-3">
+            <div>
+              <Label htmlFor="anon" className="text-sm font-medium">Respostas anônimas</Label>
+              <p className="text-xs text-muted-foreground">Aumenta engajamento e sinceridade</p>
+            </div>
+            <Switch id="anon" checked={isAnon} onCheckedChange={setIsAnon} />
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="submit" disabled={saving}>{saving ? "Criando..." : "Criar rascunho"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
