@@ -1,34 +1,35 @@
 
-User wants to verify a self-evaluation that was submitted appears in the "Recebidas" tab with score 5.0 and per-competency comments. This is a browser test request — explicit "confirme" / "Faça login".
+A Etapa 8 (Clima) já foi implementada em mensagens anteriores — o hook `useClimate.ts`, os componentes em `src/components/clima/` e a página `Clima.tsx` já estão conectados ao banco com realtime, eNPS calculado a partir de respostas reais e gráficos populados dinamicamente.
 
-Looking at the code in `src/pages/Avaliacao.tsx`:
-```ts
-const myReceived = useMemo(
-  () => evaluations.filter((e) => e.evaluee_id === user?.id && e.status === "submitted"),
-  [evaluations, user]
-);
-```
+A próxima etapa pendente conforme o plano-mestre é a **Etapa 10: Dashboard real**.
 
-A self-evaluation has `evaluator_id === evaluee_id === user.id`. When submitted, it WILL appear in `myReceived` (and also in `mySubmitted`). So it should show in "Recebidas" tab.
+# Plano — Etapa 10: Dashboard real
 
-# Plano — Teste E2E Autoavaliação em Recebidas
+## 1. Hook `useDashboard` (novo)
+`src/hooks/useDashboard.ts` — agrega dados de todos os módulos com realtime único:
+- KPIs: progresso médio de objetivos do usuário, feedbacks recebidos no mês, 1:1s realizadas/agendadas, cursos em andamento, eNPS atual, score médio de avaliações recebidas
+- Séries para gráficos: evolução mensal de feedbacks, progresso de objetivos por período, frequência de 1:1s, radar de competências (média das avaliações recebidas)
+- Atividades recentes: últimos 5 eventos cross-módulo (feedback recebido, KR atualizado, 1:1 marcada, curso concluído, avaliação submetida)
+- Próximas ações: 1:1s próximas, KRs com deadline próximo, avaliações pendentes para responder
 
-## Pré-checagem no banco
-1. Confirmar via `supabase--read_query` que existe uma evaluation `type='self'`, `status='submitted'`, `overall_score=5.0` para `teste.qa@empresa.com` com ratings + comentários por competência.
+## 2. Página `Dashboard.tsx` (reescrever)
+- 4 KPI cards no topo (objetivos, feedbacks, 1:1s, treinamentos)
+- Linha 2: eNPS card + score médio avaliações
+- Grid de gráficos: TeamProgressChart (objetivos), FeedbackTrendChart, OneOnOneFrequencyChart, PerformanceRadarChart
+- Coluna lateral/inferior: lista de atividades recentes + próximas ações com links para módulos
 
-## Fluxo no browser
-2. `navigate_to_sandbox` em `/avaliacao`
-3. Se cair em `/auth`, parar e pedir ao usuário para logar (não preencher login sem aprovação)
-4. Capturar screenshot inicial — verificar contadores das tabs
-5. Clicar na tab **Recebidas**
-6. Confirmar que aparece o card da autoavaliação (avaliador = próprio usuário) com score **5.0**
-7. Clicar em **Ver** → abre o `EvaluationForm` em modo leitura
-8. Capturar screenshot mostrando os 5 ratings = 5 + comentários por competência + comentário geral
-9. Reportar achados (ou bugs se encontrados)
+## 3. Empty states
+- Se sem dados em qualquer módulo, mostrar mensagem amigável + CTA para o módulo correspondente
 
-## Validação esperada
-- Card visível em "Recebidas" com score 5.0
-- Detalhe mostra todas as 5 competências com nota 5 e seus comentários
+## Arquivos
+- criar: `src/hooks/useDashboard.ts`
+- editar: `src/pages/Dashboard.tsx`
 
-## Observação técnica
-A autoavaliação aparece tanto em "Recebidas" (evaluee = self) quanto seria contada em "Concluídas" (evaluator = self). É comportamento correto do código atual — não é bug.
+## Validação
+- `/dashboard` mostra KPIs reais do usuário teste.qa
+- Gráficos refletem dados seedados (objetivos, feedbacks, 1:1s, avaliações)
+- Atividades recentes lista eventos reais ordenados por data
+- Atualizar progresso de KR em outra aba reflete no dashboard via realtime
+
+## Próximas etapas
+11 Notificações → 12 Polish → 13 Segurança final.
