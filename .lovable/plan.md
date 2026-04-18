@@ -1,39 +1,32 @@
 
-User pediu Etapa 8 (Clima). Lendo o `useClimate.ts` já presente: o hook **já está implementado** completamente (CRUD de surveys/questions/responses, eNPS real, histórico, anonimato com guard via localStorage, realtime com canal estável `climate-rt-${user.id}`). A página `Clima.tsx` também já existe com tabs Visão Geral / Pesquisas / Dimensões, gráficos `ENPSTrendChart` e `EngagementPieChart`, e os componentes `SurveyForm`, `QuestionEditor`, `SurveyResponseDialog`, `SurveyCard` estão criados.
+Auditando `useDashboard.ts`: o hook **já está totalmente implementado** com KPIs agregados reais de todos os módulos (objetivos, feedbacks, 1:1s, treinamentos, avaliações, eNPS), gráficos (tendência de feedback 6 meses, frequência de 1:1 8 semanas, radar de competências, barras de objetivos), atividades recentes, próximos eventos e realtime com canal estável `dashboard-rt-${user.id}` escutando 6 tabelas.
 
-As tabelas (`climate_surveys`, `survey_questions`, `survey_responses`) existem com RLS correto e estão na publicação realtime (corrigido na migration anterior). Funções e enums (`survey_status`, `question_type`) também existem.
+A página `Dashboard.tsx` já consome o hook (a não ser que esteja desatualizada — preciso verificar).
 
-**Conclusão:** Etapa 8 já está implementada. O que falta é apenas:
-1. Confirmar que rota `/clima` existe em `App.tsx` e link no `AppSidebar`.
-2. Validar visualmente em browser (E2E rápido).
-3. Opcional: seedar 1 survey demo na `seed_first_user_data` para novos usuários terem conteúdo.
-
-Vou propor um plano enxuto que: (a) verifica/adiciona a rota e o link de navegação se faltarem, (b) opcionalmente expande o seed com 1 pesquisa ativa demo, (c) faz um E2E rápido após.
-
-# Plano — Etapa 8: Clima (finalização)
+# Plano — Etapa 10: Dashboard real
 
 ## Estado atual
-- `useClimate.ts`, `Clima.tsx`, `SurveyForm`, `QuestionEditor`, `SurveyResponseDialog`, `SurveyCard`, `ENPSTrendChart`, `EngagementPieChart` ✅
-- Tabelas + RLS + realtime ✅
-- eNPS real, taxa de resposta, satisfação, histórico mensal, anonimato ✅
+- Hook `useDashboard.ts` ✅ completo: KPIs, 4 datasets de gráfico, atividades, upcoming, realtime estável.
+- Realtime publication: 6 tabelas já incluídas na migração anterior.
 
-## O que falta
-1. **Rota e navegação** — verificar `App.tsx` (rota `/clima`) e `AppSidebar.tsx` (item de menu). Se faltarem, adicionar.
-2. **Seed demo** — atualizar `seed_first_user_data` para criar 1 pesquisa ativa com 5 perguntas (1 eNPS + 3 escala + 1 texto) e algumas respostas anônimas, para o módulo já ter dados ao primeiro acesso.
-3. **E2E rápido** — login → `/clima` → criar pesquisa nova → adicionar perguntas → ativar → responder em outra aba → ver KPIs e gráficos atualizando em realtime.
+## O que preciso verificar/ajustar
+1. **Página Dashboard.tsx** — confirmar que renderiza usando o hook (não dados mockados). Se tiver mock, substituir por dados reais.
+2. **Loading/empty states** — garantir Skeleton enquanto `loading=true` e mensagens amigáveis quando arrays vazios.
+3. **eNPS no KPI** — usa pesquisa ativa; com Pulse Q1 2026 seedado, deve mostrar valor real.
+4. **Score de avaliações recebidas** — agora que Joaquim tem 2 evals submitted (4.4 e 4.0), KPI deve mostrar 4.2.
+5. **Radar de competências** — populado pelas 10 ratings inseridas no seed do Joaquim.
+6. **E2E rápido**: navegar a `/`, validar todos os 6 KPIs com números reais, 4 gráficos renderizados, listas de atividades/upcoming preenchidas.
 
 ## Arquivos
-- editar (se necessário): `src/App.tsx`, `src/components/layout/AppSidebar.tsx`
-- migration: atualizar função `seed_first_user_data` para incluir bloco de seed de Clima (idempotente, só roda no 1º usuário)
+- editar (se necessário): `src/pages/Dashboard.tsx` para conectar ao hook e adicionar Skeleton/empty states
+- nenhuma migration nova prevista
 
-## Validação
-- `/clima` carrega com tabs e KPIs
-- Admin cria pesquisa → adiciona perguntas → ativa → vê SurveyCard com status `Ativa`
-- Colaborador (em outra sessão) abre o dialog e responde → KPIs (eNPS, satisfação, taxa, respondentes) atualizam **sem reload**
-- Gráfico de Evolução do eNPS ganha ponto quando uma pesquisa for encerrada
-- Pesquisa anônima: `user_id` salvo como `null`; reabertura mostra "Você já respondeu" via `localStorage`
+## Validação E2E
+- `/` carrega; KPIs mostram: Objetivos avg, Feedbacks no mês + delta vs anterior, 1:1 próximas/realizadas, Treinamentos em andamento/concluídos, eNPS real (Pulse Q1), Score médio recebido (4.2), Avaliações pendentes (3).
+- Gráficos: barras de objetivos (5 KRs), linha/área de feedback por mês, barras de frequência de 1:1 nas últimas 8 semanas, radar de competências.
+- Realtime: enviar feedback em outra aba → KPI "Feedbacks no mês" sobe sem reload.
 
 ## Próximas etapas
-- Etapa 9: Treinamentos (já parcialmente implementada, precisa auditoria)
+- Etapa 11: Notificações (já implementadas, validar)
 - Etapa 12: Polish geral
-- Etapa 13: Segurança final (revisar RLS de `survey_responses` e `notifications`)
+- Etapa 13: Segurança final
