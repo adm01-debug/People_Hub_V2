@@ -17,9 +17,9 @@ import {
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAuth } from "@/hooks/useAuth";
 import { 
   Tooltip, 
   TooltipContent, 
@@ -88,6 +88,19 @@ interface AppSidebarProps {
 
 export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
   const location = useLocation();
+  const { profile, roles, signOut } = useAuth();
+  const initials = (profile?.full_name ?? "?")
+    .split(" ")
+    .map((p) => p[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  const roleLabel = roles.includes("admin")
+    ? "Administrador"
+    : roles.includes("gestor")
+    ? "Gestor"
+    : "Colaborador";
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
@@ -206,22 +219,39 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
           collapsed && "justify-center px-2"
         )}>
           <Avatar className="h-8 w-8">
-            <AvatarImage src="" />
+            <AvatarImage src={profile?.avatar_url ?? ""} />
             <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground text-xs">
-              JD
+              {initials || "?"}
             </AvatarFallback>
           </Avatar>
           {!collapsed && (
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-sidebar-foreground truncate">
-                João Silva
+                {profile?.full_name ?? "Carregando..."}
               </p>
               <p className="text-[10px] text-sidebar-muted truncate">
-                Gestor de RH
+                {roleLabel}
               </p>
             </div>
           )}
         </div>
+
+        <Tooltip delayDuration={0}>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              onClick={() => signOut()}
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground justify-start",
+                collapsed && "justify-center px-0"
+              )}
+            >
+              <LogOut className="h-5 w-5 flex-shrink-0" />
+              {!collapsed && <span className="text-sm font-medium">Sair</span>}
+            </Button>
+          </TooltipTrigger>
+          {collapsed && <TooltipContent side="right">Sair</TooltipContent>}
+        </Tooltip>
       </div>
 
       {/* Collapse toggle */}
