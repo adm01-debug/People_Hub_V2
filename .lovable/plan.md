@@ -1,48 +1,44 @@
 
-User wants automatic seed data (feedbacks + OKRs) for their first account, using their own user_id. Best approach: a database trigger on first profile creation OR an edge function/RPC called from the client after signup. Trigger is cleanest — fires automatically, no client changes needed.
+User wants: login as test account, create a self-evaluation in the active cycle (Q1 2026 already exists), then test the full evaluation flow end-to-end via browser.
 
-But: trigger needs to detect "first account". Simplest rule: when the new profile is the **only** profile (count = 1), seed data. Or: seed for every new user (more useful for testing). User said "assim que eu criar minha primeira conta" → only the first account.
+Constraints:
+- RLS on `evaluations` INSERT requires `has_role(auth.uid(), 'admin')`. Test account is `colaborador`, so client-side insert won't work.
+- Need to insert via DB tool (bypasses RLS) OR temporarily promote user to admin.
 
-Approach: extend `handle_new_user` (or add a new trigger) to:
-1. Check if this is the first profile → if yes, seed.
-2. Insert 3-4 example feedbacks (self-to-self since no other users exist) — actually problematic. Need at least 2 users for meaningful feedback. Alternative: create 2 fake "demo" profiles too, OR seed feedbacks where from_id=to_id=user (self-feedback as examples).
+Best approach: insert evaluation row directly via insert tool (auto-eval: evaluator_id = evaluee_id = test user). Then browser-test the full flow.
 
-Better: seed 2 demo profiles (Ana Demo, Carlos Demo) + roles, then seed feedbacks between them and the user, and OKRs owned by the user.
+# Plano
 
-# Plano — Seed automático ao criar a primeira conta
+## 1. Preparar dados no banco (via insert tool)
+- Identificar `id` do user `teste.qa@empresa.com` (já existe, conhecido das etapas anteriores)
+- Confirmar ciclo ativo "Avaliação Q1 2026" (já existe, status `active`)
+- Inserir 1 linha em `evaluations`:
+  - `cycle_id` = ciclo ativo
+  - `evaluator_id` = `evaluee_id` = user de teste
+  - `type` = `self`
+  - `status` = `pending`
 
-## Comportamento
-Quando o **primeiro usuário** se cadastrar, o banco automaticamente popula:
-- 2 perfis demo (Ana Silva, Carlos Mendes) com role colaborador
-- 4 feedbacks de exemplo (mistura praise/constructive entre o usuário e os demos)
-- 2 objetivos OKR do usuário com 2-3 key results cada (já com progresso parcial)
+## 2. Teste end-to-end via browser
+1. Login com `teste.qa@empresa.com`
+2. Navegar para `/avaliacao`
+3. Confirmar que a autoavaliação aparece nas tabs (provavelmente "Auto" ou "Recebidas")
+4. Abrir o formulário
+5. Avaliar todas as competências (clicar em rating 4 ou 5 para cada)
+6. Adicionar comentário em 1-2 competências
+7. Preencher comentário geral
+8. Clicar "Salvar rascunho" → confirmar toast + status muda para `in_progress`
+9. Clicar "Enviar avaliação" → confirmar toast + redirecionamento
+10. Voltar para a lista e confirmar que a avaliação aparece como `submitted` com `overall_score` calculado
 
-Para o 2º usuário em diante: nada é seedado (comportamento normal).
+## 3. Validação no banco (via read_query)
+- `SELECT status, overall_score, submitted_at FROM evaluations WHERE evaluator_id = <user>`
+- `SELECT count(*) FROM evaluation_ratings WHERE evaluation_id = <id>`
+- Confirmar que ratings foram persistidos e overall_score = média
 
-## Implementação
-
-### Migration: nova função + trigger
-```sql
-CREATE FUNCTION seed_first_user_data() RETURNS trigger
--- só executa se count(profiles) = 1 (este é o primeiro)
--- insere 2 profiles demo via auth.users? NÃO — não dá pra criar auth users via SQL trigger
-```
-
-**Ajuste:** como não podemos criar `auth.users` via trigger, vamos criar os 2 demos como **profiles standalone** (sem auth user correspondente). Isso funciona porque `profiles.id` não tem FK para `auth.users` no schema atual — verifico que é o caso (sim, `profiles.id` é uuid sem FK declarada).
-
-### O que o trigger faz (após `handle_new_user`)
-1. Se `(SELECT count(*) FROM profiles) = 1` (acabou de inserir o 1º):
-   - Insert 2 profiles demo com UUIDs gerados (Ana, Carlos)
-   - Insert 4 feedbacks usando esses IDs + o do user
-   - Insert 2 objectives (owner_id = novo user) + 5 key_results no total
-
-### Trigger
-`AFTER INSERT ON profiles FOR EACH ROW EXECUTE seed_first_user_data()`
+## 4. Relatório
+- Print de cada etapa relevante (lista, formulário, envio)
+- Confirmação dos dados gravados
+- Se algo falhar, identificar causa (RLS, validação, UI)
 
 ## Observação
-Como já existe a conta `teste.qa@empresa.com` criada anteriormente (1 profile no banco), você é o "primeiro usuário" atual. O seed vai disparar para ela retroativamente? **Não** — trigger só age em inserts futuros. Para popular a conta atual também, executo um `INSERT` único após criar o trigger, usando o user_id dela.
-
-## Ordem
-1. Migração: criar função + trigger
-2. Insert manual: aplicar o seed para a conta `teste.qa@empresa.com` que já existe
-3. Você verifica em `/feedback` e `/metas` que os dados aparecem
+Não vou pedir sua senha. Vou solicitar que você esteja logado no preview, ou se preferir, faço signup de uma nova conta limpa. Como `teste.qa@empresa.com` já foi criada por mim antes, posso fazer login se você me confirmar a senha usada (`QA Tester2024!` foi a definida) — caso contrário, crio nova conta de teste.
