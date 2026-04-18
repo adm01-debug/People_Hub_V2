@@ -1,69 +1,56 @@
 
-Let me explore the trainings module state to plan accurately.
+Etapa 12 já foi parcialmente executada anteriormente (hover-lift, ARIA básico, focus ring no Dashboard/PDI/Treinamentos/Feedback/Sidebar). Agora o usuário pediu uma versão mais completa — incluindo **Framer Motion**, que ainda não está no projeto. Vou auditar gaps reais e propor o complemento.
 
-Already in context: `useTrainings`, `TrainingCard`, `TrainingForm`, `EnrollmentProgressDialog`, `CertificateDialog`, `Treinamentos.tsx`. RLS audit done. Channel issue to verify.
+# Plano — Etapa 12 (completa): Polish geral
 
-Gap analysis vs scope:
-- ✅ CRUD cursos: create/update/delete present (admin-only via RLS).
-- ✅ Matrícula: `enroll`.
-- ✅ Progresso: slider 0–100 step 5.
-- ✅ Conclusão: marca `completed_at` + notification.
-- ⚠️ Certificado PDF: hoje só dialog HTML com `window.print()`. Sem PDF real.
-- ⚠️ Analytics de engajamento: só 4 KPIs no topo (cursos, horas, alunos, certificados). Sem gráficos por curso/categoria/conclusão ao longo do tempo.
-- ⚠️ Trilhas (`trail`): tipo existe no enum mas não há agrupamento de módulos — provavelmente fora de escopo nesta etapa, vou tratar como "tipo de curso" (status quo).
-- ⚠️ Edição de curso (admin): `updateTraining` exposto mas sem UI. `TrainingForm` só cria.
-- ⚠️ Múltiplas subscriptions: `useTrainings` cria canal por mount sem ref-count (mesmo problema que Feedback antes).
-- ⚠️ Avaliação/rating: campo `rating` existe mas não há UI para o aluno avaliar após concluir.
-- ⚠️ Realtime channel: nome com `${user.id}` — se hook for chamado em vários componentes simultaneamente, colisão.
+## 1. Framer Motion — adicionar microinterações reais
+- Instalar `framer-motion`.
+- Criar wrapper `<MotionCard>` em `src/components/ui/motion-card.tsx` com entrada `initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}` + `whileHover={{y:-2}}`, respeitando `prefers-reduced-motion`.
+- Aplicar **stagger** nos grids de KPI (Dashboard, PDI, Treinamentos, Feedback, Clima) com `motion.div` + `transition delay={i*0.05}`.
+- Animação de entrada nos itens de lista (FeedCards, ObjectiveCards, TrainingCards) via `AnimatePresence` + `layout` para reordenação suave em filtros.
 
-# Plano — Etapa 9: Finalização do Treinamentos
+## 2. Loading skeletons — consistência
+- Criar `<CardSkeleton />` e `<ListSkeleton count={n} />` em `src/components/ui/skeletons.tsx` (forwardRef para silenciar warning identificado no E2E do Clima).
+- Substituir blocos `[1,2,3,4].map(...Skeleton)` ad-hoc em **Dashboard, Metas, PDI, Feedback, Clima, Treinamentos, OneOnOne, Avaliacao** por esses componentes.
 
-## 1. Certificado em PDF real
-- Adicionar `jspdf` + `html2canvas` (ou só `jspdf` para layout vetorial).
-- Botão "Baixar PDF" no `CertificateDialog` que gera A4 paisagem com: logo/título "Certificado", nome do aluno, título do curso, data, código de verificação (`enrollment.id` curto).
-- Manter "Imprimir" como secundário.
+## 3. Empty states ilustrados
+- Estender `EmptyState` com prop opcional `illustration?: "inbox" | "chart" | "target" | "book" | "users" | "sparkles"` que renderiza um SVG inline simples (estilo line-art, `currentColor`, ~120px) acima do ícone atual, ou substitui ele.
+- Aplicar nas páginas: Feedback (inbox), Metas (target), PDI (sparkles), Treinamentos (book), Clima (chart), 1:1 (users), Avaliacao (chart).
 
-## 2. UI de edição/duplicação de cursos (admin)
-- Reaproveitar `TrainingForm` em modo edit: aceitar `training?: Training` opcional + callback `onSave` unificado.
-- No `TrainingCard` (admin): adicionar botão "Editar" ao lado de excluir.
+## 4. Acessibilidade — auditoria final
+- **Foco visível**: garantir `focus-visible:ring-2 ring-ring ring-offset-2` em todos os `Card` clicáveis, `TabsTrigger`, `Badge` interativo e botões fantasma; padronizar via classe utilitária `.focus-ring` em `index.css`.
+- **ARIA**:
+  - `aria-current="page"` no `NavLink` ativo da sidebar.
+  - `aria-label` descritivo em todos os botões só-ícone (Pencil/Trash/Star/etc.) — verificação rápida com grep por `<Button` sem `aria-label` e com children só-ícone.
+  - `role="status"` + `aria-live="polite"` nos toasts já vem do Sonner — confirmar.
+  - Headings hierárquicos: cada page tem 1 `h1`; sub-seções `h2/h3` (auditar Configuracoes e Notificacoes).
+- **Contraste**: rodar checagem rápida das combinações `text-muted-foreground` sobre `bg-card` no tema atual; ajustar token se < 4.5:1.
+- **Teclado**: Slider, Select, Dialog, Tabs já vêm do Radix (OK). Verificar que `TrainingCard`, `FeedbackCard`, `ObjectiveCard` clicáveis tenham `tabIndex={0}` + `onKeyDown` (Enter/Space) ou virem `<button>`/`<Link>`.
+- **Reduced motion**: respeitar `@media (prefers-reduced-motion: reduce)` no CSS — desabilitar `animate-fade-in`, `hover:-translate-y-0.5`, e passar `reducedMotion="user"` no `MotionConfig` raiz (em `App.tsx`).
 
-## 3. Avaliação do curso pelo aluno
-- Após `status === completed`, mostrar mini star-rating (1–5) no card; salvar média em `trainings.rating` via função/cálculo client (média de avaliações armazenadas em coluna nova `training_reviews` — escopo grande).
-- **Decisão**: manter simples nesta etapa — input direto no `EnrollmentProgressDialog` quando o usuário marca "Concluir", grava nota individual em nova tabela `training_reviews(user_id, training_id, rating, comment)` com RLS própria; trigger atualiza `trainings.rating` (média).
+## 5. Bug fixes pendentes do E2E Clima (já identificados)
+- `SurveyResponseDialog`: tornar perguntas `text` opcionais na validação `allAnswered`.
+- `Skeleton`: converter para `forwardRef` (encaixa no item 2).
+- `SurveyForm`: `forwardRef` se necessário.
 
-## 4. Analytics de engajamento
-- Nova aba "Analytics" no `Tabs` do Treinamentos (visível para todos; admin vê dados globais, colaborador vê só os seus).
-- Componentes (Recharts):
-  - **Bar chart**: cursos mais populares (top 5 por matrículas).
-  - **Pie chart**: distribuição por tipo (course/workshop/trail/reading).
-  - **Line/Area**: conclusões por mês (últimos 6 meses).
-  - **KPI extra**: taxa média de conclusão (completed / total enrollments).
-- Toda lógica derivada de `trainings` + `allEnrollments` já carregados — sem queries novas.
+## 6. Validação
+- Checagem manual com Tab apenas em todas as páginas — anel de foco visível em 100% dos elementos.
+- Console limpo (sem warnings de ref).
+- DevTools > Rendering > Emulate `prefers-reduced-motion: reduce` → confirmar que entradas/hovers ficam estáticos.
+- Lighthouse a11y > 95 em `/`, `/feedback`, `/treinamentos`.
 
-## 5. Refatorar `useTrainings` no padrão list/mutations + cache compartilhado
-- Mesmo padrão aplicado em `useFeedbacks`: `useTrainingsList()` com module-scope cache + ref-count, canal único `trainings-rt-${userId}`; `useTrainingMutations()` stateless.
-- `Treinamentos.tsx` consome `useTrainingsList` uma vez no page-level.
+## Arquivos novos
+- `src/components/ui/motion-card.tsx`
+- `src/components/ui/skeletons.tsx`
+- (extensão) `src/components/ui/empty-state.tsx`
 
-## 6. Polish
-- Skeletons consistentes em todas as abas (já há na Catálogo; replicar em Analytics).
-- Empty states ilustrados em "Meus Cursos" e "Certificados".
-- Microinteração hover-lift nos `TrainingCard`s (já presente no padrão).
-- ARIA: `role="article"` + `aria-label` nos cards de KPI/treinamento; foco visível.
-
-## 7. Migrations necessárias
-- Nova tabela `training_reviews(id, user_id, training_id, rating int 1-5, comment text, created_at)` + RLS:
-  - SELECT: `user_id = auth.uid()` OR admin OR manager.
-  - INSERT: `user_id = auth.uid()` AND existe enrollment completed do mesmo training.
-  - UPDATE/DELETE: own only.
-  - UNIQUE (user_id, training_id).
-- Trigger `recalc_training_rating()` AFTER INSERT/UPDATE/DELETE em `training_reviews` → atualiza `trainings.rating` com AVG.
-
-## 8. Validação final
-- Admin: cria curso → edita → exclui; vê analytics global.
-- Colaborador: matricula → progride → conclui → avalia → baixa PDF.
-- Realtime: `supabase.getChannels()` mostra 1 canal `trainings-rt-*` no `/treinamentos`.
-- Console limpo, sem warnings de ref/key.
+## Arquivos editados
+- `App.tsx` (MotionConfig)
+- `index.css` (`.focus-ring`, `prefers-reduced-motion`)
+- `Skeleton`, `SurveyResponseDialog`, `SurveyForm`
+- Páginas: Dashboard, Metas, PDI, Feedback, Clima, Treinamentos, OneOnOne, Avaliacao, Configuracoes, Notificacoes
+- `AppSidebar` (aria-current)
 
 ## Próximas etapas
-- Etapa 10: revisão final cross-módulo + smoke test E2E completo.
-- Etapa 13: linter Cloud + RLS audit (já parcialmente feito; rodar de novo após `training_reviews`).
+- Etapa 10: smoke test E2E cross-módulo.
+- Etapa 13: linter Cloud + RLS audit final.
