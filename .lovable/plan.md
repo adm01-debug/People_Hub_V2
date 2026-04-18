@@ -1,36 +1,69 @@
 
-User wants browser E2E testing of Clima module. Read-only mode — must plan it.
+Let me explore the trainings module state to plan accurately.
 
-# Plano — Teste E2E do módulo Clima
+Already in context: `useTrainings`, `TrainingCard`, `TrainingForm`, `EnrollmentProgressDialog`, `CertificateDialog`, `Treinamentos.tsx`. RLS audit done. Channel issue to verify.
 
-## Sequência
+Gap analysis vs scope:
+- ✅ CRUD cursos: create/update/delete present (admin-only via RLS).
+- ✅ Matrícula: `enroll`.
+- ✅ Progresso: slider 0–100 step 5.
+- ✅ Conclusão: marca `completed_at` + notification.
+- ⚠️ Certificado PDF: hoje só dialog HTML com `window.print()`. Sem PDF real.
+- ⚠️ Analytics de engajamento: só 4 KPIs no topo (cursos, horas, alunos, certificados). Sem gráficos por curso/categoria/conclusão ao longo do tempo.
+- ⚠️ Trilhas (`trail`): tipo existe no enum mas não há agrupamento de módulos — provavelmente fora de escopo nesta etapa, vou tratar como "tipo de curso" (status quo).
+- ⚠️ Edição de curso (admin): `updateTraining` exposto mas sem UI. `TrainingForm` só cria.
+- ⚠️ Múltiplas subscriptions: `useTrainings` cria canal por mount sem ref-count (mesmo problema que Feedback antes).
+- ⚠️ Avaliação/rating: campo `rating` existe mas não há UI para o aluno avaliar após concluir.
+- ⚠️ Realtime channel: nome com `${user.id}` — se hook for chamado em vários componentes simultaneamente, colisão.
 
-1. `navigate_to_sandbox` → `/clima` (1280x800). Se cair em login, paro.
-2. **Estado inicial (pesquisa demo "Pulse Q1 2026")**:
-   - Extract dos 4 KPIs: eNPS, Satisfação Geral, Taxa de Resposta, Respondentes.
-   - Screenshot da aba Visão Geral (gráfico eNPS Trend + Pie de distribuição).
-   - Validar que pie mostra promotores/neutros/detratores não-zero (8 respondentes seed).
-3. **Aba Pesquisas**: confirmar card "Pulse Q1 2026" como ativa; verificar filtros funcionam (Ativas/Encerradas/Rascunhos).
-4. **Criar nova pesquisa** (botão "Nova Pesquisa" — exige role admin):
-   - Se botão ausente → registrar que o usuário logado não é admin e parar nesse passo, validando o resto do fluxo só com a demo.
-   - Se admin: nome "Teste E2E Clima", descrição curta, datas padrão, anônima ON → criar.
-   - Confirmar card aparece como "draft" via realtime sem reload.
-5. **Adicionar perguntas** ao rascunho (QuestionEditor): 1 eNPS + 1 escala + 1 texto. Confirmar contador `question_count` atualiza no card.
-6. **Ativar** a pesquisa → status muda para Ativa via realtime.
-7. **Responder em aba anônima**:
-   - `navigate_to_url` para a mesma preview URL em janela limpa não funciona (browser tool não tem multi-tab nativo). Alternativa: usar a própria sessão admin para responder — mas RLS exige `user_id = auth.uid()` para não-anônimas e `NULL` para anônimas; como criamos anônima, qualquer usuário autenticado pode responder.
-   - Abrir SurveyResponseDialog pelo card → preencher respostas → submit.
-   - Validar toast "Respostas enviadas" e que o card sai de "responder" (localStorage flag).
-8. **Validar realtime sem reload**:
-   - Voltar à aba Visão Geral → confirmar que KPIs (Respondentes, Taxa de Resposta) e gráficos refletem +1 respondente.
-   - Verificar `supabase.getChannels()` no console: deve haver apenas 1 canal `climate-rt-*`.
-9. **Console logs**: filtrar erros/warnings relevantes.
-10. **Resumo final**: o que passou, o que falhou, screenshots-chave.
+# Plano — Etapa 9: Finalização do Treinamentos
 
-## Premissas
-- Usuário logado já tem dados seed (Pulse Q1 2026 ativa, 8 respondentes).
-- Sem ações destrutivas (não vou apagar pesquisa demo nem a criada).
-- Se `useClimate` ainda misturar read+write num único hook, posso ver multiple channels — vou apenas reportar, não refatorar nesse turno.
+## 1. Certificado em PDF real
+- Adicionar `jspdf` + `html2canvas` (ou só `jspdf` para layout vetorial).
+- Botão "Baixar PDF" no `CertificateDialog` que gera A4 paisagem com: logo/título "Certificado", nome do aluno, título do curso, data, código de verificação (`enrollment.id` curto).
+- Manter "Imprimir" como secundário.
+
+## 2. UI de edição/duplicação de cursos (admin)
+- Reaproveitar `TrainingForm` em modo edit: aceitar `training?: Training` opcional + callback `onSave` unificado.
+- No `TrainingCard` (admin): adicionar botão "Editar" ao lado de excluir.
+
+## 3. Avaliação do curso pelo aluno
+- Após `status === completed`, mostrar mini star-rating (1–5) no card; salvar média em `trainings.rating` via função/cálculo client (média de avaliações armazenadas em coluna nova `training_reviews` — escopo grande).
+- **Decisão**: manter simples nesta etapa — input direto no `EnrollmentProgressDialog` quando o usuário marca "Concluir", grava nota individual em nova tabela `training_reviews(user_id, training_id, rating, comment)` com RLS própria; trigger atualiza `trainings.rating` (média).
+
+## 4. Analytics de engajamento
+- Nova aba "Analytics" no `Tabs` do Treinamentos (visível para todos; admin vê dados globais, colaborador vê só os seus).
+- Componentes (Recharts):
+  - **Bar chart**: cursos mais populares (top 5 por matrículas).
+  - **Pie chart**: distribuição por tipo (course/workshop/trail/reading).
+  - **Line/Area**: conclusões por mês (últimos 6 meses).
+  - **KPI extra**: taxa média de conclusão (completed / total enrollments).
+- Toda lógica derivada de `trainings` + `allEnrollments` já carregados — sem queries novas.
+
+## 5. Refatorar `useTrainings` no padrão list/mutations + cache compartilhado
+- Mesmo padrão aplicado em `useFeedbacks`: `useTrainingsList()` com module-scope cache + ref-count, canal único `trainings-rt-${userId}`; `useTrainingMutations()` stateless.
+- `Treinamentos.tsx` consome `useTrainingsList` uma vez no page-level.
+
+## 6. Polish
+- Skeletons consistentes em todas as abas (já há na Catálogo; replicar em Analytics).
+- Empty states ilustrados em "Meus Cursos" e "Certificados".
+- Microinteração hover-lift nos `TrainingCard`s (já presente no padrão).
+- ARIA: `role="article"` + `aria-label` nos cards de KPI/treinamento; foco visível.
+
+## 7. Migrations necessárias
+- Nova tabela `training_reviews(id, user_id, training_id, rating int 1-5, comment text, created_at)` + RLS:
+  - SELECT: `user_id = auth.uid()` OR admin OR manager.
+  - INSERT: `user_id = auth.uid()` AND existe enrollment completed do mesmo training.
+  - UPDATE/DELETE: own only.
+  - UNIQUE (user_id, training_id).
+- Trigger `recalc_training_rating()` AFTER INSERT/UPDATE/DELETE em `training_reviews` → atualiza `trainings.rating` com AVG.
+
+## 8. Validação final
+- Admin: cria curso → edita → exclui; vê analytics global.
+- Colaborador: matricula → progride → conclui → avalia → baixa PDF.
+- Realtime: `supabase.getChannels()` mostra 1 canal `trainings-rt-*` no `/treinamentos`.
+- Console limpo, sem warnings de ref/key.
 
 ## Próximas etapas
-- Etapa 13: linter Cloud + RLS audit.
+- Etapa 10: revisão final cross-módulo + smoke test E2E completo.
+- Etapa 13: linter Cloud + RLS audit (já parcialmente feito; rodar de novo após `training_reviews`).
