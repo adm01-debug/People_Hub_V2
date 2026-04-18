@@ -66,7 +66,7 @@ export function useFeedbacks(filter: FeedbackFilter = "all") {
 
   useEffect(() => {
     const ch = supabase
-      .channel("feedbacks-realtime")
+      .channel(`feedbacks-rt-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => load())
       .on(
         "postgres_changes",
