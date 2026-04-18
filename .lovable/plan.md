@@ -1,31 +1,40 @@
 
-User wants seed data. This is a data insert task — not schema. I'll use INSERT statements via the insert tool. But I need real user IDs to attach feedbacks/PDIs/objectives to. Let me check what users exist.
+User wants Etapa 4 next (Etapas 1-3 done + seed done). Plan concise.
 
-Actually I can't query in plan mode — but I'll plan to query auth.users first, then seed. If no users, seed only global data (competencies, cycle, trainings, surveys) and leave user-scoped data (feedbacks, PDI, objectives) for after first signup.
+# Etapa 4 — Conectar Avaliações de Desempenho ao banco
 
-# Plano — Popular banco com dados de exemplo
+## Hook `useEvaluations` (`src/hooks/useEvaluations.ts`)
+- `cycles`: lista ciclos (`evaluation_cycles`) — ativo destacado
+- `myEvaluations`: avaliações onde sou `evaluator_id` ou `evaluee_id` (filtrar por ciclo)
+- `competencies`: lista global
+- `getEvaluation(id)`: busca avaliação + ratings + perfis (evaluator/evaluee)
+- Mutations:
+  - `saveRatings({ evaluationId, ratings: [{ competency_id, rating, comment }] })` — upsert em `evaluation_ratings`
+  - `submitEvaluation(id)` — set status `submitted`, `submitted_at = now()`, calcula `overall_score` (média)
+  - `createEvaluation` (admin) — dispara avaliações para um ciclo
 
-## O que vou inserir
+## Componente `EvaluationForm.tsx` (atualizar)
+- Carrega competências + ratings existentes
+- Slider 1–5 por competência com label semântico (Insatisfatório → Excepcional)
+- Textarea de comentário por competência (opcional)
+- Comentário geral
+- Botão "Salvar rascunho" (mantém status `in_progress`) e "Enviar" (status `submitted`)
+- Validação: todas competências preenchidas para enviar
+- Skeleton enquanto carrega, toast em sucesso/erro
 
-**Sempre (dados globais)**
-- **10 competências** padrão: Comunicação, Trabalho em Equipe, Orientação a Resultados, Liderança, Inovação, Adaptabilidade, Pensamento Analítico, Foco no Cliente, Gestão de Tempo, Aprendizado Contínuo (com categorias: Soft Skills / Liderança / Execução)
-- **1 ciclo ativo** "Avaliação Q1 2026" (status `active`, datas atuais)
-- **1 ciclo concluído** "Avaliação Q4 2025" para histórico
-- **8 treinamentos** variados (cursos, trilhas, workshops) com títulos reais, durações, ratings e descrições — ex: "Liderança Situacional", "Comunicação Não-Violenta", "OKRs na Prática", "Feedback Eficaz", etc.
-- **1 pesquisa de clima ativa** "Pulse Check Janeiro 2026" com 5 perguntas (eNPS + satisfação + escala 1-5)
+## Página `Avaliacao.tsx` (atualizar)
+- **Header**: ciclo ativo (nome, datas, dias restantes)
+- **Tabs**:
+  - *Pendentes*: avaliações onde sou evaluator com status `pending`/`in_progress` → cards com botão "Avaliar" → abre `EvaluationForm` em dialog/sheet
+  - *Recebidas*: avaliações onde sou evaluee com status `submitted` → mostra notas e comentários
+  - *Histórico*: ciclos anteriores
+- **Stats**: % concluídas, total pendentes, score médio recebido
+- **Gráficos** (Recharts, dados reais):
+  - Radar de competências do ciclo atual (média recebida)
+  - Barra: distribuição de notas por competência
 
-**Condicional (se houver usuários cadastrados)**
-- **Feedbacks** entre usuários existentes (mistura de tipos: praise/constructive/suggestion, públicos e privados)
-- **Reactions** em alguns feedbacks
-- **1 objetivo de empresa** + 3 KRs de exemplo
-- **1 PDI** com 4 ações (2 concluídas, 2 pendentes) para o primeiro usuário
-- **Inscrições em treinamentos** (uma concluída, outra em andamento)
+## Realtime
+- Subscription em `evaluations` e `evaluation_ratings` para refetch quando status mudar
 
-## Como vou executar
-1. Primeiro consulto `auth.users` e `profiles` para descobrir IDs disponíveis
-2. Insiro os dados globais (competências, ciclos, treinamentos, pesquisa + perguntas)
-3. Se houver ≥1 usuário: insiro feedbacks, objetivo+KRs, PDI+ações, inscrições usando esses IDs reais
-4. Se houver ≥2 usuários: feedbacks entre eles ficam mais ricos
-
-## Resultado esperado
-Ao aprovar, todas as telas (Avaliação, Treinamentos, Clima, Feedback, Metas, PDI) deixam de aparecer vazias e mostram conteúdo realista para você navegar. Em seguida sigo com a Etapa 4 do plano "10/10".
+## Após Etapa 4
+Sigo direto: 5 (OKRs) → 6 (PDI) → 7 (1:1) → 8 (Clima) → 9 (Treinamentos) → 10 (Dashboard real) → 11 (Notificações) → 12 (Polish) → 13 (Segurança final). Sem pausas.
