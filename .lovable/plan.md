@@ -1,56 +1,53 @@
 
-User quer prevenir o bug que causou o problema do PDI (e provavelmente do Feedback): canais realtime com nome `Math.random()` causam re-subscriptions e perda de eventos quando o mesmo hook é instanciado várias vezes na árvore.
+User wants browser E2E test of /one-on-one. Read-only mode — plan for default execution.
 
-## Diagnóstico
-Hooks com `Math.random()` no nome do canal (gera novo nome a cada render do `useEffect` se as deps mudam, e cria N canais quando hook é usado em N componentes):
-- `useFeedbacks` — `feedbacks-rt-${Math.random()}` ❌
-- `useOneOnOnes` — `oneonone-rt-${Math.random()}` ❌
+Note: Route is `/1-1` per `useOneOnOnes` (notification link `/1-1`), but user said `/one-on-one`. I should check the actual route — but in plan mode this is fine to verify on navigation. Likely `/1-1` based on notification link. Need to navigate and detect.
 
-Hooks já estáveis (nome determinístico baseado em `user.id`):
-- `usePDIList` — `pdi-list-rt-${user.id}` ✅
-- `useEvaluationsList` — `evaluations-list-rt-${user.id}` ✅
-- `useObjectives` — verificar
-- `useClimate`, `useTrainings`, `useNotifications`, `useDashboard` — verificar
+# Plano — Teste E2E do módulo 1:1
 
-## Padrão a aplicar
+## 1. Estado inicial
+- `navigate_to_sandbox` para `/1-1` (rota baseada no link de notificação no hook). Se 404, tentar `/one-on-one`.
+- Se não logado, parar e pedir login no preview.
+- Screenshot da página: confirmar StatCards (Agendadas/Realizadas no mês/Atrasadas/Reports) e lista de reuniões.
 
-1. **Nome de canal determinístico**: `${feature}-rt-${user.id}` (ou `${feature}-rt-global` se não depende de user)
-2. **Guard anti-double-subscribe** (StrictMode-safe): cleanup retorna `removeChannel`
-3. **Hook chamado em vários componentes**: refatorar para padrão `useXList` (state + realtime, 1 instância) + `useXMutations` (sem state, sem subscription) — igual fizemos no PDI
+## 2. Verificar seed
+- Confirmar 2 cards visíveis:
+  - **Próxima com Carlos Mendes (demo)** — status `Agendada`
+  - **Histórica com Ana Silva (demo)** — status `Realizada`
+- Anotar contagens iniciais: tópicos e ações em cada card.
 
-## Escopo
+## 3. Expandir cards e validar conteúdo
+- Clicar no chevron do card do Carlos → confirmar `TopicsList`, `ActionsList`, `MeetingNotesEditor` renderizados.
+- Repetir no card da Ana → confirmar notas históricas visíveis.
 
-### A. Substituir `Math.random()` por nomes estáveis
-- `useFeedbacks`: canal `feedbacks-rt-${user.id}-${filter}`
-- `useOneOnOnes`: canal `oneonone-rt-${user.id}`
+## 4. Adicionar tópico (card do Carlos)
+- Em `TopicsList`, digitar: "Revisar prioridades da sprint" → Enter.
+- Confirmar:
+  - Item aparece imediatamente na lista (realtime).
+  - Contador de tópicos no header sobe +1 sem reload.
 
-### B. Auditar os demais hooks realtime e corrigir se necessário
-- `useObjectives`, `useClimate`, `useTrainings`, `useNotifications`, `useDashboard`
-- Se algum usar `Math.random()` ou for chamado em filhos: aplicar mesmo padrão
+## 5. Adicionar ação
+- Em `ActionsList`, digitar: "Atualizar roadmap até sexta", definir `due_date` = próxima sexta.
+- Submit → confirmar item aparece e contador de ações atualiza.
 
-### C. Refatorar `useFeedbacks` no padrão list/mutations
-`Feedback.tsx` chama `useFeedbacks` 4x (uma na página + uma por aba via `FeedList`). Cada uma cria subscription separada — exatamente o bug do PDI. Solução:
-- `useFeedbacksList(filter)` — state + 1 subscription estável
-- `useFeedbackMutations` — `sendFeedback`, `toggleReaction` (sem state)
-- `FeedbackForm` consome `useFeedbackMutations`
-- `FeedList` consome `useFeedbacksList(filter)`
+## 6. Marcar como discutido / concluído
+- Marcar checkbox do tópico recém-criado → confirmar `line-through` e persistência (refresh visual via realtime).
+- Marcar checkbox da ação → mesmo comportamento; contador `X/Y ações` no header sobe.
 
-### D. Refatorar `useOneOnOnes` no padrão list/mutations
-`TopicsList`, `ActionsList`, `MeetingNotesEditor` chamam `useOneOnOnes` só por mutações. Mesmo problema.
-- `useOneOnOnesList` — state + 1 subscription
-- `useOneOnOneMutations` — todas as funções de escrita
+## 7. Validar StatCards em tempo real
+- Sem reload, conferir se KPIs do topo refletem mudanças (ex.: ações concluídas se houver KPI dessa métrica).
 
-## Arquivos
-- editar: `src/hooks/useFeedbacks.ts` (renomear/dividir), `src/hooks/useOneOnOnes.ts` (renomear/dividir)
-- criar: `src/hooks/useFeedbacksList.ts`, `src/hooks/useFeedbackMutations.ts`, `src/hooks/useOneOnOnesList.ts`, `src/hooks/useOneOnOneMutations.ts`
-- editar consumidores: `src/pages/Feedback.tsx`, `src/components/feedback/FeedbackForm.tsx`, `src/components/feedback/FeedbackCard.tsx`, `src/pages/OneOnOne.tsx`, `src/components/oneonone/*.tsx`
-- auditar (corrigir só se tiver problema): `useObjectives`, `useClimate`, `useTrainings`, `useNotifications`, `useDashboard`
-- deletar (se existirem após migração): `src/hooks/useFeedbacks.ts`, `src/hooks/useOneOnOnes.ts`
+## 8. Aba Analytics
+- Clicar em "Analytics" (se tab existir; verificar `Pages/OneOnOne.tsx` durante exploração).
+- Confirmar `OneOnOneFrequencyChart` renderiza barras por semana com pelo menos a semana corrente.
+- Screenshot final.
 
-## Validação
-- DevTools → Network/WS: apenas 1 canal realtime ativo por feature, mesmo abrindo abas/filhos
-- Enviar feedback → KPIs e Analytics atualizam sem reload
-- Adicionar tópico/ação numa 1:1 → card atualiza imediatamente
+## 9. Reportar
+- Antes/depois de tópicos, ações, KPIs e gráfico.
+- Bugs encontrados (ex.: realtime não propagando, canal duplicado, RLS bloqueando insert).
+- Confirmar 1 único canal `oneonone-rt-${user.id}` ativo.
 
-## Próximas etapas
-- Etapa 12 (Polish geral) → Etapa 13 (Segurança final)
+## Riscos
+- Rota pode ser diferente — confirmar em `App.tsx` durante execução.
+- Aba "Analytics" pode não existir na página — se ausente, validar gráfico onde estiver renderizado.
+- Se `useOneOnOnes` for chamado em filhos (`TopicsList`, `ActionsList`, `MeetingNotesEditor`), múltiplas subscriptions ainda existirão mesmo após nome estável — reportar para refatoração list/mutations.
