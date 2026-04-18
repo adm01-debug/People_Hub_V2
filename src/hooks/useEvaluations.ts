@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import { createNotification } from "@/hooks/useNotifications";
 
 export type Cycle = {
   id: string;
@@ -145,6 +146,18 @@ export function useEvaluations() {
         toast({ title: "Erro", description: upd.error.message, variant: "destructive" });
         return false;
       }
+      if (submit) {
+        const ev = evaluations.find((e) => e.id === evaluationId);
+        if (ev?.evaluee_id && ev.evaluee_id !== user?.id) {
+          await createNotification({
+            userId: ev.evaluee_id,
+            type: "evaluation",
+            title: "Nova avaliação recebida",
+            message: "Uma avaliação sobre você foi finalizada.",
+            link: "/avaliacao",
+          });
+        }
+      }
       toast({
         title: submit ? "Avaliação enviada!" : "Rascunho salvo",
         description: submit ? "Obrigado pela sua contribuição." : "Você pode continuar depois.",
@@ -152,7 +165,7 @@ export function useEvaluations() {
       fetchAll();
       return true;
     },
-    [fetchAll]
+    [fetchAll, evaluations, user]
   );
 
   return { cycles, competencies, evaluations, loading, getEvaluationDetails, saveRatings, refetch: fetchAll };

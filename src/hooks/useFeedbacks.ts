@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { createNotification } from "@/hooks/useNotifications";
 import type { Database } from "@/integrations/supabase/types";
 
 export type FeedbackType = Database["public"]["Enums"]["feedback_type"];
@@ -98,6 +99,13 @@ export function useFeedbacks(filter: FeedbackFilter = "all") {
       toast.error("Erro ao enviar feedback");
       return { error: error.message };
     }
+    await createNotification({
+      userId: input.to_id,
+      type: "feedback",
+      title: "Você recebeu um novo feedback",
+      message: input.message.slice(0, 120),
+      link: "/feedback",
+    });
     toast.success("Feedback enviado!");
     return { error: null };
   };

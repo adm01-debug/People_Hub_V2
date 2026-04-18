@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { createNotification } from "@/hooks/useNotifications";
 import type { Database } from "@/integrations/supabase/types";
 
 export type Training = Database["public"]["Tables"]["trainings"]["Row"];
@@ -108,6 +109,15 @@ export function useTrainings() {
     if (error) {
       toast.error("Erro ao atualizar: " + error.message);
       return;
+    }
+    if (isComplete && user) {
+      await createNotification({
+        userId: user.id,
+        type: "training",
+        title: "Curso concluído! 🎉",
+        message: `Parabéns por completar "${training?.title ?? "o curso"}". Seu certificado está disponível.`,
+        link: "/treinamentos",
+      });
     }
     toast.success(isComplete ? "Curso concluído! 🎉" : "Progresso atualizado");
   };
