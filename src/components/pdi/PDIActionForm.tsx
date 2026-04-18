@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus } from "lucide-react";
-import { usePDI } from "@/hooks/usePDI";
+import { usePDIMutations } from "@/hooks/usePDIMutations";
 
 interface Props {
   planId: string;
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function PDIActionForm({ planId, trigger }: Props) {
-  const { createAction } = usePDI();
+  const { createAction } = usePDIMutations();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");

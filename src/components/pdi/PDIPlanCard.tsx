@@ -10,7 +10,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PDIActionForm } from "./PDIActionForm";
 import { PDITimeline } from "./PDITimeline";
-import { usePDI, type PDIPlan } from "@/hooks/usePDI";
+import { usePDIMutations } from "@/hooks/usePDIMutations";
+import type { PDIPlan } from "@/hooks/pdi.types";
 
 const statusBadge = (status: PDIPlan["status"]) => {
   switch (status) {
@@ -30,7 +31,7 @@ interface Props {
 }
 
 export function PDIPlanCard({ plan }: Props) {
-  const { toggleAction, deleteAction, deletePlan, updatePlan } = usePDI();
+  const { toggleAction, deleteAction, deletePlan, updatePlan } = usePDIMutations();
   const [expanded, setExpanded] = useState(true);
   const [view, setView] = useState<"list" | "timeline">("list");
   const initials = plan.employee?.full_name?.split(" ").map((n) => n[0]).slice(0, 2).join("") || "?";

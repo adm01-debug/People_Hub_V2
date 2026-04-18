@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus } from "lucide-react";
-import { usePDI } from "@/hooks/usePDI";
+import { usePDIMutations } from "@/hooks/usePDIMutations";
 
 interface Props {
   trigger?: React.ReactNode;
 }
 
 export function PDIPlanForm({ trigger }: Props) {
-  const { createPlan } = usePDI();
+  const { createPlan } = usePDIMutations();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [focus, setFocus] = useState("");
