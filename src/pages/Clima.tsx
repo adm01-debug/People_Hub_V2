@@ -23,6 +23,7 @@ export default function Clima() {
     isAdmin,
     surveys,
     questions,
+    metricsBySurvey,
     stats,
     enpsHistory,
     hasAnswered,
@@ -46,21 +47,20 @@ export default function Clima() {
     { name: "Detratores (0-6)", value: stats.detractors, color: "hsl(var(--destructive))" },
   ];
 
-  const totalProfiles = stats.activeSurvey
-    ? Math.max(stats.activeSurvey.respondent_count, Math.round((stats.totalRespondents * 100) / Math.max(stats.responseRate, 1)))
-    : 0;
+  const totalProfiles = stats.totalAudience || 0;
 
-  // Average per survey (dimension proxy: each survey scale avg)
+  // Satisfaction per closed/active survey (from server-side aggregated metrics)
   const dimensions = surveys
-    .filter((s) => s.status !== "draft" && s.question_count > 0)
+    .filter((s) => s.status !== "draft")
     .map((s) => {
-      const sQs = questions.filter((q) => q.survey_id === s.id && q.type === "scale");
-      // Compute via passing through stats — simplified: use survey.respondent_count and overall satisfaction
+      const m = metricsBySurvey[s.id];
+      const sat = m?.satisfaction ?? 0;
       return {
         name: s.name,
-        score: s.respondent_count > 0 ? Math.min(100, Math.round((stats.satisfaction / 5) * 100)) : 0,
+        score: sat > 0 ? Math.min(100, Math.round((Number(sat) / 5) * 100)) : 0,
       };
     })
+    .filter((d) => d.score > 0)
     .slice(0, 6);
 
   return (
