@@ -113,6 +113,17 @@ export function NotificationsBell() {
             </div>
           )}
         </ScrollArea>
+        <Separator />
+        <div className="p-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-center text-xs"
+            onClick={() => navigate("/notificacoes")}
+          >
+            Ver todas
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   );

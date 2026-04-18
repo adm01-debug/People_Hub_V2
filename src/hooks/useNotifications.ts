@@ -30,7 +30,8 @@ export async function createNotification(input: {
   if (error) console.warn("createNotification error:", error.message);
 }
 
-export function useNotifications() {
+export function useNotifications(options?: { limit?: number }) {
+  const limit = options?.limit ?? 30;
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,10 +43,10 @@ export function useNotifications() {
       .select("*")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
-      .limit(30);
+      .limit(limit);
     setNotifications((data ?? []) as AppNotification[]);
     setLoading(false);
-  }, [user]);
+  }, [user, limit]);
 
   useEffect(() => {
     load();
