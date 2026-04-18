@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play, List, GitBranch } from "lucide-react";
+import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play, List, GitBranch, AlertTriangle } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
