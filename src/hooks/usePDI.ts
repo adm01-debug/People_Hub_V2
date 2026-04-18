@@ -77,7 +77,7 @@ export function usePDI() {
   useEffect(() => {
     if (!user) return;
     const channel = supabase
-      .channel("pdi-rt")
+      .channel(`pdi-rt-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "pdi_plans" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "pdi_actions" }, () => fetchAll())
       .subscribe();

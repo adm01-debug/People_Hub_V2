@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play } from "lucide-react";
+import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play, List, GitBranch } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +7,9 @@ import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PDIActionForm } from "./PDIActionForm";
+import { PDITimeline } from "./PDITimeline";
 import { usePDI, type PDIPlan } from "@/hooks/usePDI";
 
 const statusBadge = (status: PDIPlan["status"]) => {
@@ -30,6 +32,7 @@ interface Props {
 export function PDIPlanCard({ plan }: Props) {
   const { toggleAction, deleteAction, deletePlan, updatePlan } = usePDI();
   const [expanded, setExpanded] = useState(true);
+  const [view, setView] = useState<"list" | "timeline">("list");
   const initials = plan.employee?.full_name?.split(" ").map((n) => n[0]).slice(0, 2).join("") || "?";
 
   return (
@@ -107,12 +110,29 @@ export function PDIPlanCard({ plan }: Props) {
         </div>
 
         <div className="border-t pt-4">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
             <Button variant="ghost" size="sm" onClick={() => setExpanded((e) => !e)} className="px-2">
               {expanded ? <ChevronUp className="h-4 w-4 mr-1" /> : <ChevronDown className="h-4 w-4 mr-1" />}
               Ações ({plan.actions?.length || 0})
             </Button>
-            <PDIActionForm planId={plan.id} />
+            <div className="flex items-center gap-2">
+              {expanded && (plan.actions?.length || 0) > 0 && (
+                <ToggleGroup
+                  type="single"
+                  value={view}
+                  onValueChange={(v) => v && setView(v as "list" | "timeline")}
+                  size="sm"
+                >
+                  <ToggleGroupItem value="list" aria-label="Lista">
+                    <List className="h-4 w-4" />
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="timeline" aria-label="Timeline">
+                    <GitBranch className="h-4 w-4" />
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              )}
+              <PDIActionForm planId={plan.id} />
+            </div>
           </div>
           {expanded && (
             <div className="space-y-2">
@@ -120,6 +140,8 @@ export function PDIPlanCard({ plan }: Props) {
                 <p className="text-sm text-muted-foreground text-center py-4">
                   Nenhuma ação ainda. Adicione a primeira para acompanhar o progresso.
                 </p>
+              ) : view === "timeline" ? (
+                <PDITimeline actions={plan.actions || []} />
               ) : (
                 plan.actions?.map((a) => (
                   <div key={a.id} className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 group">
