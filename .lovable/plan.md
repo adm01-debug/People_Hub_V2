@@ -1,49 +1,56 @@
 
-User wants browser E2E testing of the Feedback flow. Read-only mode — must plan for default-mode browser execution.
+User quer prevenir o bug que causou o problema do PDI (e provavelmente do Feedback): canais realtime com nome `Math.random()` causam re-subscriptions e perda de eventos quando o mesmo hook é instanciado várias vezes na árvore.
 
-# Plano — Teste E2E do módulo Feedback
+## Diagnóstico
+Hooks com `Math.random()` no nome do canal (gera novo nome a cada render do `useEffect` se as deps mudam, e cria N canais quando hook é usado em N componentes):
+- `useFeedbacks` — `feedbacks-rt-${Math.random()}` ❌
+- `useOneOnOnes` — `oneonone-rt-${Math.random()}` ❌
 
-## 1. Estado inicial
-- `navigate_to_sandbox` para `/feedback`
-- Se aparecer login, parar e pedir ao usuário para autenticar no preview
-- Screenshot: confirmar StatCards (Mês/Enviados/Recebidos/Elogios%), formulário "Enviar Feedback" e tabs (Feed/Recebidos/Enviados/Analytics)
-- Capturar números iniciais dos 4 StatCards
+Hooks já estáveis (nome determinístico baseado em `user.id`):
+- `usePDIList` — `pdi-list-rt-${user.id}` ✅
+- `useEvaluationsList` — `evaluations-list-rt-${user.id}` ✅
+- `useObjectives` — verificar
+- `useClimate`, `useTrainings`, `useNotifications`, `useDashboard` — verificar
 
-## 2. Aba Analytics — baseline
-- Clicar em "Analytics" → screenshot dos gráficos `FeedbackCharts` (barras por tipo + linha semanal)
-- Anotar contagens visíveis para comparar depois
+## Padrão a aplicar
 
-## 3. Enviar 3 feedbacks (voltar ao Feed)
-Para cada um, no `FeedbackForm`:
-1. Selecionar destinatário (qualquer perfil exceto o usuário logado — provavelmente "Ana Silva (demo)" ou "Carlos Mendes (demo)")
-2. Clicar no botão do tipo
-3. Preencher mensagem (≥10 caracteres) e clicar Enviar
+1. **Nome de canal determinístico**: `${feature}-rt-${user.id}` (ou `${feature}-rt-global` se não depende de user)
+2. **Guard anti-double-subscribe** (StrictMode-safe): cleanup retorna `removeChannel`
+3. **Hook chamado em vários componentes**: refatorar para padrão `useXList` (state + realtime, 1 instância) + `useXMutations` (sem state, sem subscription) — igual fizemos no PDI
 
-| # | Tipo | Mensagem |
-|---|------|----------|
-| 1 | praise | "Excelente condução do projeto, parabéns pela entrega!" |
-| 2 | constructive | "Sugiro alinharmos prazos antes da próxima sprint." |
-| 3 | suggestion | "Que tal criarmos uma retro mensal do squad?" |
+## Escopo
 
-Após cada envio: confirmar toast de sucesso e que o card aparece no Feed.
+### A. Substituir `Math.random()` por nomes estáveis
+- `useFeedbacks`: canal `feedbacks-rt-${user.id}-${filter}`
+- `useOneOnOnes`: canal `oneonone-rt-${user.id}`
 
-## 4. Validar realtime nos StatCards
-- "Feedbacks no Mês" deve subir +3
-- "Enviados por Você" deve subir +3
-- "Elogios no Mês %" deve recalcular incluindo o novo praise
-- Sem reload da página
+### B. Auditar os demais hooks realtime e corrigir se necessário
+- `useObjectives`, `useClimate`, `useTrainings`, `useNotifications`, `useDashboard`
+- Se algum usar `Math.random()` ou for chamado em filhos: aplicar mesmo padrão
 
-## 5. Validar aba Analytics em tempo real
-- Clicar em "Analytics" sem refresh
-- Gráfico "Feedbacks por tipo": Elogio +1, Construtivo +1, Sugestão +1
-- Gráfico "Evolução semanal": semana atual com `enviados` +3
-- Screenshot final
+### C. Refatorar `useFeedbacks` no padrão list/mutations
+`Feedback.tsx` chama `useFeedbacks` 4x (uma na página + uma por aba via `FeedList`). Cada uma cria subscription separada — exatamente o bug do PDI. Solução:
+- `useFeedbacksList(filter)` — state + 1 subscription estável
+- `useFeedbackMutations` — `sendFeedback`, `toggleReaction` (sem state)
+- `FeedbackForm` consome `useFeedbackMutations`
+- `FeedList` consome `useFeedbacksList(filter)`
 
-## 6. Reportar
-- Antes/depois dos KPIs e gráficos
-- Quaisquer bugs (ex.: StatCards não atualizando — `useFeedbacks("all")` precisa de subscription realtime)
-- Confirmar que channel realtime de `feedbacks` está ativo
+### D. Refatorar `useOneOnOnes` no padrão list/mutations
+`TopicsList`, `ActionsList`, `MeetingNotesEditor` chamam `useOneOnOnes` só por mutações. Mesmo problema.
+- `useOneOnOnesList` — state + 1 subscription
+- `useOneOnOneMutations` — todas as funções de escrita
 
-## Riscos prováveis
-- `useFeedbacks` pode usar instâncias separadas por filtro ("all", "received", "sent") → mesmo bug latente do `usePDI`. Se KPIs não atualizarem, reportar para refatoração list/mutations.
-- Se nenhum profile estiver disponível além do logado, seed demo já cria Ana e Carlos via `seed_first_user_data`.
+## Arquivos
+- editar: `src/hooks/useFeedbacks.ts` (renomear/dividir), `src/hooks/useOneOnOnes.ts` (renomear/dividir)
+- criar: `src/hooks/useFeedbacksList.ts`, `src/hooks/useFeedbackMutations.ts`, `src/hooks/useOneOnOnesList.ts`, `src/hooks/useOneOnOneMutations.ts`
+- editar consumidores: `src/pages/Feedback.tsx`, `src/components/feedback/FeedbackForm.tsx`, `src/components/feedback/FeedbackCard.tsx`, `src/pages/OneOnOne.tsx`, `src/components/oneonone/*.tsx`
+- auditar (corrigir só se tiver problema): `useObjectives`, `useClimate`, `useTrainings`, `useNotifications`, `useDashboard`
+- deletar (se existirem após migração): `src/hooks/useFeedbacks.ts`, `src/hooks/useOneOnOnes.ts`
+
+## Validação
+- DevTools → Network/WS: apenas 1 canal realtime ativo por feature, mesmo abrindo abas/filhos
+- Enviar feedback → KPIs e Analytics atualizam sem reload
+- Adicionar tópico/ação numa 1:1 → card atualiza imediatamente
+
+## Próximas etapas
+- Etapa 12 (Polish geral) → Etapa 13 (Segurança final)
