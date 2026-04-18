@@ -35,6 +35,11 @@ export function PDIPlanCard({ plan }: Props) {
   const [expanded, setExpanded] = useState(true);
   const [view, setView] = useState<"list" | "timeline">("list");
   const initials = plan.employee?.full_name?.split(" ").map((n) => n[0]).slice(0, 2).join("") || "?";
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const overdueCount = (plan.actions || []).filter(
+    (a) => !a.completed && a.due_date && new Date(a.due_date) < today
+  ).length;
 
   return (
     <Card className="shadow-card hover:shadow-lg transition-shadow">
@@ -47,7 +52,15 @@ export function PDIPlanCard({ plan }: Props) {
             <div>
               <h3 className="font-semibold">{plan.employee?.full_name}</h3>
               <p className="text-sm text-muted-foreground">{plan.employee?.job_title || "—"}</p>
-              <div className="mt-2">{statusBadge(plan.status)}</div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {statusBadge(plan.status)}
+                {overdueCount > 0 && (
+                  <Badge variant="destructive" className="animate-pulse gap-1">
+                    <AlertTriangle className="h-3 w-3" />
+                    {overdueCount} {overdueCount === 1 ? "atrasada" : "atrasadas"}
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
 
