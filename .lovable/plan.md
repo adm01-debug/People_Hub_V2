@@ -1,40 +1,33 @@
 
-User wants Etapa 4 next (Etapas 1-3 done + seed done). Plan concise.
+User says Etapa 2 but Etapas 1-4 already done. Schema is complete (all tables exist). Next is Etapa 5 (OKRs). I'll plan that.
 
-# Etapa 4 — Conectar Avaliações de Desempenho ao banco
+# Etapa 5 — Conectar Metas/OKRs ao banco
 
-## Hook `useEvaluations` (`src/hooks/useEvaluations.ts`)
-- `cycles`: lista ciclos (`evaluation_cycles`) — ativo destacado
-- `myEvaluations`: avaliações onde sou `evaluator_id` ou `evaluee_id` (filtrar por ciclo)
-- `competencies`: lista global
-- `getEvaluation(id)`: busca avaliação + ratings + perfis (evaluator/evaluee)
-- Mutations:
-  - `saveRatings({ evaluationId, ratings: [{ competency_id, rating, comment }] })` — upsert em `evaluation_ratings`
-  - `submitEvaluation(id)` — set status `submitted`, `submitted_at = now()`, calcula `overall_score` (média)
-  - `createEvaluation` (admin) — dispara avaliações para um ciclo
+Schema já existe (`objectives`, `key_results`, `key_result_updates`) com triggers de progresso automático. Vou conectar a UI.
 
-## Componente `EvaluationForm.tsx` (atualizar)
-- Carrega competências + ratings existentes
-- Slider 1–5 por competência com label semântico (Insatisfatório → Excepcional)
-- Textarea de comentário por competência (opcional)
-- Comentário geral
-- Botão "Salvar rascunho" (mantém status `in_progress`) e "Enviar" (status `submitted`)
-- Validação: todas competências preenchidas para enviar
-- Skeleton enquanto carrega, toast em sucesso/erro
+## Hook `useObjectives` (`src/hooks/useObjectives.ts`)
+- `objectives`: lista com KRs aninhados, filtrável por escopo (meus / time / empresa) e período
+- `createObjective({ title, description, scope, period, team })`
+- `updateObjective` / `deleteObjective`
+- `createKeyResult({ objective_id, title, metric, start_value, target_value })`
+- `updateKeyResultProgress({ kr_id, new_value, comment })` → insere em `key_result_updates` (trigger recalcula progresso do KR e do objetivo)
+- `deleteKeyResult`
+- Realtime em `objectives`, `key_results`, `key_result_updates`
 
-## Página `Avaliacao.tsx` (atualizar)
-- **Header**: ciclo ativo (nome, datas, dias restantes)
-- **Tabs**:
-  - *Pendentes*: avaliações onde sou evaluator com status `pending`/`in_progress` → cards com botão "Avaliar" → abre `EvaluationForm` em dialog/sheet
-  - *Recebidas*: avaliações onde sou evaluee com status `submitted` → mostra notas e comentários
-  - *Histórico*: ciclos anteriores
-- **Stats**: % concluídas, total pendentes, score médio recebido
-- **Gráficos** (Recharts, dados reais):
-  - Radar de competências do ciclo atual (média recebida)
-  - Barra: distribuição de notas por competência
+## Componentes novos
+- **`ObjectiveForm.tsx`** — dialog: título, descrição, escopo (individual/team/company), período (Q1 2026, etc.), team (se aplicável). Validação zod.
+- **`KeyResultForm.tsx`** — dialog dentro do objetivo: título, métrica (%, R$, número), start/target/current.
+- **`KRProgressDialog.tsx`** — atualizar progresso: novo valor + comentário, mostra histórico das últimas atualizações.
+- **`ObjectiveCard.tsx`** — card expansível: header com progresso (Progress bar + %), KRs listados com mini-progress, botões de ação.
 
-## Realtime
-- Subscription em `evaluations` e `evaluation_ratings` para refetch quando status mudar
+## Página `Metas.tsx` (refatorar)
+- **Header**: filtros de período (select) e escopo (tabs: Meus / Time / Empresa)
+- **Stats**: total de objetivos, % progresso médio, KRs no prazo, KRs em risco (progresso < esperado pelo tempo)
+- **Lista**: cards de objetivos agrupados por status (Em andamento / Concluídos / Em risco / Não iniciados)
+- **Gráficos** (Recharts):
+  - Barra horizontal: progresso por objetivo
+  - Linha: evolução do progresso médio ao longo do trimestre (de `key_result_updates`)
+  - Donut: distribuição por status
 
-## Após Etapa 4
-Sigo direto: 5 (OKRs) → 6 (PDI) → 7 (1:1) → 8 (Clima) → 9 (Treinamentos) → 10 (Dashboard real) → 11 (Notificações) → 12 (Polish) → 13 (Segurança final). Sem pausas.
+## Próximas (sem pausa)
+6. PDI → 7. 1:1 → 8. Clima → 9. Treinamentos → 10. Dashboard real → 11. Notificações → 12. Polish → 13. Segurança final.
