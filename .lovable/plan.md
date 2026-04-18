@@ -1,50 +1,49 @@
 
-User wants to split `useEvaluations` so the list and detail concerns don't both ship the realtime subscription + heavy joined query when the form just needs one record.
+User wants browser testing of PDI flow. This is read-only mode — can't run browser tools. Need to plan it.
 
-Current structure:
-- `useEvaluations()` returns: cycles, competencies, evaluations list, getEvaluationDetails, saveRatings, refetch
-- Subscribes to `evaluations` + `evaluation_ratings` realtime
-- `EvaluationForm` calls `useEvaluations()` only to use `competencies`, `getEvaluationDetails`, `saveRatings` — but pays for the full list query + realtime + notification logic
+Plan:
+1. Navigate to /pdi (logged-in session in preview)
+2. If not logged in, ask user to log in first
+3. Verify page renders with at least one PDI plan with an overdue action
+4. Toggle view from List to Timeline, screenshot
+5. Toggle back to List
+6. Find an overdue action checkbox, capture initial progress %
+7. Mark it complete
+8. Verify progress bar updates (recalc_pdi_progress trigger should fire)
+9. Report findings
 
-Issue: when form opens, two `useEvaluations` instances mount (page + form) → duplicate list fetch, duplicate realtime channel, duplicate competencies fetch.
+If no PDI/overdue action exists for the test user, report that and suggest seeding one.
 
-Consumers of `useEvaluations` today:
-- `src/pages/Avaliacao.tsx` — needs list + cycles + competencies (for stats)
-- `src/components/evaluation/EvaluationForm.tsx` — needs competencies + getEvaluationDetails + saveRatings
+# Plano — Teste E2E do fluxo PDI
 
-# Plano — Refatorar useEvaluations em hooks separados
+## 1. Navegação e estado inicial
+- `navigate_to_sandbox` para `/pdi`
+- Se aparecer tela de login: parar e pedir ao usuário para fazer login no preview
+- Screenshot inicial: confirmar KPIs, abas (Meus planos / Liderados / Analytics) e ao menos um card de PDI
 
-## 1. Novo `useEvaluationsList` (renomeia o atual)
-`src/hooks/useEvaluationsList.ts`:
-- Mantém: cycles, competencies, evaluations list, loading, refetch
-- Mantém: realtime em `evaluations` + `evaluation_ratings`
-- Remove: `getEvaluationDetails`, `saveRatings`
+## 2. Verificar dados de teste
+- Confirmar que existe um plano com ação atrasada (`due_date < hoje` e `completed = false`)
+- Se não houver, reportar e sugerir seed
 
-## 2. Novo `useEvaluationDetail(evaluationId)`
-`src/hooks/useEvaluationDetail.ts`:
-- Recebe `evaluationId` como argumento
-- Estados: `evaluation`, `ratings`, `competencies` (busca só as competências, não a lista geral), `loading`, `saving`
-- Função `save(ratings, generalComment, submit)` — move a lógica de `saveRatings` pra cá; dispara notification ao avaliado
-- Sem realtime (form é sessão de edição curta; refresh manual ao abrir basta)
-- `refetch()` para recarregar após save
+## 3. Alternar Lista ↔ Timeline
+- Localizar `ToggleGroup` (List / GitBranch icons)
+- Clicar em Timeline → screenshot do `PDITimeline`
+- Clicar em List → screenshot voltando à lista de checkboxes
 
-## 3. Atualizar consumidores
-- `src/pages/Avaliacao.tsx`: trocar `useEvaluations` → `useEvaluationsList`
-- `src/components/evaluation/EvaluationForm.tsx`: trocar `useEvaluations` → `useEvaluationDetail(evaluationId)`; simplifica o `useEffect` inicial (o hook já carrega)
+## 4. Marcar ação atrasada como concluída
+- Anotar o % de progresso atual do plano (`Progress` bar + texto)
+- Clicar no checkbox da ação atrasada
+- Aguardar realtime/refetch
+- Verificar:
+  - Texto da ação fica riscado
+  - % de progresso aumentou (trigger `recalc_pdi_progress` no banco)
+  - KPIs do topo (Concluídas/Pendentes/Taxa) refletem a mudança
 
-## 4. Remover `useEvaluations.ts` antigo
-Após migração, deletar o arquivo. Manter exports de tipos (`Cycle`, `Competency`, `EvaluationRow`, `Rating`) num arquivo `src/hooks/evaluations.types.ts` reutilizado por ambos.
+## 5. Reportar
+- Screenshot final mostrando antes/depois
+- Listar o que funcionou e qualquer bug encontrado
 
-## Arquivos
-- criar: `src/hooks/useEvaluationsList.ts`, `src/hooks/useEvaluationDetail.ts`, `src/hooks/evaluations.types.ts`
-- editar: `src/pages/Avaliacao.tsx`, `src/components/evaluation/EvaluationForm.tsx`
-- deletar: `src/hooks/useEvaluations.ts`
-
-## Validação
-- Abrir `/avaliacao`: lista carrega normalmente, 1 só canal realtime
-- Abrir um formulário: form carrega competências + dados, sem duplicar lista nem subscription
-- Salvar rascunho / enviar avaliação continua funcionando, notificação ao avaliado dispara
-- Após enviar, lista da página principal atualiza via realtime (subscription do List dispara)
-
-## Próximas etapas
-12 Polish → 13 Segurança final.
+## Observação técnica
+- O recálculo é automático via trigger SQL — não há lógica client-side
+- `usePDI` tem realtime em `pdi_plans` + `pdi_actions`, então a UI deve atualizar sozinha após o `update`
+- Se o progresso não atualizar visualmente, possíveis causas: trigger não criado, realtime não habilitado para `pdi_plans`, ou cache do hook
