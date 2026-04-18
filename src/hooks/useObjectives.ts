@@ -83,8 +83,11 @@ export function useObjectives(filters?: { scope?: "mine" | "team" | "company" | 
   }, [fetchAll]);
 
   useEffect(() => {
+    if (!user) return;
+    const scopeKey = filters?.scope ?? "all";
+    const periodKey = filters?.period ?? "all";
     const ch = supabase
-      .channel(`objectives-realtime-${Math.random().toString(36).slice(2)}`)
+      .channel(`objectives-rt-${user.id}-${scopeKey}-${periodKey}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_result_updates" }, () => fetchAll())
@@ -92,7 +95,7 @@ export function useObjectives(filters?: { scope?: "mine" | "team" | "company" | 
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [fetchAll]);
+  }, [user, filters?.scope, filters?.period, fetchAll]);
 
   const createObjective = async (input: {
     title: string;

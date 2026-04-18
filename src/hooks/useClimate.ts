@@ -93,7 +93,7 @@ export function useClimate() {
     fetchAll();
 
     const channel = supabase
-      .channel(`climate-rt-${Math.random().toString(36).slice(2)}`)
+      .channel(`climate-rt-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "climate_surveys" }, fetchAll)
       .on("postgres_changes", { event: "*", schema: "public", table: "survey_questions" }, fetchAll)
       .on("postgres_changes", { event: "*", schema: "public", table: "survey_responses" }, fetchAll)

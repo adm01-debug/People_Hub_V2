@@ -93,7 +93,7 @@ export function useOneOnOnes() {
   useEffect(() => {
     if (!user) return;
     const ch = supabase
-      .channel(`oneonone-rt-${Math.random().toString(36).slice(2)}`)
+      .channel(`oneonone-rt-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_ones" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_one_topics" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_one_actions" }, () => load())

@@ -374,7 +374,7 @@ export function useDashboard() {
   useEffect(() => {
     if (!user) return;
     const ch = supabase
-      .channel(`dashboard-rt-${Math.random().toString(36).slice(2)}`)
+      .channel(`dashboard-rt-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => load())
