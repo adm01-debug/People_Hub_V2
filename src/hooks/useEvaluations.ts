@@ -80,7 +80,7 @@ export function useEvaluations() {
   useEffect(() => {
     if (!user) return;
     const channel = supabase
-      .channel("evaluations-rt")
+      .channel(`evaluations-rt-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "evaluations" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "evaluation_ratings" }, () => fetchAll())
       .subscribe();
