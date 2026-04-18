@@ -43,9 +43,9 @@ export function FeedbackForm({ onSent }: { onSent?: () => void }) {
     defaultValues: { to_id: "", type: "praise", message: "", is_public: true },
   });
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = form.handleSubmit(async (values) => {
     setSubmitting(true);
-    const { error } = await sendFeedback(values);
+    const { error } = await sendFeedback(values as FormValues);
     setSubmitting(false);
     if (!error) {
       form.reset({ to_id: "", type: "praise", message: "", is_public: true });
