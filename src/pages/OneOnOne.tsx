@@ -10,6 +10,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useOneOnOnes } from "@/hooks/useOneOnOnes";
 import { OneOnOneCard, OneOnOneForm } from "@/components/oneonone";
 import { OneOnOneFrequencyChart } from "@/components/charts";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 
 function getInitials(name: string) {
   return name.split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase();
@@ -175,19 +177,29 @@ export default function OneOnOne() {
 
           <TabsContent value="upcoming" className="space-y-4">
             {loading ? (
-              <p className="text-muted-foreground">Carregando...</p>
+              <div className="grid gap-4">
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-32 w-full" />)}
+              </div>
             ) : upcoming.length === 0 ? (
-              <Card className="shadow-card"><CardContent className="p-10 text-center text-muted-foreground">
-                Nenhuma 1:1 agendada. Que tal marcar uma com seu time?
-              </CardContent></Card>
+              <EmptyState
+                icon={Calendar}
+                title="Nenhuma 1:1 agendada"
+                description="Marque uma reunião com seu time para começar a fortalecer o relacionamento."
+              />
             ) : (
               <div className="grid gap-4">{upcoming.map(renderCard)}</div>
             )}
           </TabsContent>
 
           <TabsContent value="past" className="space-y-4">
-            {past.length === 0 ? (
-              <Card className="shadow-card"><CardContent className="p-10 text-center text-muted-foreground">Sem histórico ainda.</CardContent></Card>
+            {loading ? (
+              <Skeleton className="h-32 w-full" />
+            ) : past.length === 0 ? (
+              <EmptyState
+                icon={CheckCircle2}
+                title="Sem histórico ainda"
+                description="As 1:1s realizadas aparecerão aqui."
+              />
             ) : (
               <div className="grid gap-4">{past.map(renderCard)}</div>
             )}
