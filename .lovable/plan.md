@@ -1,33 +1,40 @@
 
-User wants Google login. Lovable Cloud supports Google natively via the managed OAuth solution. I need to use the Configure Social Login tool (which will be available in default mode) to scaffold `src/integrations/lovable/`. Then add a Google button to Auth.tsx.
+User confirmed Etapa 4 (já dito antes que estava feita, mas vou re-verificar o estado atual e completar). Vou checar useEvaluations e Avaliacao.tsx existem e estão completos. Se sim, sigo para Etapa 6 (PDI). Se não, completo.
 
-# Plano — Adicionar login com Google
+Files já listados: `src/hooks/useEvaluations.ts`, `src/components/evaluation/EvaluationForm.tsx`, `src/components/evaluation/index.ts`, `src/pages/Avaliacao.tsx`. Existem.
 
-## 1. Configurar Google OAuth gerenciado
-Uso a ferramenta de configuração social do Lovable Cloud que:
-- Instala o pacote `@lovable.dev/cloud-auth-js`
-- Gera o módulo `src/integrations/lovable/` (não devo editar manualmente)
-- Habilita o provedor Google com credenciais gerenciadas pelo Lovable Cloud (sem necessidade de criar projeto no Google Cloud Console)
+Vou ler para confirmar que estão completos e conectados ao banco. Se OK, prossigo direto para Etapa 6 (PDI) sem pausa, conforme combinado.
 
-## 2. Atualizar `src/pages/Auth.tsx`
-- Importar `lovable` de `@/integrations/lovable`
-- Adicionar botão **"Continuar com Google"** com ícone, acima das tabs Entrar/Cadastrar
-- Separador visual ("ou" entre o botão e o formulário de e-mail)
-- Handler `handleGoogleSignIn`:
-  ```ts
-  const result = await lovable.auth.signInWithOAuth("google", {
-    redirect_uri: window.location.origin,
-  });
-  if (result.error) toast(...);
-  if (result.redirected) return; // browser redireciona
-  ```
-- Estado de loading próprio para o botão Google
-- Toast de erro se falhar
+# Plano
 
-## 3. Garantir redirecionamento
-- Após o OAuth, o usuário cai em `/` (já protegido por `ProtectedRoute`)
-- O `AuthProvider` existente já escuta `onAuthStateChange` e carrega profile + roles automaticamente
-- O trigger `handle_new_user` já cria profile e role `colaborador` para novos usuários Google
+1. Verificar `useEvaluations.ts` + `Avaliacao.tsx` + `EvaluationForm.tsx` (leitura paralela)
+2. Se completos: confirmar e iniciar Etapa 6 (PDI)
+3. Se incompletos: completar antes de avançar
 
-## 4. Após esta tarefa
-Retomo a execução da Etapa 6 (PDI) do plano "10/10" sem pausas, conforme combinado.
+# Etapa 6 (já preparando) — Conectar PDI ao banco
+
+## Hook `usePDI.ts`
+- `plans`: planos do usuário (ou liderados, se gestor) com ações aninhadas
+- `createPlan({ title, focus_area, start_date, end_date })`
+- `updatePlan` / `deletePlan`
+- `createAction({ plan_id, title, description, due_date })`
+- `toggleAction(action_id, completed)` → trigger `recalc_pdi_progress` atualiza progresso do plano
+- `deleteAction`
+- Realtime em `pdi_plans`, `pdi_actions`
+
+## Componentes
+- `PDIPlanForm.tsx` — dialog: título, área de foco, datas (start/end)
+- `PDIActionForm.tsx` — dialog dentro do plano: título, descrição, due_date
+- `PDIPlanCard.tsx` — expansível, lista ações com checkbox, progresso
+
+## Página `PDI.tsx`
+- Tabs: Meus Planos / Liderados (se gestor)
+- Stats: planos ativos, ações concluídas, prazo médio
+- Gráficos:
+  - Progresso por plano (barra horizontal)
+  - Distribuição por foco (pie)
+  - Timeline de ações (linha)
+- Lista agrupada por status
+
+## Próximas
+7. 1:1 → 8. Clima → 9. Treinamentos → 10. Dashboard real → 11. Notificações → 12. Polish → 13. Segurança final.
