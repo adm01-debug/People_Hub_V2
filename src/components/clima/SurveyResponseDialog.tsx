@@ -28,11 +28,11 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
     setAnswers((prev) => ({ ...prev, [qid]: val }));
   };
 
+  // Text questions are optional; numeric (scale/enps) questions are required.
   const allAnswered = surveyQuestions.every((q) => {
+    if (q.type === "text") return true;
     const a = answers[q.id];
-    if (!a) return false;
-    if (q.type === "text") return !!a.text_value?.trim();
-    return a.numeric_value !== undefined;
+    return !!a && a.numeric_value !== undefined;
   });
 
   const handleSubmit = async () => {
