@@ -39,13 +39,13 @@ export function FeedbackForm({ onSent }: { onSent?: () => void }) {
   const [submitting, setSubmitting] = useState(false);
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as never,
     defaultValues: { to_id: "", type: "praise", message: "", is_public: true },
   });
 
   const onSubmit = form.handleSubmit(async (values) => {
     setSubmitting(true);
-    const { error } = await sendFeedback(values as FormValues);
+    const { error } = await sendFeedback(values);
     setSubmitting(false);
     if (!error) {
       form.reset({ to_id: "", type: "praise", message: "", is_public: true });
