@@ -14,6 +14,720 @@ export type Database = {
   }
   public: {
     Tables: {
+      climate_surveys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_date: string
+          id: string
+          is_anonymous: boolean
+          name: string
+          start_date: string
+          status: Database["public"]["Enums"]["survey_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date: string
+          id?: string
+          is_anonymous?: boolean
+          name: string
+          start_date: string
+          status?: Database["public"]["Enums"]["survey_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string
+          id?: string
+          is_anonymous?: boolean
+          name?: string
+          start_date?: string
+          status?: Database["public"]["Enums"]["survey_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "climate_surveys_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      competencies: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      evaluation_cycles: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_date: string
+          id: string
+          name: string
+          start_date: string
+          status: Database["public"]["Enums"]["cycle_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date: string
+          id?: string
+          name: string
+          start_date: string
+          status?: Database["public"]["Enums"]["cycle_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string
+          id?: string
+          name?: string
+          start_date?: string
+          status?: Database["public"]["Enums"]["cycle_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evaluation_cycles_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evaluation_ratings: {
+        Row: {
+          comment: string | null
+          competency_id: string
+          created_at: string
+          evaluation_id: string
+          id: string
+          rating: number
+        }
+        Insert: {
+          comment?: string | null
+          competency_id: string
+          created_at?: string
+          evaluation_id: string
+          id?: string
+          rating: number
+        }
+        Update: {
+          comment?: string | null
+          competency_id?: string
+          created_at?: string
+          evaluation_id?: string
+          id?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evaluation_ratings_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evaluation_ratings_evaluation_id_fkey"
+            columns: ["evaluation_id"]
+            isOneToOne: false
+            referencedRelation: "evaluations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      evaluations: {
+        Row: {
+          created_at: string
+          cycle_id: string
+          evaluator_id: string
+          evaluee_id: string
+          general_comment: string | null
+          id: string
+          overall_score: number | null
+          status: Database["public"]["Enums"]["evaluation_status"]
+          submitted_at: string | null
+          type: Database["public"]["Enums"]["evaluation_type"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cycle_id: string
+          evaluator_id: string
+          evaluee_id: string
+          general_comment?: string | null
+          id?: string
+          overall_score?: number | null
+          status?: Database["public"]["Enums"]["evaluation_status"]
+          submitted_at?: string | null
+          type: Database["public"]["Enums"]["evaluation_type"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cycle_id?: string
+          evaluator_id?: string
+          evaluee_id?: string
+          general_comment?: string | null
+          id?: string
+          overall_score?: number | null
+          status?: Database["public"]["Enums"]["evaluation_status"]
+          submitted_at?: string | null
+          type?: Database["public"]["Enums"]["evaluation_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evaluations_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "evaluation_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evaluations_evaluator_id_fkey"
+            columns: ["evaluator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evaluations_evaluee_id_fkey"
+            columns: ["evaluee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedback_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          feedback_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          feedback_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          feedback_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_reactions_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: false
+            referencedRelation: "feedbacks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feedback_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feedbacks: {
+        Row: {
+          created_at: string
+          from_id: string
+          id: string
+          is_public: boolean
+          message: string
+          to_id: string
+          type: Database["public"]["Enums"]["feedback_type"]
+        }
+        Insert: {
+          created_at?: string
+          from_id: string
+          id?: string
+          is_public?: boolean
+          message: string
+          to_id: string
+          type: Database["public"]["Enums"]["feedback_type"]
+        }
+        Update: {
+          created_at?: string
+          from_id?: string
+          id?: string
+          is_public?: boolean
+          message?: string
+          to_id?: string
+          type?: Database["public"]["Enums"]["feedback_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedbacks_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feedbacks_to_id_fkey"
+            columns: ["to_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      key_result_updates: {
+        Row: {
+          comment: string | null
+          created_at: string
+          id: string
+          key_result_id: string
+          new_value: number
+          previous_value: number
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          key_result_id: string
+          new_value: number
+          previous_value: number
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          id?: string
+          key_result_id?: string
+          new_value?: number
+          previous_value?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "key_result_updates_key_result_id_fkey"
+            columns: ["key_result_id"]
+            isOneToOne: false
+            referencedRelation: "key_results"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "key_result_updates_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      key_results: {
+        Row: {
+          created_at: string
+          current_value: number
+          id: string
+          metric: string | null
+          objective_id: string
+          progress: number
+          start_value: number
+          target_value: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_value?: number
+          id?: string
+          metric?: string | null
+          objective_id: string
+          progress?: number
+          start_value?: number
+          target_value: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_value?: number
+          id?: string
+          metric?: string | null
+          objective_id?: string
+          progress?: number
+          start_value?: number
+          target_value?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "key_results_objective_id_fkey"
+            columns: ["objective_id"]
+            isOneToOne: false
+            referencedRelation: "objectives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          link: string | null
+          message: string | null
+          read: boolean
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          link?: string | null
+          message?: string | null
+          read?: boolean
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          link?: string | null
+          message?: string | null
+          read?: boolean
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      objectives: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          owner_id: string
+          period: string
+          progress: number
+          scope: Database["public"]["Enums"]["objective_scope"]
+          status: Database["public"]["Enums"]["objective_status"]
+          team: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          owner_id: string
+          period: string
+          progress?: number
+          scope?: Database["public"]["Enums"]["objective_scope"]
+          status?: Database["public"]["Enums"]["objective_status"]
+          team?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          owner_id?: string
+          period?: string
+          progress?: number
+          scope?: Database["public"]["Enums"]["objective_scope"]
+          status?: Database["public"]["Enums"]["objective_status"]
+          team?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "objectives_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      one_on_one_actions: {
+        Row: {
+          assignee_id: string | null
+          completed: boolean
+          created_at: string
+          due_date: string | null
+          id: string
+          meeting_id: string
+          title: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          completed?: boolean
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          meeting_id: string
+          title: string
+        }
+        Update: {
+          assignee_id?: string | null
+          completed?: boolean
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          meeting_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "one_on_one_actions_assignee_id_fkey"
+            columns: ["assignee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "one_on_one_actions_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "one_on_ones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      one_on_one_topics: {
+        Row: {
+          created_at: string
+          created_by: string
+          discussed: boolean
+          id: string
+          meeting_id: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          discussed?: boolean
+          id?: string
+          meeting_id: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          discussed?: boolean
+          id?: string
+          meeting_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "one_on_one_topics_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "one_on_one_topics_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "one_on_ones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      one_on_ones: {
+        Row: {
+          created_at: string
+          duration_minutes: number
+          id: string
+          manager_id: string
+          notes: string | null
+          report_id: string
+          scheduled_at: string
+          status: Database["public"]["Enums"]["meeting_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          manager_id: string
+          notes?: string | null
+          report_id: string
+          scheduled_at: string
+          status?: Database["public"]["Enums"]["meeting_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          manager_id?: string
+          notes?: string | null
+          report_id?: string
+          scheduled_at?: string
+          status?: Database["public"]["Enums"]["meeting_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "one_on_ones_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "one_on_ones_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pdi_actions: {
+        Row: {
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          plan_id: string
+          title: string
+        }
+        Insert: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          plan_id: string
+          title: string
+        }
+        Update: {
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          plan_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pdi_actions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "pdi_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pdi_plans: {
+        Row: {
+          created_at: string
+          employee_id: string
+          end_date: string
+          focus_area: string | null
+          id: string
+          progress: number
+          start_date: string
+          status: Database["public"]["Enums"]["pdi_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          end_date: string
+          focus_area?: string | null
+          id?: string
+          progress?: number
+          start_date: string
+          status?: Database["public"]["Enums"]["pdi_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          end_date?: string
+          focus_area?: string | null
+          id?: string
+          progress?: number
+          start_date?: string
+          status?: Database["public"]["Enums"]["pdi_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pdi_plans_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -58,6 +772,180 @@ export type Database = {
           },
         ]
       }
+      survey_questions: {
+        Row: {
+          created_at: string
+          id: string
+          options: Json | null
+          position: number
+          survey_id: string
+          text: string
+          type: Database["public"]["Enums"]["question_type"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          options?: Json | null
+          position?: number
+          survey_id: string
+          text: string
+          type: Database["public"]["Enums"]["question_type"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          options?: Json | null
+          position?: number
+          survey_id?: string
+          text?: string
+          type?: Database["public"]["Enums"]["question_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_questions_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "climate_surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      survey_responses: {
+        Row: {
+          created_at: string
+          id: string
+          numeric_value: number | null
+          question_id: string
+          survey_id: string
+          text_value: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          numeric_value?: number | null
+          question_id: string
+          survey_id: string
+          text_value?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          numeric_value?: number | null
+          question_id?: string
+          survey_id?: string
+          text_value?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "survey_responses_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "survey_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_responses_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "climate_surveys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_responses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_enrollments: {
+        Row: {
+          certificate_url: string | null
+          completed_at: string | null
+          enrolled_at: string
+          id: string
+          progress: number
+          status: Database["public"]["Enums"]["enrollment_status"]
+          training_id: string
+          user_id: string
+        }
+        Insert: {
+          certificate_url?: string | null
+          completed_at?: string | null
+          enrolled_at?: string
+          id?: string
+          progress?: number
+          status?: Database["public"]["Enums"]["enrollment_status"]
+          training_id: string
+          user_id: string
+        }
+        Update: {
+          certificate_url?: string | null
+          completed_at?: string | null
+          enrolled_at?: string
+          id?: string
+          progress?: number
+          status?: Database["public"]["Enums"]["enrollment_status"]
+          training_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_enrollments_training_id_fkey"
+            columns: ["training_id"]
+            isOneToOne: false
+            referencedRelation: "trainings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_enrollments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trainings: {
+        Row: {
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          duration_minutes: number | null
+          id: string
+          rating: number | null
+          title: string
+          type: Database["public"]["Enums"]["training_type"]
+          updated_at: string
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          rating?: number | null
+          title: string
+          type?: Database["public"]["Enums"]["training_type"]
+          updated_at?: string
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number | null
+          id?: string
+          rating?: number | null
+          title?: string
+          type?: Database["public"]["Enums"]["training_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -91,9 +979,30 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_manager_of: {
+        Args: { _employee: string; _manager: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "gestor" | "colaborador"
+      cycle_status: "draft" | "active" | "closed"
+      enrollment_status: "not_started" | "in_progress" | "completed"
+      evaluation_status: "pending" | "in_progress" | "submitted"
+      evaluation_type: "self" | "peer" | "manager" | "subordinate"
+      feedback_type: "praise" | "constructive" | "suggestion" | "request"
+      meeting_status: "scheduled" | "completed" | "cancelled"
+      objective_scope: "individual" | "team" | "company"
+      objective_status:
+        | "not_started"
+        | "in_progress"
+        | "at_risk"
+        | "completed"
+        | "cancelled"
+      pdi_status: "draft" | "active" | "completed" | "cancelled"
+      question_type: "scale" | "enps" | "text" | "multiple_choice"
+      survey_status: "draft" | "active" | "closed"
+      training_type: "course" | "trail" | "workshop" | "reading"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -222,6 +1131,24 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "gestor", "colaborador"],
+      cycle_status: ["draft", "active", "closed"],
+      enrollment_status: ["not_started", "in_progress", "completed"],
+      evaluation_status: ["pending", "in_progress", "submitted"],
+      evaluation_type: ["self", "peer", "manager", "subordinate"],
+      feedback_type: ["praise", "constructive", "suggestion", "request"],
+      meeting_status: ["scheduled", "completed", "cancelled"],
+      objective_scope: ["individual", "team", "company"],
+      objective_status: [
+        "not_started",
+        "in_progress",
+        "at_risk",
+        "completed",
+        "cancelled",
+      ],
+      pdi_status: ["draft", "active", "completed", "cancelled"],
+      question_type: ["scale", "enps", "text", "multiple_choice"],
+      survey_status: ["draft", "active", "closed"],
+      training_type: ["course", "trail", "workshop", "reading"],
     },
   },
 } as const
