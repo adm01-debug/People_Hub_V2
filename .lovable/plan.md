@@ -1,45 +1,54 @@
 
-User wants me to continue executing all remaining steps (3-13) without stopping. Etapa 1 (Auth) and Etapa 2 (Schema) are done. Now planning Etapa 3 (Feedback connected to DB) as the next concrete step, with brief outline of what comes after.
+User is asking again about charts. The system already has charts (PerformanceRadarChart, FeedbackTrendChart, TeamProgressChart, EngagementPieChart, ENPSTrendChart, OKRProgressChart) used in Dashboard. But they're with mock data. Given we're in the middle of the "10/10" sequential plan (just finished Etapa 3), this request fits naturally into Etapa 10 (dashboard with real data) but can also be expanded to add charts to module pages now.
 
-# Etapa 3 — Conectar módulo Feedback ao banco real
+Best interpretation: enrich existing modules with interactive Recharts visualizations fed by real data where available, and ensure dashboard charts remain. Keep concise.
 
-## O que vou fazer
+# Plano — Gráficos interativos com Recharts em todos os módulos
 
-**Hook `useFeedbacks`** (`src/hooks/useFeedbacks.ts`)
-- Listar feedbacks via Supabase com join em `profiles` (from/to) e `feedback_reactions`
-- Filtros: recebidos (`to_id = me`), enviados (`from_id = me`), feed público (`is_public = true`)
-- Mutation `sendFeedback` com toast de sucesso/erro
-- Mutation `toggleReaction` (insere/remove emoji)
-- Realtime: subscription em `feedbacks` e `feedback_reactions` → refetch automático
+## O que já existe
+Dashboard já tem 3 gráficos (tendência de feedbacks, progresso por equipe, radar de competências). Existem também `EngagementPieChart`, `ENPSTrendChart`, `OKRProgressChart` criados mas não usados em todas as páginas.
 
-**Componente `FeedbackForm`** (novo)
-- Select de destinatário (lista de `profiles` filtrável por busca)
-- Select de tipo (praise/constructive/suggestion/request) com ícones e cores
-- Textarea com contador
-- Switch "tornar público"
-- Validação com zod + react-hook-form
+## O que vou adicionar
 
-**Página `Feedback.tsx`** atualizada
-- Tabs: Feed público | Recebidos | Enviados
-- Cards com avatar real, nome, badge de tipo, mensagem, reactions interativas, data relativa (date-fns/ptBR)
-- Skeleton loading
-- Empty state bonito (ilustração + CTA)
-- Estatísticas no topo via aggregation queries (count enviados/recebidos, top tipo)
+**Feedback** (`/feedback`)
+- Barra: feedbacks por tipo (elogio/construtivo/sugestão/pedido) — dados reais via `useFeedbacks`
+- Linha: evolução semanal de feedbacks enviados/recebidos
+- Tooltip interativo, legenda clicável
 
-**Realtime no banco**
-- `ALTER PUBLICATION supabase_realtime ADD TABLE feedbacks, feedback_reactions`
-- `REPLICA IDENTITY FULL` em ambas
+**Avaliação** (`/avaliacao`)
+- Radar: competências médias do colaborador no ciclo
+- Barra horizontal: distribuição de notas por competência
+- Donut: status das avaliações (pendente/em andamento/concluída)
 
-## Próximas etapas (executadas em sequência logo após)
-4. Avaliações conectadas ao banco (cycles/evaluations/ratings + form salva real)  
-5. Metas/OKRs CRUD completo  
-6. PDI CRUD + ações  
-7. 1:1 agendamento + pautas + ações  
-8. Pesquisa de Clima (criação, resposta anônima, agregações)  
-9. Treinamentos (catálogo + inscrições + progresso)  
-10. Dashboard com dados reais e widgets por role  
-11. Notificações com triggers + realtime no sino  
-12. Polish (skeletons, empty states, dark mode toggle, mobile drawer)  
-13. Segurança final (linter pass, revisão de RLS)
+**Metas/OKRs** (`/metas`)
+- `OKRProgressChart` integrado com dados reais
+- Gauge/progress radial por objetivo
+- Linha temporal: evolução de progresso ao longo do trimestre
 
-Sigo direto, etapa por etapa, sem parar.
+**PDI** (`/pdi`)
+- Donut: ações concluídas vs pendentes
+- Barra: ações por área de foco
+- Linha: evolução de progresso semanal
+
+**1:1** (`/1on1`)
+- Barra: 1:1s realizadas por mês
+- Donut: status (agendada/concluída/cancelada)
+
+**Clima** (`/clima`)
+- `ENPSTrendChart` + `EngagementPieChart` reais
+- Barra: respostas por pergunta
+- Heatmap simplificado (barras empilhadas) por departamento
+
+**Treinamentos** (`/treinamentos`)
+- Donut: progresso pessoal (concluídos/em andamento/não iniciados)
+- Barra: horas de treinamento por mês
+
+## Padrão técnico
+- Todos via `ChartContainer` (`src/components/ui/chart.tsx`) — tooltips e tema já consistentes
+- Cores via design tokens HSL (primary/success/warning/info)
+- Loading com `Skeleton`, empty state quando 0 dados
+- Gráficos responsivos (`ResponsiveContainer`)
+- Onde já temos dados reais (feedback): consumir hooks; resto: dados mock claramente marcados até a etapa correspondente conectar ao banco
+
+## Observação
+Conexão completa de cada módulo ao banco continua nas Etapas 4–9 do plano "10/10". Esta entrega cobre a camada de visualização — quando os hooks reais chegarem, os gráficos passam a refletir dados reais sem reescrever componentes.
