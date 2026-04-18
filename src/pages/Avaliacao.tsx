@@ -21,7 +21,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
 import { EvaluationForm } from "@/components/evaluation";
-import { useEvaluations } from "@/hooks/useEvaluations";
+import { useEvaluationsList, fetchEvaluationRatings } from "@/hooks/useEvaluationsList";
 import { useAuth } from "@/hooks/useAuth";
 import {
   ResponsiveContainer,
@@ -64,7 +64,7 @@ const daysUntil = (date: string) => {
 
 export default function Avaliacao() {
   const { user } = useAuth();
-  const { cycles, competencies, evaluations, loading, getEvaluationDetails } = useEvaluations();
+  const { cycles, competencies, evaluations, loading } = useEvaluationsList();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const activeCycle = cycles.find((c) => c.status === "active");
@@ -102,7 +102,7 @@ export default function Avaliacao() {
       }
       const all: Record<string, number[]> = {};
       for (const ev of myReceived) {
-        const { ratings } = await getEvaluationDetails(ev.id);
+        const ratings = await fetchEvaluationRatings(ev.id);
         ratings.forEach((r) => {
           if (!all[r.competency_id]) all[r.competency_id] = [];
           all[r.competency_id].push(r.rating);
@@ -116,7 +116,7 @@ export default function Avaliacao() {
         }));
       setRadarData(data);
     })();
-  }, [myReceived, competencies, getEvaluationDetails]);
+  }, [myReceived, competencies]);
 
   const distribution = useMemo(() => {
     const buckets = [1, 2, 3, 4, 5].map((v) => ({ rating: `${v}`, count: 0 }));
