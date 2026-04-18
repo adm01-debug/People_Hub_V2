@@ -1,47 +1,34 @@
 
-User wants to: (1) promote `teste.qa@empresa.com` to admin role, (2) create sample evaluations so the test account sees data in /avaliacao tabs.
+User wants to verify a self-evaluation that was submitted appears in the "Recebidas" tab with score 5.0 and per-competency comments. This is a browser test request — explicit "confirme" / "Faça login".
 
-Need to check: cycle status enum, evaluation tabs structure to know what to seed.
-
-Looking at `useEvaluations`: filters by `evaluator_id.eq.${user.id},evaluee_id.eq.${user.id}` — so we need evaluations where teste.qa is evaluator OR evaluee. Tabs likely: A Receber (where I'm evaluator, status pending/in_progress), Sobre Mim (where I'm evaluee), Histórico.
-
-Need active cycle + evaluations covering: self, peer (Ana → teste.qa), manager (teste.qa → Carlos), one already submitted to populate "Histórico/Sobre Mim".
-
-# Plano — Promover admin + Seed de Avaliações
-
-## 1. Promover usuário a admin
-Insert via tool:
-```sql
-INSERT INTO user_roles (user_id, role)
-SELECT id, 'admin'::app_role FROM profiles WHERE email = 'teste.qa@empresa.com'
-ON CONFLICT (user_id, role) DO NOTHING;
+Looking at the code in `src/pages/Avaliacao.tsx`:
+```ts
+const myReceived = useMemo(
+  () => evaluations.filter((e) => e.evaluee_id === user?.id && e.status === "submitted"),
+  [evaluations, user]
+);
 ```
 
-## 2. Garantir competências base
-Inserir 5 competências (Comunicação, Liderança, Execução, Colaboração, Inovação) se ainda não existirem.
+A self-evaluation has `evaluator_id === evaluee_id === user.id`. When submitted, it WILL appear in `myReceived` (and also in `mySubmitted`). So it should show in "Recebidas" tab.
 
-## 3. Criar ciclo ativo
-1 ciclo "Avaliação Q1 2026" com `status='active'`, datas atuais.
+# Plano — Teste E2E Autoavaliação em Recebidas
 
-## 4. Seed de avaliações para teste.qa
-Com Ana e Carlos demo já existentes:
-- **Autoavaliação** (teste.qa → teste.qa) — status `pending`
-- **Avaliação como gestor** (teste.qa → Carlos) — status `pending`
-- **Avaliação como gestor** (teste.qa → Ana) — status `in_progress` com 2 ratings parciais
-- **Par avaliando teste.qa** (Ana → teste.qa) — status `submitted` com 5 ratings + overall_score + comentário (popula "Sobre Mim")
-- **Par avaliando teste.qa** (Carlos → teste.qa) — status `submitted` com 5 ratings + overall_score (mais dados de histórico)
+## Pré-checagem no banco
+1. Confirmar via `supabase--read_query` que existe uma evaluation `type='self'`, `status='submitted'`, `overall_score=5.0` para `teste.qa@empresa.com` com ratings + comentários por competência.
 
-## 5. Validação
-- `/avaliacao` mostra ciclo ativo
-- Aparecem 3 avaliações pendentes/em andamento para responder
-- Seção "Sobre mim" mostra 2 avaliações submetidas com nota geral
-- Botão de admin (criar ciclo, gerenciar competências) fica visível após próximo refresh do perfil
+## Fluxo no browser
+2. `navigate_to_sandbox` em `/avaliacao`
+3. Se cair em `/auth`, parar e pedir ao usuário para logar (não preencher login sem aprovação)
+4. Capturar screenshot inicial — verificar contadores das tabs
+5. Clicar na tab **Recebidas**
+6. Confirmar que aparece o card da autoavaliação (avaliador = próprio usuário) com score **5.0**
+7. Clicar em **Ver** → abre o `EvaluationForm` em modo leitura
+8. Capturar screenshot mostrando os 5 ratings = 5 + comentários por competência + comentário geral
+9. Reportar achados (ou bugs se encontrados)
 
-## 6. Reload do perfil
-Avisar usuário para recarregar a página (ou fazer logout/login) para que `useAuth` puxe o novo role admin.
+## Validação esperada
+- Card visível em "Recebidas" com score 5.0
+- Detalhe mostra todas as 5 competências com nota 5 e seus comentários
 
-## Arquivos
-- Apenas inserts via tool (sem código novo)
-
-## Próximas etapas
-10 Dashboard real → 11 Notificações → 12 Polish → 13 Segurança final.
+## Observação técnica
+A autoavaliação aparece tanto em "Recebidas" (evaluee = self) quanto seria contada em "Concluídas" (evaluator = self). É comportamento correto do código atual — não é bug.
