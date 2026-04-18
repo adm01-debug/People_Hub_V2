@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { useObjectives, KeyResult, KRUpdate } from "@/hooks/useObjectives";
+import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
+import type { KeyResult, KRUpdate } from "@/hooks/objectives.types";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export function KRProgressDialog({ kr, trigger }: { kr: KeyResult; trigger: React.ReactNode }) {
-  const { updateKeyResultProgress, getKRUpdates } = useObjectives();
+  const { updateKeyResultProgress, getKRUpdates } = useObjectiveMutations();
   const [open, setOpen] = useState(false);
   const [newValue, setNewValue] = useState(String(kr.current_value));
   const [comment, setComment] = useState("");

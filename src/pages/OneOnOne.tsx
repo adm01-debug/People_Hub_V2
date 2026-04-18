@@ -7,7 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { AppLayout } from "@/components/layout";
 import { useAuth } from "@/hooks/useAuth";
-import { useOneOnOnes } from "@/hooks/useOneOnOnes";
+import { useOneOnOnesList } from "@/hooks/useOneOnOnesList";
+import { useOneOnOneMutations } from "@/hooks/useOneOnOneMutations";
 import { OneOnOneCard, OneOnOneForm } from "@/components/oneonone";
 import { OneOnOneFrequencyChart } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,11 +27,8 @@ function relativeDays(date: Date) {
 
 export default function OneOnOne() {
   const { user } = useAuth();
+  const { meetings, directReports, stats, loading } = useOneOnOnesList();
   const {
-    meetings,
-    directReports,
-    stats,
-    loading,
     createMeeting,
     completeMeeting,
     deleteMeeting,
@@ -41,7 +39,7 @@ export default function OneOnOne() {
     toggleActionCompleted,
     deleteAction,
     updateMeeting,
-  } = useOneOnOnes();
+  } = useOneOnOneMutations();
   const [defaultReport, setDefaultReport] = useState<string | undefined>();
 
   const now = Date.now();

@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2, Plus } from "lucide-react";
-import type { OneOnOneTopic } from "@/hooks/useOneOnOnes";
+import type { OneOnOneTopic } from "@/hooks/oneonone.types";
 
 interface Props {
   topics: OneOnOneTopic[];

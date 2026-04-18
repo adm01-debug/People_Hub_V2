@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus } from "lucide-react";
-import type { ProfileLite } from "@/hooks/useOneOnOnes";
+import type { ProfileLite } from "@/hooks/oneonone.types";
 
 interface Props {
   reports: ProfileLite[];

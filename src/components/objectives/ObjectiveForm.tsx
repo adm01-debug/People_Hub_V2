@@ -5,12 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useObjectives, ObjectiveScope } from "@/hooks/useObjectives";
+import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
+import type { ObjectiveScope } from "@/hooks/objectives.types";
 
 const periodOptions = ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025"];
 
 export function ObjectiveForm({ trigger }: { trigger: React.ReactNode }) {
-  const { createObjective } = useObjectives();
+  const { createObjective } = useObjectiveMutations();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
