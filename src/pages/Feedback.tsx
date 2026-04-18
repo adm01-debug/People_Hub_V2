@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
-import { useFeedbacksList } from "@/hooks/useFeedbacks";
+import { useFeedbacksList, type FeedbackWithRelations } from "@/hooks/useFeedbacks";
 import { useAuth } from "@/hooks/useAuth";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
 import { FeedbackCard } from "@/components/feedback/FeedbackCard";
@@ -39,9 +39,15 @@ function StatCard({
   );
 }
 
-function FeedList({ filter }: { filter: "all" | "received" | "sent" }) {
-  const { feedbacks, loading, toggleReaction } = useFeedbacksList(filter);
-
+function FeedList({
+  feedbacks,
+  loading,
+  onReact,
+}: {
+  feedbacks: FeedbackWithRelations[];
+  loading: boolean;
+  onReact: (id: string) => void;
+}) {
   if (loading) {
     return (
       <div className="space-y-4">
@@ -65,7 +71,7 @@ function FeedList({ filter }: { filter: "all" | "received" | "sent" }) {
   return (
     <div className="space-y-4">
       {feedbacks.map((fb) => (
-        <FeedbackCard key={fb.id} feedback={fb} onReact={toggleReaction} />
+        <FeedbackCard key={fb.id} feedback={fb} onReact={onReact} />
       ))}
     </div>
   );
@@ -73,7 +79,16 @@ function FeedList({ filter }: { filter: "all" | "received" | "sent" }) {
 
 export default function Feedback() {
   const { user } = useAuth();
-  const { feedbacks: allFeedbacks } = useFeedbacksList("all");
+  const { feedbacks: allFeedbacks, loading, toggleReaction } = useFeedbacksList("all");
+
+  const receivedFeedbacks = useMemo(
+    () => allFeedbacks.filter((f) => f.to_id === user?.id),
+    [allFeedbacks, user]
+  );
+  const sentFeedbacks = useMemo(
+    () => allFeedbacks.filter((f) => f.from_id === user?.id),
+    [allFeedbacks, user]
+  );
 
   const stats = useMemo(() => {
     const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
@@ -133,13 +148,13 @@ export default function Feedback() {
               </TabsList>
 
               <TabsContent value="all" className="mt-0">
-                <FeedList filter="all" />
+                <FeedList feedbacks={allFeedbacks} loading={loading} onReact={toggleReaction} />
               </TabsContent>
               <TabsContent value="received" className="mt-0">
-                <FeedList filter="received" />
+                <FeedList feedbacks={receivedFeedbacks} loading={loading} onReact={toggleReaction} />
               </TabsContent>
               <TabsContent value="sent" className="mt-0">
-                <FeedList filter="sent" />
+                <FeedList feedbacks={sentFeedbacks} loading={loading} onReact={toggleReaction} />
               </TabsContent>
               <TabsContent value="analytics" className="mt-0">
                 <FeedbackCharts feedbacks={allFeedbacks} userId={user?.id} />
