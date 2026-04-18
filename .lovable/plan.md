@@ -1,54 +1,31 @@
 
-User is asking again about charts. The system already has charts (PerformanceRadarChart, FeedbackTrendChart, TeamProgressChart, EngagementPieChart, ENPSTrendChart, OKRProgressChart) used in Dashboard. But they're with mock data. Given we're in the middle of the "10/10" sequential plan (just finished Etapa 3), this request fits naturally into Etapa 10 (dashboard with real data) but can also be expanded to add charts to module pages now.
+User wants seed data. This is a data insert task — not schema. I'll use INSERT statements via the insert tool. But I need real user IDs to attach feedbacks/PDIs/objectives to. Let me check what users exist.
 
-Best interpretation: enrich existing modules with interactive Recharts visualizations fed by real data where available, and ensure dashboard charts remain. Keep concise.
+Actually I can't query in plan mode — but I'll plan to query auth.users first, then seed. If no users, seed only global data (competencies, cycle, trainings, surveys) and leave user-scoped data (feedbacks, PDI, objectives) for after first signup.
 
-# Plano — Gráficos interativos com Recharts em todos os módulos
+# Plano — Popular banco com dados de exemplo
 
-## O que já existe
-Dashboard já tem 3 gráficos (tendência de feedbacks, progresso por equipe, radar de competências). Existem também `EngagementPieChart`, `ENPSTrendChart`, `OKRProgressChart` criados mas não usados em todas as páginas.
+## O que vou inserir
 
-## O que vou adicionar
+**Sempre (dados globais)**
+- **10 competências** padrão: Comunicação, Trabalho em Equipe, Orientação a Resultados, Liderança, Inovação, Adaptabilidade, Pensamento Analítico, Foco no Cliente, Gestão de Tempo, Aprendizado Contínuo (com categorias: Soft Skills / Liderança / Execução)
+- **1 ciclo ativo** "Avaliação Q1 2026" (status `active`, datas atuais)
+- **1 ciclo concluído** "Avaliação Q4 2025" para histórico
+- **8 treinamentos** variados (cursos, trilhas, workshops) com títulos reais, durações, ratings e descrições — ex: "Liderança Situacional", "Comunicação Não-Violenta", "OKRs na Prática", "Feedback Eficaz", etc.
+- **1 pesquisa de clima ativa** "Pulse Check Janeiro 2026" com 5 perguntas (eNPS + satisfação + escala 1-5)
 
-**Feedback** (`/feedback`)
-- Barra: feedbacks por tipo (elogio/construtivo/sugestão/pedido) — dados reais via `useFeedbacks`
-- Linha: evolução semanal de feedbacks enviados/recebidos
-- Tooltip interativo, legenda clicável
+**Condicional (se houver usuários cadastrados)**
+- **Feedbacks** entre usuários existentes (mistura de tipos: praise/constructive/suggestion, públicos e privados)
+- **Reactions** em alguns feedbacks
+- **1 objetivo de empresa** + 3 KRs de exemplo
+- **1 PDI** com 4 ações (2 concluídas, 2 pendentes) para o primeiro usuário
+- **Inscrições em treinamentos** (uma concluída, outra em andamento)
 
-**Avaliação** (`/avaliacao`)
-- Radar: competências médias do colaborador no ciclo
-- Barra horizontal: distribuição de notas por competência
-- Donut: status das avaliações (pendente/em andamento/concluída)
+## Como vou executar
+1. Primeiro consulto `auth.users` e `profiles` para descobrir IDs disponíveis
+2. Insiro os dados globais (competências, ciclos, treinamentos, pesquisa + perguntas)
+3. Se houver ≥1 usuário: insiro feedbacks, objetivo+KRs, PDI+ações, inscrições usando esses IDs reais
+4. Se houver ≥2 usuários: feedbacks entre eles ficam mais ricos
 
-**Metas/OKRs** (`/metas`)
-- `OKRProgressChart` integrado com dados reais
-- Gauge/progress radial por objetivo
-- Linha temporal: evolução de progresso ao longo do trimestre
-
-**PDI** (`/pdi`)
-- Donut: ações concluídas vs pendentes
-- Barra: ações por área de foco
-- Linha: evolução de progresso semanal
-
-**1:1** (`/1on1`)
-- Barra: 1:1s realizadas por mês
-- Donut: status (agendada/concluída/cancelada)
-
-**Clima** (`/clima`)
-- `ENPSTrendChart` + `EngagementPieChart` reais
-- Barra: respostas por pergunta
-- Heatmap simplificado (barras empilhadas) por departamento
-
-**Treinamentos** (`/treinamentos`)
-- Donut: progresso pessoal (concluídos/em andamento/não iniciados)
-- Barra: horas de treinamento por mês
-
-## Padrão técnico
-- Todos via `ChartContainer` (`src/components/ui/chart.tsx`) — tooltips e tema já consistentes
-- Cores via design tokens HSL (primary/success/warning/info)
-- Loading com `Skeleton`, empty state quando 0 dados
-- Gráficos responsivos (`ResponsiveContainer`)
-- Onde já temos dados reais (feedback): consumir hooks; resto: dados mock claramente marcados até a etapa correspondente conectar ao banco
-
-## Observação
-Conexão completa de cada módulo ao banco continua nas Etapas 4–9 do plano "10/10". Esta entrega cobre a camada de visualização — quando os hooks reais chegarem, os gráficos passam a refletir dados reais sem reescrever componentes.
+## Resultado esperado
+Ao aprovar, todas as telas (Avaliação, Treinamentos, Clima, Feedback, Metas, PDI) deixam de aparecer vazias e mostram conteúdo realista para você navegar. Em seguida sigo com a Etapa 4 do plano "10/10".
