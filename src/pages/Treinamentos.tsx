@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Clock, Award, BookOpen, Users, GraduationCap } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
 import { useTrainings, type TrainingWithEnrollment } from "@/hooks/useTrainings";
 import { useAuth } from "@/hooks/useAuth";
@@ -42,12 +44,7 @@ export default function Treinamentos() {
 
   const renderList = (list: TrainingWithEnrollment[], emptyMsg: string) => {
     if (list.length === 0) {
-      return (
-        <div className="text-center py-12 text-muted-foreground">
-          <GraduationCap className="h-12 w-12 mx-auto mb-3 opacity-30" />
-          <p>{emptyMsg}</p>
-        </div>
-      );
+      return <EmptyState icon={GraduationCap} title="Nada por aqui" description={emptyMsg} />;
     }
     return (
       <div className="grid gap-4 md:grid-cols-2">
@@ -110,7 +107,9 @@ export default function Treinamentos() {
 
               <TabsContent value="catalog" className="mt-4">
                 {loading ? (
-                  <div className="text-center py-8 text-muted-foreground">Carregando…</div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-48 w-full" />)}
+                  </div>
                 ) : (
                   renderList(trainings, "Nenhum curso disponível ainda.")
                 )}

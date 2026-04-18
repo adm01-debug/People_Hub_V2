@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { AppLayout } from "@/components/layout";
+import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
 import {
   FeedbackTrendChart,
   TeamProgressChart,
@@ -355,7 +356,7 @@ function KpiCard({ loading, icon: Icon, label, value, sub, tone }: KpiCardProps)
 }
 
 function EmptyState({
-  icon: Icon,
+  icon,
   message,
   cta,
   link,
@@ -365,19 +366,7 @@ function EmptyState({
   cta?: string;
   link?: string;
 }) {
-  return (
-    <div className="flex flex-col items-center justify-center text-center py-10 gap-3">
-      <div className="p-3 rounded-full bg-muted">
-        <Icon className="h-6 w-6 text-muted-foreground" />
-      </div>
-      <p className="text-sm text-muted-foreground">{message}</p>
-      {cta && link && (
-        <Button variant="outline" size="sm" asChild>
-          <Link to={link}>{cta}</Link>
-        </Button>
-      )}
-    </div>
-  );
+  return <SharedEmptyState icon={icon as any} title={message} cta={cta} link={link} className="py-10" />;
 }
 
 function SkeletonList() {
