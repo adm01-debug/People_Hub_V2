@@ -1,38 +1,27 @@
 
-Likely culprit: `PDIPlanForm`'s default trigger uses a `Button` inside `DialogTrigger asChild`, which forwards a ref into the child. Same pattern works elsewhere because shadcn `Button` already forwards refs. Let me check what's unique to PDI page.
+User wants e2e browser testing of the feedback flow. This is read-only mode — I can't run browser tools here. Need to plan the test sequence so it executes after approval.
 
-Looking at PDI.tsx: it renders `<PDIPlanForm />` directly in the header (no custom trigger). PDIPlanForm uses default Button — that's fine.
+# Plano — Teste E2E do módulo Feedback
 
-But `PDIPlanCard` likely uses `PDIActionForm` and possibly other dialogs. The warning typically comes from a custom component used as `asChild` child in Radix triggers/tooltips without forwardRef.
+## Objetivo
+Validar realtime: enviar 3 feedbacks em `/feedback`, confirmar que KPIs (cards de topo) e aba Analytics atualizam sem reload, e checar reflexo no Dashboard.
 
-I need to inspect: `PDIPlanCard.tsx`, `PDITimeline.tsx`, and any custom trigger usage. Also check `EmptyState` since it's used on `/pdi` analytics tab — if EmptyState is a function component used somewhere with `asChild`, that triggers the warning. Also `AppSidebar` NavLink wrapping with Tooltip's `asChild`.
+## Sequência de teste no browser
+1. `navigate_to_sandbox` → `/feedback` (viewport desktop 1280x800).
+2. Capturar estado inicial: KPIs (Feedbacks no Mês, Enviados, Recebidos, Elogios %) via `extract`.
+3. Enviar 3 feedbacks pelo formulário lateral, variando tipo:
+   - #1 destinatário Ana Silva (demo) — tipo Elogio — mensagem curta.
+   - #2 destinatário Carlos Mendes (demo) — tipo Construtivo — mensagem curta.
+   - #3 destinatário Ana Silva (demo) — tipo Sugestão — mensagem curta.
+   Após cada submit, aguardar toast e confirmar que o card aparece no feed sem reload.
+4. Reler KPIs e validar incrementos: "Enviados por Você" +3, "Feedbacks no Mês" +3, "% Elogios" recalculado.
+5. Trocar para aba **Analytics** → screenshot do gráfico "Feedbacks por tipo" e "Evolução semanal" para confirmar que refletem os novos envios.
+6. `navigate_to_sandbox` → `/` (Dashboard) → screenshot e extract do widget de feedback (se existir) ou contadores gerais para confirmar consistência.
+7. Resumo final: lista do que passou, o que falhou, evidências.
 
-I'll inspect these files to find the exact component missing forwardRef before planning the fix.
-
-# Plano — Corrigir warning de refs em /pdi
-
-## Investigação necessária (read-only)
-Preciso ler estes arquivos para localizar o componente sem `forwardRef` usado como `asChild` filho de Radix:
-- `src/components/pdi/PDIPlanCard.tsx`
-- `src/components/pdi/PDITimeline.tsx`
-- `src/components/ui/empty-state.tsx`
-- `src/components/layout/AppSidebar.tsx` (Tooltip asChild + NavLink)
-- `src/components/NavLink.tsx` (já usa forwardRef ✅)
-
-## Hipóteses prováveis
-1. **EmptyState** é function component sem forwardRef — se algum lugar o passa como `asChild` filho ele dispara o warning. Mais provável: não é o caso direto, mas vale converter por segurança.
-2. **PDIPlanCard / PDITimeline** podem ter um componente customizado (ex.: badge wrapper, item de lista) usado dentro de `Tooltip`/`DialogTrigger` com `asChild`.
-3. **AppSidebar** envolve `NavLink` em `Tooltip asChild` no modo collapsed — `NavLink` já tem forwardRef, mas se houver wrapper extra (ícone+label) sem ref, dispara aqui (e apareceria em qualquer rota, não só /pdi — então menos provável ser isso isolado).
-
-## Correção planejada
-Após inspeção, aplicar `React.forwardRef<HTMLElement, Props>` ao(s) componente(s) identificado(s), tipando ref conforme o elemento raiz (geralmente `HTMLDivElement` ou `HTMLButtonElement`), e propagando `ref` para o elemento DOM raiz. Adicionar `displayName`.
-
-## Arquivos potencialmente editados
-- 1–2 arquivos entre os listados acima, dependendo do achado da inspeção.
-
-## Validação
-- Recarregar `/pdi` → console limpo, sem warning "Function components cannot be given refs".
-- Funcionalidade de tooltips/dialogs intacta.
+## Premissas
+- Usuário já está logado na preview. Se cair na tela de login, paro e aviso.
+- Não vou apagar feedbacks criados (são dados do próprio usuário, sem impacto destrutivo).
 
 ## Próximas etapas
 - Etapa 13: segurança final (linter Cloud + RLS audit).
