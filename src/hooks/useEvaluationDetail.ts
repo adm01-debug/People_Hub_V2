@@ -1,0 +1,121 @@
+import { useEffect, useState, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
+import { createNotification } from "@/hooks/useNotifications";
+import type { Competency, EvaluationRow, Rating } from "./evaluations.types";
+
+export type { Competency, EvaluationRow, Rating };
+
+export function useEvaluationDetail(evaluationId: string | null) {
+  const { user } = useAuth();
+  const [evaluation, setEvaluation] = useState<EvaluationRow | null>(null);
+  const [ratings, setRatings] = useState<Rating[]>([]);
+  const [competencies, setCompetencies] = useState<Competency[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!evaluationId) return;
+    setLoading(true);
+    const [evalRes, ratingsRes, compsRes] = await Promise.all([
+      supabase
+        .from("evaluations")
+        .select(
+          `*,
+          evaluator:profiles!evaluations_evaluator_id_fkey(id, full_name, avatar_url, job_title),
+          evaluee:profiles!evaluations_evaluee_id_fkey(id, full_name, avatar_url, job_title),
+          cycle:evaluation_cycles!evaluations_cycle_id_fkey(*)`
+        )
+        .eq("id", evaluationId)
+        .maybeSingle(),
+      supabase.from("evaluation_ratings").select("*").eq("evaluation_id", evaluationId),
+      supabase.from("competencies").select("*").order("name"),
+    ]);
+
+    setEvaluation((evalRes.data as unknown as EvaluationRow) ?? null);
+    setRatings((ratingsRes.data || []) as Rating[]);
+    setCompetencies((compsRes.data || []) as Competency[]);
+    setLoading(false);
+  }, [evaluationId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const save = useCallback(
+    async (
+      newRatings: Omit<Rating, "evaluation_id" | "id">[],
+      generalComment: string,
+      submit: boolean
+    ) => {
+      if (!evaluationId) return false;
+      setSaving(true);
+
+      const del = await supabase.from("evaluation_ratings").delete().eq("evaluation_id", evaluationId);
+      if (del.error) {
+        toast({ title: "Erro ao salvar", description: del.error.message, variant: "destructive" });
+        setSaving(false);
+        return false;
+      }
+
+      if (newRatings.length > 0) {
+        const ins = await supabase.from("evaluation_ratings").insert(
+          newRatings.map((r) => ({
+            evaluation_id: evaluationId,
+            competency_id: r.competency_id,
+            rating: r.rating,
+            comment: r.comment,
+          }))
+        );
+        if (ins.error) {
+          toast({ title: "Erro ao salvar", description: ins.error.message, variant: "destructive" });
+          setSaving(false);
+          return false;
+        }
+      }
+
+      const overall = newRatings.length
+        ? newRatings.reduce((a, b) => a + b.rating, 0) / newRatings.length
+        : null;
+
+      const upd = await supabase
+        .from("evaluations")
+        .update({
+          general_comment: generalComment || null,
+          overall_score: overall,
+          status: submit ? "submitted" : "in_progress",
+          submitted_at: submit ? new Date().toISOString() : null,
+        })
+        .eq("id", evaluationId);
+
+      if (upd.error) {
+        toast({ title: "Erro", description: upd.error.message, variant: "destructive" });
+        setSaving(false);
+        return false;
+      }
+
+      if (submit && evaluation?.evaluee_id && evaluation.evaluee_id !== user?.id) {
+        await createNotification({
+          userId: evaluation.evaluee_id,
+          type: "evaluation",
+          title: "Nova avaliação recebida",
+          message: "Uma avaliação sobre você foi finalizada.",
+          link: "/avaliacao",
+        });
+      }
+
+      toast({
+        title: submit ? "Avaliação enviada!" : "Rascunho salvo",
+        description: submit ? "Obrigado pela sua contribuição." : "Você pode continuar depois.",
+      });
+
+      setSaving(false);
+      await load();
+      return true;
+    },
+    [evaluationId, evaluation, user, load]
+  );
+
+  return { evaluation, ratings, competencies, loading, saving, save, refetch: load };
+}

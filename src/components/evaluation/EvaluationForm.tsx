@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronLeft, Save, Send, Star, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useEvaluations, type Competency, type EvaluationRow, type Rating } from "@/hooks/useEvaluations";
+import { useEvaluationDetail } from "@/hooks/useEvaluationDetail";
+import { useEffect } from "react";
 
 const ratingLabels = [
   { value: 1, label: "Insuficiente", color: "text-destructive" },
@@ -23,27 +24,20 @@ interface EvaluationFormProps {
 }
 
 export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
-  const { competencies, getEvaluationDetails, saveRatings } = useEvaluations();
-  const [evaluation, setEvaluation] = useState<EvaluationRow | null>(null);
+  const { evaluation, ratings: existing, competencies, loading, saving, save } =
+    useEvaluationDetail(evaluationId);
   const [ratings, setRatings] = useState<Record<string, { rating: number; comment: string }>>({});
   const [generalComment, setGeneralComment] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const { evaluation, ratings: existing } = await getEvaluationDetails(evaluationId);
-      setEvaluation(evaluation);
-      setGeneralComment(evaluation?.general_comment || "");
-      const map: Record<string, { rating: number; comment: string }> = {};
-      existing.forEach((r) => {
-        map[r.competency_id] = { rating: r.rating, comment: r.comment || "" };
-      });
-      setRatings(map);
-      setLoading(false);
-    })();
-  }, [evaluationId, getEvaluationDetails]);
+    if (loading) return;
+    setGeneralComment(evaluation?.general_comment || "");
+    const map: Record<string, { rating: number; comment: string }> = {};
+    existing.forEach((r) => {
+      map[r.competency_id] = { rating: r.rating, comment: r.comment || "" };
+    });
+    setRatings(map);
+  }, [loading, evaluation, existing]);
 
   const setRating = (compId: string, value: number) =>
     setRatings((prev) => ({ ...prev, [compId]: { rating: value, comment: prev[compId]?.comment || "" } }));
@@ -59,16 +53,14 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       : 0;
 
   const handleSave = async (submit: boolean) => {
-    setSaving(true);
-    const payload: Omit<Rating, "evaluation_id" | "id">[] = competencies
+    const payload = competencies
       .filter((c) => ratings[c.id]?.rating > 0)
       .map((c) => ({
         competency_id: c.id,
         rating: ratings[c.id].rating,
         comment: ratings[c.id].comment || null,
       }));
-    const ok = await saveRatings(evaluationId, payload, generalComment, submit);
-    setSaving(false);
+    const ok = await save(payload, generalComment, submit);
     if (ok && submit) onClose();
   };
 
