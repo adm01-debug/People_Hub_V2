@@ -196,7 +196,10 @@ export function useTrainingMutations() {
         status: "in_progress",
         progress: 0,
       });
-      if (error) return toast.error("Erro ao matricular: " + error.message);
+      if (error) {
+        toast.error("Erro ao matricular: " + error.message);
+        return;
+      }
       toast.success("Matrícula realizada!");
     },
     [user]
@@ -225,7 +228,10 @@ export function useTrainingMutations() {
         .from("training_enrollments")
         .update(update as never)
         .eq("id", enrollmentId);
-      if (error) return toast.error("Erro ao atualizar: " + error.message);
+      if (error) {
+        toast.error("Erro ao atualizar: " + error.message);
+        return;
+      }
       if (isComplete) {
         const title = (enrRow as { trainings?: { title?: string } }).trainings?.title ?? "o curso";
         await createNotification({
@@ -243,7 +249,10 @@ export function useTrainingMutations() {
 
   const unenroll = useCallback(async (enrollmentId: string) => {
     const { error } = await supabase.from("training_enrollments").delete().eq("id", enrollmentId);
-    if (error) return toast.error("Erro: " + error.message);
+    if (error) {
+      toast.error("Erro: " + error.message);
+      return;
+    }
     toast.success("Matrícula cancelada");
   }, []);
 
