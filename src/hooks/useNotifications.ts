@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -13,19 +14,43 @@ export interface AppNotification {
   created_at: string;
 }
 
+const NOTIFICATION_TYPES = [
+  "feedback",
+  "evaluation",
+  "one_on_one",
+  "training",
+  "objective",
+  "pdi",
+  "climate",
+  "system",
+] as const;
+
+const notificationSchema = z.object({
+  userId: z.string().uuid(),
+  type: z.enum(NOTIFICATION_TYPES),
+  title: z.string().trim().min(1).max(200),
+  message: z.string().trim().max(2000).optional().nullable(),
+  link: z.string().trim().max(500).optional().nullable(),
+});
+
 export async function createNotification(input: {
   userId: string;
-  type: string;
+  type: (typeof NOTIFICATION_TYPES)[number];
   title: string;
   message?: string | null;
   link?: string | null;
 }) {
-  const { error } = await supabase.from("notifications").insert({
-    user_id: input.userId,
-    type: input.type,
-    title: input.title,
-    message: input.message ?? null,
-    link: input.link ?? null,
+  const parsed = notificationSchema.safeParse(input);
+  if (!parsed.success) {
+    console.warn("createNotification: invalid payload", parsed.error.flatten());
+    return;
+  }
+  const { error } = await supabase.rpc("notify_user", {
+    _user_id: parsed.data.userId,
+    _type: parsed.data.type,
+    _title: parsed.data.title,
+    _message: parsed.data.message ?? null,
+    _link: parsed.data.link ?? null,
   });
   if (error) console.warn("createNotification error:", error.message);
 }
