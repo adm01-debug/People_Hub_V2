@@ -1,54 +1,54 @@
 
-Etapa 7: 1:1s. Tabelas já existem (`one_on_ones`, `one_on_one_topics`, `one_on_one_actions`) com RLS correta. A página `OneOnOne.tsx` está 100% mockada. Falta tudo do lado do cliente.
+Etapa 8: Clima. Tabelas existentes: `climate_surveys`, `survey_questions`, `survey_responses`. RLS já correta (admin gerencia, todos veem ativas, responder anônimo ou identificado). Página `Clima.tsx` 100% mockada. Sem hook ainda.
 
-# Plano — Etapa 7: 1:1s
+Tipos de pergunta no enum `question_type` — preciso confirmar valores, mas razoável assumir `nps`, `scale` (1-5), `text`. Vou verificar no código gerado de types.
 
-## 1. Hook `useOneOnOnes` (novo)
-`src/hooks/useOneOnOnes.ts` — CRUD + realtime único (`oneonone-rt-${random}`):
-- `meetings` com join em profiles (manager + report) e contagem de topics/actions
-- `createMeeting`, `updateMeeting`, `deleteMeeting`, `completeMeeting`
-- `addTopic`, `toggleTopicDiscussed`, `deleteTopic`
-- `addAction`, `toggleActionCompleted`, `deleteAction`
-- Realtime nas 3 tabelas
-- Stats derivadas: agendadas, realizadas no mês, atrasadas
+# Plano — Etapa 8: Clima
 
-## 2. Componentes novos em `src/components/oneonone/`
-- `OneOnOneForm.tsx` — Dialog para agendar/editar (selecionar liderado da equipe via profiles where manager_id = me, data/hora, duração, notas iniciais)
-- `OneOnOneCard.tsx` — Card de reunião (compacto na lista; expande para mostrar tópicos + ações com checkboxes)
-- `TopicsList.tsx` — Lista de tópicos colaborativa (input para adicionar, checkbox "discutido", remover)
-- `ActionsList.tsx` — Lista de action items (título, assignee, due_date, checkbox)
-- `MeetingNotesEditor.tsx` — Textarea com auto-save (debounce 800ms) para notas
+## 1. Hook `useClimate` (novo)
+`src/hooks/useClimate.ts` — único, com realtime `climate-rt-${random}`:
+- Busca: `surveys` (com contagem de questions e responses), `questions` por survey, `responses` (admin only)
+- Detecta se usuário já respondeu (via `user_id` quando não-anônimo; para anônimo, marca via `localStorage[answered:<survey_id>]`)
+- Mutations: `createSurvey` (admin), `addQuestion` (admin), `activateSurvey`, `closeSurvey`, `submitResponses(surveyId, answers[])`
+- Stats derivadas: eNPS real (% promotores 9-10 menos % detratores 0-6 da pergunta tipo `nps` da survey ativa mais recente), satisfação média (média de `scale`), taxa de resposta (responses distintos / total elegível ≈ profiles count)
+- Histórico eNPS: agrupar por mês das surveys fechadas → série temporal real
+
+## 2. Componentes em `src/components/clima/` (novo)
+- `SurveyForm.tsx` — Dialog admin: nome, descrição, datas, anônima sim/não → cria survey draft
+- `QuestionEditor.tsx` — Lista editável de perguntas dentro da survey draft (tipo: NPS / Escala 1-5 / Texto), adicionar/remover/reordenar
+- `SurveyResponseDialog.tsx` — Modal para colaborador responder a survey ativa: renderiza cada questão conforme tipo (slider NPS 0-10, radio 1-5, textarea), envia tudo num batch
+- `SurveyCard.tsx` — Card de survey na lista (status badge, progresso de respostas, botão "Responder" / "Ver resultados")
 - `index.ts`
 
-## 3. Página `OneOnOne.tsx` (reescrever)
-- Remover todos os arrays mockados
-- 3 tabs: **Próximas** (status=scheduled, futuras), **Histórico** (completed/passadas), **Minha Equipe** (liderados diretos com last meeting + botão agendar)
-- Stats reais no topo (4 cards) calculadas no hook
+## 3. Página `Clima.tsx` (reescrever)
+- Remover todos arrays mockados
+- Stats reais: eNPS (calculado), Satisfação Geral (média), Taxa de Resposta, Total respondentes
+- Tabs: **Visão Geral** (gráfico eNPS real + distribuição de satisfação real), **Pesquisas** (lista real com filtro draft/ativa/fechada, admin pode criar/ativar/fechar), **Dimensões** (média por categoria/tag de pergunta — usar `category` se houver, senão por survey)
+- Botão "Nova Pesquisa" só visível para admin (`has_role`)
 - Empty states adequados
-- Botão "Agendar 1:1" abre `OneOnOneForm`
-- Card expansível mostra `TopicsList`, `ActionsList`, `MeetingNotesEditor`
 
-## 4. Gráficos reais (`src/components/charts/`)
-- `OneOnOneFrequencyChart.tsx` — barras das últimas 8 semanas com nº de reuniões realizadas
-- Adicionar nova tab **Analytics** na página com esse gráfico + distribuição por liderado
+## 4. Gráficos reais
+- Atualizar `ENPSTrendChart.tsx` para receber `data` por prop em vez de mock
+- `EngagementPieChart.tsx` idem (receber distribuição real das respostas NPS: promotores/neutros/detratores)
 
-## 5. Seed para conta de teste
-Insert via tool (não migration):
-- 1 reunião passada (completed) com Ana demo: 2 tópicos discutidos, 2 ações (1 concluída)
-- 1 reunião futura (scheduled) com Carlos demo: 1 tópico, sem ações ainda
-- Nota: `teste.qa@empresa.com` precisa ser manager_id de Ana e Carlos demo — atualizar profiles via insert tool
+## 5. Seed para `teste.qa@empresa.com`
+Insert tool:
+- 1 survey "Clima Q1 2026" (active, anônima)
+- 4 perguntas: 1 NPS ("Recomendaria a empresa?"), 2 escala ("Satisfação geral", "Liderança"), 1 texto ("Sugestões")
+- ~6 respostas anônimas variadas (mix de promotores/neutros/detratores) para gerar eNPS visível
+- 1 survey "Pulse Q4 2025" (closed) com 1 NPS + algumas respostas para criar histórico
 
 ## Arquivos
-- criar: `src/hooks/useOneOnOnes.ts`, `src/components/oneonone/*.tsx`, `src/components/charts/OneOnOneFrequencyChart.tsx`
-- editar: `src/pages/OneOnOne.tsx`, `src/components/charts/index.ts`
-- seed: insert tool (update profiles + insert reuniões/tópicos/ações)
+- criar: `src/hooks/useClimate.ts`, `src/components/clima/{SurveyForm,QuestionEditor,SurveyResponseDialog,SurveyCard,index}.tsx`
+- editar: `src/pages/Clima.tsx`, `src/components/charts/ENPSTrendChart.tsx`, `src/components/charts/EngagementPieChart.tsx`
+- seed: insert tool com 2 surveys + perguntas + respostas
 
 ## Validação
-- `/1on1` mostra 1 próxima + 1 passada seedadas
-- Agendar nova → aparece em Próximas (realtime)
-- Adicionar tópico/ação → atualiza sem reload
-- Marcar reunião como realizada → move para Histórico
-- Gráfico de frequência reflete dados reais
+- `/clima` mostra 1 survey ativa + 1 fechada seedadas
+- eNPS calculado a partir das respostas reais aparece nos cards e no gráfico
+- Colaborador clica "Responder" → modal com 4 perguntas → envio cria respostas e atualiza gráficos via realtime
+- Admin (após promover role) cria nova survey → aparece como draft → ativa → fica visível para todos
+- Tentar responder duas vezes a mesma survey: bloqueado por flag local + checagem de `user_id`
 
 ## Próximas etapas
-8 Clima → 9 Treinamentos → 10 Dashboard real → 11 Notificações → 12 Polish → 13 Segurança final.
+9 Treinamentos → 10 Dashboard real → 11 Notificações → 12 Polish → 13 Segurança final.
