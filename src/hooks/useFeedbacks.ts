@@ -80,18 +80,19 @@ export function useFeedbacks(filter: FeedbackFilter = "all") {
   }, [load]);
 
   const sendFeedback = async (input: {
-    to_id: string;
-    type: FeedbackType;
-    message: string;
-    is_public: boolean;
+    to_id?: string;
+    type?: FeedbackType;
+    message?: string;
+    is_public?: boolean;
   }) => {
     if (!user) return { error: "Não autenticado" };
+    if (!input.to_id || !input.type || !input.message) return { error: "Dados incompletos" };
     const { error } = await supabase.from("feedbacks").insert({
       from_id: user.id,
       to_id: input.to_id,
       type: input.type,
       message: input.message,
-      is_public: input.is_public,
+      is_public: input.is_public ?? true,
     });
     if (error) {
       toast.error("Erro ao enviar feedback");
