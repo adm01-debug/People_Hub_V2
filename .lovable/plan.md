@@ -1,49 +1,56 @@
 
-User wants browser testing of PDI flow. This is read-only mode — can't run browser tools. Need to plan it.
+A Etapa 7 (1:1s) **já foi implementada** em mensagens anteriores. Confirmei pela presença de:
+- `src/hooks/useOneOnOnes.ts` — CRUD completo, realtime nas 3 tabelas (`one_on_ones`, `one_on_one_topics`, `one_on_one_actions`), notificação ao agendar, stats calculados
+- `src/components/oneonone/`: `OneOnOneCard`, `OneOnOneForm`, `TopicsList`, `ActionsList`, `MeetingNotesEditor` (com auto-save debounced)
+- Tabelas + RLS já criadas no banco
 
-Plan:
-1. Navigate to /pdi (logged-in session in preview)
-2. If not logged in, ask user to log in first
-3. Verify page renders with at least one PDI plan with an overdue action
-4. Toggle view from List to Timeline, screenshot
-5. Toggle back to List
-6. Find an overdue action checkbox, capture initial progress %
-7. Mark it complete
-8. Verify progress bar updates (recalc_pdi_progress trigger should fire)
-9. Report findings
+Conforme o plano-mestre, as etapas pendentes são:
+- ✅ 7 (1:1s), 8 (Clima), 9 (Treinamentos), 10 (Dashboard), 11 (Notificações) — **todas concluídas**
+- ⚠️ Bug aberto: realtime do `usePDI` não atualiza UI após mutação (descoberto no último teste E2E)
+- ⏳ 12 (Polish) e 13 (Segurança final)
 
-If no PDI/overdue action exists for the test user, report that and suggest seeding one.
+A próxima ação coerente é **corrigir o bug de realtime do `usePDI`** antes do polish, aplicando o mesmo padrão list/detail que usamos no `useEvaluations`. Esse bug provavelmente também existe em `useObjectives` e `useOneOnOnes` (cards filhos chamam o hook só para pegar mutações → instâncias paralelas).
 
-# Plano — Teste E2E do fluxo PDI
+# Plano — Refatorar usePDI no padrão list/detail (corrige bug de realtime)
 
-## 1. Navegação e estado inicial
-- `navigate_to_sandbox` para `/pdi`
-- Se aparecer tela de login: parar e pedir ao usuário para fazer login no preview
-- Screenshot inicial: confirmar KPIs, abas (Meus planos / Liderados / Analytics) e ao menos um card de PDI
+## Diagnóstico
+`usePDI()` é chamado tanto em `Pages/PDI.tsx` quanto dentro de `PDIPlanCard` (para `toggleAction`, `addAction`, etc). Cada chamada cria:
+- state local isolado (`plans`)
+- canal realtime independente com nome aleatório
 
-## 2. Verificar dados de teste
-- Confirmar que existe um plano com ação atrasada (`due_date < hoje` e `completed = false`)
-- Se não houver, reportar e sugerir seed
+Quando o card filho dispara `toggleAction`, ele atualiza só o state dele. O canal da página *deveria* receber o evento, mas re-subscriptions por `Math.random()` no nome causam perda de eventos.
 
-## 3. Alternar Lista ↔ Timeline
-- Localizar `ToggleGroup` (List / GitBranch icons)
-- Clicar em Timeline → screenshot do `PDITimeline`
-- Clicar em List → screenshot voltando à lista de checkboxes
+## 1. Criar `usePDIList` (lê + realtime)
+`src/hooks/usePDIList.ts`:
+- Lista `plans` com joins de `actions`
+- KPIs/stats agregados
+- 1 subscription realtime estável (nome fixo + cleanup correto)
+- Expõe `refetch`
 
-## 4. Marcar ação atrasada como concluída
-- Anotar o % de progresso atual do plano (`Progress` bar + texto)
-- Clicar no checkbox da ação atrasada
-- Aguardar realtime/refetch
-- Verificar:
-  - Texto da ação fica riscado
-  - % de progresso aumentou (trigger `recalc_pdi_progress` no banco)
-  - KPIs do topo (Concluídas/Pendentes/Taxa) refletem a mudança
+## 2. Criar `usePDIMutations` (escreve, sem state)
+`src/hooks/usePDIMutations.ts`:
+- Funções puras: `createPlan`, `updatePlan`, `deletePlan`, `addAction`, `toggleAction`, `deleteAction`, `updateAction`
+- Sem subscription, sem state local
+- Cada função apenas chama Supabase + toast; o realtime do `usePDIList` propaga
+- Pode ser chamado em qualquer componente filho sem custo
 
-## 5. Reportar
-- Screenshot final mostrando antes/depois
-- Listar o que funcionou e qualquer bug encontrado
+## 3. Atualizar consumidores
+- `Pages/PDI.tsx`: usa `usePDIList` para dados + `usePDIMutations` para ações que dispara direto
+- `PDIPlanCard`, `PDITimeline`, `PDIActionForm`: trocam `usePDI()` por `usePDIMutations()` (zero state, zero subscription)
 
-## Observação técnica
-- O recálculo é automático via trigger SQL — não há lógica client-side
-- `usePDI` tem realtime em `pdi_plans` + `pdi_actions`, então a UI deve atualizar sozinha após o `update`
-- Se o progresso não atualizar visualmente, possíveis causas: trigger não criado, realtime não habilitado para `pdi_plans`, ou cache do hook
+## 4. Remover arquivo antigo
+Deletar `src/hooks/usePDI.ts` após migração.
+
+## Arquivos
+- criar: `src/hooks/usePDIList.ts`, `src/hooks/usePDIMutations.ts`, `src/hooks/pdi.types.ts`
+- editar: `src/pages/PDI.tsx`, `src/components/pdi/PDIPlanCard.tsx`, `src/components/pdi/PDITimeline.tsx`, `src/components/pdi/PDIActionForm.tsx`, `src/components/pdi/PDIPlanForm.tsx`
+- deletar: `src/hooks/usePDI.ts`
+
+## Validação
+- Marcar uma ação atrasada como concluída → barra de progresso e KPIs atualizam **sem reload**
+- Apenas 1 canal realtime ativo no DevTools (Network/WS)
+- Criar/editar/deletar plano e ações continua funcionando
+
+## Próximas etapas
+- Replicar padrão em `useObjectives` e `useOneOnOnes` (mesmo sintoma latente)
+- Etapa 12: Polish → Etapa 13: Segurança final
