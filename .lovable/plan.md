@@ -1,54 +1,44 @@
 
-Etapa 8: Clima. Tabelas existentes: `climate_surveys`, `survey_questions`, `survey_responses`. RLS já correta (admin gerencia, todos veem ativas, responder anônimo ou identificado). Página `Clima.tsx` 100% mockada. Sem hook ainda.
+Etapa 9: Treinamentos. Tabelas existentes: `trainings` (catálogo) + `training_enrollments` (matrícula com progress 0-100, status, certificate_url). RLS já correta. Página `Treinamentos.tsx` 100% mockada.
 
-Tipos de pergunta no enum `question_type` — preciso confirmar valores, mas razoável assumir `nps`, `scale` (1-5), `text`. Vou verificar no código gerado de types.
+Enum `enrollment_status` provavelmente: `not_started`, `in_progress`, `completed`. Enum `training_type`: `course`, `workshop`, `trail` (assumir, confirmar via types).
 
-# Plano — Etapa 8: Clima
+# Plano — Etapa 9: Treinamentos
 
-## 1. Hook `useClimate` (novo)
-`src/hooks/useClimate.ts` — único, com realtime `climate-rt-${random}`:
-- Busca: `surveys` (com contagem de questions e responses), `questions` por survey, `responses` (admin only)
-- Detecta se usuário já respondeu (via `user_id` quando não-anônimo; para anônimo, marca via `localStorage[answered:<survey_id>]`)
-- Mutations: `createSurvey` (admin), `addQuestion` (admin), `activateSurvey`, `closeSurvey`, `submitResponses(surveyId, answers[])`
-- Stats derivadas: eNPS real (% promotores 9-10 menos % detratores 0-6 da pergunta tipo `nps` da survey ativa mais recente), satisfação média (média de `scale`), taxa de resposta (responses distintos / total elegível ≈ profiles count)
-- Histórico eNPS: agrupar por mês das surveys fechadas → série temporal real
+## 1. Hook `useTrainings` (novo)
+`src/hooks/useTrainings.ts` — realtime único `trainings-rt-${random}`:
+- Busca: `trainings` + `training_enrollments` do usuário (e de todos se admin)
+- Mutations: `enroll(trainingId)`, `updateProgress(enrollmentId, progress)` (auto-complete em 100% → `status=completed`, `completed_at=now`, gera `certificate_url`), `unenroll`, `createTraining` (admin), `updateTraining`, `deleteTraining`
+- Stats derivadas: total cursos, horas totais (soma duration_minutes), colaboradores únicos matriculados, certificados emitidos
 
-## 2. Componentes em `src/components/clima/` (novo)
-- `SurveyForm.tsx` — Dialog admin: nome, descrição, datas, anônima sim/não → cria survey draft
-- `QuestionEditor.tsx` — Lista editável de perguntas dentro da survey draft (tipo: NPS / Escala 1-5 / Texto), adicionar/remover/reordenar
-- `SurveyResponseDialog.tsx` — Modal para colaborador responder a survey ativa: renderiza cada questão conforme tipo (slider NPS 0-10, radio 1-5, textarea), envia tudo num batch
-- `SurveyCard.tsx` — Card de survey na lista (status badge, progresso de respostas, botão "Responder" / "Ver resultados")
+## 2. Componentes em `src/components/trainings/` (novo)
+- `TrainingForm.tsx` — Dialog admin (título, descrição, tipo, duração, cover emoji/url)
+- `TrainingCard.tsx` — Card com título, tipo, duração, rating, botão contextual: **Matricular** / **Continuar** (com progress bar) / **Concluído** (badge + link certificado)
+- `EnrollmentProgressDialog.tsx` — Modal para o aluno marcar progresso manual (slider 0-100) + concluir
+- `CertificateDialog.tsx` — Modal exibindo certificado fake gerado (nome do colaborador + curso + data)
 - `index.ts`
 
-## 3. Página `Clima.tsx` (reescrever)
-- Remover todos arrays mockados
-- Stats reais: eNPS (calculado), Satisfação Geral (média), Taxa de Resposta, Total respondentes
-- Tabs: **Visão Geral** (gráfico eNPS real + distribuição de satisfação real), **Pesquisas** (lista real com filtro draft/ativa/fechada, admin pode criar/ativar/fechar), **Dimensões** (média por categoria/tag de pergunta — usar `category` se houver, senão por survey)
-- Botão "Nova Pesquisa" só visível para admin (`has_role`)
+## 3. Página `Treinamentos.tsx` (reescrever)
+- Stats reais nos 4 cards superiores
+- Tabs: **Catálogo** (todos disponíveis), **Meus Cursos** (matriculados, agrupados por status), **Certificados** (concluídos)
+- Botão "Novo Curso" só para admin
 - Empty states adequados
 
-## 4. Gráficos reais
-- Atualizar `ENPSTrendChart.tsx` para receber `data` por prop em vez de mock
-- `EngagementPieChart.tsx` idem (receber distribuição real das respostas NPS: promotores/neutros/detratores)
-
-## 5. Seed para `teste.qa@empresa.com`
-Insert tool:
-- 1 survey "Clima Q1 2026" (active, anônima)
-- 4 perguntas: 1 NPS ("Recomendaria a empresa?"), 2 escala ("Satisfação geral", "Liderança"), 1 texto ("Sugestões")
-- ~6 respostas anônimas variadas (mix de promotores/neutros/detratores) para gerar eNPS visível
-- 1 survey "Pulse Q4 2025" (closed) com 1 NPS + algumas respostas para criar histórico
+## 4. Seed para `teste.qa@empresa.com`
+- 4 trainings variados (curso, workshop, trail) com cover emojis
+- 2 enrollments do usuário teste: 1 `in_progress` (60%), 1 `completed` (100% + certificate_url)
 
 ## Arquivos
-- criar: `src/hooks/useClimate.ts`, `src/components/clima/{SurveyForm,QuestionEditor,SurveyResponseDialog,SurveyCard,index}.tsx`
-- editar: `src/pages/Clima.tsx`, `src/components/charts/ENPSTrendChart.tsx`, `src/components/charts/EngagementPieChart.tsx`
-- seed: insert tool com 2 surveys + perguntas + respostas
+- criar: `src/hooks/useTrainings.ts`, `src/components/trainings/{TrainingForm,TrainingCard,EnrollmentProgressDialog,CertificateDialog,index}.tsx`
+- editar: `src/pages/Treinamentos.tsx`
+- seed via insert tool
 
 ## Validação
-- `/clima` mostra 1 survey ativa + 1 fechada seedadas
-- eNPS calculado a partir das respostas reais aparece nos cards e no gráfico
-- Colaborador clica "Responder" → modal com 4 perguntas → envio cria respostas e atualiza gráficos via realtime
-- Admin (após promover role) cria nova survey → aparece como draft → ativa → fica visível para todos
-- Tentar responder duas vezes a mesma survey: bloqueado por flag local + checagem de `user_id`
+- `/treinamentos` lista 4 cursos seedados
+- "Meus Cursos" mostra 1 em andamento (60%) e 1 concluído
+- Matricular em novo curso → aparece em "Meus Cursos" via realtime
+- Atualizar progresso para 100% → vai para "Certificados" + dialog do certificado funciona
+- Admin cria novo curso → aparece no catálogo
 
 ## Próximas etapas
-9 Treinamentos → 10 Dashboard real → 11 Notificações → 12 Polish → 13 Segurança final.
+10 Dashboard real → 11 Notificações → 12 Polish → 13 Segurança final.
