@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useObjectives } from "@/hooks/useObjectives";
+import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 
 export function KeyResultForm({ objectiveId, trigger }: { objectiveId: string; trigger: React.ReactNode }) {
-  const { createKeyResult } = useObjectives();
+  const { createKeyResult } = useObjectiveMutations();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [metric, setMetric] = useState("number");

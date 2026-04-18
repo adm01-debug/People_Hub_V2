@@ -8,7 +8,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { TopicsList } from "./TopicsList";
 import { ActionsList } from "./ActionsList";
 import { MeetingNotesEditor } from "./MeetingNotesEditor";
-import type { OneOnOne } from "@/hooks/useOneOnOnes";
+import type { OneOnOne } from "@/hooks/oneonone.types";
 
 interface Props {
   meeting: OneOnOne;

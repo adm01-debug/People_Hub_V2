@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
 import { ObjectiveCard, ObjectiveForm } from "@/components/objectives";
-import { useObjectives } from "@/hooks/useObjectives";
+import { useObjectivesList } from "@/hooks/useObjectivesList";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
@@ -33,7 +33,7 @@ export default function Metas() {
   const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
   const [period, setPeriod] = useState<string>("all");
 
-  const { objectives, periods, loading } = useObjectives({
+  const { objectives, periods, loading } = useObjectivesList({
     scope,
     period: period === "all" ? undefined : period,
   });

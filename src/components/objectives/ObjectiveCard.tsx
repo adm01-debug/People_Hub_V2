@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronDown, ChevronUp, Plus, TrendingUp, Trash2, Users, Target, Building2 } from "lucide-react";
-import { Objective, useObjectives } from "@/hooks/useObjectives";
+import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
+import type { Objective } from "@/hooks/objectives.types";
 import { KeyResultForm } from "./KeyResultForm";
 import { KRProgressDialog } from "./KRProgressDialog";
 import { useAuth } from "@/hooks/useAuth";
@@ -34,7 +35,7 @@ const scopeIcon = { individual: Target, team: Users, company: Building2 };
 
 export function ObjectiveCard({ objective }: { objective: Objective }) {
   const { user } = useAuth();
-  const { deleteObjective, deleteKeyResult } = useObjectives();
+  const { deleteObjective, deleteKeyResult } = useObjectiveMutations();
   const [expanded, setExpanded] = useState(true);
   const isOwner = user?.id === objective.owner_id;
   const ScopeIcon = scopeIcon[objective.scope];
