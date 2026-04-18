@@ -259,6 +259,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
         variant="ghost"
         size="icon"
         onClick={onToggle}
+        aria-label={collapsed ? "Expandir menu lateral" : "Recolher menu lateral"}
         className={cn(
           "absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-md hover:bg-accent transition-all",
           "text-foreground hover:text-foreground"

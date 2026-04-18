@@ -248,7 +248,8 @@ export default function Dashboard() {
                     <Link
                       key={a.id}
                       to={a.link}
-                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 transition-colors"
+                      aria-label={`${a.title}. ${a.description}`}
+                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       <div className="p-2 rounded-md bg-primary-light shrink-0">
                         <Icon className="h-4 w-4 text-primary" />
@@ -287,7 +288,8 @@ export default function Dashboard() {
                     <Link
                       key={u.id}
                       to={u.link}
-                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 transition-colors"
+                      aria-label={`${u.title}. ${u.description}`}
+                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       <div className="p-2 rounded-md bg-warning-light shrink-0">
                         <Icon className="h-4 w-4 text-warning" />
@@ -331,7 +333,11 @@ function KpiCard({ loading, icon: Icon, label, value, sub, tone }: KpiCardProps)
   };
   const t = toneMap[tone];
   return (
-    <Card className="shadow-card hover:shadow-lg transition-shadow">
+    <Card
+      role="article"
+      aria-label={`${label}: ${value}`}
+      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+    >
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-4">
           <div className={`p-2 rounded-lg ${t.bg}`}>

@@ -189,10 +189,14 @@ function StatCard({ icon: Icon, label, value, tone }: { icon: any; label: string
     info: "bg-info-light text-info",
   };
   return (
-    <Card className="shadow-card">
+    <Card
+      role="article"
+      aria-label={`${label}: ${value}`}
+      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+    >
       <CardContent className="p-4 flex items-center gap-4">
         <div className={`p-2 rounded-lg ${toneMap[tone]}`}>
-          <Icon className="h-5 w-5" />
+          <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
         <div>
           <p className="text-2xl font-bold">{value}</p>
