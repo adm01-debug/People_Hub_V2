@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useObjectives, ObjectiveScope } from "@/hooks/useObjectives";
+
+const periodOptions = ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025"];
+
+export function ObjectiveForm({ trigger }: { trigger: React.ReactNode }) {
+  const { createObjective } = useObjectives();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [scope, setScope] = useState<ObjectiveScope>("individual");
+  const [period, setPeriod] = useState("Q1 2026");
+  const [team, setTeam] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const reset = () => {
+    setTitle(""); setDescription(""); setScope("individual"); setPeriod("Q1 2026"); setTeam("");
+  };
+
+  const submit = async () => {
+    if (!title.trim()) return;
+    setSaving(true);
+    await createObjective({ title, description, scope, period, team: scope === "team" ? team : undefined });
+    setSaving(false);
+    reset();
+    setOpen(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader><DialogTitle>Novo objetivo</DialogTitle></DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label>Título *</Label>
+            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Aumentar receita em 30%" />
+          </div>
+          <div className="space-y-2">
+            <Label>Descrição</Label>
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contexto e motivação" />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Escopo</Label>
+              <Select value={scope} onValueChange={(v) => setScope(v as ObjectiveScope)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="individual">Individual</SelectItem>
+                  <SelectItem value="team">Equipe</SelectItem>
+                  <SelectItem value="company">Empresa</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Período</Label>
+              <Select value={period} onValueChange={setPeriod}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {periodOptions.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          {scope === "team" && (
+            <div className="space-y-2">
+              <Label>Time</Label>
+              <Input value={team} onChange={(e) => setTeam(e.target.value)} placeholder="Ex: Vendas" />
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
+          <Button onClick={submit} disabled={saving || !title.trim()}>Criar</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
