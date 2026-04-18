@@ -1,35 +1,34 @@
 import { useState } from "react";
-import { Clock, Award, BookOpen, Users, GraduationCap } from "lucide-react";
+import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
-import { useTrainings, type TrainingWithEnrollment } from "@/hooks/useTrainings";
+import {
+  useTrainingsList,
+  useTrainingMutations,
+  type Training,
+  type TrainingWithEnrollment,
+} from "@/hooks/useTrainings";
 import { useAuth } from "@/hooks/useAuth";
 import {
   TrainingForm,
   TrainingCard,
   EnrollmentProgressDialog,
   CertificateDialog,
+  TrainingsAnalytics,
 } from "@/components/trainings";
 
 export default function Treinamentos() {
   const { profile } = useAuth();
-  const {
-    trainings,
-    loading,
-    stats,
-    isAdmin,
-    enroll,
-    updateProgress,
-    unenroll,
-    createTraining,
-    deleteTraining,
-  } = useTrainings();
+  const { trainings, allEnrollments, loading, stats, isAdmin } = useTrainingsList();
+  const { enroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview } =
+    useTrainingMutations();
 
   const [progressTraining, setProgressTraining] = useState<TrainingWithEnrollment | null>(null);
   const [certTraining, setCertTraining] = useState<TrainingWithEnrollment | null>(null);
+  const [editTraining, setEditTraining] = useState<Training | null>(null);
 
   const enrolled = trainings.filter((t) => t.enrollment);
   const inProgress = enrolled.filter((t) => t.enrollment!.status !== "completed");
@@ -42,9 +41,9 @@ export default function Treinamentos() {
     { label: "Certificados Emitidos", value: stats.certificates, icon: Award },
   ];
 
-  const renderList = (list: TrainingWithEnrollment[], emptyMsg: string) => {
+  const renderList = (list: TrainingWithEnrollment[], emptyMsg: string, emptyIcon = GraduationCap) => {
     if (list.length === 0) {
-      return <EmptyState icon={GraduationCap} title="Nada por aqui" description={emptyMsg} />;
+      return <EmptyState icon={emptyIcon} title="Nada por aqui" description={emptyMsg} />;
     }
     return (
       <div className="grid gap-4 md:grid-cols-2">
@@ -56,6 +55,7 @@ export default function Treinamentos() {
             onEnroll={() => enroll(t.id)}
             onContinue={() => setProgressTraining(t)}
             onCertificate={() => setCertTraining(t)}
+            onEdit={() => setEditTraining(t)}
             onDelete={() => {
               if (confirm(`Excluir o curso "${t.title}"?`)) deleteTraining(t.id);
             }}
@@ -71,9 +71,11 @@ export default function Treinamentos() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Treinamentos</h1>
-            <p className="text-muted-foreground">Cursos e trilhas de aprendizado para desenvolvimento</p>
+            <p className="text-muted-foreground">
+              Cursos e trilhas de aprendizado para desenvolvimento
+            </p>
           </div>
-          {isAdmin && <TrainingForm onCreate={createTraining} />}
+          {isAdmin && <TrainingForm onSave={upsertTraining} />}
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">
@@ -100,7 +102,7 @@ export default function Treinamentos() {
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle>Aprendizagem</CardTitle>
-            <CardDescription>Catálogo, seus cursos e certificados</CardDescription>
+            <CardDescription>Catálogo, seus cursos, certificados e analytics</CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="catalog">
@@ -108,15 +110,20 @@ export default function Treinamentos() {
                 <TabsTrigger value="catalog">Catálogo ({trainings.length})</TabsTrigger>
                 <TabsTrigger value="my">Meus Cursos ({enrolled.length})</TabsTrigger>
                 <TabsTrigger value="certs">Certificados ({completed.length})</TabsTrigger>
+                <TabsTrigger value="analytics" className="gap-1">
+                  <TrendingUp className="h-3.5 w-3.5" /> Analytics
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="catalog" className="mt-4">
                 {loading ? (
                   <div className="grid gap-4 md:grid-cols-2">
-                    {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-48 w-full" />)}
+                    {[1, 2, 3, 4].map((i) => (
+                      <Skeleton key={i} className="h-32 w-full" />
+                    ))}
                   </div>
                 ) : (
-                  renderList(trainings, "Nenhum curso disponível ainda.")
+                  renderList(trainings, "Nenhum curso disponível ainda.", BookOpen)
                 )}
               </TabsContent>
 
@@ -125,7 +132,11 @@ export default function Treinamentos() {
                   <h3 className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wide">
                     Em andamento
                   </h3>
-                  {renderList(inProgress, "Você não tem cursos em andamento. Matricule-se no catálogo!")}
+                  {renderList(
+                    inProgress,
+                    "Você não tem cursos em andamento. Matricule-se no catálogo!",
+                    Play
+                  )}
                 </div>
                 {completed.length > 0 && (
                   <div>
@@ -138,7 +149,43 @@ export default function Treinamentos() {
               </TabsContent>
 
               <TabsContent value="certs" className="mt-4">
-                {renderList(completed, "Conclua um curso para receber seu primeiro certificado!")}
+                {renderList(
+                  completed,
+                  "Conclua um curso para receber seu primeiro certificado!",
+                  Award
+                )}
+              </TabsContent>
+
+              <TabsContent value="analytics" className="mt-4 space-y-4">
+                <div className="grid gap-4 md:grid-cols-2 mb-2">
+                  <Card>
+                    <CardContent className="p-4 flex items-center gap-4">
+                      <div className="p-2 rounded-lg bg-success/10">
+                        <TrendingUp className="h-5 w-5 text-success" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold">{stats.completionRate.toFixed(0)}%</p>
+                        <p className="text-sm text-muted-foreground">Taxa média de conclusão</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-4 flex items-center gap-4">
+                      <div className="p-2 rounded-lg bg-primary/10">
+                        <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold">{allEnrollments.length}</p>
+                        <p className="text-sm text-muted-foreground">Matrículas totais</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+                {loading ? (
+                  <Skeleton className="h-64 w-full" />
+                ) : (
+                  <TrainingsAnalytics trainings={trainings} enrollments={allEnrollments} />
+                )}
               </TabsContent>
             </Tabs>
           </CardContent>
@@ -151,6 +198,7 @@ export default function Treinamentos() {
         onOpenChange={(o) => !o && setProgressTraining(null)}
         onSave={updateProgress}
         onUnenroll={unenroll}
+        onReview={submitReview}
       />
       <CertificateDialog
         training={certTraining}
@@ -158,6 +206,14 @@ export default function Treinamentos() {
         open={!!certTraining}
         onOpenChange={(o) => !o && setCertTraining(null)}
       />
+      {editTraining && (
+        <TrainingForm
+          training={editTraining}
+          open={!!editTraining}
+          onOpenChange={(o) => !o && setEditTraining(null)}
+          onSave={upsertTraining}
+        />
+      )}
     </AppLayout>
   );
 }

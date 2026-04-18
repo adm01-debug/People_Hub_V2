@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Clock, Users, Star, Play, Award, Trash2 } from "lucide-react";
+import { Clock, Users, Star, Play, Award, Trash2, Pencil } from "lucide-react";
 import type { TrainingWithEnrollment } from "@/hooks/useTrainings";
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
   onEnroll: () => void;
   onContinue: () => void;
   onCertificate: () => void;
+  onEdit?: () => void;
   onDelete?: () => void;
   isAdmin?: boolean;
 }
@@ -23,40 +24,61 @@ const typeLabel: Record<string, string> = {
 
 const isEmoji = (s?: string | null) => !!s && s.length <= 4 && !/^https?:/.test(s);
 
-export function TrainingCard({ training, onEnroll, onContinue, onCertificate, onDelete, isAdmin }: Props) {
+export function TrainingCard({
+  training,
+  onEnroll,
+  onContinue,
+  onCertificate,
+  onEdit,
+  onDelete,
+  isAdmin,
+}: Props) {
   const enr = training.enrollment;
   const cover = training.cover_url ?? "📘";
   const hours = training.duration_minutes ? Math.round(training.duration_minutes / 60) : 0;
 
   return (
-    <Card className="border hover:border-primary transition-colors">
+    <Card
+      role="article"
+      aria-label={`Curso: ${training.title}`}
+      className="border hover:border-primary hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+    >
       <CardContent className="p-4">
         <div className="flex items-start gap-4">
           {isEmoji(cover) ? (
-            <div className="text-4xl shrink-0">{cover}</div>
+            <div className="text-4xl shrink-0" aria-hidden="true">
+              {cover}
+            </div>
           ) : (
-            <img src={cover} alt={training.title} className="w-12 h-12 rounded object-cover" />
+            <img
+              src={cover}
+              alt=""
+              className="w-12 h-12 rounded object-cover"
+              loading="lazy"
+            />
           )}
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold truncate">{training.title}</h3>
             {training.description && (
-              <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{training.description}</p>
+              <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                {training.description}
+              </p>
             )}
             <div className="flex items-center gap-2 mt-2 flex-wrap">
               <Badge variant="outline">{typeLabel[training.type] ?? training.type}</Badge>
               {hours > 0 && (
                 <span className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-3 w-3" aria-hidden="true" />
                   {hours}h
                 </span>
               )}
               <span className="text-xs text-muted-foreground flex items-center gap-1">
-                <Users className="h-3 w-3" />
+                <Users className="h-3 w-3" aria-hidden="true" />
                 {training.enrolled_count ?? 0}
               </span>
               {training.rating != null && (
                 <span className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Star className="h-3 w-3 text-warning" />
+                  <Star className="h-3 w-3 fill-warning text-warning" aria-hidden="true" />
                   {Number(training.rating).toFixed(1)}
                 </span>
               )}
@@ -77,16 +99,34 @@ export function TrainingCard({ training, onEnroll, onContinue, onCertificate, on
                 <Play className="h-4 w-4 mr-1" /> Matricular
               </Button>
             ) : enr.status === "completed" ? (
-              <Button size="sm" variant="outline" onClick={onCertificate}>
-                <Award className="h-4 w-4 mr-1" /> Certificado
-              </Button>
+              <div className="flex flex-col gap-1">
+                <Button size="sm" variant="outline" onClick={onCertificate}>
+                  <Award className="h-4 w-4 mr-1" /> Certificado
+                </Button>
+                {!training.my_review && (
+                  <Button size="sm" variant="ghost" onClick={onContinue} aria-label="Avaliar curso">
+                    <Star className="h-4 w-4 mr-1" /> Avaliar
+                  </Button>
+                )}
+              </div>
             ) : (
-              <Button size="sm" onClick={onContinue}>Continuar</Button>
-            )}
-            {isAdmin && onDelete && (
-              <Button size="sm" variant="ghost" onClick={onDelete}>
-                <Trash2 className="h-4 w-4" />
+              <Button size="sm" onClick={onContinue}>
+                Continuar
               </Button>
+            )}
+            {isAdmin && (
+              <div className="flex gap-1">
+                {onEdit && (
+                  <Button size="sm" variant="ghost" onClick={onEdit} aria-label="Editar curso">
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                )}
+                {onDelete && (
+                  <Button size="sm" variant="ghost" onClick={onDelete} aria-label="Excluir curso">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         </div>
