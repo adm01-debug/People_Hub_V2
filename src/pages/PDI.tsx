@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
 import { PDIPlanForm, PDIPlanCard } from "@/components/pdi";
-import { usePDI } from "@/hooks/usePDI";
+import { usePDIList } from "@/hooks/usePDIList";
 import { useAuth } from "@/hooks/useAuth";
 import {
   ResponsiveContainer,
@@ -25,7 +25,7 @@ const PIE_COLORS = ["hsl(var(--primary))", "hsl(var(--info))", "hsl(var(--succes
 
 export default function PDI() {
   const { user } = useAuth();
-  const { plans, loading } = usePDI();
+  const { plans, loading } = usePDIList();
 
   const myPlans = useMemo(() => plans.filter((p) => p.employee_id === user?.id), [plans, user]);
   const teamPlans = useMemo(() => plans.filter((p) => p.employee_id !== user?.id), [plans, user]);

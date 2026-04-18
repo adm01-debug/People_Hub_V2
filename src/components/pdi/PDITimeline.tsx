@@ -1,14 +1,14 @@
 import { CheckCircle2, Circle, AlertCircle } from "lucide-react";
-import type { PDIAction } from "@/hooks/usePDI";
+import type { PDIAction } from "@/hooks/pdi.types";
 import { Checkbox } from "@/components/ui/checkbox";
-import { usePDI } from "@/hooks/usePDI";
+import { usePDIMutations } from "@/hooks/usePDIMutations";
 
 interface Props {
   actions: PDIAction[];
 }
 
 export function PDITimeline({ actions }: Props) {
-  const { toggleAction } = usePDI();
+  const { toggleAction } = usePDIMutations();
 
   if (!actions || actions.length === 0) {
     return (
