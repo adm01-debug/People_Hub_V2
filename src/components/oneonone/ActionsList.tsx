@@ -1,0 +1,67 @@
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Trash2, Plus, Calendar } from "lucide-react";
+import type { OneOnOneAction } from "@/hooks/useOneOnOnes";
+
+interface Props {
+  actions: OneOnOneAction[];
+  onAdd: (payload: { title: string; due_date?: string | null }) => void | Promise<void>;
+  onToggle: (id: string, completed: boolean) => void | Promise<void>;
+  onDelete: (id: string) => void | Promise<void>;
+  disabled?: boolean;
+}
+
+export function ActionsList({ actions, onAdd, onToggle, onDelete, disabled }: Props) {
+  const [title, setTitle] = useState("");
+  const [due, setDue] = useState("");
+
+  const submit = async () => {
+    if (!title.trim()) return;
+    await onAdd({ title, due_date: due || null });
+    setTitle("");
+    setDue("");
+  };
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">Action items</p>
+      {actions.length === 0 && <p className="text-xs text-muted-foreground">Nenhuma ação definida.</p>}
+      <div className="space-y-1">
+        {actions.map((a) => (
+          <div key={a.id} className="flex items-center gap-2 group">
+            <Checkbox checked={a.completed} onCheckedChange={(c) => onToggle(a.id, !!c)} disabled={disabled} />
+            <span className={`flex-1 text-sm ${a.completed ? "line-through text-muted-foreground" : ""}`}>{a.title}</span>
+            {a.due_date && (
+              <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
+                <Calendar className="h-3 w-3" />
+                {new Date(a.due_date).toLocaleDateString("pt-BR")}
+              </span>
+            )}
+            {!disabled && (
+              <Button size="icon" variant="ghost" className="h-7 w-7 opacity-0 group-hover:opacity-100" onClick={() => onDelete(a.id)}>
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            )}
+          </div>
+        ))}
+      </div>
+      {!disabled && (
+        <div className="flex gap-2">
+          <Input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Nova ação..."
+            onKeyDown={(e) => e.key === "Enter" && submit()}
+            className="h-9 flex-1"
+          />
+          <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-9 w-40" />
+          <Button size="sm" onClick={submit} disabled={!title.trim()}>
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
