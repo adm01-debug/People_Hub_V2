@@ -28,6 +28,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
           className,
         )}
         role="status"
+        aria-live="polite"
         {...rest}
       >
         <div className="p-3 rounded-full bg-muted">

@@ -78,10 +78,15 @@ export default function Treinamentos() {
 
         <div className="grid gap-4 md:grid-cols-4">
           {statsCards.map((stat) => (
-            <Card key={stat.label} className="shadow-card">
+            <Card
+              key={stat.label}
+              role="article"
+              aria-label={`${stat.label}: ${stat.value}`}
+              className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+            >
               <CardContent className="p-4 flex items-center gap-4">
                 <div className="p-2 rounded-lg bg-primary-light">
-                  <stat.icon className="h-5 w-5 text-primary" />
+                  <stat.icon className="h-5 w-5 text-primary" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stat.value}</p>
