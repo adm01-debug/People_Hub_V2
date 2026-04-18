@@ -1,0 +1,178 @@
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search } from "lucide-react";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+
+type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
+
+const iconForType = (type: string) => {
+  if (type.startsWith("feedback")) return MessageSquare;
+  if (type.startsWith("oneonone") || type.includes("1:1") || type.startsWith("one_on_one")) return Calendar;
+  if (type.startsWith("evaluation")) return ClipboardCheck;
+  if (type.startsWith("training")) return GraduationCap;
+  if (type.startsWith("objective")) return Target;
+  return Bell;
+};
+
+const categoryOf = (type: string): Category => {
+  if (type.startsWith("feedback")) return "feedback";
+  if (type.startsWith("oneonone") || type.startsWith("one_on_one") || type.includes("1:1")) return "oneonone";
+  if (type.startsWith("evaluation")) return "evaluation";
+  return "other";
+};
+
+export default function Notificacoes() {
+  const navigate = useNavigate();
+  const { notifications, unreadCount, loading, markAsRead, markAllAsRead } = useNotifications({ limit: 200 });
+  const [category, setCategory] = useState<Category>("all");
+  const [query, setQuery] = useState("");
+  const [onlyUnread, setOnlyUnread] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return notifications.filter((n) => {
+      if (category !== "all" && categoryOf(n.type) !== category) return false;
+      if (onlyUnread && n.read) return false;
+      if (q) {
+        const hay = `${n.title} ${n.message ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [notifications, category, query, onlyUnread]);
+
+  const handleClick = async (n: AppNotification) => {
+    if (!n.read) await markAsRead(n.id);
+    if (n.link) navigate(n.link);
+  };
+
+  return (
+    <AppLayout>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Notificações</h1>
+            <p className="text-sm text-muted-foreground">
+              {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Tudo em dia"}
+            </p>
+          </div>
+          {unreadCount > 0 && (
+            <Button variant="outline" size="sm" onClick={() => markAllAsRead()}>
+              <CheckCheck className="h-4 w-4 mr-2" /> Marcar todas como lidas
+            </Button>
+          )}
+        </div>
+
+        <Card className="p-4 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar por título ou mensagem..."
+                className="pl-9"
+                aria-label="Buscar notificações"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm shrink-0">
+              <Switch checked={onlyUnread} onCheckedChange={setOnlyUnread} aria-label="Apenas não lidas" />
+              Apenas não lidas
+            </label>
+          </div>
+
+          <Tabs value={category} onValueChange={(v) => setCategory(v as Category)}>
+            <TabsList>
+              <TabsTrigger value="all">Todas</TabsTrigger>
+              <TabsTrigger value="feedback">Feedback</TabsTrigger>
+              <TabsTrigger value="oneonone">1:1</TabsTrigger>
+              <TabsTrigger value="evaluation">Avaliação</TabsTrigger>
+              <TabsTrigger value="other">Outras</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </Card>
+
+        <Card className="overflow-hidden">
+          {loading ? (
+            <div className="p-4 space-y-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex gap-3">
+                  <Skeleton className="h-10 w-10 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-3 w-2/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filtered.length === 0 ? (
+            <EmptyState
+              icon={Bell}
+              title={notifications.length === 0 ? "Tudo em dia ✨" : "Nenhuma notificação encontrada"}
+              description={
+                notifications.length === 0
+                  ? "Você verá aqui novos feedbacks, avaliações e atualizações."
+                  : "Tente ajustar os filtros ou a busca."
+              }
+            />
+          ) : (
+            <ul className="divide-y">
+              {filtered.map((n) => {
+                const Icon = iconForType(n.type);
+                return (
+                  <li key={n.id}>
+                    <button
+                      onClick={() => handleClick(n)}
+                      className={cn(
+                        "w-full text-left px-4 py-4 flex gap-3 hover:bg-muted/60 transition-colors",
+                        !n.read && "bg-primary/5",
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "h-10 w-10 rounded-full flex items-center justify-center shrink-0",
+                          !n.read ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-sm font-medium leading-tight">{n.title}</p>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Badge variant="outline" className="text-[10px] capitalize">
+                              {categoryOf(n.type) === "oneonone" ? "1:1" : categoryOf(n.type)}
+                            </Badge>
+                            {!n.read && <span className="h-2 w-2 rounded-full bg-primary" aria-label="Não lida" />}
+                          </div>
+                        </div>
+                        {n.message && (
+                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{n.message}</p>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ptBR })}
+                        </p>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}

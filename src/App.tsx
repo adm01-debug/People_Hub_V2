@@ -16,6 +16,7 @@ import Feedback from "./pages/Feedback";
 import Clima from "./pages/Clima";
 import Treinamentos from "./pages/Treinamentos";
 import Configuracoes from "./pages/Configuracoes";
+import Notificacoes from "./pages/Notificacoes";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="/clima/*" element={<Protected><Clima /></Protected>} />
             <Route path="/treinamentos/*" element={<Protected><Treinamentos /></Protected>} />
             <Route path="/configuracoes/*" element={<Protected><Configuracoes /></Protected>} />
+            <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
