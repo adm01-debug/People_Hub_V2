@@ -1,15 +1,7 @@
-import { Bell, Search, Sun, Moon } from "lucide-react";
+import { Search, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { NotificationsBell } from "@/components/notifications";
 import { cn } from "@/lib/utils";
 
 interface AppHeaderProps {
@@ -37,48 +29,7 @@ export function AppHeader({ sidebarCollapsed }: AppHeaderProps) {
 
       {/* Actions */}
       <div className="flex items-center gap-2">
-        {/* Notifications */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <Badge 
-                className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center text-[10px] bg-destructive"
-              >
-                3
-              </Badge>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel>Notificações</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="flex flex-col items-start gap-1 p-3">
-              <span className="font-medium text-sm">Nova avaliação disponível</span>
-              <span className="text-xs text-muted-foreground">
-                O ciclo de avaliação Q4 2024 foi iniciado
-              </span>
-              <span className="text-[10px] text-muted-foreground">há 2 horas</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex flex-col items-start gap-1 p-3">
-              <span className="font-medium text-sm">Feedback recebido</span>
-              <span className="text-xs text-muted-foreground">
-                Maria Silva enviou um feedback para você
-              </span>
-              <span className="text-[10px] text-muted-foreground">há 5 horas</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="flex flex-col items-start gap-1 p-3">
-              <span className="font-medium text-sm">1:1 agendada</span>
-              <span className="text-xs text-muted-foreground">
-                Reunião com Carlos Souza amanhã às 14h
-              </span>
-              <span className="text-[10px] text-muted-foreground">há 1 dia</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-center text-primary justify-center">
-              Ver todas as notificações
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <NotificationsBell />
 
         {/* Theme toggle */}
         <Button variant="ghost" size="icon">

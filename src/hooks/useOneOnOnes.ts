@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { createNotification } from "@/hooks/useNotifications";
 
 export type MeetingStatus = "scheduled" | "completed" | "cancelled";
 
@@ -133,6 +134,13 @@ export function useOneOnOnes() {
       toast.error("Erro ao agendar", { description: error.message });
       return;
     }
+    await createNotification({
+      userId: input.report_id,
+      type: "one_on_one",
+      title: "Nova 1:1 agendada",
+      message: `Reunião agendada para ${new Date(input.scheduled_at).toLocaleString("pt-BR")}`,
+      link: "/1-1",
+    });
     toast.success("1:1 agendada");
   };
 
