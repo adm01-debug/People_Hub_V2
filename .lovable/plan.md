@@ -1,56 +1,87 @@
 
-Etapa 12 já foi parcialmente executada anteriormente (hover-lift, ARIA básico, focus ring no Dashboard/PDI/Treinamentos/Feedback/Sidebar). Agora o usuário pediu uma versão mais completa — incluindo **Framer Motion**, que ainda não está no projeto. Vou auditar gaps reais e propor o complemento.
+Let me check the linter and recent findings to scope precisely.
 
-# Plano — Etapa 12 (completa): Polish geral
+Known issues from context:
+1. **`notifications` INSERT policy has `WITH CHECK true`** — any authenticated user can spam notifications to ANY other user. High severity.
+2. **`survey_responses` INSERT policy** is actually well-designed (validates anonymity correctly). The "WITH CHECK true" concern is misplaced — leave a note but it's fine.
+3. **`profiles` SELECT policy is `true`** — every authenticated user can read every email/department/manager. Medium-high (PII exposure).
+4. **`competencies`, `evaluation_cycles` SELECT = `true`** — low risk (reference data), acceptable.
+5. **`user_roles` SELECT = `true`** — anyone can see anyone's roles. Low-medium; common pattern but worth tightening.
+6. **Auth hardening**: enable Password HIBP check; OTP expiry; verify email confirmation required.
+7. **Linter**: run, fix every warning (typically: function search_path, leaked password protection, OTP expiry).
+8. **Edge functions**: project has none (no `supabase/functions/` listed) — nothing to validate there.
 
-## 1. Framer Motion — adicionar microinterações reais
-- Instalar `framer-motion`.
-- Criar wrapper `<MotionCard>` em `src/components/ui/motion-card.tsx` com entrada `initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}` + `whileHover={{y:-2}}`, respeitando `prefers-reduced-motion`.
-- Aplicar **stagger** nos grids de KPI (Dashboard, PDI, Treinamentos, Feedback, Clima) com `motion.div` + `transition delay={i*0.05}`.
-- Animação de entrada nos itens de lista (FeedCards, ObjectiveCards, TrainingCards) via `AnimatePresence` + `layout` para reordenação suave em filtros.
+# Plano — Etapa 13: Segurança final
 
-## 2. Loading skeletons — consistência
-- Criar `<CardSkeleton />` e `<ListSkeleton count={n} />` em `src/components/ui/skeletons.tsx` (forwardRef para silenciar warning identificado no E2E do Clima).
-- Substituir blocos `[1,2,3,4].map(...Skeleton)` ad-hoc em **Dashboard, Metas, PDI, Feedback, Clima, Treinamentos, OneOnOne, Avaliacao** por esses componentes.
+## 1. Migration: tighten RLS
 
-## 3. Empty states ilustrados
-- Estender `EmptyState` com prop opcional `illustration?: "inbox" | "chart" | "target" | "book" | "users" | "sparkles"` que renderiza um SVG inline simples (estilo line-art, `currentColor`, ~120px) acima do ícone atual, ou substitui ele.
-- Aplicar nas páginas: Feedback (inbox), Metas (target), PDI (sparkles), Treinamentos (book), Clima (chart), 1:1 (users), Avaliacao (chart).
+**`notifications` INSERT** — restringir a quem pode criar notificação para outro usuário:
+```sql
+DROP POLICY "Authenticated can insert notifications" ON notifications;
+CREATE POLICY "Insert notifications" ON notifications
+FOR INSERT TO authenticated
+WITH CHECK (
+  user_id = auth.uid()                              -- self
+  OR has_role(auth.uid(), 'admin')                  -- admins
+  OR is_manager_of(auth.uid(), user_id)             -- gestor → seu liderado
+);
+```
+Impacto no app: hoje `createNotification` é chamado em mutations (feedback recebido, KR atualizado, 1:1 agendado, treinamento concluído, etc.). Em todos esses casos, quem dispara é o ator legítimo (autor do feedback → `to_id`, manager → report, etc.). Vou auditar cada call site no momento da execução (default mode) e, se algum precisar de relação cross-user fora dessas regras, mover para uma SECURITY DEFINER function (`notify_user(_uid, ...)`) com validação contextual.
 
-## 4. Acessibilidade — auditoria final
-- **Foco visível**: garantir `focus-visible:ring-2 ring-ring ring-offset-2` em todos os `Card` clicáveis, `TabsTrigger`, `Badge` interativo e botões fantasma; padronizar via classe utilitária `.focus-ring` em `index.css`.
-- **ARIA**:
-  - `aria-current="page"` no `NavLink` ativo da sidebar.
-  - `aria-label` descritivo em todos os botões só-ícone (Pencil/Trash/Star/etc.) — verificação rápida com grep por `<Button` sem `aria-label` e com children só-ícone.
-  - `role="status"` + `aria-live="polite"` nos toasts já vem do Sonner — confirmar.
-  - Headings hierárquicos: cada page tem 1 `h1`; sub-seções `h2/h3` (auditar Configuracoes e Notificacoes).
-- **Contraste**: rodar checagem rápida das combinações `text-muted-foreground` sobre `bg-card` no tema atual; ajustar token se < 4.5:1.
-- **Teclado**: Slider, Select, Dialog, Tabs já vêm do Radix (OK). Verificar que `TrainingCard`, `FeedbackCard`, `ObjectiveCard` clicáveis tenham `tabIndex={0}` + `onKeyDown` (Enter/Space) ou virem `<button>`/`<Link>`.
-- **Reduced motion**: respeitar `@media (prefers-reduced-motion: reduce)` no CSS — desabilitar `animate-fade-in`, `hover:-translate-y-0.5`, e passar `reducedMotion="user"` no `MotionConfig` raiz (em `App.tsx`).
+**`profiles` SELECT** — manter visibilidade total mas via view limitada, OU restringir a campos não-sensíveis. Decisão pragmática: manter `true` para SELECT mas remover `email` da projeção padrão no client (já é o caso na maioria dos lugares). Documentar que e-mail é considerado interno corporativo. **Ação real**: nenhuma mudança de RLS aqui — registrar como aceito conscientemente, pois o app é interno e precisa do diretório de pessoas. Adicionar nota ao `mem://`.
 
-## 5. Bug fixes pendentes do E2E Clima (já identificados)
-- `SurveyResponseDialog`: tornar perguntas `text` opcionais na validação `allAnswered`.
-- `Skeleton`: converter para `forwardRef` (encaixa no item 2).
-- `SurveyForm`: `forwardRef` se necessário.
+**`user_roles` SELECT** — restringir a próprio + admin + manager:
+```sql
+DROP POLICY "Authenticated can view roles" ON user_roles;
+CREATE POLICY "View roles" ON user_roles
+FOR SELECT TO authenticated
+USING (
+  user_id = auth.uid()
+  OR has_role(auth.uid(), 'admin')
+  OR is_manager_of(auth.uid(), user_id)
+);
+```
+Verificar `useAuth.loadProfileAndRoles` — só consulta `user_id = userId` próprio, OK.
 
-## 6. Validação
-- Checagem manual com Tab apenas em todas as páginas — anel de foco visível em 100% dos elementos.
-- Console limpo (sem warnings de ref).
-- DevTools > Rendering > Emulate `prefers-reduced-motion: reduce` → confirmar que entradas/hovers ficam estáticos.
-- Lighthouse a11y > 95 em `/`, `/feedback`, `/treinamentos`.
+**`survey_responses`** — política atual está correta (valida `is_anonymous` ↔ `user_id IS NULL/= auth.uid()`). Sem alteração.
 
-## Arquivos novos
-- `src/components/ui/motion-card.tsx`
-- `src/components/ui/skeletons.tsx`
-- (extensão) `src/components/ui/empty-state.tsx`
+## 2. Auth hardening
+- Chamar `cloud--configure_auth` com `password_hibp_enabled: true`.
+- Verificar `auto_confirm` desabilitado (signup exige verificação de e-mail).
+- OTP expiry ≤ 1 hora se ainda em default longo.
 
-## Arquivos editados
-- `App.tsx` (MotionConfig)
-- `index.css` (`.focus-ring`, `prefers-reduced-motion`)
-- `Skeleton`, `SurveyResponseDialog`, `SurveyForm`
-- Páginas: Dashboard, Metas, PDI, Feedback, Clima, Treinamentos, OneOnOne, Avaliacao, Configuracoes, Notificacoes
-- `AppSidebar` (aria-current)
+## 3. Linter
+- Rodar `supabase--linter`. Para cada finding:
+  - `function_search_path_mutable` → já corrigido (todas as functions têm `SET search_path TO 'public'`).
+  - `leaked_password_protection` → resolvido pelo passo 2.
+  - `auth_otp_long_expiry` → ajustar via configure_auth.
+  - Qualquer outro → corrigir individualmente.
+- Repetir até zero warnings.
+
+## 4. Validação de inputs (client-side complement)
+- `createNotification` no `useNotifications.ts`: adicionar zod schema (`type` enum, `title` ≤200, `message` ≤2000, `link` URL ou path).
+- Revisar schemas zod de Auth, FeedbackForm, ObjectiveForm, etc. — confirmar `.trim().max()` em todos os textos livres. Onde faltar, adicionar.
+
+## 5. Audit final de RLS (manual)
+Tabela-a-tabela, confirmar:
+- Toda tabela tem RLS habilitado ✅ (já verificado no schema dump).
+- Toda tabela tem ao menos uma policy SELECT explícita ✅.
+- INSERT/UPDATE/DELETE têm `WITH CHECK` que valida ownership ✅ (após fix de notifications).
+- Nenhuma policy usa `true` em INSERT/UPDATE/DELETE sem justificativa.
+
+## 6. Documentar decisões
+- Memory `mem://security/rls-decisions`: registrar que `profiles` e `competencies` SELECT são públicos por design (diretório interno, dados de referência).
+
+## Arquivos
+- **Migration nova**: tighten notifications + user_roles RLS.
+- **Editar**: `src/hooks/useNotifications.ts` (zod), `src/hooks/useAuth.tsx` (sem mudança esperada — verificar).
+- **Configure_auth tool**: HIBP + OTP.
+- **Memory**: `mem://security/rls-decisions`.
+
+## Validação
+- Linter: 0 warnings.
+- Smoke test: notificações continuam funcionando em todos os fluxos (feedback, KR, 1:1, training).
+- `user_roles` consulta no `useAuth` continua retornando os roles do usuário logado.
 
 ## Próximas etapas
-- Etapa 10: smoke test E2E cross-módulo.
-- Etapa 13: linter Cloud + RLS audit final.
+- Etapa 10: smoke test E2E cross-módulo final.
