@@ -1,0 +1,121 @@
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
+import type { Objective, ObjectiveScope, KRUpdate } from "./objectives.types";
+
+export function useObjectiveMutations() {
+  const { user } = useAuth();
+
+  const createObjective = async (input: {
+    title: string;
+    description?: string;
+    scope: ObjectiveScope;
+    period: string;
+    team?: string;
+  }) => {
+    if (!user) return;
+    const { error } = await supabase.from("objectives").insert({
+      title: input.title,
+      description: input.description ?? null,
+      scope: input.scope,
+      period: input.period,
+      team: input.team ?? null,
+      owner_id: user.id,
+      status: "in_progress",
+    });
+    if (error) {
+      toast({ title: "Erro ao criar objetivo", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Objetivo criado!" });
+  };
+
+  const updateObjective = async (
+    id: string,
+    patch: Partial<Pick<Objective, "title" | "description" | "status" | "period" | "team" | "scope">>,
+  ) => {
+    const { error } = await supabase.from("objectives").update(patch).eq("id", id);
+    if (error) toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
+  };
+
+  const deleteObjective = async (id: string) => {
+    const { error } = await supabase.from("objectives").delete().eq("id", id);
+    if (error) toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
+    else toast({ title: "Objetivo excluído" });
+  };
+
+  const createKeyResult = async (input: {
+    objective_id: string;
+    title: string;
+    metric?: string;
+    start_value: number;
+    target_value: number;
+    current_value?: number;
+  }) => {
+    const { error } = await supabase.from("key_results").insert({
+      objective_id: input.objective_id,
+      title: input.title,
+      metric: input.metric ?? null,
+      start_value: input.start_value,
+      target_value: input.target_value,
+      current_value: input.current_value ?? input.start_value,
+    });
+    if (error) toast({ title: "Erro ao criar Key Result", description: error.message, variant: "destructive" });
+    else toast({ title: "Key Result criado!" });
+  };
+
+  const deleteKeyResult = async (id: string) => {
+    const { error } = await supabase.from("key_results").delete().eq("id", id);
+    if (error) toast({ title: "Erro ao excluir KR", description: error.message, variant: "destructive" });
+  };
+
+  const updateKeyResultProgress = async (input: {
+    kr_id: string;
+    previous_value: number;
+    new_value: number;
+    comment?: string;
+  }) => {
+    if (!user) return;
+    const { error: insertErr } = await supabase.from("key_result_updates").insert({
+      key_result_id: input.kr_id,
+      user_id: user.id,
+      previous_value: input.previous_value,
+      new_value: input.new_value,
+      comment: input.comment ?? null,
+    });
+    if (insertErr) {
+      toast({ title: "Erro ao registrar atualização", description: insertErr.message, variant: "destructive" });
+      return;
+    }
+    const { error: updErr } = await supabase
+      .from("key_results")
+      .update({ current_value: input.new_value })
+      .eq("id", input.kr_id);
+    if (updErr) {
+      toast({ title: "Erro ao atualizar progresso", description: updErr.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "Progresso atualizado!" });
+  };
+
+  const getKRUpdates = async (kr_id: string): Promise<KRUpdate[]> => {
+    const { data, error } = await supabase
+      .from("key_result_updates")
+      .select("*")
+      .eq("key_result_id", kr_id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (error) return [];
+    return (data ?? []) as KRUpdate[];
+  };
+
+  return {
+    createObjective,
+    updateObjective,
+    deleteObjective,
+    createKeyResult,
+    deleteKeyResult,
+    updateKeyResultProgress,
+    getKRUpdates,
+  };
+}
