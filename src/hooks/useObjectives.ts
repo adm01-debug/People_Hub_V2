@@ -84,7 +84,7 @@ export function useObjectives(filters?: { scope?: "mine" | "team" | "company" | 
 
   useEffect(() => {
     const ch = supabase
-      .channel("objectives-realtime")
+      .channel(`objectives-realtime-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_result_updates" }, () => fetchAll())
