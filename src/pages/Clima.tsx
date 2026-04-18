@@ -15,6 +15,7 @@ import { AppLayout } from "@/components/layout";
 import { ENPSTrendChart, EngagementPieChart } from "@/components/charts";
 import { useClimate, type Survey, type SurveyStatus } from "@/hooks/useClimate";
 import { SurveyForm, QuestionEditor, SurveyResponseDialog, SurveyCard } from "@/components/clima";
+import { EmptyState } from "@/components/ui/empty-state";
 
 export default function Clima() {
   const {
@@ -141,15 +142,11 @@ export default function Clima() {
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : filteredSurveys.length === 0 ? (
-              <Card className="shadow-card">
-                <CardContent className="py-12 text-center text-muted-foreground">
-                  <BarChart3 className="h-10 w-10 mx-auto mb-3 opacity-50" />
-                  <p className="font-medium">Nenhuma pesquisa encontrada</p>
-                  <p className="text-sm mt-1">
-                    {isAdmin ? "Crie a primeira pesquisa de clima." : "Aguarde o RH lançar a próxima pesquisa."}
-                  </p>
-                </CardContent>
-              </Card>
+              <EmptyState
+                icon={BarChart3}
+                title="Nenhuma pesquisa encontrada"
+                description={isAdmin ? "Crie a primeira pesquisa de clima para começar a medir o engajamento." : "Aguarde o RH lançar a próxima pesquisa."}
+              />
             ) : (
               <div className="space-y-3">
                 {filteredSurveys.map((s) => (

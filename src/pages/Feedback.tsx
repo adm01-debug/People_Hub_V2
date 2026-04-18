@@ -3,6 +3,7 @@ import { MessageSquare, Send, Star, ThumbsUp } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
 import { useFeedbacks } from "@/hooks/useFeedbacks";
 import { useAuth } from "@/hooks/useAuth";
@@ -53,11 +54,11 @@ function FeedList({ filter }: { filter: "all" | "received" | "sent" }) {
 
   if (feedbacks.length === 0) {
     return (
-      <div className="text-center py-12 text-muted-foreground">
-        <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" />
-        <p>Nenhum feedback por aqui ainda.</p>
-        <p className="text-sm mt-1">Use o formulário ao lado para enviar o primeiro!</p>
-      </div>
+      <EmptyState
+        icon={MessageSquare}
+        title="Nenhum feedback por aqui ainda"
+        description="Use o formulário ao lado para enviar o primeiro feedback ao seu time."
+      />
     );
   }
 
