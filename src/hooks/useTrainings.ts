@@ -1,162 +1,284 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
 import type { Database } from "@/integrations/supabase/types";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 
 export type Training = Database["public"]["Tables"]["trainings"]["Row"];
 export type Enrollment = Database["public"]["Tables"]["training_enrollments"]["Row"];
 export type TrainingType = Database["public"]["Enums"]["training_type"];
 export type EnrollmentStatus = Database["public"]["Enums"]["enrollment_status"];
+export type TrainingReview = Database["public"]["Tables"]["training_reviews"]["Row"];
 
 export interface TrainingWithEnrollment extends Training {
   enrollment?: Enrollment;
   enrolled_count?: number;
+  my_review?: TrainingReview;
 }
 
-export function useTrainings() {
+interface SharedState {
+  trainings: Training[];
+  myEnrollments: Enrollment[];
+  allEnrollments: Enrollment[];
+  myReviews: TrainingReview[];
+  loading: boolean;
+}
+
+type Listener = (s: SharedState) => void;
+
+interface SharedCache {
+  userId: string;
+  state: SharedState;
+  channel: RealtimeChannel | null;
+  listeners: Set<Listener>;
+  refCount: number;
+  inflight: Promise<void> | null;
+}
+
+let cache: SharedCache | null = null;
+
+function notify() {
+  if (!cache) return;
+  const snap = cache.state;
+  cache.listeners.forEach((l) => l(snap));
+}
+
+async function fetchAll(userId: string) {
+  if (!cache || cache.userId !== userId) return;
+  if (cache.inflight) return cache.inflight;
+  cache.state = { ...cache.state, loading: true };
+  notify();
+  const p = (async () => {
+    const [{ data: tr }, { data: myEnr }, { data: allEnr }, { data: myRev }] = await Promise.all([
+      supabase.from("trainings").select("*").order("created_at", { ascending: false }),
+      supabase.from("training_enrollments").select("*").eq("user_id", userId),
+      supabase.from("training_enrollments").select("*"),
+      supabase.from("training_reviews").select("*").eq("user_id", userId),
+    ]);
+    if (!cache || cache.userId !== userId) return;
+    cache.state = {
+      trainings: (tr ?? []) as Training[],
+      myEnrollments: (myEnr ?? []) as Enrollment[],
+      allEnrollments: (allEnr ?? []) as Enrollment[],
+      myReviews: (myRev ?? []) as TrainingReview[],
+      loading: false,
+    };
+    notify();
+  })();
+  cache.inflight = p;
+  try {
+    await p;
+  } finally {
+    if (cache) cache.inflight = null;
+  }
+}
+
+function ensureCache(userId: string) {
+  if (cache && cache.userId !== userId) {
+    if (cache.channel) supabase.removeChannel(cache.channel);
+    cache = null;
+  }
+  if (!cache) {
+    cache = {
+      userId,
+      state: {
+        trainings: [],
+        myEnrollments: [],
+        allEnrollments: [],
+        myReviews: [],
+        loading: true,
+      },
+      channel: null,
+      listeners: new Set(),
+      refCount: 0,
+      inflight: null,
+    };
+    const ch = supabase
+      .channel(`trainings-rt-${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "trainings" }, () => fetchAll(userId))
+      .on("postgres_changes", { event: "*", schema: "public", table: "training_enrollments" }, () => fetchAll(userId))
+      .on("postgres_changes", { event: "*", schema: "public", table: "training_reviews" }, () => fetchAll(userId))
+      .subscribe();
+    cache.channel = ch;
+    fetchAll(userId);
+  }
+  return cache;
+}
+
+function releaseCache() {
+  if (!cache) return;
+  if (cache.refCount > 0) return;
+  if (cache.listeners.size > 0) return;
+  if (cache.channel) supabase.removeChannel(cache.channel);
+  cache = null;
+}
+
+export function useTrainingsList() {
   const { user, hasRole } = useAuth();
   const isAdmin = hasRole("admin");
-  const [trainings, setTrainings] = useState<Training[]>([]);
-  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
-  const [allEnrollments, setAllEnrollments] = useState<Enrollment[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState<SharedState>(
+    cache?.state ?? {
+      trainings: [],
+      myEnrollments: [],
+      allEnrollments: [],
+      myReviews: [],
+      loading: true,
+    }
+  );
+  const listenerRef = useRef<Listener | null>(null);
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    const [{ data: tr }, { data: myEnr }, { data: allEnr }] = await Promise.all([
-      supabase.from("trainings").select("*").order("created_at", { ascending: false }),
-      supabase.from("training_enrollments").select("*").eq("user_id", user.id),
-      supabase.from("training_enrollments").select("*"),
-    ]);
-    setTrainings((tr ?? []) as Training[]);
-    setEnrollments((myEnr ?? []) as Enrollment[]);
-    setAllEnrollments((allEnr ?? []) as Enrollment[]);
-    setLoading(false);
+  useEffect(() => {
+    if (!user) {
+      setState((s) => ({ ...s, loading: false }));
+      return;
+    }
+    const c = ensureCache(user.id);
+    c.refCount += 1;
+    const listener: Listener = (s) => setState(s);
+    listenerRef.current = listener;
+    c.listeners.add(listener);
+    setState(c.state);
+    return () => {
+      if (cache && listenerRef.current) {
+        cache.listeners.delete(listenerRef.current);
+        cache.refCount = Math.max(0, cache.refCount - 1);
+        setTimeout(releaseCache, 0);
+      }
+    };
   }, [user]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useEffect(() => {
-    if (!user) return;
-    const channel = supabase
-      .channel(`trainings-rt-${user.id}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "trainings" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "training_enrollments" }, () => load())
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user, load]);
-
-  const trainingsWithEnrollment = useMemo<TrainingWithEnrollment[]>(() => {
-    return trainings.map((t) => ({
+  const trainings = useMemo<TrainingWithEnrollment[]>(() => {
+    return state.trainings.map((t) => ({
       ...t,
-      enrollment: enrollments.find((e) => e.training_id === t.id),
-      enrolled_count: allEnrollments.filter((e) => e.training_id === t.id).length,
+      enrollment: state.myEnrollments.find((e) => e.training_id === t.id),
+      enrolled_count: state.allEnrollments.filter((e) => e.training_id === t.id).length,
+      my_review: state.myReviews.find((r) => r.training_id === t.id),
     }));
-  }, [trainings, enrollments, allEnrollments]);
+  }, [state]);
 
   const stats = useMemo(() => {
-    const totalCourses = trainings.length;
-    const totalMinutes = trainings.reduce((s, t) => s + (t.duration_minutes ?? 0), 0);
-    const uniqueLearners = new Set(allEnrollments.map((e) => e.user_id)).size;
-    const certificates = allEnrollments.filter((e) => e.status === "completed").length;
+    const totalCourses = state.trainings.length;
+    const totalMinutes = state.trainings.reduce((s, t) => s + (t.duration_minutes ?? 0), 0);
+    const uniqueLearners = new Set(state.allEnrollments.map((e) => e.user_id)).size;
+    const certificates = state.allEnrollments.filter((e) => e.status === "completed").length;
+    const completionRate = state.allEnrollments.length
+      ? (certificates / state.allEnrollments.length) * 100
+      : 0;
     return {
       totalCourses,
       totalHours: Math.round(totalMinutes / 60),
       uniqueLearners,
       certificates,
+      completionRate,
     };
-  }, [trainings, allEnrollments]);
+  }, [state]);
 
-  const enroll = async (trainingId: string) => {
-    if (!user) return;
-    const { error } = await supabase.from("training_enrollments").insert({
-      training_id: trainingId,
-      user_id: user.id,
-      status: "in_progress",
-      progress: 0,
-    });
-    if (error) {
-      toast.error("Erro ao matricular: " + error.message);
-      return;
-    }
-    toast.success("Matrícula realizada!");
+  return {
+    trainings,
+    allEnrollments: state.allEnrollments,
+    loading: state.loading,
+    stats,
+    isAdmin,
   };
+}
 
-  const updateProgress = async (enrollmentId: string, progress: number) => {
-    const enrollment = enrollments.find((e) => e.id === enrollmentId);
-    if (!enrollment) return;
-    const isComplete = progress >= 100;
-    const training = trainings.find((t) => t.id === enrollment.training_id);
-    const update: Partial<Enrollment> = {
-      progress,
-      status: isComplete ? "completed" : progress > 0 ? "in_progress" : "not_started",
-    };
-    if (isComplete) {
-      update.completed_at = new Date().toISOString();
-      update.certificate_url = `cert://${enrollmentId}/${encodeURIComponent(training?.title ?? "curso")}`;
-    }
-    const { error } = await supabase
-      .from("training_enrollments")
-      .update(update as never)
-      .eq("id", enrollmentId);
-    if (error) {
-      toast.error("Erro ao atualizar: " + error.message);
-      return;
-    }
-    if (isComplete && user) {
-      await createNotification({
-        userId: user.id,
-        type: "training",
-        title: "Curso concluído! 🎉",
-        message: `Parabéns por completar "${training?.title ?? "o curso"}". Seu certificado está disponível.`,
-        link: "/treinamentos",
+export function useTrainingMutations() {
+  const { user } = useAuth();
+
+  const enroll = useCallback(
+    async (trainingId: string) => {
+      if (!user) return;
+      const { error } = await supabase.from("training_enrollments").insert({
+        training_id: trainingId,
+        user_id: user.id,
+        status: "in_progress",
+        progress: 0,
       });
-    }
-    toast.success(isComplete ? "Curso concluído! 🎉" : "Progresso atualizado");
-  };
+      if (error) return toast.error("Erro ao matricular: " + error.message);
+      toast.success("Matrícula realizada!");
+    },
+    [user]
+  );
 
-  const unenroll = async (enrollmentId: string) => {
+  const updateProgress = useCallback(
+    async (enrollmentId: string, progress: number) => {
+      if (!user) return;
+      const { data: enrRow } = await supabase
+        .from("training_enrollments")
+        .select("*, trainings(title)")
+        .eq("id", enrollmentId)
+        .maybeSingle();
+      if (!enrRow) return;
+      const isComplete = progress >= 100;
+      const update: Partial<Enrollment> = {
+        progress,
+        status: isComplete ? "completed" : progress > 0 ? "in_progress" : "not_started",
+      };
+      if (isComplete) {
+        update.completed_at = new Date().toISOString();
+        const title = (enrRow as { trainings?: { title?: string } }).trainings?.title ?? "curso";
+        update.certificate_url = `cert://${enrollmentId}/${encodeURIComponent(title)}`;
+      }
+      const { error } = await supabase
+        .from("training_enrollments")
+        .update(update as never)
+        .eq("id", enrollmentId);
+      if (error) return toast.error("Erro ao atualizar: " + error.message);
+      if (isComplete) {
+        const title = (enrRow as { trainings?: { title?: string } }).trainings?.title ?? "o curso";
+        await createNotification({
+          userId: user.id,
+          type: "training",
+          title: "Curso concluído! 🎉",
+          message: `Parabéns por completar "${title}". Seu certificado está disponível.`,
+          link: "/treinamentos",
+        });
+      }
+      toast.success(isComplete ? "Curso concluído! 🎉" : "Progresso atualizado");
+    },
+    [user]
+  );
+
+  const unenroll = useCallback(async (enrollmentId: string) => {
     const { error } = await supabase.from("training_enrollments").delete().eq("id", enrollmentId);
-    if (error) {
-      toast.error("Erro: " + error.message);
-      return;
-    }
+    if (error) return toast.error("Erro: " + error.message);
     toast.success("Matrícula cancelada");
-  };
+  }, []);
 
-  const createTraining = async (input: {
-    title: string;
-    description?: string;
-    type: TrainingType;
-    duration_minutes?: number;
-    cover_url?: string;
-  }) => {
-    const { error } = await supabase.from("trainings").insert(input);
-    if (error) {
-      toast.error("Erro ao criar: " + error.message);
-      return false;
-    }
-    toast.success("Curso criado!");
-    return true;
-  };
+  const upsertTraining = useCallback(
+    async (
+      input: {
+        title: string;
+        description?: string;
+        type: TrainingType;
+        duration_minutes?: number;
+        cover_url?: string;
+      },
+      id?: string
+    ) => {
+      if (id) {
+        const { error } = await supabase.from("trainings").update(input).eq("id", id);
+        if (error) {
+          toast.error("Erro: " + error.message);
+          return false;
+        }
+        toast.success("Curso atualizado");
+        return true;
+      }
+      const { error } = await supabase.from("trainings").insert(input);
+      if (error) {
+        toast.error("Erro ao criar: " + error.message);
+        return false;
+      }
+      toast.success("Curso criado!");
+      return true;
+    },
+    []
+  );
 
-  const updateTraining = async (id: string, input: Partial<Training>) => {
-    const { error } = await supabase.from("trainings").update(input).eq("id", id);
-    if (error) {
-      toast.error("Erro: " + error.message);
-      return false;
-    }
-    toast.success("Curso atualizado");
-    return true;
-  };
-
-  const deleteTraining = async (id: string) => {
+  const deleteTraining = useCallback(async (id: string) => {
     const { error } = await supabase.from("trainings").delete().eq("id", id);
     if (error) {
       toast.error("Erro: " + error.message);
@@ -164,19 +286,26 @@ export function useTrainings() {
     }
     toast.success("Curso excluído");
     return true;
-  };
+  }, []);
 
-  return {
-    trainings: trainingsWithEnrollment,
-    enrollments,
-    loading,
-    stats,
-    isAdmin,
-    enroll,
-    updateProgress,
-    unenroll,
-    createTraining,
-    updateTraining,
-    deleteTraining,
-  };
+  const submitReview = useCallback(
+    async (trainingId: string, rating: number, comment?: string) => {
+      if (!user) return false;
+      const { error } = await supabase
+        .from("training_reviews")
+        .upsert(
+          { training_id: trainingId, user_id: user.id, rating, comment: comment ?? null },
+          { onConflict: "user_id,training_id" }
+        );
+      if (error) {
+        toast.error("Erro ao avaliar: " + error.message);
+        return false;
+      }
+      toast.success("Avaliação registrada!");
+      return true;
+    },
+    [user]
+  );
+
+  return { enroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview };
 }

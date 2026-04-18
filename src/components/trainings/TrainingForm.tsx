@@ -1,25 +1,44 @@
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { useEffect, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus } from "lucide-react";
-import type { TrainingType } from "@/hooks/useTrainings";
+import { Plus, Pencil } from "lucide-react";
+import type { Training, TrainingType } from "@/hooks/useTrainings";
 
 interface Props {
-  onCreate: (input: {
-    title: string;
-    description?: string;
-    type: TrainingType;
-    duration_minutes?: number;
-    cover_url?: string;
-  }) => Promise<boolean>;
+  /** Existing training when editing; omit for create mode. */
+  training?: Training;
+  /** Controlled open state — required in edit mode (no trigger rendered then). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onSave: (
+    input: {
+      title: string;
+      description?: string;
+      type: TrainingType;
+      duration_minutes?: number;
+      cover_url?: string;
+    },
+    id?: string
+  ) => Promise<boolean>;
 }
 
-export function TrainingForm({ onCreate }: Props) {
-  const [open, setOpen] = useState(false);
+export function TrainingForm({ training, open: controlledOpen, onOpenChange, onSave }: Props) {
+  const isEdit = !!training;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [type, setType] = useState<TrainingType>("course");
@@ -27,47 +46,58 @@ export function TrainingForm({ onCreate }: Props) {
   const [cover, setCover] = useState("📚");
   const [submitting, setSubmitting] = useState(false);
 
-  const reset = () => {
-    setTitle("");
-    setDescription("");
-    setType("course");
-    setHours("4");
-    setCover("📚");
-  };
+  useEffect(() => {
+    if (open) {
+      setTitle(training?.title ?? "");
+      setDescription(training?.description ?? "");
+      setType((training?.type as TrainingType) ?? "course");
+      setHours(training?.duration_minutes ? String(training.duration_minutes / 60) : "4");
+      setCover(training?.cover_url ?? "📚");
+    }
+  }, [open, training]);
 
   const submit = async () => {
     if (!title.trim()) return;
     setSubmitting(true);
-    const ok = await onCreate({
-      title: title.trim(),
-      description: description.trim() || undefined,
-      type,
-      duration_minutes: Math.max(0, parseFloat(hours) * 60) || undefined,
-      cover_url: cover.trim() || undefined,
-    });
+    const ok = await onSave(
+      {
+        title: title.trim(),
+        description: description.trim() || undefined,
+        type,
+        duration_minutes: Math.max(0, parseFloat(hours) * 60) || undefined,
+        cover_url: cover.trim() || undefined,
+      },
+      training?.id
+    );
     setSubmitting(false);
-    if (ok) {
-      reset();
-      setOpen(false);
-    }
+    if (ok) setOpen(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="gradient-primary shadow-glow">
-          <Plus className="h-4 w-4 mr-2" />
-          Novo Curso
-        </Button>
-      </DialogTrigger>
+      {!isEdit && controlledOpen === undefined && (
+        <DialogTrigger asChild>
+          <Button className="gradient-primary shadow-glow">
+            <Plus className="h-4 w-4 mr-2" />
+            Novo Curso
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Novo Curso</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            {isEdit ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            {isEdit ? "Editar Curso" : "Novo Curso"}
+          </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>Título</Label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Liderança para Gestores" />
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ex: Liderança para Gestores"
+            />
           </div>
           <div className="space-y-2">
             <Label>Descrição</Label>
@@ -77,7 +107,9 @@ export function TrainingForm({ onCreate }: Props) {
             <div className="space-y-2">
               <Label>Tipo</Label>
               <Select value={type} onValueChange={(v) => setType(v as TrainingType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="course">Curso</SelectItem>
                   <SelectItem value="workshop">Workshop</SelectItem>
@@ -88,7 +120,13 @@ export function TrainingForm({ onCreate }: Props) {
             </div>
             <div className="space-y-2">
               <Label>Duração (horas)</Label>
-              <Input type="number" min="0" step="0.5" value={hours} onChange={(e) => setHours(e.target.value)} />
+              <Input
+                type="number"
+                min="0"
+                step="0.5"
+                value={hours}
+                onChange={(e) => setHours(e.target.value)}
+              />
             </div>
           </div>
           <div className="space-y-2">
@@ -97,8 +135,12 @@ export function TrainingForm({ onCreate }: Props) {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-          <Button onClick={submit} disabled={submitting || !title.trim()}>Criar</Button>
+          <Button variant="outline" onClick={() => setOpen(false)}>
+            Cancelar
+          </Button>
+          <Button onClick={submit} disabled={submitting || !title.trim()}>
+            {isEdit ? "Salvar" : "Criar"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
