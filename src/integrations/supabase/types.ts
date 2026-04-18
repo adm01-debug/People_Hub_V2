@@ -1028,6 +1028,16 @@ export type Database = {
         Args: { _employee: string; _manager: string }
         Returns: boolean
       }
+      notify_user: {
+        Args: {
+          _link?: string
+          _message?: string
+          _title: string
+          _type: string
+          _user_id: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "gestor" | "colaborador"
