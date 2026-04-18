@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useFeedbacks, useProfilesList, type FeedbackType } from "@/hooks/useFeedbacks";
+import { useFeedbackMutations, useProfilesList, type FeedbackType } from "@/hooks/useFeedbacks";
 
 const schema = z.object({
   to_id: z.string().uuid({ message: "Selecione um destinatário" }),
@@ -35,7 +35,7 @@ const TYPE_OPTIONS: { value: FeedbackType; label: string; icon: typeof ThumbsUp;
 
 export function FeedbackForm({ onSent }: { onSent?: () => void }) {
   const { profiles, loading: loadingProfiles } = useProfilesList();
-  const { sendFeedback } = useFeedbacks();
+  const { sendFeedback } = useFeedbackMutations();
   const [submitting, setSubmitting] = useState(false);
 
   const form = useForm<FormValues>({

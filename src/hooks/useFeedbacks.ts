@@ -29,7 +29,11 @@ export interface FeedbackWithRelations {
 
 export type FeedbackFilter = "all" | "received" | "sent";
 
-export function useFeedbacks(filter: FeedbackFilter = "all") {
+/**
+ * List hook — owns state + single realtime subscription per (user, filter).
+ * Use ONLY in page-level containers (one instance per filter on screen).
+ */
+export function useFeedbacksList(filter: FeedbackFilter = "all") {
   const { user } = useAuth();
   const [feedbacks, setFeedbacks] = useState<FeedbackWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,8 +71,9 @@ export function useFeedbacks(filter: FeedbackFilter = "all") {
 
   useEffect(() => {
     if (!user) return;
+    const channelName = `feedbacks-rt-${user.id}-${filter}-${Math.random().toString(36).slice(2, 8)}`;
     const ch = supabase
-      .channel(`feedbacks-rt-${user.id}-${filter}`)
+      .channel(channelName)
       .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => load())
       .on(
         "postgres_changes",
@@ -81,52 +86,69 @@ export function useFeedbacks(filter: FeedbackFilter = "all") {
     };
   }, [user, filter, load]);
 
-  const sendFeedback = async (input: {
-    to_id?: string;
-    type?: FeedbackType;
-    message?: string;
-    is_public?: boolean;
-  }) => {
-    if (!user) return { error: "Não autenticado" };
-    if (!input.to_id || !input.type || !input.message) return { error: "Dados incompletos" };
-    const { error } = await supabase.from("feedbacks").insert({
-      from_id: user.id,
-      to_id: input.to_id,
-      type: input.type,
-      message: input.message,
-      is_public: input.is_public ?? true,
-    });
-    if (error) {
-      toast.error("Erro ao enviar feedback");
-      return { error: error.message };
-    }
-    await createNotification({
-      userId: input.to_id,
-      type: "feedback",
-      title: "Você recebeu um novo feedback",
-      message: input.message.slice(0, 120),
-      link: "/feedback",
-    });
-    toast.success("Feedback enviado!");
-    return { error: null };
-  };
+  const toggleReaction = useCallback(
+    async (feedback_id: string, emoji = "❤️") => {
+      if (!user) return;
+      const fb = feedbacks.find((f) => f.id === feedback_id);
+      const existing = fb?.reactions.find((r) => r.user_id === user.id && r.emoji === emoji);
+      if (existing) {
+        await supabase.from("feedback_reactions").delete().eq("id", existing.id);
+      } else {
+        await supabase.from("feedback_reactions").insert({
+          feedback_id,
+          user_id: user.id,
+          emoji,
+        });
+      }
+    },
+    [feedbacks, user]
+  );
 
-  const toggleReaction = async (feedback_id: string, emoji = "❤️") => {
-    if (!user) return;
-    const fb = feedbacks.find((f) => f.id === feedback_id);
-    const existing = fb?.reactions.find((r) => r.user_id === user.id && r.emoji === emoji);
-    if (existing) {
-      await supabase.from("feedback_reactions").delete().eq("id", existing.id);
-    } else {
-      await supabase.from("feedback_reactions").insert({
-        feedback_id,
-        user_id: user.id,
-        emoji,
+  return { feedbacks, loading, toggleReaction, reload: load };
+}
+
+/**
+ * Mutations hook — stateless. Safe to call from any child component
+ * (forms, dialogs, cards) without creating extra subscriptions or refetches.
+ */
+export function useFeedbackMutations() {
+  const { user } = useAuth();
+
+  const sendFeedback = useCallback(
+    async (input: {
+      to_id?: string;
+      type?: FeedbackType;
+      message?: string;
+      is_public?: boolean;
+    }) => {
+      if (!user) return { error: "Não autenticado" };
+      if (!input.to_id || !input.type || !input.message)
+        return { error: "Dados incompletos" };
+      const { error } = await supabase.from("feedbacks").insert({
+        from_id: user.id,
+        to_id: input.to_id,
+        type: input.type,
+        message: input.message,
+        is_public: input.is_public ?? true,
       });
-    }
-  };
+      if (error) {
+        toast.error("Erro ao enviar feedback");
+        return { error: error.message };
+      }
+      await createNotification({
+        userId: input.to_id,
+        type: "feedback",
+        title: "Você recebeu um novo feedback",
+        message: input.message.slice(0, 120),
+        link: "/feedback",
+      });
+      toast.success("Feedback enviado!");
+      return { error: null };
+    },
+    [user]
+  );
 
-  return { feedbacks, loading, sendFeedback, toggleReaction, reload: load };
+  return { sendFeedback };
 }
 
 export function useProfilesList() {

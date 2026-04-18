@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
-import { useFeedbacks } from "@/hooks/useFeedbacks";
+import { useFeedbacksList } from "@/hooks/useFeedbacks";
 import { useAuth } from "@/hooks/useAuth";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
 import { FeedbackCard } from "@/components/feedback/FeedbackCard";
@@ -40,7 +40,7 @@ function StatCard({
 }
 
 function FeedList({ filter }: { filter: "all" | "received" | "sent" }) {
-  const { feedbacks, loading, toggleReaction } = useFeedbacks(filter);
+  const { feedbacks, loading, toggleReaction } = useFeedbacksList(filter);
 
   if (loading) {
     return (
@@ -73,7 +73,7 @@ function FeedList({ filter }: { filter: "all" | "received" | "sent" }) {
 
 export default function Feedback() {
   const { user } = useAuth();
-  const { feedbacks: allFeedbacks } = useFeedbacks("all");
+  const { feedbacks: allFeedbacks } = useFeedbacksList("all");
 
   const stats = useMemo(() => {
     const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
