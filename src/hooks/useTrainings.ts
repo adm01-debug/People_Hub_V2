@@ -42,9 +42,8 @@ export function useTrainings() {
 
   useEffect(() => {
     if (!user) return;
-    const channelName = `trainings-rt-${Math.random().toString(36).slice(2)}`;
     const channel = supabase
-      .channel(channelName)
+      .channel(`trainings-rt-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "trainings" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "training_enrollments" }, () => load())
       .subscribe();

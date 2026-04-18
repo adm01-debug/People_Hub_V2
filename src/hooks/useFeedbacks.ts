@@ -66,8 +66,9 @@ export function useFeedbacks(filter: FeedbackFilter = "all") {
   }, [load]);
 
   useEffect(() => {
+    if (!user) return;
     const ch = supabase
-      .channel(`feedbacks-rt-${Math.random().toString(36).slice(2)}`)
+      .channel(`feedbacks-rt-${user.id}-${filter}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => load())
       .on(
         "postgres_changes",
@@ -78,7 +79,7 @@ export function useFeedbacks(filter: FeedbackFilter = "all") {
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [load]);
+  }, [user, filter, load]);
 
   const sendFeedback = async (input: {
     to_id?: string;
