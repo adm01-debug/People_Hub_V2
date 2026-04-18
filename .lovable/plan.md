@@ -1,40 +1,58 @@
 
-User confirmed Etapa 4 (já dito antes que estava feita, mas vou re-verificar o estado atual e completar). Vou checar useEvaluations e Avaliacao.tsx existem e estão completos. Se sim, sigo para Etapa 6 (PDI). Se não, completo.
+User wants me to create a test account and verify that Avaliação, Treinamentos, and Clima pages show populated data. This is a testing task that requires:
+1. Browser automation to create account & navigate
+2. Possibly seeding data if missing
+3. Reading DB to confirm what's there
 
-Files já listados: `src/hooks/useEvaluations.ts`, `src/components/evaluation/EvaluationForm.tsx`, `src/components/evaluation/index.ts`, `src/pages/Avaliacao.tsx`. Existem.
+Let me first check what data exists in the DB and what the pages render, then plan the verification.
 
-Vou ler para confirmar que estão completos e conectados ao banco. Se OK, prossigo direto para Etapa 6 (PDI) sem pausa, conforme combinado.
+In plan mode I can only read. I'll lay out the verification + any needed seeding as a plan.
 
-# Plano
+Key concerns:
+- A new account (colaborador role) won't have evaluations assigned to them — those need admin to create or seed
+- Treinamentos page is currently mock (not connected to `trainings` table yet)
+- Clima page is currently mock (not connected to `climate_surveys` yet)
 
-1. Verificar `useEvaluations.ts` + `Avaliacao.tsx` + `EvaluationForm.tsx` (leitura paralela)
-2. Se completos: confirmar e iniciar Etapa 6 (PDI)
-3. Se incompletos: completar antes de avançar
+So just creating an account won't show real data on Treinamentos/Clima — those modules aren't connected yet (Etapas 8 & 9 of the master plan). Need to be honest about that.
 
-# Etapa 6 (já preparando) — Conectar PDI ao banco
+# Plano — Verificar dados nas telas Avaliação, Treinamentos e Clima
 
-## Hook `usePDI.ts`
-- `plans`: planos do usuário (ou liderados, se gestor) com ações aninhadas
-- `createPlan({ title, focus_area, start_date, end_date })`
-- `updatePlan` / `deletePlan`
-- `createAction({ plan_id, title, description, due_date })`
-- `toggleAction(action_id, completed)` → trigger `recalc_pdi_progress` atualiza progresso do plano
-- `deleteAction`
-- Realtime em `pdi_plans`, `pdi_actions`
+## Situação atual (verificada nos arquivos)
 
-## Componentes
-- `PDIPlanForm.tsx` — dialog: título, área de foco, datas (start/end)
-- `PDIActionForm.tsx` — dialog dentro do plano: título, descrição, due_date
-- `PDIPlanCard.tsx` — expansível, lista ações com checkbox, progresso
+| Tela | Status de conexão ao banco |
+|---|---|
+| **Avaliação** | ✅ Conectada (Etapa 4) — usa `useEvaluations` |
+| **Treinamentos** | ❌ Mock — ainda não conectada (Etapa 9 pendente) |
+| **Clima** | ❌ Mock — ainda não conectada (Etapa 8 pendente) |
 
-## Página `PDI.tsx`
-- Tabs: Meus Planos / Liderados (se gestor)
-- Stats: planos ativos, ações concluídas, prazo médio
-- Gráficos:
-  - Progresso por plano (barra horizontal)
-  - Distribuição por foco (pie)
-  - Timeline de ações (linha)
-- Lista agrupada por status
+Criar conta nova só fará sentido para Avaliação. Treinamentos/Clima vão exibir os mesmos dados fake hardcoded nos arquivos `.tsx`, independente de login.
 
-## Próximas
-7. 1:1 → 8. Clima → 9. Treinamentos → 10. Dashboard real → 11. Notificações → 12. Polish → 13. Segurança final.
+## O que vou fazer
+
+### 1. Verificar o seed atual (read-only no banco)
+- Quantos perfis seed existem (`profiles`)
+- Quantos ciclos/competências/avaliações já estão criados
+- Quantos trainings/climate_surveys já existem
+
+### 2. Criar conta de teste via UI
+- Navegar para `/auth`
+- Cadastrar `teste.qa@empresa.com` / senha temporária
+- Login automático após signup (auto-confirm está ligado no projeto)
+
+### 3. Verificar tela Avaliação
+- Como conta nova (sem avaliações atribuídas pelo admin), a tela deve mostrar:
+  - Lista de ciclos visível (RLS permite a todos)
+  - Tabs "Recebidas/Enviadas/Auto" vazias para o novo usuário
+- Para validar com dados, fazer login com um usuário **seed que tem avaliações** (vou identificar via SQL) e abrir o formulário
+
+### 4. Verificar Treinamentos e Clima
+- Confirmar que renderizam os dados mock (cards de cursos, métricas eNPS, etc.)
+- Sinalizar claramente: **estes dados são placeholders** — virão do banco nas Etapas 8 e 9
+
+### 5. Relatório final
+- Screenshots de cada tela
+- Lista do que está real vs mock
+- Recomendação: avançar para Etapa 8 (Clima) e 9 (Treinamentos) para conectar os 2 últimos módulos pendentes
+
+## Observação importante
+Se você quiser **dados reais visíveis** em Treinamentos e Clima agora, precisamos primeiro conectar esses módulos ao banco (Etapas 8 e 9). Posso fazer isso na sequência se aprovar.
