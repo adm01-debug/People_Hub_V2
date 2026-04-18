@@ -8,6 +8,7 @@ import { useFeedbacks } from "@/hooks/useFeedbacks";
 import { useAuth } from "@/hooks/useAuth";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
 import { FeedbackCard } from "@/components/feedback/FeedbackCard";
+import { FeedbackCharts } from "@/components/charts";
 
 function StatCard({
   icon: Icon,
@@ -127,6 +128,7 @@ export default function Feedback() {
                 <TabsTrigger value="all">Feed</TabsTrigger>
                 <TabsTrigger value="received">Recebidos</TabsTrigger>
                 <TabsTrigger value="sent">Enviados</TabsTrigger>
+                <TabsTrigger value="analytics">Analytics</TabsTrigger>
               </TabsList>
 
               <TabsContent value="all" className="mt-0">
@@ -137,6 +139,9 @@ export default function Feedback() {
               </TabsContent>
               <TabsContent value="sent" className="mt-0">
                 <FeedList filter="sent" />
+              </TabsContent>
+              <TabsContent value="analytics" className="mt-0">
+                <FeedbackCharts feedbacks={allFeedbacks} userId={user?.id} />
               </TabsContent>
             </Tabs>
           </div>
