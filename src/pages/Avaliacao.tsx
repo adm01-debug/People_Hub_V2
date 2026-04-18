@@ -23,6 +23,7 @@ import { AppLayout } from "@/components/layout";
 import { EvaluationForm } from "@/components/evaluation";
 import { useEvaluationsList, fetchEvaluationRatings } from "@/hooks/useEvaluationsList";
 import { useAuth } from "@/hooks/useAuth";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   ResponsiveContainer,
   RadarChart,
@@ -364,14 +365,3 @@ function StatCard({ icon: Icon, label, value, tone }: { icon: any; label: string
   );
 }
 
-function EmptyState({ icon: Icon, title, description }: { icon: any; title: string; description: string }) {
-  return (
-    <div className="text-center py-12">
-      <div className="inline-flex p-3 rounded-full bg-muted mb-3">
-        <Icon className="h-6 w-6 text-muted-foreground" />
-      </div>
-      <p className="font-medium">{title}</p>
-      <p className="text-sm text-muted-foreground mt-1">{description}</p>
-    </div>
-  );
-}
