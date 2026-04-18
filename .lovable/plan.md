@@ -1,65 +1,24 @@
 
-User wants Etapa 5 (OKRs/Metas) connected to DB. Looking at the context, `useObjectives` hook already exists, `ObjectiveForm`, `ObjectiveCard`, `KeyResultForm`, `KRProgressDialog` already exist, `objectives` and `key_results` tables exist with RLS, and the seed already inserted 2 objectives + 5 KRs for the test user. So the backend + components are largely done.
+User wants browser end-to-end test of OKR flow. Test account exists (teste.qa@empresa.com / QATester2024!). Need to verify login state first, then run the full flow.
 
-Need to verify: does `Metas.tsx` actually use the hook? Charts on the page real or mock? Let me plan based on what's likely missing without re-reading every file (token budget).
+# Plano — Teste E2E de Metas/OKRs
 
-Most likely gaps:
-1. `Metas.tsx` page may still render mock data instead of consuming `useObjectives`
-2. `OKRProgressChart` is hardcoded mock — needs to derive from real objectives
-3. Filters (scope: mine/team/company, period selector) may not be wired
-4. Empty states / loading skeletons
+## Fluxo
+1. Navegar para `/metas` no preview
+2. Se cair em login: usar `teste.qa@empresa.com` / `QATester2024!`
+3. **Criar objetivo:** clicar "Novo Objetivo" → preencher (título "Teste E2E OKR", período "Q1 2026", escopo individual) → salvar
+4. **Adicionar 2 KRs:** abrir o card do novo objetivo → adicionar KR "Concluir 10 tarefas" (start 0, target 10) → adicionar KR "Atingir 80% satisfação" (start 0, target 80)
+5. **Atualizar progresso:** atualizar 1º KR para 5 (50%) → atualizar 2º KR para 40 (50%)
+6. **Verificar recálculo automático:**
+   - Card do objetivo: barra de progresso ~50% (média dos 2 KRs)
+   - Stats no topo: "Progresso médio" reflete novo valor
+   - Gráfico "Progresso por objetivo": novo objetivo aparece com 50%
+7. **Confirmar persistência via DB:** SELECT progress dos KRs e do objective
 
-Plan focused on these.
+## Limpeza
+Após confirmar, deletar o objetivo de teste (cascata remove KRs e updates) para não poluir os dados.
 
-# Plano — Etapa 5: Metas/OKRs ao banco
-
-## Estado atual (já pronto)
-- Tabelas `objectives`, `key_results`, `key_result_updates` com RLS + triggers de progresso
-- Hook `useObjectives` com CRUD + realtime + filtros
-- Componentes `ObjectiveForm`, `ObjectiveCard`, `KeyResultForm`, `KRProgressDialog`
-- Seed: 2 objetivos + 5 KRs já existem para a conta de teste
-
-## O que falta conectar
-
-### 1. Página `src/pages/Metas.tsx`
-- Trocar dados mock pelo hook `useObjectives({ scope, period })`
-- Header: botão "Novo objetivo" abrindo `ObjectiveForm`
-- Filtros funcionais:
-  - Tabs: **Meus / Equipe / Empresa / Todos**
-  - Select de período (alimentado por `periods` do hook)
-- Cards de stats reais:
-  - Total de objetivos / Em andamento / Em risco / Concluídos
-  - Progresso médio (média de `progress`)
-  - KRs no prazo vs atrasados
-- Lista renderizando `ObjectiveCard` para cada objetivo
-- Loading com `Skeleton`, empty state amigável
-
-### 2. `src/components/charts/OKRProgressChart.tsx`
-- Receber `objectives` por prop em vez de constante hardcoded
-- Agrupar por `period` (Q1/Q2/Q3/Q4) e contar por status
-- Linha de meta = 85% (mantém)
-
-### 3. Novo gráfico `OKRDistributionChart.tsx`
-- Pie por escopo (individual/team/company) ou por status
-- Usado no topo da página de Metas
-
-### 4. `ObjectiveCard` — verificar ações
-- Botões: editar, excluir, adicionar KR, atualizar progresso de cada KR
-- Se faltar algo (ex: edit inline de status), adicionar dropdown de status
-
-## Arquivos a editar/criar
-- `src/pages/Metas.tsx` (reescrever consumindo hook)
-- `src/components/charts/OKRProgressChart.tsx` (aceitar dados)
-- `src/components/charts/OKRDistributionChart.tsx` (novo)
-- `src/components/charts/index.ts` (export)
-- `src/components/objectives/ObjectiveCard.tsx` (revisar ações se necessário)
-
-## Validação
-Após implementar, na conta `teste.qa@empresa.com`:
-- `/metas` exibe os 2 objetivos seedados + 5 KRs com progresso real
-- Criar novo objetivo → aparece na lista (realtime)
-- Atualizar progresso de um KR → barra do objetivo recalcula automaticamente (trigger)
-- Gráficos refletem os dados reais
-
-## Próximas etapas
-6 PDI → 7 1:1 → 8 Clima → 9 Treinamentos → 10 Dashboard real → 11 Notificações → 12 Polish → 13 Segurança final.
+## Reporte final
+- Print da tela após cada etapa crítica (criação, KRs, atualização)
+- Confirmação do trigger `recalc_kr_progress` + `recalc_objective_progress` funcionando
+- Eventuais bugs encontrados e fixes aplicados (se houver, paro e aviso antes)
