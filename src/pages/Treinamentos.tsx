@@ -1,37 +1,73 @@
-import { 
-  GraduationCap, 
-  Plus, 
-  Play,
-  Clock,
-  Award,
-  BookOpen,
-  Video,
-  FileText,
-  Users,
-  Star,
-  ChevronRight
-} from "lucide-react";
+import { useState } from "react";
+import { Clock, Award, BookOpen, Users, GraduationCap } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
-
-const courses = [
-  { id: 1, title: "Liderança para Gestores", type: "Curso", duration: "8h", enrolled: 45, rating: 4.8, image: "🎯" },
-  { id: 2, title: "Comunicação Assertiva", type: "Workshop", duration: "4h", enrolled: 32, rating: 4.6, image: "💬" },
-  { id: 3, title: "Gestão de Tempo", type: "Curso", duration: "6h", enrolled: 28, rating: 4.5, image: "⏰" },
-  { id: 4, title: "Feedback Efetivo", type: "Trilha", duration: "12h", enrolled: 56, rating: 4.9, image: "🎓" },
-];
-
-const stats = [
-  { label: "Cursos Disponíveis", value: 48, icon: BookOpen },
-  { label: "Horas de Conteúdo", value: 320, icon: Clock },
-  { label: "Colaboradores Ativos", value: 189, icon: Users },
-  { label: "Certificados Emitidos", value: 342, icon: Award },
-];
+import { useTrainings, type TrainingWithEnrollment } from "@/hooks/useTrainings";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  TrainingForm,
+  TrainingCard,
+  EnrollmentProgressDialog,
+  CertificateDialog,
+} from "@/components/trainings";
 
 export default function Treinamentos() {
+  const { profile } = useAuth();
+  const {
+    trainings,
+    loading,
+    stats,
+    isAdmin,
+    enroll,
+    updateProgress,
+    unenroll,
+    createTraining,
+    deleteTraining,
+  } = useTrainings();
+
+  const [progressTraining, setProgressTraining] = useState<TrainingWithEnrollment | null>(null);
+  const [certTraining, setCertTraining] = useState<TrainingWithEnrollment | null>(null);
+
+  const enrolled = trainings.filter((t) => t.enrollment);
+  const inProgress = enrolled.filter((t) => t.enrollment!.status !== "completed");
+  const completed = enrolled.filter((t) => t.enrollment!.status === "completed");
+
+  const statsCards = [
+    { label: "Cursos Disponíveis", value: stats.totalCourses, icon: BookOpen },
+    { label: "Horas de Conteúdo", value: stats.totalHours, icon: Clock },
+    { label: "Colaboradores Ativos", value: stats.uniqueLearners, icon: Users },
+    { label: "Certificados Emitidos", value: stats.certificates, icon: Award },
+  ];
+
+  const renderList = (list: TrainingWithEnrollment[], emptyMsg: string) => {
+    if (list.length === 0) {
+      return (
+        <div className="text-center py-12 text-muted-foreground">
+          <GraduationCap className="h-12 w-12 mx-auto mb-3 opacity-30" />
+          <p>{emptyMsg}</p>
+        </div>
+      );
+    }
+    return (
+      <div className="grid gap-4 md:grid-cols-2">
+        {list.map((t) => (
+          <TrainingCard
+            key={t.id}
+            training={t}
+            isAdmin={isAdmin}
+            onEnroll={() => enroll(t.id)}
+            onContinue={() => setProgressTraining(t)}
+            onCertificate={() => setCertTraining(t)}
+            onDelete={() => {
+              if (confirm(`Excluir o curso "${t.title}"?`)) deleteTraining(t.id);
+            }}
+          />
+        ))}
+      </div>
+    );
+  };
+
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
@@ -40,14 +76,11 @@ export default function Treinamentos() {
             <h1 className="text-3xl font-bold tracking-tight">Treinamentos</h1>
             <p className="text-muted-foreground">Cursos e trilhas de aprendizado para desenvolvimento</p>
           </div>
-          <Button className="gradient-primary shadow-glow">
-            <Plus className="h-4 w-4 mr-2" />
-            Novo Curso
-          </Button>
+          {isAdmin && <TrainingForm onCreate={createTraining} />}
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">
-          {stats.map((stat) => (
+          {statsCards.map((stat) => (
             <Card key={stat.label} className="shadow-card">
               <CardContent className="p-4 flex items-center gap-4">
                 <div className="p-2 rounded-lg bg-primary-light">
@@ -64,44 +97,63 @@ export default function Treinamentos() {
 
         <Card className="shadow-card">
           <CardHeader>
-            <CardTitle>Catálogo de Cursos</CardTitle>
-            <CardDescription>Explore os cursos disponíveis</CardDescription>
+            <CardTitle>Aprendizagem</CardTitle>
+            <CardDescription>Catálogo, seus cursos e certificados</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 md:grid-cols-2">
-              {courses.map((course) => (
-                <Card key={course.id} className="border hover:border-primary transition-colors cursor-pointer">
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-4">
-                      <div className="text-4xl">{course.image}</div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold">{course.title}</h3>
-                        <div className="flex items-center gap-2 mt-1">
-                          <Badge variant="outline">{course.type}</Badge>
-                          <span className="text-sm text-muted-foreground">{course.duration}</span>
-                        </div>
-                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <Users className="h-4 w-4" />
-                            {course.enrolled}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Star className="h-4 w-4 text-warning" />
-                            {course.rating}
-                          </span>
-                        </div>
-                      </div>
-                      <Button size="sm">
-                        <Play className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            <Tabs defaultValue="catalog">
+              <TabsList>
+                <TabsTrigger value="catalog">Catálogo ({trainings.length})</TabsTrigger>
+                <TabsTrigger value="my">Meus Cursos ({enrolled.length})</TabsTrigger>
+                <TabsTrigger value="certs">Certificados ({completed.length})</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="catalog" className="mt-4">
+                {loading ? (
+                  <div className="text-center py-8 text-muted-foreground">Carregando…</div>
+                ) : (
+                  renderList(trainings, "Nenhum curso disponível ainda.")
+                )}
+              </TabsContent>
+
+              <TabsContent value="my" className="mt-4 space-y-6">
+                <div>
+                  <h3 className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wide">
+                    Em andamento
+                  </h3>
+                  {renderList(inProgress, "Você não tem cursos em andamento. Matricule-se no catálogo!")}
+                </div>
+                {completed.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wide">
+                      Concluídos
+                    </h3>
+                    {renderList(completed, "")}
+                  </div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="certs" className="mt-4">
+                {renderList(completed, "Conclua um curso para receber seu primeiro certificado!")}
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       </div>
+
+      <EnrollmentProgressDialog
+        training={progressTraining}
+        open={!!progressTraining}
+        onOpenChange={(o) => !o && setProgressTraining(null)}
+        onSave={updateProgress}
+        onUnenroll={unenroll}
+      />
+      <CertificateDialog
+        training={certTraining}
+        learnerName={profile?.full_name ?? "Colaborador"}
+        open={!!certTraining}
+        onOpenChange={(o) => !o && setCertTraining(null)}
+      />
     </AppLayout>
   );
 }
