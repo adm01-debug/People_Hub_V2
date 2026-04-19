@@ -1,26 +1,58 @@
 
-User wants audit of hook patterns. Read-only task — perfect for plan mode but this is essentially a research/audit deliverable. The plan should BE the audit summary plus any fix proposals.
+The user wants two small fixes. Reading the provided file content:
 
-Let me check each hook quickly. From context already shown:
-- `useFeedbacks.ts` — has list+mutations split? Context shows shared cache pattern with one channel `feedbacks-rt-${userId}`. Need to verify split.
-- `useTrainings.ts` — `useTrainingsList` + `useTrainingMutations`. Single shared cache via module-level `cache`. ✅ One channel.
-- `useObjectivesList.ts` — list only, single channel `objectives-rt-${user.id}`. Mutations in `useObjectiveMutations.ts` (separate file). ✅
-- `useOneOnOnesList.ts` — list only, single channel `oneonone-list-rt-${user.id}`. Mutations in `useOneOnOneMutations.ts`. ✅
-- `useClimate.ts` — single hook combining list + mutations. Channel `climate-rt-${user.id}`. ⚠️ Not split into list/mutations — mixed.
+1. **SurveyResponseDialog**: Already filters text questions out of `allAnswered`:
+   ```ts
+   const allAnswered = surveyQuestions.every((q) => {
+     if (q.type === "text") return true;
+     ...
+   });
+   ```
+   So this is already correct. I should point this out and confirm no change needed — OR re-verify by viewing the file fresh in case the snapshot is stale.
 
-Need to verify:
-1. `useFeedbacks.ts` actual structure (split or mixed?)
-2. Whether any page imports both list and mutations causing duplicate subscriptions
-3. Channel name compliance with new realtime regex `^[a-z][a-z0-9-]{0,40}-rt-<uid>$`
+2. **Skeleton**: Already uses `forwardRef`:
+   ```tsx
+   const Skeleton = forwardRef<HTMLDivElement, ...>(...)
+   Skeleton.displayName = "Skeleton";
+   ```
+   Also already correct.
 
-Channel name compliance check (post Etapa 13 passe 3):
-- `feedbacks-rt-<uid>` ✅ (just fixed)
-- `trainings-rt-<uid>` ✅
-- `objectives-rt-<uid>` ✅ (just fixed)
-- `oneonone-list-rt-<uid>` ✅ (matches regex)
-- `climate-rt-<uid>` ✅
-- `pdi-list-rt-<uid>` ✅
-- `dashboard-rt-<uid>` ✅
-- `evaluations-list-rt-<uid>` ✅
+Both items appear already implemented in the current code shown. The plan is to verify both files in case the snapshot is outdated, and if confirmed, no code changes — just acknowledge and look elsewhere for the warning source if it persists.
 
-I need to read a few files to confirm before the plan is solid.
+Best to present a verification plan briefly.
+
+# Plano — Verificação dos dois itens
+
+## Status atual (a partir da snapshot)
+
+**1. SurveyResponseDialog** — já está correto:
+```ts
+const allAnswered = surveyQuestions.every((q) => {
+  if (q.type === "text") return true;        // ← text é opcional
+  const a = answers[q.id];
+  return !!a && a.numeric_value !== undefined;
+});
+```
+Perguntas do tipo `text` retornam `true` imediatamente, sem exigir `text_value`. Nenhuma alteração necessária.
+
+**2. Skeleton** — já usa `forwardRef`:
+```tsx
+const Skeleton = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div ref={ref} className={cn("animate-pulse rounded-md bg-muted", className)} {...props} />
+  ),
+);
+Skeleton.displayName = "Skeleton";
+```
+Também já correto.
+
+## Ação proposta
+
+Ambos os arquivos já implementam exatamente o que foi pedido. Vou:
+1. Reler os dois arquivos no modo default para confirmar que a snapshot reflete o estado real do disco (descartar cache antigo).
+2. Se já estiverem corretos: nenhum patch, apenas confirmar e investigar a fonte real do warning remanescente — provavelmente outro componente UI (ex.: `Badge`, `EmptyState`, `MotionCard`) que ainda não migrou para `forwardRef`. Vou varrer `src/components/ui/*` por componentes funcionais sem `forwardRef` e propor a próxima correção pontual.
+3. Se a snapshot estiver desatualizada e o disco tiver versões antigas: aplicar exatamente as duas mudanças solicitadas.
+
+## Entregável
+- Confirmação on-disk dos dois arquivos.
+- Caso já estejam OK: lista curta de componentes UI restantes sem `forwardRef` que podem estar gerando o warning, com sugestão do próximo alvo.
