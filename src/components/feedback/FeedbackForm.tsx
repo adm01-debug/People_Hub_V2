@@ -64,7 +64,7 @@ export function FeedbackForm({ onSent }: { onSent?: () => void }) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Para quem?</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
+              <Select onValueChange={field.onChange} value={field.value || undefined}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder={loadingProfiles ? "Carregando..." : "Selecione uma pessoa"} />
