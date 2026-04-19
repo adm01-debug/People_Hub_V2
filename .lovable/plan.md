@@ -1,91 +1,47 @@
 
-Análise de sentimento por comentário na aba Comentários (Clima), via Lovable AI Gateway, com badge colorido. Foco: simples, barato, cacheado, sem mudar schema.
+Warning vem de Recharts internamente passar refs para `CartesianGrid`/`PolarGrid`/`PolarRadiusAxis` (function components sem forwardRef). Solução: criar wrappers locais com `React.forwardRef` e substituir os usos nos chart components.
 
-## Arquitetura
+## Abordagem
 
-### Backend — Edge Function `analyze-sentiment`
-- **Path**: `supabase/functions/analyze-sentiment/index.ts`
-- **Auth**: requer JWT (admin-only no client; função valida sessão).
-- **Input**: `{ comments: { id: string, text: string }[] }` (batch até 50 por chamada).
-- **Modelo**: `google/gemini-3-flash-preview` (default — barato e rápido para classificação).
-- **Técnica**: tool calling com schema estruturado (mais confiável que pedir JSON).
-- **Schema da tool**:
-  ```json
-  {
-    "name": "classify_sentiments",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "results": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": { "type": "string" },
-              "sentiment": { "type": "string", "enum": ["positive", "neutral", "negative"] }
-            },
-            "required": ["id", "sentiment"]
-          }
-        }
-      },
-      "required": ["results"]
-    }
-  }
-  ```
-- **System prompt** (PT-BR): "Classifique o sentimento geral de cada comentário de pesquisa de clima como positive, neutral ou negative. Retorne um item por id."
-- **Erros**: 429 → mensagem "Limite de requisições atingido"; 402 → "Créditos esgotados". Surface ambos no toast do client.
-- **Output**: `{ results: { id, sentiment }[] }`.
-- **Config**: adicionar bloco em `supabase/config.toml` se necessário (verify_jwt já é default true — manter).
+Criar 1 arquivo utilitário com wrappers forwardRef:
 
-### Frontend
+**`src/components/charts/recharts-fixes.tsx`** (~30 linhas)
+```tsx
+import { forwardRef } from "react";
+import {
+  CartesianGrid as RCartesianGrid,
+  PolarGrid as RPolarGrid,
+  PolarRadiusAxis as RPolarRadiusAxis,
+  PolarAngleAxis as RPolarAngleAxis,
+} from "recharts";
 
-#### Hook `useSentimentAnalysis` (`src/hooks/useSentimentAnalysis.ts`)
-- Cache em memória por hash do texto (Map<string, sentiment>) → evita re-análise ao paginar/voltar.
-- Função `analyzeBatch(comments)` faz `supabase.functions.invoke('analyze-sentiment', { body: { comments } })`.
-- Estado: `sentiments: Record<commentId, sentiment | 'loading' | 'error'>`.
-- Auto-trigger: useEffect ao receber lista de comentários, dispara análise dos que ainda não estão no cache.
-- Toast em erro (429/402 mensagens específicas).
+export const CartesianGrid = forwardRef<any, any>((props, _ref) => <RCartesianGrid {...props} />);
+CartesianGrid.displayName = "CartesianGrid";
 
-#### Componente `SentimentBadge` (`src/components/clima/SentimentBadge.tsx`)
-- Props: `sentiment: 'positive' | 'neutral' | 'negative' | 'loading'`.
-- Visual: badge pequeno com ícone + label.
-- **Cores via tokens semânticos** (NÃO hex direto):
-  - positive: `bg-success/10 text-success border-success/20` (verificar token success em `index.css`/`tailwind.config.ts`; se ausente, adicionar `--success: 142 71% 45%` HSL).
-  - neutral: `bg-muted text-muted-foreground border-border`.
-  - negative: `bg-destructive/10 text-destructive border-destructive/20`.
-  - loading: skeleton pulse com `bg-muted`.
-- Ícones lucide: `Smile`, `Meh`, `Frown`.
+export const PolarGrid = forwardRef<any, any>((props, _ref) => <RPolarGrid {...props} />);
+PolarGrid.displayName = "PolarGrid";
 
-#### Integração em `CommentsTab.tsx`
-- Adicionar `useSentimentAnalysis` no topo, passando lista atual de comentários.
-- Renderizar `<SentimentBadge sentiment={sentiments[c.id]} />` ao lado de cada comentário (provavelmente no header do card de comentário, junto da data).
-- Não bloquear render — comentários aparecem imediatamente, badge aparece quando análise chega.
+export const PolarRadiusAxis = forwardRef<any, any>((props, _ref) => <RPolarRadiusAxis {...props} />);
+PolarRadiusAxis.displayName = "PolarRadiusAxis";
 
-### Design tokens
-Verificar `src/index.css` e `tailwind.config.ts`:
-- Se `--success` não existir → adicionar (HSL) em `:root` e `.dark`, mais entrada `success` em `tailwind.config.ts theme.extend.colors`.
-- `destructive` já existe (shadcn default).
+export const PolarAngleAxis = forwardRef<any, any>((props, _ref) => <RPolarAngleAxis {...props} />);
+PolarAngleAxis.displayName = "PolarAngleAxis";
+```
+Refs são "engolidas" (wrappers ignoram — esses subcomponentes do Recharts não usam refs internamente, só silencia warning).
 
-## Fluxo
-1. Admin abre aba Comentários → CommentsTab pede página 1 ao backend (RPC já existente).
-2. RPC retorna comentários sem user_id (já validado).
-3. useSentimentAnalysis filtra IDs novos → chama edge function em batch.
-4. Edge function chama Lovable AI Gateway com tool calling → retorna `[{id, sentiment}]`.
-5. Hook atualiza state → badges aparecem progressivamente.
-6. Trocar pesquisa/página → cache evita re-chamar comentários já vistos.
+## Arquivos a editar (substituir imports de `recharts` para esses 4 símbolos)
 
-## Custos & limites
-- 1 chamada por página (até 20 comentários cada). Modelo flash → muito barato.
-- Cache em memória zera ao recarregar página (aceitável; persistir exigiria nova tabela — fora do escopo).
+1. `src/components/charts/OneOnOneFrequencyChart.tsx` — `CartesianGrid`
+2. `src/components/charts/TeamProgressChart.tsx` — `CartesianGrid`
+3. `src/components/charts/PerformanceRadarChart.tsx` — `PolarGrid`, `PolarAngleAxis`, `PolarRadiusAxis`
+4. `src/components/charts/ENPSTrendChart.tsx` — `CartesianGrid`
+5. `src/components/charts/OKRProgressChart.tsx` — `CartesianGrid`
+6. `src/components/charts/FeedbackTrendChart.tsx` — `CartesianGrid`
+7. `src/components/charts/FeedbackCharts.tsx` — `CartesianGrid` (2 usos)
 
-## Critérios de validação
+Demais imports (`Bar`, `XAxis`, `YAxis`, etc.) continuam vindo de `recharts` normalmente.
+
+## Validação
 - TS build limpo.
-- Smoke /clima → Comentários: badges aparecem (loading → colorido) em até ~3s para batch.
-- Network: chamada para `/functions/v1/analyze-sentiment` com payload `{comments:[{id,text}]}`. Sem `user_id` no payload (somente texto + id da resposta).
-- Trocar pesquisa: nova batch chamada; voltar à pesquisa anterior: badges instantâneos (cache hit).
-- Forçar erro (desligar internet) → toast amigável.
-
-## Modo
-Default mode (1 edge function nova + 1 hook + 1 componente + edição CommentsTab + possível ajuste de tokens).
-
-Quer aprovar?
+- Console limpo: warning "Function components cannot be given refs" não aparece mais ao renderizar Dashboard, /clima, /metas, /feedback.
+- Visual idêntico (wrappers só repassam props).
