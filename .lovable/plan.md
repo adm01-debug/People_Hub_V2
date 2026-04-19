@@ -1,37 +1,27 @@
 
-Teste end-to-end de segurança em duas frentes: bloqueio de INSERT direto em `notifications` e fluxo legítimo via RPC `notify_user` ao enviar feedback.
+Atualização do Postgres é uma operação de plataforma do Supabase, não algo executável via SQL/migrations. Não tenho ferramenta para fazer upgrade do engine pelo Lovable — precisa ser feito pelo usuário no painel do Supabase.
 
-## O que será testado
+## O que fazer (manual, no painel do Supabase)
 
-### 1. INSERT direto bloqueado (esperado: falha)
-- Login no preview como colaborador.
-- No console do browser, executar:
-  ```js
-  const { data, error } = await window.supabase
-    .from('notifications')
-    .insert({ user_id: '<próprio uid>', type: 'system', title: 'hack' });
-  console.log({ data, error });
-  ```
-- **Esperado**: erro RLS ("new row violates row-level security policy") por causa da policy `No direct insert; use notify_user RPC` (`WITH CHECK false`).
-- Se `window.supabase` não existir, importar via `await import('/src/integrations/supabase/client.ts')`.
+1. Abrir o backend do projeto (botão abaixo).
+2. Ir em **Settings → Infrastructure** (ou **Database → Infrastructure**).
+3. Localizar a seção **Postgres version** com o aviso de upgrade disponível.
+4. Clicar em **Upgrade project** e seguir o assistente:
+   - Supabase faz snapshot automático antes.
+   - Downtime curto (~2–5 min em projetos pequenos).
+   - Recomendado fora de horário de pico.
+5. Aguardar conclusão; o status volta a "healthy".
+6. Rodar o linter de novo para confirmar que o warning de versão sumiu.
 
-### 2. Fluxo legítimo via RPC (esperado: sucesso)
-- Como colaborador, abrir `/feedback`, enviar feedback público para outro usuário (ex.: Ana ou Carlos demo).
-- O `useFeedbacks` chama `createNotification` → RPC `notify_user` (permitida via branch "Feedback author → recipient").
-- Verificar Network: chamada `POST /rest/v1/rpc/notify_user` com 200/204.
-- Como o destinatário é demo (sem sessão), validar via SQL direto que a notificação foi criada na tabela `notifications` para o `to_id`.
+## Por que não automatizo
+- Upgrade de major/minor do Postgres é gerenciado pelo Supabase (envolve restart do cluster, migração de dados, validação de extensões). Não há SQL/migration que faça isso.
+- Nenhuma alteração de código da aplicação é necessária — o schema, RLS, funções e edge functions continuam idênticas após o upgrade.
 
-## Validações
-- Console mostra erro RLS no INSERT direto, sem linha criada.
-- RPC `notify_user` retorna sucesso após envio de feedback.
-- Query `SELECT id, user_id, type, title, created_at FROM notifications ORDER BY created_at DESC LIMIT 5` mostra a nova notificação tipo `feedback`.
-- Bell badge no header do remetente não muda (notificação é do destinatário); para validar UI de recebimento, repetir teste invertendo papéis (ou inspecionar via SQL).
+## Pós-upgrade (eu posso fazer depois, se quiser)
+- Rodar `supabase--linter` para confirmar zero warnings de versão.
+- Verificar se todas as extensões usadas seguem suportadas.
+- Smoke test rápido das páginas principais (Dashboard, /clima, /feedback).
 
-## Ferramentas usadas
-- `browser--navigate_to_sandbox`, `observe`, `act` (login + feedback + console).
-- `browser--read_console_logs` para capturar o erro RLS.
-- `browser--list_network_requests` + `get_network_request_details` para confirmar a chamada RPC.
-- `supabase--read_query` para confirmar a notificação inserida.
-
-## Observação
-Se já estiver logado como admin, fazer logout primeiro. Se não houver usuário colaborador disponível, criar um pelo fluxo de signup do `/auth` antes do teste.
+<lov-actions>
+<lov-open-backend>Abrir backend para fazer upgrade</lov-open-backend>
+</lov-actions>
