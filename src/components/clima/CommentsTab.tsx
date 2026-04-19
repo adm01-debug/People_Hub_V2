@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useClimateComments, type Survey } from "@/hooks/useClimate";
+import { SentimentBadge } from "@/components/clima/SentimentBadge";
+import { useSentimentAnalysis } from "@/hooks/useSentimentAnalysis";
 
 const PAGE_SIZE = 10;
 
@@ -66,6 +68,12 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
   });
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const sentimentInputs = useMemo(
+    () => comments.map((c, idx) => ({ id: `${c.created_at}-${idx}`, text: c.comment })),
+    [comments],
+  );
+  const sentiments = useSentimentAnalysis(sentimentInputs);
 
   return (
     <Card className="shadow-card">
@@ -142,9 +150,12 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
                   key={`${c.created_at}-${idx}`}
                   className="rounded-lg border border-border/60 bg-card p-4 space-y-2"
                 >
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                    {c.question_text}
-                  </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                      {c.question_text}
+                    </p>
+                    <SentimentBadge sentiment={sentiments[`${c.created_at}-${idx}`]} />
+                  </div>
                   <p className="text-sm leading-relaxed whitespace-pre-wrap">{c.comment}</p>
                   <p className="text-xs text-muted-foreground">
                     {new Date(c.created_at).toLocaleDateString("pt-BR", {
