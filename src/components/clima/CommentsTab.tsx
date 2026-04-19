@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, MessageSquare, ShieldCheck, Loader2 } from "lucide-react";
+import { Search, MessageSquare, ShieldCheck, Loader2, Cloud } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -20,6 +20,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { useClimateComments, type Survey } from "@/hooks/useClimate";
 import { SentimentBadge } from "@/components/clima/SentimentBadge";
 import { useSentimentAnalysis } from "@/hooks/useSentimentAnalysis";
+import { KeywordCloud } from "@/components/clima/KeywordCloud";
+import { useKeywordCloud } from "@/hooks/useKeywordCloud";
 
 const PAGE_SIZE = 10;
 
