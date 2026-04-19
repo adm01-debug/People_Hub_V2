@@ -1,62 +1,34 @@
 
-User wants Stage 13: final security pass. Let me check current linter state and review the critical RLS policies.
+A Etapa 13 já foi executada na rodada anterior (migration `20260419103942` aplicada com `COMMENT ON POLICY` em `survey_responses`, `notifications` e `profiles`; HIBP habilitado; linter zerado). O usuário está pedindo para "avançar" novamente — provavelmente quer reconfirmação/auditoria fresca, não re-executar do zero.
 
-Reviewing what's already in place from context:
-- `survey_responses`: admins can SELECT all + users see their own non-anon. Anonymous responses (user_id=null) are only visible to admins. Metrics computed via SECURITY DEFINER RPC `get_climate_metrics` — non-admins never read raw rows. ✓ anonymity preserved.
-- `notifications`: SELECT scoped to `user_id = auth.uid()`, INSERT requires self/admin/manager (no `WITH CHECK true` — already tight), UPDATE scoped to self. ✓
-- `profiles`: SELECT `true` for authenticated. Acceptable for an internal HR app (org chart, mentions, feedback recipients) but worth flagging.
+Plano: rodar uma auditoria de segurança verificadora (read-only nesta etapa) e, se algo novo aparecer, corrigir em modo default.
 
-Need to run the linter to see remaining warnings before declaring "zerado".
+# Plano — Etapa 13 (re-verificação): segurança final
 
-# Plano — Etapa 13: segurança final
+## Objetivo
+Confirmar que o estado de segurança continua limpo após as últimas mudanças (jspdf, ThemeProvider, novos polish edits) e produzir um relatório auditável.
 
-## Escopo
-1. Rodar `supabase--linter` e listar todos os findings.
-2. Revisar manualmente as 3 áreas mais sensíveis:
-   - `survey_responses` (anonimato vs métricas agregadas)
-   - `notifications` (escrita via RPC, leitura própria)
-   - `profiles` (SELECT true — justificar ou restringir)
-3. Corrigir cada warning crítico/erro via migration. Ignorar/justificar os que forem aceitáveis por design.
-4. Re-rodar linter até zerar críticos.
-5. Verificações de auth (HIBP, OTP expiry) — habilitar via `configure_auth` se aparecerem como warning.
+## Passos (read-only nesta fase)
 
-## Diagnóstico (read-only, faço agora)
-- `supabase--linter` para snapshot atual.
-- `supabase--read_query` rápidos para confirmar:
-  - Nenhuma policy permissiva tipo `USING (true)` em tabela sensível além de `profiles`/`competencies`/`evaluation_cycles`/`trainings` (catálogos públicos por design).
-  - RPCs SECURITY DEFINER têm `SET search_path = public` (já confirmado nas funções listadas).
-  - Não existe path para um colaborador ler `survey_responses.numeric_value` cru de outra pessoa.
+1. **Linter Supabase** — `supabase--linter` para snapshot atual de findings.
+2. **Scanner Lovable** — `security--run_security_scan` + `security--get_scan_results` para a visão complementar (RLS lógicas, exposição de dados).
+3. **Sanity check de RLS críticas** via `supabase--read_query`:
+   - `survey_responses`: confirmar que policies `Admins view responses`, `Users view own non-anon responses`, `Insert own response` estão ativas com os COMMENTs aplicados.
+   - `notifications`: confirmar policies tight (`user_id = auth.uid()` em SELECT/UPDATE; INSERT restrito).
+   - `profiles`: confirmar SELECT `true` documentado.
+   - Listar funções SECURITY DEFINER e checar `search_path = public` em todas.
+4. **Auth config** — confirmar `password_hibp_enabled = true` (já habilitado).
 
-## Correções planejadas (a implementar em modo default)
-Dependendo do output do linter, esperado:
-
-### A. Auth hardening (provável warning do linter)
-- Habilitar **Leaked Password Protection (HIBP)** via `configure_auth`.
-- Reduzir **OTP expiry** para ≤ 600s se estiver alto.
-
-### B. Profiles — reduzir superfície (opcional, decisão)
-Hoje `Authenticated can view profiles: USING (true)` expõe email de todo mundo a qualquer autenticado. Para HR app interno é aceitável, mas posso:
-- **Opção mantida (recomendada)**: documentar como aceito por design (autocomplete de destinatário, org chart, autoria de feedback). Já registrado em `mem://security/rls-decisions`.
-- **Opção restritiva**: criar coluna `email` filtrada via view, mantendo SELECT em `profiles` apenas para colunas não-PII. Custo alto, quebra muitos hooks. **Não recomendo agora.**
-
-### C. survey_responses — confirmar anonimato
-Adicionar comentário SQL nas policies (`COMMENT ON POLICY`) explicando o modelo, e validar via teste:
-- Policy `Admins view responses`: ok (admin vê tudo, inclusive anônimo, mas não consegue cruzar com user_id pois é NULL).
-- Policy `Users view own non-anon responses`: ok (`user_id = auth.uid()` nunca casa com NULL).
-- **Risco residual**: admin ler `text_value` de pesquisa anônima e inferir autor por contexto. Mitigar é fora do escopo técnico (processo).
-
-### D. notifications — sanity check
-Policies já tight. Confirmar que não há trigger/função que faça INSERT bypassando `notify_user`. Já validado no codebase (`createNotification` é o único caller; rule no memory).
-
-### E. Findings inesperados
-Para cada finding adicional do linter (ex.: function search_path mutável, extension in public, SECURITY DEFINER view), criar migration ou aplicar `security--manage_security_finding` para `mark_as_fixed`/`ignore` com justificativa.
+## Correções (modo default, só se aparecer algo)
+- Para cada finding novo crítico/error: migration de correção.
+- Para findings warn aceitáveis por design: `security--manage_security_finding` com `ignore` + justificativa.
+- Para findings já resolvidos mas ainda listados: `mark_as_fixed` com explicação.
 
 ## Entregável
-- Lista antes/depois do linter.
-- Tabela de policies revisadas com veredito (mantida / endurecida / justificada).
-- Migration aplicada (se necessária).
-- `mem://security/rls-decisions` atualizado com a decisão final desta etapa.
+- Tabela: linter (antes/depois), scanner (antes/depois), policies revisadas com veredito.
+- Atualização de `mem://security/rls-decisions` se houver decisão nova.
+- Confirmação "zero findings críticos" ou lista de pendências com plano.
 
-## Próximas etapas
-- Etapa 10: smoke test E2E cross-módulo final.
-- Etapa 11: re-validar Notificações E2E (estava bloqueado pela falta do jspdf, agora resolvido).
+## Próximas etapas sugeridas
+- Etapa 11 (re-rodar Notificações E2E agora que jspdf foi resolvido).
+- Etapa 10 (smoke test cross-módulo final).
