@@ -1,54 +1,35 @@
 
-Etapa 10 = QA final cross-módulo. Read-only mode → planejar; execução E2E rola na aprovação.
+## Status: Refator já implementado ✓
 
-# Plano — Etapa 10: Smoke test cross-módulo final
+Inspecionei `src/hooks/useClimate.ts` — o padrão solicitado **já está aplicado**:
 
-## Objetivo
-Validar que todos os 8 módulos + shell funcionam ponta a ponta após todas as etapas (ErrorBoundary, a11y, GlobalSearch, notificações, fix de canal único).
+- `useClimateList()` — consome `SharedCache` (refCount + listeners + canal único + inflight)
+- `useClimateMutations()` — stateless, usa cache só para leitura
+- `useClimate()` — composite que combina os dois (compat com `Clima.tsx`)
+- `useClimateComments()` — separado, fetch sob demanda paginado
+- Realtime: 1 canal `climate-rt-${userId}` com 3 subscriptions (surveys/questions/responses)
+- Tratamento `CHANNEL_ERROR/TIMED_OUT/CLOSED` com `console.warn` (já alinhado com Etapa anterior)
 
-## 1. Matriz de smoke (8 módulos × fluxo mínimo)
+## O que NÃO está feito ainda
+Verificando `Clima.tsx` para confirmar se ele consome `useClimate()` (ok) ou se algum subcomponente (SurveyForm, QuestionEditor, SurveyResponseDialog, CommentsTab) ainda chama `useClimate()` redundantemente — o que dispararia múltiplos `refCount++` desnecessários (funciona, mas perde o ganho de tree-shaking de mutations).
 
-| Módulo | Fluxo crítico |
-|---|---|
-| Dashboard | Carrega KPIs, gráficos renderizam, sem ErrorBoundary |
-| Metas | Listar → criar objetivo → criar KR → atualizar progresso |
-| Feedback | Listar → enviar feedback → aparece para destinatário |
-| 1:1 | Listar → agendar → adicionar tópico/ação → marcar realizada |
-| Avaliação | Listar → abrir formulário → salvar rascunho |
-| PDI | Listar → criar plano → adicionar ação → concluir ação |
-| Clima | Listar surveys → abrir → submeter resposta |
-| Treinamentos | Listar → inscrever → progresso → concluir |
+## Plano proposto (micro-otimização opcional)
 
-## 2. Shell cross-cutting (em todas as páginas)
-- Sidebar: navegação entre todos os módulos sem reload
-- Header: GlobalSearch (Cmd+K) abre, busca por colaborador/objetivo/feedback/treino, navega ao resultado
-- NotificationsBell: sino renderiza, popover funciona, badge consistente
-- Theme toggle: claro/escuro alterna sem quebrar
-- Skip-to-content: aparece no primeiro Tab
-- ErrorBoundary: nunca dispara em fluxo feliz
+1. **Auditoria de consumidores** (read-only, ~2 min):
+   - `grep -r "useClimate\(\)" src/` para mapear quem usa o composite vs hooks separados
+   - Identificar componentes que só precisam de mutations (ex: SurveyForm só cria) e poderiam migrar para `useClimateMutations()` puro
+   - Identificar componentes que só leem (ex: SurveyCard) e poderiam usar `useClimateList()` puro
 
-## 3. Critérios de aprovação
-- Zero erros no console (warns OK se forem dos `console.warn` de observabilidade)
-- Zero fallbacks de ErrorBoundary
-- Notificações disparadas pelos fluxos (feedback, 1:1, etc) aparecem no sino em tempo real
-- GlobalSearch retorna resultados das 4 entidades
-- Navegação por teclado funciona em toda a app
+2. **Migração cirúrgica** (se aplicável):
+   - `SurveyForm` → `useClimateMutations` (não precisa do estado completo)
+   - `QuestionEditor` → `useClimateMutations`
+   - `SurveyResponseDialog` → `useClimateMutations` + props para survey/questions
+   - `Clima.tsx` (página) mantém `useClimate()` composite
 
-## 4. Execução
-- `browser--navigate_to_sandbox` + sequência de `act/observe` cobrindo a matriz acima
-- Screenshot-chave em cada módulo (8) + shell (sino aberto, GlobalSearch aberto)
-- Console logs por módulo via `browser--read_console_logs`
+3. **Sem mudança de API pública** — `useClimate()` segue exportado para compat
 
-## 5. Entregáveis
-- Relatório matricial em chat: módulo × ✓/✗ × observação
-- Lista de bugs encontrados (se houver) com severidade
-- Se bugs críticos: 1 fix mínimo por bug + re-teste do fluxo afetado
-- Se zero bugs: declarar suite verde e fechar a sequência de etapas
+## Modo
+Default mode (auditoria + ~3-4 edições pequenas em componentes consumidores). Sem mudanças no hook em si — ele já está no padrão.
 
-## 6. Fora de escopo
-- Mutations destrutivas em dados reais (delete em massa) — pulo e reporto
-- Performance profiling — etapa separada se necessário
-- Cobertura de edge cases obscuros — foco em happy path
-
-## Modo necessário
-Default mode (browser E2E + possíveis fixes pontuais se aparecer regressão).
+## Alternativa
+Se você quer apenas **confirmar que está pronto** e seguir adiante (ex: corrigir o bug crítico do `/feedback` da Etapa 10), posso pular este refactor — não há ganho funcional, só organizacional.
