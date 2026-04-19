@@ -28,6 +28,30 @@ const iconForType = (type: string) => {
   }
 };
 
+const BellTrigger = forwardRef<HTMLButtonElement, { unreadCount: number } & React.ButtonHTMLAttributes<HTMLButtonElement>>(
+  ({ unreadCount, ...props }, ref) => (
+    <Button
+      ref={ref}
+      variant="ghost"
+      size="icon"
+      className="relative"
+      aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} não lidas` : "Notificações"}
+      {...props}
+    >
+      <Bell className="h-5 w-5" aria-hidden="true" />
+      {unreadCount > 0 && (
+        <Badge
+          aria-live="polite"
+          className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-destructive"
+        >
+          {unreadCount > 9 ? "9+" : unreadCount}
+        </Badge>
+      )}
+    </Button>
+  ),
+);
+BellTrigger.displayName = "BellTrigger";
+
 export function NotificationsBell() {
   const navigate = useNavigate();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
@@ -40,22 +64,7 @@ export function NotificationsBell() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative"
-          aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} não lidas` : "Notificações"}
-        >
-          <Bell className="h-5 w-5" aria-hidden="true" />
-          {unreadCount > 0 && (
-            <Badge
-              aria-live="polite"
-              className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-destructive"
-            >
-              {unreadCount > 9 ? "9+" : unreadCount}
-            </Badge>
-          )}
-        </Button>
+        <BellTrigger unreadCount={unreadCount} />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96 p-0">
         <div className="flex items-center justify-between px-4 py-3">
