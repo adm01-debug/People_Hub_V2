@@ -57,7 +57,11 @@ export function usePDIList() {
       .channel(`pdi-list-rt-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "pdi_plans" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "pdi_actions" }, () => fetchAll())
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          console.warn("[pdi-list] realtime subscribe status:", status);
+        }
+      });
     return () => {
       supabase.removeChannel(channel);
     };
