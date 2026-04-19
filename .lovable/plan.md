@@ -1,47 +1,25 @@
 
-Warning vem de Recharts internamente passar refs para `CartesianGrid`/`PolarGrid`/`PolarRadiusAxis` (function components sem forwardRef). Solução: criar wrappers locais com `React.forwardRef` e substituir os usos nos chart components.
+Adicionar terceiro modo "system" ao theme toggle, com listener em tempo real para `prefers-color-scheme`.
 
-## Abordagem
+## Mudanças
 
-Criar 1 arquivo utilitário com wrappers forwardRef:
+### 1. `src/hooks/useTheme.tsx`
+- Tipo `Theme = "light" | "dark" | "system"` (preferência do usuário).
+- Novo estado derivado `resolvedTheme: "light" | "dark"` (o que de fato é aplicado).
+- `getInitialTheme()`: retorna `"system"` como default se nada salvo.
+- useEffect aplica `resolvedTheme` ao `<html>` (toggle classe `dark`).
+- Quando `theme === "system"`: cria `matchMedia("(prefers-color-scheme: dark)")` listener; recalcula `resolvedTheme` em tempo real. Cleanup no unmount/troca.
+- Quando `theme === "light" | "dark"`: `resolvedTheme = theme`.
+- Persiste `theme` (preferência) no localStorage; "system" também é persistido.
+- Context expõe: `theme`, `resolvedTheme`, `setTheme`, `toggleTheme` (mantém ciclo light↔dark para compat).
 
-**`src/components/charts/recharts-fixes.tsx`** (~30 linhas)
-```tsx
-import { forwardRef } from "react";
-import {
-  CartesianGrid as RCartesianGrid,
-  PolarGrid as RPolarGrid,
-  PolarRadiusAxis as RPolarRadiusAxis,
-  PolarAngleAxis as RPolarAngleAxis,
-} from "recharts";
+### 2. `src/components/layout/AppHeader.tsx`
+- Substituir botão único por `DropdownMenu` (shadcn já disponível) com 3 itens: Claro (Sun), Escuro (Moon), Sistema (Monitor).
+- Trigger continua mostrando ícone Sun/Moon baseado em `resolvedTheme` (transição mantida); aria-label dinâmico ("Tema: claro/escuro/sistema").
+- Item ativo destacado (check ou `data-state`).
 
-export const CartesianGrid = forwardRef<any, any>((props, _ref) => <RCartesianGrid {...props} />);
-CartesianGrid.displayName = "CartesianGrid";
-
-export const PolarGrid = forwardRef<any, any>((props, _ref) => <RPolarGrid {...props} />);
-PolarGrid.displayName = "PolarGrid";
-
-export const PolarRadiusAxis = forwardRef<any, any>((props, _ref) => <RPolarRadiusAxis {...props} />);
-PolarRadiusAxis.displayName = "PolarRadiusAxis";
-
-export const PolarAngleAxis = forwardRef<any, any>((props, _ref) => <RPolarAngleAxis {...props} />);
-PolarAngleAxis.displayName = "PolarAngleAxis";
-```
-Refs são "engolidas" (wrappers ignoram — esses subcomponentes do Recharts não usam refs internamente, só silencia warning).
-
-## Arquivos a editar (substituir imports de `recharts` para esses 4 símbolos)
-
-1. `src/components/charts/OneOnOneFrequencyChart.tsx` — `CartesianGrid`
-2. `src/components/charts/TeamProgressChart.tsx` — `CartesianGrid`
-3. `src/components/charts/PerformanceRadarChart.tsx` — `PolarGrid`, `PolarAngleAxis`, `PolarRadiusAxis`
-4. `src/components/charts/ENPSTrendChart.tsx` — `CartesianGrid`
-5. `src/components/charts/OKRProgressChart.tsx` — `CartesianGrid`
-6. `src/components/charts/FeedbackTrendChart.tsx` — `CartesianGrid`
-7. `src/components/charts/FeedbackCharts.tsx` — `CartesianGrid` (2 usos)
-
-Demais imports (`Bar`, `XAxis`, `YAxis`, etc.) continuam vindo de `recharts` normalmente.
+### 3. Verificar consumidores de `useTheme`
+- Buscar usos de `theme` que assumem só "light"/"dark" → trocar para `resolvedTheme` onde precisar saber o tema renderizado.
 
 ## Validação
-- TS build limpo.
-- Console limpo: warning "Function components cannot be given refs" não aparece mais ao renderizar Dashboard, /clima, /metas, /feedback.
-- Visual idêntico (wrappers só repassam props).
+- TS limpo. Trocar pra "Sistema" e mudar tema do SO → UI acompanha sem reload. Recarregar → preferência persiste. Toggle ainda funciona via teclado.
