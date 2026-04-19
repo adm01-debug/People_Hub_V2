@@ -1,6 +1,7 @@
 import { Sun, Moon, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NotificationsBell } from "@/components/notifications";
+import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
@@ -32,8 +33,10 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         </Button>
       )}
 
-      {/* Spacer pushes actions to the right */}
-      <div className="flex-1" />
+      {/* Global search — grows to fill, collapses to icon on mobile */}
+      <div className="flex-1 flex justify-start md:justify-center">
+        <GlobalSearch />
+      </div>
 
       {/* Actions */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
