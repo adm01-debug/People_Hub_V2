@@ -3,7 +3,7 @@ export type MeetingStatus = "scheduled" | "completed" | "cancelled";
 export interface ProfileLite {
   id: string;
   full_name: string;
-  email: string;
+  email?: string;
   job_title: string | null;
   avatar_url: string | null;
 }
