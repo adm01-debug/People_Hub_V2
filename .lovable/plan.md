@@ -1,28 +1,35 @@
 
-QA E2E do módulo PDI já validado parcialmente na Etapa 10 original. Re-teste focado no fluxo completo agora que /feedback foi corrigido e suite está verde.
+Já analisei `src/hooks/useClimate.ts` no contexto: o refator **já está aplicado**. O arquivo exporta:
 
-# Plano — QA E2E /pdi (fluxo completo + realtime)
+- `useClimateList()` — consome `SharedCache` (refCount, listeners, canal único `climate-rt-${userId}`, inflight dedup)
+- `useClimateMutations()` — stateless, lê do cache só quando precisa
+- `useClimate()` — composite que combina os dois (compat com `Clima.tsx`)
+- `useClimateComments()` — admin-only para comentários paginados
 
-## Objetivo
-Validar ponta a ponta criação de plano, ações, toggle de conclusão e propagação realtime via canal `pdi-list-rt-${userId}`.
+O padrão é idêntico ao de `useFeedbacks` e `useTrainings`: shared cache module-level, refCount para liberar canal, listeners notificados via `notify()`, inflight Promise para evitar fetches concorrentes.
 
-## Sequência (6 passos)
+## Conclusão
+Não há trabalho de refator a fazer no hook. O que pode agregar valor é **alinhar os consumidores** ao novo padrão (separation of concerns):
 
-1. **Carregar /pdi** — confirmar render: stats (4 cards), tabs (Meus/Liderados/Analytics), zero ErrorBoundary, zero erro console
-2. **Criar plano** — clicar "Novo PDI" → preencher (título, foco, datas) → submeter → confirmar toast + plano aparece em "Meus planos" via realtime (sem reload manual)
-3. **Adicionar ação** — abrir card do plano → clicar "Ação" → preencher (título, descrição, prazo) → submeter → confirmar ação na lista via realtime
-4. **Marcar ação concluída** — toggle checkbox → confirmar visual (strike-through/check) + barra de progresso do plano atualiza + stat "Ações Concluídas" incrementa
-5. **Validar Analytics** — tab Analytics → confirmar BarChart (progresso por plano) e PieChart (distribuição por foco) renderizam com novo dado
-6. **Cleanup opcional** — se preferível, deletar o plano de teste para não poluir; senão reportar ID criado
+## Plano — Migrar consumidores para hooks especializados
 
-## Validações cross-cutting
-- Console: zero error, warns de realtime aceitáveis
-- Network: INSERT em `pdi_plans` e `pdi_actions`, UPDATE em `pdi_actions` (toggle), SELECT realtime via WebSocket
-- Stats reativos: cards atualizam sem reload
-- ErrorBoundary: nenhum fallback disparado
+### 1. Auditar consumidores
+Procurar usos de `useClimate()` no projeto. Esperado:
+- `src/pages/Clima.tsx` — usa lista + mutations + questions (mantém composite, é a página principal)
+- Componentes em `src/components/clima/*` — provavelmente recebem dados via props, sem chamar hook diretamente
 
-## Critérios de aprovação
-6/6 passos verdes, realtime confirmado ao vivo (não polling), zero regressão.
+### 2. Onde fizer sentido, trocar `useClimate()` por:
+- `useClimateList()` quando o componente só lê
+- `useClimateMutations()` quando só escreve (ex: dialog de submissão isolado)
+
+### 3. Manter `useClimate()` exportado
+Não remover — é o composite usado pela página e garante backward compat.
+
+### 4. Sem mudanças no hook em si
+Zero edição em `useClimate.ts`. Só ajustes pontuais em consumidores se a auditoria mostrar ganho.
+
+## Alternativa
+Se você só queria **confirmar** que o padrão está aplicado: **está**. Pode pular este passo e seguir adiante (ex: migrar date inputs do PDI para Calendar do shadcn, que ficou como sugestão da etapa anterior).
 
 ## Modo
-Default mode (browser E2E + cleanup SQL via supabase--read_query se necessário inspecionar estado).
+Default mode (auditoria rápida + ~0-3 edições mínimas em consumidores, sem tocar no hook).
