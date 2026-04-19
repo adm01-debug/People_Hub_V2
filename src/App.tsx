@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/hooks/useAuth";
+import { ThemeProvider } from "@/hooks/useTheme";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
@@ -28,6 +29,7 @@ const Protected = ({ children }: { children: React.ReactNode }) => (
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
+    <ThemeProvider>
     <MotionConfig reducedMotion="user">
     <TooltipProvider>
       <Toaster />
@@ -53,6 +55,7 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
     </MotionConfig>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 

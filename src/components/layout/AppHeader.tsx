@@ -1,7 +1,7 @@
-import { Search, Sun, Moon, Menu } from "lucide-react";
+import { Sun, Moon, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { NotificationsBell } from "@/components/notifications";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
 interface AppHeaderProps {
@@ -9,7 +9,10 @@ interface AppHeaderProps {
   onToggleSidebar?: () => void;
 }
 
-export function AppHeader({ sidebarCollapsed, onToggleSidebar }: AppHeaderProps) {
+export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
+
   return (
     <header
       className={cn(
@@ -29,23 +32,20 @@ export function AppHeader({ sidebarCollapsed, onToggleSidebar }: AppHeaderProps)
         </Button>
       )}
 
-      {/* Search */}
-      <div className="flex items-center gap-4 flex-1 max-w-xl">
-        <div className="relative w-full">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
-          <Input
-            placeholder="Buscar..."
-            aria-label="Buscar colaboradores, avaliações, metas"
-            className="pl-10 bg-muted/50 border-transparent focus:border-primary focus:bg-background transition-colors"
-          />
-        </div>
-      </div>
+      {/* Spacer pushes actions to the right */}
+      <div className="flex-1" />
 
       {/* Actions */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <NotificationsBell />
 
-        <Button variant="ghost" size="icon" aria-label="Alternar tema claro/escuro">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
+          aria-pressed={isDark}
+        >
           <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
           <span className="sr-only">Alternar tema</span>
