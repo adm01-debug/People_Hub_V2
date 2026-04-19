@@ -366,3 +366,66 @@ export function useClimate() {
   const mutations = useClimateMutations();
   return { ...list, ...mutations };
 }
+
+export interface ClimateComment {
+  question_text: string;
+  comment: string;
+  created_at: string;
+}
+
+interface UseClimateCommentsArgs {
+  surveyId: string;
+  search: string;
+  page: number;
+  pageSize: number;
+}
+
+/**
+ * Admin-only: fetches aggregated free-text responses from a survey.
+ * Server-side RPC strips identity — never exposes user_id.
+ */
+export function useClimateComments({ surveyId, search, page, pageSize }: UseClimateCommentsArgs) {
+  const [comments, setComments] = useState<ClimateComment[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!surveyId) {
+      setComments([]);
+      setTotal(0);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    (async () => {
+      const { data, error } = await supabase.rpc("get_survey_text_responses", {
+        _survey_id: surveyId,
+        _search: search || null,
+        _limit: pageSize,
+        _offset: page * pageSize,
+      });
+      if (cancelled) return;
+      if (error) {
+        toast.error("Erro ao carregar comentários: " + error.message);
+        setComments([]);
+        setTotal(0);
+      } else {
+        const rows = (data ?? []) as Array<ClimateComment & { total_count: number }>;
+        setComments(
+          rows.map((r) => ({
+            question_text: r.question_text,
+            comment: r.comment,
+            created_at: r.created_at,
+          }))
+        );
+        setTotal(rows.length > 0 ? Number(rows[0].total_count) : 0);
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [surveyId, search, page, pageSize]);
+
+  return { comments, total, loading };
+}
