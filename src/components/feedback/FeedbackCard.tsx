@@ -1,6 +1,6 @@
 import { ThumbsUp, Lightbulb, HelpCircle, Heart } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { safeFormatDistanceToNow } from "@/lib/dates";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -65,7 +65,7 @@ export function FeedbackCard({
         <div className="flex items-center justify-between pt-2 border-t">
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              {formatDistanceToNow(new Date(feedback.created_at), { addSuffix: true, locale: ptBR })}
+              {safeFormatDistanceToNow(feedback.created_at, { addSuffix: true, locale: ptBR })}
             </span>
             <Badge variant="outline" className="text-xs">
               {feedback.is_public ? "Público" : "Privado"}
