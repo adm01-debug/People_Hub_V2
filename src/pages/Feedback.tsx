@@ -138,7 +138,7 @@ export default function Feedback() {
               <CardDescription>Compartilhe seu feedback com um colega</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-sm text-muted-foreground">[FeedbackForm temp removed for diag]</div>
+              <FeedbackForm />
             </CardContent>
           </Card>
 
