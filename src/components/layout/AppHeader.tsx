@@ -1,5 +1,11 @@
-import { Sun, Moon, Menu } from "lucide-react";
+import { Sun, Moon, Menu, Monitor, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { NotificationsBell } from "@/components/notifications";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { useTheme } from "@/hooks/useTheme";
@@ -11,8 +17,17 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
-  const { theme, toggleTheme } = useTheme();
-  const isDark = theme === "dark";
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
+
+  const themeLabel =
+    theme === "system" ? "sistema" : theme === "dark" ? "escuro" : "claro";
+
+  const items: Array<{ value: "light" | "dark" | "system"; label: string; Icon: typeof Sun }> = [
+    { value: "light", label: "Claro", Icon: Sun },
+    { value: "dark", label: "Escuro", Icon: Moon },
+    { value: "system", label: "Sistema", Icon: Monitor },
+  ];
 
   return (
     <header
@@ -42,17 +57,40 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <NotificationsBell />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleTheme}
-          aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
-          aria-pressed={isDark}
-        >
-          <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Alternar tema</span>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Tema: ${themeLabel}. Alternar tema`}
+            >
+              <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              <span className="sr-only">Alternar tema (atual: {themeLabel})</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-40">
+            {items.map(({ value, label, Icon }) => {
+              const active = theme === value;
+              return (
+                <DropdownMenuItem
+                  key={value}
+                  onClick={() => setTheme(value)}
+                  className="cursor-pointer"
+                  aria-checked={active}
+                  role="menuitemradio"
+                >
+                  <Icon className="h-4 w-4 mr-2" />
+                  <span className="flex-1">{label}</span>
+                  {active && <Check className="h-4 w-4 ml-2 text-primary" />}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* keep isDark referenced for potential future use */}
+        <span className="sr-only">{isDark ? "Modo escuro ativo" : "Modo claro ativo"}</span>
       </div>
     </header>
   );
