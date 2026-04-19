@@ -1,64 +1,76 @@
 
-The user wants browser-based end-to-end testing of the Dashboard. This is an explicit testing request — appropriate to use browser tools. But I'm in plan mode (read-only), so I need to present a plan.
+The user wants E2E validation of Notifications. This is testing — needs browser + DB + maybe SQL inserts via RPC. I'm in plan mode, must present plan.
 
-# Plano — Smoke test E2E do Dashboard
+# Plano — Etapa 11: validar Notificações E2E
 
 ## Escopo
-Testar a página `/` autenticado, validando:
-1. **KPIs renderizam com dados reais** (não placeholders/zerados):
-   - Progresso médio de Objetivos
-   - Feedbacks no mês (com delta vs mês anterior)
-   - 1:1s próximas / concluídas
-   - Treinamentos em andamento / concluídos
-   - eNPS (Pulse Q1 2026)
-   - Score médio de avaliações (~4.2 esperado)
-   - Avaliações pendentes
-2. **Gráfico de competências (radar)** populado com pelo menos 3 eixos.
-3. **Listas de Atividades recentes** e **Próximos compromissos** com itens.
-4. **Realtime**: enviar um feedback em outra aba e confirmar que o KPI "Feedbacks no mês" incrementa sem reload.
+1. Sino atualiza em tempo real ao chegar nova notificação.
+2. Badge de não-lidas reflete contagem correta.
+3. Click marca como lida (badge decrementa) e navega ao `link`.
+4. "Marcar todas como lidas" funciona.
+5. Página `/notificacoes` lista, filtra (categoria, busca, só não-lidas) corretamente.
+6. RLS: usuário só vê suas próprias notificações.
+
+## Pré-requisito
+Login ativo no preview (já confirmado nas etapas anteriores).
 
 ## Passos
 
-### Parte 1 — Validação visual
-1. `navigate_to_sandbox` para `/`. Se cair em `/auth`, parar e pedir login ao usuário.
-2. `screenshot` para captura inicial.
-3. `extract` os KPIs visíveis com schema `{ objectivesProgress, feedbacksMonth, oneOnOnes, trainings, enps, evalScore, evalPending }` e comparar com baseline esperado:
-   - eNPS != null (Pulse Q1 2026 ativa)
-   - evalScore ≈ 4.2
-4. `observe` no card de gráfico de competências; screenshot focado se necessário.
-5. `extract` itens das listas Atividades + Próximos.
+### Parte 1 — Baseline
+1. `supabase--read_query`: pegar `auth.uid()` do usuário logado via inspeção da sessão no preview (ou via DB pegando o profile mais recente). Listar notificações atuais e contagem não-lidas.
+2. `browser--navigate_to_sandbox` `/`. Screenshot do header com sino + badge.
+3. `browser--extract` o número do badge.
 
-### Parte 2 — Cross-check no banco
-6. `supabase--read_query` para validar:
-   - `SELECT AVG(progress) FROM objectives WHERE owner_id = <uid logado>;`
-   - `SELECT COUNT(*) FROM feedbacks WHERE to_id = <uid> AND created_at >= date_trunc('month', now());`
-   - `SELECT * FROM get_climate_metrics((SELECT id FROM climate_surveys WHERE name ILIKE 'Pulse Q1 2026'));`
-   - `SELECT AVG(overall_score) FROM evaluations WHERE evaluee_id = <uid> AND status='submitted';`
-   Comparar com o que o UI mostrou.
+### Parte 2 — Gerar eventos via UI (caminho real do app)
+Dispara via fluxos reais para validar `createNotification` → `notify_user` RPC end-to-end:
 
-### Parte 3 — Realtime
-7. Anotar valor atual de "Feedbacks no mês".
-8. Em nova navegação (`navigate_to_sandbox` `/feedback`), abrir o formulário de novo feedback, preencher destinatário = usuário logado (auto-feedback) ou outro perfil disponível com `to_id = <uid logado>`, enviar.
-   - Alternativa mais limpa: `supabase--read_query` não suporta INSERT. Para realmente testar realtime, preciso usar a UI: enviar via formulário com `to_id` apontando para o usuário logado. Mas o form provavelmente bloqueia auto-feedback. Vou verificar e, se bloquear, usar outro perfil destinatário e logar com esse usuário — fora de escopo. **Alternativa viável**: enviar feedback com `to_id` = usuário logado via insert direto não é possível em read-only.
-   - Decisão: enviar feedback **do** usuário logado **para** outro colega visível, e validar que o KPI "feedbacks enviados" (se existir) atualiza, OU pedir ao usuário que faça o envio reverso de outra conta, OU simplesmente abrir DOIS perfis em abas diferentes via screenshot+observe e verificar a subscription do canal `dashboard-rt-*`.
-   - **Plano realista**: navegar para `/feedback`, criar feedback do usuário logado para si mesmo (se permitido) ou outro destinatário; voltar ao `/` e confirmar que o card "Feedbacks no mês" reflete (se foi enviado para terceiros, KPI de recebidos não muda — registrar limitação).
-9. `screenshot` final do Dashboard pós-envio.
+- **Feedback**: navegar `/feedback`, abrir form, enviar para um colega demo (ana.demo ou carlos.demo). Confirmar toast de sucesso.
+- **1:1 agendada**: navegar `/one-on-one`, abrir form, agendar com um liderado (se o user logado for manager) — caso não seja, pular este caso e registrar limitação.
+- **Avaliação atribuída**: requer admin. Se o user for admin, criar evaluation via `/avaliacao`. Senão, pular e registrar.
 
-### Parte 4 — Console & rede
-10. `browser--read_console_logs` (pesquisar `error`, `warning`).
-11. `browser--list_network_requests` filtrando `realtime`/`get_climate_metrics` para confirmar chamadas únicas (sem duplicação de canal).
+Para cada evento gerado, anotar `to_id`/`evaluee_id`/`report_id` e o título esperado da notificação.
+
+### Parte 3 — Validar realtime no sino
+4. Como as notificações geradas vão para OUTROS usuários (destinatários), o user logado **não** verá no próprio sino. Para testar realtime no sino do user logado, preciso de uma notificação **direcionada a ele**.
+   - **Solução**: criar uma notificação self via `supabase--read_query`? Não, é read-only. 
+   - **Alternativa**: chamar `notify_user` RPC. Mas `read_query` só permite SELECT.
+   - **Solução real**: usar a ação "auto-notificação": muitos fluxos do app já notificam o próprio ator (ex.: completar treinamento → notifica o user; KR atualizado → notifica o owner). Vou usar **completar uma ação de PDI** ou **atualizar progresso de KR** do próprio usuário, que dispara `notify_user` para o próprio user.
+   - Verificar primeiro nos hooks (`usePDIMutations`, `useObjectiveMutations`) quais ações disparam notificação ao próprio ator. Se nenhuma, usar **enviar feedback para si mesmo** (se o form permitir) ou pedir ao usuário que faça login com um segundo perfil em outra aba.
+
+5. Com Dashboard aberto numa aba, executar a ação geradora em outra aba (ou via UI no mesmo navegador navegando e voltando). Voltar ao Dashboard, observar o sino — badge deve incrementar **sem reload** (subscription `notif-rt-${user.id}`).
+6. Screenshot do sino antes/depois.
+
+### Parte 4 — Interações do sino
+7. `act` clicar no sino → popover abre.
+8. `extract` lista de notificações; verificar a nova no topo com bolinha de não-lida.
+9. `act` clicar em uma notificação → deve navegar ao `link` e marcar como lida.
+10. `get_url` confirmar destino correto (ex.: `/feedback`).
+11. Voltar ao `/`, abrir sino, clicar "Marcar todas como lidas". Badge desaparece. Validar via `read_query` que `read=true` para todas do user.
+
+### Parte 5 — Página `/notificacoes`
+12. Navegar `/notificacoes`. Screenshot.
+13. Testar busca: digitar trecho do título; lista filtra.
+14. Testar tabs: clicar "Feedback", confirmar só feedbacks aparecem.
+15. Testar switch "Apenas não lidas".
+16. Click em notificação → navega ao link.
+
+### Parte 6 — RLS / segurança
+17. `supabase--read_query`:
+    - `SELECT count(*) FROM notifications WHERE user_id != '<uid>';` — confirmar que retorna 0 sob a sessão (RLS bloqueia). Como `read_query` provavelmente roda como service_role, esse teste real só funciona via UI. Alternativa: validar no client que `useNotifications.load` filtra por `user_id`.
+
+### Parte 7 — Console e rede
+18. `browser--read_console_logs` filtrando `error` e `notif`.
+19. `browser--list_network_requests` filtrando `notifications` e `notify_user` — confirmar 1 canal realtime, sem duplicatas.
 
 ## Entregável
-Relatório resumido com:
-- Tabela de KPIs UI vs DB (match/mismatch).
-- Status do gráfico radar.
-- Status do realtime (incrementou? quantos ms? canal único?).
-- Console limpo? Erros listados.
-- Bugs encontrados (se houver) com proposta de fix.
+Tabela:
+- Cenário | Disparado? | Notificação criada? | Realtime atualizou sino? | Click navegou? | Marcou lida?
+- Erros de console
+- Bugs encontrados + propostas de fix
 
-## Pré-requisito
-Usuário precisa estar logado no preview. Se a navegação cair em `/auth`, vou parar e avisar.
+## Limitações conhecidas
+- Cenários que exigem segundo usuário (ver notificação de feedback recebido em tempo real) precisam de duas sessões. Vou simular usando ações self-notify (treinamento concluído, KR atualizado) para validar o canal realtime.
+- Cenário "evaluation atribuída" só rodará se o user logado for admin.
 
 ## Próximas etapas
-- Se passar: marcar Etapa 10 (smoke E2E) parcialmente concluída e seguir para outros módulos.
-- Se falhar: criar tickets de bug e abrir plano de correção.
+- Etapa 10: smoke test E2E cross-módulo final.
