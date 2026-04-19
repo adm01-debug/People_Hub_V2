@@ -35,11 +35,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const loadProfileAndRoles = async (userId: string) => {
-    const [{ data: prof }, { data: rolesData }] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+    const [{ data: prof }, { data: emailData }, { data: rolesData }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, full_name, department, job_title, avatar_url, manager_id")
+        .eq("id", userId)
+        .maybeSingle(),
+      supabase.rpc("get_my_email"),
       supabase.from("user_roles").select("role").eq("user_id", userId),
     ]);
-    setProfile(prof as Profile | null);
+    setProfile(
+      prof
+        ? ({ ...(prof as Omit<Profile, "email">), email: (emailData as string) ?? "" } as Profile)
+        : null,
+    );
     setRoles(((rolesData ?? []) as { role: AppRole }[]).map((r) => r.role));
   };
 
