@@ -1,51 +1,39 @@
 
-User wants E2E test of PDI module via browser. This is testing — needs browser tools. In plan mode, present the plan.
+User wants another security audit pass. Last execution already left things clean per summaries. The new realtime policy uses broad `LIKE '%-rt-' || auth.uid()` patterns — security scanner may flag this as potentially permissive. Worth re-auditing.
 
-Quick check of what I know:
-- `usePDIList` uses channel `pdi-list-rt-${user.id}` — NOT a personal channel pattern (`user-rt-<uid>` / `notif-rt-<uid>`). After Etapa 13 Realtime RLS hardening, this channel is likely **rejected**, breaking realtime updates. Same bug pattern we just fixed in `useFeedbacks`.
-- Page is `/pdi`, uses `PDIPlanForm`, `PDIPlanCard`, `PDIActionForm`.
+Plan: read-only verification, then fix only what's new.
 
-Likely outcome of test: create/toggle works (mutations succeed), but UI does NOT update without manual refetch because realtime channel is rejected. This is the bug we'll likely confirm.
+# Plano — Etapa 13 (3ª passagem): re-auditoria de segurança
 
-# Plano — Etapa: validar PDI E2E
+## Objetivo
+Rodar linter + scanner novamente e validar manualmente as RLS sensíveis após a última migration que ampliou a policy de `realtime.messages`.
 
-## Escopo
-1. Criar plano de PDI via UI.
-2. Adicionar ações ao plano.
-3. Marcar ação como concluída.
-4. Confirmar atualização de UI **em tempo real** (sem reload):
-   - Card do plano aparece imediatamente após criação.
-   - Ação aparece na timeline imediatamente.
-   - Toggle de conclusão atualiza progresso e contador de stats.
-5. Verificar console e network sem erros.
+## Passos (read-only nesta fase)
 
-## Hipótese pré-teste
-`usePDIList` assina canal `pdi-list-rt-${user.id}`, fora do padrão pessoal (`user-rt-*`, `notif-rt-*`) liberado pela Realtime RLS na Etapa 13. Provavelmente o subscribe vai falhar (`CHANNEL_ERROR`) e a UI ficará stale após cada mutação — usuário precisará navegar/refresh para ver mudanças.
+1. **`supabase--linter`** — snapshot de findings.
+2. **`security--run_security_scan`** + **`security--get_scan_results`** — visão lógica.
+3. **Auditoria manual via `supabase--read_query`** das tabelas sensíveis:
+   - `notifications`, `survey_responses`, `profiles`, `user_roles`, `evaluations`, `feedbacks`, `key_result_updates`, `realtime.messages`.
+   - Verificar que `realtime.messages` policy `%-rt-<uid>` não permite topic vazio ou injeção (ex.: `extra-rt-<uid>` de outro feature ainda OK porque payload é filtrado por RLS da tabela).
+4. **Funções SECURITY DEFINER** — confirmar `search_path = public` em todas (já visto no contexto, ok).
+5. **Auth config** — confirmar HIBP habilitado.
 
-## Execução (modo default, browser)
-1. `navigate_to_sandbox` → `/pdi`.
-2. Clicar "Novo PDI" → preencher título, foco, datas → salvar. Screenshot.
-3. Verificar se o card aparece sem reload. Se não, é confirmação da hipótese.
-4. Abrir o plano, clicar "Adicionar ação" → preencher → salvar. Verificar timeline.
-5. Marcar checkbox da ação. Verificar barra de progresso e StatCards.
-6. Coletar `read_console_logs` (errors/warnings) e `list_network_requests` (falhas em `realtime`/`pdi_*`).
-7. Repetir o ciclo create → toggle 1× para detectar race conditions.
+## Pontos de atenção específicos
+- Policy `realtime.messages` agora aceita qualquer topic terminando em `-rt-<uid>` ou começando com `user-%-<uid>`. Confirmar que isso **não** vaza dados: o canal só entrega payloads que a RLS da tabela permite ler. Documentar essa decisão se ainda não estiver em `mem://security/rls-decisions`.
+- Policy de `profiles` "Users can view related profiles" tem subquery em `profiles` própria — checar se não causa recursão (já testado, mas reconfirmar com EXPLAIN simples se o linter apontar).
 
-## Correção esperada (modo default, se hipótese confirmada)
-Ajustar `src/hooks/usePDIList.ts`:
-- Renomear canal para `user-pdi-${user.id}` (pessoal, compatível com RLS endurecida).
-- Tratar status do `subscribe()` (`CHANNEL_ERROR`/`TIMED_OUT`/`CLOSED`) com `console.warn`, sem throw.
-- Manter o filtro por tabela (`pdi_plans`, `pdi_actions`) — payload já é filtrado por RLS de cada tabela.
-
-Aplicar o mesmo padrão preventivamente em outros hooks com canais não-pessoais (auditoria rápida via `code--search_files` por `supabase.channel(`).
+## Correções (modo default, só se aparecer algo novo)
+- Findings `error`: migration corretiva.
+- Findings `warn` aceitáveis: `security--manage_security_finding` `ignore` com justificativa.
+- Findings já resolvidos: `mark_as_fixed`.
 
 ## Entregável
-- Relatório passo a passo com screenshots e veredito (passa/falha) em cada etapa.
-- Lista de erros de console/network encontrados.
-- Patch aplicado em `usePDIList.ts` (e outros hooks afetados) se a hipótese se confirmar.
-- Confirmação final do fluxo PDI 100% reativo após o fix.
+- Tabela linter antes/depois (esperado: 0 issues).
+- Scanner antes/depois.
+- Veredito por tabela sensível (manter / endurecer / justificar).
+- Atualização de `mem://security/rls-decisions` se houver decisão nova (especialmente sobre o padrão amplo de realtime topics).
 
 ## Próximas etapas
-- Auditar e padronizar canais realtime de todos os hooks (`useDashboard`, `useClimate`, `useTrainings`, `useEvaluations*`, `useObjectives*`, `useOneOnOne*`) para o padrão `user-<feature>-${userId}`.
-- Etapa 11: re-rodar Notificações E2E.
-- Etapa 10: smoke test cross-módulo final.
+- Continuar teste E2E do PDI (já preparado, faltava login do usuário).
+- Etapa 11: Notificações E2E.
+- Etapa 10: smoke test cross-módulo.
