@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -75,28 +75,34 @@ export function useNotifications(options?: { limit?: number }) {
     setLoading(false);
   }, [user, limit]);
 
+  const loadRef = useRef(load);
+  useEffect(() => {
+    loadRef.current = load;
+  }, [load]);
+
   useEffect(() => {
     load();
   }, [load]);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     const ch = supabase
-      .channel(`notif-rt-${user.id}-${channelId}`)
+      .channel(`notif-rt-${userId}-${channelId}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
-        () => load(),
+        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        () => loadRef.current(),
       )
       .subscribe((status) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           console.warn(`useNotifications realtime status: ${status}`);
         }
       });
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [user, load]);
+  }, [userId, channelId]);
 
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
