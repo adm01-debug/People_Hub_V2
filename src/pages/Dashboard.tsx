@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { AppLayout } from "@/components/layout";
 import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
+import { KPISkeleton } from "@/components/ui/skeletons";
 import {
   FeedbackTrendChart,
   TeamProgressChart,
@@ -339,18 +340,15 @@ function KpiCard({ loading, icon: Icon, label, value, sub, tone }: KpiCardProps)
       className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
     >
       <CardContent className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className={`p-2 rounded-lg ${t.bg}`}>
-            <Icon className={`h-5 w-5 ${t.text}`} />
-          </div>
-        </div>
         {loading ? (
-          <>
-            <Skeleton className="h-8 w-20 mb-2" />
-            <Skeleton className="h-4 w-32" />
-          </>
+          <KPISkeleton className="border-0 shadow-none p-0" />
         ) : (
           <>
+            <div className="flex items-center justify-between mb-4">
+              <div className={`p-2 rounded-lg ${t.bg}`}>
+                <Icon className={`h-5 w-5 ${t.text}`} />
+              </div>
+            </div>
             <p className="text-3xl font-bold">{value}</p>
             <p className="text-sm text-muted-foreground mt-1">{label}</p>
             <div className="text-xs text-muted-foreground mt-2">{sub}</div>
