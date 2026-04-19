@@ -1,72 +1,49 @@
 
-User wants axe-core a11y tests for 8 pages. Need vitest setup + jest-axe (vitest-axe doesn't exist as mature pkg; jest-axe works with vitest).
+User quer re-validar fluxo Notificações end-to-end agora que ErrorBoundary envolve cada rota. Etapa de QA — não precisa criar features, apenas verificar que tudo continua funcionando e que ErrorBoundary não quebra nada do fluxo de notificações.
 
-# Plano — Testes a11y automatizados (axe-core)
+Cobertura de notificações no app:
+- Hook `useNotifications` (load, realtime, markAsRead, markAllAsRead)
+- `createNotification` helper (RPC `notify_user`)
+- `NotificationsBell` no header (popover, badge, lista, "Marcar todas", "Ver todas")
+- Página `/notificacoes` (filtros: categoria/busca/só não lidas, marcar como lida ao clicar, navegação via `link`)
+- Disparos automáticos: feedback enviado, 1:1 agendada, avaliação atribuída, treinamento, objetivo, PDI, clima
 
-## 1. Setup de testes
-- Adicionar deps: `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jest-axe`, `@types/jest-axe`, `jsdom`
-- `vitest.config.ts`, `src/test/setup.ts` (jest-dom + matchMedia + IntersectionObserver mocks + extend axe matcher)
-- `tsconfig.app.json`: adicionar `vitest/globals` e `jest-axe` aos types
-- Script `package.json`: `"test": "vitest run"`, `"test:a11y": "vitest run src/test/a11y"`
+# Plano — Etapa 11: Notificações E2E sob ErrorBoundary
 
-## 2. Helper de renderização
-`src/test/utils/renderWithProviders.tsx`:
-- Envolve com `MemoryRouter`, `QueryClientProvider`, `ThemeProvider`, `TooltipProvider`
-- Mock de `useAuth` (usuário fake autenticado)
-- Mock global do `supabase` client (retorna dados vazios — foco é a11y do shell, não dos dados)
+## 1. Verificações estáticas (read-only)
+- Confirmar que `ProtectedRoute > ErrorBoundary > Page` está aplicado a todas as rotas autenticadas — incluindo `/notificacoes` ✓ (já visto em `App.tsx`)
+- Confirmar que `NotificationsBell` está no `AppHeader` em todas as páginas (via `AppLayout`)
+- Revisar se algum throw síncrono em render do `Notificacoes.tsx`, `NotificationsBell.tsx` ou `useNotifications.ts` poderia escapar do ErrorBoundary (ex: erros em event handlers async não são pegos — confirmar tratamento)
 
-## 3. Mocks
-`src/test/mocks/supabase.ts`:
-- Mock de `@/integrations/supabase/client` retornando chains que resolvem `{ data: [], error: null }` para todos os métodos
-- Mock dos channels realtime (no-op subscribe)
+## 2. Auditoria de robustez (a corrigir se encontrado)
+- `useNotifications.load`: já trata `data ?? []`, mas não loga erro se `error` retornar — adicionar `console.warn` para debugging
+- `markAsRead` / `markAllAsRead`: hoje ignoram erro silenciosamente — adicionar `console.warn` em falha (não quebra UX, ErrorBoundary não pega async, mas garante observabilidade)
+- Subscribe realtime: aplicar mesmo padrão `CHANNEL_ERROR/TIMED_OUT/CLOSED` que padronizamos nos outros hooks — consistência
 
-## 4. Suíte de testes a11y
-`src/test/a11y/pages.test.tsx` — uma suíte com 8 testes (um por página):
+## 3. Teste E2E manual no preview (browser)
+Sequência mínima cobrindo todos os caminhos:
 
-```ts
-import { axe, toHaveNoViolations } from "jest-axe";
-expect.extend(toHaveNoViolations);
+1. **Carregamento inicial**: navegar para `/` → sino renderiza com badge correto (sem erro no console)
+2. **Popover do sino**: abrir → lista carrega, contador bate com itens não lidos
+3. **Marcar uma como lida**: clicar item → navega + badge decrementa
+4. **Marcar todas**: botão "Marcar todas" → badge zera, todos itens ficam neutros
+5. **Página /notificacoes via "Ver todas"**: navega corretamente
+6. **Filtros**: alternar categoria (Feedback/1:1/Avaliação/Outras), busca por texto, toggle "Apenas não lidas" — lista reage
+7. **Empty state**: filtro restritivo → mostra "Nenhuma notificação encontrada"
+8. **ErrorBoundary não interfere**: nenhum fallback "Algo deu errado" aparece em fluxo normal
+9. **Realtime**: criar feedback em outra aba (ou disparar via mutation) → notificação aparece sem reload
+10. **Navegação por `link`**: clicar notificação com link válido → vai para a página correta
 
-describe.each([
-  ["Dashboard", Dashboard],
-  ["Metas", Metas],
-  ["Feedback", Feedback],
-  ["OneOnOne", OneOnOne],
-  ["Avaliacao", Avaliacao],
-  ["PDI", PDI],
-  ["Clima", Clima],
-  ["Treinamentos", Treinamentos],
-])("%s a11y", (_, Page) => {
-  it("não tem violações WCAG 2 AA", async () => {
-    const { container } = renderWithProviders(<Page />);
-    await waitFor(() => /* aguardar loading */);
-    const results = await axe(container, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
-    });
-    expect(results).toHaveNoViolations();
-  });
-});
-```
+## 4. Critérios de aprovação
+- Zero erros no console relacionados a notificações
+- Badge sempre consistente com `unreadCount`
+- Nenhum fallback de ErrorBoundary disparado em fluxo feliz
+- Todos os 10 passos do E2E passam
 
-## 5. CI (GitHub Actions)
-`.github/workflows/a11y.yml`:
-- Trigger: `push` + `pull_request` em `main`
-- Steps: checkout → setup-node 20 → `npm ci` → `npm run test:a11y`
-- Falha o build se houver violação
+## 5. Entregáveis
+- Relatório E2E em chat (✓/✗ por passo + screenshots-chave do popover, página, empty state)
+- Se encontrar bug: 1 fix mínimo + re-teste
+- Pequena melhoria de observabilidade nos `console.warn` de erros silenciosos do `useNotifications` (opcional, baixo risco)
 
-## 6. Regras axe ajustadas
-- Desabilitar `color-contrast` em testes JSDOM (não computa cores reais — falsos negativos). Documentar no setup que contraste foi auditado manualmente em etapa anterior.
-- Habilitar todas as outras regras WCAG 2 A/AA
-
-## 7. Entregáveis
-1. `package.json` (deps + scripts)
-2. `vitest.config.ts`
-3. `src/test/setup.ts`
-4. `src/test/utils/renderWithProviders.tsx`
-5. `src/test/mocks/supabase.ts`
-6. `src/test/a11y/pages.test.tsx` (8 testes)
-7. `.github/workflows/a11y.yml`
-8. `tsconfig.app.json` (types update)
-
-## Modo
-Default mode (instalar deps + ~7 arquivos novos + rodar `npm run test:a11y` para validar zero violações antes de entregar; se houver violações, corrigir nos componentes antes de fechar).
+## Modo necessário
+Default mode (browser para E2E + possíveis ~2 edições mínimas em `useNotifications.ts` se faltar logging).
