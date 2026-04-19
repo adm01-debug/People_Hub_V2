@@ -1,35 +1,31 @@
 
-Já analisei `src/hooks/useClimate.ts` no contexto: o refator **já está aplicado**. O arquivo exporta:
+Etapa 11 já foi re-executada nesta sessão (passou verde após fix do `useId()` no canal realtime). Mais uma re-rodada agora valida que segue verde após:
+- Fix do /feedback (Radix Select → native)
+- E2E completo do PDI
+- Auditoria de useClimate
 
-- `useClimateList()` — consome `SharedCache` (refCount, listeners, canal único `climate-rt-${userId}`, inflight dedup)
-- `useClimateMutations()` — stateless, lê do cache só quando precisa
-- `useClimate()` — composite que combina os dois (compat com `Clima.tsx`)
-- `useClimateComments()` — admin-only para comentários paginados
+Foco: confirmar que o ErrorBoundary global continua cobrindo e que a notificação realtime do feedback (passo 8 que ficou pendente da rodada anterior) agora pode ser fechada com /feedback funcional.
 
-O padrão é idêntico ao de `useFeedbacks` e `useTrainings`: shared cache module-level, refCount para liberar canal, listeners notificados via `notify()`, inflight Promise para evitar fetches concorrentes.
+# Plano — Etapa 11 (re-run #2): Notificações E2E
 
-## Conclusão
-Não há trabalho de refator a fazer no hook. O que pode agregar valor é **alinhar os consumidores** ao novo padrão (separation of concerns):
+## Sequência (8 passos)
 
-## Plano — Migrar consumidores para hooks especializados
+1. **Login state** — `navigate_to_sandbox /` confirmar sessão ativa
+2. **Sino fechado** — observar header: badge de não-lidas renderiza, sem erro console
+3. **Abrir popover** — clicar sino → lista renderiza, scroll funciona, ícones por tipo corretos
+4. **Marcar uma como lida** — clicar item não-lido → confirma navegação ao link + badge decrementa via realtime
+5. **Marcar todas** — clicar "Marcar todas" → badge zera, lista atualiza
+6. **Página /notificacoes** — clicar "Ver todas" → render completo, filtros (tabs + busca + switch unread) funcionam
+7. **Empty state filtrado** — busca por string inexistente → EmptyState aparece sem crash
+8. **Realtime ao vivo (NOVO — destravado pelo fix do /feedback)** — abrir sino em uma aba mental → enviar feedback de outro user via SQL (insert direto em `feedbacks` + `notify_user` RPC) → confirmar notificação chega no sino sem reload
 
-### 1. Auditar consumidores
-Procurar usos de `useClimate()` no projeto. Esperado:
-- `src/pages/Clima.tsx` — usa lista + mutations + questions (mantém composite, é a página principal)
-- Componentes em `src/components/clima/*` — provavelmente recebem dados via props, sem chamar hook diretamente
+## Validações cross-cutting
+- ErrorBoundary: zero fallback em fluxo feliz (ele cobre cada rota via `<Protected>`)
+- Console: zero error novo, warns de realtime status aceitáveis
+- Network: SELECT em `notifications`, UPDATE no markAsRead, WebSocket subscription ativa
 
-### 2. Onde fizer sentido, trocar `useClimate()` por:
-- `useClimateList()` quando o componente só lê
-- `useClimateMutations()` quando só escreve (ex: dialog de submissão isolado)
-
-### 3. Manter `useClimate()` exportado
-Não remover — é o composite usado pela página e garante backward compat.
-
-### 4. Sem mudanças no hook em si
-Zero edição em `useClimate.ts`. Só ajustes pontuais em consumidores se a auditoria mostrar ganho.
-
-## Alternativa
-Se você só queria **confirmar** que o padrão está aplicado: **está**. Pode pular este passo e seguir adiante (ex: migrar date inputs do PDI para Calendar do shadcn, que ficou como sugestão da etapa anterior).
+## Critérios de aprovação
+8/8 passos verdes, realtime confirmado ao vivo, ErrorBoundary não dispara.
 
 ## Modo
-Default mode (auditoria rápida + ~0-3 edições mínimas em consumidores, sem tocar no hook).
+Default mode (browser E2E + 1 INSERT SQL no passo 8 para simular evento externo).
