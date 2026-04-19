@@ -1,63 +1,68 @@
 
-User wants Etapa 13: run security linter + RLS audit. This is research+plan, no implementation yet. Read-only mode is fine for the audit itself, but the linter and security scan tools require approval — present plan.
+User wants browser E2E testing of Clima module from two perspectives. This is a testing task — needs default mode (browser tools).
 
-Quick mental audit from schema already shown:
+Plan needs to cover:
+1. Colaborador flow (logout admin first? or use second account)
+2. Admin flow
+3. Network inspection for privacy leaks
 
-**Likely findings:**
-1. `feedbacks` — public-by-default `is_public=true` + SELECT policy allows `is_public OR ...`. Intentional per memory (public-by-design). Document.
-2. `survey_responses` anon writes (`user_id IS NULL`) — intentional for anonymous surveys.
-3. `notifications` INSERT allows `user_id = auth.uid()` (self-notify) — bypasses notify_user RPC validation. Memory says "always use notify_user RPC". Frontend uses it, but DB still allows direct insert from any authenticated user **to themselves**. Low-risk but worth tightening (revoke direct INSERT, force RPC).
-4. `user_roles` — only admins can manage. ✅ But SELECT exposes peer roles via `is_manager_of`. Acceptable.
-5. `profiles` — `is_profile_related` is broad (anyone in same feedback/1:1/eval chain). Acceptable for HR tool.
-6. `competencies` SELECT `true` — public reference data. ✅
-7. `evaluation_cycles` SELECT `true` — public. ✅
-8. `trainings` SELECT `true` — public catalog. ✅
-9. `climate_surveys` SELECT — `active`/`closed` visible to all + admin. Drafts hidden. ✅
-10. `survey_questions` SELECT — gated by survey status. ✅ But anon respondents can read questions of active surveys; OK.
-11. Missing UPDATE on `feedbacks` — by design (immutable). ✅
-12. `key_result_updates` no UPDATE/DELETE — append-only audit. ✅
-13. `notifications` no DELETE — by design. ✅
+Current logged-in user is admin (adm01). Demo accounts (ana.demo, carlos.demo) have unusable passwords (created via seed with empty `encrypted_password`), so I can't log in as them via UI. Options:
+- (a) Temporarily remove admin role from adm01 → test as colaborador → restore
+- (b) Reset/set password for a demo account → log in
+- (c) Just test admin flow + verify colaborador-side via code review + network inspection
 
-**Auth-level checks (linter likely flags):**
-- Leaked password protection (HIBP) — usually off by default. Will flag.
-- OTP expiry — may flag if >1h.
-- Postgres version — may flag patch available.
+Best path: option (a) — toggle admin role on/off on the same account. Cleanest, no auth changes needed.
 
-**Plan:**
+# Plano — E2E Clima (colaborador + admin) com auditoria de Network
 
-# Etapa 13 — Auditoria de Segurança & RLS
+## Estratégia de identidade
+A conta `adm01@promobrindes.com.br` já está autenticada no preview e é admin. Demo users foram seedados sem senha utilizável, então não dá pra logar como eles via UI.
 
-## 1. Rodar ferramentas automáticas
-- `supabase--linter` — checks técnicas do Postgres (RLS off, search_path, OTP, HIBP, versão).
-- `security--run_security_scan` — varredura Lovable (RLS missing, exposições, configs).
-- `security--get_scan_results` — coleta resultados.
+**Solução:** alternar o role da própria conta:
+1. `DELETE` admin → reload → testar como colaborador
+2. `INSERT` admin de volta → reload → testar como admin
+3. (opcional) cleanup final do role conforme sua escolha
 
-## 2. Auditoria manual de RLS (todas as 22 tabelas)
-Tabela por tabela: enabled? policies por comando (SELECT/INSERT/UPDATE/DELETE)? gaps? excesso?
+## Roteiro de teste
 
-Foco em pontos sensíveis já identificados pela leitura do schema:
+### Fase 1 — Colaborador
+1. Migration: remover role admin de adm01.
+2. `navigate_to_sandbox /clima` + reload.
+3. **Validar**: botão "Nova Pesquisa" **NÃO** aparece (gate `isAdmin`).
+4. **Validar**: pesquisas `draft` invisíveis; "Pulse Q1 2026" (active) e "E2E Test Clima" (active/closed) visíveis.
+5. **Validar KPIs**: eNPS, Satisfação, Taxa de Resposta, Respondentes preenchidos a partir de `get_climate_metrics`.
+6. Abrir "Pulse Q1 2026" → responder (eNPS + 3 escalas + texto opcional em branco para validar fix).
+7. **Validar**: toast de sucesso, KPIs atualizam via realtime, botão muda para "Respondida".
+8. **🔍 Auditoria de Network (ponto crítico)**:
+   - Listar requests `xhr/fetch` durante a sessão.
+   - Confirmar que **nenhuma** chamada retorna a coluna `user_id` ≠ null para `survey_responses` de pesquisa anônima.
+   - Confirmar que `get_climate_metrics` devolve só agregados (sem `text_value`/`numeric_value` individuais).
+   - Confirmar que `survey_responses` não é consultado diretamente pelo cliente como colaborador (RLS bloqueia, mas validar via response).
 
-| Área | Hipótese a confirmar |
-|---|---|
-| `notifications` INSERT | Permite self-insert direto (bypass do `notify_user` RPC). Tightening: revogar INSERT direto e forçar RPC. |
-| `feedbacks` `is_public=true` default + SELECT pública | Por design (memória `rls-decisions`). Documentar, não alterar. |
-| `survey_responses` anon | Por design. Confirmar que `user_id IS NULL` só passa quando survey é anônima (já está no WITH CHECK). |
-| `profiles` `is_profile_related` | Verificar se a função não vaza profiles fora da rede esperada. |
-| `user_roles` SELECT via `is_manager_of` | Gestor vê roles dos liderados — aceitável. Confirmar. |
-| `key_result_updates`, `notifications`, `feedbacks` | Sem UPDATE/DELETE — append-only OK. |
-| Auth (HIBP, OTP, Postgres version) | Provável flag do linter — propor correção. |
+### Fase 2 — Admin
+1. Migration: re-adicionar role admin.
+2. Reload `/clima`.
+3. **Validar**: "Nova Pesquisa" aparece; rascunhos visíveis na aba Pesquisas.
+4. Criar pesquisa "E2E Admin Test" (anônima) → realtime card aparece.
+5. Adicionar 1 pergunta eNPS via QuestionEditor → realtime conta atualiza.
+6. Ativar pesquisa → badge muda para "Ativa" sem reload.
+7. Encerrar pesquisa → badge "Encerrada" + abre acesso a métricas finais.
+8. Conferir métricas no card e no gráfico de Dimensões.
+9. **🔍 Auditoria Network (admin)**:
+   - Admin **pode** ver `survey_responses` (RLS permite). Confirmar que ainda assim, em pesquisa anônima, `user_id` vem `null` em todas as linhas.
+   - Confirmar que nenhuma rota expõe `text_value` cruzado com identidade.
 
-## 3. Entregável (relatório)
-- Tabela consolidada: 22 tabelas × {RLS on?, SELECT, INSERT, UPDATE, DELETE, observação}.
-- Achados classificados: 🔴 crítico / 🟡 atenção / 🟢 ok-by-design.
-- Lista priorizada de correções com migrations propostas (não aplicadas ainda).
-- Atualização de `mem://security/rls-decisions` com novos trade-offs.
+### Fase 3 — Console
+- Capturar `read_console_logs` do browser tool — zero erros 401/403 inesperados, zero warnings novos.
 
-## 4. Correções esperadas (a aplicar em loops seguintes, um por vez)
-Após sua aprovação do diagnóstico:
-1. **Tightening de `notifications`**: revogar INSERT direto de authenticated; deixar apenas via `notify_user` RPC (security definer já valida tudo).
-2. **HIBP / OTP / versão Postgres**: ajustar via `configure_auth` ou orientar.
-3. Quaisquer outros achados do linter/scan.
+## Cleanup
+Ao final pergunto: manter admin (recomendado) ou limpar a pesquisa "E2E Admin Test"?
+
+## Entregáveis
+- Relatório passo a passo com 🟢/🔴 por validação.
+- Tabela de network requests com confirmação de **zero vazamento de identidade** em respostas anônimas.
+- Screenshots-chave (lista colaborador, dialog de resposta, lista admin pós-criação).
+- Lista de qualquer warning/erro novo.
 
 ## Modo necessário
-Default mode (linter + scan + memory write). Aprovação ativa esses 3 tools.
+Default mode (2 migrations curtas de role + browser automation).
