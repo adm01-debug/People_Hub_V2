@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 
 export type SurveyStatus = Database["public"]["Enums"]["survey_status"];
 export type QuestionType = Database["public"]["Enums"]["question_type"];
@@ -45,40 +46,61 @@ export interface ClimateMetrics {
 
 const ANSWERED_KEY = (sid: string) => `clima_answered_${sid}`;
 
-export function useClimate() {
-  const { user, hasRole } = useAuth();
-  const isAdmin = hasRole("admin");
-  const [surveys, setSurveys] = useState<Survey[]>([]);
-  const [questions, setQuestions] = useState<SurveyQuestion[]>([]);
-  const [metricsBySurvey, setMetricsBySurvey] = useState<Record<string, ClimateMetrics>>({});
-  const [enpsHistory, setEnpsHistory] = useState<{ month: string; enps: number }[]>([]);
-  const [answeredOwn, setAnsweredOwn] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
+interface SharedState {
+  surveys: Survey[];
+  questions: SurveyQuestion[];
+  metricsBySurvey: Record<string, ClimateMetrics>;
+  enpsHistory: { month: string; enps: number }[];
+  answeredOwn: Set<string>;
+  loading: boolean;
+}
 
-  const fetchAll = async () => {
+type Listener = (s: SharedState) => void;
+
+interface SharedCache {
+  userId: string;
+  state: SharedState;
+  channel: RealtimeChannel | null;
+  listeners: Set<Listener>;
+  refCount: number;
+  inflight: Promise<void> | null;
+}
+
+let cache: SharedCache | null = null;
+
+function notify() {
+  if (!cache) return;
+  const snap = cache.state;
+  cache.listeners.forEach((l) => l(snap));
+}
+
+async function fetchAll(userId: string) {
+  if (!cache || cache.userId !== userId) return;
+  if (cache.inflight) return cache.inflight;
+  cache.state = { ...cache.state, loading: true };
+  notify();
+  const p = (async () => {
     const [{ data: srvs }, { data: qs }, { data: history }, { data: ownAnswers }] = await Promise.all([
       supabase.from("climate_surveys").select("*").order("created_at", { ascending: false }),
       supabase.from("survey_questions").select("*").order("position", { ascending: true }),
       supabase.rpc("get_climate_enps_history"),
-      user
-        ? supabase.from("survey_responses").select("survey_id").eq("user_id", user.id)
-        : Promise.resolve({ data: [] as { survey_id: string }[] }),
+      supabase.from("survey_responses").select("survey_id").eq("user_id", userId),
     ]);
+    if (!cache || cache.userId !== userId) return;
 
     const qList = (qs ?? []) as SurveyQuestion[];
     const surveyList = (srvs ?? []) as any[];
 
-    // Fetch metrics for non-draft surveys in parallel
     const metricsResults = await Promise.all(
       surveyList
         .filter((s) => s.status !== "draft")
         .map(async (s) => {
           const { data, error } = await supabase.rpc("get_climate_metrics", { _survey_id: s.id });
           if (error || !data || data.length === 0) return [s.id, null] as const;
-          const m = data[0] as ClimateMetrics;
-          return [s.id, m] as const;
+          return [s.id, data[0] as ClimateMetrics] as const;
         })
     );
+    if (!cache || cache.userId !== userId) return;
     const metricsMap: Record<string, ClimateMetrics> = {};
     metricsResults.forEach(([id, m]) => {
       if (m) metricsMap[id] = m;
@@ -102,37 +124,112 @@ export function useClimate() {
 
     const answered = new Set<string>(((ownAnswers ?? []) as any[]).map((r) => r.survey_id));
 
-    setSurveys(enriched);
-    setQuestions(qList);
-    setMetricsBySurvey(metricsMap);
-    setEnpsHistory(historyPoints);
-    setAnsweredOwn(answered);
-    setLoading(false);
-  };
+    cache.state = {
+      surveys: enriched,
+      questions: qList,
+      metricsBySurvey: metricsMap,
+      enpsHistory: historyPoints,
+      answeredOwn: answered,
+      loading: false,
+    };
+    notify();
+  })();
+  cache.inflight = p;
+  try {
+    await p;
+  } finally {
+    if (cache) cache.inflight = null;
+  }
+}
+
+function ensureCache(userId: string) {
+  if (cache && cache.userId !== userId) {
+    if (cache.channel) supabase.removeChannel(cache.channel);
+    cache = null;
+  }
+  if (!cache) {
+    cache = {
+      userId,
+      state: {
+        surveys: [],
+        questions: [],
+        metricsBySurvey: {},
+        enpsHistory: [],
+        answeredOwn: new Set(),
+        loading: true,
+      },
+      channel: null,
+      listeners: new Set(),
+      refCount: 0,
+      inflight: null,
+    };
+    const ch = supabase
+      .channel(`climate-rt-${userId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "climate_surveys" }, () => fetchAll(userId))
+      .on("postgres_changes", { event: "*", schema: "public", table: "survey_questions" }, () => fetchAll(userId))
+      .on("postgres_changes", { event: "*", schema: "public", table: "survey_responses" }, () => fetchAll(userId))
+      .subscribe((status, err) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          if (err) console.warn(`[climate] realtime ${status}:`, err);
+        }
+      });
+    cache.channel = ch;
+    fetchAll(userId);
+  }
+  return cache;
+}
+
+function releaseCache() {
+  if (!cache) return;
+  if (cache.refCount > 0) return;
+  if (cache.listeners.size > 0) return;
+  if (cache.channel) supabase.removeChannel(cache.channel);
+  cache = null;
+}
+
+/**
+ * List hook — shares one realtime channel + one fetch across callers.
+ */
+export function useClimateList() {
+  const { user, hasRole } = useAuth();
+  const isAdmin = hasRole("admin");
+  const [state, setState] = useState<SharedState>(
+    cache?.state ?? {
+      surveys: [],
+      questions: [],
+      metricsBySurvey: {},
+      enpsHistory: [],
+      answeredOwn: new Set(),
+      loading: true,
+    }
+  );
+  const listenerRef = useRef<Listener | null>(null);
 
   useEffect(() => {
-    if (!user) return;
-    fetchAll();
-
-    const channel = supabase
-      .channel(`climate-rt-${user.id}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "climate_surveys" }, fetchAll)
-      .on("postgres_changes", { event: "*", schema: "public", table: "survey_questions" }, fetchAll)
-      .on("postgres_changes", { event: "*", schema: "public", table: "survey_responses" }, fetchAll)
-      .subscribe();
-
+    if (!user) {
+      setState((s) => ({ ...s, loading: false }));
+      return;
+    }
+    const c = ensureCache(user.id);
+    c.refCount += 1;
+    const listener: Listener = (s) => setState(s);
+    listenerRef.current = listener;
+    c.listeners.add(listener);
+    setState(c.state);
     return () => {
-      supabase.removeChannel(channel);
+      if (cache && listenerRef.current) {
+        cache.listeners.delete(listenerRef.current);
+        cache.refCount = Math.max(0, cache.refCount - 1);
+        setTimeout(releaseCache, 0);
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id]);
+  }, [user]);
 
   const stats = useMemo(() => {
-    const activeSurvey = surveys.find((s) => s.status === "active");
-    const activeMetrics = activeSurvey ? metricsBySurvey[activeSurvey.id] : undefined;
+    const activeSurvey = state.surveys.find((s) => s.status === "active");
+    const activeMetrics = activeSurvey ? state.metricsBySurvey[activeSurvey.id] : undefined;
 
-    // Average satisfaction across all surveys (weighted by simple mean of available)
-    const allMetrics = Object.values(metricsBySurvey);
+    const allMetrics = Object.values(state.metricsBySurvey);
     const satSamples = allMetrics.filter((m) => m.satisfaction > 0);
     const satisfaction = satSamples.length > 0
       ? Number((satSamples.reduce((a, m) => a + Number(m.satisfaction), 0) / satSamples.length).toFixed(1))
@@ -149,57 +246,75 @@ export function useClimate() {
       totalAudience: activeMetrics?.total_audience ?? 0,
       activeSurvey,
     };
-  }, [surveys, metricsBySurvey]);
+  }, [state.surveys, state.metricsBySurvey]);
 
-  const hasAnswered = (surveyId: string): boolean => {
-    const survey = surveys.find((s) => s.id === surveyId);
-    if (!survey) return false;
-    if (survey.is_anonymous) {
-      return localStorage.getItem(ANSWERED_KEY(surveyId)) === "1";
-    }
-    return answeredOwn.has(surveyId);
+  const hasAnswered = useCallback(
+    (surveyId: string): boolean => {
+      const survey = state.surveys.find((s) => s.id === surveyId);
+      if (!survey) return false;
+      if (survey.is_anonymous) {
+        return localStorage.getItem(ANSWERED_KEY(surveyId)) === "1";
+      }
+      return state.answeredOwn.has(surveyId);
+    },
+    [state.surveys, state.answeredOwn]
+  );
+
+  return {
+    loading: state.loading,
+    isAdmin,
+    surveys: state.surveys,
+    questions: state.questions,
+    metricsBySurvey: state.metricsBySurvey,
+    enpsHistory: state.enpsHistory,
+    stats,
+    hasAnswered,
   };
+}
 
-  const createSurvey = async (input: {
-    name: string;
-    description?: string;
-    start_date: string;
-    end_date: string;
-    is_anonymous: boolean;
-  }) => {
-    const { data, error } = await supabase
-      .from("climate_surveys")
-      .insert({
-        ...input,
-        status: "draft",
-        created_by: user?.id ?? null,
-      })
-      .select()
-      .single();
-    if (error) {
-      toast.error("Erro ao criar pesquisa: " + error.message);
-      return null;
-    }
-    toast.success("Pesquisa criada");
-    return data;
-  };
+/**
+ * Mutations hook — stateless. Safe to call from any component.
+ */
+export function useClimateMutations() {
+  const { user } = useAuth();
 
-  const addQuestion = async (input: {
-    survey_id: string;
-    text: string;
-    type: QuestionType;
-    position: number;
-  }) => {
-    const { error } = await supabase.from("survey_questions").insert(input);
-    if (error) toast.error("Erro ao adicionar pergunta: " + error.message);
-  };
+  const createSurvey = useCallback(
+    async (input: {
+      name: string;
+      description?: string;
+      start_date: string;
+      end_date: string;
+      is_anonymous: boolean;
+    }) => {
+      const { data, error } = await supabase
+        .from("climate_surveys")
+        .insert({ ...input, status: "draft", created_by: user?.id ?? null })
+        .select()
+        .single();
+      if (error) {
+        toast.error("Erro ao criar pesquisa: " + error.message);
+        return null;
+      }
+      toast.success("Pesquisa criada");
+      return data;
+    },
+    [user]
+  );
 
-  const removeQuestion = async (id: string) => {
+  const addQuestion = useCallback(
+    async (input: { survey_id: string; text: string; type: QuestionType; position: number }) => {
+      const { error } = await supabase.from("survey_questions").insert(input);
+      if (error) toast.error("Erro ao adicionar pergunta: " + error.message);
+    },
+    []
+  );
+
+  const removeQuestion = useCallback(async (id: string) => {
     const { error } = await supabase.from("survey_questions").delete().eq("id", id);
     if (error) toast.error("Erro ao remover pergunta: " + error.message);
-  };
+  }, []);
 
-  const setSurveyStatus = async (id: string, status: SurveyStatus) => {
+  const setSurveyStatus = useCallback(async (id: string, status: SurveyStatus) => {
     const { error } = await supabase.from("climate_surveys").update({ status }).eq("id", id);
     if (error) {
       toast.error("Erro ao atualizar status: " + error.message);
@@ -208,46 +323,46 @@ export function useClimate() {
     toast.success(
       status === "active" ? "Pesquisa ativada" : status === "closed" ? "Pesquisa encerrada" : "Status atualizado"
     );
-  };
+  }, []);
 
-  const submitResponses = async (
-    surveyId: string,
-    answers: { question_id: string; numeric_value?: number | null; text_value?: string | null }[]
-  ) => {
-    const survey = surveys.find((s) => s.id === surveyId);
-    if (!survey) return false;
-    const payload = answers.map((a) => ({
-      survey_id: surveyId,
-      question_id: a.question_id,
-      numeric_value: a.numeric_value ?? null,
-      text_value: a.text_value ?? null,
-      user_id: survey.is_anonymous ? null : user?.id ?? null,
-    }));
-    const { error } = await supabase.from("survey_responses").insert(payload);
-    if (error) {
-      toast.error("Erro ao enviar respostas: " + error.message);
-      return false;
-    }
-    if (survey.is_anonymous) {
-      localStorage.setItem(ANSWERED_KEY(surveyId), "1");
-    }
-    toast.success("Respostas enviadas. Obrigado!");
-    return true;
-  };
+  const submitResponses = useCallback(
+    async (
+      surveyId: string,
+      answers: { question_id: string; numeric_value?: number | null; text_value?: string | null }[]
+    ) => {
+      // Read survey from current cache (avoids re-fetch)
+      const survey = cache?.state.surveys.find((s) => s.id === surveyId);
+      if (!survey) return false;
+      const payload = answers.map((a) => ({
+        survey_id: surveyId,
+        question_id: a.question_id,
+        numeric_value: a.numeric_value ?? null,
+        text_value: a.text_value ?? null,
+        user_id: survey.is_anonymous ? null : user?.id ?? null,
+      }));
+      const { error } = await supabase.from("survey_responses").insert(payload);
+      if (error) {
+        toast.error("Erro ao enviar respostas: " + error.message);
+        return false;
+      }
+      if (survey.is_anonymous) {
+        localStorage.setItem(ANSWERED_KEY(surveyId), "1");
+      }
+      toast.success("Respostas enviadas. Obrigado!");
+      return true;
+    },
+    [user]
+  );
 
-  return {
-    loading,
-    isAdmin,
-    surveys,
-    questions,
-    metricsBySurvey,
-    stats,
-    enpsHistory,
-    hasAnswered,
-    createSurvey,
-    addQuestion,
-    removeQuestion,
-    setSurveyStatus,
-    submitResponses,
-  };
+  return { createSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses };
+}
+
+/**
+ * Backwards-compatible composite hook used by Clima.tsx.
+ * Combines list + mutations under a single API.
+ */
+export function useClimate() {
+  const list = useClimateList();
+  const mutations = useClimateMutations();
+  return { ...list, ...mutations };
 }
