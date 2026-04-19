@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -58,6 +58,7 @@ export async function createNotification(input: {
 export function useNotifications(options?: { limit?: number }) {
   const limit = options?.limit ?? 30;
   const { user } = useAuth();
+  const channelId = useId();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -81,7 +82,7 @@ export function useNotifications(options?: { limit?: number }) {
   useEffect(() => {
     if (!user) return;
     const ch = supabase
-      .channel(`notif-rt-${user.id}`)
+      .channel(`notif-rt-${user.id}-${channelId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
