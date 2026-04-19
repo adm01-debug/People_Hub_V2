@@ -33,31 +33,31 @@ const Protected = ({ children }: { children: React.ReactNode }) => (
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
-    <MotionConfig reducedMotion="user">
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AuthProvider>
-          <Routes>
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/" element={<Protected><Dashboard /></Protected>} />
-            <Route path="/avaliacao/*" element={<Protected><Avaliacao /></Protected>} />
-            <Route path="/metas/*" element={<Protected><Metas /></Protected>} />
-            <Route path="/pdi/*" element={<Protected><PDI /></Protected>} />
-            <Route path="/one-on-one/*" element={<Protected><OneOnOne /></Protected>} />
-            <Route path="/feedback/*" element={<Protected><Feedback /></Protected>} />
-            <Route path="/clima/*" element={<Protected><Clima /></Protected>} />
-            <Route path="/treinamentos/*" element={<Protected><Treinamentos /></Protected>} />
-            <Route path="/configuracoes/*" element={<Protected><Configuracoes /></Protected>} />
-            <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-    </MotionConfig>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <AuthProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <Routes>
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/" element={<Protected><Dashboard /></Protected>} />
+                <Route path="/avaliacao/*" element={<Protected><Avaliacao /></Protected>} />
+                <Route path="/metas/*" element={<Protected><Metas /></Protected>} />
+                <Route path="/pdi/*" element={<Protected><PDI /></Protected>} />
+                <Route path="/one-on-one/*" element={<Protected><OneOnOne /></Protected>} />
+                <Route path="/feedback/*" element={<Protected><Feedback /></Protected>} />
+                <Route path="/clima/*" element={<Protected><Clima /></Protected>} />
+                <Route path="/treinamentos/*" element={<Protected><Treinamentos /></Protected>} />
+                <Route path="/configuracoes/*" element={<Protected><Configuracoes /></Protected>} />
+                <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </TooltipProvider>
+          </AuthProvider>
+        </BrowserRouter>
+      </MotionConfig>
     </ThemeProvider>
   </QueryClientProvider>
 );
