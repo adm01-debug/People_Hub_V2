@@ -1040,6 +1040,7 @@ export type Database = {
           total_audience: number
         }[]
       }
+      get_my_manager_id: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1051,6 +1052,7 @@ export type Database = {
         Args: { _employee: string; _manager: string }
         Returns: boolean
       }
+      is_profile_related: { Args: { _target: string }; Returns: boolean }
       notify_user: {
         Args: {
           _link?: string
