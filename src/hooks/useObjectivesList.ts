@@ -46,10 +46,8 @@ export function useObjectivesList(filters?: { scope?: "mine" | "team" | "company
 
   useEffect(() => {
     if (!user) return;
-    const scopeKey = filters?.scope ?? "all";
-    const periodKey = filters?.period ?? "all";
     const ch = supabase
-      .channel(`objectives-list-rt-${user.id}-${scopeKey}-${periodKey}`)
+      .channel(`objectives-rt-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_result_updates" }, () => fetchAll())
