@@ -21,15 +21,15 @@ export function useOneOnOnesList() {
           .from("one_on_ones")
           .select(
             `*,
-            manager:profiles!one_on_ones_manager_id_fkey(id,full_name,email,job_title,avatar_url),
-            report:profiles!one_on_ones_report_id_fkey(id,full_name,email,job_title,avatar_url),
+            manager:profiles!one_on_ones_manager_id_fkey(id,full_name,job_title,avatar_url),
+            report:profiles!one_on_ones_report_id_fkey(id,full_name,job_title,avatar_url),
             topics:one_on_one_topics(*),
             actions:one_on_one_actions(*)`,
           )
           .order("scheduled_at", { ascending: true }),
         supabase
           .from("profiles")
-          .select("id,full_name,email,job_title,avatar_url")
+          .select("id,full_name,job_title,avatar_url")
           .eq("manager_id", user.id),
       ]);
       if (e1) throw e1;
