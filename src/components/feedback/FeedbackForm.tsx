@@ -7,13 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useFeedbackMutations, useProfilesList, type FeedbackType } from "@/hooks/useFeedbacks";
 
@@ -64,21 +57,22 @@ export function FeedbackForm({ onSent }: { onSent?: () => void }) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Para quem?</FormLabel>
-              <Select onValueChange={field.onChange} value={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder={loadingProfiles ? "Carregando..." : "Selecione uma pessoa"} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
+              <FormControl>
+                <select
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={field.value}
+                  onChange={(e) => field.onChange(e.target.value)}
+                  disabled={loadingProfiles}
+                >
+                  <option value="">{loadingProfiles ? "Carregando..." : "Selecione uma pessoa"}</option>
                   {profiles.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
+                    <option key={p.id} value={p.id}>
                       {p.full_name}
                       {p.job_title ? ` — ${p.job_title}` : ""}
-                    </SelectItem>
+                    </option>
                   ))}
-                </SelectContent>
-              </Select>
+                </select>
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}
