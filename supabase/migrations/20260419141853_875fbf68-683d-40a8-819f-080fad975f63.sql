@@ -1,0 +1,1 @@
+DELETE FROM public.user_roles WHERE user_id = 'b26445db-68ec-42ff-a6d0-8a534efbeaa2' AND role = 'admin';
