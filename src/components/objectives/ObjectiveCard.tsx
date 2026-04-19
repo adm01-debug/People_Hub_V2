@@ -70,7 +70,7 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
           {isOwner && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                <Button variant="ghost" size="icon" aria-label="Excluir objetivo"><Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" /></Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>

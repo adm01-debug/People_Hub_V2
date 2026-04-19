@@ -20,6 +20,13 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Skip-to-content link — visible on focus only (a11y) */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-primary focus:text-primary-foreground focus:shadow-lg"
+      >
+        Pular para o conteúdo principal
+      </a>
       {/* Sidebar — hidden off-canvas on mobile, slides in when mobileOpen */}
       <div
         className={cn(
@@ -54,7 +61,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={() => setMobileOpen(true)}
         />
-        <main className="flex-1 p-4 md:p-6 overflow-auto">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 md:p-6 overflow-auto focus:outline-none">{children}</main>
       </div>
     </div>
   );

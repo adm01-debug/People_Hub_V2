@@ -101,8 +101,8 @@ export function OneOnOneCard({
                 </Button>
               </CollapsibleTrigger>
               {isManager && (
-                <Button size="icon" variant="ghost" onClick={onDelete}>
-                  <Trash2 className="h-4 w-4" />
+                <Button size="icon" variant="ghost" onClick={onDelete} aria-label="Excluir reunião 1:1">
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </Button>
               )}
             </div>

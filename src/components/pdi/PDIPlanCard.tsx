@@ -91,8 +91,8 @@ export function PDIPlanCard({ plan }: Props) {
           <div className="flex lg:flex-col gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <MoreVertical className="h-4 w-4" />
+                <Button variant="ghost" size="icon" aria-label="Ações do plano">
+                  <MoreVertical className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -177,10 +177,11 @@ export function PDIPlanCard({ plan }: Props) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 opacity-0 group-hover:opacity-100"
+                      className="h-7 w-7 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                       onClick={() => deleteAction(a.id)}
+                      aria-label={`Excluir ação: ${a.title}`}
                     >
-                      <Trash2 className="h-3 w-3 text-destructive" />
+                      <Trash2 className="h-3 w-3 text-destructive" aria-hidden="true" />
                     </Button>
                   </div>
                 ))

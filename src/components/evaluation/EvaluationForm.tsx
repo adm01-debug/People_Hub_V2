@@ -92,8 +92,8 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <ChevronLeft className="h-5 w-5" />
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Voltar para a lista de avaliações">
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </Button>
           <Avatar className="h-12 w-12">
             <AvatarFallback className="bg-primary text-primary-foreground">{initials}</AvatarFallback>

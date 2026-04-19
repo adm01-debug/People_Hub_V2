@@ -65,8 +65,8 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
                 <p className="text-sm font-medium">{q.text}</p>
                 <Badge variant="outline" className="mt-1 text-xs">{TYPE_LABEL[q.type]}</Badge>
               </div>
-              <Button variant="ghost" size="icon" onClick={() => onRemove(q.id)}>
-                <Trash2 className="h-4 w-4 text-destructive" />
+              <Button variant="ghost" size="icon" onClick={() => onRemove(q.id)} aria-label={`Remover pergunta ${i + 1}`}>
+                <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
               </Button>
             </div>
           ))}

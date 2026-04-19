@@ -40,8 +40,8 @@ export function ActionsList({ actions, onAdd, onToggle, onDelete, disabled }: Pr
               </span>
             )}
             {!disabled && (
-              <Button size="icon" variant="ghost" className="h-7 w-7 opacity-0 group-hover:opacity-100" onClick={() => onDelete(a.id)}>
-                <Trash2 className="h-3.5 w-3.5" />
+              <Button size="icon" variant="ghost" className="h-7 w-7 opacity-0 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => onDelete(a.id)} aria-label={`Remover ação: ${a.title}`}>
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             )}
           </div>
