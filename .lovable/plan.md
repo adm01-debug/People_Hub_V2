@@ -1,31 +1,24 @@
 
-Etapa 11 já foi re-executada nesta sessão (passou verde após fix do `useId()` no canal realtime). Mais uma re-rodada agora valida que segue verde após:
-- Fix do /feedback (Radix Select → native)
-- E2E completo do PDI
-- Auditoria de useClimate
+QA E2E do módulo Clima — confirmar lista, criação realtime e fluxo de resposta. Padrão idêntico aos outros smoke tests da Etapa 10.
 
-Foco: confirmar que o ErrorBoundary global continua cobrindo e que a notificação realtime do feedback (passo 8 que ficou pendente da rodada anterior) agora pode ser fechada com /feedback funcional.
+# Plano — QA E2E /clima
 
-# Plano — Etapa 11 (re-run #2): Notificações E2E
+## Sequência (5 passos)
 
-## Sequência (8 passos)
-
-1. **Login state** — `navigate_to_sandbox /` confirmar sessão ativa
-2. **Sino fechado** — observar header: badge de não-lidas renderiza, sem erro console
-3. **Abrir popover** — clicar sino → lista renderiza, scroll funciona, ícones por tipo corretos
-4. **Marcar uma como lida** — clicar item não-lido → confirma navegação ao link + badge decrementa via realtime
-5. **Marcar todas** — clicar "Marcar todas" → badge zera, lista atualiza
-6. **Página /notificacoes** — clicar "Ver todas" → render completo, filtros (tabs + busca + switch unread) funcionam
-7. **Empty state filtrado** — busca por string inexistente → EmptyState aparece sem crash
-8. **Realtime ao vivo (NOVO — destravado pelo fix do /feedback)** — abrir sino em uma aba mental → enviar feedback de outro user via SQL (insert direto em `feedbacks` + `notify_user` RPC) → confirmar notificação chega no sino sem reload
+1. **Carregar /clima** — confirmar render: 4 metric cards (eNPS, Satisfação, Taxa Resposta, Respondentes), tabs (Visão Geral, Pesquisas, Dimensões, [Comentários se admin]), charts ENPSTrend + EngagementPie sem erro
+2. **Criar pesquisa (admin)** — clicar "Nova Pesquisa" → preencher (nome, datas, anônima) → submeter → confirmar via realtime que aparece na tab "Pesquisas" com badge "Rascunho" sem reload
+3. **Adicionar pergunta + ativar** — abrir editor de perguntas → adicionar 1 enps + 1 scale + 1 text → fechar → ativar pesquisa → confirmar badge muda para "Ativa" via realtime
+4. **Responder pesquisa** — clicar "Responder" → selecionar valores → submeter → confirmar botão muda para "Respondida" (disabled, ✓) sem reload + stats atualizam via realtime (respondentes incrementa)
+5. **Cleanup** — encerrar/deletar pesquisa de teste via SQL para não poluir base demo
 
 ## Validações cross-cutting
-- ErrorBoundary: zero fallback em fluxo feliz (ele cobre cada rota via `<Protected>`)
-- Console: zero error novo, warns de realtime status aceitáveis
-- Network: SELECT em `notifications`, UPDATE no markAsRead, WebSocket subscription ativa
+- Console: zero error, warns realtime aceitáveis
+- Network: INSERT em `climate_surveys`, `survey_questions`, `survey_responses`; canal WebSocket `climate-rt-${userId}` ativo
+- Realtime: `hasAnswered(survey.id)` flip sem reload (validação chave)
+- ErrorBoundary: zero fallback
 
-## Critérios de aprovação
-8/8 passos verdes, realtime confirmado ao vivo, ErrorBoundary não dispara.
+## Critérios
+5/5 verdes, realtime confirmado ao vivo, zero regressão.
 
 ## Modo
-Default mode (browser E2E + 1 INSERT SQL no passo 8 para simular evento externo).
+Default mode (browser E2E + 1 DELETE SQL no cleanup).
