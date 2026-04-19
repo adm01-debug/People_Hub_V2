@@ -1,56 +1,63 @@
 
-User quer Etapa 13: linter + revisão final de RLS em 3 tabelas + zerar warnings críticos. Precisa default mode (linter, security scan, migrations).
+User wants global Cmd+K search across 4 entities. Need to plan UI + data fetching strategy.
 
-Já sei do histórico:
-- `notifications`: INSERT direto ainda permitido (deveria ser só via `notify_user` RPC)
-- HIBP / OTP / Postgres version: warnings de auth conhecidos
-- `survey_responses`: RLS sólida (admin-only SELECT global + own non-anon SELECT) — revisar se admin SELECT vaza identidade fora da RPC agregada
-- `profiles`: 4 policies, `is_profile_related` cobre relacionamentos — revisar se há sobre-exposição
+Existing assets:
+- `cmdk` already installed, `command.tsx` ready with CommandDialog
+- Header has space; add a search trigger button
+- Profiles, objectives, feedbacks, trainings all readable via existing RLS for current user
 
-# Plano — Etapa 13: Segurança final
+Strategy: client-side search over a pre-fetched lightweight index (small dataset typical for HR app). For larger scale we'd debounce server queries — but for this app, prefetch on dialog first open + cache for 60s is simpler and snappier.
 
-## 1. Diagnóstico (default mode)
-- `supabase--linter` → lista de warnings programáticos
-- `security--run_security_scan` + `security--get_scan_results` → achados do scanner
+Keyboard: Cmd/Ctrl+K opens, arrows navigate (cmdk built-in), Enter selects, Esc closes. Add visible hint badge "⌘K" in trigger.
 
-## 2. Revisão manual das 3 tabelas-alvo
+# Plano — Busca global (Cmd+K)
 
-### `notifications`
-- **Achado conhecido**: policy "Insert notifications" permite INSERT direto de qualquer authenticated cuja condição passe. Como toda notificação legítima já passa por `notify_user` (SECURITY DEFINER que valida tudo), o INSERT direto é redundante e amplia superfície de ataque.
-- **Fix**: DROP policy de INSERT. RPC `notify_user` continua funcionando (security definer ignora RLS no INSERT que ela mesma faz).
+## 1. Componente `GlobalSearch`
+Novo: `src/components/layout/GlobalSearch.tsx`
+- Botão no header: ícone Search + texto "Buscar..." + badge `⌘K` (mostra `Ctrl K` no Windows/Linux via `navigator.platform`)
+- Dialog usando `CommandDialog` (cmdk) com `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup` por categoria
+- Atalho global: `useEffect` registra listener `keydown` para `(e.metaKey || e.ctrlKey) && e.key === "k"` → abre dialog (e.preventDefault)
+- Esc fecha (cmdk nativo); Enter navega via `useNavigate`
+- Setas ↑↓ navegam (cmdk nativo)
 
-### `survey_responses`
-- **Atual**: admins têm SELECT global (vê `user_id` real). Comentários agregados anônimos já vão via RPC `get_survey_text_responses` (sem user_id).
-- **Risco**: admin pode rodar `select * from survey_responses` no client e ver `user_id` em pesquisas não-anônimas. Isso é esperado para pesquisas não-anônimas (admin precisa cruzar dados), mas em pesquisas **anônimas** o `user_id` é `NULL` — sem risco.
-- **Decisão**: manter. Documentar em `mem://security/rls-decisions`. Sem mudança necessária.
+## 2. Hook `useGlobalSearchIndex`
+Novo: `src/hooks/useGlobalSearchIndex.ts`
+- Faz 4 queries em paralelo na **primeira abertura** do dialog (lazy):
+  - `profiles`: id, full_name, job_title, avatar_url, department (limit 200)
+  - `objectives`: id, title, period, scope, status (limit 200)
+  - `feedbacks`: id, message (truncado 80ch), type, created_at, from→full_name, to→full_name (limit 100)
+  - `trainings`: id, title, type, duration_minutes (limit 200)
+- Cache em memória (module-level) com TTL 60s — evita refetch ao reabrir
+- Retorna `{ data, loading, refresh }`
+- RLS faz a filtragem natural: usuário só vê o que pode
 
-### `profiles`
-- **Atual**: 4 policies. `is_profile_related` é abrangente mas justificado (feedback, 1:1, evals, KRs, surveys, objetivos públicos).
-- **Risco menor**: `is_profile_related` retorna `true` para qualquer admin de pesquisa (`cs.created_by = _target`) — mas isso só cobre criadores de surveys, que já são admins por design. Sem vazamento real.
-- **Decisão**: manter. Sem mudança.
+## 3. Estrutura do Dialog
+4 grupos no `CommandList`:
+- **Colaboradores** (👤) — avatar, nome, cargo · navega `/feedback?to={id}` ou abre perfil (sem rota dedicada → vai para `/feedback` com prefil)
+- **Objetivos** (🎯) — título, período · navega `/metas?highlight={id}`
+- **Feedbacks** (💬) — trecho, tipo · navega `/feedback?id={id}`
+- **Treinamentos** (📚) — título, tipo · navega `/treinamentos?id={id}`
 
-## 3. Warnings de auth (configuráveis)
-- HIBP password check: aplicar via `cloud--configure_auth` (`password_hibp_enabled: true`)
-- OTP expiry: ajustar para ≤1h se warning aparecer
-- Postgres version: orientar usuário (não automatizável)
+cmdk filtra automaticamente por `value` prop de cada `CommandItem` — concatenamos campos buscáveis. Empty state: "Nenhum resultado para '{query}'".
 
-## 4. Migration única
-```sql
--- Restringir INSERT de notifications ao caminho RPC
-DROP POLICY IF EXISTS "Insert notifications" ON public.notifications;
--- Sem nova INSERT policy → INSERT direto bloqueado para todos.
--- notify_user (SECURITY DEFINER) continua funcionando normalmente.
-```
+## 4. Atalhos visíveis
+- No trigger: `⌘K` (mac) / `Ctrl K` (outros)
+- No rodapé do dialog: dica `↑↓ navegar · ↵ abrir · esc fechar` (texto pequeno, muted)
 
-## 5. Verificação pós-fix
-- Re-rodar `supabase--linter` → confirmar zero warnings críticos novos
-- Re-rodar `security--run_security_scan` → marcar findings como resolvidos via `security--manage_security_finding`
-- Atualizar `mem://security/rls-decisions` com decisões finais
+## 5. Highlight nas páginas-alvo (opcional mínimo)
+Para feedback visual após navegação, leitura de `?highlight={id}` nas páginas-alvo é fora de escopo desta etapa — basta navegar à página da entidade. Adiciono apenas em `/metas` e `/feedback` se trivial; senão, fica para iteração futura.
 
-## 6. Entregáveis
-- Tabela: warning → status (fixed/ignored/documented)
-- Confirmação de zero erros no linter
-- Memória atualizada com rationale das 3 tabelas
+**Decisão**: nesta etapa só navego para a página correta (sem highlight). Iteração futura pode scroll-into-view + ring.
+
+## 6. Integração
+- `AppHeader.tsx`: substituir o spacer por `<GlobalSearch />` à esquerda das ações; em mobile colapsa para ícone só
+- Sem mudanças de rota nem RLS
+
+## 7. Entregáveis
+1. `src/hooks/useGlobalSearchIndex.ts` (novo)
+2. `src/components/layout/GlobalSearch.tsx` (novo)
+3. `src/components/layout/AppHeader.tsx` (editado — incluir o componente)
+4. `src/components/layout/index.ts` (export do novo)
 
 ## Modo necessário
-Default mode (linter + scan + 1 migration + configure_auth + memory write).
+Default mode (2 arquivos novos + 2 edições).
