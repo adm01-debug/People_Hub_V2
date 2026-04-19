@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
 import { ENPSTrendChart, EngagementPieChart } from "@/components/charts";
 import { useClimate, type Survey, type SurveyStatus } from "@/hooks/useClimate";
-import { SurveyForm, QuestionEditor, SurveyResponseDialog, SurveyCard } from "@/components/clima";
+import { SurveyForm, QuestionEditor, SurveyResponseDialog, SurveyCard, CommentsTab } from "@/components/clima";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export default function Clima() {
@@ -91,6 +91,7 @@ export default function Clima() {
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="surveys">Pesquisas</TabsTrigger>
             <TabsTrigger value="dimensions">Dimensões</TabsTrigger>
+            {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
@@ -193,6 +194,12 @@ export default function Clima() {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {isAdmin && (
+            <TabsContent value="comments" className="space-y-4">
+              <CommentsTab surveys={surveys} />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
 

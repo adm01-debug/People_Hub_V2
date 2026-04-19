@@ -1,0 +1,194 @@
+import { useEffect, useMemo, useState } from "react";
+import { Search, MessageSquare, ShieldCheck, Loader2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationPrevious,
+  PaginationNext,
+} from "@/components/ui/pagination";
+import { EmptyState } from "@/components/ui/empty-state";
+import { useClimateComments, type Survey } from "@/hooks/useClimate";
+
+const PAGE_SIZE = 10;
+
+interface CommentsTabProps {
+  surveys: Survey[];
+}
+
+export function CommentsTab({ surveys }: CommentsTabProps) {
+  const eligibleSurveys = useMemo(
+    () => surveys.filter((s) => s.status === "active" || s.status === "closed"),
+    [surveys]
+  );
+
+  const defaultSurveyId =
+    eligibleSurveys.find((s) => s.status === "active")?.id ?? eligibleSurveys[0]?.id ?? "";
+
+  const [surveyId, setSurveyId] = useState<string>(defaultSurveyId);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(0);
+
+  // Keep selected survey valid as list changes
+  useEffect(() => {
+    if (!surveyId && defaultSurveyId) setSurveyId(defaultSurveyId);
+  }, [defaultSurveyId, surveyId]);
+
+  // Debounce search
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(0);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  // Reset page when survey changes
+  useEffect(() => {
+    setPage(0);
+  }, [surveyId]);
+
+  const { comments, total, loading } = useClimateComments({
+    surveyId,
+    search: debouncedSearch,
+    page,
+    pageSize: PAGE_SIZE,
+  });
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  return (
+    <Card className="shadow-card">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <MessageSquare className="h-5 w-5 text-primary" />
+          Comentários
+        </CardTitle>
+        <CardDescription>Texto livre agregado das respostas — sem identificação</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          <ShieldCheck className="h-4 w-4 text-primary" />
+          Comentários exibidos sem identificação para preservar o anonimato dos respondentes.
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-[minmax(200px,260px)_1fr]">
+          <Select value={surveyId} onValueChange={setSurveyId}>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecione uma pesquisa" />
+            </SelectTrigger>
+            <SelectContent>
+              {eligibleSurveys.length === 0 ? (
+                <SelectItem value="__none" disabled>
+                  Nenhuma pesquisa disponível
+                </SelectItem>
+              ) : (
+                eligibleSurveys.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name} {s.status === "active" ? "• Ativa" : "• Encerrada"}
+                  </SelectItem>
+                ))
+              )}
+            </SelectContent>
+          </Select>
+
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar por palavra-chave..."
+              className="pl-9"
+              disabled={!surveyId}
+            />
+          </div>
+        </div>
+
+        {!surveyId ? (
+          <EmptyState
+            icon={MessageSquare}
+            title="Selecione uma pesquisa"
+            description="Escolha uma pesquisa ativa ou encerrada para ver os comentários."
+          />
+        ) : loading ? (
+          <div className="flex justify-center py-10">
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : comments.length === 0 ? (
+          <EmptyState
+            icon={MessageSquare}
+            title={debouncedSearch ? "Nenhum comentário encontrado" : "Sem comentários ainda"}
+            description={
+              debouncedSearch
+                ? "Tente outra palavra-chave ou limpe a busca."
+                : "Esta pesquisa ainda não possui respostas de texto livre."
+            }
+          />
+        ) : (
+          <>
+            <div className="space-y-3">
+              {comments.map((c, idx) => (
+                <div
+                  key={`${c.created_at}-${idx}`}
+                  className="rounded-lg border border-border/60 bg-card p-4 space-y-2"
+                >
+                  <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    {c.question_text}
+                  </p>
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap">{c.comment}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(c.created_at).toLocaleDateString("pt-BR", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <p className="text-xs text-muted-foreground">
+                {total} {total === 1 ? "comentário" : "comentários"} • página {page + 1} de {totalPages}
+              </p>
+              <Pagination className="mx-0 w-auto justify-end">
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (page > 0) setPage(page - 1);
+                      }}
+                      className={page === 0 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                  <PaginationItem>
+                    <PaginationNext
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (page < totalPages - 1) setPage(page + 1);
+                      }}
+                      className={page >= totalPages - 1 ? "pointer-events-none opacity-50" : ""}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
