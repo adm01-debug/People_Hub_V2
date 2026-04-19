@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -58,17 +58,19 @@ export async function createNotification(input: {
 export function useNotifications(options?: { limit?: number }) {
   const limit = options?.limit ?? 30;
   const { user } = useAuth();
+  const channelId = useId();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     if (!user) return;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("notifications")
       .select("*")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(limit);
+    if (error) console.warn("useNotifications.load error:", error.message);
     setNotifications((data ?? []) as AppNotification[]);
     setLoading(false);
   }, [user, limit]);
@@ -80,13 +82,17 @@ export function useNotifications(options?: { limit?: number }) {
   useEffect(() => {
     if (!user) return;
     const ch = supabase
-      .channel(`notif-rt-${user.id}`)
+      .channel(`notif-rt-${user.id}-${channelId}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
         () => load(),
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          console.warn(`useNotifications realtime status: ${status}`);
+        }
+      });
     return () => {
       supabase.removeChannel(ch);
     };
@@ -95,12 +101,18 @@ export function useNotifications(options?: { limit?: number }) {
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
   const markAsRead = async (id: string) => {
-    await supabase.from("notifications").update({ read: true }).eq("id", id);
+    const { error } = await supabase.from("notifications").update({ read: true }).eq("id", id);
+    if (error) console.warn("useNotifications.markAsRead error:", error.message);
   };
 
   const markAllAsRead = async () => {
     if (!user) return;
-    await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
+    const { error } = await supabase
+      .from("notifications")
+      .update({ read: true })
+      .eq("user_id", user.id)
+      .eq("read", false);
+    if (error) console.warn("useNotifications.markAllAsRead error:", error.message);
   };
 
   return { notifications, unreadCount, loading, markAsRead, markAllAsRead, reload: load };
