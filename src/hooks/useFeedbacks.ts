@@ -106,7 +106,7 @@ function ensureCache(userId: string) {
       inflight: null,
     };
     const ch = supabase
-      .channel(`user-feedbacks-${userId}`, { config: { private: false } })
+      .channel(`feedbacks-rt-${userId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => {
         fetchAll(userId).catch((e) => console.warn("[feedbacks] refetch failed", e));
       })
