@@ -1251,6 +1251,13 @@ export type Database = {
       }
       get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
+      get_survey_keyword_cloud: {
+        Args: { _limit?: number; _survey_id: string }
+        Returns: {
+          count: number
+          term: string
+        }[]
+      }
       get_survey_text_responses: {
         Args: {
           _limit?: number
