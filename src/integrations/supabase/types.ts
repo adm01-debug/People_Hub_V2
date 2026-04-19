@@ -1041,6 +1041,20 @@ export type Database = {
         }[]
       }
       get_my_manager_id: { Args: never; Returns: string }
+      get_survey_text_responses: {
+        Args: {
+          _limit?: number
+          _offset?: number
+          _search?: string
+          _survey_id: string
+        }
+        Returns: {
+          comment: string
+          created_at: string
+          question_text: string
+          total_count: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
