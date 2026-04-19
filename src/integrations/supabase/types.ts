@@ -1220,6 +1220,7 @@ export type Database = {
           total_audience: number
         }[]
       }
+      get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
       get_survey_text_responses: {
         Args: {
@@ -1235,6 +1236,7 @@ export type Database = {
           total_count: number
         }[]
       }
+      get_user_email: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
