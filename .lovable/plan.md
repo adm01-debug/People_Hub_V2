@@ -1,36 +1,72 @@
 
-Trivial mechanical change. Already saw 4 of 6 hooks in current-code (useObjectivesList, useEvaluationsList, useOneOnOnesList, useTrainings). Need to confirm useDashboard and useClimate signatures, but pattern is identical.
+User wants axe-core a11y tests for 8 pages. Need vitest setup + jest-axe (vitest-axe doesn't exist as mature pkg; jest-axe works with vitest).
 
-# Plano — Padronizar logging de subscribe em 6 hooks
+# Plano — Testes a11y automatizados (axe-core)
 
-## Padrão a aplicar
-Substituir:
+## 1. Setup de testes
+- Adicionar deps: `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jest-axe`, `@types/jest-axe`, `jsdom`
+- `vitest.config.ts`, `src/test/setup.ts` (jest-dom + matchMedia + IntersectionObserver mocks + extend axe matcher)
+- `tsconfig.app.json`: adicionar `vitest/globals` e `jest-axe` aos types
+- Script `package.json`: `"test": "vitest run"`, `"test:a11y": "vitest run src/test/a11y"`
+
+## 2. Helper de renderização
+`src/test/utils/renderWithProviders.tsx`:
+- Envolve com `MemoryRouter`, `QueryClientProvider`, `ThemeProvider`, `TooltipProvider`
+- Mock de `useAuth` (usuário fake autenticado)
+- Mock global do `supabase` client (retorna dados vazios — foco é a11y do shell, não dos dados)
+
+## 3. Mocks
+`src/test/mocks/supabase.ts`:
+- Mock de `@/integrations/supabase/client` retornando chains que resolvem `{ data: [], error: null }` para todos os métodos
+- Mock dos channels realtime (no-op subscribe)
+
+## 4. Suíte de testes a11y
+`src/test/a11y/pages.test.tsx` — uma suíte com 8 testes (um por página):
+
 ```ts
-.subscribe();
-```
-por:
-```ts
-.subscribe((status) => {
-  if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-    console.warn("[<channel-name>] realtime subscribe status:", status);
-  }
+import { axe, toHaveNoViolations } from "jest-axe";
+expect.extend(toHaveNoViolations);
+
+describe.each([
+  ["Dashboard", Dashboard],
+  ["Metas", Metas],
+  ["Feedback", Feedback],
+  ["OneOnOne", OneOnOne],
+  ["Avaliacao", Avaliacao],
+  ["PDI", PDI],
+  ["Clima", Clima],
+  ["Treinamentos", Treinamentos],
+])("%s a11y", (_, Page) => {
+  it("não tem violações WCAG 2 AA", async () => {
+    const { container } = renderWithProviders(<Page />);
+    await waitFor(() => /* aguardar loading */);
+    const results = await axe(container, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
+    });
+    expect(results).toHaveNoViolations();
+  });
 });
 ```
 
-Mesma assinatura já usada em `usePDIList`. Sem mudança de comportamento — só observabilidade.
+## 5. CI (GitHub Actions)
+`.github/workflows/a11y.yml`:
+- Trigger: `push` + `pull_request` em `main`
+- Steps: checkout → setup-node 20 → `npm ci` → `npm run test:a11y`
+- Falha o build se houver violação
 
-## Arquivos editados (6)
-1. `src/hooks/useObjectivesList.ts` — canal `objectives-rt-${user.id}`
-2. `src/hooks/useEvaluationsList.ts` — canal `evaluations-list-rt-${user.id}`
-3. `src/hooks/useOneOnOnesList.ts` — canal `oneonone-list-rt-${user.id}`
-4. `src/hooks/useTrainings.ts` — canal `trainings-rt-${userId}` (dentro de `ensureCache`)
-5. `src/hooks/useDashboard.ts` — confirmar canal(is) e aplicar
-6. `src/hooks/useClimate.ts` — confirmar canal(is) e aplicar (pode ter múltiplos `.on` por survey)
+## 6. Regras axe ajustadas
+- Desabilitar `color-contrast` em testes JSDOM (não computa cores reais — falsos negativos). Documentar no setup que contraste foi auditado manualmente em etapa anterior.
+- Habilitar todas as outras regras WCAG 2 A/AA
 
-## Etapas
-1. Ler `useDashboard.ts` e `useClimate.ts` para localizar todos os `.subscribe()` sem callback.
-2. Aplicar `code--line_replace` em paralelo nos 6 arquivos, usando o nome do canal correspondente em cada `console.warn` para facilitar debug.
-3. Sem migrations, sem mudança de UI.
+## 7. Entregáveis
+1. `package.json` (deps + scripts)
+2. `vitest.config.ts`
+3. `src/test/setup.ts`
+4. `src/test/utils/renderWithProviders.tsx`
+5. `src/test/mocks/supabase.ts`
+6. `src/test/a11y/pages.test.tsx` (8 testes)
+7. `.github/workflows/a11y.yml`
+8. `tsconfig.app.json` (types update)
 
 ## Modo
-Default mode (6 edições pequenas + 2 leituras).
+Default mode (instalar deps + ~7 arquivos novos + rodar `npm run test:a11y` para validar zero violações antes de entregar; se houver violações, corrigir nos componentes antes de fechar).
