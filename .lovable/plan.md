@@ -1,39 +1,26 @@
 
-User wants another security audit pass. Last execution already left things clean per summaries. The new realtime policy uses broad `LIKE '%-rt-' || auth.uid()` patterns — security scanner may flag this as potentially permissive. Worth re-auditing.
+User wants audit of hook patterns. Read-only task — perfect for plan mode but this is essentially a research/audit deliverable. The plan should BE the audit summary plus any fix proposals.
 
-Plan: read-only verification, then fix only what's new.
+Let me check each hook quickly. From context already shown:
+- `useFeedbacks.ts` — has list+mutations split? Context shows shared cache pattern with one channel `feedbacks-rt-${userId}`. Need to verify split.
+- `useTrainings.ts` — `useTrainingsList` + `useTrainingMutations`. Single shared cache via module-level `cache`. ✅ One channel.
+- `useObjectivesList.ts` — list only, single channel `objectives-rt-${user.id}`. Mutations in `useObjectiveMutations.ts` (separate file). ✅
+- `useOneOnOnesList.ts` — list only, single channel `oneonone-list-rt-${user.id}`. Mutations in `useOneOnOneMutations.ts`. ✅
+- `useClimate.ts` — single hook combining list + mutations. Channel `climate-rt-${user.id}`. ⚠️ Not split into list/mutations — mixed.
 
-# Plano — Etapa 13 (3ª passagem): re-auditoria de segurança
+Need to verify:
+1. `useFeedbacks.ts` actual structure (split or mixed?)
+2. Whether any page imports both list and mutations causing duplicate subscriptions
+3. Channel name compliance with new realtime regex `^[a-z][a-z0-9-]{0,40}-rt-<uid>$`
 
-## Objetivo
-Rodar linter + scanner novamente e validar manualmente as RLS sensíveis após a última migration que ampliou a policy de `realtime.messages`.
+Channel name compliance check (post Etapa 13 passe 3):
+- `feedbacks-rt-<uid>` ✅ (just fixed)
+- `trainings-rt-<uid>` ✅
+- `objectives-rt-<uid>` ✅ (just fixed)
+- `oneonone-list-rt-<uid>` ✅ (matches regex)
+- `climate-rt-<uid>` ✅
+- `pdi-list-rt-<uid>` ✅
+- `dashboard-rt-<uid>` ✅
+- `evaluations-list-rt-<uid>` ✅
 
-## Passos (read-only nesta fase)
-
-1. **`supabase--linter`** — snapshot de findings.
-2. **`security--run_security_scan`** + **`security--get_scan_results`** — visão lógica.
-3. **Auditoria manual via `supabase--read_query`** das tabelas sensíveis:
-   - `notifications`, `survey_responses`, `profiles`, `user_roles`, `evaluations`, `feedbacks`, `key_result_updates`, `realtime.messages`.
-   - Verificar que `realtime.messages` policy `%-rt-<uid>` não permite topic vazio ou injeção (ex.: `extra-rt-<uid>` de outro feature ainda OK porque payload é filtrado por RLS da tabela).
-4. **Funções SECURITY DEFINER** — confirmar `search_path = public` em todas (já visto no contexto, ok).
-5. **Auth config** — confirmar HIBP habilitado.
-
-## Pontos de atenção específicos
-- Policy `realtime.messages` agora aceita qualquer topic terminando em `-rt-<uid>` ou começando com `user-%-<uid>`. Confirmar que isso **não** vaza dados: o canal só entrega payloads que a RLS da tabela permite ler. Documentar essa decisão se ainda não estiver em `mem://security/rls-decisions`.
-- Policy de `profiles` "Users can view related profiles" tem subquery em `profiles` própria — checar se não causa recursão (já testado, mas reconfirmar com EXPLAIN simples se o linter apontar).
-
-## Correções (modo default, só se aparecer algo novo)
-- Findings `error`: migration corretiva.
-- Findings `warn` aceitáveis: `security--manage_security_finding` `ignore` com justificativa.
-- Findings já resolvidos: `mark_as_fixed`.
-
-## Entregável
-- Tabela linter antes/depois (esperado: 0 issues).
-- Scanner antes/depois.
-- Veredito por tabela sensível (manter / endurecer / justificar).
-- Atualização de `mem://security/rls-decisions` se houver decisão nova (especialmente sobre o padrão amplo de realtime topics).
-
-## Próximas etapas
-- Continuar teste E2E do PDI (já preparado, faltava login do usuário).
-- Etapa 11: Notificações E2E.
-- Etapa 10: smoke test cross-módulo.
+I need to read a few files to confirm before the plan is solid.
