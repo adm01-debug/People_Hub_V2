@@ -31,8 +31,8 @@ export function TopicsList({ topics, onAdd, onToggle, onDelete, disabled }: Prop
             <Checkbox checked={t.discussed} onCheckedChange={(c) => onToggle(t.id, !!c)} disabled={disabled} />
             <span className={`flex-1 text-sm ${t.discussed ? "line-through text-muted-foreground" : ""}`}>{t.title}</span>
             {!disabled && (
-              <Button size="icon" variant="ghost" className="h-7 w-7 opacity-0 group-hover:opacity-100" onClick={() => onDelete(t.id)}>
-                <Trash2 className="h-3.5 w-3.5" />
+              <Button size="icon" variant="ghost" className="h-7 w-7 opacity-0 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => onDelete(t.id)} aria-label={`Remover tópico: ${t.title}`}>
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
             )}
           </div>

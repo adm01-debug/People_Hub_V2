@@ -140,7 +140,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto scrollbar-thin py-4 px-3">
+      <nav aria-label="Navegação principal" className="flex-1 overflow-y-auto scrollbar-thin py-4 px-3">
         <div className="space-y-1">
           {menuItems.map((item) => (
             <Tooltip key={item.url} delayDuration={0}>
@@ -264,6 +264,8 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
         size="icon"
         onClick={onToggle}
         aria-label={collapsed ? "Expandir menu lateral" : "Recolher menu lateral"}
+        aria-expanded={!collapsed}
+        aria-controls="app-sidebar-nav"
         className={cn(
           "absolute -right-3 top-20 h-6 w-6 rounded-full border bg-background shadow-md hover:bg-accent transition-all",
           "text-foreground hover:text-foreground"
