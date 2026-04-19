@@ -1,25 +1,37 @@
 
-Adicionar terceiro modo "system" ao theme toggle, com listener em tempo real para `prefers-color-scheme`.
+Teste end-to-end de segurança em duas frentes: bloqueio de INSERT direto em `notifications` e fluxo legítimo via RPC `notify_user` ao enviar feedback.
 
-## Mudanças
+## O que será testado
 
-### 1. `src/hooks/useTheme.tsx`
-- Tipo `Theme = "light" | "dark" | "system"` (preferência do usuário).
-- Novo estado derivado `resolvedTheme: "light" | "dark"` (o que de fato é aplicado).
-- `getInitialTheme()`: retorna `"system"` como default se nada salvo.
-- useEffect aplica `resolvedTheme` ao `<html>` (toggle classe `dark`).
-- Quando `theme === "system"`: cria `matchMedia("(prefers-color-scheme: dark)")` listener; recalcula `resolvedTheme` em tempo real. Cleanup no unmount/troca.
-- Quando `theme === "light" | "dark"`: `resolvedTheme = theme`.
-- Persiste `theme` (preferência) no localStorage; "system" também é persistido.
-- Context expõe: `theme`, `resolvedTheme`, `setTheme`, `toggleTheme` (mantém ciclo light↔dark para compat).
+### 1. INSERT direto bloqueado (esperado: falha)
+- Login no preview como colaborador.
+- No console do browser, executar:
+  ```js
+  const { data, error } = await window.supabase
+    .from('notifications')
+    .insert({ user_id: '<próprio uid>', type: 'system', title: 'hack' });
+  console.log({ data, error });
+  ```
+- **Esperado**: erro RLS ("new row violates row-level security policy") por causa da policy `No direct insert; use notify_user RPC` (`WITH CHECK false`).
+- Se `window.supabase` não existir, importar via `await import('/src/integrations/supabase/client.ts')`.
 
-### 2. `src/components/layout/AppHeader.tsx`
-- Substituir botão único por `DropdownMenu` (shadcn já disponível) com 3 itens: Claro (Sun), Escuro (Moon), Sistema (Monitor).
-- Trigger continua mostrando ícone Sun/Moon baseado em `resolvedTheme` (transição mantida); aria-label dinâmico ("Tema: claro/escuro/sistema").
-- Item ativo destacado (check ou `data-state`).
+### 2. Fluxo legítimo via RPC (esperado: sucesso)
+- Como colaborador, abrir `/feedback`, enviar feedback público para outro usuário (ex.: Ana ou Carlos demo).
+- O `useFeedbacks` chama `createNotification` → RPC `notify_user` (permitida via branch "Feedback author → recipient").
+- Verificar Network: chamada `POST /rest/v1/rpc/notify_user` com 200/204.
+- Como o destinatário é demo (sem sessão), validar via SQL direto que a notificação foi criada na tabela `notifications` para o `to_id`.
 
-### 3. Verificar consumidores de `useTheme`
-- Buscar usos de `theme` que assumem só "light"/"dark" → trocar para `resolvedTheme` onde precisar saber o tema renderizado.
+## Validações
+- Console mostra erro RLS no INSERT direto, sem linha criada.
+- RPC `notify_user` retorna sucesso após envio de feedback.
+- Query `SELECT id, user_id, type, title, created_at FROM notifications ORDER BY created_at DESC LIMIT 5` mostra a nova notificação tipo `feedback`.
+- Bell badge no header do remetente não muda (notificação é do destinatário); para validar UI de recebimento, repetir teste invertendo papéis (ou inspecionar via SQL).
 
-## Validação
-- TS limpo. Trocar pra "Sistema" e mudar tema do SO → UI acompanha sem reload. Recarregar → preferência persiste. Toggle ainda funciona via teclado.
+## Ferramentas usadas
+- `browser--navigate_to_sandbox`, `observe`, `act` (login + feedback + console).
+- `browser--read_console_logs` para capturar o erro RLS.
+- `browser--list_network_requests` + `get_network_request_details` para confirmar a chamada RPC.
+- `supabase--read_query` para confirmar a notificação inserida.
+
+## Observação
+Se já estiver logado como admin, fazer logout primeiro. Se não houver usuário colaborador disponível, criar um pelo fluxo de signup do `/auth` antes do teste.
