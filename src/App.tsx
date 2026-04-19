@@ -7,6 +7,7 @@ import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
@@ -24,7 +25,9 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 const Protected = ({ children }: { children: React.ReactNode }) => (
-  <ProtectedRoute>{children}</ProtectedRoute>
+  <ProtectedRoute>
+    <ErrorBoundary>{children}</ErrorBoundary>
+  </ProtectedRoute>
 );
 
 const App = () => (

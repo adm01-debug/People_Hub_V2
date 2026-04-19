@@ -106,16 +106,21 @@ function ensureCache(userId: string) {
       inflight: null,
     };
     const ch = supabase
-      .channel(`feedbacks-rt-${userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () =>
-        fetchAll(userId)
-      )
-      .on("postgres_changes", { event: "*", schema: "public", table: "feedback_reactions" }, () =>
-        fetchAll(userId)
-      )
-      .subscribe();
+      .channel(`user-feedbacks-${userId}`, { config: { private: false } })
+      .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => {
+        fetchAll(userId).catch((e) => console.warn("[feedbacks] refetch failed", e));
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "feedback_reactions" }, () => {
+        fetchAll(userId).catch((e) => console.warn("[feedbacks] reactions refetch failed", e));
+      })
+      .subscribe((status, err) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          // Don't throw — just log. Data still loads via initial fetch and manual reload().
+          if (err) console.warn(`[feedbacks] realtime ${status}:`, err);
+        }
+      });
     cache.channel = ch;
-    fetchAll(userId);
+    fetchAll(userId).catch((e) => console.warn("[feedbacks] initial fetch failed", e));
   }
   return cache;
 }

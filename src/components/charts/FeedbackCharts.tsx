@@ -30,11 +30,12 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 interface Props {
-  feedbacks: FeedbackWithRelations[];
+  feedbacks?: FeedbackWithRelations[] | null;
   userId?: string;
 }
 
-export function FeedbackCharts({ feedbacks, userId }: Props) {
+export function FeedbackCharts({ feedbacks: feedbacksProp, userId }: Props) {
+  const feedbacks = Array.isArray(feedbacksProp) ? feedbacksProp : [];
   const byType = useMemo(() => {
     const map: Record<string, number> = { praise: 0, constructive: 0, suggestion: 0, request: 0 };
     feedbacks.forEach((f) => {
