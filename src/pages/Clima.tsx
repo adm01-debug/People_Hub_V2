@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
 import { ENPSTrendChart, EngagementPieChart } from "@/components/charts";
-import { useClimate, type Survey, type SurveyStatus } from "@/hooks/useClimate";
+import { useClimateList, useClimateMutations, type Survey, type SurveyStatus } from "@/hooks/useClimate";
 import { SurveyForm, QuestionEditor, SurveyResponseDialog, SurveyCard, CommentsTab } from "@/components/clima";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -27,12 +27,9 @@ export default function Clima() {
     stats,
     enpsHistory,
     hasAnswered,
-    createSurvey,
-    addQuestion,
-    removeQuestion,
-    setSurveyStatus,
-    submitResponses,
-  } = useClimate();
+  } = useClimateList();
+  const { createSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses } =
+    useClimateMutations();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editingSurvey, setEditingSurvey] = useState<Survey | null>(null);

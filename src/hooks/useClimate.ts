@@ -357,16 +357,6 @@ export function useClimateMutations() {
   return { createSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses };
 }
 
-/**
- * Backwards-compatible composite hook used by Clima.tsx.
- * Combines list + mutations under a single API.
- */
-export function useClimate() {
-  const list = useClimateList();
-  const mutations = useClimateMutations();
-  return { ...list, ...mutations };
-}
-
 export interface ClimateComment {
   question_text: string;
   comment: string;
