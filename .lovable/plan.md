@@ -1,58 +1,53 @@
 
-The user wants two small fixes. Reading the provided file content:
+User wants: (1) promote them to admin, (2) E2E test admin Clima flow.
 
-1. **SurveyResponseDialog**: Already filters text questions out of `allAnswered`:
-   ```ts
-   const allAnswered = surveyQuestions.every((q) => {
-     if (q.type === "text") return true;
-     ...
-   });
-   ```
-   So this is already correct. I should point this out and confirm no change needed — OR re-verify by viewing the file fresh in case the snapshot is stale.
+Step 1 needs: their user_id. Can query profiles. They're logged in. Need to insert into user_roles.
+Step 2 needs: browser automation to create survey, add questions, activate, observe realtime.
 
-2. **Skeleton**: Already uses `forwardRef`:
-   ```tsx
-   const Skeleton = forwardRef<HTMLDivElement, ...>(...)
-   Skeleton.displayName = "Skeleton";
-   ```
-   Also already correct.
+Both require default mode (DB write + browser). Plan only.
 
-Both items appear already implemented in the current code shown. The plan is to verify both files in case the snapshot is outdated, and if confirmed, no code changes — just acknowledge and look elsewhere for the warning source if it persists.
+Channel name `climate-rt-${userId}` was confirmed compliant earlier. Realtime on climate_surveys/survey_questions/survey_responses must be in supabase_realtime publication — need to verify. Let me note as a check.
 
-Best to present a verification plan briefly.
+# Plano — Promoção a admin + E2E Clima
 
-# Plano — Verificação dos dois itens
+## 1. Identificar usuário logado
+Consultar `profiles` para pegar o `id` do usuário ativo (via sessão atual no preview). Se houver mais de um candidato, perguntar antes de promover.
 
-## Status atual (a partir da snapshot)
-
-**1. SurveyResponseDialog** — já está correto:
-```ts
-const allAnswered = surveyQuestions.every((q) => {
-  if (q.type === "text") return true;        // ← text é opcional
-  const a = answers[q.id];
-  return !!a && a.numeric_value !== undefined;
-});
+## 2. Promoção a admin (migração)
+```sql
+INSERT INTO public.user_roles (user_id, role)
+VALUES ('<uid>', 'admin')
+ON CONFLICT (user_id, role) DO NOTHING;
 ```
-Perguntas do tipo `text` retornam `true` imediatamente, sem exigir `text_value`. Nenhuma alteração necessária.
+Rollback fácil: `DELETE FROM user_roles WHERE user_id='<uid>' AND role='admin'` ao final, se você quiser voltar ao papel anterior.
 
-**2. Skeleton** — já usa `forwardRef`:
-```tsx
-const Skeleton = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("animate-pulse rounded-md bg-muted", className)} {...props} />
-  ),
-);
-Skeleton.displayName = "Skeleton";
+## 3. Verificar realtime publication
+Confirmar que `climate_surveys`, `survey_questions` e `survey_responses` estão em `supabase_realtime`. Se faltar, incluir no migration:
+```sql
+ALTER PUBLICATION supabase_realtime ADD TABLE public.climate_surveys, public.survey_questions, public.survey_responses;
 ```
-Também já correto.
 
-## Ação proposta
+## 4. E2E no browser (após `refreshProfile` / reload)
+Sequência em `/clima`:
+1. Reload → confirmar botão "Nova Pesquisa" visível (gate `isAdmin`).
+2. Criar pesquisa "E2E Test Clima" (anônima, datas default).
+3. **Validar realtime #1**: card aparece na lista sem reload.
+4. Abrir editor de perguntas → adicionar 3 perguntas (1 eNPS, 1 escala, 1 texto).
+5. **Validar realtime #2**: contagem/edição reflete imediatamente.
+6. Ativar pesquisa (status → active).
+7. **Validar realtime #3**: badge muda de "Rascunho" para "Ativa" sem reload.
+8. Responder a própria pesquisa (anônima).
+9. **Validar realtime #4**: KPIs (eNPS, Satisfação, Respondentes) atualizam no topo.
+10. Encerrar pesquisa → confirmar transição para "Encerrada".
 
-Ambos os arquivos já implementam exatamente o que foi pedido. Vou:
-1. Reler os dois arquivos no modo default para confirmar que a snapshot reflete o estado real do disco (descartar cache antigo).
-2. Se já estiverem corretos: nenhum patch, apenas confirmar e investigar a fonte real do warning remanescente — provavelmente outro componente UI (ex.: `Badge`, `EmptyState`, `MotionCard`) que ainda não migrou para `forwardRef`. Vou varrer `src/components/ui/*` por componentes funcionais sem `forwardRef` e propor a próxima correção pontual.
-3. Se a snapshot estiver desatualizada e o disco tiver versões antigas: aplicar exatamente as duas mudanças solicitadas.
+Capturar console do preview para garantir 0 warnings novos e 0 erros 401/403.
 
-## Entregável
-- Confirmação on-disk dos dois arquivos.
-- Caso já estejam OK: lista curta de componentes UI restantes sem `forwardRef` que podem estar gerando o warning, com sugestão do próximo alvo.
+## 5. Cleanup (opcional, ao final)
+Pergunto se você quer:
+- manter o role admin (recomendado para continuar testes), ou
+- remover o admin e apagar a pesquisa de teste.
+
+## Entregáveis
+- Migração com `INSERT user_roles` + (se necessário) `ALTER PUBLICATION`.
+- Relatório E2E passo a passo com confirmação de cada validação realtime.
+- Lista de qualquer warning/erro novo capturado.
