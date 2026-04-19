@@ -1,49 +1,54 @@
 
-User quer re-validar fluxo Notificações end-to-end agora que ErrorBoundary envolve cada rota. Etapa de QA — não precisa criar features, apenas verificar que tudo continua funcionando e que ErrorBoundary não quebra nada do fluxo de notificações.
+Etapa 10 = QA final cross-módulo. Read-only mode → planejar; execução E2E rola na aprovação.
 
-Cobertura de notificações no app:
-- Hook `useNotifications` (load, realtime, markAsRead, markAllAsRead)
-- `createNotification` helper (RPC `notify_user`)
-- `NotificationsBell` no header (popover, badge, lista, "Marcar todas", "Ver todas")
-- Página `/notificacoes` (filtros: categoria/busca/só não lidas, marcar como lida ao clicar, navegação via `link`)
-- Disparos automáticos: feedback enviado, 1:1 agendada, avaliação atribuída, treinamento, objetivo, PDI, clima
+# Plano — Etapa 10: Smoke test cross-módulo final
 
-# Plano — Etapa 11: Notificações E2E sob ErrorBoundary
+## Objetivo
+Validar que todos os 8 módulos + shell funcionam ponta a ponta após todas as etapas (ErrorBoundary, a11y, GlobalSearch, notificações, fix de canal único).
 
-## 1. Verificações estáticas (read-only)
-- Confirmar que `ProtectedRoute > ErrorBoundary > Page` está aplicado a todas as rotas autenticadas — incluindo `/notificacoes` ✓ (já visto em `App.tsx`)
-- Confirmar que `NotificationsBell` está no `AppHeader` em todas as páginas (via `AppLayout`)
-- Revisar se algum throw síncrono em render do `Notificacoes.tsx`, `NotificationsBell.tsx` ou `useNotifications.ts` poderia escapar do ErrorBoundary (ex: erros em event handlers async não são pegos — confirmar tratamento)
+## 1. Matriz de smoke (8 módulos × fluxo mínimo)
 
-## 2. Auditoria de robustez (a corrigir se encontrado)
-- `useNotifications.load`: já trata `data ?? []`, mas não loga erro se `error` retornar — adicionar `console.warn` para debugging
-- `markAsRead` / `markAllAsRead`: hoje ignoram erro silenciosamente — adicionar `console.warn` em falha (não quebra UX, ErrorBoundary não pega async, mas garante observabilidade)
-- Subscribe realtime: aplicar mesmo padrão `CHANNEL_ERROR/TIMED_OUT/CLOSED` que padronizamos nos outros hooks — consistência
+| Módulo | Fluxo crítico |
+|---|---|
+| Dashboard | Carrega KPIs, gráficos renderizam, sem ErrorBoundary |
+| Metas | Listar → criar objetivo → criar KR → atualizar progresso |
+| Feedback | Listar → enviar feedback → aparece para destinatário |
+| 1:1 | Listar → agendar → adicionar tópico/ação → marcar realizada |
+| Avaliação | Listar → abrir formulário → salvar rascunho |
+| PDI | Listar → criar plano → adicionar ação → concluir ação |
+| Clima | Listar surveys → abrir → submeter resposta |
+| Treinamentos | Listar → inscrever → progresso → concluir |
 
-## 3. Teste E2E manual no preview (browser)
-Sequência mínima cobrindo todos os caminhos:
+## 2. Shell cross-cutting (em todas as páginas)
+- Sidebar: navegação entre todos os módulos sem reload
+- Header: GlobalSearch (Cmd+K) abre, busca por colaborador/objetivo/feedback/treino, navega ao resultado
+- NotificationsBell: sino renderiza, popover funciona, badge consistente
+- Theme toggle: claro/escuro alterna sem quebrar
+- Skip-to-content: aparece no primeiro Tab
+- ErrorBoundary: nunca dispara em fluxo feliz
 
-1. **Carregamento inicial**: navegar para `/` → sino renderiza com badge correto (sem erro no console)
-2. **Popover do sino**: abrir → lista carrega, contador bate com itens não lidos
-3. **Marcar uma como lida**: clicar item → navega + badge decrementa
-4. **Marcar todas**: botão "Marcar todas" → badge zera, todos itens ficam neutros
-5. **Página /notificacoes via "Ver todas"**: navega corretamente
-6. **Filtros**: alternar categoria (Feedback/1:1/Avaliação/Outras), busca por texto, toggle "Apenas não lidas" — lista reage
-7. **Empty state**: filtro restritivo → mostra "Nenhuma notificação encontrada"
-8. **ErrorBoundary não interfere**: nenhum fallback "Algo deu errado" aparece em fluxo normal
-9. **Realtime**: criar feedback em outra aba (ou disparar via mutation) → notificação aparece sem reload
-10. **Navegação por `link`**: clicar notificação com link válido → vai para a página correta
+## 3. Critérios de aprovação
+- Zero erros no console (warns OK se forem dos `console.warn` de observabilidade)
+- Zero fallbacks de ErrorBoundary
+- Notificações disparadas pelos fluxos (feedback, 1:1, etc) aparecem no sino em tempo real
+- GlobalSearch retorna resultados das 4 entidades
+- Navegação por teclado funciona em toda a app
 
-## 4. Critérios de aprovação
-- Zero erros no console relacionados a notificações
-- Badge sempre consistente com `unreadCount`
-- Nenhum fallback de ErrorBoundary disparado em fluxo feliz
-- Todos os 10 passos do E2E passam
+## 4. Execução
+- `browser--navigate_to_sandbox` + sequência de `act/observe` cobrindo a matriz acima
+- Screenshot-chave em cada módulo (8) + shell (sino aberto, GlobalSearch aberto)
+- Console logs por módulo via `browser--read_console_logs`
 
 ## 5. Entregáveis
-- Relatório E2E em chat (✓/✗ por passo + screenshots-chave do popover, página, empty state)
-- Se encontrar bug: 1 fix mínimo + re-teste
-- Pequena melhoria de observabilidade nos `console.warn` de erros silenciosos do `useNotifications` (opcional, baixo risco)
+- Relatório matricial em chat: módulo × ✓/✗ × observação
+- Lista de bugs encontrados (se houver) com severidade
+- Se bugs críticos: 1 fix mínimo por bug + re-teste do fluxo afetado
+- Se zero bugs: declarar suite verde e fechar a sequência de etapas
+
+## 6. Fora de escopo
+- Mutations destrutivas em dados reais (delete em massa) — pulo e reporto
+- Performance profiling — etapa separada se necessário
+- Cobertura de edge cases obscuros — foco em happy path
 
 ## Modo necessário
-Default mode (browser para E2E + possíveis ~2 edições mínimas em `useNotifications.ts` se faltar logging).
+Default mode (browser E2E + possíveis fixes pontuais se aparecer regressão).
