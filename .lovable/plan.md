@@ -1,63 +1,96 @@
 
-User wants global Cmd+K search across 4 entities. Need to plan UI + data fetching strategy.
+User wants WCAG AA accessibility audit across all 8 modules. This is research + remediation. I'll plan a structured audit + targeted fixes.
 
-Existing assets:
-- `cmdk` already installed, `command.tsx` ready with CommandDialog
-- Header has space; add a search trigger button
-- Profiles, objectives, feedbacks, trainings all readable via existing RLS for current user
+Scope: 8 modules (Dashboard, Metas, Feedback, 1:1, Avaliação, PDI, Clima, Treinamentos) + shared layout (Header, Sidebar, GlobalSearch).
 
-Strategy: client-side search over a pre-fetched lightweight index (small dataset typical for HR app). For larger scale we'd debounce server queries — but for this app, prefetch on dialog first open + cache for 60s is simpler and snappier.
+Strategy: code-only audit (no browser needed for static analysis). Use grep patterns to find common a11y antipatterns, then fix in one consolidated pass.
 
-Keyboard: Cmd/Ctrl+K opens, arrows navigate (cmdk built-in), Enter selects, Esc closes. Add visible hint badge "⌘K" in trigger.
+# Plano — Auditoria WCAG AA + Remediação
 
-# Plano — Busca global (Cmd+K)
+## 1. Diagnóstico estático (read-only)
+Varredura por padrões conhecidos:
 
-## 1. Componente `GlobalSearch`
-Novo: `src/components/layout/GlobalSearch.tsx`
-- Botão no header: ícone Search + texto "Buscar..." + badge `⌘K` (mostra `Ctrl K` no Windows/Linux via `navigator.platform`)
-- Dialog usando `CommandDialog` (cmdk) com `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup` por categoria
-- Atalho global: `useEffect` registra listener `keydown` para `(e.metaKey || e.ctrlKey) && e.key === "k"` → abre dialog (e.preventDefault)
-- Esc fecha (cmdk nativo); Enter navega via `useNavigate`
-- Setas ↑↓ navegam (cmdk nativo)
+**Contraste**
+- Tokens HSL no `index.css`: validar pares texto/fundo (foreground/background, muted-foreground/background, primary/primary-foreground)
+- Procurar cores hardcoded fora dos tokens (`text-gray-`, `text-white`, `#hex`) que escapam do design system
+- Sidebar dark: verificar `--sidebar-muted` vs `--sidebar-background`
 
-## 2. Hook `useGlobalSearchIndex`
-Novo: `src/hooks/useGlobalSearchIndex.ts`
-- Faz 4 queries em paralelo na **primeira abertura** do dialog (lazy):
-  - `profiles`: id, full_name, job_title, avatar_url, department (limit 200)
-  - `objectives`: id, title, period, scope, status (limit 200)
-  - `feedbacks`: id, message (truncado 80ch), type, created_at, from→full_name, to→full_name (limit 100)
-  - `trainings`: id, title, type, duration_minutes (limit 200)
-- Cache em memória (module-level) com TTL 60s — evita refetch ao reabrir
-- Retorna `{ data, loading, refresh }`
-- RLS faz a filtragem natural: usuário só vê o que pode
+**Labels de formulário**
+- `grep` por `<Input` / `<Textarea` / `<Select` sem `<Label htmlFor>` ou `<FormLabel>` próximos
+- `<button>` ícone-only sem `aria-label` (NotificationsBell, GlobalSearch trigger mobile, sidebar collapse, theme toggle, table action buttons)
 
-## 3. Estrutura do Dialog
-4 grupos no `CommandList`:
-- **Colaboradores** (👤) — avatar, nome, cargo · navega `/feedback?to={id}` ou abre perfil (sem rota dedicada → vai para `/feedback` com prefil)
-- **Objetivos** (🎯) — título, período · navega `/metas?highlight={id}`
-- **Feedbacks** (💬) — trecho, tipo · navega `/feedback?id={id}`
-- **Treinamentos** (📚) — título, tipo · navega `/treinamentos?id={id}`
+**Foco visível**
+- `focus-visible:ring-*` ausente em wrappers clicáveis customizados (Cards clicáveis em ObjectiveCard, FeedbackCard, OneOnOneCard, PDIPlanCard, TrainingCard, SurveyCard) — checar se usam `.focus-ring` utility
 
-cmdk filtra automaticamente por `value` prop de cada `CommandItem` — concatenamos campos buscáveis. Empty state: "Nenhum resultado para '{query}'".
+**Navegação por teclado**
+- `onClick` em `<div>` sem `role="button"` + `tabIndex={0}` + handler de Enter/Space
+- Modais: confirmar uso de Dialog/Sheet (Radix já gerencia foco)
 
-## 4. Atalhos visíveis
-- No trigger: `⌘K` (mac) / `Ctrl K` (outros)
-- No rodapé do dialog: dica `↑↓ navegar · ↵ abrir · esc fechar` (texto pequeno, muted)
+**Leitores de tela**
+- `<img>` sem `alt` (avatares: AvatarImage do Radix exige alt)
+- Ícones decorativos sem `aria-hidden`
+- Live regions para toasts (sonner já tem) e mudanças assíncronas (notificações novas)
+- Landmarks: `<main>`, `<nav>`, `<header>` presentes? AppLayout tem `<main>` ✓; AppHeader é `<header>`? AppSidebar é `<nav>`?
+- Skip-to-content link ausente
 
-## 5. Highlight nas páginas-alvo (opcional mínimo)
-Para feedback visual após navegação, leitura de `?highlight={id}` nas páginas-alvo é fora de escopo desta etapa — basta navegar à página da entidade. Adiciono apenas em `/metas` e `/feedback` se trivial; senão, fica para iteração futura.
+## 2. Categorias de fix esperadas (a confirmar na varredura)
 
-**Decisão**: nesta etapa só navego para a página correta (sem highlight). Iteração futura pode scroll-into-view + ring.
+| Categoria | Severidade | Fix típico |
+|---|---|---|
+| Botões ícone-only sem aria-label | A (bloqueante) | Adicionar `aria-label` |
+| Cards clicáveis sem foco | AA | Aplicar `.focus-ring` + `tabIndex` + keydown |
+| Ícones decorativos sem aria-hidden | AA | `aria-hidden="true"` |
+| Falta `<main>` landmark / skip link | AA | Adicionar skip-to-content |
+| Avatares sem alt descritivo | A | `alt={fullName}` |
+| Contraste muted-foreground em fundos claros | AA (4.5:1) | Ajustar token se < 4.5:1 |
+| Inputs sem label visível (ex: GlobalSearch) | A | `aria-label` no CommandInput |
+| Sidebar nav sem `<nav aria-label>` | AA | `aria-label="Principal"` |
 
-## 6. Integração
-- `AppHeader.tsx`: substituir o spacer por `<GlobalSearch />` à esquerda das ações; em mobile colapsa para ícone só
-- Sem mudanças de rota nem RLS
+## 3. Plano de remediação (1 pass consolidado)
 
-## 7. Entregáveis
-1. `src/hooks/useGlobalSearchIndex.ts` (novo)
-2. `src/components/layout/GlobalSearch.tsx` (novo)
-3. `src/components/layout/AppHeader.tsx` (editado — incluir o componente)
-4. `src/components/layout/index.ts` (export do novo)
+### Layout/shell
+- `AppLayout`: skip-to-content link + `id="main-content"` no `<main>`
+- `AppSidebar`: garantir `<nav aria-label="Navegação principal">`, botão collapse com `aria-label` + `aria-expanded`
+- `AppHeader`: theme toggle, notifications bell, mobile menu — todos com `aria-label`
+- `GlobalSearch`: trigger button com `aria-label="Buscar (Ctrl+K)"`, `CommandInput` com `aria-label`
+
+### Cards clicáveis
+Aplicar padrão consistente nos 6 cards (Objective, Feedback, OneOnOne, PDIPlan, Training, Survey):
+- `role="button"` + `tabIndex={0}` + `onKeyDown` (Enter/Space) + `.focus-ring`
+- ou usar `<button>` interno se viável
+
+### Ícones decorativos
+Lucide icons dentro de botões com texto: adicionar `aria-hidden="true"` (já são decorativos pois o texto descreve)
+
+### Formulários
+- Auditar 8 forms (ObjectiveForm, KeyResultForm, FeedbackForm, OneOnOneForm, EvaluationForm, PDIPlanForm, PDIActionForm, SurveyForm, TrainingForm) — `react-hook-form + FormLabel` já cobre na maioria; corrigir os faltantes
+
+### Contraste
+- Validar `--muted-foreground` em light (270 10% 45% → ratio vs background 270 20% 99%)
+- Calcular: HSL→RGB→ratio; ajustar se < 4.5:1 (provavelmente passa, mas confirmar)
+- Validar `--sidebar-muted` (270 20% 40%) vs `--sidebar-background` (270 30% 12%)
+
+### Live regions
+- `NotificationsBell` badge: `aria-live="polite"` no contador
+- Loading spinners: `aria-busy="true"` no container + `<span className="sr-only">Carregando</span>`
+
+## 4. Entregáveis
+1. **Relatório de auditoria** (em chat): matriz de findings por módulo × categoria × severidade
+2. **Migration de tokens** (se contraste falhar): ajuste em `src/index.css`
+3. **Fixes de código** consolidados em ~10-15 arquivos:
+   - `src/components/layout/AppLayout.tsx` (skip link)
+   - `src/components/layout/AppSidebar.tsx`
+   - `src/components/layout/AppHeader.tsx`
+   - `src/components/layout/GlobalSearch.tsx`
+   - `src/components/notifications/NotificationsBell.tsx`
+   - 6 Card components
+   - Forms com label faltando (a identificar)
+4. **Sem regressão visual**: todos fixes são semânticos/aria, exceto skip link (visível só em foco)
+
+## 5. Fora de escopo desta etapa
+- Testes automatizados de a11y (axe-core) — sugestão futura
+- Tradução completa para i18n — apenas pt-BR (já é o caso)
+- Animações respeitando `prefers-reduced-motion` — já implementado no `index.css` ✓
 
 ## Modo necessário
-Default mode (2 arquivos novos + 2 edições).
+Default mode (varredura + ~15 edições + possível 1 migration de tokens se contraste falhar).
