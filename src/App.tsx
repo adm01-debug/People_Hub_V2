@@ -1,6 +1,7 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { forwardRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
@@ -30,7 +31,7 @@ const Protected = ({ children }: { children: React.ReactNode }) => (
   </ProtectedRoute>
 );
 
-const App = () => (
+const App = forwardRef<HTMLDivElement>((_props, _ref) => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
     <MotionConfig reducedMotion="user">
@@ -60,6 +61,7 @@ const App = () => (
     </MotionConfig>
     </ThemeProvider>
   </QueryClientProvider>
-);
+));
+App.displayName = "App";
 
 export default App;
