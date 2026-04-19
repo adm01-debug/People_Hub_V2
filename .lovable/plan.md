@@ -1,27 +1,43 @@
 
-Migração trivial: trocar `useClimate()` por `useClimateList()` + `useClimateMutations()` em `Clima.tsx` (único consumidor) e remover o wrapper composto.
+QA Clima continuação — 3 ações específicas pós smoke test.
 
 ## Plano
 
-### 1. `src/pages/Clima.tsx`
-Trocar import e chamada:
-```ts
-import { useClimateList, useClimateMutations, type Survey, type SurveyStatus } from "@/hooks/useClimate";
+### 1. Confirmar badge "Encerrada" na pesquisa E2E
+- `navigate_to_sandbox /clima` como admin
+- Tab Pesquisas → filtro "Encerradas" → confirmar card "E2E Admin Test" com badge cinza "Encerrada"
+- Screenshot de evidência
 
-const { loading, isAdmin, surveys, questions, metricsBySurvey, stats, enpsHistory, hasAnswered } = useClimateList();
-const { createSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses } = useClimateMutations();
+### 2. Auditar Network — anonimato das respostas
+- Abrir popover de resposta da pesquisa (ou usar respostas já submetidas no smoke anterior)
+- `list_network_requests` filtrando por `survey_responses` POST
+- `get_network_request_details` no INSERT → confirmar payload com `user_id: null` (pesquisa criada com `is_anonymous=true`)
+- Cross-check via `supabase--read_query`:
+  ```sql
+  SELECT user_id, numeric_value, text_value 
+  FROM survey_responses 
+  WHERE survey_id = (SELECT id FROM climate_surveys WHERE name = 'E2E Admin Test')
+  ```
+  Esperado: todas as linhas com `user_id IS NULL`
+
+### 3. Cleanup — apagar pesquisa de teste preservando role admin
+Migration SQL com CASCADE manual (não há FK declarada, mas há dependências lógicas):
+```sql
+DELETE FROM survey_responses WHERE survey_id IN (SELECT id FROM climate_surveys WHERE name = 'E2E Admin Test');
+DELETE FROM survey_questions WHERE survey_id IN (SELECT id FROM climate_surveys WHERE name = 'E2E Admin Test');
+DELETE FROM climate_surveys WHERE name = 'E2E Admin Test';
 ```
-Resto do JSX inalterado — todas as props já vêm dos dois hooks.
+**NÃO TOCAR** em `user_roles` — role admin do usuário logado preservada.
 
-### 2. `src/hooks/useClimate.ts`
-Remover o wrapper `useClimate()` (3 linhas no final do arquivo). Manter `useClimateList`, `useClimateMutations`, `useClimateComments` e os tipos exportados.
+### 4. Validação final
+- Reload /clima → pesquisa some da lista
+- `read_query` confirmando `SELECT role FROM user_roles WHERE user_id = auth.uid()` ainda retorna `admin`
 
-### 3. Verificar nenhum outro consumidor
-Já confirmado pela leitura: `Clima.tsx` é o único caller de `useClimate()`. `CommentsTab` usa `useClimateComments` (preservado).
-
-### 4. Validação pós-edit
-- TypeScript build limpo
-- Smoke /clima: lista carrega, criar pesquisa, responder — comportamento idêntico (mesmo cache compartilhado por baixo)
+## Critérios
+- Badge "Encerrada" visível ✓
+- Payload INSERT com `user_id: null` confirmado ✓
+- DB sem linhas órfãs da pesquisa E2E ✓
+- Role admin intacto ✓
 
 ## Modo
-Default mode (2 edits cirúrgicos).
+Default mode (browser + 1 read_query de auditoria + 1 migration de cleanup).
