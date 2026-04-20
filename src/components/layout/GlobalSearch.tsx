@@ -179,6 +179,14 @@ export function GlobalSearch() {
     }
   };
 
+  const togglePinItem = (item: Omit<RecentItem, "ts">) => {
+    if (isPinned(item.id, item.kind)) {
+      unpin(item.id, item.kind);
+    } else {
+      pin(item);
+    }
+  };
+
   const recentIconFor = (kind: RecentKind) => {
     switch (kind) {
       case "profile":
