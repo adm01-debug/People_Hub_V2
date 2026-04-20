@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { NotificationsBell } from "@/components/notifications";
 import { RealtimeStatusDot } from "@/components/layout/RealtimeStatusDot";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
@@ -66,23 +67,34 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         <RealtimeStatusDot />
         <NotificationsBell />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={handleToggleHighContrast}
-          aria-pressed={highContrast}
-          aria-label={
-            highContrast
-              ? "Alto contraste: ativado. Desativar (Alt+Shift+H)"
-              : "Alto contraste: desativado. Ativar (Alt+Shift+H)"
-          }
-          title="Alto contraste (Alt+Shift+H)"
-        >
-          {highContrast ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-          <span className="sr-only">
-            Alto contraste {highContrast ? "ativado" : "desativado"}
-          </span>
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleToggleHighContrast}
+              aria-pressed={highContrast}
+              aria-label={
+                highContrast
+                  ? "Alto contraste: ativado. Desativar (Alt+Shift+H)"
+                  : "Alto contraste: desativado. Ativar (Alt+Shift+H)"
+              }
+            >
+              {highContrast ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              <span className="sr-only">
+                Alto contraste {highContrast ? "ativado" : "desativado"}
+              </span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p className="font-medium">
+              {highContrast ? "Desativar alto contraste" : "Ativar alto contraste"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Realça bordas e cores para melhor legibilidade · Atalho: Alt+Shift+H
+            </p>
+          </TooltipContent>
+        </Tooltip>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
