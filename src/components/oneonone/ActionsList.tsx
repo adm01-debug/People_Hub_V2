@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Trash2, Plus, Calendar } from "lucide-react";
 import type { OneOnOneAction } from "@/hooks/oneonone.types";
 
@@ -15,13 +16,16 @@ interface Props {
 
 export function ActionsList({ actions, onAdd, onToggle, onDelete, disabled }: Props) {
   const [title, setTitle] = useState("");
-  const [due, setDue] = useState("");
+  const [due, setDue] = useState<Date | undefined>(undefined);
 
   const submit = async () => {
     if (!title.trim()) return;
-    await onAdd({ title, due_date: due || null });
+    const dueStr = due
+      ? `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, "0")}-${String(due.getDate()).padStart(2, "0")}`
+      : null;
+    await onAdd({ title, due_date: dueStr });
     setTitle("");
-    setDue("");
+    setDue(undefined);
   };
 
   return (
@@ -56,7 +60,7 @@ export function ActionsList({ actions, onAdd, onToggle, onDelete, disabled }: Pr
             onKeyDown={(e) => e.key === "Enter" && submit()}
             className="h-9 flex-1"
           />
-          <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-9 w-40" />
+          <DatePicker value={due} onChange={setDue} placeholder="Prazo" aria-label="Prazo da ação" className="h-9 w-40" />
           <Button size="sm" onClick={submit} disabled={!title.trim()}>
             <Plus className="h-4 w-4" />
           </Button>
