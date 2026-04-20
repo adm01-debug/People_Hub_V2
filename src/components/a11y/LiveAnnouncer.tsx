@@ -54,4 +54,5 @@ export const LiveAnnouncer = forwardRef<HTMLDivElement, { children: ReactNode }>
       </div>
     </LiveAnnouncerContext.Provider>
   );
-}
+});
+LiveAnnouncer.displayName = "LiveAnnouncer";
