@@ -1,45 +1,42 @@
 
-## Investigação: `/dashboard` retorna 404
 
-### Causa
+## Testes para `GlobalSearch` (Vitest + Testing Library)
 
-Em `src/App.tsx`, o `Dashboard` está montado na **rota raiz `/`**, não em `/dashboard`:
+Criar `src/components/layout/__tests__/GlobalSearch.test.tsx` com mocks dos hooks de dados/navegação e três casos cobrindo abertura por atalho, busca e navegação.
 
-```tsx
-<Route path="/" element={<Protected><Dashboard /></Protected>} />
-```
+### Estratégia de mocks
 
-Não existe nenhuma rota `/dashboard` declarada. Qualquer acesso a `/dashboard` cai no catch-all `<Route path="*" element={<NotFound />} />`, que renderiza a página 404 (`src/pages/NotFound.tsx`) e loga `"404 Error: User attempted to access non-existent route: /dashboard"` no console.
+- **`react-router-dom`**: mockar `useNavigate` retornando `vi.fn()` capturado, mantendo o restante real (re-export via `await vi.importActual`).
+- **`@/hooks/useGlobalSearchIndex`**: retornar `{ data: { profiles: [{ id: "p1", full_name: "Ana Costa", job_title: "Engineer", department: "Tech", avatar_url: null }], objectives: [...1 item], feedbacks: [], trainings: [] }, loading: false }`.
+- **`@/hooks/useRecentSearches`**: retornar `{ items: [], add: vi.fn(), clear: vi.fn() }`.
+- Render via `renderWithProviders` (já existente em `src/test/utils/renderWithProviders.tsx`).
 
-A SPA fallback do Lovable está funcionando — o servidor entrega o `index.html`. O 404 é **client-side**, vindo do React Router, não da hospedagem.
+### Casos de teste
 
-### Rota correta da home autenticada
+1. **Abre por atalho `Ctrl+K`**
+   - Render `<GlobalSearch />`.
+   - Disparar `fireEvent.keyDown(window, { key: "k", ctrlKey: true })`.
+   - Esperar `screen.findByPlaceholderText(/Buscar colaboradores/i)` no documento.
 
-**`/`** — protegida por `ProtectedRoute` (redireciona para `/auth` se não logado). Após login, o usuário é levado para `/`, que renderiza o `Dashboard`.
+2. **Filtra resultados ao digitar**
+   - Abrir via clique no botão "Abrir busca global".
+   - `userEvent.type` no input com `"Ana"`.
+   - Esperar item `Ana Costa` visível e item de objetivo (com título distinto, ex: `"Aumentar receita"`) ausente — `cmdk` filtra por `value` que inclui `full_name`.
 
-### Opções para resolver (escolha uma)
+3. **Navega ao selecionar resultado**
+   - Abrir, digitar `"Ana"`, clicar no item `Ana Costa`.
+   - Esperar `navigateMock` chamado com `/feedback?to=p1`.
+   - Esperar `addRecent` chamado com payload `{ id: "p1", kind: "profile", label: "Ana Costa", ... }`.
+   - Diálogo deve fechar (input some do DOM).
 
-1. **Adicionar `/dashboard` como alias** que redireciona ou renderiza o mesmo `Dashboard`:
-   ```tsx
-   <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
-   ```
-   Útil se links externos, bookmarks ou docs apontarem para `/dashboard`.
+### Notas técnicas
 
-2. **Mover o Dashboard para `/dashboard`** e fazer `/` redirecionar:
-   ```tsx
-   <Route path="/" element={<Navigate to="/dashboard" replace />} />
-   <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
-   ```
-   Mais explícito, mas exige atualizar links internos (sidebar, breadcrumbs, redirects pós-login) que hoje apontam para `/`.
-
-3. **Manter como está** (`/` é a home) e corrigir o link/bookmark que está apontando para `/dashboard`.
-
-### Recomendação
-
-Opção 1 — alias. Zero risco de quebrar navegação interna existente, resolve bookmarks/links externos, e mantém `/` como home canônica.
+- `userEvent.setup()` para inputs reais; `cmdk` reage a `onValueChange` síncrono.
+- Não precisa mockar Supabase — `useGlobalSearchIndex` está mockado por completo.
+- `setup.ts` já provê `matchMedia`, `IntersectionObserver`, `ResizeObserver`, `scrollIntoView` e `hasPointerCapture` — suficiente para Radix Dialog usado pelo `CommandDialog`.
+- Sem mudanças em config; `vitest.config.ts` já inclui `src/**/*.test.tsx`.
 
 ### Validação
 
-- Acessar `/dashboard` logado → renderiza Dashboard sem 404.
-- Acessar `/` continua funcionando.
-- Console deixa de logar o erro 404 ao visitar `/dashboard`.
+Rodar `npx vitest run src/components/layout/__tests__/GlobalSearch.test.tsx` — três testes passam.
+
