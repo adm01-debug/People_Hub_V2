@@ -1,69 +1,49 @@
 
 
-## Correção de shift de fuso em datas `YYYY-MM-DD`
+## QA manual — fluxo completo de pesquisa de clima
 
-### Causa raiz
+Validar criação de perguntas, ativação e resposta de uma pesquisa rascunho no preview.
 
-`new Date("2026-04-22")` é parseado como **UTC** (meia-noite UTC = 21h do dia 21 em UTC-3). `toLocaleDateString` então mostra **21/04** em vez de 22/04. O padrão correto (já usado em `ObjectiveCard`) é forçar componente local: `new Date("2026-04-22" + "T00:00:00")`.
+### Roteiro
 
-Datas vindas do backend como `timestamptz` (ex.: `created_at`, `completed_at`, `scheduled_at`) **não têm o problema** — elas já vêm com offset. O bug é exclusivo de colunas `date` (string `YYYY-MM-DD`).
+1. `navigate_to_sandbox` em `/clima`.
+2. Aba **Pesquisas** → localizar a pesquisa rascunho recém-criada.
+3. Clicar em **"Editar perguntas"** → `QuestionEditor` abre.
+4. Adicionar 3 perguntas cobrindo os tipos disponíveis:
+   - eNPS (0-10): "Em uma escala de 0 a 10, quanto você recomendaria a empresa?"
+   - Escala (1-5): "Você se sente reconhecido pelo seu trabalho?"
+   - Texto livre: "O que poderia melhorar no seu dia a dia?"
+5. Fechar o editor → confirmar que o card mostra contagem de perguntas atualizada e a data de encerramento sem shift de fuso (validação cruzada da correção anterior).
+6. Clicar em **"Ativar"** → status muda para `active`, badge atualiza.
+7. Clicar em **"Responder"** → `SurveyResponseDialog` abre com as 3 perguntas.
+8. Preencher: eNPS=9, escala=4, texto="Mais reconhecimento público".
+9. Enviar → toast de sucesso, dialog fecha.
+10. Verificar:
+    - Aba **Visão Geral**: card eNPS atualiza, gráfico de pizza reflete 1 promotor.
+    - Aba **Pesquisas**: botão "Responder" desaparece (já respondida) ou fica desabilitado conforme `hasAnswered`.
+    - Aba **Comentários** (se admin): texto livre aparece sem identificação do usuário (anônima) ou com (não-anônima), conforme flag da pesquisa.
 
-### Solução: helper centralizado
+### Critérios de sucesso
 
-Adicionar em `src/lib/dates.ts`:
+- Perguntas persistem (realtime atualiza sem refresh).
+- Ativação muda status visivelmente.
+- Resposta grava sem erro RLS (payload respeita `is_anonymous`).
+- Métricas (eNPS, satisfação, taxa de resposta) recalculam via RPC após insert.
+- Data de encerramento exibe o dia correto (regressão da correção de fuso).
 
-```ts
-/** Converte string "YYYY-MM-DD" (coluna `date` do Postgres) para Date local,
- *  evitando shift de fuso causado por parsing UTC de ISO date-only. */
-export function parseLocalDate(value: string | null | undefined): Date | null {
-  if (!value) return null;
-  // Aceita "YYYY-MM-DD" e "YYYY-MM-DDTHH:..." — só ancora se for date-only.
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
-  const d = new Date(dateOnly ? `${value}T00:00:00` : value);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
+### Plano B
 
-/** Atalho: parseLocalDate + toLocaleDateString("pt-BR"). */
-export function formatLocalDateBR(
-  value: string | null | undefined,
-  options?: Intl.DateTimeFormatOptions,
-  fallback = "—"
-): string {
-  const d = parseLocalDate(value);
-  return d ? d.toLocaleDateString("pt-BR", options) : fallback;
-}
-```
+- Se não houver pesquisa rascunho, criar uma rápida via "Nova Pesquisa" com `end_date = +30 dias`.
+- Se preview exigir login, parar e pedir credenciais.
+- Se a conta de teste não for admin, "Editar perguntas" e "Ativar" não aparecem — reportar bloqueio e pedir conta admin.
 
-### Sites a corrigir (colunas `date` apenas)
+### Limpeza
 
-| Arquivo | Linha | Campo | Fix |
-|---|---|---|---|
-| `src/components/clima/SurveyCard.tsx` | 58 | `survey.end_date` | usar `formatLocalDateBR` |
-| `src/components/pdi/PDIPlanCard.tsx` | 41, 77, 78, 174 | `plan.start_date`, `plan.end_date`, `a.due_date` | `formatLocalDateBR` + `parseLocalDate` no `overdue` |
-| `src/components/pdi/PDITimeline.tsx` | 28, 36, 71 | `a.due_date` | `parseLocalDate` (compare e exibe) |
-| `src/components/oneonone/ActionsList.tsx` | 43 | `a.due_date` | `formatLocalDateBR` |
-| `src/pages/Avaliacao.tsx` | 165, 166, 277 | `cycle.start_date`/`end_date` | `formatLocalDateBR` |
-| `src/components/trainings/TrainingForm.tsx` | 69 | `training.due_date` (já corrigido com `+T00:00:00`) | trocar por `parseLocalDate` para consistência |
-| `src/components/trainings/TrainingCard.tsx` | já ok (`+T00:00:00`) | — | trocar por `parseLocalDate` para consistência |
-| `src/components/objectives/ObjectiveCard.tsx` | já ok (`+T00:00:00`) | — | trocar por `formatLocalDateBR` para consistência |
-
-**Não tocar** (são `timestamptz`, comportamento correto):
-- `CommentsTab` (`created_at`)
-- `OneOnOneCard` (`scheduled_at`)
-- `CertificateDialog` (`completed_at`)
-- `useClimate` `enpsHistory` (`created_at`)
-- `PDITimeline` `completed_at` (linha 77)
-
-### Validação
-
-1. UTC-3, criar pesquisa de clima com `end_date = 22/04` → card mostra **"Encerra em 22/04/2026"** (não 21).
-2. Repetir teste com PDI (start/end), ações com `due_date`, ciclos de avaliação.
-3. Confirmar que `created_at`/`scheduled_at`/`completed_at` continuam mostrando data correta (não regressão).
-4. Lint check: `grep -r "new Date(.*\.\(start_date\|end_date\|due_date\))" src/` deve retornar vazio fora de comparações via helper.
+Encerrar a pesquisa pelo botão "Encerrar" (status `closed`) após validação para não poluir o ambiente. Não excluir — mantém histórico no `enpsHistory`.
 
 ### Não escopo
 
-- Não alterar campos `timestamptz`.
-- Não alterar lógica de input/serialização (já corrigida via `toLocalDateString`).
-- Não criar testes unitários nesta iteração (próxima tarefa, se quiser).
+- Não testar fluxo anônimo vs identificado simultaneamente (uma pesquisa por vez).
+- Não validar exportação de comentários.
+- Não rodar suíte automatizada.
 
