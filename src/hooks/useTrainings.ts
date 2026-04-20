@@ -269,6 +269,7 @@ export function useTrainingMutations() {
         type: TrainingType;
         duration_minutes?: number;
         cover_url?: string;
+        due_date?: string | null;
       },
       id?: string
     ) => {

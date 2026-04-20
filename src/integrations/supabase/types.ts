@@ -1218,6 +1218,7 @@ export type Database = {
           cover_url: string | null
           created_at: string
           description: string | null
+          due_date: string | null
           duration_minutes: number | null
           id: string
           rating: number | null
@@ -1229,6 +1230,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string | null
+          due_date?: string | null
           duration_minutes?: number | null
           id?: string
           rating?: number | null
@@ -1240,6 +1242,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string | null
+          due_date?: string | null
           duration_minutes?: number | null
           id?: string
           rating?: number | null

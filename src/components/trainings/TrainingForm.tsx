@@ -12,8 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Plus, Pencil } from "lucide-react";
 import type { Training, TrainingType } from "@/hooks/useTrainings";
+import { toLocalDateString } from "@/lib/dates";
 
 interface Props {
   /** Existing training when editing; omit for create mode. */
@@ -28,6 +30,7 @@ interface Props {
       type: TrainingType;
       duration_minutes?: number;
       cover_url?: string;
+      due_date?: string | null;
     },
     id?: string
   ) => Promise<boolean>;
@@ -51,6 +54,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
   const [type, setType] = useState<TrainingType>("course");
   const [hours, setHours] = useState("4");
   const [cover, setCover] = useState("📚");
+  const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -60,6 +64,11 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
       setType((training?.type as TrainingType) ?? "course");
       setHours(training?.duration_minutes ? String(training.duration_minutes / 60) : "4");
       setCover(training?.cover_url ?? "📚");
+      setDueDate(
+        (training as Training & { due_date?: string | null })?.due_date
+          ? new Date(((training as Training & { due_date?: string | null }).due_date as string) + "T00:00:00")
+          : undefined
+      );
     }
   }, [open, training]);
 
@@ -73,6 +82,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
         type,
         duration_minutes: Math.max(0, parseFloat(hours) * 60) || undefined,
         cover_url: cover.trim() || undefined,
+        due_date: dueDate ? toLocalDateString(dueDate) : null,
       },
       training?.id
     );
@@ -133,9 +143,20 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
               />
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="training-cover">Capa (emoji ou URL)</Label>
-            <Input id="training-cover" value={cover} onChange={(e) => setCover(e.target.value)} placeholder="📚" />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="training-cover">Capa (emoji ou URL)</Label>
+              <Input id="training-cover" value={cover} onChange={(e) => setCover(e.target.value)} placeholder="📚" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="training-due">Prazo (opcional)</Label>
+              <DatePicker
+                id="training-due"
+                value={dueDate}
+                onChange={setDueDate}
+                placeholder="Sem prazo"
+              />
+            </div>
           </div>
         </div>
         <DialogFooter>
