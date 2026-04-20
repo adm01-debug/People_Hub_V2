@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Clock, Users, Star, Play, Award, Trash2, Pencil } from "lucide-react";
+import { Clock, Users, Star, Play, Award, Trash2, Pencil, CalendarClock } from "lucide-react";
 import type { TrainingWithEnrollment } from "@/hooks/useTrainings";
 
 interface Props {
@@ -36,6 +36,10 @@ export function TrainingCard({
   const enr = training.enrollment;
   const cover = training.cover_url ?? "📘";
   const hours = training.duration_minutes ? Math.round(training.duration_minutes / 60) : 0;
+  const dueDateRaw = (training as TrainingWithEnrollment & { due_date?: string | null }).due_date;
+  const dueDate = dueDateRaw ? new Date(dueDateRaw + "T00:00:00") : null;
+  const isOverdue =
+    !!dueDate && dueDate.getTime() < new Date(new Date().toDateString()).getTime() && enr?.status !== "completed";
 
   return (
     <Card
@@ -81,6 +85,16 @@ export function TrainingCard({
                   <Star className="h-3 w-3 fill-warning text-warning" aria-hidden="true" />
                   {Number(training.rating).toFixed(1)}
                 </span>
+              )}
+              {dueDate && (
+                <Badge
+                  variant={isOverdue ? "destructive" : "outline"}
+                  className="gap-1 font-normal"
+                  aria-label={isOverdue ? "Prazo vencido" : "Prazo do curso"}
+                >
+                  <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                  {dueDate.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" })}
+                </Badge>
               )}
             </div>
             {enr && enr.status !== "completed" && (
