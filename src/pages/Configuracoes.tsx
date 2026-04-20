@@ -14,6 +14,7 @@ import { AppLayout } from "@/components/layout";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { AuditLogTab } from "@/components/audit/AuditLogTab";
+import { RateLimitHitsTab } from "@/components/audit/RateLimitHitsTab";
 
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
@@ -156,8 +157,9 @@ export default function Configuracoes() {
           </TabsContent>
 
           {isAdmin && (
-            <TabsContent value="audit">
+            <TabsContent value="audit" className="space-y-6">
               <AuditLogTab />
+              <RateLimitHitsTab />
             </TabsContent>
           )}
         </Tabs>
