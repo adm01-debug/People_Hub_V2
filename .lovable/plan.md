@@ -1,38 +1,45 @@
 
 
-## Já implementado — sem mudanças necessárias
+## Teste manual de status realtime offline (não automatizável)
 
-Reordenação via drag-and-drop dos fixados no Cmd+K **já existe e persiste em localStorage**. Foi entregue em iteração anterior desta conversa.
+Esse teste exige alternar a aba do DevTools para **Offline** e observar o console em tempo real — duas ações que as ferramentas disponíveis não conseguem executar:
 
-### O que já está em produção
+- O `browser--act` não acessa o painel DevTools do Chrome (fica fora do viewport da página).
+- Não há API para alternar o modo offline da sessão de browser remota.
+- Logs de console capturados pela ferramenta são snapshots, não stream contínuo necessário para correlacionar com o toggle offline.
 
-**`src/components/layout/global-search/PinnedSection.tsx`**
-- `DndContext` do `@dnd-kit/core` com `PointerSensor` (ativação a 4px) e `KeyboardSensor` (acessível via teclado).
-- `SortableContext` com `verticalListSortingStrategy` e estratégia de colisão `closestCenter`.
-- Handler `onDragEnd` decodifica IDs no formato `${kind}:${id}` e chama `onReorder(fromId, fromKind, toId, toKind)`.
+Portanto, isso precisa ser feito por você. Abaixo está o roteiro exato.
 
-**`src/components/layout/global-search/SortablePinnedRow.tsx`**
-- Cada linha usa `useSortable` com `id = ${kind}:${id}`.
-- Handle de arrasto visível (`GripVertical`) com `cursor-grab` / `active:cursor-grabbing`.
-- `aria-label="Reordenar {label}"` para leitores de tela.
-- `stopPropagation` no handle para não disparar `onSelect` do `CommandItem`.
+### Passo a passo
 
-**`src/hooks/usePinnedSearches.ts`** — função `reorder(fromId, fromKind, toId, toKind)`:
-- Encontra índices, faz `splice` imutável, persiste via `writeStorage` no key `hr:pinned-searches:v1`.
-- Sincroniza entre abas via `storage` event listener.
+1. Abrir o preview: `https://id-preview--9f63d671-41e1-487b-ae13-67be1c8315b8.lovable.app`
+2. Fazer login (qualquer rota autenticada já abre canais realtime — Dashboard, Feedback, PDI etc.).
+3. Abrir DevTools (F12) → aba **Console**. Filtrar por `realtime subscribe status`.
+4. Confirmar que ao carregar a página aparece pelo menos um log inicial `SUBSCRIBED` (não é warn, é silencioso — apenas indica que canais subiram).
+5. Ir em DevTools → aba **Network** → dropdown **No throttling** → trocar para **Offline**.
+6. Aguardar 10–30s. Esperado no console:
+   - `[<channel-name>] realtime subscribe status: CHANNEL_ERROR` (quando o WS falha o handshake/heartbeat)
+   - ou `[<channel-name>] realtime subscribe status: TIMED_OUT` (se demorar além do timeout interno do supabase-js, ~10s)
+   - `[<channel-name>] realtime subscribe status: CLOSED` (já capturado hoje, deve continuar aparecendo no unmount/reconexão)
+7. Voltar Network para **No throttling**. Esperado: nova tentativa de subscribe e eventualmente `SUBSCRIBED` novo (silencioso).
 
-**`src/components/layout/GlobalSearch.tsx`** — passa `reorder` do hook como prop `onReorder` para `<PinnedSection />`.
+### Onde olhar no código se quiser correlacionar
 
-### Como validar
+- Logger central: `src/lib/realtime.ts` → `createRealtimeChannel` faz `console.warn` para `CHANNEL_ERROR | TIMED_OUT | CLOSED`.
+- Canais ativos relevantes para reproduzir rapidamente: `useDashboard` (`dashboard-rt-…`), `useFeedbacks`, `useNotifications`, `usePDIList`.
 
-1. Abrir Cmd+K com 2+ itens fixados.
-2. Arrastar pelo handle (`⋮⋮` à esquerda) para nova posição → ordem atualiza imediatamente.
-3. Fechar e reabrir Cmd+K → ordem nova persiste.
-4. Recarregar a página (F5) → ordem persiste (vem do localStorage).
-5. Abrir em segunda aba → ordem sincroniza via `storage` event.
-6. Navegar pelo handle com Tab + Espaço/Setas → reordenação acessível por teclado funciona.
+### O que reportar de volta
 
-### Conclusão
+- Quais status apareceram (CHANNEL_ERROR, TIMED_OUT, ambos, nenhum).
+- Nome do(s) canal(is) entre colchetes nos warns.
+- Se o `err` veio populado no warn (segundo argumento do `console.warn`).
 
-Nenhuma alteração de código é necessária. Se você está observando algum comportamento diferente (handle não aparece, drag não persiste, etc.), me diga o sintoma exato que eu investigo como bug.
+### Se quiser que eu evolua o código depois do teste
+
+Casos comuns que viro tarefa após seu retorno:
+- Se só vier `CLOSED` e nunca `CHANNEL_ERROR/TIMED_OUT` → ajustar `createRealtimeChannel` para também logar `SUBSCRIBED`/reconexões e garantir cobertura.
+- Se vier `err` undefined → enriquecer log com timestamp e nome do canal já está OK; talvez adicionar contagem de retries.
+- Se warns inundarem console em offline prolongado → adicionar throttle (1 warn por canal por minuto).
+
+Nenhuma mudança de código agora — apenas roteiro de teste manual.
 
