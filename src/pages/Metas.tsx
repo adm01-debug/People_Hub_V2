@@ -4,7 +4,7 @@ import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar } from 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
 import { ObjectiveCard, ObjectiveForm } from "@/components/objectives";
@@ -96,16 +96,17 @@ export default function Metas() {
             <p className="text-muted-foreground">Defina, acompanhe e gerencie objetivos e resultados-chave</p>
           </div>
           <div className="flex items-center gap-2">
-            <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-[140px]" aria-label="Filtrar por período">
-                <Calendar className="h-4 w-4 mr-2" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos períodos</SelectItem>
-                {periods.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
-              </SelectContent>
-            </Select>
+            <NativeSelect
+              aria-label="Filtrar por período"
+              className="w-[180px]"
+              value={period}
+              onValueChange={setPeriod}
+              leadingIcon={<Calendar className="h-4 w-4" />}
+              options={[
+                { value: "all", label: "Todos períodos" },
+                ...periods.map((p) => ({ value: p, label: p })),
+              ]}
+            />
             <ObjectiveForm
               open={createOpen}
               onOpenChange={setCreateOpen}
