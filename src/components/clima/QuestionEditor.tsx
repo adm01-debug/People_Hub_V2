@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { Trash2, Plus } from "lucide-react";
 import type { SurveyQuestion, QuestionType } from "@/hooks/useClimate";
@@ -24,6 +24,12 @@ const TYPE_LABEL: Record<QuestionType, string> = {
   text: "Texto livre",
   multiple_choice: "Múltipla escolha",
 };
+
+const typeOptions = [
+  { value: "enps", label: "eNPS (0-10)" },
+  { value: "scale", label: "Escala (1-5)" },
+  { value: "text", label: "Texto livre" },
+];
 
 export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, questions, onAdd, onRemove }: Props) {
   const [text, setText] = useState("");
@@ -74,20 +80,17 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
 
         <form onSubmit={handleAdd} className="space-y-3 border-t pt-4">
           <div className="space-y-2">
-            <Label>Nova pergunta</Label>
-            <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: Você se sente reconhecido pelo seu trabalho?" />
+            <Label htmlFor="question-text">Nova pergunta</Label>
+            <Input id="question-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: Você se sente reconhecido pelo seu trabalho?" />
           </div>
           <div className="flex gap-2">
-            <Select value={type} onValueChange={(v) => setType(v as QuestionType)}>
-              <SelectTrigger className="flex-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="enps">eNPS (0-10)</SelectItem>
-                <SelectItem value="scale">Escala (1-5)</SelectItem>
-                <SelectItem value="text">Texto livre</SelectItem>
-              </SelectContent>
-            </Select>
+            <NativeSelect
+              aria-label="Tipo de pergunta"
+              className="flex-1"
+              value={type}
+              onValueChange={(v) => setType(v as QuestionType)}
+              options={typeOptions}
+            />
             <Button type="submit" disabled={adding || !text.trim()}>
               <Plus className="h-4 w-4 mr-1" />
               Adicionar
