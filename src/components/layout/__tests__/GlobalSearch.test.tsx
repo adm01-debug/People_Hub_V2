@@ -148,8 +148,8 @@ describe("GlobalSearch", () => {
     await user.type(input, "Ana");
 
     await screen.findByText("Ana Costa");
-    const pinButton = await screen.findByRole("button", { name: /Fixar no Cmd\+K/i });
-    await user.click(pinButton);
+    const pinButtons = await screen.findAllByRole("button", { name: /Fixar no Cmd\+K/i });
+    await user.click(pinButtons[0]);
 
     expect(pinMock).toHaveBeenCalledWith(
       expect.objectContaining({
