@@ -101,6 +101,11 @@ export function useNotifications(options?: { limit?: number }) {
     loadRef.current = load;
   }, [load]);
 
+  const announceRef = useRef(announce);
+  useEffect(() => {
+    announceRef.current = announce;
+  }, [announce]);
+
   useEffect(() => {
     load();
   }, [load]);
@@ -118,7 +123,12 @@ export function useNotifications(options?: { limit?: number }) {
           filter: `user_id=eq.${userId}`,
           onChange: (payload: { new?: Partial<AppNotification> }) => {
             const title = payload?.new?.title;
-            if (title) announce(`Nova notificação: ${title}`);
+            if (title) {
+              setTimeout(
+                () => announceRef.current(`Nova notificação: ${title}`, "assertive"),
+                150,
+              );
+            }
             loadRef.current();
           },
         },
@@ -144,7 +154,7 @@ export function useNotifications(options?: { limit?: number }) {
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [userId, channelId, announce]);
+  }, [userId, channelId]);
 
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
