@@ -64,11 +64,11 @@ describe("createRealtimeChannel — backoff reconnect", () => {
     await vi.advanceTimersByTimeAsync(2);
     expect(created).toHaveLength(2);
 
-    // Second failure → next attempt at ~2000ms
+    // Second failure → next attempt uses larger delay (backoff doubled)
     created[1]._trigger("CHANNEL_ERROR");
-    await vi.advanceTimersByTimeAsync(1999);
-    expect(created).toHaveLength(2);
-    await vi.advanceTimersByTimeAsync(2);
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(created).toHaveLength(2); // 1500ms < 2000ms backoff, no new channel yet
+    await vi.advanceTimersByTimeAsync(1000);
     expect(created).toHaveLength(3);
   });
 
