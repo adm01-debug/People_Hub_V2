@@ -1,64 +1,64 @@
 
 
-## Validar dedupe/cooldown de notificações ao enviar 2 feedbacks idênticos
+## Incluir `message` no dedupe de notificações
 
-Verificação no preview, sem mudanças de código.
+Hoje a chave de dedupe usa apenas `(user_id, type, title)` em ambas as camadas. Como o `title` costuma ser fixo (ex.: "Novo feedback recebido"), qualquer 2ª notificação com `message` diferente acaba bloqueada por engano — ou, no caso oposto, se quisermos reforçar para mensagens idênticas, precisamos comparar o conteúdo completo.
 
-### Contexto técnico
+Objetivo: deduplicar quando `(user_id, type, title, message)` forem **todos iguais**, permitindo notificações legítimas com mesmo título mas conteúdo diferente.
 
-Existem **três camadas** de proteção contra duplicatas que vamos exercitar de uma vez:
+### Mudanças
 
-1. **Cliente** — `useNotifications.createNotification` aplica cooldown in-memory de **5s** por chave `userId|type|title` (`recentCalls` Map).
-2. **RPC `notify_user`** — rate limit por minuto (≤20/usuário) **e** dedupe de `(user_id, type, title)` em janela de **60s**.
-3. **Origem** — `FeedbackForm` chama `sendFeedback` em `useFeedbacks`, que após o INSERT dispara `createNotification({ type: "feedback", title: "Novo feedback recebido" })` (mesmo `title` nas duas tentativas → cai no dedupe).
+#### 1) Migração SQL — atualizar `notify_user`
 
-### Passos
+Substituir a checagem de duplicata para incluir `message` (com `IS NOT DISTINCT FROM` para tratar `NULL = NULL` como igual):
 
-1. `navigate_to_sandbox` em `/feedback`.
-2. Abrir o card "Enviar Feedback":
-   - **Para quem?**: selecionar o primeiro colega disponível (ex.: "Ana Silva (demo)").
-   - **Tipo**: Elogio.
-   - **Mensagem**: "Teste de dedupe de notificação — envio 1/2".
-   - **Público**: ligado.
-   - Submeter.
-3. Sem recarregar, **imediatamente** preencher de novo:
-   - Mesmo destinatário, mesmo tipo.
-   - Mensagem: "Teste de dedupe de notificação — envio 2/2".
-   - Submeter.
-4. Trocar de usuário **não** é viável no preview, então a verificação será indireta:
-   - **Network**: `browser--list_network_requests` filtrando por `notify_user` → deve haver **2 chamadas RPC** (uma pode ter sido bloqueada pelo cooldown client-side; aceitável **1 ou 2**). Olhar o response: o dedupe do servidor retorna `null` na 2ª.
-   - **Banco**: consultar via `supabase--read_query`:
-     ```sql
-     select id, type, title, created_at
-     from public.notifications
-     where user_id = '<id-do-destinatario>'
-       and type = 'feedback'
-       and created_at > now() - interval '5 minutes'
-     order by created_at desc;
-     ```
-     Esperado: **exatamente 1 linha** com `title = 'Novo feedback recebido'`, apesar dos 2 INSERTs em `feedbacks`.
-5. Confirmar também que os **2 feedbacks** existem:
-   ```sql
-   select id, message, created_at
-   from public.feedbacks
-   where from_id = '<id-do-remetente>' and to_id = '<id-do-destinatario>'
-   order by created_at desc limit 5;
-   ```
-   Esperado: 2 linhas recentes (a feature de dedupe é só de notificação, não de feedback).
-6. Screenshot do feed de feedback após os envios.
+```sql
+SELECT id INTO _dup_id
+FROM public.notifications
+WHERE user_id = _user_id
+  AND type = _type
+  AND title = _title
+  AND message IS NOT DISTINCT FROM _message
+  AND created_at > now() - interval '60 seconds'
+LIMIT 1;
+```
 
-### Critérios de sucesso
+Restante da função (rate limit, autorização, INSERT) fica intacto.
 
-- 2 INSERTs em `public.feedbacks` (envio funciona normalmente nas duas tentativas).
-- **1 única** notificação em `public.notifications` para o destinatário, comprovando que `notify_user` deduplicou ou que o cooldown client-side bloqueou a 2ª chamada.
-- Sem erros vermelhos no console.
+Índice de apoio (opcional, mas barato e melhora a busca pela janela de 60s):
 
-### Pré-requisitos
+```sql
+CREATE INDEX IF NOT EXISTS idx_notifications_dedupe
+  ON public.notifications (user_id, type, title, created_at DESC);
+```
 
-- Sessão logada no preview com pelo menos 1 colega cadastrado em `profiles` para selecionar como destinatário.
-- Acesso de leitura ao banco via `supabase--read_query` (já habilitado).
+#### 2) Cliente — `src/hooks/useNotifications.ts`
 
-### Sem alterações de código
+Incluir `message` na chave de cooldown in-memory de 5s para alinhar com o servidor:
 
-Apenas verificação de comportamento. Se o teste mostrar **2 notificações** criadas (dedupe falhou), abro plano dedicado para investigar `notify_user` e o cooldown do cliente.
+- Trocar `const key = ${parsed.data.userId}|${parsed.data.type}|${parsed.data.title}` por:
+  ```ts
+  const key = `${parsed.data.userId}|${parsed.data.type}|${parsed.data.title}|${parsed.data.message ?? ""}`;
+  ```
+
+Sem mudanças na assinatura pública de `createNotification` nem nos chamadores.
+
+### Impacto
+
+- **Antes**: 2 feedbacks distintos para a mesma pessoa em 60s → apenas 1 notificação (o usuário perde o aviso do 2º).
+- **Depois**: 2 feedbacks com `message` diferente → 2 notificações. 2 chamadas idênticas (mesmo conteúdo completo) ainda são deduplicadas.
+- Janela de 60s no servidor e cooldown de 5s no cliente permanecem.
+- Rate limit de 20/min/usuário permanece.
+
+### Validação
+
+- Reexecutar o cenário anterior: enviar 2 feedbacks ao mesmo destinatário com **mensagens diferentes** dentro de 60s → esperar **2 notificações** em `public.notifications`.
+- Enviar 2 vezes o **mesmo** feedback (mesmo destinatário, tipo, título e mensagem) em sequência → esperar **1 notificação** (dedupe ativo).
+- Conferir no console que não há erros de RPC.
+
+### Não muda
+
+- Schema da tabela `notifications`.
+- RLS, triggers de auditoria, rate limit.
+- Chamadas existentes a `createNotification` (nenhum call site precisa ser alterado).
 
