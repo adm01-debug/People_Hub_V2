@@ -1,49 +1,40 @@
 
 
-## QA manual — fluxo completo de pesquisa de clima
+## QA manual — fluxo de Ações em 1:1 (prazo via calendário)
 
-Validar criação de perguntas, ativação e resposta de uma pesquisa rascunho no preview.
+Validar que `due_date` de uma action item é gravado e exibido no mesmo dia escolhido (sem shift de fuso).
 
 ### Roteiro
 
-1. `navigate_to_sandbox` em `/clima`.
-2. Aba **Pesquisas** → localizar a pesquisa rascunho recém-criada.
-3. Clicar em **"Editar perguntas"** → `QuestionEditor` abre.
-4. Adicionar 3 perguntas cobrindo os tipos disponíveis:
-   - eNPS (0-10): "Em uma escala de 0 a 10, quanto você recomendaria a empresa?"
-   - Escala (1-5): "Você se sente reconhecido pelo seu trabalho?"
-   - Texto livre: "O que poderia melhorar no seu dia a dia?"
-5. Fechar o editor → confirmar que o card mostra contagem de perguntas atualizada e a data de encerramento sem shift de fuso (validação cruzada da correção anterior).
-6. Clicar em **"Ativar"** → status muda para `active`, badge atualiza.
-7. Clicar em **"Responder"** → `SurveyResponseDialog` abre com as 3 perguntas.
-8. Preencher: eNPS=9, escala=4, texto="Mais reconhecimento público".
-9. Enviar → toast de sucesso, dialog fecha.
-10. Verificar:
-    - Aba **Visão Geral**: card eNPS atualiza, gráfico de pizza reflete 1 promotor.
-    - Aba **Pesquisas**: botão "Responder" desaparece (já respondida) ou fica desabilitado conforme `hasAnswered`.
-    - Aba **Comentários** (se admin): texto livre aparece sem identificação do usuário (anônima) ou com (não-anônima), conforme flag da pesquisa.
+1. `navigate_to_sandbox` em `/oneonone`.
+2. Aba **Próximas** → expandir uma 1:1 agendada (chevron ↓). Se vazia, abrir uma do **Histórico**.
+3. Na seção **Action items**:
+   - Preencher título: "Validar prazo do calendário".
+   - Abrir o `DatePicker` "Prazo" → escolher um dia específico bem visível (ex.: dia **22** do mês atual).
+   - Clicar **+** (Adicionar).
+4. Verificar imediatamente na lista renderizada:
+   - O ícone de calendário ao lado da ação mostra **"22/MM/AAAA"** (mesmo dia escolhido).
+5. Recarregar a página (`navigate_to_sandbox` mesma rota) e expandir a 1:1 novamente → confirmar que o dia persistiu como **22** após round-trip ao backend.
 
 ### Critérios de sucesso
 
-- Perguntas persistem (realtime atualiza sem refresh).
-- Ativação muda status visivelmente.
-- Resposta grava sem erro RLS (payload respeita `is_anonymous`).
-- Métricas (eNPS, satisfação, taxa de resposta) recalculam via RPC após insert.
-- Data de encerramento exibe o dia correto (regressão da correção de fuso).
+- Dia exibido = dia clicado no calendário (validação direta do `toLocalDateString` no submit + `formatLocalDateBR` na exibição).
+- Persistência mantém o dia após reload (sem shift UTC).
+- Sem erros no console.
 
 ### Plano B
 
-- Se não houver pesquisa rascunho, criar uma rápida via "Nova Pesquisa" com `end_date = +30 dias`.
+- Se nenhuma 1:1 existir, criar uma rápida via "Agendar 1:1" antes de iniciar.
 - Se preview exigir login, parar e pedir credenciais.
-- Se a conta de teste não for admin, "Editar perguntas" e "Ativar" não aparecem — reportar bloqueio e pedir conta admin.
+- Se o `DatePicker` não abrir dentro do `Collapsible`, screenshot + reportar regressão de `pointer-events-auto`.
 
 ### Limpeza
 
-Encerrar a pesquisa pelo botão "Encerrar" (status `closed`) após validação para não poluir o ambiente. Não excluir — mantém histórico no `enpsHistory`.
+Remover a ação criada pelo botão lixeira (hover na linha) ao final.
 
 ### Não escopo
 
-- Não testar fluxo anônimo vs identificado simultaneamente (uma pesquisa por vez).
-- Não validar exportação de comentários.
+- Não testar toggle de "concluída".
+- Não validar notificações.
 - Não rodar suíte automatizada.
 
