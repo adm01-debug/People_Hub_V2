@@ -54,7 +54,11 @@ export function useOneOnOnesList() {
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_ones" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_one_topics" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_one_actions" }, () => load())
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          console.warn(`[oneonone-list-rt-${user.id}] realtime subscribe status:`, status);
+        }
+      });
     return () => {
       supabase.removeChannel(ch);
     };

@@ -100,7 +100,11 @@ function ensureCache(userId: string) {
       .on("postgres_changes", { event: "*", schema: "public", table: "trainings" }, () => fetchAll(userId))
       .on("postgres_changes", { event: "*", schema: "public", table: "training_enrollments" }, () => fetchAll(userId))
       .on("postgres_changes", { event: "*", schema: "public", table: "training_reviews" }, () => fetchAll(userId))
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          console.warn(`[trainings-rt-${userId}] realtime subscribe status:`, status);
+        }
+      });
     cache.channel = ch;
     fetchAll(userId);
   }
