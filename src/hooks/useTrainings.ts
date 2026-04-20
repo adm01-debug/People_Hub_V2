@@ -95,16 +95,11 @@ function ensureCache(userId: string) {
       refCount: 0,
       inflight: null,
     };
-    const ch = supabase
-      .channel(`trainings-rt-${userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "trainings" }, () => fetchAll(userId))
-      .on("postgres_changes", { event: "*", schema: "public", table: "training_enrollments" }, () => fetchAll(userId))
-      .on("postgres_changes", { event: "*", schema: "public", table: "training_reviews" }, () => fetchAll(userId))
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          console.warn(`[trainings-rt-${userId}] realtime subscribe status:`, status);
-        }
-      });
+    const ch = createRealtimeChannel(`trainings-rt-${userId}`, [
+      { table: "trainings", onChange: () => fetchAll(userId) },
+      { table: "training_enrollments", onChange: () => fetchAll(userId) },
+      { table: "training_reviews", onChange: () => fetchAll(userId) },
+    ]);
     cache.channel = ch;
     fetchAll(userId);
   }
