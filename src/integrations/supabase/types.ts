@@ -902,6 +902,45 @@ export type Database = {
           },
         ]
       }
+      security_audit_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          id: string
+          new_data: Json | null
+          old_data: Json | null
+          target_id: string | null
+          target_table: string | null
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          target_id?: string | null
+          target_table?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+          target_id?: string | null
+          target_table?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
       survey_participants: {
         Row: {
           created_at: string
@@ -1304,6 +1343,17 @@ export type Database = {
         Returns: boolean
       }
       is_profile_related: { Args: { _target: string }; Returns: boolean }
+      log_security_event: {
+        Args: {
+          _action: string
+          _new_data: Json
+          _old_data: Json
+          _target_id: string
+          _target_table: string
+          _target_user_id: string
+        }
+        Returns: undefined
+      }
       notify_user: {
         Args: {
           _link?: string
