@@ -244,7 +244,15 @@ export function GlobalSearch() {
                     key={cmd.id}
                     // Strip the "> " prefix so cmdk filters by the rest of the text
                     value={`> ${cmd.label} ${cmd.keywords}`}
-                    onSelect={() => go(cmd.path)}
+                    onSelect={() =>
+                      recordAndGo({
+                        id: cmd.id,
+                        kind: "command",
+                        label: cmd.label,
+                        sublabel: cmd.description,
+                        path: cmd.path,
+                      })
+                    }
                   >
                     <Icon className="text-primary" />
                     <div className="flex flex-col min-w-0">
