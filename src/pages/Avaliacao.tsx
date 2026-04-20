@@ -162,8 +162,8 @@ export default function Avaliacao() {
                   <h3 className="font-semibold text-lg">{activeCycle.name}</h3>
                   <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
                     <Calendar className="h-3 w-3" />
-                    {new Date(activeCycle.start_date).toLocaleDateString("pt-BR")} —{" "}
-                    {new Date(activeCycle.end_date).toLocaleDateString("pt-BR")}
+                    {formatLocalDateBR(activeCycle.start_date)} —{" "}
+                    {formatLocalDateBR(activeCycle.end_date)}
                   </p>
                 </div>
               </div>
@@ -274,7 +274,7 @@ export default function Avaliacao() {
                       </div>
                       <p className="text-sm text-muted-foreground flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {new Date(c.start_date).toLocaleDateString("pt-BR")} — {new Date(c.end_date).toLocaleDateString("pt-BR")}
+                        {formatLocalDateBR(c.start_date)} — {formatLocalDateBR(c.end_date)}
                       </p>
                     </div>
                   </CardContent>

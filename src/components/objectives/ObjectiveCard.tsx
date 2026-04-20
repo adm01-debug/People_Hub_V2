@@ -10,6 +10,7 @@ import type { Objective } from "@/hooks/objectives.types";
 import { KeyResultForm } from "./KeyResultForm";
 import { KRProgressDialog } from "./KRProgressDialog";
 import { useAuth } from "@/hooks/useAuth";
+import { formatLocalDateBR } from "@/lib/dates";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -54,9 +55,9 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
               <Badge variant="outline">{objective.period}</Badge>
               {(objective.start_date || objective.end_date) && (
                 <Badge variant="outline" className="font-normal">
-                  {objective.start_date ? new Date(objective.start_date + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "?"}
+                  {formatLocalDateBR(objective.start_date, { day: "2-digit", month: "2-digit" }, "?")}
                   {" → "}
-                  {objective.end_date ? new Date(objective.end_date + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "?"}
+                  {formatLocalDateBR(objective.end_date, { day: "2-digit", month: "2-digit" }, "?")}
                 </Badge>
               )}
             </div>

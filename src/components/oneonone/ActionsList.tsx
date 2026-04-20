@@ -5,6 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Trash2, Plus, Calendar } from "lucide-react";
 import type { OneOnOneAction } from "@/hooks/oneonone.types";
+import { formatLocalDateBR } from "@/lib/dates";
 
 interface Props {
   actions: OneOnOneAction[];
@@ -40,7 +41,7 @@ export function ActionsList({ actions, onAdd, onToggle, onDelete, disabled }: Pr
             {a.due_date && (
               <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
-                {new Date(a.due_date).toLocaleDateString("pt-BR")}
+                {formatLocalDateBR(a.due_date)}
               </span>
             )}
             {!disabled && (

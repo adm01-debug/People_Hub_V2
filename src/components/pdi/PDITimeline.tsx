@@ -2,6 +2,7 @@ import { CheckCircle2, Circle, AlertCircle } from "lucide-react";
 import type { PDIAction } from "@/hooks/pdi.types";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
+import { formatLocalDateBR, parseLocalDate } from "@/lib/dates";
 
 interface Props {
   actions: PDIAction[];
@@ -22,18 +23,20 @@ export function PDITimeline({ actions }: Props) {
   today.setHours(0, 0, 0, 0);
 
   const sorted = [...actions].sort((a, b) => {
-    if (!a.due_date && !b.due_date) return 0;
-    if (!a.due_date) return 1;
-    if (!b.due_date) return -1;
-    return new Date(a.due_date).getTime() - new Date(b.due_date).getTime();
+    const da = parseLocalDate(a.due_date);
+    const db = parseLocalDate(b.due_date);
+    if (!da && !db) return 0;
+    if (!da) return 1;
+    if (!db) return -1;
+    return da.getTime() - db.getTime();
   });
 
   return (
     <div className="relative pl-6 space-y-4">
       <div className="absolute left-[10px] top-2 bottom-2 w-px bg-border" />
       {sorted.map((a) => {
-        const overdue =
-          !!a.due_date && !a.completed && new Date(a.due_date) < today;
+        const dueLocal = parseLocalDate(a.due_date);
+        const overdue = !!dueLocal && !a.completed && dueLocal < today;
         const Icon = a.completed ? CheckCircle2 : overdue ? AlertCircle : Circle;
         const iconClass = a.completed
           ? "text-success"
@@ -67,9 +70,7 @@ export function PDITimeline({ actions }: Props) {
                 )}
                 <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
                   {a.due_date && (
-                    <span>
-                      Prazo: {new Date(a.due_date).toLocaleDateString("pt-BR")}
-                    </span>
+                    <span>Prazo: {formatLocalDateBR(a.due_date)}</span>
                   )}
                   {a.completed_at && (
                     <span className="text-success">

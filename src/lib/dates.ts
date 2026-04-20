@@ -29,3 +29,28 @@ export function toLocalDateString(date: Date): string {
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
+
+/**
+ * Converte string "YYYY-MM-DD" (coluna `date` do Postgres) para Date local,
+ * evitando shift de fuso causado por parsing UTC de ISO date-only.
+ * Strings com horário (timestamptz) passam direto.
+ */
+export function parseLocalDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const d = new Date(dateOnly ? `${value}T00:00:00` : value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Atalho: parseLocalDate + toLocaleDateString("pt-BR").
+ * Use para exibir colunas `date` do Postgres sem shift de fuso.
+ */
+export function formatLocalDateBR(
+  value: string | null | undefined,
+  options?: Intl.DateTimeFormatOptions,
+  fallback = "—"
+): string {
+  const d = parseLocalDate(value);
+  return d ? d.toLocaleDateString("pt-BR", options) : fallback;
+}
