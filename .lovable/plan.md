@@ -1,78 +1,49 @@
 
 
-## Teste manual com leitor de tela: feedback + notificação realtime
+## Próxima etapa: anúncios de acessibilidade nos módulos críticos
 
-Validar que o `LiveAnnouncer` anuncia corretamente as duas situações principais:
-1. Confirmação após envio de feedback ("Feedback enviado").
-2. Chegada de nova notificação em tempo real ("Nova notificação: ...").
+Expandir o uso de `useAnnounce` para as ações principais dos módulos que ainda não verbalizam confirmação/erro a leitores de tela, espelhando o padrão já consolidado em `useFeedbacks` ("Feedback enviado") e `useNotifications` ("Nova notificação: ...").
 
-Este é um **roteiro de teste manual** — requer leitor de tela ativo no SO, o que não pode ser automatizado pelo agente.
+### Módulos a cobrir
 
-### Pré-requisitos
+| Hook | Ação | Anúncio polite | Anúncio assertive (erro) |
+|---|---|---|---|
+| `useObjectiveMutations` | Criar objetivo | "Objetivo criado" | "Erro ao criar objetivo" |
+| `useObjectiveMutations` | Atualizar progresso de KR | "Progresso atualizado" | "Erro ao atualizar progresso" |
+| `useOneOnOneMutations` | Agendar 1:1 | "1:1 agendada" | "Erro ao agendar 1:1" |
+| `useOneOnOneMutations` | Concluir 1:1 | "1:1 concluída" | — |
+| `usePDIMutations` | Criar plano PDI | "Plano PDI criado" | "Erro ao criar plano" |
+| `usePDIMutations` | Concluir ação PDI | "Ação concluída" | — |
+| `useTrainings` | Inscrever em treinamento | "Inscrição realizada" | "Erro na inscrição" |
+| `useTrainings` | Concluir treinamento | "Treinamento concluído" | — |
+| `useEvaluationDetail` | Submeter avaliação | "Avaliação enviada" | "Erro ao enviar avaliação" |
+| `useClimate` | Responder pesquisa de clima | "Resposta registrada" | "Erro ao registrar resposta" |
 
-- **macOS**: VoiceOver (Cmd+F5 para ativar/desativar).
-- **Windows**: NVDA (gratuito, baixar em nvaccess.org). Ativar antes de abrir o navegador.
-- **Linux**: Orca (`orca` no terminal).
-- Sessão autenticada no preview com **dois usuários disponíveis** (você + um colega/conta secundária) ou dois navegadores/abas anônimas com contas distintas.
+### Padrão de implementação (idêntico ao já usado)
 
-### Parte 1 — Anúncio "Feedback enviado"
+Em cada hook listado:
+1. Importar `useAnnounce` de `@/hooks/useAnnounce`.
+2. Chamar `const announce = useAnnounce()` no topo.
+3. Após cada `await supabase.…` bem-sucedido → `announce("<mensagem polite>")`.
+4. Em `catch` ou ramo de erro com `toast.error` → `announce("<mensagem>", "assertive")`.
 
-1. Abrir o preview em `/feedback` com o leitor de tela já ativo.
-2. No card "Enviar Feedback":
-   - **Para quem?** → selecionar qualquer colega.
-   - **Tipo** → "Elogio".
-   - **Mensagem** → digitar pelo menos 10 caracteres (ex.: "Ótimo trabalho na entrega de hoje!").
-   - Manter "Feedback público" ligado.
-3. Clicar em **Enviar**.
-4. **Escutar**: o leitor deve falar **"Feedback enviado"** (anúncio polite via `LiveAnnouncer`).
-5. Confirmar visualmente que o formulário foi resetado e que o feedback aparece no feed à direita.
+Sem mudança de assinatura, sem alteração de UI visual — apenas adição de chamadas a `announce`.
 
-**Onde está o anúncio no código**: `useFeedbacks.ts` → `sendFeedback()` chama `announce("Feedback enviado")` após sucesso. Se não ouvir, abrir DevTools → Elements e inspecionar o elemento `<div role="status" aria-live="polite">` para confirmar que o texto apareceu lá brevemente.
+### Sem mudanças
 
-### Parte 2 — Anúncio "Nova notificação: ..."
+- `LiveAnnouncer.tsx`, `useAnnounce.ts`, `live-announcer-context.ts` — infraestrutura já completa.
+- Componentes de UI, formulários, schemas, RLS, migrações.
+- Toasts visuais continuam funcionando como hoje (anúncio é complementar, não substitutivo).
 
-Notificações chegam via canal realtime do Supabase. Para disparar uma para **você**, peça que outro usuário gere um evento que crie notificação a você — o caminho mais simples:
+### Validação
 
-**Opção A — dois usuários (recomendado)**:
-1. Em **outro navegador/aba anônima**, logar como o segundo usuário.
-2. Esse segundo usuário vai em `/feedback` e envia um feedback **para você** (selecionando seu nome no campo "Para quem?").
-3. Voltar para a sua aba (com leitor ativo). Em até ~2 segundos, escutar:
-   - **"Nova notificação: <título>"** (ex.: "Nova notificação: Novo feedback recebido").
-4. Confirmar visualmente que o sino de notificações no header ganhou um badge com contador atualizado.
+- Smoke test existente (`routes-smoke.test.tsx`) continua passando.
+- Teste manual com VoiceOver/NVDA: cada ação acima deve ser verbalizada em até 1s após confirmação do servidor.
+- Console limpo, sem warnings novos.
 
-**Opção B — sem segundo usuário**:
-1. Como administrador, criar uma 1:1 onde você é o `report_id` (executada por outro manager) — mais trabalhoso.
-2. Ou usar o painel do Supabase (Database → SQL Editor) para invocar manualmente:
-   ```sql
-   select public.notify_user(
-     '<seu-user-id>'::uuid,
-     'system',
-     'Teste de notificação realtime',
-     'Mensagem de validação do LiveAnnouncer',
-     null
-   );
-   ```
-   Isso só funciona se você tiver papel `admin` (a função exige). O anúncio deve disparar imediatamente na aba aberta.
+### Notas técnicas
 
-**Onde está o anúncio no código**: `useNotifications.ts` → handler `INSERT` chama `announce(\`Nova notificação: ${title}\`)`. A subscrição usa `createRealtimeChannel` com filtro `user_id=eq.<você>`.
-
-### Critérios de sucesso
-
-- ✅ Após clicar em "Enviar" no formulário de feedback, o leitor verbaliza **"Feedback enviado"** em até 1 segundo.
-- ✅ Ao receber um feedback de outro usuário (ou notificação manual via SQL), o leitor verbaliza **"Nova notificação: <título>"** em até ~3 segundos (latência do realtime).
-- ✅ Nenhum anúncio duplicado, fragmentado ou cortado.
-- ✅ Console sem erros de `useNotifications.realtime` ou `LiveAnnouncer`.
-
-### Diagnóstico se algo falhar
-
-| Sintoma | Causa provável | Ação |
-|---|---|---|
-| Não ouve "Feedback enviado" | Leitor não ativo OU `<div role="status">` vazio | Inspecionar elemento; verificar console por erros em `sendFeedback` |
-| Não ouve "Nova notificação" | Canal realtime não conectou | Console deve ter `[notif-rt-...] realtime subscribe status: SUBSCRIBED`. Se aparecer `CHANNEL_ERROR` ou `TIMED_OUT`, reload e tente novamente |
-| Anúncio aparece mas é repetido | Múltiplas montagens do `LiveAnnouncer` | Confirmar que está apenas em `App.tsx` no nível raiz |
-| Notificação chega visualmente mas sem áudio | Storage/cache do leitor | Desligar e religar o leitor; recarregar a página |
-
-### Sem mudanças de código
-
-Plano exclusivamente de validação manual. Nenhum arquivo será editado.
+- `useAnnounce` retorna no-op fora de `<LiveAnnouncer>`, então hooks usados em testes sem provider não quebram.
+- Cooldown/dedup não é necessário aqui (ações são disparadas por gesto explícito do usuário, não por stream realtime).
+- Mensagens em português, curtas (<40 chars), sem pontuação final para fluidez do TTS.
 
