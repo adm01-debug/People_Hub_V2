@@ -4,7 +4,7 @@ import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, C
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -17,6 +17,7 @@ import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
+type ReadFilter = "all" | "unread" | "read";
 
 const iconForType = (type: string) => {
   if (type.startsWith("feedback")) return MessageSquare;
@@ -34,26 +35,58 @@ const categoryOf = (type: string): Category => {
   return "other";
 };
 
+const matchesQuery = (n: AppNotification, q: string) => {
+  if (!q) return true;
+  return `${n.title} ${n.message ?? ""}`.toLowerCase().includes(q);
+};
+
 export default function Notificacoes() {
   const navigate = useNavigate();
   const announce = useAnnounce();
   const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
   const [category, setCategory] = useState<Category>("all");
   const [query, setQuery] = useState("");
-  const [onlyUnread, setOnlyUnread] = useState(false);
+  const [readFilter, setReadFilter] = useState<ReadFilter>("all");
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  // Status counts: apply category + search, ignore status
+  const statusCounts = useMemo(() => {
+    const base = notifications.filter(
+      (n) => (category === "all" || categoryOf(n.type) === category) && matchesQuery(n, normalizedQuery),
+    );
+    return {
+      all: base.length,
+      unread: base.filter((n) => !n.read).length,
+      read: base.filter((n) => n.read).length,
+    };
+  }, [notifications, category, normalizedQuery]);
+
+  // Category counts: apply status + search, ignore category
+  const categoryCounts = useMemo(() => {
+    const base = notifications.filter((n) => {
+      if (readFilter === "unread" && n.read) return false;
+      if (readFilter === "read" && !n.read) return false;
+      return matchesQuery(n, normalizedQuery);
+    });
+    return {
+      all: base.length,
+      feedback: base.filter((n) => categoryOf(n.type) === "feedback").length,
+      oneonone: base.filter((n) => categoryOf(n.type) === "oneonone").length,
+      evaluation: base.filter((n) => categoryOf(n.type) === "evaluation").length,
+      other: base.filter((n) => categoryOf(n.type) === "other").length,
+    };
+  }, [notifications, readFilter, normalizedQuery]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
-      if (onlyUnread && n.read) return false;
-      if (q) {
-        const hay = `${n.title} ${n.message ?? ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (readFilter === "unread" && n.read) return false;
+      if (readFilter === "read" && !n.read) return false;
+      if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
-  }, [notifications, category, query, onlyUnread]);
+  }, [notifications, category, readFilter, normalizedQuery]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
@@ -70,6 +103,17 @@ export default function Notificacoes() {
       announce("Notificação marcada como lida");
     }
   };
+
+  const renderCountBadge = (count: number) =>
+    count > 0 ? (
+      <Badge
+        variant="secondary"
+        className="ml-1.5 h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
+        aria-hidden="true"
+      >
+        {count}
+      </Badge>
+    ) : null;
 
   return (
     <AppLayout>
@@ -100,19 +144,44 @@ export default function Notificacoes() {
                 aria-label="Buscar notificações"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm shrink-0">
-              <Switch checked={onlyUnread} onCheckedChange={setOnlyUnread} aria-label="Apenas não lidas" />
-              Apenas não lidas
-            </label>
+            <ToggleGroup
+              type="single"
+              value={readFilter}
+              onValueChange={(v) => v && setReadFilter(v as ReadFilter)}
+              variant="outline"
+              size="sm"
+              className="shrink-0 justify-start"
+              aria-label="Filtrar por status de leitura"
+            >
+              <ToggleGroupItem value="all" aria-label={`Mostrar todas — ${statusCounts.all} notificações`}>
+                Todas {renderCountBadge(statusCounts.all)}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="unread" aria-label={`Mostrar não lidas — ${statusCounts.unread} notificações`}>
+                Não lidas {renderCountBadge(statusCounts.unread)}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="read" aria-label={`Mostrar lidas — ${statusCounts.read} notificações`}>
+                Lidas {renderCountBadge(statusCounts.read)}
+              </ToggleGroupItem>
+            </ToggleGroup>
           </div>
 
           <Tabs value={category} onValueChange={(v) => setCategory(v as Category)}>
             <TabsList>
-              <TabsTrigger value="all">Todas</TabsTrigger>
-              <TabsTrigger value="feedback">Feedback</TabsTrigger>
-              <TabsTrigger value="oneonone">1:1</TabsTrigger>
-              <TabsTrigger value="evaluation">Avaliação</TabsTrigger>
-              <TabsTrigger value="other">Outras</TabsTrigger>
+              <TabsTrigger value="all" aria-label={`Todas as categorias — ${categoryCounts.all} notificações`}>
+                Todas {renderCountBadge(categoryCounts.all)}
+              </TabsTrigger>
+              <TabsTrigger value="feedback" aria-label={`Feedback — ${categoryCounts.feedback} notificações`}>
+                Feedback {renderCountBadge(categoryCounts.feedback)}
+              </TabsTrigger>
+              <TabsTrigger value="oneonone" aria-label={`1:1 — ${categoryCounts.oneonone} notificações`}>
+                1:1 {renderCountBadge(categoryCounts.oneonone)}
+              </TabsTrigger>
+              <TabsTrigger value="evaluation" aria-label={`Avaliação — ${categoryCounts.evaluation} notificações`}>
+                Avaliação {renderCountBadge(categoryCounts.evaluation)}
+              </TabsTrigger>
+              <TabsTrigger value="other" aria-label={`Outras — ${categoryCounts.other} notificações`}>
+                Outras {renderCountBadge(categoryCounts.other)}
+              </TabsTrigger>
             </TabsList>
           </Tabs>
         </Card>
