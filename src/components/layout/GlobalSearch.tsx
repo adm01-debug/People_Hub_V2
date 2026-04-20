@@ -13,6 +13,9 @@ import {
   BookPlus,
   Clock,
   Trash2,
+  Pin,
+  PinOff,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,8 +28,10 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { useRecentSearches, type RecentItem, type RecentKind } from "@/hooks/useRecentSearches";
+import { usePinnedSearches } from "@/hooks/usePinnedSearches";
 
 function getShortcutLabel() {
   if (typeof navigator === "undefined") return "Ctrl K";
