@@ -240,7 +240,7 @@ export function GlobalSearch() {
           <span>
             {isCommandMode
               ? "↑↓ navegar · ↵ executar · esc fechar"
-              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD} fixar`}
+              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar`}
           </span>
           <span className="hidden sm:inline">Atalho: {shortcut}</span>
         </div>
