@@ -1,57 +1,69 @@
 
 
-## Padronização de datas em EvaluationForm e TrainingForm
+## Correção de shift de fuso em datas `YYYY-MM-DD`
 
-### Auditoria
+### Causa raiz
 
-| Form | Campos | Tipo |
-|---|---|---|
-| `EvaluationForm` | ratings (1–5), comentário por competência, comentário geral | Sem campos de data — datas (`submitted_at`, ciclo) são server-side ou já existem em `cycles` |
-| `TrainingForm` | título, descrição, tipo, duração (horas), capa | Sem campos de data |
+`new Date("2026-04-22")` é parseado como **UTC** (meia-noite UTC = 21h do dia 21 em UTC-3). `toLocaleDateString` então mostra **21/04** em vez de 22/04. O padrão correto (já usado em `ObjectiveCard`) é forçar componente local: `new Date("2026-04-22" + "T00:00:00")`.
 
-**Nenhum dos dois usa `<input type="date">` nem manipula `Date` em campos editáveis pelo usuário.** Os usos de `Date` no módulo Trainings estão em:
-- `CertificateDialog`: formata `completed_at` (read-only, gerado pelo sistema).
-- `TrainingsAnalytics`: agrega histórico (read-only).
+Datas vindas do backend como `timestamptz` (ex.: `created_at`, `completed_at`, `scheduled_at`) **não têm o problema** — elas já vêm com offset. O bug é exclusivo de colunas `date` (string `YYYY-MM-DD`).
 
-### Caminhos possíveis
+### Solução: helper centralizado
 
-#### Opção A — Adicionar `due_date` opcional ao Treinamento
+Adicionar em `src/lib/dates.ts`:
 
-Permite definir prazo para conclusão de cada treinamento.
+```ts
+/** Converte string "YYYY-MM-DD" (coluna `date` do Postgres) para Date local,
+ *  evitando shift de fuso causado por parsing UTC de ISO date-only. */
+export function parseLocalDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  // Aceita "YYYY-MM-DD" e "YYYY-MM-DDTHH:..." — só ancora se for date-only.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const d = new Date(dateOnly ? `${value}T00:00:00` : value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
 
-- Migration: `due_date date` em `trainings` (nullable).
-- `TrainingForm`: `DatePicker` "Prazo (opcional)" + serialização com `toLocalDateString`.
-- `TrainingCard`: badge "Prazo: 30/06" + alerta visual se vencido.
-- `useTrainings`: aceitar e persistir o campo.
+/** Atalho: parseLocalDate + toLocaleDateString("pt-BR"). */
+export function formatLocalDateBR(
+  value: string | null | undefined,
+  options?: Intl.DateTimeFormatOptions,
+  fallback = "—"
+): string {
+  const d = parseLocalDate(value);
+  return d ? d.toLocaleDateString("pt-BR", options) : fallback;
+}
+```
 
-#### Opção B — Adicionar janela `start_date`/`end_date` ao Ciclo de Avaliação
+### Sites a corrigir (colunas `date` apenas)
 
-Hoje `cycles` já tem `start_date`/`end_date` no schema, mas não há UI para criar/editar ciclos no app — apenas seed via SQL. Criar um `CycleForm` com dois `DatePicker`s + validação `end >= start` (mesmo padrão de PDI/Objectives).
+| Arquivo | Linha | Campo | Fix |
+|---|---|---|---|
+| `src/components/clima/SurveyCard.tsx` | 58 | `survey.end_date` | usar `formatLocalDateBR` |
+| `src/components/pdi/PDIPlanCard.tsx` | 41, 77, 78, 174 | `plan.start_date`, `plan.end_date`, `a.due_date` | `formatLocalDateBR` + `parseLocalDate` no `overdue` |
+| `src/components/pdi/PDITimeline.tsx` | 28, 36, 71 | `a.due_date` | `parseLocalDate` (compare e exibe) |
+| `src/components/oneonone/ActionsList.tsx` | 43 | `a.due_date` | `formatLocalDateBR` |
+| `src/pages/Avaliacao.tsx` | 165, 166, 277 | `cycle.start_date`/`end_date` | `formatLocalDateBR` |
+| `src/components/trainings/TrainingForm.tsx` | 69 | `training.due_date` (já corrigido com `+T00:00:00`) | trocar por `parseLocalDate` para consistência |
+| `src/components/trainings/TrainingCard.tsx` | já ok (`+T00:00:00`) | — | trocar por `parseLocalDate` para consistência |
+| `src/components/objectives/ObjectiveCard.tsx` | já ok (`+T00:00:00`) | — | trocar por `formatLocalDateBR` para consistência |
 
-- Novo componente `CycleForm` em `src/components/evaluation/`.
-- Hook `useCycleMutations` (create/update).
-- Página/seção em `Avaliacao.tsx` ou `Configuracoes.tsx` para listar e editar ciclos.
-- Reusa `DatePicker` + `toLocalDateString` + `dateRangeInvalid`.
+**Não tocar** (são `timestamptz`, comportamento correto):
+- `CommentsTab` (`created_at`)
+- `OneOnOneCard` (`scheduled_at`)
+- `CertificateDialog` (`completed_at`)
+- `useClimate` `enpsHistory` (`created_at`)
+- `PDITimeline` `completed_at` (linha 77)
 
-Escopo bem maior que A (envolve nova UI de gestão, não só padronização).
+### Validação
 
-#### Opção C — Encerrar sem mudança
+1. UTC-3, criar pesquisa de clima com `end_date = 22/04` → card mostra **"Encerra em 22/04/2026"** (não 21).
+2. Repetir teste com PDI (start/end), ações com `due_date`, ciclos de avaliação.
+3. Confirmar que `created_at`/`scheduled_at`/`completed_at` continuam mostrando data correta (não regressão).
+4. Lint check: `grep -r "new Date(.*\.\(start_date\|end_date\|due_date\))" src/` deve retornar vazio fora de comparações via helper.
 
-Confirmo o relatório e fecho a tarefa. `EvaluationForm` e `TrainingForm` não têm campos de data hoje.
+### Não escopo
 
-### Recomendação
-
-**Opção A** é compatível com o trabalho recente (PDI, Objectives ganharam range com validação) e tem escopo cirúrgico — uma migration nullable, um `DatePicker` opcional, um badge no card. Reusa toda a infraestrutura já corrigida (`DatePicker` com `pointer-events-auto`, `toLocalDateString`).
-
-Se aprovar A, executo:
-
-1. Migration `trainings` + `due_date date` (nullable).
-2. `useTrainings`: incluir `due_date` no tipo `Training` e no `createTraining`/`updateTraining`.
-3. `TrainingForm`: campo "Prazo (opcional)" com `DatePicker` + serialização local.
-4. `TrainingCard`: badge formatado em pt-BR; cor `destructive` se `due_date < hoje` e não há `completed_at`.
-5. `src/integrations/supabase/types.ts`: regenerado pela migration.
-
-**Opção B** requer escopo separado — não é "padronização" e sim "criar UI nova". Recomendo abrir tarefa dedicada se houver demanda.
-
-Me diga **A**, **B**, **C** ou combinação (ex.: A+B).
+- Não alterar campos `timestamptz`.
+- Não alterar lógica de input/serialização (já corrigida via `toLocalDateString`).
+- Não criar testes unitários nesta iteração (próxima tarefa, se quiser).
 
