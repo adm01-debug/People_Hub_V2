@@ -27,17 +27,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import {
   ResponsiveContainer,
   RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
   Radar,
   BarChart,
   Bar,
   XAxis,
   YAxis,
   Tooltip,
-  CartesianGrid,
 } from "recharts";
+import { CartesianGrid, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "@/components/charts/recharts-fixes";
 
 const statusBadge = (status: string) => {
   switch (status) {
