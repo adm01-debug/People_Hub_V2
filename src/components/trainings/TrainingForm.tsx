@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Plus, Pencil } from "lucide-react";
 import type { Training, TrainingType } from "@/hooks/useTrainings";
 
@@ -32,6 +32,13 @@ interface Props {
     id?: string
   ) => Promise<boolean>;
 }
+
+const typeOptions = [
+  { value: "course", label: "Curso" },
+  { value: "workshop", label: "Workshop" },
+  { value: "trail", label: "Trilha" },
+  { value: "reading", label: "Leitura" },
+];
 
 export function TrainingForm({ training, open: controlledOpen, onOpenChange, onSave }: Props) {
   const isEdit = !!training;
@@ -92,35 +99,32 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Título</Label>
+            <Label htmlFor="training-title">Título</Label>
             <Input
+              id="training-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Liderança para Gestores"
             />
           </div>
           <div className="space-y-2">
-            <Label>Descrição</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+            <Label htmlFor="training-description">Descrição</Label>
+            <Textarea id="training-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Tipo</Label>
-              <Select value={type} onValueChange={(v) => setType(v as TrainingType)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="course">Curso</SelectItem>
-                  <SelectItem value="workshop">Workshop</SelectItem>
-                  <SelectItem value="trail">Trilha</SelectItem>
-                  <SelectItem value="reading">Leitura</SelectItem>
-                </SelectContent>
-              </Select>
+              <Label htmlFor="training-type">Tipo</Label>
+              <NativeSelect
+                id="training-type"
+                value={type}
+                onValueChange={(v) => setType(v as TrainingType)}
+                options={typeOptions}
+              />
             </div>
             <div className="space-y-2">
-              <Label>Duração (horas)</Label>
+              <Label htmlFor="training-hours">Duração (horas)</Label>
               <Input
+                id="training-hours"
                 type="number"
                 min="0"
                 step="0.5"
@@ -130,8 +134,8 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Capa (emoji ou URL)</Label>
-            <Input value={cover} onChange={(e) => setCover(e.target.value)} placeholder="📚" />
+            <Label htmlFor="training-cover">Capa (emoji ou URL)</Label>
+            <Input id="training-cover" value={cover} onChange={(e) => setCover(e.target.value)} placeholder="📚" />
           </div>
         </div>
         <DialogFooter>

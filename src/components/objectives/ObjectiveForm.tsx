@@ -4,11 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 import type { ObjectiveScope } from "@/hooks/objectives.types";
 
 const periodOptions = ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025"];
+
+const scopeOptions = [
+  { value: "individual", label: "Individual" },
+  { value: "team", label: "Equipe" },
+  { value: "company", label: "Empresa" },
+];
 
 interface ObjectiveFormProps {
   trigger?: React.ReactNode;
@@ -48,39 +54,37 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
         <DialogHeader><DialogTitle>Novo objetivo</DialogTitle></DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Título *</Label>
-            <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Aumentar receita em 30%" />
+            <Label htmlFor="objective-title">Título *</Label>
+            <Input id="objective-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Aumentar receita em 30%" />
           </div>
           <div className="space-y-2">
-            <Label>Descrição</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contexto e motivação" />
+            <Label htmlFor="objective-description">Descrição</Label>
+            <Textarea id="objective-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contexto e motivação" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Escopo</Label>
-              <Select value={scope} onValueChange={(v) => setScope(v as ObjectiveScope)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="individual">Individual</SelectItem>
-                  <SelectItem value="team">Equipe</SelectItem>
-                  <SelectItem value="company">Empresa</SelectItem>
-                </SelectContent>
-              </Select>
+              <Label htmlFor="objective-scope">Escopo</Label>
+              <NativeSelect
+                id="objective-scope"
+                value={scope}
+                onValueChange={(v) => setScope(v as ObjectiveScope)}
+                options={scopeOptions}
+              />
             </div>
             <div className="space-y-2">
-              <Label>Período</Label>
-              <Select value={period} onValueChange={setPeriod}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {periodOptions.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <Label htmlFor="objective-period">Período</Label>
+              <NativeSelect
+                id="objective-period"
+                value={period}
+                onValueChange={setPeriod}
+                options={periodOptions.map((p) => ({ value: p, label: p }))}
+              />
             </div>
           </div>
           {scope === "team" && (
             <div className="space-y-2">
-              <Label>Time</Label>
-              <Input value={team} onChange={(e) => setTeam(e.target.value)} placeholder="Ex: Vendas" />
+              <Label htmlFor="objective-team">Time</Label>
+              <Input id="objective-team" value={team} onChange={(e) => setTeam(e.target.value)} placeholder="Ex: Vendas" />
             </div>
           )}
         </div>

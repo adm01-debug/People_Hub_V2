@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Plus } from "lucide-react";
 import type { ProfileLite } from "@/hooks/oneonone.types";
 
@@ -16,6 +16,8 @@ interface Props {
   open?: boolean;
   onOpenChange?: (o: boolean) => void;
 }
+
+const durationOptions = [15, 30, 45, 60].map((d) => ({ value: String(d), label: `${d} min` }));
 
 export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger, open: controlledOpen, onOpenChange }: Props) {
   const [internalOpen, setInternalOpen] = useState(false);
@@ -44,6 +46,11 @@ export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger, open
     }
   };
 
+  const reportOptions = reports.map((r) => ({
+    value: r.id,
+    label: `${r.full_name}${r.job_title ? ` · ${r.job_title}` : ""}`,
+  }));
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -61,46 +68,38 @@ export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger, open
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Liderado</Label>
-            <Select value={reportId} onValueChange={setReportId}>
-              <SelectTrigger>
-                <SelectValue placeholder={reports.length ? "Selecione" : "Sem liderados diretos"} />
-              </SelectTrigger>
-              <SelectContent>
-                {reports.map((r) => (
-                  <SelectItem key={r.id} value={r.id}>
-                    {r.full_name} {r.job_title ? `· ${r.job_title}` : ""}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label htmlFor="oneonone-report">Liderado</Label>
+            <NativeSelect
+              id="oneonone-report"
+              value={reportId}
+              onValueChange={setReportId}
+              options={reportOptions}
+              placeholder={reports.length ? "Selecione" : "Sem liderados diretos"}
+              disabled={!reports.length}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Data</Label>
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <Label htmlFor="oneonone-date">Data</Label>
+              <Input id="oneonone-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label>Hora</Label>
-              <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+              <Label htmlFor="oneonone-time">Hora</Label>
+              <Input id="oneonone-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Duração (min)</Label>
-            <Select value={String(duration)} onValueChange={(v) => setDuration(Number(v))}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[15, 30, 45, 60].map((d) => (
-                  <SelectItem key={d} value={String(d)}>{d} min</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Label htmlFor="oneonone-duration">Duração (min)</Label>
+            <NativeSelect
+              id="oneonone-duration"
+              value={String(duration)}
+              onValueChange={(v) => setDuration(Number(v))}
+              options={durationOptions}
+            />
           </div>
           <div className="space-y-2">
-            <Label>Pauta inicial (opcional)</Label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Tópicos que quer abordar..." />
+            <Label htmlFor="oneonone-notes">Pauta inicial (opcional)</Label>
+            <Textarea id="oneonone-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Tópicos que quer abordar..." />
           </div>
         </div>
         <DialogFooter>

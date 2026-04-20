@@ -2,13 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, MessageSquare, ShieldCheck, Loader2, Cloud } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   Pagination,
   PaginationContent,
@@ -95,24 +89,21 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-[minmax(200px,260px)_1fr]">
-          <Select value={surveyId} onValueChange={setSurveyId}>
-            <SelectTrigger>
-              <SelectValue placeholder="Selecione uma pesquisa" />
-            </SelectTrigger>
-            <SelectContent>
-              {eligibleSurveys.length === 0 ? (
-                <SelectItem value="__none" disabled>
-                  Nenhuma pesquisa disponível
-                </SelectItem>
-              ) : (
-                eligibleSurveys.map((s) => (
-                  <SelectItem key={s.id} value={s.id}>
-                    {s.name} {s.status === "active" ? "• Ativa" : "• Encerrada"}
-                  </SelectItem>
-                ))
-              )}
-            </SelectContent>
-          </Select>
+          <NativeSelect
+            aria-label="Selecionar pesquisa"
+            value={surveyId}
+            onValueChange={setSurveyId}
+            placeholder="Selecione uma pesquisa"
+            disabled={eligibleSurveys.length === 0}
+            options={
+              eligibleSurveys.length === 0
+                ? [{ value: "__none", label: "Nenhuma pesquisa disponível", disabled: true }]
+                : eligibleSurveys.map((s) => ({
+                    value: s.id,
+                    label: `${s.name} ${s.status === "active" ? "• Ativa" : "• Encerrada"}`,
+                  }))
+            }
+          />
 
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
