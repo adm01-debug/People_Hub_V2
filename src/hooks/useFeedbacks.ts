@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import type { Database } from "@/integrations/supabase/types";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 
@@ -204,6 +205,7 @@ export function useFeedbacksList(filter: FeedbackFilter = "all") {
  */
 export function useFeedbackMutations() {
   const { user } = useAuth();
+  const announce = useAnnounce();
 
   const sendFeedback = useCallback(
     async (input: {
@@ -234,9 +236,10 @@ export function useFeedbackMutations() {
         link: "/feedback",
       });
       toast.success("Feedback enviado!");
+      announce("Feedback enviado");
       return { error: null };
     },
-    [user]
+    [user, announce]
   );
 
   return { sendFeedback };
