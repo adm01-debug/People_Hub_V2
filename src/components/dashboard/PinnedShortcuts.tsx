@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Pin, User, Target, MessageSquare, GraduationCap, Zap, X } from "lucide-react";
+import { Star, User, Target, MessageSquare, GraduationCap, Zap, X } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { usePinnedSearches } from "@/hooks/usePinnedSearches";
@@ -32,11 +32,11 @@ export function PinnedShortcuts() {
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
         <div>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Pin className="h-5 w-5 text-primary" />
-            Atalhos fixados
+            <Star className="h-5 w-5 text-warning" />
+            Meus favoritos
           </CardTitle>
           <CardDescription>
-            Itens fixados no Cmd+K — clique para abrir rapidamente
+            Itens favoritos fixados via Cmd+K
           </CardDescription>
         </div>
       </CardHeader>
