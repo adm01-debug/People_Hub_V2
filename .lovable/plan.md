@@ -1,33 +1,30 @@
 
 
-## OneOnOneForm já está padronizado com o DatePicker
+## Validar fluxo de Nova Pesquisa de Clima com DatePicker
 
-Verifiquei `src/components/oneonone/OneOnOneForm.tsx` e a padronização solicitada **já está aplicada** desde a aprovação anterior do plano:
+Tarefa de verificação no preview (browser automation), sem mudanças de código.
 
-- `import { DatePicker } from "@/components/ui/date-picker"` presente.
-- Estado `const [date, setDate] = useState<Date | undefined>(undefined)`.
-- Campo Data renderizado via `<DatePicker id="oneonone-date" value={date} onChange={setDate} ... />` (sem `<Input type="date">`).
-- `handleSubmit` constrói o ISO com componentes locais (`local.setHours(hh, mm, 0, 0)`) — sem shift de fuso.
-- Reset usa `setDate(undefined)`.
-- Campo Hora segue como `<Input type="time">` (fora do escopo).
+### Passos
+1. `navigate_to_sandbox` em `/clima`.
+2. Clicar em **Nova Pesquisa** (visível apenas para admin).
+3. Abrir o popover do campo **Início**, navegar e selecionar uma data.
+4. Abrir o popover do campo **Término**, selecionar uma data posterior (validar que datas anteriores ao início ficam desabilitadas).
+5. Preencher **Nome** ("Pesquisa Teste Calendário") e manter "Respostas anônimas" ligado.
+6. Submeter **Criar rascunho** e confirmar:
+   - Toast/criação bem-sucedida.
+   - Dialog fecha.
+   - Card aparece na aba **Pesquisas** como rascunho com as datas escolhidas.
+7. Screenshot final da listagem.
 
-### Nada a fazer no código
+### Pré-requisitos
+- Usuário logado no preview com papel admin (botão "Nova Pesquisa" depende disso). Se não houver sessão admin ativa, parar e avisar.
 
-Nenhuma alteração é necessária neste arquivo. A UX de seleção de data já está alinhada com PDI/Ações.
+### Critérios de sucesso
+- Popovers do shadcn `DatePicker` abrem dentro do `Dialog`.
+- Seleção de data funciona (calendar `pointer-events-auto`).
+- Restrição `disabledDates` no campo Término respeita a data de início.
+- Pesquisa persistida com `start_date`/`end_date` corretos (sem shift de fuso visível no card).
 
-### Próximos candidatos para padronização (não inclusos aqui)
-
-Se quiser estender a padronização do `DatePicker` para os outros formulários que ainda usam input nativo ou outro padrão:
-
-- `src/components/objectives/ObjectiveForm.tsx`
-- `src/components/objectives/KeyResultForm.tsx`
-- `src/components/evaluation/EvaluationForm.tsx`
-- `src/components/trainings/TrainingForm.tsx`
-
-Basta confirmar e abro um plano dedicado para esses.
-
-### Validação sugerida
-
-- Abrir "Agendar 1:1" no preview e confirmar popover do calendário, seleção e gravação sem shift de fuso.
-- Repetir via "Minha Equipe" → "Agendar" no card de um liderado.
+### Sem alterações de código
+Nenhum arquivo será modificado nesta etapa. Caso o teste revele bug (ex.: shift de fuso ao serializar `format(date, "yyyy-MM-dd")` no `SurveyForm`), abro plano dedicado em seguida.
 
