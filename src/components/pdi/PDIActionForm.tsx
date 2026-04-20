@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { format } from "date-fns";
+import { toLocalDateString } from "@/lib/dates";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +29,7 @@ export function PDIActionForm({ planId, trigger }: Props) {
       plan_id: planId,
       title,
       description,
-      due_date: due ? format(due, "yyyy-MM-dd") : null,
+      due_date: due ? toLocalDateString(due) : null,
     });
     setSaving(false);
     if (ok) {
