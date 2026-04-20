@@ -3,6 +3,7 @@ import {
   Bell,
   Building,
   Eye,
+  Shield,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,9 +12,13 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuth } from "@/hooks/useAuth";
+import { AuditLogTab } from "@/components/audit/AuditLogTab";
 
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole("admin");
 
   return (
     <AppLayout>
