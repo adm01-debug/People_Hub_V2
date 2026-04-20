@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
 import { useFeedbacksList, type FeedbackWithRelations } from "@/hooks/useFeedbacks";
 import { useAuth } from "@/hooks/useAuth";
+import { useHighlightFromQuery } from "@/hooks/useHighlightFromQuery";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
 import { FeedbackCard } from "@/components/feedback/FeedbackCard";
 import { FeedbackCharts } from "@/components/charts";
@@ -75,7 +76,9 @@ function FeedList({
   return (
     <div className="space-y-4">
       {feedbacks.map((fb) => (
-        <FeedbackCard key={fb.id} feedback={fb} onReact={onReact} />
+        <div key={fb.id} id={`hl-${fb.id}`}>
+          <FeedbackCard feedback={fb} onReact={onReact} />
+        </div>
       ))}
     </div>
   );
@@ -84,6 +87,7 @@ function FeedList({
 export default function Feedback() {
   const { user } = useAuth();
   const { feedbacks: allFeedbacks, loading, toggleReaction } = useFeedbacksList("all");
+  useHighlightFromQuery(["id", "highlight"]);
 
   const receivedFeedbacks = useMemo(
     () => allFeedbacks.filter((f) => f.to_id === user?.id),
