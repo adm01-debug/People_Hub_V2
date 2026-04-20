@@ -3,11 +3,11 @@ import {
   Line,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
+import { CartesianGrid } from "./recharts-fixes";
 
 interface Props {
   data?: { month: string; enps: number }[];

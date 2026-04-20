@@ -4,11 +4,11 @@ import {
   Line, 
   XAxis, 
   YAxis, 
-  CartesianGrid, 
   Tooltip, 
   ResponsiveContainer,
   Legend
 } from "recharts";
+import { CartesianGrid } from "./recharts-fixes";
 
 const data = [
   { quarter: "Q1", concluidos: 8, emAndamento: 12, atrasados: 2, meta: 85 },

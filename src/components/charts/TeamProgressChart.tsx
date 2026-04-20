@@ -3,11 +3,11 @@ import {
   Bar,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   Cell,
 } from "recharts";
+import { CartesianGrid } from "./recharts-fixes";
 
 export interface TeamProgressDatum {
   name: string;
