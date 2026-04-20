@@ -188,6 +188,8 @@ export function GlobalSearch() {
               ? "Nenhum comando encontrado."
               : loading
               ? "Carregando..."
+              : isEmptyQuery
+              ? "Comece a digitar ou use '>' para comandos."
               : "Nenhum resultado encontrado."}
           </CommandEmpty>
 
@@ -215,27 +217,72 @@ export function GlobalSearch() {
             </CommandGroup>
           ) : (
             <>
-              {data && data.profiles.length > 0 && (
-                <CommandGroup heading="Colaboradores">
-                  {data.profiles.map((p) => (
-                    <CommandItem
-                      key={`profile-${p.id}`}
-                      value={`colaborador ${p.full_name} ${p.job_title ?? ""} ${p.department ?? ""}`}
-                      onSelect={() => go(`/feedback?to=${p.id}`)}
-                    >
-                      <Avatar className="h-6 w-6">
-                        {p.avatar_url && <AvatarImage src={p.avatar_url} alt={p.full_name} />}
-                        <AvatarFallback className="text-[10px]">{initials(p.full_name)}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col min-w-0">
-                        <span className="truncate text-sm">{p.full_name}</span>
-                        {p.job_title && (
-                          <span className="truncate text-xs text-muted-foreground">{p.job_title}</span>
-                        )}
-                      </div>
-                    </CommandItem>
-                  ))}
+              {showRecents && (
+                <CommandGroup heading="Recentes">
+                  {recentItems.map((it) => {
+                    const Icon = recentIconFor(it.kind);
+                    return (
+                      <CommandItem
+                        key={`recent-${it.kind}-${it.id}`}
+                        value={`recente ${it.label} ${it.sublabel ?? ""}`}
+                        onSelect={() => go(it.path)}
+                      >
+                        <Icon className="text-muted-foreground" />
+                        <div className="flex flex-col min-w-0">
+                          <span className="truncate text-sm">{it.label}</span>
+                          {it.sublabel && (
+                            <span className="truncate text-xs text-muted-foreground">
+                              {it.sublabel}
+                            </span>
+                          )}
+                        </div>
+                        <Clock className="ml-auto h-3 w-3 text-muted-foreground/60" />
+                      </CommandItem>
+                    );
+                  })}
+                  <CommandItem
+                    value="limpar histórico recentes clear"
+                    onSelect={() => clearRecent()}
+                    className="text-muted-foreground"
+                  >
+                    <Trash2 className="text-muted-foreground" />
+                    <span className="text-xs">Limpar histórico</span>
+                  </CommandItem>
                 </CommandGroup>
+              )}
+
+              {data && data.profiles.length > 0 && (
+                <>
+                  {showRecents && <CommandSeparator />}
+                  <CommandGroup heading="Colaboradores">
+                    {data.profiles.map((p) => (
+                      <CommandItem
+                        key={`profile-${p.id}`}
+                        value={`colaborador ${p.full_name} ${p.job_title ?? ""} ${p.department ?? ""}`}
+                        onSelect={() =>
+                          recordAndGo({
+                            id: p.id,
+                            kind: "profile",
+                            label: p.full_name,
+                            sublabel: p.job_title ?? undefined,
+                            path: `/feedback?to=${p.id}`,
+                          })
+                        }
+                      >
+                        <Avatar className="h-6 w-6">
+                          {p.avatar_url && <AvatarImage src={p.avatar_url} alt={p.full_name} />}
+                          <AvatarFallback className="text-[10px]">{initials(p.full_name)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col min-w-0">
+                          <span className="truncate text-sm">{p.full_name}</span>
+                          {p.job_title && (
+                            <span className="truncate text-xs text-muted-foreground">{p.job_title}</span>
+                          )}
+                        </div>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </>
               )}
 
               {data && data.objectives.length > 0 && (
@@ -246,7 +293,15 @@ export function GlobalSearch() {
                       <CommandItem
                         key={`obj-${o.id}`}
                         value={`objetivo ${o.title} ${o.period} ${o.scope}`}
-                        onSelect={() => go(`/metas?highlight=${o.id}`)}
+                        onSelect={() =>
+                          recordAndGo({
+                            id: o.id,
+                            kind: "objective",
+                            label: o.title,
+                            sublabel: `${o.period} · ${o.scope}`,
+                            path: `/metas?highlight=${o.id}`,
+                          })
+                        }
                       >
                         <Target className="text-muted-foreground" />
                         <div className="flex flex-col min-w-0">
@@ -269,7 +324,15 @@ export function GlobalSearch() {
                       <CommandItem
                         key={`fb-${f.id}`}
                         value={`feedback ${f.message} ${f.from_name ?? ""} ${f.to_name ?? ""} ${f.type}`}
-                        onSelect={() => go(`/feedback?id=${f.id}`)}
+                        onSelect={() =>
+                          recordAndGo({
+                            id: f.id,
+                            kind: "feedback",
+                            label: f.message,
+                            sublabel: `${f.from_name ?? "?"} → ${f.to_name ?? "?"} · ${f.type}`,
+                            path: `/feedback?id=${f.id}`,
+                          })
+                        }
                       >
                         <MessageSquare className="text-muted-foreground" />
                         <div className="flex flex-col min-w-0">
@@ -292,7 +355,15 @@ export function GlobalSearch() {
                       <CommandItem
                         key={`tr-${t.id}`}
                         value={`treinamento ${t.title} ${t.type}`}
-                        onSelect={() => go(`/treinamentos?id=${t.id}`)}
+                        onSelect={() =>
+                          recordAndGo({
+                            id: t.id,
+                            kind: "training",
+                            label: t.title,
+                            sublabel: `${t.type}${t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}`,
+                            path: `/treinamentos?id=${t.id}`,
+                          })
+                        }
                       >
                         <GraduationCap className="text-muted-foreground" />
                         <div className="flex flex-col min-w-0">
@@ -323,5 +394,3 @@ export function GlobalSearch() {
   );
 }
 
-// silence unused import warning for User icon (kept for future avatar fallback variants)
-void User;
