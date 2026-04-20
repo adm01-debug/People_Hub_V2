@@ -29,6 +29,7 @@ import {
   OneOnOneFrequencyChart,
 } from "@/components/charts";
 import { useDashboard } from "@/hooks/useDashboard";
+import { PinnedShortcuts } from "@/components/dashboard/PinnedShortcuts";
 import { formatDistanceToNow, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
