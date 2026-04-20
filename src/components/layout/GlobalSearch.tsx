@@ -109,6 +109,7 @@ export function GlobalSearch() {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const { data, loading } = useGlobalSearchIndex(open);
+  const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
   const shortcut = useMemo(getShortcutLabel, []);
 
   useEffect(() => {
@@ -132,8 +133,28 @@ export function GlobalSearch() {
     navigate(path);
   };
 
+  const recordAndGo = (item: Omit<RecentItem, "ts">) => {
+    addRecent(item);
+    go(item.path);
+  };
+
+  const recentIconFor = (kind: RecentKind) => {
+    switch (kind) {
+      case "profile":
+        return User;
+      case "objective":
+        return Target;
+      case "feedback":
+        return MessageSquare;
+      case "training":
+        return GraduationCap;
+    }
+  };
+
   const trimmed = query.trimStart();
   const isCommandMode = trimmed.startsWith(">");
+  const isEmptyQuery = query.trim() === "";
+  const showRecents = !isCommandMode && isEmptyQuery && recentItems.length > 0;
 
   return (
     <>
