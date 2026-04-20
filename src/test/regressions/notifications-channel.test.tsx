@@ -19,16 +19,16 @@ describe("notifications realtime channels — regression", () => {
       </>,
     );
 
-    await waitFor(() => {
-      const notifNames = supabaseMock.channel.mock.calls
+    const collect = () =>
+      (supabaseMock.channel.mock.calls as unknown as unknown[][])
         .map((c) => c[0] as string)
         .filter((n) => typeof n === "string" && n.startsWith("notif-rt-"));
-      expect(notifNames.length).toBeGreaterThanOrEqual(2);
+
+    await waitFor(() => {
+      expect(collect().length).toBeGreaterThanOrEqual(2);
     });
 
-    const names = supabaseMock.channel.mock.calls
-      .map((c) => c[0] as string)
-      .filter((n) => typeof n === "string" && n.startsWith("notif-rt-"));
+    const names = collect();
 
     // All channel names must be unique — duplicate IDs caused the original bug.
     expect(new Set(names).size).toBe(names.length);
