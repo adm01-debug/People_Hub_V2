@@ -467,6 +467,39 @@ export type Database = {
           },
         ]
       }
+      notification_rate_limit_hits: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          hit_count: number
+          id: string
+          title: string
+          type: string
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          hit_count: number
+          id?: string
+          title: string
+          type: string
+          user_id: string
+          window_start: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          hit_count?: number
+          id?: string
+          title?: string
+          type?: string
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       notification_rate_limits: {
         Row: {
           count: number
