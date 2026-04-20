@@ -13,6 +13,9 @@ import {
   BookPlus,
   Clock,
   Trash2,
+  Pin,
+  PinOff,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,8 +28,10 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { useRecentSearches, type RecentItem, type RecentKind } from "@/hooks/useRecentSearches";
+import { usePinnedSearches } from "@/hooks/usePinnedSearches";
 
 function getShortcutLabel() {
   if (typeof navigator === "undefined") return "Ctrl K";
@@ -110,6 +115,7 @@ export function GlobalSearch() {
   const navigate = useNavigate();
   const { data, loading } = useGlobalSearchIndex(open);
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
+  const { items: pinnedItems, pin, unpin, isPinned } = usePinnedSearches();
   const shortcut = useMemo(getShortcutLabel, []);
 
   useEffect(() => {
@@ -138,6 +144,16 @@ export function GlobalSearch() {
     go(item.path);
   };
 
+  const togglePin = (e: React.MouseEvent, item: Omit<RecentItem, "ts">) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (isPinned(item.id, item.kind)) {
+      unpin(item.id, item.kind);
+    } else {
+      pin(item);
+    }
+  };
+
   const recentIconFor = (kind: RecentKind) => {
     switch (kind) {
       case "profile":
@@ -154,7 +170,30 @@ export function GlobalSearch() {
   const trimmed = query.trimStart();
   const isCommandMode = trimmed.startsWith(">");
   const isEmptyQuery = query.trim() === "";
-  const showRecents = !isCommandMode && isEmptyQuery && recentItems.length > 0;
+  const filteredRecents = recentItems.filter((it) => !isPinned(it.id, it.kind));
+  const showPinned = !isCommandMode && isEmptyQuery && pinnedItems.length > 0;
+  const showRecents = !isCommandMode && isEmptyQuery && filteredRecents.length > 0;
+
+  const PinToggleButton = ({ item }: { item: Omit<RecentItem, "ts"> }) => {
+    const pinned = isPinned(item.id, item.kind);
+    const Icon = pinned ? PinOff : Pin;
+    return (
+      <button
+        type="button"
+        onClick={(e) => togglePin(e, item)}
+        onMouseDown={(e) => e.preventDefault()}
+        className={cn(
+          "ml-auto inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground/60",
+          "hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          pinned && "text-primary",
+        )}
+        aria-label={pinned ? "Desafixar do Cmd+K" : "Fixar no Cmd+K"}
+        aria-pressed={pinned}
+      >
+        <Icon className="h-3.5 w-3.5" />
+      </button>
+    );
+  };
 
   return (
     <>
@@ -217,15 +256,23 @@ export function GlobalSearch() {
             </CommandGroup>
           ) : (
             <>
-              {showRecents && (
-                <CommandGroup heading="Recentes">
-                  {recentItems.map((it) => {
+              {showPinned && (
+                <CommandGroup heading="Fixados">
+                  {pinnedItems.map((it) => {
                     const Icon = recentIconFor(it.kind);
                     return (
                       <CommandItem
-                        key={`recent-${it.kind}-${it.id}`}
-                        value={`recente ${it.label} ${it.sublabel ?? ""}`}
-                        onSelect={() => go(it.path)}
+                        key={`pinned-${it.kind}-${it.id}`}
+                        value={`fixado ${it.label} ${it.sublabel ?? ""}`}
+                        onSelect={() =>
+                          recordAndGo({
+                            id: it.id,
+                            kind: it.kind,
+                            label: it.label,
+                            sublabel: it.sublabel,
+                            path: it.path,
+                          })
+                        }
                       >
                         <Icon className="text-muted-foreground" />
                         <div className="flex flex-col min-w-0">
@@ -236,24 +283,71 @@ export function GlobalSearch() {
                             </span>
                           )}
                         </div>
-                        <Clock className="ml-auto h-3 w-3 text-muted-foreground/60" />
+                        <Star className="ml-auto h-3 w-3 text-primary" />
+                        <PinToggleButton
+                          item={{
+                            id: it.id,
+                            kind: it.kind,
+                            label: it.label,
+                            sublabel: it.sublabel,
+                            path: it.path,
+                          }}
+                        />
                       </CommandItem>
                     );
                   })}
-                  <CommandItem
-                    value="limpar histórico recentes clear"
-                    onSelect={() => clearRecent()}
-                    className="text-muted-foreground"
-                  >
-                    <Trash2 className="text-muted-foreground" />
-                    <span className="text-xs">Limpar histórico</span>
-                  </CommandItem>
                 </CommandGroup>
+              )}
+
+              {showRecents && (
+                <>
+                  {showPinned && <CommandSeparator />}
+                  <CommandGroup heading="Recentes">
+                    {filteredRecents.map((it) => {
+                      const Icon = recentIconFor(it.kind);
+                      return (
+                        <CommandItem
+                          key={`recent-${it.kind}-${it.id}`}
+                          value={`recente ${it.label} ${it.sublabel ?? ""}`}
+                          onSelect={() => go(it.path)}
+                        >
+                          <Icon className="text-muted-foreground" />
+                          <div className="flex flex-col min-w-0">
+                            <span className="truncate text-sm">{it.label}</span>
+                            {it.sublabel && (
+                              <span className="truncate text-xs text-muted-foreground">
+                                {it.sublabel}
+                              </span>
+                            )}
+                          </div>
+                          <Clock className="ml-auto h-3 w-3 text-muted-foreground/60" />
+                          <PinToggleButton
+                            item={{
+                              id: it.id,
+                              kind: it.kind,
+                              label: it.label,
+                              sublabel: it.sublabel,
+                              path: it.path,
+                            }}
+                          />
+                        </CommandItem>
+                      );
+                    })}
+                    <CommandItem
+                      value="limpar histórico recentes clear"
+                      onSelect={() => clearRecent()}
+                      className="text-muted-foreground"
+                    >
+                      <Trash2 className="text-muted-foreground" />
+                      <span className="text-xs">Limpar histórico</span>
+                    </CommandItem>
+                  </CommandGroup>
+                </>
               )}
 
               {data && data.profiles.length > 0 && (
                 <>
-                  {showRecents && <CommandSeparator />}
+                  {(showPinned || showRecents) && <CommandSeparator />}
                   <CommandGroup heading="Colaboradores">
                     {data.profiles.map((p) => (
                       <CommandItem
@@ -279,6 +373,15 @@ export function GlobalSearch() {
                             <span className="truncate text-xs text-muted-foreground">{p.job_title}</span>
                           )}
                         </div>
+                        <PinToggleButton
+                          item={{
+                            id: p.id,
+                            kind: "profile",
+                            label: p.full_name,
+                            sublabel: p.job_title ?? undefined,
+                            path: `/feedback?to=${p.id}`,
+                          }}
+                        />
                       </CommandItem>
                     ))}
                   </CommandGroup>
@@ -310,6 +413,15 @@ export function GlobalSearch() {
                             {o.period} · {o.scope}
                           </span>
                         </div>
+                        <PinToggleButton
+                          item={{
+                            id: o.id,
+                            kind: "objective",
+                            label: o.title,
+                            sublabel: `${o.period} · ${o.scope}`,
+                            path: `/metas?highlight=${o.id}`,
+                          }}
+                        />
                       </CommandItem>
                     ))}
                   </CommandGroup>
@@ -341,6 +453,15 @@ export function GlobalSearch() {
                             {f.from_name ?? "?"} → {f.to_name ?? "?"} · {f.type}
                           </span>
                         </div>
+                        <PinToggleButton
+                          item={{
+                            id: f.id,
+                            kind: "feedback",
+                            label: f.message,
+                            sublabel: `${f.from_name ?? "?"} → ${f.to_name ?? "?"} · ${f.type}`,
+                            path: `/feedback?id=${f.id}`,
+                          }}
+                        />
                       </CommandItem>
                     ))}
                   </CommandGroup>
@@ -373,6 +494,15 @@ export function GlobalSearch() {
                             {t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}
                           </span>
                         </div>
+                        <PinToggleButton
+                          item={{
+                            id: t.id,
+                            kind: "training",
+                            label: t.title,
+                            sublabel: `${t.type}${t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}`,
+                            path: `/treinamentos?id=${t.id}`,
+                          }}
+                        />
                       </CommandItem>
                     ))}
                   </CommandGroup>

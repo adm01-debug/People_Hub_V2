@@ -1,11 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 
 const navigateMock = vi.fn();
 const addRecentMock = vi.fn();
 const clearRecentMock = vi.fn();
+const pinMock = vi.fn();
+const unpinMock = vi.fn();
+
+let pinnedItemsMock: Array<{
+  id: string;
+  kind: "profile" | "objective" | "feedback" | "training";
+  label: string;
+  sublabel?: string;
+  path: string;
+  ts: number;
+}> = [];
+let isPinnedMock: (id: string, kind: string) => boolean = () => false;
 
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
@@ -55,6 +67,16 @@ vi.mock("@/hooks/useRecentSearches", async () => {
   };
 });
 
+vi.mock("@/hooks/usePinnedSearches", () => ({
+  usePinnedSearches: () => ({
+    items: pinnedItemsMock,
+    pin: pinMock,
+    unpin: unpinMock,
+    isPinned: (id: string, kind: string) => isPinnedMock(id, kind),
+    clear: vi.fn(),
+  }),
+}));
+
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 
 describe("GlobalSearch", () => {
@@ -62,6 +84,10 @@ describe("GlobalSearch", () => {
     navigateMock.mockClear();
     addRecentMock.mockClear();
     clearRecentMock.mockClear();
+    pinMock.mockClear();
+    unpinMock.mockClear();
+    pinnedItemsMock = [];
+    isPinnedMock = () => false;
   });
 
   it("opens via Ctrl+K shortcut", async () => {
@@ -111,5 +137,56 @@ describe("GlobalSearch", () => {
     await waitFor(() => {
       expect(screen.queryByPlaceholderText(/Buscar colaboradores/i)).not.toBeInTheDocument();
     });
+  });
+
+  it("pins a result via the pin button without navigating", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<GlobalSearch />);
+
+    await user.click(screen.getByRole("button", { name: /Abrir busca global/i }));
+    const input = await screen.findByPlaceholderText(/Buscar colaboradores/i);
+    await user.type(input, "Ana");
+
+    await screen.findByText("Ana Costa");
+    const pinButtons = await screen.findAllByRole("button", { name: /Fixar no Cmd\+K/i });
+    await user.click(pinButtons[0]);
+
+    expect(pinMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "p1",
+        kind: "profile",
+        label: "Ana Costa",
+        path: "/feedback?to=p1",
+      })
+    );
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  it("shows pinned section before recents when query is empty", async () => {
+    pinnedItemsMock = [
+      {
+        id: "p1",
+        kind: "profile",
+        label: "Ana Costa",
+        sublabel: "Engineer",
+        path: "/feedback?to=p1",
+        ts: Date.now(),
+      },
+    ];
+    isPinnedMock = (id, kind) => id === "p1" && kind === "profile";
+
+    const user = userEvent.setup();
+    renderWithProviders(<GlobalSearch />);
+
+    await user.click(screen.getByRole("button", { name: /Abrir busca global/i }));
+    await screen.findByPlaceholderText(/Buscar colaboradores/i);
+
+    const pinnedHeading = await screen.findByText("Fixados");
+    expect(pinnedHeading).toBeInTheDocument();
+
+    // Pinned section should contain Ana Costa
+    const pinnedGroup = pinnedHeading.closest("[cmdk-group]") as HTMLElement | null;
+    expect(pinnedGroup).not.toBeNull();
+    expect(within(pinnedGroup!).getByText("Ana Costa")).toBeInTheDocument();
   });
 });
