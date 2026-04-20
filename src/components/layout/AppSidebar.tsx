@@ -140,7 +140,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
       </div>
 
       {/* Navigation */}
-      <nav aria-label="Navegação principal" className="flex-1 overflow-y-auto scrollbar-thin py-4 px-3">
+      <nav id="app-sidebar-nav" aria-label="Navegação principal" className="flex-1 overflow-y-auto scrollbar-thin py-4 px-3">
         <div className="space-y-1">
           {menuItems.map((item) => (
             <Tooltip key={item.url} delayDuration={0}>
