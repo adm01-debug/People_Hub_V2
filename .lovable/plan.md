@@ -1,57 +1,33 @@
 
 
-## Não há campos de data pendentes em OneOnOneForm/TrainingForm
+## Validar ausência do warning de refs no console
 
-Verificação dos arquivos:
+Tarefa de verificação no preview (browser automation), sem mudanças de código.
 
-- **`OneOnOneForm.tsx`** — já usa `DatePicker` do shadcn no campo Data (padronizado em iteração anterior). Hora segue como `<Input type="time">` (fora do escopo de date picker).
-- **`TrainingForm.tsx`** — **não possui campos de data**. Os campos são: Título, Descrição, Tipo, Duração (horas, numérico) e Capa (emoji/URL). Nada para padronizar.
+### Passos
 
-### Onde ainda existe `<Input type="date">` em 1:1
+1. `navigate_to_sandbox` em `/dashboard`, aguardar render dos charts.
+2. `navigate_to_sandbox` em `/clima`, aguardar render (gráficos de tendência/pizza).
+3. `navigate_to_sandbox` em `/metas`, aguardar render (OKR progress chart).
+4. `navigate_to_sandbox` em `/feedback`, aguardar render (FeedbackCharts/Trend).
+5. `browser--read_console_logs` com `level=error,warning` e `search=Function components cannot be given refs` — esperado: zero ocorrências.
+6. `browser--read_console_logs` com `level=error,warning` (sem filtro) — capturar quaisquer outros warnings críticos remanescentes.
+7. Screenshot final apenas se algum warning aparecer.
 
-Encontrei um único campo de data nativo restante no módulo de 1:1, **fora do escopo literal do pedido**, mas que faz parte da mesma família de UX:
+### Critérios de sucesso
 
-- `src/components/oneonone/ActionsList.tsx` (linha 59) — campo "Prazo" ao adicionar uma ação dentro da reunião 1:1.
+- Filtro específico do warning de `forwardRef` retorna **0 entradas** nas 4 rotas.
+- Wrappers em `src/components/charts/recharts-fixes.tsx` (CartesianGrid, PolarGrid, PolarAngleAxis, PolarRadiusAxis) já cobrem todos os subcomponentes Recharts usados.
 
-### Proposta
+### Pré-requisitos
 
-Padronizar **`ActionsList.tsx`** com o `DatePicker` do shadcn para fechar a padronização do módulo 1:1 inteiro. Sem outras mudanças.
+- Sessão logada no preview (rotas são protegidas). Se cair em `/auth`, parar e avisar o usuário.
 
-#### Mudanças em `ActionsList.tsx`
+### Se o warning ainda aparecer
 
-1. **Imports**: adicionar `import { DatePicker } from "@/components/ui/date-picker";`.
-2. **Estado**: trocar `const [due, setDue] = useState("")` por `const [due, setDue] = useState<Date | undefined>(undefined)`.
-3. **Render**: substituir o `<Input type="date" ... className="h-9 w-40" />` por:
-   ```tsx
-   <DatePicker
-     value={due}
-     onChange={setDue}
-     placeholder="Prazo"
-     aria-label="Prazo da ação"
-     className="h-9 w-40"
-   />
-   ```
-4. **Submit (`submit`)**: ao chamar a mutação, converter para `YYYY-MM-DD` usando componentes locais (evita shift de fuso):
-   ```ts
-   const dueStr = due
-     ? `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, "0")}-${String(due.getDate()).padStart(2, "0")}`
-     : null;
-   ```
-   Passar `dueStr` no payload em vez da string crua. Resetar `setDue(undefined)` após sucesso.
+- Identificar qual subcomponente Recharts (provavelmente `Legend` ou `Tooltip`) está disparando, adicionar wrapper em `recharts-fixes.tsx` e atualizar imports nos charts. Abrir plano dedicado nesse caso.
 
-#### Não muda
+### Sem alterações de código nesta etapa
 
-- Layout em linha (input título + date + botão) — `DatePicker` mantém `w-40`.
-- Demais campos e mutações.
-- `OneOnOneForm.tsx` e `TrainingForm.tsx` ficam como estão.
-
-### Validação
-
-- Abrir uma 1:1, ir em "Ações", adicionar nova ação com prazo via popover do calendário.
-- Confirmar que o prazo persiste sem shift de fuso (dia exibido = dia escolhido).
-
-### Resultado esperado
-
-- Módulo 1:1 100% no `DatePicker` do shadcn.
-- Confirmação de que `TrainingForm` não tem datas a padronizar.
+Apenas verificação. Resultado será reportado com a contagem de warnings por rota.
 
