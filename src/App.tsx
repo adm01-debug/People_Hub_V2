@@ -45,6 +45,7 @@ const App = () => (
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/" element={<Protected><Dashboard /></Protected>} />
+                <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
                 <Route path="/avaliacao/*" element={<Protected><Avaliacao /></Protected>} />
                 <Route path="/metas/*" element={<Protected><Metas /></Protected>} />
                 <Route path="/pdi/*" element={<Protected><PDI /></Protected>} />
