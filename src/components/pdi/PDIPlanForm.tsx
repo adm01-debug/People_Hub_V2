@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { format } from "date-fns";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Plus } from "lucide-react";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 
@@ -19,21 +21,27 @@ export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange }: Pro
   const setOpen = onOpenChange ?? setInternalOpen;
   const [title, setTitle] = useState("");
   const [focus, setFocus] = useState("");
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
+  const [start, setStart] = useState<Date | undefined>();
+  const [end, setEnd] = useState<Date | undefined>();
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!start || !end) return;
     setSaving(true);
-    const ok = await createPlan({ title, focus_area: focus, start_date: start, end_date: end });
+    const ok = await createPlan({
+      title,
+      focus_area: focus,
+      start_date: format(start, "yyyy-MM-dd"),
+      end_date: format(end, "yyyy-MM-dd"),
+    });
     setSaving(false);
     if (ok) {
       setOpen(false);
       setTitle("");
       setFocus("");
-      setStart("");
-      setEnd("");
+      setStart(undefined);
+      setEnd(undefined);
     }
   };
 
@@ -62,17 +70,23 @@ export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange }: Pro
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="start">Início</Label>
-              <Input id="start" type="date" value={start} onChange={(e) => setStart(e.target.value)} required />
+              <Label htmlFor="pdi-start">Início</Label>
+              <DatePicker id="pdi-start" value={start} onChange={setStart} placeholder="Data de início" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="end">Fim</Label>
-              <Input id="end" type="date" value={end} onChange={(e) => setEnd(e.target.value)} required />
+              <Label htmlFor="pdi-end">Fim</Label>
+              <DatePicker
+                id="pdi-end"
+                value={end}
+                onChange={setEnd}
+                placeholder="Data de fim"
+                disabledDates={start ? (date) => date < start : undefined}
+              />
             </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button type="submit" disabled={saving}>Criar PDI</Button>
+            <Button type="submit" disabled={saving || !title || !start || !end}>Criar PDI</Button>
           </DialogFooter>
         </form>
       </DialogContent>
