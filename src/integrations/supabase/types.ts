@@ -467,6 +467,24 @@ export type Database = {
           },
         ]
       }
+      notification_rate_limits: {
+        Row: {
+          count: number
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          user_id: string
+          window_start: string
+        }
+        Update: {
+          count?: number
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string
@@ -1226,6 +1244,7 @@ export type Database = {
       }
     }
     Functions: {
+      cleanup_notification_rate_limits: { Args: never; Returns: undefined }
       get_climate_enps_history: {
         Args: never
         Returns: {
