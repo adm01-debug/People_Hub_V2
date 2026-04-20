@@ -115,6 +115,7 @@ export function GlobalSearch() {
   const navigate = useNavigate();
   const { data, loading } = useGlobalSearchIndex(open);
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
+  const { items: pinnedItems, pin, unpin, isPinned } = usePinnedSearches();
   const shortcut = useMemo(getShortcutLabel, []);
 
   useEffect(() => {
