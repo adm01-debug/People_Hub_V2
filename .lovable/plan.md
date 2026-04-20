@@ -1,58 +1,78 @@
 
 
-## CI dedicado para smoke tests de rotas
+## Silenciar o warning `Function components cannot be given refs` apontando para `App`
 
-Adicionar workflow GitHub Actions que executa `src/test/regressions/routes-smoke.test.tsx` em todo push/PR contra `main`, falhando o check (e bloqueando merge quando branch protection estiver ativo) se alguma rota regredir.
+### Causa provável
 
-### Novo arquivo: `.github/workflows/regressions.yml`
+O projeto já tem um arquivo de correção para Recharts (`src/components/charts/recharts-fixes.tsx`) justamente para os componentes que costumam disparar esse warning (`CartesianGrid`, `PolarGrid`, `PolarAngleAxis`, `PolarRadiusAxis`).
 
-```yaml
-name: Route Regression Tests
+Mas ainda existem telas que **continuam importando esses subcomponentes diretamente de `recharts`**, sem usar os wrappers já criados. Isso explica por que o warning aparece no app inteiro e acaba apontando para `App`, mesmo que a origem real esteja mais abaixo na árvore.
 
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+### Arquivos que precisam ser ajustados
 
-jobs:
-  smoke:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-      - run: npm ci
-      - name: Run route smoke tests
-        run: npx vitest run src/test/regressions
+Trocar importação direta de `recharts` pelos wrappers em:
+
+- `src/pages/Avaliacao.tsx`
+- `src/pages/Metas.tsx`
+- `src/pages/PDI.tsx`
+- `src/components/trainings/TrainingsAnalytics.tsx`
+- `src/components/charts/PerformanceRadarChart.tsx`
+
+### Implementação
+
+1. Manter `BarChart`, `Pie`, `Tooltip`, `ResponsiveContainer`, etc. importados normalmente de `recharts`.
+2. Remover apenas estes imports diretos quando aparecerem:
+   - `CartesianGrid`
+   - `PolarGrid`
+   - `PolarAngleAxis`
+   - `PolarRadiusAxis`
+3. Reimportá-los de:
+   - `@/components/charts/recharts-fixes` ou `./recharts-fixes`, conforme o arquivo
+4. Não mexer em `LiveAnnouncer`, `Toaster`, `Sonner`, `ProtectedRoute` ou `App` — a hipótese anterior não é a mais forte para este warning específico.
+
+### Exemplo do padrão
+
+Em vez de:
+```tsx
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "recharts";
 ```
 
-### Por que workflow separado (e não estender `a11y.yml`)
+Ficar:
+```tsx
+import { RadarChart } from "recharts";
+import { PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "@/components/charts/recharts-fixes";
+```
 
-- **Falha rápida e atribuível**: o check aparece como "Route Regression Tests" no PR, separado de "Accessibility Tests". O autor identifica imediatamente se quebrou rota ou a11y.
-- **Paralelismo**: roda em paralelo ao job de a11y, sem aumentar o tempo total do PR.
-- **Escopo limitado**: `src/test/regressions` cobre todos os testes de regressão futuros (não só smoke), sem precisar editar o workflow novamente.
+E em arquivos de chart internos:
+```tsx
+import { PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "./recharts-fixes";
+```
 
-### Bloqueio de merge
+### Cobertura adicional
 
-Após o primeiro run no `main`, o usuário precisa ativar o check como obrigatório:
-
-1. GitHub → Settings → Branches → Branch protection rules → `main`
-2. Marcar "Require status checks to pass before merging"
-3. Adicionar `smoke` (job do workflow `Route Regression Tests`) à lista de checks obrigatórios
-
-Essa etapa é manual no GitHub e fora do código — será incluída como instrução no chat ao final.
-
-### Sem mudanças
-
-- `vitest.config.ts` (o `include` já cobre `src/**/*.test.tsx`).
-- Testes existentes, mocks, `setup.ts`.
-- Workflow `a11y.yml` permanece intacto.
+Depois disso, fazer uma varredura rápida por todo `src/` para garantir que **nenhum** `CartesianGrid`/`PolarGrid`/`PolarAngleAxis`/`PolarRadiusAxis` continue vindo direto de `recharts`.
 
 ### Validação
 
-- Após merge, abrir um PR de teste introduzindo erro proposital em uma rota (ex.: `throw new Error()` em `Dashboard.tsx`) → check "Route Regression Tests / smoke" deve falhar em vermelho.
-- Reverter → check verde.
+- Abrir as rotas que renderizam gráficos:
+  - `/avaliacao`
+  - `/metas`
+  - `/pdi`
+  - `/treinamentos`
+  - `/dashboard`
+- Confirmar que o browser não mostra mais o warning de ref.
+- Reexecutar o smoke test existente `src/test/regressions/routes-smoke.test.tsx`, que já captura `console.error` crítico durante o render das rotas principais.
+- Se restar algum warning, o próximo alvo secundário será revisar apenas componentes usados com `asChild` em Radix, mas isso deve ser desnecessário após alinhar todos os imports de Recharts.
+
+### Resultado esperado
+
+- Warning silenciado no browser.
+- Nenhuma alteração visual ou funcional nos gráficos.
+- Sem risco de regressão no `LiveAnnouncer` nem novo erro de runtime.
+
+### Notas técnicas
+
+- `react-router-dom` `NavLink` já é `forwardRef`, então o `AppSidebar` não é o suspeito principal.
+- `NotificationsBell` também já usa `forwardRef` no trigger.
+- O problema está mais coerente com os subcomponentes de gráfico que já motivaram a criação de `recharts-fixes.tsx`, mas ainda não foram adotados de forma consistente em todo o projeto.
 
