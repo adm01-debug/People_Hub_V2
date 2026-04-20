@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
 import { ObjectiveCard, ObjectiveForm } from "@/components/objectives";
 import { useObjectivesList } from "@/hooks/useObjectivesList";
+import { useHighlightFromQuery } from "@/hooks/useHighlightFromQuery";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
@@ -32,6 +33,7 @@ const STATUS_LABEL: Record<string, string> = {
 export default function Metas() {
   const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
   const [period, setPeriod] = useState<string>("all");
+  useHighlightFromQuery(["highlight", "id"]);
 
   const { objectives, periods, loading } = useObjectivesList({
     scope,
@@ -139,7 +141,11 @@ export default function Metas() {
                         {STATUS_LABEL[s]} · {groupedByStatus[s].length}
                       </h2>
                       <div className="grid gap-4">
-                        {groupedByStatus[s].map((o) => <ObjectiveCard key={o.id} objective={o} />)}
+                        {groupedByStatus[s].map((o) => (
+                          <div key={o.id} id={`hl-${o.id}`}>
+                            <ObjectiveCard objective={o} />
+                          </div>
+                        ))}
                       </div>
                     </div>
                   ) : null

@@ -347,6 +347,20 @@
 .stagger-4 { animation-delay: 0.4s; }
 .stagger-5 { animation-delay: 0.5s; }
 
+/* Search highlight — applied by useHighlightFromQuery */
+.ring-highlight {
+  @apply rounded-lg;
+  animation: highlight-pulse 2.5s ease-out;
+  scroll-margin-top: 6rem;
+}
+
+@keyframes highlight-pulse {
+  0% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); }
+  20% { box-shadow: 0 0 0 6px hsl(var(--primary) / 0.45); }
+  60% { box-shadow: 0 0 0 4px hsl(var(--primary) / 0.25); }
+  100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); }
+}
+
 /* Reduced motion — respect user OS preference */
 @media (prefers-reduced-motion: reduce) {
   *,

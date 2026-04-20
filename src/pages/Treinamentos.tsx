@@ -12,6 +12,7 @@ import {
   type TrainingWithEnrollment,
 } from "@/hooks/useTrainings";
 import { useAuth } from "@/hooks/useAuth";
+import { useHighlightFromQuery } from "@/hooks/useHighlightFromQuery";
 import {
   TrainingForm,
   TrainingCard,
@@ -23,6 +24,7 @@ import {
 export default function Treinamentos() {
   const { profile } = useAuth();
   const { trainings, allEnrollments, loading, stats, isAdmin } = useTrainingsList();
+  useHighlightFromQuery(["id", "highlight"]);
   const { enroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview } =
     useTrainingMutations();
 
@@ -48,18 +50,19 @@ export default function Treinamentos() {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         {list.map((t) => (
-          <TrainingCard
-            key={t.id}
-            training={t}
-            isAdmin={isAdmin}
-            onEnroll={() => enroll(t.id)}
-            onContinue={() => setProgressTraining(t)}
-            onCertificate={() => setCertTraining(t)}
-            onEdit={() => setEditTraining(t)}
-            onDelete={() => {
-              if (confirm(`Excluir o curso "${t.title}"?`)) deleteTraining(t.id);
-            }}
-          />
+          <div key={t.id} id={`hl-${t.id}`}>
+            <TrainingCard
+              training={t}
+              isAdmin={isAdmin}
+              onEnroll={() => enroll(t.id)}
+              onContinue={() => setProgressTraining(t)}
+              onCertificate={() => setCertTraining(t)}
+              onEdit={() => setEditTraining(t)}
+              onDelete={() => {
+                if (confirm(`Excluir o curso "${t.title}"?`)) deleteTraining(t.id);
+              }}
+            />
+          </div>
         ))}
       </div>
     );
