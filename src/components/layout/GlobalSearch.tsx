@@ -30,6 +30,12 @@ function getShortcutDLabel() {
   return isMac ? "⌘D" : "Ctrl D";
 }
 
+function getShortcutPLabel() {
+  if (typeof navigator === "undefined") return "Alt P";
+  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  return isMac ? "⌥P" : "Alt P";
+}
+
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -39,6 +45,7 @@ export function GlobalSearch() {
   const { items: pinnedItems, pin, unpin, isPinned, reorder } = usePinnedSearches();
   const shortcut = useMemo(getShortcutLabel, []);
   const shortcutD = useMemo(getShortcutDLabel, []);
+  const shortcutP = useMemo(getShortcutPLabel, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -133,7 +140,9 @@ export function GlobalSearch() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "d") return;
+      const isCmdD = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d";
+      const isAltP = e.altKey && e.key.toLowerCase() === "p";
+      if (!isCmdD && !isAltP) return;
       const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
       if (!selected) return;
       const value = selected.getAttribute("data-value");
@@ -231,7 +240,7 @@ export function GlobalSearch() {
           <span>
             {isCommandMode
               ? "↑↓ navegar · ↵ executar · esc fechar"
-              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD} fixar`}
+              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar`}
           </span>
           <span className="hidden sm:inline">Atalho: {shortcut}</span>
         </div>
