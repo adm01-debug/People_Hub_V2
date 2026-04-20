@@ -570,11 +570,13 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          end_date: string | null
           id: string
           owner_id: string
           period: string
           progress: number
           scope: Database["public"]["Enums"]["objective_scope"]
+          start_date: string | null
           status: Database["public"]["Enums"]["objective_status"]
           team: string | null
           title: string
@@ -583,11 +585,13 @@ export type Database = {
         Insert: {
           created_at?: string
           description?: string | null
+          end_date?: string | null
           id?: string
           owner_id: string
           period: string
           progress?: number
           scope?: Database["public"]["Enums"]["objective_scope"]
+          start_date?: string | null
           status?: Database["public"]["Enums"]["objective_status"]
           team?: string | null
           title: string
@@ -596,11 +600,13 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string | null
+          end_date?: string | null
           id?: string
           owner_id?: string
           period?: string
           progress?: number
           scope?: Database["public"]["Enums"]["objective_scope"]
+          start_date?: string | null
           status?: Database["public"]["Enums"]["objective_status"]
           team?: string | null
           title?: string
