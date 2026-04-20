@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { format } from "date-fns";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { DatePicker } from "@/components/ui/date-picker";
 
 interface Props {
   open: boolean;
@@ -19,24 +21,24 @@ interface Props {
 }
 
 export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
-  const today = new Date().toISOString().slice(0, 10);
-  const in30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const today = new Date();
+  const in30 = new Date(Date.now() + 30 * 86400000);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState(in30);
+  const [startDate, setStartDate] = useState<Date | undefined>(today);
+  const [endDate, setEndDate] = useState<Date | undefined>(in30);
   const [isAnon, setIsAnon] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !startDate || !endDate) return;
     setSaving(true);
     const res = await onSubmit({
       name: name.trim(),
       description: description.trim() || undefined,
-      start_date: startDate,
-      end_date: endDate,
+      start_date: format(startDate, "yyyy-MM-dd"),
+      end_date: format(endDate, "yyyy-MM-dd"),
       is_anonymous: isAnon,
     });
     setSaving(false);
@@ -65,11 +67,17 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="start">Início</Label>
-              <Input id="start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
+              <DatePicker id="start" value={startDate} onChange={setStartDate} placeholder="Data de início" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="end">Término</Label>
-              <Input id="end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+              <DatePicker
+                id="end"
+                value={endDate}
+                onChange={setEndDate}
+                placeholder="Data de término"
+                disabledDates={startDate ? (d) => d < startDate : undefined}
+              />
             </div>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">
