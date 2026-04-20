@@ -57,6 +57,12 @@ function getShortcutLabel() {
   return isMac ? "⌘K" : "Ctrl K";
 }
 
+function getShortcutDLabel() {
+  if (typeof navigator === "undefined") return "Ctrl D";
+  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  return isMac ? "⌘D" : "Ctrl D";
+}
+
 function initials(name: string) {
   return name
     .split(" ")
