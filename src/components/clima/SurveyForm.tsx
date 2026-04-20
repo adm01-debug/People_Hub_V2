@@ -21,24 +21,24 @@ interface Props {
 }
 
 export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
-  const today = new Date().toISOString().slice(0, 10);
-  const in30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const today = new Date();
+  const in30 = new Date(Date.now() + 30 * 86400000);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState(in30);
+  const [startDate, setStartDate] = useState<Date | undefined>(today);
+  const [endDate, setEndDate] = useState<Date | undefined>(in30);
   const [isAnon, setIsAnon] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !startDate || !endDate) return;
     setSaving(true);
     const res = await onSubmit({
       name: name.trim(),
       description: description.trim() || undefined,
-      start_date: startDate,
-      end_date: endDate,
+      start_date: format(startDate, "yyyy-MM-dd"),
+      end_date: format(endDate, "yyyy-MM-dd"),
       is_anonymous: isAnon,
     });
     setSaving(false);
