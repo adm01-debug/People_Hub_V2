@@ -1,117 +1,75 @@
 
 
-## Validar trilha de auditoria de segurança em 4 cenários
+## Filtros na aba Auditoria de segurança
 
-Verificação no preview, sem mudanças de código. Exercita os 4 triggers de auditoria já existentes (`audit_user_roles` INSERT/DELETE, `audit_feedback_delete`, `audit_profile_update_by_other`) e confirma que auto-edição não gera ruído.
+Adiciona filtros client-side ao `AuditLogTab` para refinar os 100 registros mais recentes por: ação, ator (email), intervalo de datas e usuário-alvo (UUID parcial). Tudo em memória — zero round-trips extras, resposta instantânea conforme o usuário digita/seleciona.
 
-### Pré-requisitos
+### Por que client-side
 
-- Logado como **admin** no preview.
-- Existir pelo menos **1 outro usuário** em `profiles` (alvo das ações). Se não houver, criar via signup em aba anônima antes do teste.
-- Existir pelo menos **1 feedback** que o admin possa excluir (qualquer feedback serve — RLS de DELETE permite admin).
+`useSecurityAuditLog` já carrega até 100 entradas via `select`. Filtrar em memória mantém a UX fluida e evita refetch a cada keystroke. Se o volume crescer (>1000), migramos para filtros server-side em iteração futura.
 
-### Baseline
+### Mudanças
 
-`supabase--read_query`:
-```sql
-SELECT count(*) AS total FROM public.security_audit_log;
-SELECT id, full_name, email FROM public.profiles WHERE id <> auth.uid() LIMIT 5;
-SELECT id, from_id, to_id, type, message FROM public.feedbacks ORDER BY created_at DESC LIMIT 5;
+#### 1. `src/components/audit/AuditLogTab.tsx` — adicionar barra de filtros
+
+Acima da `<Table>`, novo bloco com 4 controles em grid responsivo (`grid gap-3 md:grid-cols-4`):
+
+- **Ação** — `NativeSelect` com opções: `Todas` (default) + uma opção por chave de `ACTION_META` (`role_granted`, `role_revoked`, `feedback_deleted`, `profile_updated_by_other`).
+- **Ator (email)** — `<Input>` text, filtra `actor_email` por `includes` case-insensitive. Placeholder: "Buscar por email do ator…".
+- **Período** — dois `DatePicker` (de `@/components/ui/date-picker`) lado a lado: "De" e "Até". Comparação inclusiva por dia (normaliza `from` para 00:00:00 e `to` para 23:59:59 antes do `>=` / `<=` em `created_at`).
+- **Usuário-alvo** — `<Input>` text, filtra `target_user_id` por `includes` case-insensitive (UUID parcial: prefixo, sufixo ou trecho do meio).
+
+Botão **"Limpar filtros"** (`variant="ghost"`, `size="sm"`) à direita da grid, visível só quando algum filtro está ativo. Reseta tudo para o estado vazio.
+
+Estado novo no componente:
+```ts
+const [actionFilter, setActionFilter] = useState<string>("all");
+const [actorEmail, setActorEmail] = useState("");
+const [dateFrom, setDateFrom] = useState<Date | undefined>();
+const [dateTo, setDateTo] = useState<Date | undefined>();
+const [targetUserId, setTargetUserId] = useState("");
 ```
 
-(Como `supabase--read_query` não roda no contexto do admin logado, `auth.uid()` retorna NULL — então o segundo SELECT lista qualquer perfil. Eu identifico o user-alvo manualmente pelo nome.)
-
-### Cenários
-
-#### 1. Conceder papel `gestor` a outro usuário → ação `role_granted`
-
-Em **Configurações → Auditoria** (ou onde `user_roles` é gerenciado pelo admin — confirmar caminho na UI; se não houver UI dedicada, executar via console do preview):
-
-```js
-// Console DevTools, logado como admin:
-const TARGET_USER_ID = "<uuid-do-colaborador>";
-const { data, error } = await supabase
-  .from("user_roles")
-  .insert({ user_id: TARGET_USER_ID, role: "gestor" });
-console.log({ data, error });
+Lista derivada via `useMemo`:
+```ts
+const filtered = useMemo(() => entries.filter(e => {
+  if (actionFilter !== "all" && e.action !== actionFilter) return false;
+  if (actorEmail && !(e.actor_email ?? "").toLowerCase().includes(actorEmail.toLowerCase())) return false;
+  if (targetUserId && !(e.target_user_id ?? "").toLowerCase().includes(targetUserId.toLowerCase())) return false;
+  if (dateFrom && new Date(e.created_at) < startOfDay(dateFrom)) return false;
+  if (dateTo && new Date(e.created_at) > endOfDay(dateTo)) return false;
+  return true;
+}), [entries, actionFilter, actorEmail, targetUserId, dateFrom, dateTo]);
 ```
 
-Esperado: 1 nova linha em `security_audit_log` com `action='role_granted'`, `target_user_id=<TARGET>`, `new_data={"role":"gestor"}`, `old_data=NULL`.
+`startOfDay`/`endOfDay` de `date-fns`.
 
-#### 2. Revogar o mesmo papel → ação `role_revoked`
+#### 2. Renderização
 
-```js
-await supabase
-  .from("user_roles")
-  .delete()
-  .eq("user_id", TARGET_USER_ID)
-  .eq("role", "gestor");
-```
+- Iterar `filtered` em vez de `entries` na `<TableBody>`.
+- Empty state contextual: se `entries.length > 0 && filtered.length === 0`, mostrar `EmptyState` com título "Nenhum resultado para os filtros aplicados" e botão "Limpar filtros". Caso contrário, manter empty state atual ("Nenhum evento registrado").
+- Pequeno indicador acima da tabela: `<p className="text-xs text-muted-foreground">{filtered.length} de {entries.length} registros</p>` quando filtros ativos.
 
-Esperado: linha com `action='role_revoked'`, `old_data={"role":"gestor"}`, `new_data=NULL`.
+#### 3. Acessibilidade
 
-#### 3. Excluir um feedback alheio → ação `feedback_deleted`
+Cada campo recebe `<Label htmlFor=…>` associado. `DatePicker` já tem `aria-label` próprio.
 
-```js
-const FEEDBACK_ID = "<uuid-do-feedback>";
-await supabase.from("feedbacks").delete().eq("id", FEEDBACK_ID);
-```
+### Não muda
 
-Esperado: linha com `action='feedback_deleted'`, `old_data` contendo o feedback completo (from_id, to_id, type, message, etc.), `new_data=NULL`.
+- `useSecurityAuditLog` (hook permanece dumb, retorna 100 mais recentes).
+- Schema, RLS, RPCs.
+- `RateLimitHitsTab` (filtros são exclusivos da auditoria de segurança nesta iteração).
+- Modal de detalhes existente.
 
-#### 4. Editar perfil de outro usuário → ação `profile_updated_by_other`
+### Validação
 
-```js
-await supabase
-  .from("profiles")
-  .update({ job_title: "Auditoria QA — " + Date.now() })
-  .eq("id", TARGET_USER_ID);
-```
-
-Esperado: linha com `action='profile_updated_by_other'`, `old_data={"job_title":"<antigo>"}`, `new_data={"job_title":"Auditoria QA — ..."}` (apenas o diff, graças ao loop `_old_diff`/`_new_diff` no trigger).
-
-#### 5. Controle negativo — auto-edição **não** registra
-
-```js
-const { data: { user } } = await supabase.auth.getUser();
-await supabase
-  .from("profiles")
-  .update({ job_title: "Self-edit " + Date.now() })
-  .eq("id", user.id);
-```
-
-Esperado: **nenhuma nova linha** em `security_audit_log` (early-return `IF _actor IS NULL OR _actor = OLD.id` em `audit_profile_update_by_other`).
-
-### Verificação final
-
-`supabase--read_query`:
-```sql
-SELECT created_at, action, target_table, target_user_id, old_data, new_data
-FROM public.security_audit_log
-ORDER BY created_at DESC
-LIMIT 10;
-```
-
-E confirmar visualmente em **Configurações → Auditoria** (admin only) que as 4 entradas aparecem com badges corretos:
-- "Papel concedido" (azul/default)
-- "Papel revogado" (vermelho)
-- "Feedback excluído" (vermelho)
-- "Perfil editado por outro" (cinza/secondary)
-
-E que clicando em "Detalhes" (ícone olho) o diff `Antes`/`Depois` mostra exatamente os campos alterados.
-
-### Critérios de sucesso
-
-- 4 novas linhas em `security_audit_log` (uma por cenário 1–4).
-- Cenário 5 não gera linha → diff `total_after - total_before = 4`.
-- UI da aba Auditoria reflete tudo após clicar **Atualizar**.
-- Em "Perfil editado por outro", o JSON `new_data` contém **apenas** `job_title` (não o perfil inteiro).
-
-### Sem alterações de código
-
-Apenas verificação. Se algum cenário falhar, abro plano dedicado:
-- Falha 1/2 → revisar trigger `audit_user_roles` e RLS de `user_roles`.
-- Falha 3 → revisar `audit_feedback_delete` e RLS de `feedbacks`.
-- Falha 4 → revisar `audit_profile_update_by_other` (loop de diff).
-- Falha 5 (gerou linha indevida) → bug crítico no early-return do trigger.
+1. Abrir Configurações → Auditoria como admin.
+2. Confirmar 4 entradas existentes (do teste anterior) aparecem.
+3. Testar cada filtro isoladamente:
+   - Ação = "Papel concedido" → 1 resultado.
+   - Email do ator com texto inexistente → 0 resultados + empty state contextual.
+   - Período de hoje → todos 4 (ou os de hoje).
+   - Target UUID parcial `acf8a83f` → 3 resultados (Ana foi alvo de role_granted/revoked + profile_updated).
+4. Combinar 2 filtros → interseção correta.
+5. Botão "Limpar filtros" zera tudo e some.
 
