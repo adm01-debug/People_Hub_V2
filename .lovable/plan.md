@@ -1,28 +1,58 @@
 
 
-## Smoke test de rotas — já existe
+## CI dedicado para smoke tests de rotas
 
-O arquivo `src/test/regressions/routes-smoke.test.tsx` já implementa exatamente o que foi pedido:
+Adicionar workflow GitHub Actions que executa `src/test/regressions/routes-smoke.test.tsx` em todo push/PR contra `main`, falhando o check (e bloqueando merge quando branch protection estiver ativo) se alguma rota regredir.
 
-- Monta isoladamente as 9 rotas protegidas: Dashboard, Metas, Feedback, OneOnOne, Avaliacao, PDI, Clima, Treinamentos, Configuracoes.
-- Falha se qualquer rota lançar erro durante o render (`try/catch` em torno de `renderWithProviders`).
-- Bônus: também falha se a rota emitir `console.error` crítico (filtra ruídos conhecidos como `act()` e `ResizeObserver`), o que pegou warnings recentes como o de `forwardRef` no `LiveAnnouncer`.
-- Usa mocks isolados (`mocks/supabase`, `mocks/auth`) para não depender de backend nem de sessão real.
-- Timeout de 15s por rota; aguarda `<h1>` aparecer como heurística de "página renderizou".
+### Novo arquivo: `.github/workflows/regressions.yml`
 
-### O que NÃO precisa ser feito
+```yaml
+name: Route Regression Tests
 
-- Criar o arquivo — já existe.
-- Configurar Vitest, `setup.ts`, `renderWithProviders`, mocks de Supabase/Auth — tudo pronto.
-- Adicionar workflow CI — `.github/workflows/a11y.yml` já roda Vitest; basta confirmar que ele inclui `src/test/regressions` (o `include` global em `vitest.config.ts` já cobre `src/**/*.test.tsx`).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 
-### Possíveis melhorias futuras (não fazer agora salvo pedido explícito)
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - name: Run route smoke tests
+        run: npx vitest run src/test/regressions
+```
 
-- Adicionar a rota `Notificacoes` (10ª) ao array — hoje não está coberta.
-- Criar workflow CI dedicado para `src/test/regressions` separado do de a11y, para falhar rápido em PR.
-- Snapshot leve do `<h1>` de cada página para detectar mudança acidental de título.
+### Por que workflow separado (e não estender `a11y.yml`)
 
-### Recomendação
+- **Falha rápida e atribuível**: o check aparece como "Route Regression Tests" no PR, separado de "Accessibility Tests". O autor identifica imediatamente se quebrou rota ou a11y.
+- **Paralelismo**: roda em paralelo ao job de a11y, sem aumentar o tempo total do PR.
+- **Escopo limitado**: `src/test/regressions` cobre todos os testes de regressão futuros (não só smoke), sem precisar editar o workflow novamente.
 
-Se quiser apenas validar que o teste continua passando após as últimas mudanças (forwardRef do LiveAnnouncer, anúncios em hooks), basta rodá-lo. Se quiser uma das melhorias acima, me diga qual e eu aplico.
+### Bloqueio de merge
+
+Após o primeiro run no `main`, o usuário precisa ativar o check como obrigatório:
+
+1. GitHub → Settings → Branches → Branch protection rules → `main`
+2. Marcar "Require status checks to pass before merging"
+3. Adicionar `smoke` (job do workflow `Route Regression Tests`) à lista de checks obrigatórios
+
+Essa etapa é manual no GitHub e fora do código — será incluída como instrução no chat ao final.
+
+### Sem mudanças
+
+- `vitest.config.ts` (o `include` já cobre `src/**/*.test.tsx`).
+- Testes existentes, mocks, `setup.ts`.
+- Workflow `a11y.yml` permanece intacto.
+
+### Validação
+
+- Após merge, abrir um PR de teste introduzindo erro proposital em uma rota (ex.: `throw new Error()` em `Dashboard.tsx`) → check "Route Regression Tests / smoke" deve falhar em vermelho.
+- Reverter → check verde.
 
