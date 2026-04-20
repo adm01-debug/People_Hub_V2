@@ -33,8 +33,10 @@ import {
   XAxis,
   YAxis,
   Tooltip,
+  PolarAngleAxis,
+  PolarRadiusAxis,
 } from "recharts";
-import { CartesianGrid, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "@/components/charts/recharts-fixes";
+import { CartesianGrid, PolarGrid } from "@/components/charts/recharts-fixes";
 
 const statusBadge = (status: string) => {
   switch (status) {
