@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Plus } from "lucide-react";
 import type { ProfileLite } from "@/hooks/oneonone.types";
 
@@ -24,7 +25,7 @@ export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger, open
   const open = controlledOpen ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
   const [reportId, setReportId] = useState(defaultReportId ?? "");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState<Date | undefined>(undefined);
   const [time, setTime] = useState("14:00");
   const [duration, setDuration] = useState(30);
   const [notes, setNotes] = useState("");
@@ -34,10 +35,13 @@ export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger, open
     if (!reportId || !date || !time) return;
     setSubmitting(true);
     try {
-      const iso = new Date(`${date}T${time}:00`).toISOString();
+      const [hh, mm] = time.split(":").map(Number);
+      const local = new Date(date);
+      local.setHours(hh, mm, 0, 0);
+      const iso = local.toISOString();
       await onSubmit({ report_id: reportId, scheduled_at: iso, duration_minutes: duration, notes: notes || null });
       setOpen(false);
-      setDate("");
+      setDate(undefined);
       setTime("14:00");
       setNotes("");
       setReportId(defaultReportId ?? "");
@@ -81,7 +85,13 @@ export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger, open
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="oneonone-date">Data</Label>
-              <Input id="oneonone-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <DatePicker
+                id="oneonone-date"
+                value={date}
+                onChange={setDate}
+                placeholder="Selecione a data"
+                aria-label="Data da 1:1"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="oneonone-time">Hora</Label>
