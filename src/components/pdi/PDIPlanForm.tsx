@@ -8,11 +8,15 @@ import { usePDIMutations } from "@/hooks/usePDIMutations";
 
 interface Props {
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (o: boolean) => void;
 }
 
-export function PDIPlanForm({ trigger }: Props) {
+export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange }: Props) {
   const { createPlan } = usePDIMutations();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [title, setTitle] = useState("");
   const [focus, setFocus] = useState("");
   const [start, setStart] = useState("");

@@ -10,9 +10,17 @@ import type { ObjectiveScope } from "@/hooks/objectives.types";
 
 const periodOptions = ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025"];
 
-export function ObjectiveForm({ trigger }: { trigger: React.ReactNode }) {
+interface ObjectiveFormProps {
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (o: boolean) => void;
+}
+
+export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: ObjectiveFormProps) {
   const { createObjective } = useObjectiveMutations();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [scope, setScope] = useState<ObjectiveScope>("individual");
@@ -35,7 +43,7 @@ export function ObjectiveForm({ trigger }: { trigger: React.ReactNode }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="max-w-lg">
         <DialogHeader><DialogTitle>Novo objetivo</DialogTitle></DialogHeader>
         <div className="space-y-4">
