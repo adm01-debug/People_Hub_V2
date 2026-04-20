@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { format } from "date-fns";
+import { toLocalDateString } from "@/lib/dates";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,8 +32,8 @@ export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange }: Pro
     const ok = await createPlan({
       title,
       focus_area: focus,
-      start_date: format(start, "yyyy-MM-dd"),
-      end_date: format(end, "yyyy-MM-dd"),
+      start_date: toLocalDateString(start),
+      end_date: toLocalDateString(end),
     });
     setSaving(false);
     if (ok) {
