@@ -1,47 +1,96 @@
 
 
-## Teste end-to-end: warns de realtime ao perder conexão
+## Helper compartilhado para canais realtime
 
-Validar que, ao simular perda de conexão, os canais realtime emitem `console.warn` com o nome correto (formato `[<canal>-<user_id>] realtime subscribe status:`).
+Eliminar a repetição do callback `subscribe(status => ...)` espalhada por 6+ hooks (`useDashboard`, `useNotifications`, `usePDIList`, `useObjectivesList`, `useEvaluationsList`, `useOneOnOnesList`, etc.) centralizando em um único helper.
 
-### Passos
+### 1. Novo arquivo `src/lib/realtime.ts`
 
-1. **Abrir preview** em `/dashboard` (autenticado) via `navigate_to_sandbox`.
-2. **Aguardar montagem completa** dos hooks de realtime — vários canais sobem em paralelo:
-   - `dashboard-rt-<uid>-<channelId>` (`useDashboard`)
-   - `notif-rt-<uid>-<channelId>` (`useNotifications` via `NotificationsBell`)
-   - Outros conforme rotas filhas/sidebar.
-3. **Limpar console logs** com `browser--read_console_logs` (snapshot inicial).
-4. **Simular offline**: navegar para `/dashboard` novamente após forçar desconexão. Como o painel de DevTools não é controlável diretamente pela automação, usar a rota alternativa: executar `navigate_to_url` para uma URL inválida do Supabase Realtime não é possível — em vez disso, navegar para outra página da app (`/feedback`) e voltar para `/dashboard` para forçar re-subscribe e capturar qualquer status anômalo já emitido.
+Exporta `createRealtimeChannel(name, configure)`:
 
-   **Alternativa técnica viável** (recomendada): como `browser--act` não expõe DevTools Network throttling, o teste real de "offline" requer instrumentação. Vamos:
-   - Capturar o estado atual de `console.warn` durante navegação normal (baseline).
-   - Forçar um cenário de erro: navegar para a app, deslogar (o cleanup chama `supabase.removeChannel`), relogar e observar os warns durante a janela de transição.
-   - Filtrar logs por `realtime subscribe status` e validar que o prefixo `[<canal>-<uid>]` está presente quando algum status ≠ `SUBSCRIBED` aparece.
+```ts
+import { supabase } from "@/integrations/supabase/client";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 
-5. **Coletar `console.warn`** filtrando por `realtime subscribe status` via `browser--read_console_logs`.
-6. **Validar formato dos warns**:
-   - Cada linha deve conter `[<nome-do-canal>-<user-id>]` (ex: `[dashboard-rt-abc123]`, `[notif-rt-abc123]`).
-   - Status reportado deve ser um dos: `CHANNEL_ERROR`, `TIMED_OUT`, `CLOSED`.
+type TableSubscription = {
+  table: string;
+  event?: "INSERT" | "UPDATE" | "DELETE" | "*";
+  filter?: string;
+  onChange: (payload: any) => void;
+};
 
-### Limitação conhecida
+export function createRealtimeChannel(
+  name: string,
+  subscriptions: TableSubscription[],
+): RealtimeChannel {
+  let channel = supabase.channel(name);
+  for (const sub of subscriptions) {
+    channel = channel.on(
+      "postgres_changes",
+      {
+        event: sub.event ?? "*",
+        schema: "public",
+        table: sub.table,
+        ...(sub.filter ? { filter: sub.filter } : {}),
+      },
+      sub.onChange,
+    );
+  }
+  channel.subscribe((status) => {
+    if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+      console.warn(`[${name}] realtime subscribe status:`, status);
+    }
+  });
+  return channel;
+}
+```
 
-A automação de browser **não controla o painel Network do DevTools** — não há API de `act`/`observe` para "go offline". Estratégias possíveis:
+Mantém o **formato exato** dos warns já validados: `[<name>] realtime subscribe status: <STATUS>`. O `name` recebido continuará incluindo `<canal>-<uid>-<channelId>` como hoje.
 
-- **(A) Best-effort com automação**: navegar entre rotas para provocar `removeChannel` + re-`subscribe` e observar quaisquer `CLOSED` warns naturais. Não garante reproduzir `CHANNEL_ERROR`/`TIMED_OUT`.
-- **(B) Instrumentação temporária**: adicionar um botão dev-only em `/configuracoes` que chame `supabase.realtime.disconnect()` para simular perda de conexão de forma reproduzível. Removível após o teste.
-- **(C) Teste manual guiado**: instruir o usuário a abrir DevTools → Network → Offline e relatar os warns (mais confiável, mas não automatizado).
+### 2. Refatorar hooks para consumir o helper
 
-### Recomendação
+Substituir o bloco repetido em cada hook:
 
-Executar **(A)** primeiro como melhor esforço de validação automatizada. Se nenhum warn de status anômalo aparecer naturalmente, reportar a limitação e oferecer **(B)** ou **(C)** como próximos passos — sem alterar código nesta etapa.
+```ts
+// antes
+const ch = supabase
+  .channel(`xxx-rt-${user.id}-${channelId}`)
+  .on("postgres_changes", { ... }, () => fetchAll())
+  .on("postgres_changes", { ... }, () => fetchAll())
+  .subscribe((status) => { if (...) console.warn(...); });
 
-### Critérios de sucesso
+// depois
+const ch = createRealtimeChannel(`xxx-rt-${user.id}-${channelId}`, [
+  { table: "tabela_a", onChange: () => fetchAll() },
+  { table: "tabela_b", onChange: () => fetchAll() },
+]);
+```
 
-- Console contém ≥1 warn no formato `[<canal>-<uid>] realtime subscribe status: <STATUS>` durante a sessão.
-- OU: relatório claro de que, em condições normais de navegação, nenhum status anômalo foi disparado e que a simulação real de offline requer DevTools manual ou instrumentação adicional.
+Hooks a atualizar:
+- `src/hooks/useDashboard.ts`
+- `src/hooks/useNotifications.ts` (preserva os 3 listeners INSERT/UPDATE/DELETE com `filter: user_id=eq.${userId}` e o callback especial de `announce` no INSERT)
+- `src/hooks/usePDIList.ts`
+- `src/hooks/useObjectivesList.ts`
+- `src/hooks/useEvaluationsList.ts`
+- `src/hooks/useOneOnOnesList.ts`
+- Qualquer outro hook que use `supabase.channel(...).on(...).subscribe(...)` — fazer um sweep com `code--search_files` para confirmar a lista completa antes de editar.
 
-### Sem mudanças de código
+`useEffect` cleanup permanece idêntico: `supabase.removeChannel(ch)`.
 
-Este plano é exclusivamente de validação. Nenhum arquivo será editado a menos que (B) seja aprovado posteriormente.
+### 3. Compatibilidade com testes
+
+- `src/test/mocks/supabase.ts` já expõe `channel` com `.on().subscribe()` chainable — o helper continua funcionando sem mudanças no mock.
+- `src/test/regressions/notifications-channel.test.tsx` valida o regex `^notif-rt-test-user-id-.+` no nome do canal — preservado, pois o hook continua passando o mesmo nome ao helper.
+
+### 4. Validação
+
+- Todos os testes existentes (incluindo `notifications-channel.test.tsx` e `pdi-list-realtime.test.tsx`) continuam passando.
+- Console mostra warns no formato `[<name>] realtime subscribe status: CLOSED` quando há perda de conexão (formato preservado).
+- Nenhuma mudança de comportamento em runtime: mesmos canais, mesmos eventos, mesmo cleanup.
+
+### Notas técnicas
+
+- Sem mudança de schema, sem migração, sem novas dependências.
+- Helper é puramente uma fábrica — não gerencia ciclo de vida (cleanup permanece responsabilidade do `useEffect`).
+- Permite no futuro extender com retry/backoff em um único ponto, sem tocar nos hooks consumidores.
 
