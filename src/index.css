@@ -162,6 +162,103 @@
   }
 }
 
+  /* High contrast — AAA (>=7:1) overrides. Combine with .dark for dark variant. */
+  .hc {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --muted: 0 0% 92%;
+    --muted-foreground: 0 0% 15%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 220 100% 30%;
+    --primary: 220 100% 28%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 220 100% 22%;
+    --primary-light: 220 100% 92%;
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 0 0% 0%;
+    --accent: 0 0% 90%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 70% 30%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-light: 0 70% 92%;
+    --success: 140 80% 22%;
+    --success-foreground: 0 0% 100%;
+    --success-light: 140 60% 92%;
+    --warning: 35 100% 25%;
+    --warning-foreground: 0 0% 100%;
+    --warning-light: 35 100% 92%;
+    --info: 215 100% 28%;
+    --info-foreground: 0 0% 100%;
+    --info-light: 215 100% 92%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-primary: 220 100% 28%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 90%;
+    --sidebar-accent-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 220 100% 30%;
+    --sidebar-muted: 0 0% 15%;
+  }
+
+  .hc.dark {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 5%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 100%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 88%;
+    --border: 0 0% 80%;
+    --input: 0 0% 80%;
+    --ring: 60 100% 70%;
+    --primary: 55 100% 70%;
+    --primary-foreground: 0 0% 0%;
+    --primary-hover: 55 100% 80%;
+    --primary-light: 55 100% 15%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 100%;
+    --accent: 0 0% 15%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 100% 75%;
+    --destructive-foreground: 0 0% 0%;
+    --destructive-light: 0 100% 15%;
+    --success: 130 100% 75%;
+    --success-foreground: 0 0% 0%;
+    --success-light: 130 100% 12%;
+    --warning: 45 100% 70%;
+    --warning-foreground: 0 0% 0%;
+    --warning-light: 45 100% 12%;
+    --info: 200 100% 75%;
+    --info-foreground: 0 0% 0%;
+    --info-light: 200 100% 12%;
+    --sidebar-background: 0 0% 0%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 55 100% 70%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 80%;
+    --sidebar-ring: 60 100% 70%;
+    --sidebar-muted: 0 0% 88%;
+  }
+
+  .hc * {
+    text-shadow: none !important;
+  }
+
+  .hc :focus-visible {
+    outline: 3px solid hsl(var(--ring)) !important;
+    outline-offset: 2px !important;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

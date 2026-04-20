@@ -1,12 +1,8 @@
-import { 
-  Settings, 
+import {
   User,
   Bell,
-  Shield,
-  Palette,
-  Database,
-  Users,
-  Building
+  Building,
+  Eye,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,8 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
+import { useTheme } from "@/hooks/useTheme";
 
 export default function Configuracoes() {
+  const { highContrast, toggleHighContrast } = useTheme();
+
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
@@ -28,6 +27,7 @@ export default function Configuracoes() {
           <TabsList className="bg-muted/50">
             <TabsTrigger value="profile">Perfil</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
+            <TabsTrigger value="accessibility">Acessibilidade</TabsTrigger>
             <TabsTrigger value="organization">Organização</TabsTrigger>
           </TabsList>
 
@@ -88,6 +88,39 @@ export default function Configuracoes() {
                     <Switch defaultChecked />
                   </div>
                 ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="accessibility">
+            <Card className="shadow-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Eye className="h-5 w-5" />
+                  Acessibilidade
+                </CardTitle>
+                <CardDescription>
+                  Ajustes visuais para melhor legibilidade e conforto.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-start justify-between gap-4 p-4 rounded-lg border">
+                  <div className="space-y-1">
+                    <p className="font-medium">Modo de alto contraste</p>
+                    <p className="text-sm text-muted-foreground">
+                      Aplica cores com contraste AAA (7:1) em todos os textos para melhor
+                      legibilidade. Pode ser combinado com o tema claro ou escuro.
+                    </p>
+                    <p className="text-xs text-muted-foreground pt-1">
+                      Estado atual: <span className="font-medium text-foreground">{highContrast ? "Ativado" : "Desativado"}</span>
+                    </p>
+                  </div>
+                  <Switch
+                    checked={highContrast}
+                    onCheckedChange={toggleHighContrast}
+                    aria-label="Alternar modo de alto contraste"
+                  />
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
