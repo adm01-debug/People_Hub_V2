@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Trash2, Plus, Calendar } from "lucide-react";
 import type { OneOnOneAction } from "@/hooks/oneonone.types";
 
