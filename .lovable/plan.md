@@ -1,50 +1,52 @@
 
 
-## Promover anúncios críticos para `assertive` com delay
+## Filtros rápidos de status com contadores em `/notificacoes`
 
-Aplicar o padrão validado (assertive + setTimeout 120ms) às mutações importantes que já usam `useAnnounce` mas estão como `polite` e sendo engolidas pelos toasts do Sonner.
+### Estado atual
 
-### Mudanças
+A página já tem tabs por categoria (Todas / Feedback / 1:1 / Avaliação / Outras) **sem contadores**, um switch binário "Apenas não lidas" e busca textual.
 
-**`src/hooks/useObjectiveMutations.ts`**
-- `createObjective` (sucesso): trocar `announce("Objetivo criado")` por `setTimeout(() => announce("Objetivo criado com sucesso", "assertive"), 120)`.
-- `updateKeyResultProgress` (sucesso): trocar `announce("Progresso atualizado")` por `setTimeout(() => announce("Progresso do Key Result atualizado", "assertive"), 120)`.
-- Erros (`announce(..., "assertive")` já existem) — mantidos sem delay porque toast de erro é menos verboso e queremos imediatismo.
+### Decisões de UX
 
-**`src/hooks/useOneOnOneMutations.ts`**
-- `createMeeting` (sucesso): trocar `announce("1:1 agendada")` por `setTimeout(() => announce("Reunião 1:1 agendada", "assertive"), 120)`.
-- `completeMeeting` (sucesso): trocar `announce("1:1 concluída")` por `setTimeout(() => announce("Reunião 1:1 marcada como realizada", "assertive"), 120)`.
-- Erro do `createMeeting` mantém `assertive` sem delay.
+1. **Substituir o switch "Apenas não lidas"** por um `ToggleGroup` segmentado de 3 estados: **Todas (N) · Não lidas (N) · Lidas (N)**.
+   - Switch binário não cobre o caso "ver só lidas" (auditar histórico). Trio segmentado mostra todos contadores ao mesmo tempo e é mais escaneável.
+2. **Adicionar contador em cada `TabsTrigger`** (Todas / Feedback / 1:1 / Avaliação / Outras).
+3. **Contadores reativos cruzados**: 
+   - Contagem de status responde a **categoria + busca** (ignora o próprio status).
+   - Contagem de categoria responde a **status + busca** (ignora a própria categoria).
+   - Evita o anti-padrão "tab diz 5 mas a lista tá vazia".
+4. Estado puramente local (sem query params), alinhado ao restante do app.
 
-**`src/hooks/useTrainings.ts`**
-- `enroll` (sucesso): trocar `announce("Inscrição realizada")` por `setTimeout(() => announce("Matrícula no curso realizada", "assertive"), 120)`.
-- `updateProgress` quando `isComplete`: trocar `announce("Treinamento concluído")` por `setTimeout(() => announce("Treinamento concluído com sucesso", "assertive"), 120)`.
+### Mudanças de código
 
-### Padrão aplicado (mesmo de feedback/notificações)
+**`src/pages/Notificacoes.tsx`**
+- Trocar `onlyUnread: boolean` por `readFilter: "all" | "unread" | "read"`.
+- Computar via `useMemo`:
+  - `statusCounts: { all, unread, read }` aplicando categoria + busca.
+  - `categoryCounts: { all, feedback, oneonone, evaluation, other }` aplicando status + busca.
+- Reescrever `filtered` para usar `readFilter`.
+- Renderizar `ToggleGroup type="single"` (já em `@/components/ui/toggle-group`) com 3 itens: rótulo + `Badge` de contador.
+- Cada `TabsTrigger` recebe `Badge` quando count > 0.
+- Remover `Switch` (e `MailOpen` se não usado em outro lugar — verificar).
 
-```ts
-toast.success("...");
-setTimeout(() => announce("Mensagem clara para SR", "assertive"), 120);
-```
+### Acessibilidade
 
-- `assertive` → cai no `role="alert"` do `LiveAnnouncer`, canal isolado das regiões `polite` (toasts, badges, skeletons).
-- `120ms` → dá ao Sonner tempo de injetar e consumir seu próprio `aria-live="polite"` antes do nosso anúncio entrar.
-- Mensagens reescritas para serem **autoexplicativas fora de contexto visual** (ex: "Reunião 1:1 agendada" em vez de só "1:1 agendada").
+- `ToggleGroup` Radix entrega navegação por seta + `aria-pressed`.
+- Cada toggle tem texto visível + `aria-label` descritivo (`"Mostrar não lidas — 3 notificações"`).
+- Badges de contador `aria-hidden` (número já está no `aria-label`).
+- Mudança de filtro **não** dispara announce (resultado visual imediato; evitar ruído).
 
-### Não-mudanças
+### Não escopo
 
-- **PDI** (`usePDIMutations`): não chama `useAnnounce` hoje. Adicionar pertence a outra iteração — escopo aqui é só elevar o que já está instrumentado.
-- **`updateMeeting`, `addTopic`, `addAction`, `toggleActionCompleted`, `deleteMeeting/Topic/Action`**: ações secundárias sem `announce` atual; manter assim para não saturar o canal assertive (regra: assertive só para criação/conclusão de entidades de alto valor).
-- **`updateObjective`, `deleteObjective`, `deleteKeyResult`**: idem — sem announce, mantemos.
-- **`unenroll`, `submitReview`, `upsertTraining`, `deleteTraining`**: sem announce hoje; fora de escopo.
+- Sem persistência entre sessões (sem localStorage).
+- Sem filtro por data.
+- Sem mudanças no popover do sino — só na página dedicada.
 
 ### Validação
 
-Com leitor de tela ativo:
-1. Criar objetivo em `/metas` → ouvir "Objetivo criado com sucesso" após o toast.
-2. Atualizar progresso de KR → ouvir "Progresso do Key Result atualizado".
-3. Agendar 1:1 em `/1-1` → ouvir "Reunião 1:1 agendada".
-4. Marcar 1:1 como realizada → ouvir "Reunião 1:1 marcada como realizada".
-5. Inscrever-se em curso em `/treinamentos` → ouvir "Matrícula no curso realizada".
-6. Concluir curso (progresso 100%) → ouvir "Treinamento concluído com sucesso".
+1. Abrir `/notificacoes` com 2 notif lidas → "Todas (2) · Não lidas (0) · Lidas (2)" e tabs com contadores.
+2. Marcar uma como não lida → contadores reagem em tempo real.
+3. Alternar "Não lidas" → lista filtra; contadores de categoria refletem o subset.
+4. Digitar busca → todos contadores recalculam.
+5. "Marcar todas como lidas" → "Não lidas" vai a 0, filtro permanece.
 
