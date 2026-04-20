@@ -130,9 +130,14 @@ export function FeedbackForm({ onSent }: { onSent?: () => void }) {
             render={({ field }) => (
               <FormItem className="flex items-center gap-2 space-y-0">
                 <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <Switch
+                    id="feedback-is-public"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    aria-label="Tornar feedback público"
+                  />
                 </FormControl>
-                <Label className="text-sm cursor-pointer">Feedback público</Label>
+                <Label htmlFor="feedback-is-public" className="text-sm cursor-pointer">Feedback público</Label>
               </FormItem>
             )}
           />
