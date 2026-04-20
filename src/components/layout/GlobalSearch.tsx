@@ -57,6 +57,12 @@ function getShortcutLabel() {
   return isMac ? "⌘K" : "Ctrl K";
 }
 
+function getShortcutDLabel() {
+  if (typeof navigator === "undefined") return "Ctrl D";
+  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  return isMac ? "⌘D" : "Ctrl D";
+}
+
 function initials(name: string) {
   return name
     .split(" ")
@@ -135,6 +141,7 @@ export function GlobalSearch() {
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
   const { items: pinnedItems, pin, unpin, isPinned, reorder } = usePinnedSearches();
   const shortcut = useMemo(getShortcutLabel, []);
+  const shortcutD = useMemo(getShortcutDLabel, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -171,6 +178,89 @@ export function GlobalSearch() {
       pin(item);
     }
   };
+
+  const togglePinItem = (item: Omit<RecentItem, "ts">) => {
+    if (isPinned(item.id, item.kind)) {
+      unpin(item.id, item.kind);
+    } else {
+      pin(item);
+    }
+  };
+
+  const pinnableMap = useMemo(() => {
+    const map = new Map<string, Omit<RecentItem, "ts">>();
+    const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+    const add = (value: string, item: Omit<RecentItem, "ts">) => {
+      map.set(normalize(value), item);
+    };
+    pinnedItems.forEach((it) =>
+      add(`fixado ${it.label} ${it.sublabel ?? ""}`, {
+        id: it.id,
+        kind: it.kind,
+        label: it.label,
+        sublabel: it.sublabel,
+        path: it.path,
+      }),
+    );
+    if (data) {
+      data.profiles.forEach((p) =>
+        add(`colaborador ${p.full_name} ${p.job_title ?? ""} ${p.department ?? ""}`, {
+          id: p.id,
+          kind: "profile",
+          label: p.full_name,
+          sublabel: p.job_title ?? undefined,
+          path: `/feedback?to=${p.id}`,
+        }),
+      );
+      data.objectives.forEach((o) =>
+        add(`objetivo ${o.title} ${o.period} ${o.scope}`, {
+          id: o.id,
+          kind: "objective",
+          label: o.title,
+          sublabel: `${o.period} · ${o.scope}`,
+          path: `/metas?highlight=${o.id}`,
+        }),
+      );
+      data.feedbacks.forEach((f) =>
+        add(`feedback ${f.message} ${f.from_name ?? ""} ${f.to_name ?? ""} ${f.type}`, {
+          id: f.id,
+          kind: "feedback",
+          label: f.message,
+          sublabel: `${f.from_name ?? "?"} → ${f.to_name ?? "?"} · ${f.type}`,
+          path: `/feedback?id=${f.id}`,
+        }),
+      );
+      data.trainings.forEach((t) =>
+        add(`treinamento ${t.title} ${t.type}`, {
+          id: t.id,
+          kind: "training",
+          label: t.title,
+          sublabel: `${t.type}${t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}`,
+          path: `/treinamentos?id=${t.id}`,
+        }),
+      );
+    }
+    return map;
+  }, [pinnedItems, data]);
+
+  // Cmd/Ctrl+D toggles pin on the currently selected cmdk item
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "d") return;
+      const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
+      if (!selected) return;
+      const value = selected.getAttribute("data-value");
+      if (!value) return;
+      const normalized = value.toLowerCase().replace(/\s+/g, " ").trim();
+      const item = pinnableMap.get(normalized);
+      if (!item) return;
+      e.preventDefault();
+      togglePinItem(item);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, pinnableMap, isPinned, pin, unpin]);
 
   const recentIconFor = (kind: RecentKind) => {
     switch (kind) {
@@ -591,7 +681,7 @@ export function GlobalSearch() {
           <span>
             {isCommandMode
               ? "↑↓ navegar · ↵ executar · esc fechar"
-              : "Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir"}
+              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD} fixar`}
           </span>
           <span className="hidden sm:inline">Atalho: {shortcut}</span>
         </div>
