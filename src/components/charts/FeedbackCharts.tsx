@@ -8,11 +8,11 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  CartesianGrid,
   LineChart,
   Line,
   Legend,
 } from "recharts";
+import { CartesianGrid } from "./recharts-fixes";
 import type { FeedbackWithRelations } from "@/hooks/useFeedbacks";
 
 const TYPE_LABEL: Record<string, string> = {

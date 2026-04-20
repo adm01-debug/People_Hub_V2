@@ -3,11 +3,11 @@ import {
   Area,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import { CartesianGrid } from "./recharts-fixes";
 
 export interface FeedbackTrendDatum {
   month: string;
