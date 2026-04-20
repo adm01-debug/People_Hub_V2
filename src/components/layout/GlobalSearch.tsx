@@ -453,6 +453,15 @@ export function GlobalSearch() {
                             {f.from_name ?? "?"} → {f.to_name ?? "?"} · {f.type}
                           </span>
                         </div>
+                        <PinToggleButton
+                          item={{
+                            id: f.id,
+                            kind: "feedback",
+                            label: f.message,
+                            sublabel: `${f.from_name ?? "?"} → ${f.to_name ?? "?"} · ${f.type}`,
+                            path: `/feedback?id=${f.id}`,
+                          }}
+                        />
                       </CommandItem>
                     ))}
                   </CommandGroup>
