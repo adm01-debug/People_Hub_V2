@@ -2,6 +2,7 @@ import { useEffect, useId, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import { createRealtimeChannel } from "@/lib/realtime";
 import type { PDIAction, PDIPlan } from "./pdi.types";
 
 export type { PDIAction, PDIPlan };
@@ -54,15 +55,10 @@ export function usePDIList() {
 
   useEffect(() => {
     if (!user) return;
-    const channel = supabase
-      .channel(`pdi-list-rt-${user.id}-${channelId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "pdi_plans" }, () => fetchAll())
-      .on("postgres_changes", { event: "*", schema: "public", table: "pdi_actions" }, () => fetchAll())
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          console.warn("[pdi-list] realtime subscribe status:", status);
-        }
-      });
+    const channel = createRealtimeChannel(`pdi-list-rt-${user.id}-${channelId}`, [
+      { table: "pdi_plans", onChange: () => fetchAll() },
+      { table: "pdi_actions", onChange: () => fetchAll() },
+    ]);
     return () => {
       supabase.removeChannel(channel);
     };
