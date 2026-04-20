@@ -1,3 +1,4 @@
+import * as React from "react";
 import {
   Target,
   MessageSquare,
@@ -325,7 +326,15 @@ interface KpiCardProps {
   tone: "primary" | "success" | "warning" | "info";
 }
 
-function KpiCard({ loading, icon: Icon, label, value, sub, tone }: KpiCardProps) {
+/**
+ * KpiCard — wrapped in forwardRef so it can safely receive refs from
+ * animation libs, tooltips, or future composition without triggering
+ * "Function components cannot be given refs" warnings.
+ */
+const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
+  { loading, icon: Icon, label, value, sub, tone },
+  ref,
+) {
   const toneMap = {
     primary: { bg: "bg-primary-light", text: "text-primary" },
     success: { bg: "bg-success-light", text: "text-success" },
@@ -335,6 +344,7 @@ function KpiCard({ loading, icon: Icon, label, value, sub, tone }: KpiCardProps)
   const t = toneMap[tone];
   return (
     <Card
+      ref={ref}
       role="article"
       aria-label={`${label}: ${value}`}
       className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
@@ -357,7 +367,7 @@ function KpiCard({ loading, icon: Icon, label, value, sub, tone }: KpiCardProps)
       </CardContent>
     </Card>
   );
-}
+});
 
 function EmptyState({
   icon,
