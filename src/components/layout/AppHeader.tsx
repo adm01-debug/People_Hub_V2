@@ -64,6 +64,23 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <NotificationsBell />
 
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleToggleHighContrast}
+          aria-pressed={highContrast}
+          aria-label={
+            highContrast
+              ? "Alto contraste: ativado. Desativar"
+              : "Alto contraste: desativado. Ativar"
+          }
+        >
+          {highContrast ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          <span className="sr-only">
+            Alto contraste {highContrast ? "ativado" : "desativado"}
+          </span>
+        </Button>
+
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
