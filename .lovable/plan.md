@@ -1,49 +1,53 @@
 
 
-## Próxima etapa: anúncios de acessibilidade nos módulos críticos
+## Botão "Marcar como não lida" em notificações
 
-Expandir o uso de `useAnnounce` para as ações principais dos módulos que ainda não verbalizam confirmação/erro a leitores de tela, espelhando o padrão já consolidado em `useFeedbacks` ("Feedback enviado") e `useNotifications` ("Nova notificação: ...").
+Permitir reverter o estado de leitura de uma notificação tanto no popover do sino quanto na página `/notificacoes`.
 
-### Módulos a cobrir
+### 1. Hook `src/hooks/useNotifications.ts`
 
-| Hook | Ação | Anúncio polite | Anúncio assertive (erro) |
-|---|---|---|---|
-| `useObjectiveMutations` | Criar objetivo | "Objetivo criado" | "Erro ao criar objetivo" |
-| `useObjectiveMutations` | Atualizar progresso de KR | "Progresso atualizado" | "Erro ao atualizar progresso" |
-| `useOneOnOneMutations` | Agendar 1:1 | "1:1 agendada" | "Erro ao agendar 1:1" |
-| `useOneOnOneMutations` | Concluir 1:1 | "1:1 concluída" | — |
-| `usePDIMutations` | Criar plano PDI | "Plano PDI criado" | "Erro ao criar plano" |
-| `usePDIMutations` | Concluir ação PDI | "Ação concluída" | — |
-| `useTrainings` | Inscrever em treinamento | "Inscrição realizada" | "Erro na inscrição" |
-| `useTrainings` | Concluir treinamento | "Treinamento concluído" | — |
-| `useEvaluationDetail` | Submeter avaliação | "Avaliação enviada" | "Erro ao enviar avaliação" |
-| `useClimate` | Responder pesquisa de clima | "Resposta registrada" | "Erro ao registrar resposta" |
+Adicionar função `markAsUnread(id: string)`:
+```ts
+const markAsUnread = async (id: string) => {
+  const { error } = await supabase.from("notifications").update({ read: false }).eq("id", id);
+  if (error) console.warn("useNotifications.markAsUnread error:", error.message);
+};
+```
+Expor no retorno do hook ao lado de `markAsRead` e `markAllAsRead`.
 
-### Padrão de implementação (idêntico ao já usado)
+RLS já permite (`Update own notifications` cobre qualquer mudança em `read`). Sem migração.
 
-Em cada hook listado:
-1. Importar `useAnnounce` de `@/hooks/useAnnounce`.
-2. Chamar `const announce = useAnnounce()` no topo.
-3. Após cada `await supabase.…` bem-sucedido → `announce("<mensagem polite>")`.
-4. Em `catch` ou ramo de erro com `toast.error` → `announce("<mensagem>", "assertive")`.
+### 2. `src/components/notifications/NotificationsBell.tsx`
 
-Sem mudança de assinatura, sem alteração de UI visual — apenas adição de chamadas a `announce`.
+- Trocar o `<button>` da notificação por um wrapper com **dois alvos clicáveis**:
+  - Área principal (texto + ícone): mantém comportamento atual (`handleClick` → marca como lida + navega).
+  - Botão de ação no canto direito (visível em hover ou sempre, com ícone `Mail`/`MailOpen` de `lucide-react`): alterna leitura sem navegar.
+- Implementação: usar `<div>` container + `<button>` interno para a ação, com `e.stopPropagation()` no handler de toggle para não disparar o clique externo.
+- `aria-label` dinâmico: "Marcar como não lida" / "Marcar como lida".
+- Anunciar via `useAnnounce`: "Notificação marcada como não lida" / "Notificação marcada como lida".
+
+### 3. `src/pages/Notificacoes.tsx`
+
+- Mesma abordagem: cada `<li>` ganha um botão de ação à direita (ícone `MailOpen` se lida, `Mail` se não lida) que chama `markAsRead`/`markAsUnread` conforme o estado.
+- `stopPropagation` para não acionar o clique do item (que navega/marca como lida).
+- Visível sempre em mobile (sem hover); em desktop pode usar `opacity-0 group-hover:opacity-100 focus:opacity-100` para discrição.
+- Anúncio via `useAnnounce` espelhando o sino.
+
+### Acessibilidade
+
+- Botão com `aria-label` claro e estado refletido em `aria-pressed` (ou label dinâmico, escolha label dinâmico para simplicidade e consistência com o resto do app).
+- `useAnnounce` para feedback ao leitor de tela.
+- Foco do teclado: o botão de ação é separado do alvo principal, ambos tabuláveis.
 
 ### Sem mudanças
 
-- `LiveAnnouncer.tsx`, `useAnnounce.ts`, `live-announcer-context.ts` — infraestrutura já completa.
-- Componentes de UI, formulários, schemas, RLS, migrações.
-- Toasts visuais continuam funcionando como hoje (anúncio é complementar, não substitutivo).
+- RLS, schema, migrações, `notify_user`, `LiveAnnouncer`, `useAnnounce`.
+- Comportamento existente de "Marcar todas" e clique para navegar.
 
 ### Validação
 
-- Smoke test existente (`routes-smoke.test.tsx`) continua passando.
-- Teste manual com VoiceOver/NVDA: cada ação acima deve ser verbalizada em até 1s após confirmação do servidor.
-- Console limpo, sem warnings novos.
-
-### Notas técnicas
-
-- `useAnnounce` retorna no-op fora de `<LiveAnnouncer>`, então hooks usados em testes sem provider não quebram.
-- Cooldown/dedup não é necessário aqui (ações são disparadas por gesto explícito do usuário, não por stream realtime).
-- Mensagens em português, curtas (<40 chars), sem pontuação final para fluidez do TTS.
+- Clicar em uma notificação não lida → fica lida (comportamento atual preservado).
+- Clicar no novo botão de uma notificação lida → volta a ser não lida; badge do sino incrementa; leitor anuncia mudança.
+- Clicar no botão de uma não lida (sem navegar) → fica lida; badge decrementa; sem navegação.
+- Funciona idêntico no popover e na página `/notificacoes`.
 
