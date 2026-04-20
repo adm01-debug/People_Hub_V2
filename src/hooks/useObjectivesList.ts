@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useId, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
@@ -8,6 +8,7 @@ export type { Objective, KeyResult, KRUpdate, ObjectiveScope, ObjectiveStatus } 
 
 export function useObjectivesList(filters?: { scope?: "mine" | "team" | "company" | "all"; period?: string }) {
   const { user } = useAuth();
+  const channelId = useId();
   const [objectives, setObjectives] = useState<Objective[]>([]);
   const [periods, setPeriods] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,7 +48,7 @@ export function useObjectivesList(filters?: { scope?: "mine" | "team" | "company
   useEffect(() => {
     if (!user) return;
     const ch = supabase
-      .channel(`objectives-rt-${user.id}`)
+      .channel(`objectives-rt-${user.id}-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_result_updates" }, () => fetchAll())
@@ -59,7 +60,7 @@ export function useObjectivesList(filters?: { scope?: "mine" | "team" | "company
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [user, filters?.scope, filters?.period, fetchAll]);
+  }, [user, filters?.scope, filters?.period, fetchAll, channelId]);
 
   return { objectives, periods, loading, refetch: fetchAll };
 }
