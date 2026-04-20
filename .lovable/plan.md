@@ -1,46 +1,40 @@
 
-Audit log para ações admin sensíveis. Triggers AFTER no banco capturam tudo automaticamente — não dá pra burlar via cliente.
+Read-only mode — não posso executar browser tools. Vou apresentar o plano de teste E2E que executarei após aprovação.
 
-## Esquema
+## Plano de teste
 
-**Tabela `public.security_audit_log`** (append-only):
-- `id uuid pk`
-- `actor_id uuid` (auth.uid() no momento da ação; null se sistema)
-- `actor_email text` (snapshot via `get_my_email()` ou lookup)
-- `action text` — `role_granted`, `role_revoked`, `feedback_deleted`, `profile_updated_by_other`
-- `target_table text`, `target_id uuid`
-- `target_user_id uuid` (quando aplicável: dono do recurso afetado)
-- `old_data jsonb`, `new_data jsonb` (diff completo da row)
-- `created_at timestamptz default now()`
+### Desktop (1280x720)
+1. `navigate_to_sandbox` → `/dashboard` (login se necessário; parar e avisar se cair em /auth).
+2. `read_console_logs` baseline.
+3. `act` press `Meta+k` (e fallback `Control+k`) → screenshot para confirmar que o `CommandDialog` abriu.
+4. `act` type "ana" (ou primeiro nome conhecido — se index vazio, tentar "a" só pra acionar resultados).
+5. `observe` para listar items renderizados no grupo "Colaboradores".
+6. `act` press `ArrowDown` 1–2x → screenshot (confirmar item selecionado via `data-selected=true`).
+7. `act` press `Enter`.
+8. `get_url` → confirmar redirecionou para `/feedback?to=<uuid>`.
+9. `read_console_logs` (procurar erros do índice / supabase).
 
-**RLS**:
-- SELECT: só admin (`has_role(auth.uid(),'admin')`).
-- INSERT: `WITH CHECK false` — só triggers SECURITY DEFINER escrevem.
-- UPDATE/DELETE: bloqueado (sem policy) → append-only garantido.
+### Mobile (390x844)
+1. `set_viewport_size` 390x844.
+2. `navigate_to_sandbox` `/dashboard`.
+3. Screenshot do header — confirmar que botão de busca aparece como ícone (label "Buscar..." escondido em <sm).
+4. `act` click no botão de busca (aria-label "Abrir busca global").
+5. `act` type parte do nome → `observe` resultados.
+6. `act` tap no primeiro resultado (em mobile não testar setas — não é fluxo real de toque).
+7. `get_url` → confirmar navegação.
+8. Screenshot final.
 
-## Triggers (SECURITY DEFINER, search_path=public)
+### Critérios de sucesso
+- Atalho abre o dialog em desktop.
+- Resultados de "Colaboradores" aparecem ao digitar.
+- ArrowDown muda seleção; Enter navega para `/feedback?to=<id>`.
+- Em mobile: botão-ícone abre dialog, tap em item navega.
+- Sem erros no console relacionados a `useGlobalSearchIndex` ou supabase.
 
-1. **`audit_user_roles`** — AFTER INSERT/DELETE em `user_roles` → grava `role_granted` / `role_revoked` com `target_user_id = NEW/OLD.user_id`, `new_data`/`old_data` com `{role}`.
-2. **`audit_feedback_delete`** — AFTER DELETE em `feedbacks` → grava `feedback_deleted` com snapshot completo. `target_user_id = OLD.to_id`.
-3. **`audit_profile_update_by_other`** — AFTER UPDATE em `profiles` quando `auth.uid() <> OLD.id` (ou seja, admin editando outro) → grava `profile_updated_by_other` com diff (`old_data`/`new_data` só dos campos alterados via `to_jsonb` filtrado).
+### Fallbacks
+- Se `Meta+k` não disparar (focus issues), clicar no botão da `GlobalSearch` como alternativa e reportar.
+- Se não houver perfis no índice, reportar que o teste de seleção ficou vazio (ainda valida abertura/atalho/UX).
+- Se cair em /auth, parar e pedir login ao usuário.
 
-Função utilitária `log_security_event(...)` que faz o INSERT — chamada por todos os triggers.
-
-## UI (mínima, só pra admin)
-
-- Nova aba **"Auditoria"** em `src/pages/Configuracoes.tsx` (visível só se `hasRole('admin')`).
-- Tabela paginada (últimos 100, ordem desc): timestamp, actor (email), action (badge colorido), target, ver detalhes (dialog com JSON formatado de old/new).
-- Hook `useSecurityAuditLog` (react-query, fetch direto da tabela — RLS já garante acesso só pra admin).
-
-## Validação
-
-- Admin altera role de alguém → log aparece com `role_granted`/`role_revoked`.
-- Admin exclui feedback → log com snapshot.
-- Admin edita perfil alheio → log com diff; auto-edição **não** loga (filtrada por `auth.uid() <> OLD.id`).
-- Colaborador comum tentando `SELECT` na tabela → bloqueado por RLS.
-- Tentativa de `INSERT`/`UPDATE`/`DELETE` direto → bloqueado.
-
-## Notas técnicas
-
-- Triggers AFTER (não BEFORE) — se a ação reverter, o log também reverte (mesma transação). Aceitável: queremos consistência, não log de tentativas falhas (essas seriam outro mecanismo).
-- Nada de PII além do já existente no schema. `actor_email` é snapshot pra sobreviver à exclusão futura do perfil.
+### Reporte final
+- Resumo do que foi testado, screenshots-chave, URLs visitadas, qualquer bug encontrado (com fix se trivial e read-only permitir apenas reportar).
