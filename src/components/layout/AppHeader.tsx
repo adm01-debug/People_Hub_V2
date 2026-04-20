@@ -18,8 +18,14 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme, highContrast, toggleHighContrast } = useTheme();
+  const announce = useAnnounce();
   const isDark = resolvedTheme === "dark";
+
+  const handleToggleHighContrast = () => {
+    toggleHighContrast();
+    announce(`Alto contraste ${!highContrast ? "ativado" : "desativado"}`);
+  };
 
   const themeLabel =
     theme === "system" ? "sistema" : theme === "dark" ? "escuro" : "claro";
