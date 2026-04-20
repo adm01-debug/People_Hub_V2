@@ -58,7 +58,11 @@ export function useEvaluationsList() {
       .channel(`evaluations-list-rt-${user.id}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "evaluations" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "evaluation_ratings" }, () => fetchAll())
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          console.warn(`[evaluations-list-rt-${user.id}] realtime subscribe status:`, status);
+        }
+      });
     return () => {
       supabase.removeChannel(channel);
     };

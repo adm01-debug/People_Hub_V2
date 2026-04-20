@@ -51,7 +51,11 @@ export function useObjectivesList(filters?: { scope?: "mine" | "team" | "company
       .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_result_updates" }, () => fetchAll())
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          console.warn(`[objectives-rt-${user.id}] realtime subscribe status:`, status);
+        }
+      });
     return () => {
       supabase.removeChannel(ch);
     };
