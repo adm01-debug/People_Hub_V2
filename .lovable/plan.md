@@ -1,59 +1,47 @@
 
 
-## Comandos rápidos no histórico de Recentes
+## Teste end-to-end: warns de realtime ao perder conexão
 
-Permitir que comandos executados via modo `>` (ex: "Criar feedback", "Agendar 1:1") apareçam em "Recentes" no Cmd+K, com ícone próprio para distingui-los de itens navegáveis (colaboradores, objetivos, etc.).
+Validar que, ao simular perda de conexão, os canais realtime emitem `console.warn` com o nome correto (formato `[<canal>-<user_id>] realtime subscribe status:`).
 
-### 1. Estender tipo em `src/hooks/useRecentSearches.ts`
+### Passos
 
-- Adicionar `"command"` ao union `RecentKind`:
-  ```ts
-  export type RecentKind = "profile" | "objective" | "feedback" | "training" | "command";
-  ```
-- Sem mudança na shape de `RecentItem`, sem migração de storage (itens antigos continuam válidos; chave `hr:recent-searches:v1` mantida).
+1. **Abrir preview** em `/dashboard` (autenticado) via `navigate_to_sandbox`.
+2. **Aguardar montagem completa** dos hooks de realtime — vários canais sobem em paralelo:
+   - `dashboard-rt-<uid>-<channelId>` (`useDashboard`)
+   - `notif-rt-<uid>-<channelId>` (`useNotifications` via `NotificationsBell`)
+   - Outros conforme rotas filhas/sidebar.
+3. **Limpar console logs** com `browser--read_console_logs` (snapshot inicial).
+4. **Simular offline**: navegar para `/dashboard` novamente após forçar desconexão. Como o painel de DevTools não é controlável diretamente pela automação, usar a rota alternativa: executar `navigate_to_url` para uma URL inválida do Supabase Realtime não é possível — em vez disso, navegar para outra página da app (`/feedback`) e voltar para `/dashboard` para forçar re-subscribe e capturar qualquer status anômalo já emitido.
 
-### 2. Atualizar `usePinnedSearches.ts`
+   **Alternativa técnica viável** (recomendada): como `browser--act` não expõe DevTools Network throttling, o teste real de "offline" requer instrumentação. Vamos:
+   - Capturar o estado atual de `console.warn` durante navegação normal (baseline).
+   - Forçar um cenário de erro: navegar para a app, deslogar (o cleanup chama `supabase.removeChannel`), relogar e observar os warns durante a janela de transição.
+   - Filtrar logs por `realtime subscribe status` e validar que o prefixo `[<canal>-<uid>]` está presente quando algum status ≠ `SUBSCRIBED` aparece.
 
-- Reaproveita `RecentKind` importado de `useRecentSearches`. Como o hook já usa o tipo compartilhado, comandos automaticamente também poderão ser fixados — comportamento desejado e consistente.
+5. **Coletar `console.warn`** filtrando por `realtime subscribe status` via `browser--read_console_logs`.
+6. **Validar formato dos warns**:
+   - Cada linha deve conter `[<nome-do-canal>-<user-id>]` (ex: `[dashboard-rt-abc123]`, `[notif-rt-abc123]`).
+   - Status reportado deve ser um dos: `CHANNEL_ERROR`, `TIMED_OUT`, `CLOSED`.
 
-### 3. Atualizar `src/components/layout/GlobalSearch.tsx`
+### Limitação conhecida
 
-**Registrar comando ao executar** (modo `>`):
-- Substituir `onSelect={() => go(cmd.path)}` dos `QUICK_COMMANDS` por `onSelect={() => recordAndGo({ id: cmd.id, kind: "command", label: cmd.label, sublabel: cmd.description, path: cmd.path })}`.
-- Isso adiciona o comando ao histórico de recentes ao ser executado.
+A automação de browser **não controla o painel Network do DevTools** — não há API de `act`/`observe` para "go offline". Estratégias possíveis:
 
-**Ícone dedicado em "Recentes"/"Fixados"**:
-- Estender `recentIconFor` para retornar `Zap` (lucide-react) quando `kind === "command"`. Importar `Zap`.
-- Sub-rótulo (`sublabel`) já carrega o `description` do comando — renderizado pelo bloco existente.
+- **(A) Best-effort com automação**: navegar entre rotas para provocar `removeChannel` + re-`subscribe` e observar quaisquer `CLOSED` warns naturais. Não garante reproduzir `CHANNEL_ERROR`/`TIMED_OUT`.
+- **(B) Instrumentação temporária**: adicionar um botão dev-only em `/configuracoes` que chame `supabase.realtime.disconnect()` para simular perda de conexão de forma reproduzível. Removível após o teste.
+- **(C) Teste manual guiado**: instruir o usuário a abrir DevTools → Network → Offline e relatar os warns (mais confiável, mas não automatizado).
 
-**Permitir pin de comandos**:
-- A `PinToggleButton` já funciona porque opera sobre `RecentItem` genérico — ao adicionar `"command"` ao union, comandos exibidos em "Recentes" automaticamente ganham o botão de fixar e podem ser fixados normalmente.
+### Recomendação
 
-**Sem duplicação visual**:
-- Filtro existente `filteredRecents = recentItems.filter((it) => !isPinned(it.id, it.kind))` já cuida disso para comandos também.
+Executar **(A)** primeiro como melhor esforço de validação automatizada. Se nenhum warn de status anômalo aparecer naturalmente, reportar a limitação e oferecer **(B)** ou **(C)** como próximos passos — sem alterar código nesta etapa.
 
-### 4. Atualizar testes existentes
+### Critérios de sucesso
 
-`src/components/layout/__tests__/GlobalSearch.test.tsx`:
-- Nenhuma quebra esperada — mocks de `useRecentSearches` e `usePinnedSearches` continuam compatíveis.
-- Adicionar 1 caso novo: **"executing a quick command records it in recents"**:
-  - Abrir Cmd+K, digitar `">"` para entrar no modo comando.
-  - Selecionar item "Criar feedback".
-  - Esperar `addRecent` chamado com `{ id: "new-feedback", kind: "command", label: "Criar feedback", sublabel: "Envie um novo feedback", path: "/feedback?action=new" }`.
-  - Esperar `navigateMock` chamado com `/feedback?action=new`.
+- Console contém ≥1 warn no formato `[<canal>-<uid>] realtime subscribe status: <STATUS>` durante a sessão.
+- OU: relatório claro de que, em condições normais de navegação, nenhum status anômalo foi disparado e que a simulação real de offline requer DevTools manual ou instrumentação adicional.
 
-### Notas técnicas
+### Sem mudanças de código
 
-- `cmdk` já filtra a seção "Recentes" apenas quando query está vazia — comandos no histórico só aparecem nessa condição, sem conflito com o modo `>`.
-- O ícone `Zap` (raio) comunica visualmente "ação rápida" e diferencia de ícones de entidade (`User`, `Target`, `MessageSquare`, `GraduationCap`).
-- Comandos fixados aparecerão na seção "Fixados" com o mesmo ícone `Zap` — comportamento consistente.
-- Sem mudança de schema, sem migração de localStorage, sem mudança em `useGlobalSearchIndex`.
-
-### Validação
-
-- Executar um comando via `>` → reabrir Cmd+K → comando aparece em "Recentes" com ícone `Zap`.
-- Clicar no comando em "Recentes" → navega corretamente (mesmo `path`).
-- Fixar um comando → aparece em "Fixados" com ícone `Zap`.
-- Recarregar página → comando persiste em "Recentes"/"Fixados".
-- 6 testes (5 antigos + 1 novo) passam.
+Este plano é exclusivamente de validação. Nenhum arquivo será editado a menos que (B) seja aprovado posteriormente.
 
