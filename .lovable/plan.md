@@ -1,23 +1,39 @@
 
-Read-only mode — preciso de browser tools para teste manual. Plano curto:
+Trivial. Mock supabase já existe, NotificationsBell e Notificacoes ambos chamam `useNotifications` que cria channel com `useId()` único — bug original era IDs duplicados. Teste vai montar os dois juntos e asseverar que `supabase.channel` foi chamado com 2 IDs distintos.
 
-## Teste manual /notificacoes
+# Plano — Teste de regressão: canais realtime únicos
 
-1. `navigate_to_sandbox` em `/` (1280×800). Se cair em `/auth`, parar e pedir login.
-2. `read_console_logs` baseline.
-3. `observe` sino de notificações no header → `act` click.
-4. `screenshot` popover aberto. Verificar render sem ErrorBoundary.
-5. `act` click em "Ver todas" → confirma navegação para `/notificacoes`.
-6. `screenshot` da página completa.
-7. Testar filtros sequencialmente:
-   - Tab "Feedback" → screenshot
-   - Tab "1:1" → screenshot
-   - Tab "Avaliação" → screenshot
-   - Tab "Outras" → screenshot
-   - Tab "Todas" → voltar
-   - Toggle "Apenas não lidas" on/off
-   - Digitar "teste" no campo busca → screenshot
-8. `read_console_logs` final, filtrar por "error" e por "Algo deu errado".
-9. Reportar tabela: passo | resultado (✅/❌) | observação. Se aparecer "Algo deu errado" ou erro de console, listar stack e sugerir fix (sem aplicar — modo plano; se aprovado, mudo para default mode pra corrigir).
+## Arquivo novo
+`src/test/regressions/notifications-channel.test.tsx`
 
-Sem ações destrutivas. Não vou marcar notificações como lidas (pode alterar dados reais do usuário) — apenas leitura/navegação/filtros.
+## O que testa
+1. Limpa `supabaseMock.channel.mock.calls`.
+2. Renderiza dentro do mesmo provider tree:
+   ```tsx
+   <>
+     <NotificationsBell />
+     <Notificacoes />
+   </>
+   ```
+3. Aguarda `loading=false` (waitFor).
+4. Coleta todos os nomes de canal passados em `supabase.channel(name)`.
+5. Filtra os que começam com `notif-rt-`.
+6. Asserts:
+   - Pelo menos 2 canais criados (um por hook).
+   - Todos os nomes são únicos (`new Set(names).size === names.length`).
+   - Cada nome bate com regex `/^notif-rt-test-user-id-:?.+/` (userId + useId).
+
+## Por que funciona
+- `useId()` gera ID estável e único por instância de hook → dois mounts simultâneos = dois IDs diferentes.
+- Se alguém reverter para canal estático (ex.: `notif-rt-${userId}`), o teste falha imediatamente.
+
+## Setup já pronto
+- `src/test/mocks/supabase.ts` expõe `supabaseMock.channel` como `vi.fn`.
+- `src/test/mocks/auth.tsx` mocka user com `id: "test-user-id"`.
+- `renderWithProviders` cobre Router/Query/Theme/Tooltip.
+
+## Validação
+Rodar `npx vitest run src/test/regressions` → 1 teste, deve passar.
+
+## Modo
+Default (1 arquivo novo + rodar vitest).
