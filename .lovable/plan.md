@@ -1,57 +1,46 @@
 
 
-## Validação inline de datas no formulário de Novo PDI
+## QA manual — fluxo Agendar 1:1
 
-### Comportamento
+Abrir o preview, agendar uma 1:1 e validar três pontos:
 
-- Se `end < start`, mostrar mensagem inline em vermelho abaixo do campo "Fim": **"A data de fim deve ser igual ou posterior ao início."**
-- Botão "Criar PDI" fica desabilitado enquanto a validação falha (além das condições já existentes: `!title || !start || !end`).
-- Mensagem some assim que o usuário corrige (qualquer alteração em `start` ou `end`).
+### Roteiro
 
-### Mudanças
-
-**`src/components/pdi/PDIPlanForm.tsx`**
-
-1. Derivar flag de erro:
-   ```tsx
-   const dateRangeInvalid = !!(start && end && end < start);
+1. `navigate_to_sandbox` em `/oneonone`.
+2. Clicar **"Agendar 1:1"** (header).
+3. No diálogo:
+   - Selecionar primeiro liderado disponível no `NativeSelect`.
+   - Abrir `DatePicker` de **Data** → confirmar que o calendário renderiza e é interativo dentro do diálogo.
+   - Escolher dia **22** do mês corrente (ou próximo mês se 22 já passou e for inválido).
+   - Manter hora `14:00` e duração `30 min`.
+   - Submeter **Agendar**.
+4. Confirmar diálogo fecha e card aparece na aba **Próximas**.
+5. `screenshot` da aba Próximas mostrando o card.
+6. Validar via banco que `scheduled_at` está no dia **22** local (não 21):
+   ```sql
+   select id, scheduled_at, scheduled_at at time zone 'America/Sao_Paulo' as local_ts
+   from one_on_ones
+   order by created_at desc limit 1;
    ```
+   Componente local de `local_ts` deve ser `22`.
 
-2. No campo "Fim", logo abaixo do `<DatePicker>`, renderizar condicionalmente:
-   ```tsx
-   {dateRangeInvalid && (
-     <p id="pdi-end-error" role="alert" className="text-xs text-destructive">
-       A data de fim deve ser igual ou posterior ao início.
-     </p>
-   )}
-   ```
+### Critérios de sucesso
 
-3. Adicionar `aria-invalid={dateRangeInvalid}` e `aria-describedby="pdi-end-error"` (quando inválido) ao `DatePicker` de fim — para leitores de tela.
+- Calendário abre e responde a clique (regressão `pointer-events-auto`).
+- Card visível em "Próximas" com data formatada como dia 22.
+- `scheduled_at at time zone 'America/Sao_Paulo'` retorna dia 22 — sem shift.
 
-4. Estender o `disabled` do botão submit:
-   ```tsx
-   disabled={saving || !title || !start || !end || dateRangeInvalid}
-   ```
+### Plano B (se preview exigir login)
 
-5. Guard duplo no `handleSubmit` (defesa contra submit programático):
-   ```tsx
-   if (!start || !end || end < start) return;
-   ```
-
-### Reforço já existente
-
-O `DatePicker` de fim já recebe `disabledDates={start ? (date) => date < start : undefined}`, o que impede a seleção via calendário. A validação adicionada cobre o caso em que o usuário troca o `start` **depois** de já ter escolhido um `end` válido — cenário em que o `end` antigo fica órfão e inválido sem o calendário ser reaberto.
+Parar e pedir ao usuário que faça login no preview, depois retomar o roteiro.
 
 ### Não escopo
 
-- Não alterar `PDIActionForm` (campo único de prazo, sem range).
-- Não validar datas no passado (negócio pode querer registrar PDI retroativo).
-- Não usar `react-hook-form` / `zod` — formulário é controlado e simples; introduzir framework aqui seria over-engineering.
+- Não testar edição/conclusão da 1:1.
+- Não criar liderado se a conta não tiver — nesse caso reporto bloqueio.
+- Não rodar suíte de testes automatizados (esse fluxo é manual no preview, conforme pedido).
 
-### Validação manual
+### Limpeza
 
-1. Abrir "Novo PDI" → escolher início = 22/04, fim = 25/04 → sem erro, botão habilitado.
-2. Trocar início para 26/04 (fim 25/04 fica órfão) → mensagem aparece, botão desabilita.
-3. Ajustar fim para 27/04 → mensagem some, botão habilita.
-4. Selecionar mesmo dia para início e fim → válido (igual permitido).
+Após validar, deletar a 1:1 de teste pelo próprio card (botão excluir do `OneOnOneCard`) para não poluir o ambiente.
 
