@@ -1,40 +1,51 @@
 
-Read-only mode — não posso executar browser tools. Vou apresentar o plano de teste E2E que executarei após aprovação.
+Highlight visual ao chegar via busca global em `/metas?highlight=ID`, `/feedback?id=ID`, `/treinamentos?id=ID`.
 
-## Plano de teste
+## Abordagem
 
-### Desktop (1280x720)
-1. `navigate_to_sandbox` → `/dashboard` (login se necessário; parar e avisar se cair em /auth).
-2. `read_console_logs` baseline.
-3. `act` press `Meta+k` (e fallback `Control+k`) → screenshot para confirmar que o `CommandDialog` abriu.
-4. `act` type "ana" (ou primeiro nome conhecido — se index vazio, tentar "a" só pra acionar resultados).
-5. `observe` para listar items renderizados no grupo "Colaboradores".
-6. `act` press `ArrowDown` 1–2x → screenshot (confirmar item selecionado via `data-selected=true`).
-7. `act` press `Enter`.
-8. `get_url` → confirmar redirecionou para `/feedback?to=<uuid>`.
-9. `read_console_logs` (procurar erros do índice / supabase).
+Hook reusável `useHighlightFromQuery(paramNames: string[])` em `src/hooks/useHighlightFromQuery.ts`:
+- Lê `useSearchParams`, retorna o primeiro id encontrado entre os params dados.
+- Effect: quando id muda e existe, espera próximo frame, busca `document.getElementById(\`hl-\${id}\`)`, faz `scrollIntoView({behavior:'smooth', block:'center'})`, adiciona classe `ring-highlight` por 2.5s, depois remove.
+- Limpa o param da URL após disparar (replace state) para não re-disparar em re-render.
 
-### Mobile (390x844)
-1. `set_viewport_size` 390x844.
-2. `navigate_to_sandbox` `/dashboard`.
-3. Screenshot do header — confirmar que botão de busca aparece como ícone (label "Buscar..." escondido em <sm).
-4. `act` click no botão de busca (aria-label "Abrir busca global").
-5. `act` type parte do nome → `observe` resultados.
-6. `act` tap no primeiro resultado (em mobile não testar setas — não é fluxo real de toque).
-7. `get_url` → confirmar navegação.
-8. Screenshot final.
+CSS em `src/index.css`: classe utilitária
+```css
+.ring-highlight { @apply ring-2 ring-primary ring-offset-2 ring-offset-background rounded-lg transition-all; animation: highlight-pulse 2.5s ease-out; }
+@keyframes highlight-pulse { 0%,100%{box-shadow:0 0 0 0 hsl(var(--primary)/0)} 30%{box-shadow:0 0 0 6px hsl(var(--primary)/0.35)} }
+```
 
-### Critérios de sucesso
-- Atalho abre o dialog em desktop.
-- Resultados de "Colaboradores" aparecem ao digitar.
-- ArrowDown muda seleção; Enter navega para `/feedback?to=<id>`.
-- Em mobile: botão-ícone abre dialog, tap em item navega.
-- Sem erros no console relacionados a `useGlobalSearchIndex` ou supabase.
+## Mudanças por página
 
-### Fallbacks
-- Se `Meta+k` não disparar (focus issues), clicar no botão da `GlobalSearch` como alternativa e reportar.
-- Se não houver perfis no índice, reportar que o teste de seleção ficou vazio (ainda valida abertura/atalho/UX).
-- Se cair em /auth, parar e pedir login ao usuário.
+**`src/pages/Metas.tsx`**
+- `useHighlightFromQuery(['highlight','id'])`.
+- Em `ObjectiveCard` (ou wrapper na lista), aplicar `id={\`hl-\${objective.id}\`}` no card raiz. Também trocar tab para a que contém o objetivo, se houver tabs (verificar — se houver filtro por escopo, expandir/setar para "all" antes do scroll).
 
-### Reporte final
-- Resumo do que foi testado, screenshots-chave, URLs visitadas, qualquer bug encontrado (com fix se trivial e read-only permitir apenas reportar).
+**`src/pages/Feedback.tsx`**
+- `useHighlightFromQuery(['id','highlight'])`.
+- Forçar `defaultValue` do `Tabs` para `"all"` (já é) e garantir que o feedback alvo está em `allFeedbacks`. Aplicar `id={\`hl-\${fb.id}\`}` no `FeedbackCard` raiz (passar via prop `id` ou wrapper `<div id=...>`).
+
+**`src/pages/Treinamentos.tsx`**
+- `useHighlightFromQuery(['id','highlight'])`.
+- Default tab `"catalog"` (já é). Aplicar `id={\`hl-\${t.id}\`}` no `TrainingCard` raiz.
+
+## Componentes a tocar
+- `src/components/objectives/ObjectiveCard.tsx`: aceitar prop opcional `id?: string` aplicada no root.
+- `src/components/feedback/FeedbackCard.tsx`: idem.
+- `src/components/trainings/TrainingCard.tsx`: idem.
+
+(Alternativa sem mudar componentes: envolver em `<div id=...>` no map. Vou usar essa para evitar churn — mais simples.)
+
+## Decisão final
+Wrapper `<div id={\`hl-\${item.id}\`}>` no `.map(...)` de cada página → zero alteração nos componentes filhos. Hook único disparando scroll + classe.
+
+## Arquivos
+- novo: `src/hooks/useHighlightFromQuery.ts`
+- editar: `src/index.css` (keyframe + classe)
+- editar: `src/pages/Metas.tsx`, `src/pages/Feedback.tsx`, `src/pages/Treinamentos.tsx`
+
+## Validação
+- Abrir busca, selecionar colaborador → vai pra `/feedback?to=...` (sem highlight, fluxo já existente — não mexer).
+- Selecionar objetivo → `/metas?highlight=ID` → scroll suave + ring pulsante 2.5s no card → URL limpa.
+- Selecionar feedback → `/feedback?id=ID` → idem.
+- Selecionar treinamento → `/treinamentos?id=ID` → idem.
+- Se id não existe na lista (filtro/tab), nada acontece (graceful).
