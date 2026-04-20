@@ -1,93 +1,64 @@
 
 
-## Atalho de teclado global para alto contraste
+## Teste de regressão: toggle de alto contraste
 
-Adicionar `Alt+Shift+H` que alterna o modo de alto contraste de qualquer página, com feedback via `LiveAnnouncer` e toast.
+Criar `src/test/regressions/high-contrast-toggle.test.tsx` que monta `/configuracoes`, clica no Switch de alto contraste e valida o efeito colateral no DOM e no `localStorage`.
 
-### Arquitetura
+### Arquivo novo
 
-Criar um hook global `useHighContrastShortcut` montado uma única vez no `AppLayout` (cobre todas as rotas autenticadas). O hook escuta `keydown` no `window`, ignora quando o foco está em campos editáveis, e chama `toggleHighContrast()` + `announce()`.
-
-### Mudanças
-
-**1. `src/hooks/useHighContrastShortcut.ts` (novo)**
-
-```ts
-import { useEffect } from "react";
-import { useTheme } from "@/hooks/useTheme";
-import { useAnnounce } from "@/hooks/useAnnounce";
-import { toast } from "sonner";
-
-function isEditableTarget(el: EventTarget | null): boolean {
-  if (!(el instanceof HTMLElement)) return false;
-  const tag = el.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  if (el.isContentEditable) return true;
-  return false;
-}
-
-export function useHighContrastShortcut() {
-  const { highContrast, toggleHighContrast } = useTheme();
-  const announce = useAnnounce();
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      // Alt+Shift+H (code "KeyH" funciona independente do layout)
-      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === "KeyH") {
-        if (isEditableTarget(e.target)) return;
-        e.preventDefault();
-        toggleHighContrast();
-        const next = !highContrast;
-        const msg = `Alto contraste ${next ? "ativado" : "desativado"}`;
-        announce(msg, "assertive");
-        toast.success(msg, { description: "Atalho: Alt+Shift+H" });
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [highContrast, toggleHighContrast, announce]);
-}
-```
-
-**2. `src/components/layout/AppLayout.tsx`** — chamar o hook uma vez:
+**`src/test/regressions/high-contrast-toggle.test.tsx`**
 
 ```tsx
-import { useHighContrastShortcut } from "@/hooks/useHighContrastShortcut";
-// ...
-export function AppLayout({ children }: AppLayoutProps) {
-  useHighContrastShortcut();
-  // resto inalterado
-}
+import { describe, it, expect, beforeEach } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import "@/test/mocks/auth";
+import { renderWithProviders } from "@/test/utils/renderWithProviders";
+import Configuracoes from "@/pages/Configuracoes";
+
+describe("regression: high contrast toggle persists to DOM and localStorage", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.documentElement.classList.remove("hc");
+  });
+
+  it("activates 'hc' class and stores 'true' under rh360-high-contrast", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Configuracoes />, { route: "/configuracoes" });
+
+    // Tab "Acessibilidade"
+    const tab = await screen.findByRole("tab", { name: /acessibilidade/i });
+    await user.click(tab);
+
+    const toggle = await screen.findByRole("switch", {
+      name: /alternar modo de alto contraste/i,
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+
+    await user.click(toggle);
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains("hc")).toBe(true);
+      expect(window.localStorage.getItem("rh360-high-contrast")).toBe("true");
+      expect(toggle).toHaveAttribute("aria-checked", "true");
+    });
+  });
+});
 ```
 
-**3. `src/components/layout/AppHeader.tsx`** — adicionar dica de atalho no `aria-label` e `title` do botão de alto contraste para descoberta:
+### Notas técnicas
 
-```tsx
-aria-label={
-  highContrast
-    ? "Alto contraste: ativado. Desativar (Alt+Shift+H)"
-    : "Alto contraste: desativado. Ativar (Alt+Shift+H)"
-}
-title="Alto contraste (Alt+Shift+H)"
-```
+- Usa `@/test/mocks/auth` (já existe) para bypass de `ProtectedRoute` e fornecer `useAuth` com `hasRole` permissivo — necessário porque `Configuracoes` usa `useAuth` e está envolvida em `AppLayout`.
+- Usa `renderWithProviders` (já existe) que monta `ThemeProvider` + `MemoryRouter` + `QueryClient`, garantindo que `useTheme` funciona e o `useEffect` que escreve `hc` na `<html>` e persiste no `localStorage` execute.
+- `beforeEach` limpa `localStorage` e remove a classe `hc` para isolar do estado deixado por outros testes (relevante porque o `documentElement` é compartilhado em jsdom).
+- `userEvent` (em vez de `fireEvent.click`) garante que o `Switch` do Radix processe o clique como interação real.
+- Aguarda via `waitFor` porque os efeitos do `ThemeProvider` (DOM + storage) rodam após o re-render.
 
-**4. `src/pages/Configuracoes.tsx`** — mencionar o atalho na descrição da seção de acessibilidade:
+### Dependência
 
-> "...Pode ser combinado com o tema claro ou escuro. Atalho: **Alt+Shift+H**."
-
-### Detalhes técnicos
-
-- `e.code === "KeyH"` em vez de `e.key === "H"` evita problemas com layouts de teclado que reposicionam letras ou com `Shift` mudando o caractere.
-- Filtro `isEditableTarget` evita disparar enquanto o usuário digita (inputs, textareas, contenteditable como o `MeetingNotesEditor`).
-- Anúncio em prioridade `assertive` porque é resultado de ação direta do usuário e deve ser ouvido imediatamente.
-- Toast complementa o announce visualmente (usuários sem screen reader também precisam de feedback, já que a mudança visual em si pode ser sutil).
-- Hook montado em `AppLayout` (não em `App.tsx`) garante que só está ativo em rotas autenticadas — não interfere em `/auth` ou `/reset-password`.
-- `ThemeProvider` já está no `App.tsx` envolvendo tudo, então `useTheme` está disponível dentro do `AppLayout`. `LiveAnnouncer` também já envolve as rotas (assumido pela existência de `useAnnounce` no `AppHeader`).
+`@testing-library/user-event` já está no projeto (usado em `GlobalSearch.test.tsx`). Sem novas instalações.
 
 ### Validação
 
-1. Em qualquer página autenticada (Dashboard, Clima, etc.), pressionar `Alt+Shift+H` → tema de alto contraste alterna, toast aparece, screen reader anuncia.
-2. Focar um `<Input>` (ex: campo Nome em Configurações), pressionar `Alt+Shift+H` → nada acontece (não interfere na digitação).
-3. Pressionar repetidamente → alterna corretamente entre ativado/desativado, anúncio reflete o estado novo.
-4. `Alt+H` sozinho (sem Shift) → não dispara.
+Rodar `vitest run src/test/regressions/high-contrast-toggle.test.tsx` — esperado verde. Falha futura indicaria regressão no `ThemeProvider` (chave de storage renomeada, classe `hc` removida, ou Switch desconectado do `toggleHighContrast`).
 
