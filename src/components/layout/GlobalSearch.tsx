@@ -347,7 +347,7 @@ export function GlobalSearch() {
 
               {data && data.profiles.length > 0 && (
                 <>
-                  {showRecents && <CommandSeparator />}
+                  {(showPinned || showRecents) && <CommandSeparator />}
                   <CommandGroup heading="Colaboradores">
                     {data.profiles.map((p) => (
                       <CommandItem
