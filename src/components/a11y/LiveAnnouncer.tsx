@@ -1,10 +1,13 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { LiveAnnouncerContext, type AnnouncePriority } from "./live-announcer-context";
 
 /**
  * LiveAnnouncer — global aria-live regions for screen reader announcements.
- * Renders two visually-hidden regions (polite + assertive). Messages are
- * cleared after a short delay so that re-announcing the same string works.
+ * Regions are portaled to document.body so they live outside any local
+ * status/skeleton trees that could compete for the same live channel.
+ * Messages stay in the DOM for ~3s to give slower readers (NVDA/JAWS) time
+ * to finish processing before the node is cleared.
  */
 export function LiveAnnouncer({ children }: { children: ReactNode }) {
   const [politeMsg, setPoliteMsg] = useState("");
@@ -18,12 +21,12 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
       setAssertiveMsg("");
       if (assertiveTimer.current) clearTimeout(assertiveTimer.current);
       requestAnimationFrame(() => setAssertiveMsg(message));
-      assertiveTimer.current = setTimeout(() => setAssertiveMsg(""), 1000);
+      assertiveTimer.current = setTimeout(() => setAssertiveMsg(""), 3000);
     } else {
       setPoliteMsg("");
       if (politeTimer.current) clearTimeout(politeTimer.current);
       requestAnimationFrame(() => setPoliteMsg(message));
-      politeTimer.current = setTimeout(() => setPoliteMsg(""), 1000);
+      politeTimer.current = setTimeout(() => setPoliteMsg(""), 3000);
     }
   }, []);
 
@@ -39,12 +42,30 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
   return (
     <LiveAnnouncerContext.Provider value={value}>
       {children}
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {politeMsg}
-      </div>
-      <div role="alert" aria-live="assertive" aria-atomic="true" className="sr-only">
-        {assertiveMsg}
-      </div>
+      {typeof document !== "undefined" &&
+        createPortal(
+          <>
+            <div
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              aria-relevant="additions text"
+              className="sr-only"
+            >
+              {politeMsg}
+            </div>
+            <div
+              role="alert"
+              aria-live="assertive"
+              aria-atomic="true"
+              aria-relevant="additions text"
+              className="sr-only"
+            >
+              {assertiveMsg}
+            </div>
+          </>,
+          document.body,
+        )}
     </LiveAnnouncerContext.Provider>
   );
 }
