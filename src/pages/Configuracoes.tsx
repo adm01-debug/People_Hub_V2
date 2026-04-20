@@ -34,6 +34,12 @@ export default function Configuracoes() {
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="accessibility">Acessibilidade</TabsTrigger>
             <TabsTrigger value="organization">Organização</TabsTrigger>
+            {isAdmin && (
+              <TabsTrigger value="audit">
+                <Shield className="h-4 w-4 mr-1" />
+                Auditoria
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="profile">
