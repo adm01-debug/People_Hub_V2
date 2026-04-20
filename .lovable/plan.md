@@ -1,41 +1,30 @@
 
 
-## Atalho adicional para fixar/desafixar (alt+P)
+## Já implementado — sem mudanças necessárias
 
-Cmd+D já existe e funciona. Você pediu uma alternativa — vou adicionar **Alt+P** (Option+P no Mac) como atalho complementar, mantendo Cmd+D.
+Os atalhos fixados do Cmd+K **já aparecem no Dashboard** como cards visuais. Isso foi entregue em uma iteração anterior desta mesma conversa.
 
-### Por que Alt+P (e não Cmd+P ou tecla `p` solta)
+### O que existe hoje
 
-- **Cmd+P / Ctrl+P**: capturado pelo navegador (Imprimir) em muitos contextos — tentar `preventDefault` funciona, mas vai contra a expectativa do usuário e atrapalha quem realmente quer imprimir.
-- **Tecla `p` solta**: o `CommandInput` está com foco enquanto o Cmd+K está aberto, então digitar `p` filtraria a busca em vez de fixar. Inviável.
-- **Alt+P / Option+P**: livre em browsers, não conflita com digitação no input (Alt suprime a entrada de caractere), e é mnemônico (`P` de Pin).
+**`src/components/dashboard/PinnedShortcuts.tsx`** — componente que:
+- Lê os fixados via `usePinnedSearches()` (mesma fonte do Cmd+K, mesmo `localStorage` `hr:pinned-searches:v1`).
+- Renderiza grid responsivo (2 → 5 colunas) de cards com ícone colorido por `kind` (profile/objective/feedback/training/command).
+- Cada card é um `<Link>` para `item.path`.
+- Botão "Desafixar" (X) aparece no hover de cada card.
+- Card retorna `null` se não houver fixados (não polui o dashboard vazio).
+- Título atual: **"Atalhos fixados"** com descrição "Itens fixados no Cmd+K — clique para abrir rapidamente".
 
-### Mudanças
+**`src/pages/Dashboard.tsx`** — já renderiza `<PinnedShortcuts />` no topo, antes do grid de KPIs.
 
-**Apenas `src/components/layout/GlobalSearch.tsx`** (orquestrador):
+### O que posso ajustar (se quiser)
 
-1. **Estender o listener existente** (linhas 132-150) para aceitar dois atalhos:
-   - `(metaKey || ctrlKey) && key === "d"` → comportamento atual.
-   - `altKey && key.toLowerCase() === "p"` → novo atalho.
-   - Mesma lógica de lookup via `[cmdk-item][data-selected="true"]` → `data-value` → `pinnableMap`.
+Você pediu o título **"Meus favoritos"**. O componente atual usa **"Atalhos fixados"**. Se quiser alinhar:
 
-2. **Helper `getShortcutPLabel()`** retornando `⌥P` no Mac e `Alt P` no resto — mesmo padrão dos outros helpers de label.
+- Trocar `CardTitle` de `"Atalhos fixados"` → `"Meus favoritos"`.
+- Trocar `CardDescription` para algo como `"Itens favoritos fixados via Cmd+K"`.
+- Ícone `Pin` pode virar `Star` para reforçar a metáfora de "favorito" (opcional).
 
-3. **Atualizar dica do rodapé**: 
-   - Antes: `... · ${shortcutD} fixar`
-   - Depois: `... · ${shortcutD}/${shortcutP} fixar`
+### Recomendação
 
-### O que NÃO muda
-
-- `usePinnedSearches`, `pinnableMap`, subcomponentes de `global-search/` — nada toca.
-- Cmd+D continua funcionando idêntico.
-- Testes existentes (`GlobalSearch.test.tsx`) seguem passando — não testam atalhos de teclado especificamente.
-
-### Validação
-
-1. Abrir Cmd+K, digitar nome de colaborador, navegar com ↓ até o resultado.
-2. **Alt+P** → ícone vira PinOff, item aparece em Fixados.
-3. **Alt+P** novamente no mesmo item → desafixa.
-4. Cmd+D continua funcionando como antes.
-5. Em modo `>` ou sem item selecionado → no-op silencioso (igual ao Cmd+D hoje).
+Abrir o Dashboard agora para confirmar visualmente. Se a seção já estiver lá e o nome "Atalhos fixados" for aceitável, **nenhuma mudança é necessária**. Se quiser renomear para "Meus favoritos" (e opcionalmente trocar o ícone para estrela), me avise — é um ajuste de 3 linhas em `PinnedShortcuts.tsx`.
 
