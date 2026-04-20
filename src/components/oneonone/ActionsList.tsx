@@ -16,13 +16,16 @@ interface Props {
 
 export function ActionsList({ actions, onAdd, onToggle, onDelete, disabled }: Props) {
   const [title, setTitle] = useState("");
-  const [due, setDue] = useState("");
+  const [due, setDue] = useState<Date | undefined>(undefined);
 
   const submit = async () => {
     if (!title.trim()) return;
-    await onAdd({ title, due_date: due || null });
+    const dueStr = due
+      ? `${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, "0")}-${String(due.getDate()).padStart(2, "0")}`
+      : null;
+    await onAdd({ title, due_date: dueStr });
     setTitle("");
-    setDue("");
+    setDue(undefined);
   };
 
   return (
