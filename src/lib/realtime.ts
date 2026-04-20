@@ -17,23 +17,62 @@ export type RealtimeStatus =
   | "TIMED_OUT"
   | "CLOSED";
 
-/**
- * Centralized factory for Supabase realtime channels.
- *
- * Wires up multiple postgres_changes listeners and a default subscribe
- * callback that warns on non-healthy statuses with the format:
- *   `[<name>] realtime subscribe status: <STATUS>`
- *
- * Pass `onStatusChange` to override the default warn behavior (e.g. when a
- * hook needs custom logging that includes the realtime error object).
- *
- * Lifecycle (cleanup via `supabase.removeChannel`) remains caller responsibility.
- */
-export function createRealtimeChannel(
+const BASE_DELAY_MS = 1000;
+const MAX_DELAY_MS = 30000;
+const MAX_ATTEMPTS = 10;
+
+interface ReconnectState {
+  attempts: number;
+  timer: ReturnType<typeof setTimeout> | null;
+  disposed: boolean;
+}
+
+const reconnectState = new Map<string, ReconnectState>();
+
+function getState(name: string): ReconnectState {
+  let s = reconnectState.get(name);
+  if (!s) {
+    s = { attempts: 0, timer: null, disposed: false };
+    reconnectState.set(name, s);
+  }
+  return s;
+}
+
+function computeDelay(attempt: number): number {
+  const base = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** attempt);
+  const jitterFactor = 0.8 + Math.random() * 0.4; // ±20%
+  return Math.round(base * jitterFactor);
+}
+
+function scheduleReconnect(
+  name: string,
+  subscriptions: TableSubscription[],
+  onStatusChange?: (status: RealtimeStatus, err?: Error) => void,
+) {
+  const state = getState(name);
+  if (state.disposed) return;
+  if (state.attempts >= MAX_ATTEMPTS) {
+    console.warn(`[${name}] realtime: max reconnect attempts (${MAX_ATTEMPTS}) reached, giving up`);
+    return;
+  }
+  const delay = computeDelay(state.attempts);
+  state.attempts += 1;
+  if (state.timer) clearTimeout(state.timer);
+  state.timer = setTimeout(() => {
+    state.timer = null;
+    if (state.disposed) return;
+    connect(name, subscriptions, onStatusChange);
+  }, delay);
+}
+
+function connect(
   name: string,
   subscriptions: TableSubscription[],
   onStatusChange?: (status: RealtimeStatus, err?: Error) => void,
 ): RealtimeChannel {
+  const state = getState(name);
+  state.disposed = false;
+
   let channel = supabase.channel(name);
   for (const sub of subscriptions) {
     channel = channel.on(
@@ -47,14 +86,78 @@ export function createRealtimeChannel(
       sub.onChange,
     );
   }
+
+  // Capture the original unsubscribe BEFORE the interceptor so the error path
+  // can release the channel without triggering our dispose logic.
+  const origUnsub = channel.unsubscribe.bind(channel);
+
   channel.subscribe((status: RealtimeStatus, err?: Error) => {
-    if (onStatusChange) {
-      onStatusChange(status, err);
-      return;
+    if (status === "SUBSCRIBED") {
+      const s = getState(name);
+      s.attempts = 0;
     }
-    if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+    if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+      const s = getState(name);
+      const nextAttempt = s.attempts + 1;
+      console.warn(
+        `[${name}] realtime ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})`,
+        err,
+      );
+      // Release the dead channel without invoking the dispose interceptor.
+      try {
+        void origUnsub();
+      } catch {
+        // ignore
+      }
+      scheduleReconnect(name, subscriptions, onStatusChange);
+    } else if (status === "CLOSED" && !onStatusChange) {
       console.warn(`[${name}] realtime subscribe status:`, status);
     }
+
+    if (onStatusChange) {
+      onStatusChange(status, err);
+    }
   });
+
+  // Intercept unsubscribe so caller cleanup (supabase.removeChannel) stops the reconnect cycle.
+  channel.unsubscribe = async (...args: Parameters<typeof origUnsub>) => {
+    const s = reconnectState.get(name);
+    if (s) {
+      s.disposed = true;
+      if (s.timer) {
+        clearTimeout(s.timer);
+        s.timer = null;
+      }
+      reconnectState.delete(name);
+    }
+    return origUnsub(...args);
+  };
+
   return channel;
+}
+
+/**
+ * Centralized factory for Supabase realtime channels with automatic
+ * reconnection (exponential backoff + jitter) on CHANNEL_ERROR / TIMED_OUT.
+ *
+ * - On `SUBSCRIBED`, the attempt counter resets.
+ * - On `CHANNEL_ERROR` / `TIMED_OUT`, the channel is removed and a new one is
+ *   created after `min(30s, 1s * 2^attempt) ± 20%`. Max 10 attempts.
+ * - Caller cleanup via `supabase.removeChannel(ch)` triggers the intercepted
+ *   `unsubscribe`, which marks the slot as disposed and cancels any pending
+ *   reconnect timer.
+ *
+ * `onStatusChange` is invoked for non-error statuses (and also for error
+ * statuses, after reconnect scheduling, for callers that need custom logging).
+ */
+export function createRealtimeChannel(
+  name: string,
+  subscriptions: TableSubscription[],
+  onStatusChange?: (status: RealtimeStatus, err?: Error) => void,
+): RealtimeChannel {
+  // Reset any stale state from a previous lifecycle of the same channel name.
+  const existing = reconnectState.get(name);
+  if (existing?.timer) clearTimeout(existing.timer);
+  reconnectState.delete(name);
+  return connect(name, subscriptions, onStatusChange);
 }
