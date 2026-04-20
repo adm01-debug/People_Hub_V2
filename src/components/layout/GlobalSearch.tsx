@@ -494,6 +494,15 @@ export function GlobalSearch() {
                             {t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}
                           </span>
                         </div>
+                        <PinToggleButton
+                          item={{
+                            id: t.id,
+                            kind: "training",
+                            label: t.title,
+                            sublabel: `${t.type}${t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}`,
+                            path: `/treinamentos?id=${t.id}`,
+                          }}
+                        />
                       </CommandItem>
                     ))}
                   </CommandGroup>
