@@ -1,4 +1,4 @@
-import { Sun, Moon, Menu, Monitor, Check } from "lucide-react";
+import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
 import { NotificationsBell } from "@/components/notifications";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { useTheme } from "@/hooks/useTheme";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import { cn } from "@/lib/utils";
 
 interface AppHeaderProps {
