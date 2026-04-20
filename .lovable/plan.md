@@ -1,52 +1,38 @@
 
-Adicionar modo "comandos" no Cmd+K: quando o input começar com `> `, mostrar lista de ações rápidas em vez de resultados de busca. Enter executa.
+Histórico de buscas recentes no Cmd+K: ao abrir com input vazio, mostrar últimos 5 itens clicados, persistidos em localStorage.
 
-## Comandos iniciais
-- **Criar feedback** → `/feedback?action=new`
-- **Criar objetivo** → `/metas?action=new`
-- **Agendar 1:1** → `/one-on-one?action=new`
-- **Novo PDI** → `/pdi?action=new`
-- **Registrar treinamento** (admin) → `/treinamentos?action=new`
-- **Nova pesquisa de clima** (admin) → `/clima?action=new`
+## Abordagem
 
-## Mudanças
+### 1. Novo hook `src/hooks/useRecentSearches.ts`
+- Tipo `RecentItem`: `{ id, kind: 'profile'|'objective'|'feedback'|'training'|'command', label, sublabel?, path, ts }`.
+- Estado `items: RecentItem[]` lido de `localStorage` (chave `hr:recent-searches:v1`), parsing seguro.
+- `add(item)`: dedup por `id+kind`, prepend, slice(0,5), persistir.
+- `clear()`: zera + remove chave.
+- Retorna `{ items, add, clear }`.
 
-### 1. `src/components/layout/GlobalSearch.tsx`
-- Estado `query` controlado no `CommandInput` (`value`/`onValueChange`).
-- Detectar prefixo: `isCommandMode = query.trimStart().startsWith("> ")`.
-- Quando `isCommandMode`: renderizar APENAS um `CommandGroup heading="Comandos"` com os items filtrados pela parte após `> ` (cmdk filtra automaticamente via `value` do CommandItem).
-- Quando não: fluxo atual (perfis/objetivos/feedbacks/treinamentos).
-- Cada `CommandItem` de comando tem `onSelect` que chama `go(path)`.
-- Adicionar dica no rodapé: `> comandos · ↑↓ navegar · ↵ executar`.
-- Limpar `query` ao fechar/abrir o dialog.
-- Filtrar comandos admin via `useAuth().profile?.role` ou `useUserRole` (verificar qual existe — provavelmente checar `isAdmin` do hook de roles; se não existir flag pronta no contexto, mostrar todos por simplicidade e gating já é feito nas próprias páginas).
+### 2. Editar `src/components/layout/GlobalSearch.tsx`
+- Importar `useRecentSearches`.
+- Criar helper `recordAndGo(item, path)` que chama `add(item)` antes de `go(path)`. Substituir todos os `onSelect={() => go(...)}` em colaboradores/objetivos/feedbacks/treinamentos por `recordAndGo` com payload tipado. Comandos rápidos NÃO entram no histórico (são ações, não navegação a item) — manter `go` direto. (decisão simples; se quisermos depois inclui-los, basta mudar.)
+- Quando `!isCommandMode && query.trim() === ""`:
+  - Se `items.length > 0`: renderizar `CommandGroup heading="Recentes"` com cada item (ícone por `kind`), `onSelect={() => go(item.path)}`.
+  - Botão "Limpar histórico" via `CommandItem` no fim do grupo (ícone `Trash2`, `value="limpar histórico recentes"`, `onSelect={clear}` — não fecha o dialog).
+  - Abaixo, separador + dica de comandos (já existe no rodapé; manter).
+- Quando há `query` ou modo comando: comportamento atual (sem recentes).
 
-### 2. Páginas-alvo (abrir formulário ao detectar `?action=new`)
-Cada página já tem seu `*Form` controlado por estado local de Dialog. Mudança mínima: efeito que lê `searchParams.get("action") === "new"`, abre o dialog correspondente e limpa o param.
-
-- `src/pages/Feedback.tsx` → abrir `FeedbackForm` dialog.
-- `src/pages/Metas.tsx` → abrir `ObjectiveForm` dialog.
-- `src/pages/OneOnOne.tsx` → abrir `OneOnOneForm` dialog.
-- `src/pages/PDI.tsx` → abrir `PDIPlanForm` dialog.
-- `src/pages/Treinamentos.tsx` → abrir `TrainingForm` dialog (admin).
-- `src/pages/Clima.tsx` → abrir `SurveyForm` dialog (admin).
-
-Verificar antes de editar: alguns `*Form` são auto-contidos com `DialogTrigger` próprio (estado interno) — nesses casos, refatorar para aceitar `open`/`onOpenChange` controlado externamente, OU adicionar uma prop `autoOpen`/ref imperativo. Caminho mais simples: cada página já renderiza o form no header — adicionar estado controlado `[autoOpenForm, setAutoOpenForm]` e passar via prop nova `defaultOpen` (effect que dispara click no trigger é frágil; melhor controlar de fora).
-
-Decisão: adicionar prop opcional `open?: boolean; onOpenChange?: (o:boolean)=>void` em cada `*Form` que hoje é auto-contido. Quando providos, sobrescrevem o estado interno. Effect na página seta `open=true` quando `?action=new` e limpa o param.
-
-### 3. UX
-- Placeholder do input muda dinamicamente: modo comando → `"Digite o comando..."`; normal → texto atual.
-- Hint sutil acima da lista quando vazio em modo normal: `Dica: digite '> ' para ver comandos`.
-
-## Validação
-- Cmd+K → digitar `> fee` → ver "Criar feedback" → Enter → vai para `/feedback`, dialog do form abre, URL fica limpa.
-- Cmd+K → digitar `> ` (só prefixo) → lista todos os comandos.
-- Cmd+K → digitar `ana` → fluxo normal de busca (sem comandos).
-- Reabrir Cmd+K → input limpo, modo normal.
-- Mobile: mesmo comportamento via tap.
+### 3. UX detalhes
+- Ícones por kind: `User` (profile), `Target` (objective), `MessageSquare` (feedback), `GraduationCap` (training).
+- Sublabel já contém info contextual (cargo, período, nomes from→to, tipo).
+- Empty state: se `items.length === 0` e input vazio, manter `CommandEmpty` atual ("Nenhum resultado encontrado.") ou trocar por dica `"Comece a digitar ou use '>' para comandos"`. Vou trocar o texto do `CommandEmpty` quando query vazia para essa dica.
 
 ## Arquivos
+- novo: `src/hooks/useRecentSearches.ts`
 - editar: `src/components/layout/GlobalSearch.tsx`
-- editar: `src/pages/Feedback.tsx`, `Metas.tsx`, `OneOnOne.tsx`, `PDI.tsx`, `Treinamentos.tsx`, `Clima.tsx`
-- editar: `FeedbackForm.tsx`, `ObjectiveForm.tsx`, `OneOnOneForm.tsx`, `PDIPlanForm.tsx`, `TrainingForm.tsx`, `SurveyForm.tsx` — adicionar suporte a `open`/`onOpenChange` controlado externamente (somente nos que hoje são 100% auto-contidos)
+
+## Validação
+- Abrir Cmd+K (vazio) → sem recentes ainda → ver dica.
+- Buscar "ana" → clicar colaborador → navega.
+- Reabrir Cmd+K → "Recentes" no topo com o colaborador.
+- Repetir com objetivo, feedback, treinamento → top 5 mantidos, dedup funciona.
+- Clicar "Limpar histórico" → grupo some, dialog continua aberto.
+- Recarregar página → recentes persistem.
+- Modo comando (`>`) → recentes ocultos.
