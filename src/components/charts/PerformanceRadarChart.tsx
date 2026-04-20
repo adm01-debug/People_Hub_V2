@@ -3,8 +3,10 @@ import {
   Radar,
   ResponsiveContainer,
   Tooltip,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
 } from "recharts";
-import { PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "./recharts-fixes";
 
 export interface CompetencyDatum {
   subject: string;
