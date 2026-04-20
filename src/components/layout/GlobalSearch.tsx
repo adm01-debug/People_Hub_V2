@@ -11,6 +11,8 @@ import {
   Sparkles,
   ClipboardList,
   BookPlus,
+  Clock,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -24,6 +26,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
+import { useRecentSearches, type RecentItem, type RecentKind } from "@/hooks/useRecentSearches";
 
 function getShortcutLabel() {
   if (typeof navigator === "undefined") return "Ctrl K";
