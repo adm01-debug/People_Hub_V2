@@ -3,6 +3,14 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 
 export type RealtimePostgresEvent = "INSERT" | "UPDATE" | "DELETE" | "*";
 
+/* ── Lightweight status emitter (vanilla JS, no React dependency) ── */
+type StatusListener = (name: string, status: RealtimeStatus) => void;
+const statusListeners = new Set<StatusListener>();
+export const realtimeStatusEmitter = {
+  on(fn: StatusListener) { statusListeners.add(fn); return () => { statusListeners.delete(fn); }; },
+  emit(name: string, status: RealtimeStatus) { statusListeners.forEach(fn => fn(name, status)); },
+};
+
 export interface TableSubscription {
   table: string;
   event?: RealtimePostgresEvent;
@@ -92,6 +100,7 @@ function connect(
   const origUnsub = channel.unsubscribe.bind(channel);
 
   channel.subscribe((status: RealtimeStatus, err?: Error) => {
+    realtimeStatusEmitter.emit(name, status);
     if (status === "SUBSCRIBED") {
       const s = getState(name);
       s.attempts = 0;
@@ -130,6 +139,7 @@ function connect(
       }
       reconnectState.delete(name);
     }
+    realtimeStatusEmitter.emit(name, "CLOSED");
     return origUnsub(...args);
   };
 
