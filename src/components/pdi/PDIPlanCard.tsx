@@ -12,6 +12,7 @@ import { PDIActionForm } from "./PDIActionForm";
 import { PDITimeline } from "./PDITimeline";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 import type { PDIPlan } from "@/hooks/pdi.types";
+import { formatLocalDateBR, parseLocalDate } from "@/lib/dates";
 
 const statusBadge = (status: PDIPlan["status"]) => {
   switch (status) {
@@ -37,9 +38,11 @@ export function PDIPlanCard({ plan }: Props) {
   const initials = plan.employee?.full_name?.split(" ").map((n) => n[0]).slice(0, 2).join("") || "?";
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const overdueCount = (plan.actions || []).filter(
-    (a) => !a.completed && a.due_date && new Date(a.due_date) < today
-  ).length;
+  const overdueCount = (plan.actions || []).filter((a) => {
+    if (a.completed || !a.due_date) return false;
+    const due = parseLocalDate(a.due_date);
+    return !!due && due < today;
+  }).length;
 
   return (
     <Card className="shadow-card hover:shadow-lg transition-shadow">
@@ -74,8 +77,8 @@ export function PDIPlanCard({ plan }: Props) {
               )}
               <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
                 <Calendar className="h-4 w-4" />
-                {new Date(plan.start_date).toLocaleDateString("pt-BR")} —{" "}
-                {new Date(plan.end_date).toLocaleDateString("pt-BR")}
+                {formatLocalDateBR(plan.start_date)} —{" "}
+                {formatLocalDateBR(plan.end_date)}
               </div>
             </div>
 
@@ -171,7 +174,7 @@ export function PDIPlanCard({ plan }: Props) {
                     </div>
                     {a.due_date && (
                       <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {new Date(a.due_date).toLocaleDateString("pt-BR")}
+                        {formatLocalDateBR(a.due_date)}
                       </span>
                     )}
                     <Button

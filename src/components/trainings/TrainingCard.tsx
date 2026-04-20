@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Clock, Users, Star, Play, Award, Trash2, Pencil, CalendarClock } from "lucide-react";
 import type { TrainingWithEnrollment } from "@/hooks/useTrainings";
+import { parseLocalDate } from "@/lib/dates";
 
 interface Props {
   training: TrainingWithEnrollment;
@@ -37,9 +38,10 @@ export function TrainingCard({
   const cover = training.cover_url ?? "📘";
   const hours = training.duration_minutes ? Math.round(training.duration_minutes / 60) : 0;
   const dueDateRaw = (training as TrainingWithEnrollment & { due_date?: string | null }).due_date;
-  const dueDate = dueDateRaw ? new Date(dueDateRaw + "T00:00:00") : null;
-  const isOverdue =
-    !!dueDate && dueDate.getTime() < new Date(new Date().toDateString()).getTime() && enr?.status !== "completed";
+  const dueDate = parseLocalDate(dueDateRaw);
+  const todayLocal = new Date();
+  todayLocal.setHours(0, 0, 0, 0);
+  const isOverdue = !!dueDate && dueDate.getTime() < todayLocal.getTime() && enr?.status !== "completed";
 
   return (
     <Card

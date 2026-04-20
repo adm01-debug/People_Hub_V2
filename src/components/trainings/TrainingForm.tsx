@@ -15,7 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Plus, Pencil } from "lucide-react";
 import type { Training, TrainingType } from "@/hooks/useTrainings";
-import { toLocalDateString } from "@/lib/dates";
+import { toLocalDateString, parseLocalDate } from "@/lib/dates";
 
 interface Props {
   /** Existing training when editing; omit for create mode. */
@@ -65,9 +65,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
       setHours(training?.duration_minutes ? String(training.duration_minutes / 60) : "4");
       setCover(training?.cover_url ?? "📚");
       setDueDate(
-        (training as Training & { due_date?: string | null })?.due_date
-          ? new Date(((training as Training & { due_date?: string | null }).due_date as string) + "T00:00:00")
-          : undefined
+        parseLocalDate((training as Training & { due_date?: string | null })?.due_date) ?? undefined
       );
     }
   }, [open, training]);

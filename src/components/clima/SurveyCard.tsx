@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { CheckCircle2, FileText, Play, Lock, ListChecks } from "lucide-react";
 import type { Survey } from "@/hooks/useClimate";
+import { formatLocalDateBR } from "@/lib/dates";
 
 interface Props {
   survey: Survey;
@@ -55,7 +56,7 @@ export function SurveyCard({
           <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
             <span>{survey.question_count} perguntas</span>
             <span>{survey.respondent_count} respondentes</span>
-            <span>Encerra em {new Date(survey.end_date).toLocaleDateString("pt-BR")}</span>
+            <span>Encerra em {formatLocalDateBR(survey.end_date)}</span>
           </div>
         </div>
 
