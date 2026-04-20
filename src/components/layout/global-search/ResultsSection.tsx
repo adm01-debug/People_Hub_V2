@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Target, MessageSquare, GraduationCap } from "lucide-react";
 import {
   CommandGroup,
@@ -173,10 +174,10 @@ export function ResultsSection({
   return (
     <>
       {sections.map((section, idx) => (
-        <span key={idx}>
+        <Fragment key={idx}>
           {(idx > 0 || hasPrecedingSection) && <CommandSeparator />}
           {section}
-        </span>
+        </Fragment>
       ))}
     </>
   );
