@@ -154,6 +154,12 @@ export default function Configuracoes() {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {isAdmin && (
+            <TabsContent value="audit">
+              <AuditLogTab />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </AppLayout>
