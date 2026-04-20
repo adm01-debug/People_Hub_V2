@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useId, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -71,6 +71,7 @@ const BAR_COLORS = [
 
 export function useDashboard() {
   const { user } = useAuth();
+  const channelId = useId();
   const [loading, setLoading] = useState(true);
   const [kpis, setKpis] = useState<DashboardKPIs>({
     objectivesAvgProgress: 0,
@@ -374,7 +375,7 @@ export function useDashboard() {
   useEffect(() => {
     if (!user) return;
     const ch = supabase
-      .channel(`dashboard-rt-${user.id}`)
+      .channel(`dashboard-rt-${user.id}-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => load())
@@ -389,7 +390,7 @@ export function useDashboard() {
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [user, load]);
+  }, [user, load, channelId]);
 
   return { loading, kpis, feedbackTrend, oneOnOneFreq, competencies, objectivesBars, activities, upcoming, reload: load };
 }

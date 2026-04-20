@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useId, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
@@ -8,6 +8,7 @@ export type { PDIAction, PDIPlan };
 
 export function usePDIList() {
   const { user } = useAuth();
+  const channelId = useId();
   const [plans, setPlans] = useState<PDIPlan[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -54,7 +55,7 @@ export function usePDIList() {
   useEffect(() => {
     if (!user) return;
     const channel = supabase
-      .channel(`pdi-list-rt-${user.id}`)
+      .channel(`pdi-list-rt-${user.id}-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "pdi_plans" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "pdi_actions" }, () => fetchAll())
       .subscribe((status) => {
@@ -65,7 +66,7 @@ export function usePDIList() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, fetchAll]);
+  }, [user, fetchAll, channelId]);
 
   return { plans, loading, refetch: fetchAll };
 }

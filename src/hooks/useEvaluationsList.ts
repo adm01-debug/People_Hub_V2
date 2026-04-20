@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useId, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import type { Cycle, Competency, EvaluationRow, Rating } from "./evaluations.types";
@@ -19,6 +19,7 @@ export async function fetchEvaluationRatings(evaluationId: string): Promise<Rati
 
 export function useEvaluationsList() {
   const { user } = useAuth();
+  const channelId = useId();
   const [cycles, setCycles] = useState<Cycle[]>([]);
   const [competencies, setCompetencies] = useState<Competency[]>([]);
   const [evaluations, setEvaluations] = useState<EvaluationRow[]>([]);
@@ -55,7 +56,7 @@ export function useEvaluationsList() {
   useEffect(() => {
     if (!user) return;
     const channel = supabase
-      .channel(`evaluations-list-rt-${user.id}`)
+      .channel(`evaluations-list-rt-${user.id}-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "evaluations" }, () => fetchAll())
       .on("postgres_changes", { event: "*", schema: "public", table: "evaluation_ratings" }, () => fetchAll())
       .subscribe((status) => {
@@ -66,7 +67,7 @@ export function useEvaluationsList() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, fetchAll]);
+  }, [user, fetchAll, channelId]);
 
   return {
     cycles,

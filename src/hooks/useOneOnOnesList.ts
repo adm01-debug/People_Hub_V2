@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ export type { MeetingStatus, ProfileLite, OneOnOneTopic, OneOnOneAction, OneOnOn
 
 export function useOneOnOnesList() {
   const { user } = useAuth();
+  const channelId = useId();
   const [meetings, setMeetings] = useState<OneOnOne[]>([]);
   const [directReports, setDirectReports] = useState<ProfileLite[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,7 +51,7 @@ export function useOneOnOnesList() {
   useEffect(() => {
     if (!user) return;
     const ch = supabase
-      .channel(`oneonone-list-rt-${user.id}`)
+      .channel(`oneonone-list-rt-${user.id}-${channelId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_ones" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_one_topics" }, () => load())
       .on("postgres_changes", { event: "*", schema: "public", table: "one_on_one_actions" }, () => load())
@@ -62,7 +63,7 @@ export function useOneOnOnesList() {
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [user, load]);
+  }, [user, load, channelId]);
 
   const stats = useMemo(() => {
     const now = new Date();
