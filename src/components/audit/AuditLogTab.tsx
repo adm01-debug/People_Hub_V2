@@ -185,12 +185,8 @@ export function AuditLogTab() {
             icon={Shield}
             title="Nenhum resultado para os filtros aplicados"
             description="Ajuste ou limpe os filtros para ver mais registros."
-            action={
-              <Button variant="outline" size="sm" onClick={clearFilters}>
-                <X className="h-4 w-4 mr-1" />
-                Limpar filtros
-              </Button>
-            }
+            cta="Limpar filtros"
+            onAction={clearFilters}
           />
         ) : (
           <div className="overflow-x-auto">
