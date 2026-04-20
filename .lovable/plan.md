@@ -1,45 +1,57 @@
 
 
-## Migração de DatePicker — auditoria
+## Validação inline de datas no formulário de Novo PDI
 
-Auditei todos os formulários das páginas pedidas. **Nenhum deles usa `<input type="date">` nativo nem possui campos de data pendentes de migração.**
+### Comportamento
 
-### Status por página
+- Se `end < start`, mostrar mensagem inline em vermelho abaixo do campo "Fim": **"A data de fim deve ser igual ou posterior ao início."**
+- Botão "Criar PDI" fica desabilitado enquanto a validação falha (além das condições já existentes: `!title || !start || !end`).
+- Mensagem some assim que o usuário corrige (qualquer alteração em `start` ou `end`).
 
-| Página | Formulário | Campos de data | Estado |
-|---|---|---|---|
-| **OneOnOne** | `OneOnOneForm.tsx` | `scheduled_at` | ✅ Já usa `DatePicker` |
-| **OneOnOne** | `ActionsList.tsx` | `due_date` da ação | ✅ Já usa `DatePicker` (com componentes locais inline) |
-| **Metas** | `ObjectiveForm.tsx` | nenhum (período é `NativeSelect` de trimestres) | — |
-| **Metas** | `KeyResultForm.tsx` | nenhum (só métrica numérica) | — |
-| **Treinamentos** | `TrainingForm.tsx` | nenhum (título, tipo, duração em horas, capa) | — |
-| **Avaliação** | `EvaluationForm.tsx` | nenhum (ratings + comentários) | — |
-| **Avaliação** | (criação de ciclo) | não existe formulário de ciclo no UI | — |
+### Mudanças
 
-Busca por `type="date"` em todo `src/` retornou **0 ocorrências** fora do comentário JSDoc no próprio `date-picker.tsx`.
+**`src/components/pdi/PDIPlanForm.tsx`**
 
-### Trabalho real que sobra (fora do escopo pedido, mas relacionado)
+1. Derivar flag de erro:
+   ```tsx
+   const dateRangeInvalid = !!(start && end && end < start);
+   ```
 
-`src/components/clima/SurveyForm.tsx` **já usa `DatePicker`**, mas serializa as datas com `format(date, "yyyy-MM-dd")` — mesmo bug de fuso que corrigimos em PDI. Vai shiftar 22 → 21 em UTC-3.
+2. No campo "Fim", logo abaixo do `<DatePicker>`, renderizar condicionalmente:
+   ```tsx
+   {dateRangeInvalid && (
+     <p id="pdi-end-error" role="alert" className="text-xs text-destructive">
+       A data de fim deve ser igual ou posterior ao início.
+     </p>
+   )}
+   ```
 
-### Proposta
+3. Adicionar `aria-invalid={dateRangeInvalid}` e `aria-describedby="pdi-end-error"` (quando inválido) ao `DatePicker` de fim — para leitores de tela.
 
-Já que a tarefa requisitada não tem nada a fazer, sugiro aplicar a única correção pendente real:
+4. Estender o `disabled` do botão submit:
+   ```tsx
+   disabled={saving || !title || !start || !end || dateRangeInvalid}
+   ```
 
-**`src/components/clima/SurveyForm.tsx`**
-- Remover `import { format } from "date-fns"`.
-- Importar `toLocalDateString` de `@/lib/dates`.
-- Trocar `format(startDate, "yyyy-MM-dd")` → `toLocalDateString(startDate)`.
-- Trocar `format(endDate, "yyyy-MM-dd")` → `toLocalDateString(endDate)`.
+5. Guard duplo no `handleSubmit` (defesa contra submit programático):
+   ```tsx
+   if (!start || !end || end < start) return;
+   ```
 
-Mudança mínima (3 linhas), mesmo padrão do fix de PDI.
+### Reforço já existente
 
-### Validação
+O `DatePicker` de fim já recebe `disabledDates={start ? (date) => date < start : undefined}`, o que impede a seleção via calendário. A validação adicionada cobre o caso em que o usuário troca o `start` **depois** de já ter escolhido um `end` válido — cenário em que o `end` antigo fica órfão e inválido sem o calendário ser reaberto.
 
-1. Em UTC-3, criar pesquisa com início e fim no dia 22 → reabrir → datas mostram 22.
-2. Conferir banco: `select start_date, end_date from climate_surveys order by created_at desc limit 1;`.
+### Não escopo
 
-### Alternativa
+- Não alterar `PDIActionForm` (campo único de prazo, sem range).
+- Não validar datas no passado (negócio pode querer registrar PDI retroativo).
+- Não usar `react-hook-form` / `zod` — formulário é controlado e simples; introduzir framework aqui seria over-engineering.
 
-Se preferir não tocar em Clima nesta iteração, posso simplesmente confirmar o relatório acima e fechar a tarefa sem mudanças. Me diga qual caminho.
+### Validação manual
+
+1. Abrir "Novo PDI" → escolher início = 22/04, fim = 25/04 → sem erro, botão habilitado.
+2. Trocar início para 26/04 (fim 25/04 fica órfão) → mensagem aparece, botão desabilita.
+3. Ajustar fim para 27/04 → mensagem some, botão habilita.
+4. Selecionar mesmo dia para início e fim → válido (igual permitido).
 
