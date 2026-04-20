@@ -68,6 +68,19 @@ export function usePinnedSearches() {
     [items],
   );
 
+  const reorder = useCallback((fromId: string, fromKind: RecentKind, toId: string, toKind: RecentKind) => {
+    setItems((prev) => {
+      const fromIdx = prev.findIndex((p) => p.id === fromId && p.kind === fromKind);
+      const toIdx = prev.findIndex((p) => p.id === toId && p.kind === toKind);
+      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      writeStorage(next);
+      return next;
+    });
+  }, []);
+
   const clear = useCallback(() => {
     setItems([]);
     if (typeof window !== "undefined") {
