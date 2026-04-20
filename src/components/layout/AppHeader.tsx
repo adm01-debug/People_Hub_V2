@@ -1,4 +1,4 @@
-import { Sun, Moon, Menu, Monitor, Check } from "lucide-react";
+import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
 import { NotificationsBell } from "@/components/notifications";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { useTheme } from "@/hooks/useTheme";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import { cn } from "@/lib/utils";
 
 interface AppHeaderProps {
@@ -17,8 +18,14 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
-  const { theme, resolvedTheme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme, highContrast, toggleHighContrast } = useTheme();
+  const announce = useAnnounce();
   const isDark = resolvedTheme === "dark";
+
+  const handleToggleHighContrast = () => {
+    toggleHighContrast();
+    announce(`Alto contraste ${!highContrast ? "ativado" : "desativado"}`);
+  };
 
   const themeLabel =
     theme === "system" ? "sistema" : theme === "dark" ? "escuro" : "claro";
@@ -56,6 +63,23 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
       {/* Actions */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         <NotificationsBell />
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleToggleHighContrast}
+          aria-pressed={highContrast}
+          aria-label={
+            highContrast
+              ? "Alto contraste: ativado. Desativar"
+              : "Alto contraste: desativado. Ativar"
+          }
+        >
+          {highContrast ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          <span className="sr-only">
+            Alto contraste {highContrast ? "ativado" : "desativado"}
+          </span>
+        </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
