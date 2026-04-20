@@ -1,12 +1,18 @@
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LiveAnnouncerContext, type AnnouncePriority } from "./live-announcer-context";
 
 /**
  * LiveAnnouncer — global aria-live regions for screen reader announcements.
  * Renders two visually-hidden regions (polite + assertive). Messages are
  * cleared after a short delay so that re-announcing the same string works.
+ *
+ * Wrapped in forwardRef to silence "Function components cannot be given refs"
+ * warnings emitted when React wrappers higher in the tree (TooltipProvider,
+ * MotionConfig, Radix Slot paths) attempt to forward refs through. The ref
+ * itself is discarded — same pattern as recharts-fixes.tsx.
  */
-export function LiveAnnouncer({ children }: { children: ReactNode }) {
+export const LiveAnnouncer = forwardRef<HTMLDivElement, { children: ReactNode }>(
+  function LiveAnnouncer({ children }, _ref) {
   const [politeMsg, setPoliteMsg] = useState("");
   const [assertiveMsg, setAssertiveMsg] = useState("");
   const politeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,4 +54,5 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
       </div>
     </LiveAnnouncerContext.Provider>
   );
-}
+});
+LiveAnnouncer.displayName = "LiveAnnouncer";
