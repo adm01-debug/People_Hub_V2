@@ -1,12 +1,13 @@
 import { vi } from "vitest";
 
 /**
- * Minimal Supabase client mock. Every query-builder method returns `this`
- * and is also thenable, resolving to `{ data: [], error: null }` (or
- * `{ data: null, error: null }` for *Single methods).
+ * Minimal Supabase client mock. Every query-builder method returns the same
+ * proxy and is also thenable, resolving to `{ data: [], error: null }`.
  */
-function makeBuilder(emptyAsArray = true) {
-  const result = { data: emptyAsArray ? [] : null, error: null };
+function makeBuilder() {
+  const result = { data: [] as unknown[], error: null as null };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let proxy: any;
   const handler: ProxyHandler<Record<string, unknown>> = {
     get(target, prop: string) {
       if (prop === "then") {
@@ -16,16 +17,14 @@ function makeBuilder(emptyAsArray = true) {
         return () => Promise.resolve({ data: null, error: null });
       }
       if (prop === "csv") return () => Promise.resolve({ data: "", error: null });
-      // Any chainable method returns the same proxy.
       if (!(prop in target)) {
         target[prop] = (..._args: unknown[]) => proxy;
       }
       return target[prop];
     },
   };
-  const proxy: ReturnType<typeof makeProxy> = new Proxy({}, handler) as ReturnType<typeof makeProxy>;
+  proxy = new Proxy({}, handler);
   return proxy;
-  function makeProxy() { return proxy; }
 }
 
 const channel = {
@@ -35,7 +34,7 @@ const channel = {
 };
 
 export const supabaseMock = {
-  from: vi.fn(() => makeBuilder(true)),
+  from: vi.fn(() => makeBuilder()),
   rpc: vi.fn(() => Promise.resolve({ data: [], error: null })),
   channel: vi.fn(() => channel),
   removeChannel: vi.fn(),
