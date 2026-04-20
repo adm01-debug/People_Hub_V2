@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { MessageSquare, Send, Star, ThumbsUp } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -87,7 +88,25 @@ function FeedList({
 export default function Feedback() {
   const { user } = useAuth();
   const { feedbacks: allFeedbacks, loading, toggleReaction } = useFeedbacksList("all");
+  const [searchParams, setSearchParams] = useSearchParams();
   useHighlightFromQuery(["id", "highlight"]);
+
+  // ?action=new → scroll the embedded FeedbackForm into view + focus first field
+  useEffect(() => {
+    if (searchParams.get("action") !== "new") return;
+    const id = window.requestAnimationFrame(() => {
+      const card = document.getElementById("feedback-form-card");
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        const firstField = card.querySelector<HTMLElement>("select, textarea, input");
+        firstField?.focus();
+      }
+    });
+    const next = new URLSearchParams(searchParams);
+    next.delete("action");
+    setSearchParams(next, { replace: true });
+    return () => window.cancelAnimationFrame(id);
+  }, [searchParams, setSearchParams]);
 
   const receivedFeedbacks = useMemo(
     () => allFeedbacks.filter((f) => f.to_id === user?.id),
@@ -133,7 +152,7 @@ export default function Feedback() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <Card className="shadow-card lg:col-span-1 h-fit">
+          <Card id="feedback-form-card" className="shadow-card lg:col-span-1 h-fit">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Send className="h-5 w-5 text-primary" />
