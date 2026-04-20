@@ -29,6 +29,7 @@ import {
   OneOnOneFrequencyChart,
 } from "@/components/charts";
 import { useDashboard } from "@/hooks/useDashboard";
+import { PinnedShortcuts } from "@/components/dashboard/PinnedShortcuts";
 import { formatDistanceToNow, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -62,6 +63,9 @@ export default function Dashboard() {
             Visão geral da sua jornada — dados em tempo real.
           </p>
         </div>
+
+        {/* Pinned shortcuts (Cmd+K) */}
+        <PinnedShortcuts />
 
         {/* KPI Grid */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
