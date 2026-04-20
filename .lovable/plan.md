@@ -1,76 +1,95 @@
 
-Read-only mode — não posso executar browser tools. Apresento o plano de teste E2E de acessibilidade que executarei após aprovação.
+Modo alto contraste opcional, toggle em Configurações, persistido, aplica tokens AAA 7:1.
 
-## Escopo
-Validar navegação por teclado em todo o app: skip-link, ordem de foco, visibilidade do foco, alcance de botões delete, traps em dialogs, atalhos (Cmd+K, Esc).
+## Abordagem
 
-## Plano de execução
+### 1. Estender `useTheme` (`src/hooks/useTheme.tsx`)
+- Adicionar estado `highContrast: boolean`, persistido em `localStorage` (chave `rh360-high-contrast`).
+- Expor `highContrast`, `setHighContrast(b)`, `toggleHighContrast()` no contexto.
+- Effect: aplica/remove classe `hc` em `document.documentElement` (independente de light/dark).
 
-### 1. Setup
-- `navigate_to_sandbox` em 1280×800 → `/` (Dashboard).
-- Se cair em `/auth`, parar e pedir login.
-- `read_console_logs` baseline.
+### 2. Tokens AAA em `src/index.css`
+Adicionar dois blocos novos depois dos existentes `:root` e `.dark`:
 
-### 2. Skip-link (primeira coisa a testar)
-- Recarregar página, `act` press `Tab` uma vez.
-- `screenshot` → confirmar "Pular para o conteúdo principal" visível no canto superior esquerdo com estilo focus.
-- `act` press `Enter` → foco vai para `#main-content`.
-- Próximo `Tab` deve focar primeiro elemento do main, não voltar pra sidebar.
+```css
+.hc {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 0%;          /* preto puro sobre branco = 21:1 */
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 0%;
+  --muted: 0 0% 92%;
+  --muted-foreground: 0 0% 15%;   /* >= 7:1 sobre bg */
+  --border: 0 0% 20%;             /* bordas fortes */
+  --input: 0 0% 20%;
+  --ring: 220 100% 30%;
+  --primary: 220 100% 28%;        /* azul escuro >= 7:1 sobre branco */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 90%;
+  --secondary-foreground: 0 0% 0%;
+  --accent: 0 0% 90%;
+  --accent-foreground: 0 0% 0%;
+  --destructive: 0 70% 30%;       /* vermelho escuro AAA */
+  --destructive-foreground: 0 0% 100%;
+  --success: 140 80% 22%;
+  --warning: 35 100% 25%;
+  --info: 215 100% 28%;
+  --sidebar-background: 0 0% 100%;
+  --sidebar-foreground: 0 0% 0%;
+  --sidebar-border: 0 0% 20%;
+}
+.hc.dark {
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;        /* branco sobre preto = 21:1 */
+  --card: 0 0% 5%;
+  --card-foreground: 0 0% 100%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 88%;
+  --border: 0 0% 80%;
+  --input: 0 0% 80%;
+  --ring: 60 100% 70%;
+  --primary: 55 100% 70%;         /* amarelo claro sobre preto = ~16:1 */
+  --primary-foreground: 0 0% 0%;
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 100%;
+  --accent: 0 0% 15%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 100% 75%;
+  --destructive-foreground: 0 0% 0%;
+  --success: 130 100% 75%;
+  --warning: 45 100% 70%;
+  --info: 200 100% 75%;
+  --sidebar-background: 0 0% 0%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 80%;
+}
+.hc * {
+  text-shadow: none !important;
+}
+.hc :focus-visible {
+  outline: 3px solid hsl(var(--ring)) !important;
+  outline-offset: 2px !important;
+}
+```
+Mantém todos os componentes funcionando — só sobrescreve as variáveis HSL via classe extra.
 
-### 3. Foco visível global
-- Em cada página principal (Dashboard, Metas, Feedback, OneOnOne, PDI, Treinamentos, Clima, Configuracoes, Notificacoes), tabular ~10 elementos e screenshot a cada ~5 tabs.
-- Verificar ring/outline em: links da sidebar, botão hambúrguer mobile, GlobalSearch trigger, NotificationsBell, theme toggle, avatar/menu, tabs, cards interativos, botões primários.
-- Reportar qualquer elemento sem indicador de foco visível.
+### 3. UI em `src/pages/Configuracoes.tsx`
+Nova aba "Acessibilidade" antes de "Organização":
+- Card com `Eye` icon, título "Modo de alto contraste".
+- `Switch` controlado por `useTheme().highContrast`, `onCheckedChange={toggleHighContrast}`.
+- Descrição: "Aplica cores com contraste AAA (7:1) em todos os textos para melhor legibilidade. Pode ser combinado com tema claro ou escuro."
+- Texto de ajuda mostrando estado atual.
 
-### 4. Sidebar (desktop) — ordem e alcance
-- A partir do skip-link, Shift+Tab até voltar à sidebar, depois Tab sequencial até passar por todos os NavLinks.
-- Confirmar que o botão de colapsar é alcançável e Enter alterna estado.
+### 4. (Opcional, mesma edit) Atalho de teclado
+Não — manter escopo no toggle. Sem atalho global pra evitar conflitos.
 
-### 5. GlobalSearch via teclado
-- `Meta+k` (fallback `Control+k`) → Command dialog abre, foco no input.
-- Digitar "a" → setas ↑/↓ navegam itens, Enter executa, Esc fecha e devolve foco ao trigger.
-- Digitar "> " → modo comando, ↑↓ + Enter executa.
-- Reabrir vazio → grupo "Recentes" + "Limpar histórico" alcançáveis com setas.
+## Arquivos
+- editar: `src/hooks/useTheme.tsx`
+- editar: `src/index.css`
+- editar: `src/pages/Configuracoes.tsx`
 
-### 6. Dialogs / Forms — focus trap + Esc
-Em cada página com dialog (Metas, OneOnOne, PDI, Treinamentos, Clima, Feedback, Avaliação):
-- Abrir o dialog via teclado (Tab até o botão "Novo X" → Enter).
-- Tab cíclico dentro do dialog (não escapa para o fundo).
-- Esc fecha e devolve foco ao trigger.
-- Screenshot do estado focado.
-
-### 7. Botões delete — alcance via teclado
-Cobrir os principais:
-- **OneOnOne TopicsList**: o botão `Trash2` tem `opacity-0 group-hover:opacity-100 focus-visible:opacity-100`. Tabular até ele e screenshot — confirmar que se torna visível no foco (não só no hover).
-- **PDI ações**, **Objectives KR**, **Trainings cards**, **Clima questions**, **Feedback cards**, **Notifications**: tabular pelos itens da lista e validar que cada delete/excluir é focalizável e visível.
-- Não pressionar Enter em nenhum delete (não-destrutivo).
-- Reportar qualquer delete que dependa exclusivamente de hover (sem `focus-visible:opacity-100`).
-
-### 8. Tabs e Selects
-- Tabs (Radix): ←/→ navega entre tabs, Tab sai do tablist para o painel.
-- Selects (Radix): Enter abre, ↑↓ navega, Enter seleciona, Esc fecha.
-- Validar em Feedback (filtros), Clima (tabs), Treinamentos (tabs).
-
-### 9. Mobile (375×812)
-- `set_viewport_size` → 375×812 sem recarregar.
-- Tab até hambúrguer → Enter → drawer abre.
-- Tabular dentro do drawer, validar foco trap (se aplicável) e backdrop click ainda funciona.
-- Recarregar para testar skip-link em mobile.
-
-### 10. Reporte
-- Tabela: página | elemento | resultado (✅/⚠️/❌) | screenshot.
-- Lista de bugs com gravidade:
-  - **Crítico**: elemento interativo inalcançável.
-  - **Alto**: foco invisível.
-  - **Médio**: ordem de tab confusa, focus trap quebrado.
-  - **Baixo**: falta de aria-label.
-- Para bugs triviais que eu detecte, reportar com sugestão de fix (não aplicar — modo plano).
-
-## Limites
-- Não testarei leitor de tela (NVDA/VoiceOver) — fora do escopo do browser automation.
-- Não validarei contraste de cor automatizado — apenas observação visual.
-- Drag-and-drop e canvas não suportados pelo browser tool (não aplicável aqui).
-
-## Fallbacks
-- Se `Meta+k` não disparar, clicar no trigger e reportar como possível bug de atalho.
-- Se browser indisponível, reportar e sugerir teste manual com checklist.
+## Validação
+- Configurações → aba Acessibilidade → ligar toggle → app inteiro muda para tons AAA.
+- Combinar com tema escuro → branco puro sobre preto puro.
+- Recarregar → preferência persiste.
+- Cmd+K, dialogs, sidebar, charts mantêm legibilidade.
+- Foco fica com outline grosso e amarelo/azul forte.
