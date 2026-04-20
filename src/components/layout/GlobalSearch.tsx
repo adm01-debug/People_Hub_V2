@@ -30,6 +30,12 @@ function getShortcutDLabel() {
   return isMac ? "⌘D" : "Ctrl D";
 }
 
+function getShortcutPLabel() {
+  if (typeof navigator === "undefined") return "Alt P";
+  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+  return isMac ? "⌥P" : "Alt P";
+}
+
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
