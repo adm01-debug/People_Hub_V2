@@ -101,6 +101,11 @@ export function useNotifications(options?: { limit?: number }) {
     loadRef.current = load;
   }, [load]);
 
+  const announceRef = useRef(announce);
+  useEffect(() => {
+    announceRef.current = announce;
+  }, [announce]);
+
   useEffect(() => {
     load();
   }, [load]);
