@@ -8,6 +8,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import Auth from "./pages/Auth";
 import ResetPassword from "./pages/ResetPassword";
 import Dashboard from "./pages/Dashboard";
@@ -37,6 +38,7 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
             <TooltipProvider>
+              <LiveAnnouncer>
               <Toaster />
               <Sonner />
               <Routes>
@@ -54,6 +56,7 @@ const App = () => (
                 <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </LiveAnnouncer>
             </TooltipProvider>
           </AuthProvider>
         </BrowserRouter>

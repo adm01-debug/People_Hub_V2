@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useAnnounce } from "@/hooks/useAnnounce";
 
 export interface AppNotification {
   id: string;
@@ -59,6 +60,7 @@ export function useNotifications(options?: { limit?: number }) {
   const limit = options?.limit ?? 30;
   const { user } = useAuth();
   const channelId = useId();
+  const announce = useAnnounce();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -91,7 +93,21 @@ export function useNotifications(options?: { limit?: number }) {
       .channel(`notif-rt-${userId}-${channelId}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        (payload: { new?: Partial<AppNotification> }) => {
+          const title = payload?.new?.title;
+          if (title) announce(`Nova notificação: ${title}`);
+          loadRef.current();
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        () => loadRef.current(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
         () => loadRef.current(),
       )
       .subscribe((status) => {
@@ -102,7 +118,7 @@ export function useNotifications(options?: { limit?: number }) {
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [userId, channelId]);
+  }, [userId, channelId, announce]);
 
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
