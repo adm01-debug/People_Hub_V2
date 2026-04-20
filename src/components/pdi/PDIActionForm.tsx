@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { format } from "date-fns";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Plus } from "lucide-react";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 
@@ -17,19 +19,24 @@ export function PDIActionForm({ planId, trigger }: Props) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [due, setDue] = useState("");
+  const [due, setDue] = useState<Date | undefined>();
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const ok = await createAction({ plan_id: planId, title, description, due_date: due || null });
+    const ok = await createAction({
+      plan_id: planId,
+      title,
+      description,
+      due_date: due ? format(due, "yyyy-MM-dd") : null,
+    });
     setSaving(false);
     if (ok) {
       setOpen(false);
       setTitle("");
       setDescription("");
-      setDue("");
+      setDue(undefined);
     }
   };
 
@@ -56,12 +63,12 @@ export function PDIActionForm({ planId, trigger }: Props) {
             <Textarea id="adesc" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="adue">Prazo</Label>
-            <Input id="adue" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+            <Label htmlFor="adue">Prazo (opcional)</Label>
+            <DatePicker id="adue" value={due} onChange={setDue} placeholder="Sem prazo definido" />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button type="submit" disabled={saving}>Adicionar</Button>
+            <Button type="submit" disabled={saving || !title}>Adicionar</Button>
           </DialogFooter>
         </form>
       </DialogContent>
