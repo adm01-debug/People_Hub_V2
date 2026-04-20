@@ -14,6 +14,8 @@ export function useObjectiveMutations() {
     scope: ObjectiveScope;
     period: string;
     team?: string;
+    start_date?: string | null;
+    end_date?: string | null;
   }) => {
     if (!user) return;
     const { error } = await supabase.from("objectives").insert({
@@ -24,6 +26,8 @@ export function useObjectiveMutations() {
       team: input.team ?? null,
       owner_id: user.id,
       status: "in_progress",
+      start_date: input.start_date ?? null,
+      end_date: input.end_date ?? null,
     });
     if (error) {
       toast({ title: "Erro ao criar objetivo", description: error.message, variant: "destructive" });
