@@ -1,78 +1,67 @@
 
 
-## Bug: anúncio "Feedback enviado" não é lido pelo screen reader
+## Bug: anúncio "Nova notificação: ..." não é lido ao receber feedback
 
 ### Causa-raiz
 
-Há **dois problemas combinados** no fluxo de envio de feedback:
+Mesmo padrão do bug de "Feedback enviado" que acabamos de corrigir, mas no caminho de **realtime → LiveAnnouncer**:
 
-**1. Conflito de regiões `aria-live="polite"` duplicadas**
+1. **Prioridade `polite` competindo com outras regiões.** Quando chega uma notificação via INSERT:
+   - O callback chama `announce(\`Nova notificação: ${title}\`)` **sem prioridade** → cai em `polite`.
+   - Logo em seguida, `loadRef.current()` faz refetch das notificações; o `NotificationsBell` re-renderiza e atualiza o `<Badge aria-live="polite">` com o novo `unreadCount`. Esse badge é uma região polite local que **compete pelo mesmo canal** e frequentemente "engole" o anúncio do `LiveAnnouncer`.
+   - Se o feedback que originou a notificação foi enviado por outro usuário em outra aba, normalmente não há toast Sonner concorrente — mas há `EmptyState`/skeletons em outras telas que ainda podem estar no canal polite (em rotas que não recebemos a correção anterior, embora já tenhamos limpado os globais).
 
-`LiveAnnouncer` renderiza um `<div role="status" aria-live="polite">` global. Mas `EmptyState` e `Skeleton` também usam `role="status" aria-live="polite"`. Quando o formulário de feedback é enviado, o `FeedList` pode estar mostrando um `<EmptyState>` (se a aba "received" / "sent" do usuário estiver vazia) ou skeleton durante o re-fetch — esses são lidos antes do anúncio chegar, "engolindo" o `Feedback enviado` em alguns leitores (especialmente NVDA/JAWS, que priorizam regiões já visíveis no DOM).
+2. **Badge do bell é a região polite mais "barulhenta".** O `<Badge aria-live="polite">` no `NotificationsBell` muda valor toda vez que chega notificação. Leitores priorizam a região visualmente próxima do foco/ponto de origem da mudança, então o `9+` ganha do anúncio escondido em `sr-only`.
 
-**2. Janela de `requestAnimationFrame` curta demais frente ao toast Sonner**
-
-O `toast.success("Feedback enviado!")` é disparado imediatamente antes do `announce("Feedback enviado")`. O Sonner injeta um `<li role="status" aria-live="polite">` no DOM ao mesmo tempo. Como ambas as regiões `polite` recebem novo conteúdo no mesmo frame, o leitor de tela frequentemente lê apenas a do toast — que aparece visualmente no topo da árvore de prioridade — e nunca chega ao anúncio do `LiveAnnouncer` (que é limpo em 1s).
+3. **`announce` capturado em closure estável.** Está OK (vem de `useMemo` no `LiveAnnouncer`), não é a causa — mas vale espelhar o padrão `useRef` para resiliência caso o provider seja remontado.
 
 ### Correções
 
-**Arquivo 1: `src/components/a11y/LiveAnnouncer.tsx`**
+**Arquivo 1: `src/hooks/useNotifications.ts`** (callback INSERT do realtime)
 
-- Aumentar a janela visível do anúncio de **1000ms → 3000ms** para garantir que leitores lentos terminem de processar antes do clear.
-- Adicionar `aria-relevant="additions text"` para forçar leitores a processarem mudanças de texto, não só de nó.
-- Manter as duas regiões mas garantir que sejam os **últimos filhos do body** via `Portal`, fora da árvore de skeletons/empty-states. Isso elimina o conflito com regiões locais.
+- Promover o anúncio para **`assertive`** — recebimento de notificação por terceiros é evento que justifica `role="alert"` (não compete com badges/toasts polite).
+- Adicionar **delay de 150ms** via `setTimeout` para garantir que o re-render do badge (disparado pelo `loadRef.current()`) já tenha consumido seu slot polite antes do anúncio assertive entrar.
+- Usar **ref para `announce`** (`announceRef`) para evitar recriação do canal se o provider for remontado e mantém a referência sempre fresca.
+
+```ts
+const announceRef = useRef(announce);
+useEffect(() => { announceRef.current = announce; }, [announce]);
+
+// dentro do useEffect do realtime, no onChange do INSERT:
+onChange: (payload) => {
+  const title = payload?.new?.title;
+  if (title) {
+    setTimeout(
+      () => announceRef.current(`Nova notificação: ${title}`, "assertive"),
+      150,
+    );
+  }
+  loadRef.current();
+},
+```
+
+E remover `announce` das dependências do `useEffect` do realtime (passa a usar `announceRef`), evitando recriação desnecessária do canal.
+
+**Arquivo 2: `src/components/notifications/NotificationsBell.tsx`** (badge)
+
+- Remover `aria-live="polite"` do `<Badge>` do contador — o bell já é descrito por `aria-label` dinâmico no botão (`"Notificações, X não lidas"`), que cobre o caso. Manter `aria-live` no badge gera ruído duplicado e compete com o `LiveAnnouncer`.
 
 ```tsx
-// usar createPortal de react-dom
-import { createPortal } from "react-dom";
-// ...
-{typeof document !== "undefined" && createPortal(
-  <>
-    <div role="status" aria-live="polite" aria-atomic="true" aria-relevant="additions text" className="sr-only">
-      {politeMsg}
-    </div>
-    <div role="alert" aria-live="assertive" aria-atomic="true" aria-relevant="additions text" className="sr-only">
-      {assertiveMsg}
-    </div>
-  </>,
-  document.body,
-)}
+<Badge
+  className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-destructive"
+>
+  {unreadCount > 9 ? "9+" : unreadCount}
+</Badge>
 ```
 
-E aumentar timeouts:
-```ts
-politeTimer.current = setTimeout(() => setPoliteMsg(""), 3000);
-assertiveTimer.current = setTimeout(() => setAssertiveMsg(""), 3000);
-```
-
-**Arquivo 2: `src/hooks/useFeedbacks.ts`** (`sendFeedback`)
-
-- Promover o anúncio para **`assertive`** (sucesso de ação intencional do usuário merece feedback imediato — cai no `role="alert"` que não compete com toasts).
-- Atrasar o `announce` em ~120ms via `setTimeout` para garantir que o toast do Sonner já tenha "consumido" sua janela polite antes do nosso anúncio entrar.
-- Usar mensagem mais informativa: `"Feedback enviado para <nome>"` quando possível (lookup leve via `cache?.data` ou via input). Mantemos texto curto se nome não disponível: `"Feedback enviado com sucesso"`.
-
-```ts
-toast.success("Feedback enviado!");
-setTimeout(() => announce("Feedback enviado com sucesso", "assertive"), 120);
-```
-
-**Arquivo 3: `src/components/ui/empty-state.tsx`** e **`src/components/ui/skeletons.tsx`**
-
-Trocar `role="status"` por `role="region"` (ou remover o `role` deixando apenas `aria-busy`/`aria-label`) nesses componentes. `role="status"` deve ser exclusivo de regiões de anúncio dinâmico — usá-lo em estados visuais permanentes polui o canal de live regions.
-
-- `EmptyState`: remover `role="status"` e `aria-live="polite"`. É conteúdo estático visível, não anúncio.
-- `Skeletons`: manter `aria-busy="true"` + `aria-label="Carregando conteúdo"`, mas remover `role="status"` e `aria-live="polite"` (o estado de loading já é comunicado pelo `aria-busy`).
+O `aria-label` do botão (`"Notificações, X não lidas"`) já comunica o estado quando o usuário faz tab ou foca o bell — não precisamos anunciar a cada mudança de número (verboso).
 
 ### Verificação
 
-Cobertura de teste a adicionar (opcional, em mensagem futura): `src/test/regressions/announce-feedback.test.tsx` que monta `<LiveAnnouncer>` + dispara `sendFeedback` mockado e valida que `screen.getByRole("alert")` contém `"Feedback enviado com sucesso"` após ~150ms.
+- Manual: abrir duas abas autenticadas com usuários diferentes, enviar feedback de A para B, ouvir "Nova notificação: Você recebeu um feedback" na aba de B com leitor de tela.
+- O `notifications-channel.test.tsx` continua verde (não testa anúncios, só nomes de canal).
 
-Validação manual: ativar leitor de tela (VoiceOver/NVDA), enviar um feedback no `/feedback` e confirmar que ouve "Feedback enviado com sucesso" após o toast visual.
+### Por que `assertive` é seguro aqui
 
-### Por que não simplesmente confiar no toast do Sonner
-
-O Sonner já anuncia via `aria-live`, mas:
-- O anúncio do toast inclui o texto completo + título do toast container, frequentemente verboso ("Notification — Feedback enviado!").
-- Toasts são truncados/removidos quando há outro toast em sequência (ex: notificação chegando via realtime), abortando o anúncio.
-- Manter um canal próprio (`LiveAnnouncer`) garante mensagens consistentes e desacopladas da camada visual.
+Notificações entrantes são interrupções legítimas (igual a "mensagem nova" em apps de chat). `role="alert"` é o canal apropriado, e nosso `LiveAnnouncer` já isola assertive em região própria com timeout de 3s. Não vai gerar fadiga porque o `notify_user` RPC já tem dedup de 60s + rate-limit de 20/min.
 
