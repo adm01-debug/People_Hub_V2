@@ -1,6 +1,8 @@
-import { useState } from "react";
-import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play, Plus } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -31,6 +33,17 @@ export default function Treinamentos() {
   const [progressTraining, setProgressTraining] = useState<TrainingWithEnrollment | null>(null);
   const [certTraining, setCertTraining] = useState<TrainingWithEnrollment | null>(null);
   const [editTraining, setEditTraining] = useState<Training | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (isAdmin && searchParams.get("action") === "new") {
+      setCreateOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("action");
+      setSearchParams(next, { replace: true });
+    }
+  }, [isAdmin, searchParams, setSearchParams]);
 
   const enrolled = trainings.filter((t) => t.enrollment);
   const inProgress = enrolled.filter((t) => t.enrollment!.status !== "completed");
@@ -78,7 +91,22 @@ export default function Treinamentos() {
               Cursos e trilhas de aprendizado para desenvolvimento
             </p>
           </div>
-          {isAdmin && <TrainingForm onSave={upsertTraining} />}
+          {isAdmin && (
+            <>
+              <Button
+                className="gradient-primary shadow-glow"
+                onClick={() => setCreateOpen(true)}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Novo Curso
+              </Button>
+              <TrainingForm
+                open={createOpen}
+                onOpenChange={setCreateOpen}
+                onSave={upsertTraining}
+              />
+            </>
+          )}
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">

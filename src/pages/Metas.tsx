@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,18 @@ const STATUS_LABEL: Record<string, string> = {
 export default function Metas() {
   const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
   const [period, setPeriod] = useState<string>("all");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
   useHighlightFromQuery(["highlight", "id"]);
+
+  useEffect(() => {
+    if (searchParams.get("action") === "new") {
+      setCreateOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("action");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const { objectives, periods, loading } = useObjectivesList({
     scope,
@@ -95,6 +107,8 @@ export default function Metas() {
               </SelectContent>
             </Select>
             <ObjectiveForm
+              open={createOpen}
+              onOpenChange={setCreateOpen}
               trigger={
                 <Button className="gradient-primary shadow-glow">
                   <Plus className="h-4 w-4 mr-2" />Novo Objetivo

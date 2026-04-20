@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { TrendingUp, CheckCircle2, Clock, Award, Inbox, BarChart3 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,6 +28,17 @@ const PIE_COLORS = ["hsl(var(--primary))", "hsl(var(--info))", "hsl(var(--succes
 export default function PDI() {
   const { user } = useAuth();
   const { plans, loading } = usePDIList();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("action") === "new") {
+      setCreateOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("action");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const myPlans = useMemo(() => plans.filter((p) => p.employee_id === user?.id), [plans, user]);
   const teamPlans = useMemo(() => plans.filter((p) => p.employee_id !== user?.id), [plans, user]);
@@ -75,7 +87,7 @@ export default function PDI() {
               Plano de Desenvolvimento Individual — defina ações e acompanhe seu crescimento
             </p>
           </div>
-          <PDIPlanForm />
+          <PDIPlanForm open={createOpen} onOpenChange={setCreateOpen} />
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">

@@ -13,10 +13,14 @@ interface Props {
   onSubmit: (input: { report_id: string; scheduled_at: string; duration_minutes: number; notes?: string | null }) => Promise<void> | void;
   defaultReportId?: string;
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (o: boolean) => void;
 }
 
-export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger }: Props) {
-  const [open, setOpen] = useState(false);
+export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger, open: controlledOpen, onOpenChange }: Props) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [reportId, setReportId] = useState(defaultReportId ?? "");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("14:00");

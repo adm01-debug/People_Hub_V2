@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { BarChart3, Plus, TrendingUp, Users, ThumbsUp, Smile } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,16 @@ export default function Clima() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editingSurvey, setEditingSurvey] = useState<Survey | null>(null);
   const [respondingSurvey, setRespondingSurvey] = useState<Survey | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (isAdmin && searchParams.get("action") === "new") {
+      setCreateOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("action");
+      setSearchParams(next, { replace: true });
+    }
+  }, [isAdmin, searchParams, setSearchParams]);
 
   const pieData = [
     { name: "Promotores (9-10)", value: stats.promoters, color: "hsl(var(--success))" },
