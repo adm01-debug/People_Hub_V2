@@ -1,67 +1,50 @@
 
 
-## Bug: anúncio "Nova notificação: ..." não é lido ao receber feedback
+## Promover anúncios críticos para `assertive` com delay
 
-### Causa-raiz
+Aplicar o padrão validado (assertive + setTimeout 120ms) às mutações importantes que já usam `useAnnounce` mas estão como `polite` e sendo engolidas pelos toasts do Sonner.
 
-Mesmo padrão do bug de "Feedback enviado" que acabamos de corrigir, mas no caminho de **realtime → LiveAnnouncer**:
+### Mudanças
 
-1. **Prioridade `polite` competindo com outras regiões.** Quando chega uma notificação via INSERT:
-   - O callback chama `announce(\`Nova notificação: ${title}\`)` **sem prioridade** → cai em `polite`.
-   - Logo em seguida, `loadRef.current()` faz refetch das notificações; o `NotificationsBell` re-renderiza e atualiza o `<Badge aria-live="polite">` com o novo `unreadCount`. Esse badge é uma região polite local que **compete pelo mesmo canal** e frequentemente "engole" o anúncio do `LiveAnnouncer`.
-   - Se o feedback que originou a notificação foi enviado por outro usuário em outra aba, normalmente não há toast Sonner concorrente — mas há `EmptyState`/skeletons em outras telas que ainda podem estar no canal polite (em rotas que não recebemos a correção anterior, embora já tenhamos limpado os globais).
+**`src/hooks/useObjectiveMutations.ts`**
+- `createObjective` (sucesso): trocar `announce("Objetivo criado")` por `setTimeout(() => announce("Objetivo criado com sucesso", "assertive"), 120)`.
+- `updateKeyResultProgress` (sucesso): trocar `announce("Progresso atualizado")` por `setTimeout(() => announce("Progresso do Key Result atualizado", "assertive"), 120)`.
+- Erros (`announce(..., "assertive")` já existem) — mantidos sem delay porque toast de erro é menos verboso e queremos imediatismo.
 
-2. **Badge do bell é a região polite mais "barulhenta".** O `<Badge aria-live="polite">` no `NotificationsBell` muda valor toda vez que chega notificação. Leitores priorizam a região visualmente próxima do foco/ponto de origem da mudança, então o `9+` ganha do anúncio escondido em `sr-only`.
+**`src/hooks/useOneOnOneMutations.ts`**
+- `createMeeting` (sucesso): trocar `announce("1:1 agendada")` por `setTimeout(() => announce("Reunião 1:1 agendada", "assertive"), 120)`.
+- `completeMeeting` (sucesso): trocar `announce("1:1 concluída")` por `setTimeout(() => announce("Reunião 1:1 marcada como realizada", "assertive"), 120)`.
+- Erro do `createMeeting` mantém `assertive` sem delay.
 
-3. **`announce` capturado em closure estável.** Está OK (vem de `useMemo` no `LiveAnnouncer`), não é a causa — mas vale espelhar o padrão `useRef` para resiliência caso o provider seja remontado.
+**`src/hooks/useTrainings.ts`**
+- `enroll` (sucesso): trocar `announce("Inscrição realizada")` por `setTimeout(() => announce("Matrícula no curso realizada", "assertive"), 120)`.
+- `updateProgress` quando `isComplete`: trocar `announce("Treinamento concluído")` por `setTimeout(() => announce("Treinamento concluído com sucesso", "assertive"), 120)`.
 
-### Correções
-
-**Arquivo 1: `src/hooks/useNotifications.ts`** (callback INSERT do realtime)
-
-- Promover o anúncio para **`assertive`** — recebimento de notificação por terceiros é evento que justifica `role="alert"` (não compete com badges/toasts polite).
-- Adicionar **delay de 150ms** via `setTimeout` para garantir que o re-render do badge (disparado pelo `loadRef.current()`) já tenha consumido seu slot polite antes do anúncio assertive entrar.
-- Usar **ref para `announce`** (`announceRef`) para evitar recriação do canal se o provider for remontado e mantém a referência sempre fresca.
+### Padrão aplicado (mesmo de feedback/notificações)
 
 ```ts
-const announceRef = useRef(announce);
-useEffect(() => { announceRef.current = announce; }, [announce]);
-
-// dentro do useEffect do realtime, no onChange do INSERT:
-onChange: (payload) => {
-  const title = payload?.new?.title;
-  if (title) {
-    setTimeout(
-      () => announceRef.current(`Nova notificação: ${title}`, "assertive"),
-      150,
-    );
-  }
-  loadRef.current();
-},
+toast.success("...");
+setTimeout(() => announce("Mensagem clara para SR", "assertive"), 120);
 ```
 
-E remover `announce` das dependências do `useEffect` do realtime (passa a usar `announceRef`), evitando recriação desnecessária do canal.
+- `assertive` → cai no `role="alert"` do `LiveAnnouncer`, canal isolado das regiões `polite` (toasts, badges, skeletons).
+- `120ms` → dá ao Sonner tempo de injetar e consumir seu próprio `aria-live="polite"` antes do nosso anúncio entrar.
+- Mensagens reescritas para serem **autoexplicativas fora de contexto visual** (ex: "Reunião 1:1 agendada" em vez de só "1:1 agendada").
 
-**Arquivo 2: `src/components/notifications/NotificationsBell.tsx`** (badge)
+### Não-mudanças
 
-- Remover `aria-live="polite"` do `<Badge>` do contador — o bell já é descrito por `aria-label` dinâmico no botão (`"Notificações, X não lidas"`), que cobre o caso. Manter `aria-live` no badge gera ruído duplicado e compete com o `LiveAnnouncer`.
+- **PDI** (`usePDIMutations`): não chama `useAnnounce` hoje. Adicionar pertence a outra iteração — escopo aqui é só elevar o que já está instrumentado.
+- **`updateMeeting`, `addTopic`, `addAction`, `toggleActionCompleted`, `deleteMeeting/Topic/Action`**: ações secundárias sem `announce` atual; manter assim para não saturar o canal assertive (regra: assertive só para criação/conclusão de entidades de alto valor).
+- **`updateObjective`, `deleteObjective`, `deleteKeyResult`**: idem — sem announce, mantemos.
+- **`unenroll`, `submitReview`, `upsertTraining`, `deleteTraining`**: sem announce hoje; fora de escopo.
 
-```tsx
-<Badge
-  className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-destructive"
->
-  {unreadCount > 9 ? "9+" : unreadCount}
-</Badge>
-```
+### Validação
 
-O `aria-label` do botão (`"Notificações, X não lidas"`) já comunica o estado quando o usuário faz tab ou foca o bell — não precisamos anunciar a cada mudança de número (verboso).
-
-### Verificação
-
-- Manual: abrir duas abas autenticadas com usuários diferentes, enviar feedback de A para B, ouvir "Nova notificação: Você recebeu um feedback" na aba de B com leitor de tela.
-- O `notifications-channel.test.tsx` continua verde (não testa anúncios, só nomes de canal).
-
-### Por que `assertive` é seguro aqui
-
-Notificações entrantes são interrupções legítimas (igual a "mensagem nova" em apps de chat). `role="alert"` é o canal apropriado, e nosso `LiveAnnouncer` já isola assertive em região própria com timeout de 3s. Não vai gerar fadiga porque o `notify_user` RPC já tem dedup de 60s + rate-limit de 20/min.
+Com leitor de tela ativo:
+1. Criar objetivo em `/metas` → ouvir "Objetivo criado com sucesso" após o toast.
+2. Atualizar progresso de KR → ouvir "Progresso do Key Result atualizado".
+3. Agendar 1:1 em `/1-1` → ouvir "Reunião 1:1 agendada".
+4. Marcar 1:1 como realizada → ouvir "Reunião 1:1 marcada como realizada".
+5. Inscrever-se em curso em `/treinamentos` → ouvir "Matrícula no curso realizada".
+6. Concluir curso (progresso 100%) → ouvir "Treinamento concluído com sucesso".
 
