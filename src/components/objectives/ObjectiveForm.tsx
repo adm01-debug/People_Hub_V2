@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { toLocalDateString } from "@/lib/dates";
 import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 import type { ObjectiveScope } from "@/hooks/objectives.types";
 
@@ -32,16 +34,29 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
   const [scope, setScope] = useState<ObjectiveScope>("individual");
   const [period, setPeriod] = useState("Q1 2026");
   const [team, setTeam] = useState("");
+  const [startDate, setStartDate] = useState<Date | undefined>();
+  const [endDate, setEndDate] = useState<Date | undefined>();
   const [saving, setSaving] = useState(false);
+
+  const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
 
   const reset = () => {
     setTitle(""); setDescription(""); setScope("individual"); setPeriod("Q1 2026"); setTeam("");
+    setStartDate(undefined); setEndDate(undefined);
   };
 
   const submit = async () => {
-    if (!title.trim()) return;
+    if (!title.trim() || dateRangeInvalid) return;
     setSaving(true);
-    await createObjective({ title, description, scope, period, team: scope === "team" ? team : undefined });
+    await createObjective({
+      title,
+      description,
+      scope,
+      period,
+      team: scope === "team" ? team : undefined,
+      start_date: startDate ? toLocalDateString(startDate) : null,
+      end_date: endDate ? toLocalDateString(endDate) : null,
+    });
     setSaving(false);
     reset();
     setOpen(false);
@@ -81,6 +96,29 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
               />
             </div>
           </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="objective-start">Início (opcional)</Label>
+              <DatePicker id="objective-start" value={startDate} onChange={setStartDate} placeholder="Data de início" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="objective-end">Fim (opcional)</Label>
+              <DatePicker
+                id="objective-end"
+                value={endDate}
+                onChange={setEndDate}
+                placeholder="Data de fim"
+                disabledDates={startDate ? (date) => date < startDate : undefined}
+                aria-invalid={dateRangeInvalid}
+                aria-describedby={dateRangeInvalid ? "objective-end-error" : undefined}
+              />
+              {dateRangeInvalid && (
+                <p id="objective-end-error" role="alert" className="text-xs text-destructive">
+                  A data de fim deve ser igual ou posterior ao início.
+                </p>
+              )}
+            </div>
+          </div>
           {scope === "team" && (
             <div className="space-y-2">
               <Label htmlFor="objective-team">Time</Label>
@@ -90,7 +128,7 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-          <Button onClick={submit} disabled={saving || !title.trim()}>Criar</Button>
+          <Button onClick={submit} disabled={saving || !title.trim() || dateRangeInvalid}>Criar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

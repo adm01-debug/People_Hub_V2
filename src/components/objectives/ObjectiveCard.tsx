@@ -52,6 +52,13 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                 {objective.scope === "individual" ? "Individual" : objective.scope === "team" ? objective.team || "Equipe" : "Empresa"}
               </Badge>
               <Badge variant="outline">{objective.period}</Badge>
+              {(objective.start_date || objective.end_date) && (
+                <Badge variant="outline" className="font-normal">
+                  {objective.start_date ? new Date(objective.start_date + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "?"}
+                  {" → "}
+                  {objective.end_date ? new Date(objective.end_date + "T00:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) : "?"}
+                </Badge>
+              )}
             </div>
             <h3 className="font-semibold text-lg leading-tight">{objective.title}</h3>
             {objective.description && (

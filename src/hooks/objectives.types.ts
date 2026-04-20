@@ -22,6 +22,8 @@ export type Objective = {
   team: string | null;
   status: ObjectiveStatus;
   progress: number;
+  start_date: string | null;
+  end_date: string | null;
   created_at: string;
   updated_at: string;
   owner?: { id: string; full_name: string; avatar_url: string | null };
