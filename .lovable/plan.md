@@ -1,65 +1,78 @@
 
 
-## Respeitar `prefers-contrast: more` do sistema
+## Teste manual com leitor de tela: feedback + notificação realtime
 
-Detectar a media query `prefers-contrast: more` e ativar alto contraste automaticamente **apenas** quando o usuário ainda não fez uma escolha manual, preservando override explícito.
+Validar que o `LiveAnnouncer` anuncia corretamente as duas situações principais:
+1. Confirmação após envio de feedback ("Feedback enviado").
+2. Chegada de nova notificação em tempo real ("Nova notificação: ...").
 
-### Mudança em `src/hooks/useTheme.tsx`
+Este é um **roteiro de teste manual** — requer leitor de tela ativo no SO, o que não pode ser automatizado pelo agente.
 
-1. **Separar "escolha do usuário" de "estado efetivo"**:
-   - Renomear conceitualmente o storage key `rh360-high-contrast` para armazenar `"true" | "false" | null`. `null` = não definido (segue sistema).
-   - Novo estado interno `highContrastPreference: boolean | null` (substitui o boolean atual).
-   - Novo estado `systemHighContrast: boolean` (espelha `matchMedia("(prefers-contrast: more)")`).
-   - `highContrast` exposto = `preference ?? systemHighContrast`.
+### Pré-requisitos
 
-2. **Inicialização**:
-   - `getInitialHighContrastPreference()`: lê localStorage; retorna `true` se `"true"`, `false` se `"false"`, `null` caso contrário (inclusive valores legados ausentes).
-   - `getInitialSystemHighContrast()`: `window.matchMedia("(prefers-contrast: more)").matches`.
+- **macOS**: VoiceOver (Cmd+F5 para ativar/desativar).
+- **Windows**: NVDA (gratuito, baixar em nvaccess.org). Ativar antes de abrir o navegador.
+- **Linux**: Orca (`orca` no terminal).
+- Sessão autenticada no preview com **dois usuários disponíveis** (você + um colega/conta secundária) ou dois navegadores/abas anônimas com contas distintas.
 
-3. **Listener de sistema** (espelha o padrão já usado para `prefers-color-scheme`):
-   ```ts
-   useEffect(() => {
-     const mq = window.matchMedia("(prefers-contrast: more)");
-     const handler = (e: MediaQueryListEvent) => setSystemHighContrast(e.matches);
-     mq.addEventListener("change", handler);
-     return () => mq.removeEventListener("change", handler);
-   }, []);
+### Parte 1 — Anúncio "Feedback enviado"
+
+1. Abrir o preview em `/feedback` com o leitor de tela já ativo.
+2. No card "Enviar Feedback":
+   - **Para quem?** → selecionar qualquer colega.
+   - **Tipo** → "Elogio".
+   - **Mensagem** → digitar pelo menos 10 caracteres (ex.: "Ótimo trabalho na entrega de hoje!").
+   - Manter "Feedback público" ligado.
+3. Clicar em **Enviar**.
+4. **Escutar**: o leitor deve falar **"Feedback enviado"** (anúncio polite via `LiveAnnouncer`).
+5. Confirmar visualmente que o formulário foi resetado e que o feedback aparece no feed à direita.
+
+**Onde está o anúncio no código**: `useFeedbacks.ts` → `sendFeedback()` chama `announce("Feedback enviado")` após sucesso. Se não ouvir, abrir DevTools → Elements e inspecionar o elemento `<div role="status" aria-live="polite">` para confirmar que o texto apareceu lá brevemente.
+
+### Parte 2 — Anúncio "Nova notificação: ..."
+
+Notificações chegam via canal realtime do Supabase. Para disparar uma para **você**, peça que outro usuário gere um evento que crie notificação a você — o caminho mais simples:
+
+**Opção A — dois usuários (recomendado)**:
+1. Em **outro navegador/aba anônima**, logar como o segundo usuário.
+2. Esse segundo usuário vai em `/feedback` e envia um feedback **para você** (selecionando seu nome no campo "Para quem?").
+3. Voltar para a sua aba (com leitor ativo). Em até ~2 segundos, escutar:
+   - **"Nova notificação: <título>"** (ex.: "Nova notificação: Novo feedback recebido").
+4. Confirmar visualmente que o sino de notificações no header ganhou um badge com contador atualizado.
+
+**Opção B — sem segundo usuário**:
+1. Como administrador, criar uma 1:1 onde você é o `report_id` (executada por outro manager) — mais trabalhoso.
+2. Ou usar o painel do Supabase (Database → SQL Editor) para invocar manualmente:
+   ```sql
+   select public.notify_user(
+     '<seu-user-id>'::uuid,
+     'system',
+     'Teste de notificação realtime',
+     'Mensagem de validação do LiveAnnouncer',
+     null
+   );
    ```
+   Isso só funciona se você tiver papel `admin` (a função exige). O anúncio deve disparar imediatamente na aba aberta.
 
-4. **Persistência ajustada**:
-   - `useEffect` que grava no localStorage só persiste quando `preference !== null`.
-   - Se `preference === null`, faz `removeItem(HC_STORAGE_KEY)` para manter coerência (evita lixo de sessões anteriores).
+**Onde está o anúncio no código**: `useNotifications.ts` → handler `INSERT` chama `announce(\`Nova notificação: ${title}\`)`. A subscrição usa `createRealtimeChannel` com filtro `user_id=eq.<você>`.
 
-5. **API pública preservada + extensão mínima**:
-   - `highContrast: boolean` — continua sendo o valor efetivo (override OU sistema). Nenhum consumidor (`AppHeader`, `Configuracoes`) precisa mudar.
-   - `setHighContrast(b: boolean)` — define preferência manual (override).
-   - `toggleHighContrast()` — alterna baseado no estado efetivo atual e grava como preferência manual.
-   - **Nova função opcional** `resetHighContrastToSystem()`: define `preference = null`, voltando a seguir o sistema. Não é consumida agora; fica disponível para um futuro botão "Usar configuração do sistema" em `/configuracoes`.
+### Critérios de sucesso
 
-6. **Aplicação da classe `hc`**: `useEffect` continua igual, usando o valor efetivo `highContrast`.
+- ✅ Após clicar em "Enviar" no formulário de feedback, o leitor verbaliza **"Feedback enviado"** em até 1 segundo.
+- ✅ Ao receber um feedback de outro usuário (ou notificação manual via SQL), o leitor verbaliza **"Nova notificação: <título>"** em até ~3 segundos (latência do realtime).
+- ✅ Nenhum anúncio duplicado, fragmentado ou cortado.
+- ✅ Console sem erros de `useNotifications.realtime` ou `LiveAnnouncer`.
 
-### Sem mudanças
+### Diagnóstico se algo falhar
 
-- `AppHeader.tsx` — continua chamando `toggleHighContrast()`; ao alternar, vira override manual (comportamento esperado: clique do usuário ganha precedência).
-- `Configuracoes.tsx` — `Switch` continua funcionando; `checked={highContrast}` reflete valor efetivo, `onCheckedChange={toggleHighContrast}` cria override.
-- `index.css`, tokens AAA, testes existentes.
-- Sem nova dependência, sem migração, sem schema.
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| Não ouve "Feedback enviado" | Leitor não ativo OU `<div role="status">` vazio | Inspecionar elemento; verificar console por erros em `sendFeedback` |
+| Não ouve "Nova notificação" | Canal realtime não conectou | Console deve ter `[notif-rt-...] realtime subscribe status: SUBSCRIBED`. Se aparecer `CHANNEL_ERROR` ou `TIMED_OUT`, reload e tente novamente |
+| Anúncio aparece mas é repetido | Múltiplas montagens do `LiveAnnouncer` | Confirmar que está apenas em `App.tsx` no nível raiz |
+| Notificação chega visualmente mas sem áudio | Storage/cache do leitor | Desligar e religar o leitor; recarregar a página |
 
-### Compatibilidade com valores legados
+### Sem mudanças de código
 
-- Usuários que já têm `"true"` ou `"false"` em localStorage mantêm sua escolha manual (parsing explícito).
-- Apenas storage **ausente** (`null`) passa a seguir o sistema.
-
-### Validação manual
-
-1. Sem nada em localStorage + SO com alto contraste ligado → app inicia com classe `hc`.
-2. Sem nada em localStorage + SO normal → app inicia sem `hc`.
-3. Mudar `prefers-contrast` no SO durante a sessão (DevTools → Rendering → Emulate CSS media feature `prefers-contrast: more`) → classe `hc` aparece/desaparece em tempo real.
-4. Clicar no botão do header → grava override; mudanças subsequentes do SO são ignoradas.
-5. Reload preserva override.
-
-### Notas técnicas
-
-- `prefers-contrast` é suportado em Chromium 96+, Firefox 101+, Safari 18+. Em browsers sem suporte, `matchMedia(...).matches` retorna `false` silenciosamente — comportamento idêntico ao atual (sem regressão).
-- Sem `flash of wrong contrast` no SSR pois o app é client-side; primeiro paint já tem o estado correto.
+Plano exclusivamente de validação manual. Nenhum arquivo será editado.
 
