@@ -373,6 +373,15 @@ export function GlobalSearch() {
                             <span className="truncate text-xs text-muted-foreground">{p.job_title}</span>
                           )}
                         </div>
+                        <PinToggleButton
+                          item={{
+                            id: p.id,
+                            kind: "profile",
+                            label: p.full_name,
+                            sublabel: p.job_title ?? undefined,
+                            path: `/feedback?to=${p.id}`,
+                          }}
+                        />
                       </CommandItem>
                     ))}
                   </CommandGroup>
