@@ -63,7 +63,7 @@ export async function createNotification(input: {
     console.warn("createNotification: invalid payload", parsed.error.flatten());
     return;
   }
-  const key = `${parsed.data.userId}|${parsed.data.type}|${parsed.data.title}`;
+  const key = `${parsed.data.userId}|${parsed.data.type}|${parsed.data.title}|${parsed.data.message ?? ""}`;
   if (isOnCooldown(key)) return;
   const { error } = await supabase.rpc("notify_user", {
     _user_id: parsed.data.userId,
