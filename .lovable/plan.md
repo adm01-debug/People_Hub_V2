@@ -1,32 +1,56 @@
 
 
-## Atalho global Alt+Shift+H já implementado
+## Tooltip no botão de alto contraste
 
-Esta funcionalidade **já existe no projeto**. Foi adicionada anteriormente nesta mesma conversa e está ativa.
+Envolver o botão de alto contraste no `AppHeader` com um `Tooltip` (Radix, já disponível em `src/components/ui/tooltip.tsx` e com `TooltipProvider` montado no `App.tsx`).
 
-### Estado atual
+### Mudança
 
-**`src/hooks/useHighContrastShortcut.ts`** — hook existente que:
-- Escuta `keydown` no `window`
-- Dispara em `Alt+Shift+H` (usando `e.code === "KeyH"` para independência de layout)
-- Ignora quando o foco está em `<input>`, `<textarea>`, `<select>` ou `contenteditable`
-- Chama `toggleHighContrast()` do `useTheme`
-- Anuncia via `useAnnounce()` em prioridade `assertive`
-- Mostra `toast.success` complementar
+**`src/components/layout/AppHeader.tsx`**
 
-**`src/components/layout/AppLayout.tsx`** — já invoca `useHighContrastShortcut()` uma vez, cobrindo todas as rotas autenticadas (não interfere em `/auth` ou `/reset-password`).
+1. Importar `Tooltip`, `TooltipTrigger`, `TooltipContent` de `@/components/ui/tooltip`.
+2. Remover o atributo `title` do `<Button>` (vira responsabilidade do Tooltip — evita tooltip nativo duplicado).
+3. Envolver o `<Button>` de alto contraste:
 
-**`src/components/layout/AppHeader.tsx`** — botão de alto contraste já documenta o atalho via `aria-label` e `title="Alto contraste (Alt+Shift+H)"`.
+```tsx
+<Tooltip>
+  <TooltipTrigger asChild>
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={handleToggleHighContrast}
+      aria-pressed={highContrast}
+      aria-label={
+        highContrast
+          ? "Alto contraste: ativado. Desativar (Alt+Shift+H)"
+          : "Alto contraste: desativado. Ativar (Alt+Shift+H)"
+      }
+    >
+      {highContrast ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+      <span className="sr-only">
+        Alto contraste {highContrast ? "ativado" : "desativado"}
+      </span>
+    </Button>
+  </TooltipTrigger>
+  <TooltipContent side="bottom">
+    <p className="font-medium">
+      {highContrast ? "Desativar alto contraste" : "Ativar alto contraste"}
+    </p>
+    <p className="text-xs text-muted-foreground">
+      Realça bordas e cores para melhor legibilidade · Atalho: Alt+Shift+H
+    </p>
+  </TooltipContent>
+</Tooltip>
+```
 
-**`src/test/regressions/high-contrast-toggle.test.tsx`** — teste de regressão já valida o toggle (via clique no Switch de Configurações).
+### Notas
 
-### Recomendação
+- `TooltipProvider` já existe no `App.tsx` — sem mudanças globais.
+- `aria-label` permanece como fonte primária para leitores de tela; o Tooltip é reforço visual para usuários com mouse.
+- Texto do tooltip é dinâmico (reflete estado atual) e inclui o atalho documentado.
+- `side="bottom"` evita colisão com a borda superior do header.
 
-Nenhuma mudança de código é necessária. Se você quer:
+### Validação
 
-1. **Validar que funciona** — pressione `Alt+Shift+H` em qualquer página autenticada do preview e confirme o toggle visual + toast.
-2. **Cobertura de teste do atalho em si** (não só do Switch) — posso adicionar um caso ao `high-contrast-toggle.test.tsx` que dispara `fireEvent.keyDown(window, { altKey: true, shiftKey: true, code: "KeyH" })` e valida o mesmo efeito colateral (`html.hc`, `localStorage`, mensagem em `role="alert"`).
-3. **Outra combinação de teclas** — se `Alt+Shift+H` conflita com algo no seu ambiente, diga qual prefere e eu remapeio.
-
-Diga qual desses caminhos quer seguir (ou se há outro detalhe que falta) e eu sigo na próxima mensagem.
+Hover no ícone Eye/EyeOff no header em qualquer página autenticada → tooltip aparece abaixo do botão com título e descrição. Clique alterna estado e o texto do tooltip atualiza no próximo hover.
 
