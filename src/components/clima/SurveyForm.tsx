@@ -67,11 +67,17 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="start">Início</Label>
-              <Input id="start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
+              <DatePicker id="start" value={startDate} onChange={setStartDate} placeholder="Data de início" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="end">Término</Label>
-              <Input id="end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} required />
+              <DatePicker
+                id="end"
+                value={endDate}
+                onChange={setEndDate}
+                placeholder="Data de término"
+                disabledDates={startDate ? (d) => d < startDate : undefined}
+              />
             </div>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">
