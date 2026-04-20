@@ -3,6 +3,7 @@ import {
   Bell,
   Building,
   Eye,
+  Shield,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,9 +12,13 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
 import { useTheme } from "@/hooks/useTheme";
+import { useAuth } from "@/hooks/useAuth";
+import { AuditLogTab } from "@/components/audit/AuditLogTab";
 
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole("admin");
 
   return (
     <AppLayout>
@@ -29,6 +34,12 @@ export default function Configuracoes() {
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="accessibility">Acessibilidade</TabsTrigger>
             <TabsTrigger value="organization">Organização</TabsTrigger>
+            {isAdmin && (
+              <TabsTrigger value="audit">
+                <Shield className="h-4 w-4 mr-1" />
+                Auditoria
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="profile">
@@ -143,6 +154,12 @@ export default function Configuracoes() {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {isAdmin && (
+            <TabsContent value="audit">
+              <AuditLogTab />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </AppLayout>
