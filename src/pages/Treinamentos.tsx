@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play } from "lucide-react";
+import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play, Plus } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -91,11 +91,20 @@ export default function Treinamentos() {
             </p>
           </div>
           {isAdmin && (
-            <TrainingForm
-              open={createOpen}
-              onOpenChange={setCreateOpen}
-              onSave={upsertTraining}
-            />
+            <>
+              <Button
+                className="gradient-primary shadow-glow"
+                onClick={() => setCreateOpen(true)}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Novo Curso
+              </Button>
+              <TrainingForm
+                open={createOpen}
+                onOpenChange={setCreateOpen}
+                onSave={upsertTraining}
+              />
+            </>
           )}
         </div>
 
