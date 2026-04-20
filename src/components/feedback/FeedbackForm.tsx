@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useFeedbackMutations, useProfilesList, type FeedbackType } from "@/hooks/useFeedbacks";
 
 const schema = z.object({
@@ -58,20 +59,16 @@ export function FeedbackForm({ onSent }: { onSent?: () => void }) {
             <FormItem>
               <FormLabel>Para quem?</FormLabel>
               <FormControl>
-                <select
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                <NativeSelect
                   value={field.value}
-                  onChange={(e) => field.onChange(e.target.value)}
+                  onValueChange={field.onChange}
                   disabled={loadingProfiles}
-                >
-                  <option value="">{loadingProfiles ? "Carregando..." : "Selecione uma pessoa"}</option>
-                  {profiles.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.full_name}
-                      {p.job_title ? ` — ${p.job_title}` : ""}
-                    </option>
-                  ))}
-                </select>
+                  placeholder={loadingProfiles ? "Carregando..." : "Selecione uma pessoa"}
+                  options={profiles.map((p) => ({
+                    value: p.id,
+                    label: `${p.full_name}${p.job_title ? ` — ${p.job_title}` : ""}`,
+                  }))}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
