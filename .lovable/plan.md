@@ -1,96 +1,47 @@
 
 
-## Helper compartilhado para canais realtime
+## Teste end-to-end: Modo de alto contraste (AAA)
 
-Eliminar a repetição do callback `subscribe(status => ...)` espalhada por 6+ hooks (`useDashboard`, `useNotifications`, `usePDIList`, `useObjectivesList`, `useEvaluationsList`, `useOneOnOnesList`, etc.) centralizando em um único helper.
+Validar ativação, propagação visual e persistência do toggle de alto contraste em `/configuracoes` → aba "Acessibilidade".
 
-### 1. Novo arquivo `src/lib/realtime.ts`
+### Passos
 
-Exporta `createRealtimeChannel(name, configure)`:
+1. **Abrir preview** em `/configuracoes` via `navigate_to_sandbox`. Se houver tela de login, parar e pedir login manual ao usuário (sem preencher credenciais).
+2. **Selecionar aba "Acessibilidade"** com `act` (clique no `TabsTrigger value="accessibility"`).
+3. **Snapshot inicial**: `screenshot` do card "Modo de alto contraste" mostrando estado "Desativado".
+4. **Ativar toggle**: `act` clicar no `Switch` com `aria-label="Alternar modo de alto contraste"`.
+5. **Validar ativação**:
+   - `extract` para confirmar que o texto mudou para "Ativado".
+   - `extract` em `<html>` para confirmar presença da classe `hc` no `documentElement` (espelha `useTheme` → `root.classList.toggle("hc", highContrast)`).
+   - `extract` em `localStorage.getItem("rh360-high-contrast")` → deve ser `"true"` (via `extract` com schema custom ou avaliação visual).
+6. **Navegar pelas páginas-alvo** com `navigate_to_sandbox`:
+   - `/` (Dashboard) → `screenshot` para inspeção visual de contraste em cards, KPIs, gráficos.
+   - `/metas` → `screenshot` (cards de objetivos, KRs, progress bars).
+   - `/clima` → `screenshot` (métricas, gráficos, tabs).
+7. **Validação visual de contraste AAA** em cada screenshot:
+   - Texto principal sobre fundos: comparar visualmente nitidez.
+   - Confirmar que badges, links e estados ativos permanecem distinguíveis.
+   - Como `axe`/`color-contrast` está desabilitado nos testes (jsdom não computa cores), a verificação aqui é **inspeção visual + presença da classe `hc`** que aplica os tokens AAA via `src/index.css`.
+8. **Persistência**:
+   - Recarregar página atual via `navigate_to_sandbox` para a mesma rota (força reload completo).
+   - `extract` em `<html>` → classe `hc` deve continuar presente após reload.
+   - `extract` no card de Acessibilidade após voltar a `/configuracoes` → estado "Ativado" preservado.
+9. **Cleanup opcional**: desativar o toggle no final para não deixar o preview em estado modificado (perguntar antes se o usuário prefere manter ativado).
 
-```ts
-import { supabase } from "@/integrations/supabase/client";
-import type { RealtimeChannel } from "@supabase/supabase-js";
+### Critérios de sucesso
 
-type TableSubscription = {
-  table: string;
-  event?: "INSERT" | "UPDATE" | "DELETE" | "*";
-  filter?: string;
-  onChange: (payload: any) => void;
-};
+- Toggle reflete estado "Ativado" e `<html>` ganha classe `hc` imediatamente.
+- `localStorage["rh360-high-contrast"] === "true"`.
+- Screenshots de Dashboard/Metas/Clima mostram contraste visualmente reforçado (texto mais nítido, bordas mais marcadas).
+- Após reload, classe `hc` permanece e UI continua em alto contraste.
+- Sem erros no console relacionados a `useTheme` ou `localStorage`.
 
-export function createRealtimeChannel(
-  name: string,
-  subscriptions: TableSubscription[],
-): RealtimeChannel {
-  let channel = supabase.channel(name);
-  for (const sub of subscriptions) {
-    channel = channel.on(
-      "postgres_changes",
-      {
-        event: sub.event ?? "*",
-        schema: "public",
-        table: sub.table,
-        ...(sub.filter ? { filter: sub.filter } : {}),
-      },
-      sub.onChange,
-    );
-  }
-  channel.subscribe((status) => {
-    if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-      console.warn(`[${name}] realtime subscribe status:`, status);
-    }
-  });
-  return channel;
-}
-```
+### Limitações conhecidas
 
-Mantém o **formato exato** dos warns já validados: `[<name>] realtime subscribe status: <STATUS>`. O `name` recebido continuará incluindo `<canal>-<uid>-<channelId>` como hoje.
+- Inspeção de contraste **AAA real (7:1)** não é mensurável via screenshot — a validação automatizada confirma propagação da classe `hc` e persistência, e a verificação 7:1 dos tokens já foi auditada manualmente conforme nota em `src/test/a11y/pages.test.tsx`.
+- Se a sessão não estiver autenticada, o teste para no passo 1 com instrução clara ao usuário.
 
-### 2. Refatorar hooks para consumir o helper
+### Sem mudanças de código
 
-Substituir o bloco repetido em cada hook:
-
-```ts
-// antes
-const ch = supabase
-  .channel(`xxx-rt-${user.id}-${channelId}`)
-  .on("postgres_changes", { ... }, () => fetchAll())
-  .on("postgres_changes", { ... }, () => fetchAll())
-  .subscribe((status) => { if (...) console.warn(...); });
-
-// depois
-const ch = createRealtimeChannel(`xxx-rt-${user.id}-${channelId}`, [
-  { table: "tabela_a", onChange: () => fetchAll() },
-  { table: "tabela_b", onChange: () => fetchAll() },
-]);
-```
-
-Hooks a atualizar:
-- `src/hooks/useDashboard.ts`
-- `src/hooks/useNotifications.ts` (preserva os 3 listeners INSERT/UPDATE/DELETE com `filter: user_id=eq.${userId}` e o callback especial de `announce` no INSERT)
-- `src/hooks/usePDIList.ts`
-- `src/hooks/useObjectivesList.ts`
-- `src/hooks/useEvaluationsList.ts`
-- `src/hooks/useOneOnOnesList.ts`
-- Qualquer outro hook que use `supabase.channel(...).on(...).subscribe(...)` — fazer um sweep com `code--search_files` para confirmar a lista completa antes de editar.
-
-`useEffect` cleanup permanece idêntico: `supabase.removeChannel(ch)`.
-
-### 3. Compatibilidade com testes
-
-- `src/test/mocks/supabase.ts` já expõe `channel` com `.on().subscribe()` chainable — o helper continua funcionando sem mudanças no mock.
-- `src/test/regressions/notifications-channel.test.tsx` valida o regex `^notif-rt-test-user-id-.+` no nome do canal — preservado, pois o hook continua passando o mesmo nome ao helper.
-
-### 4. Validação
-
-- Todos os testes existentes (incluindo `notifications-channel.test.tsx` e `pdi-list-realtime.test.tsx`) continuam passando.
-- Console mostra warns no formato `[<name>] realtime subscribe status: CLOSED` quando há perda de conexão (formato preservado).
-- Nenhuma mudança de comportamento em runtime: mesmos canais, mesmos eventos, mesmo cleanup.
-
-### Notas técnicas
-
-- Sem mudança de schema, sem migração, sem novas dependências.
-- Helper é puramente uma fábrica — não gerencia ciclo de vida (cleanup permanece responsabilidade do `useEffect`).
-- Permite no futuro extender com retry/backoff em um único ponto, sem tocar nos hooks consumidores.
+Plano exclusivamente de validação. Nenhum arquivo será editado.
 
