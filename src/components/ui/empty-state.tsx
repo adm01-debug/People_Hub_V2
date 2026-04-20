@@ -97,8 +97,6 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(
           "flex flex-col items-center justify-center text-center py-12 px-4 gap-3 animate-fade-in",
           className,
         )}
-        role="status"
-        aria-live="polite"
         {...rest}
       >
         {illustration && <IllustrationSvg kind={illustration} />}

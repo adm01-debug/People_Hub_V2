@@ -42,9 +42,8 @@ export const ListSkeleton = forwardRef<HTMLDivElement, ListSkeletonProps>(
     return (
       <div
         ref={ref}
-        role="status"
+        aria-busy="true"
         aria-label="Carregando conteúdo"
-        aria-live="polite"
         className={cn("grid gap-4", gridCols[columns], className)}
         {...rest}
       >

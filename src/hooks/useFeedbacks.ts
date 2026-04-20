@@ -246,7 +246,9 @@ export function useFeedbackMutations() {
         link: "/feedback",
       });
       toast.success("Feedback enviado!");
-      announce("Feedback enviado");
+      // Delay so Sonner's own polite region consumes its slot first; assertive
+      // priority routes to role="alert" and won't compete with the toast.
+      setTimeout(() => announce("Feedback enviado com sucesso", "assertive"), 120);
       return { error: null };
     },
     [user, announce]
