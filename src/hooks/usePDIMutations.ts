@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import type { PDIPlan } from "./pdi.types";
 
 /**
@@ -11,6 +12,7 @@ import type { PDIPlan } from "./pdi.types";
  */
 export function usePDIMutations() {
   const { user } = useAuth();
+  const announce = useAnnounce();
 
   const createPlan = useCallback(
     async (input: {
@@ -32,12 +34,14 @@ export function usePDIMutations() {
       });
       if (error) {
         toast({ title: "Erro ao criar PDI", description: error.message, variant: "destructive" });
+        announce("Erro ao criar plano", "assertive");
         return false;
       }
       toast({ title: "PDI criado!", description: "Adicione ações para começar." });
+      announce("Plano PDI criado");
       return true;
     },
-    [user]
+    [user, announce]
   );
 
   const updatePlan = useCallback(
@@ -92,8 +96,9 @@ export function usePDIMutations() {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
       return false;
     }
+    if (completed) announce("Ação concluída");
     return true;
-  }, []);
+  }, [announce]);
 
   const deleteAction = useCallback(async (actionId: string) => {
     const { error } = await supabase.from("pdi_actions").delete().eq("id", actionId);

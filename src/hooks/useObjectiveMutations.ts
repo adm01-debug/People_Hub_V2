@@ -1,10 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import type { Objective, ObjectiveScope, KRUpdate } from "./objectives.types";
 
 export function useObjectiveMutations() {
   const { user } = useAuth();
+  const announce = useAnnounce();
 
   const createObjective = async (input: {
     title: string;
@@ -25,9 +27,11 @@ export function useObjectiveMutations() {
     });
     if (error) {
       toast({ title: "Erro ao criar objetivo", description: error.message, variant: "destructive" });
+      announce("Erro ao criar objetivo", "assertive");
       return;
     }
     toast({ title: "Objetivo criado!" });
+    announce("Objetivo criado");
   };
 
   const updateObjective = async (
@@ -85,6 +89,7 @@ export function useObjectiveMutations() {
     });
     if (insertErr) {
       toast({ title: "Erro ao registrar atualização", description: insertErr.message, variant: "destructive" });
+      announce("Erro ao atualizar progresso", "assertive");
       return;
     }
     const { error: updErr } = await supabase
@@ -93,9 +98,11 @@ export function useObjectiveMutations() {
       .eq("id", input.kr_id);
     if (updErr) {
       toast({ title: "Erro ao atualizar progresso", description: updErr.message, variant: "destructive" });
+      announce("Erro ao atualizar progresso", "assertive");
       return;
     }
     toast({ title: "Progresso atualizado!" });
+    announce("Progresso atualizado");
   };
 
   const getKRUpdates = async (kr_id: string): Promise<KRUpdate[]> => {

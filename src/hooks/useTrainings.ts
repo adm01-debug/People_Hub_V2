@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import type { Database } from "@/integrations/supabase/types";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createRealtimeChannel } from "@/lib/realtime";
@@ -186,6 +187,7 @@ export function useTrainingsList() {
 
 export function useTrainingMutations() {
   const { user } = useAuth();
+  const announce = useAnnounce();
 
   const enroll = useCallback(
     async (trainingId: string) => {
@@ -198,11 +200,13 @@ export function useTrainingMutations() {
       });
       if (error) {
         toast.error("Erro ao matricular: " + error.message);
+        announce("Erro na inscrição", "assertive");
         return;
       }
       toast.success("Matrícula realizada!");
+      announce("Inscrição realizada");
     },
-    [user]
+    [user, announce]
   );
 
   const updateProgress = useCallback(
@@ -243,8 +247,9 @@ export function useTrainingMutations() {
         });
       }
       toast.success(isComplete ? "Curso concluído! 🎉" : "Progresso atualizado");
+      if (isComplete) announce("Treinamento concluído");
     },
-    [user]
+    [user, announce]
   );
 
   const unenroll = useCallback(async (enrollmentId: string) => {
