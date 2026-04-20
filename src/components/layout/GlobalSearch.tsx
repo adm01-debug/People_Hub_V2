@@ -365,44 +365,13 @@ export function GlobalSearch() {
             <>
               {showPinned && (
                 <CommandGroup heading="Fixados">
-                  {pinnedItems.map((it) => {
-                    const Icon = recentIconFor(it.kind);
-                    return (
-                      <CommandItem
-                        key={`pinned-${it.kind}-${it.id}`}
-                        value={`fixado ${it.label} ${it.sublabel ?? ""}`}
-                        onSelect={() =>
-                          recordAndGo({
-                            id: it.id,
-                            kind: it.kind,
-                            label: it.label,
-                            sublabel: it.sublabel,
-                            path: it.path,
-                          })
-                        }
-                      >
-                        <Icon className="text-muted-foreground" />
-                        <div className="flex flex-col min-w-0">
-                          <span className="truncate text-sm">{it.label}</span>
-                          {it.sublabel && (
-                            <span className="truncate text-xs text-muted-foreground">
-                              {it.sublabel}
-                            </span>
-                          )}
-                        </div>
-                        <Star className="ml-auto h-3 w-3 text-primary" />
-                        <PinToggleButton
-                          item={{
-                            id: it.id,
-                            kind: it.kind,
-                            label: it.label,
-                            sublabel: it.sublabel,
-                            path: it.path,
-                          }}
-                        />
-                      </CommandItem>
-                    );
-                  })}
+                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                    <SortableContext items={pinnedIds} strategy={verticalListSortingStrategy}>
+                      {pinnedItems.map((it) => (
+                        <SortablePinnedRow key={`pinned-${it.kind}-${it.id}`} it={it} />
+                      ))}
+                    </SortableContext>
+                  </DndContext>
                 </CommandGroup>
               )}
 
