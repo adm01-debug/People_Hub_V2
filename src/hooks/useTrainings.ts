@@ -204,7 +204,7 @@ export function useTrainingMutations() {
         return;
       }
       toast.success("Matrícula realizada!");
-      announce("Inscrição realizada");
+      setTimeout(() => announce("Matrícula no curso realizada", "assertive"), 120);
     },
     [user, announce]
   );
@@ -247,7 +247,7 @@ export function useTrainingMutations() {
         });
       }
       toast.success(isComplete ? "Curso concluído! 🎉" : "Progresso atualizado");
-      if (isComplete) announce("Treinamento concluído");
+      if (isComplete) setTimeout(() => announce("Treinamento concluído com sucesso", "assertive"), 120);
     },
     [user, announce]
   );

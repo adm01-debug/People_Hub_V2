@@ -36,7 +36,7 @@ export function useOneOnOneMutations() {
       link: "/1-1",
     });
     toast.success("1:1 agendada");
-    announce("1:1 agendada");
+    setTimeout(() => announce("Reunião 1:1 agendada", "assertive"), 120);
   };
 
   const updateMeeting = async (id: string, patch: Partial<OneOnOne>) => {
@@ -50,7 +50,7 @@ export function useOneOnOneMutations() {
       toast.error("Erro", { description: error.message });
     } else {
       toast.success("1:1 marcada como realizada");
-      announce("1:1 concluída");
+      setTimeout(() => announce("Reunião 1:1 marcada como realizada", "assertive"), 120);
     }
   };
 
