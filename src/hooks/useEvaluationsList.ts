@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { createRealtimeChannel } from "@/lib/realtime";
 import type { Cycle, Competency, EvaluationRow, Rating } from "./evaluations.types";
 
 export type { Cycle, Competency, EvaluationRow, Rating };
@@ -55,15 +56,10 @@ export function useEvaluationsList() {
 
   useEffect(() => {
     if (!user) return;
-    const channel = supabase
-      .channel(`evaluations-list-rt-${user.id}-${channelId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "evaluations" }, () => fetchAll())
-      .on("postgres_changes", { event: "*", schema: "public", table: "evaluation_ratings" }, () => fetchAll())
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          console.warn(`[evaluations-list-rt-${user.id}] realtime subscribe status:`, status);
-        }
-      });
+    const channel = createRealtimeChannel(`evaluations-list-rt-${user.id}-${channelId}`, [
+      { table: "evaluations", onChange: () => fetchAll() },
+      { table: "evaluation_ratings", onChange: () => fetchAll() },
+    ]);
     return () => {
       supabase.removeChannel(channel);
     };

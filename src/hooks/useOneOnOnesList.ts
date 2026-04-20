@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { createRealtimeChannel } from "@/lib/realtime";
 import type { OneOnOne, ProfileLite } from "./oneonone.types";
 
 export type { MeetingStatus, ProfileLite, OneOnOneTopic, OneOnOneAction, OneOnOne } from "./oneonone.types";
@@ -50,16 +51,11 @@ export function useOneOnOnesList() {
 
   useEffect(() => {
     if (!user) return;
-    const ch = supabase
-      .channel(`oneonone-list-rt-${user.id}-${channelId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "one_on_ones" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "one_on_one_topics" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "one_on_one_actions" }, () => load())
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          console.warn(`[oneonone-list-rt-${user.id}] realtime subscribe status:`, status);
-        }
-      });
+    const ch = createRealtimeChannel(`oneonone-list-rt-${user.id}-${channelId}`, [
+      { table: "one_on_ones", onChange: () => load() },
+      { table: "one_on_one_topics", onChange: () => load() },
+      { table: "one_on_one_actions", onChange: () => load() },
+    ]);
     return () => {
       supabase.removeChannel(ch);
     };

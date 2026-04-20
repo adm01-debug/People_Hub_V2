@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { createRealtimeChannel } from "@/lib/realtime";
 
 export type SurveyStatus = Database["public"]["Enums"]["survey_status"];
 export type QuestionType = Database["public"]["Enums"]["question_type"];
@@ -163,16 +164,19 @@ function ensureCache(userId: string) {
       refCount: 0,
       inflight: null,
     };
-    const ch = supabase
-      .channel(`climate-rt-${userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "climate_surveys" }, () => fetchAll(userId))
-      .on("postgres_changes", { event: "*", schema: "public", table: "survey_questions" }, () => fetchAll(userId))
-      .on("postgres_changes", { event: "*", schema: "public", table: "survey_responses" }, () => fetchAll(userId))
-      .subscribe((status, err) => {
+    const ch = createRealtimeChannel(
+      `climate-rt-${userId}`,
+      [
+        { table: "climate_surveys", onChange: () => fetchAll(userId) },
+        { table: "survey_questions", onChange: () => fetchAll(userId) },
+        { table: "survey_responses", onChange: () => fetchAll(userId) },
+      ],
+      (status, err) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
           if (err) console.warn(`[climate] realtime ${status}:`, err);
         }
-      });
+      },
+    );
     cache.channel = ch;
     fetchAll(userId);
   }

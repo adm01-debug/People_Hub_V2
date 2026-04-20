@@ -6,6 +6,7 @@ import { createNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import type { Database } from "@/integrations/supabase/types";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { createRealtimeChannel } from "@/lib/realtime";
 
 export type FeedbackType = Database["public"]["Enums"]["feedback_type"];
 
@@ -106,20 +107,29 @@ function ensureCache(userId: string) {
       refCount: 0,
       inflight: null,
     };
-    const ch = supabase
-      .channel(`feedbacks-rt-${userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => {
-        fetchAll(userId).catch((e) => console.warn("[feedbacks] refetch failed", e));
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "feedback_reactions" }, () => {
-        fetchAll(userId).catch((e) => console.warn("[feedbacks] reactions refetch failed", e));
-      })
-      .subscribe((status, err) => {
+    const ch = createRealtimeChannel(
+      `feedbacks-rt-${userId}`,
+      [
+        {
+          table: "feedbacks",
+          onChange: () => {
+            fetchAll(userId).catch((e) => console.warn("[feedbacks] refetch failed", e));
+          },
+        },
+        {
+          table: "feedback_reactions",
+          onChange: () => {
+            fetchAll(userId).catch((e) => console.warn("[feedbacks] reactions refetch failed", e));
+          },
+        },
+      ],
+      (status, err) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
           // Don't throw — just log. Data still loads via initial fetch and manual reload().
           if (err) console.warn(`[feedbacks] realtime ${status}:`, err);
         }
-      });
+      },
+    );
     cache.channel = ch;
     fetchAll(userId).catch((e) => console.warn("[feedbacks] initial fetch failed", e));
   }

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { createRealtimeChannel } from "@/lib/realtime";
 
 export interface AppNotification {
   id: string;
@@ -107,32 +108,39 @@ export function useNotifications(options?: { limit?: number }) {
   const userId = user?.id;
   useEffect(() => {
     if (!userId) return;
-    const ch = supabase
-      .channel(`notif-rt-${userId}-${channelId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        (payload: { new?: Partial<AppNotification> }) => {
-          const title = payload?.new?.title;
-          if (title) announce(`Nova notificação: ${title}`);
-          loadRef.current();
+    const channelName = `notif-rt-${userId}-${channelId}`;
+    const ch = createRealtimeChannel(
+      channelName,
+      [
+        {
+          table: "notifications",
+          event: "INSERT",
+          filter: `user_id=eq.${userId}`,
+          onChange: (payload: { new?: Partial<AppNotification> }) => {
+            const title = payload?.new?.title;
+            if (title) announce(`Nova notificação: ${title}`);
+            loadRef.current();
+          },
         },
-      )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        () => loadRef.current(),
-      )
-      .on(
-        "postgres_changes",
-        { event: "DELETE", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        () => loadRef.current(),
-      )
-      .subscribe((status) => {
+        {
+          table: "notifications",
+          event: "UPDATE",
+          filter: `user_id=eq.${userId}`,
+          onChange: () => loadRef.current(),
+        },
+        {
+          table: "notifications",
+          event: "DELETE",
+          filter: `user_id=eq.${userId}`,
+          onChange: () => loadRef.current(),
+        },
+      ],
+      (status) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           console.warn(`useNotifications realtime status: ${status}`);
         }
-      });
+      },
+    );
     return () => {
       supabase.removeChannel(ch);
     };

@@ -2,6 +2,7 @@ import { useEffect, useId, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import { createRealtimeChannel } from "@/lib/realtime";
 import type { Objective } from "./objectives.types";
 
 export type { Objective, KeyResult, KRUpdate, ObjectiveScope, ObjectiveStatus } from "./objectives.types";
@@ -47,16 +48,11 @@ export function useObjectivesList(filters?: { scope?: "mine" | "team" | "company
 
   useEffect(() => {
     if (!user) return;
-    const ch = supabase
-      .channel(`objectives-rt-${user.id}-${channelId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => fetchAll())
-      .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => fetchAll())
-      .on("postgres_changes", { event: "*", schema: "public", table: "key_result_updates" }, () => fetchAll())
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          console.warn(`[objectives-rt-${user.id}] realtime subscribe status:`, status);
-        }
-      });
+    const ch = createRealtimeChannel(`objectives-rt-${user.id}-${channelId}`, [
+      { table: "objectives", onChange: () => fetchAll() },
+      { table: "key_results", onChange: () => fetchAll() },
+      { table: "key_result_updates", onChange: () => fetchAll() },
+    ]);
     return () => {
       supabase.removeChannel(ch);
     };

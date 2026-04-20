@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { createRealtimeChannel } from "@/lib/realtime";
 
 export interface DashboardKPIs {
   objectivesAvgProgress: number;
@@ -374,19 +375,14 @@ export function useDashboard() {
 
   useEffect(() => {
     if (!user) return;
-    const ch = supabase
-      .channel(`dashboard-rt-${user.id}-${channelId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "feedbacks" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "objectives" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "key_results" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "one_on_ones" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "training_enrollments" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "evaluations" }, () => load())
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          console.warn(`[dashboard-rt-${user.id}] realtime subscribe status:`, status);
-        }
-      });
+    const ch = createRealtimeChannel(`dashboard-rt-${user.id}-${channelId}`, [
+      { table: "feedbacks", onChange: () => load() },
+      { table: "objectives", onChange: () => load() },
+      { table: "key_results", onChange: () => load() },
+      { table: "one_on_ones", onChange: () => load() },
+      { table: "training_enrollments", onChange: () => load() },
+      { table: "evaluations", onChange: () => load() },
+    ]);
     return () => {
       supabase.removeChannel(ch);
     };
