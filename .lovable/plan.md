@@ -1,64 +1,59 @@
 
 
-## Teste de regressão: toggle de alto contraste
+## Bug crítico: Dashboard quebrado pelos wrappers de PolarAxis
 
-Criar `src/test/regressions/high-contrast-toggle.test.tsx` que monta `/configuracoes`, clica no Switch de alto contraste e valida o efeito colateral no DOM e no `localStorage`.
+### O que aconteceu no teste E2E
 
-### Arquivo novo
+Ao navegar para `/dashboard` no preview, a página renderiza um `ErrorBoundary` com:
 
-**`src/test/regressions/high-contrast-toggle.test.tsx`**
+> **Invariant failed: Specifying a(n) angleAxisId requires a corresponding angleAxisId on the targeted graphical component Radar**
 
-```tsx
-import { describe, it, expect, beforeEach } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import "@/test/mocks/auth";
-import { renderWithProviders } from "@/test/utils/renderWithProviders";
-import Configuracoes from "@/pages/Configuracoes";
+Não consegui chegar até o botão de alto contraste no header — a tela está completamente substituída pelo fallback de erro. O bug afeta qualquer página que renderize o `PerformanceRadarChart` (Dashboard).
 
-describe("regression: high contrast toggle persists to DOM and localStorage", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-    document.documentElement.classList.remove("hc");
-  });
+### Causa raiz
 
-  it("activates 'hc' class and stores 'true' under rh360-high-contrast", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<Configuracoes />, { route: "/configuracoes" });
+A correção anterior (substituir imports diretos de `PolarAngleAxis`/`PolarRadiusAxis`/`PolarGrid` pelos wrappers de `recharts-fixes.tsx`) quebrou a detecção interna do Recharts. O `<Radar>` localiza seu eixo angular percorrendo `children` e comparando **identidade de tipo de componente** com as classes originais do Recharts (`React.Children.forEach` + `child.type === PolarAngleAxis`). Nossos wrappers em `forwardRef` têm tipo distinto, então o `Radar` não encontra um `angleAxis` válido e lança o invariant.
 
-    // Tab "Acessibilidade"
-    const tab = await screen.findByRole("tab", { name: /acessibilidade/i });
-    await user.click(tab);
+Esta é uma limitação documentada do Recharts: subcomponentes de eixo **não podem ser embrulhados**. Wrappers só funcionam para `CartesianGrid` e `PolarGrid` (que não são referenciados por identidade), mas não para `PolarAngleAxis`/`PolarRadiusAxis`/`XAxis`/`YAxis`.
 
-    const toggle = await screen.findByRole("switch", {
-      name: /alternar modo de alto contraste/i,
-    });
-    expect(toggle).toHaveAttribute("aria-checked", "false");
+### Correção
 
-    await user.click(toggle);
+**1. `src/components/charts/PerformanceRadarChart.tsx`** — reverter imports dos eixos para `recharts` direto, mantendo apenas `PolarGrid` do wrapper (se útil):
 
-    await waitFor(() => {
-      expect(document.documentElement.classList.contains("hc")).toBe(true);
-      expect(window.localStorage.getItem("rh360-high-contrast")).toBe("true");
-      expect(toggle).toHaveAttribute("aria-checked", "true");
-    });
-  });
-});
+```ts
+import {
+  RadarChart, Radar, ResponsiveContainer, Tooltip,
+  PolarAngleAxis, PolarRadiusAxis,
+} from "recharts";
+import { PolarGrid } from "./recharts-fixes";
 ```
 
-### Notas técnicas
+**2. `src/components/charts/recharts-fixes.tsx`** — remover os wrappers `PolarAngleAxis` e `PolarRadiusAxis` (não devem ser usados) e adicionar comentário explicando por quê. Manter apenas `CartesianGrid` e `PolarGrid` que são seguros de embrulhar.
 
-- Usa `@/test/mocks/auth` (já existe) para bypass de `ProtectedRoute` e fornecer `useAuth` com `hasRole` permissivo — necessário porque `Configuracoes` usa `useAuth` e está envolvida em `AppLayout`.
-- Usa `renderWithProviders` (já existe) que monta `ThemeProvider` + `MemoryRouter` + `QueryClient`, garantindo que `useTheme` funciona e o `useEffect` que escreve `hc` na `<html>` e persiste no `localStorage` execute.
-- `beforeEach` limpa `localStorage` e remove a classe `hc` para isolar do estado deixado por outros testes (relevante porque o `documentElement` é compartilhado em jsdom).
-- `userEvent` (em vez de `fireEvent.click`) garante que o `Switch` do Radix processe o clique como interação real.
-- Aguarda via `waitFor` porque os efeitos do `ThemeProvider` (DOM + storage) rodam após o re-render.
+```ts
+// PolarAngleAxis / PolarRadiusAxis / XAxis / YAxis NÃO podem ser embrulhados:
+// Recharts identifica esses eixos por identidade de tipo (child.type === X)
+// dentro do componente pai (Radar, Line, etc.). Um forwardRef wrapper rompe
+// essa detecção e causa "Invariant failed: Specifying a(n) angleAxisId...".
+// O warning original "Function components cannot be given refs" é benigno
+// para esses eixos — preferir conviver com ele a quebrar a renderização.
+```
 
-### Dependência
+**3. Re-executar teste E2E** após a correção:
+   - Navegar `/dashboard` — confirmar que renderiza sem ErrorBoundary.
+   - Localizar botão de alto contraste no header (Eye/EyeOff).
+   - Validar `aria-pressed="false"` inicial.
+   - Clicar → validar que `<html>` ganha classe `hc`, `aria-pressed="true"`, `localStorage["rh360-high-contrast"] === "true"`, e mensagem do `LiveAnnouncer` no DOM (`role="status"` ou `role="alert"`).
+   - Repetir o clique em outra rota (`/clima`, `/pdi`) para confirmar comportamento consistente.
 
-`@testing-library/user-event` já está no projeto (usado em `GlobalSearch.test.tsx`). Sem novas instalações.
+### Por que o warning original é aceitável
+
+O warning "Function components cannot be given refs" é puramente de devtools — não afeta usuários em produção, não afeta funcionalidade, não afeta acessibilidade. O Recharts vai resolver isso quando atualizarem para `forwardRef` internamente. Quebrar o Dashboard inteiro para silenciar um warning de console é o trade-off errado.
 
 ### Validação
 
-Rodar `vitest run src/test/regressions/high-contrast-toggle.test.tsx` — esperado verde. Falha futura indicaria regressão no `ThemeProvider` (chave de storage renomeada, classe `hc` removida, ou Switch desconectado do `toggleHighContrast`).
+1. Console não deve mais mostrar o invariant error.
+2. Dashboard renderiza o `PerformanceRadarChart` normalmente.
+3. Toggle de alto contraste funciona em Dashboard, Clima, PDI e demais páginas.
+4. Suíte de testes (`high-contrast-toggle.test.tsx` e regressions existentes) continua verde.
 
