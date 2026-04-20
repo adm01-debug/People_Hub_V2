@@ -7,6 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NotificationsBell } from "@/components/notifications";
+import { RealtimeStatusDot } from "@/components/layout/RealtimeStatusDot";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { useTheme } from "@/hooks/useTheme";
 import { useAnnounce } from "@/hooks/useAnnounce";
@@ -62,6 +63,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
 
       {/* Actions */}
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <RealtimeStatusDot />
         <NotificationsBell />
 
         <Button

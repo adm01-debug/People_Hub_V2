@@ -100,6 +100,7 @@ function connect(
   const origUnsub = channel.unsubscribe.bind(channel);
 
   channel.subscribe((status: RealtimeStatus, err?: Error) => {
+    realtimeStatusEmitter.emit(name, status);
     if (status === "SUBSCRIBED") {
       const s = getState(name);
       s.attempts = 0;
@@ -138,6 +139,7 @@ function connect(
       }
       reconnectState.delete(name);
     }
+    realtimeStatusEmitter.emit(name, "CLOSED");
     return origUnsub(...args);
   };
 
