@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
 import type { Database } from "@/integrations/supabase/types";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { createRealtimeChannel } from "@/lib/realtime";
 
 export type Training = Database["public"]["Tables"]["trainings"]["Row"];
 export type Enrollment = Database["public"]["Tables"]["training_enrollments"]["Row"];

@@ -6,6 +6,7 @@ import { createNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import type { Database } from "@/integrations/supabase/types";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { createRealtimeChannel } from "@/lib/realtime";
 
 export type FeedbackType = Database["public"]["Enums"]["feedback_type"];
 

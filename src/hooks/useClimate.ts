@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import type { Database } from "@/integrations/supabase/types";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { createRealtimeChannel } from "@/lib/realtime";
 
 export type SurveyStatus = Database["public"]["Enums"]["survey_status"];
 export type QuestionType = Database["public"]["Enums"]["question_type"];
