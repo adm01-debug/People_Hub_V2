@@ -87,7 +87,7 @@ export default function PDI() {
               Plano de Desenvolvimento Individual — defina ações e acompanhe seu crescimento
             </p>
           </div>
-          <PDIPlanForm />
+          <PDIPlanForm open={createOpen} onOpenChange={setCreateOpen} />
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">
