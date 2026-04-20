@@ -2,10 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import type { OneOnOne } from "./oneonone.types";
 
 export function useOneOnOneMutations() {
   const { user } = useAuth();
+  const announce = useAnnounce();
 
   const createMeeting = async (input: {
     report_id: string;
@@ -23,6 +25,7 @@ export function useOneOnOneMutations() {
     });
     if (error) {
       toast.error("Erro ao agendar", { description: error.message });
+      announce("Erro ao agendar 1:1", "assertive");
       return;
     }
     await createNotification({
@@ -33,6 +36,7 @@ export function useOneOnOneMutations() {
       link: "/1-1",
     });
     toast.success("1:1 agendada");
+    announce("1:1 agendada");
   };
 
   const updateMeeting = async (id: string, patch: Partial<OneOnOne>) => {
@@ -42,8 +46,12 @@ export function useOneOnOneMutations() {
 
   const completeMeeting = async (id: string) => {
     const { error } = await supabase.from("one_on_ones").update({ status: "completed" }).eq("id", id);
-    if (error) toast.error("Erro", { description: error.message });
-    else toast.success("1:1 marcada como realizada");
+    if (error) {
+      toast.error("Erro", { description: error.message });
+    } else {
+      toast.success("1:1 marcada como realizada");
+      announce("1:1 concluída");
+    }
   };
 
   const deleteMeeting = async (id: string) => {

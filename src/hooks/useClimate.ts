@@ -281,6 +281,7 @@ export function useClimateList() {
  */
 export function useClimateMutations() {
   const { user } = useAuth();
+  const announce = useAnnounce();
 
   const createSurvey = useCallback(
     async (input: {
@@ -347,15 +348,17 @@ export function useClimateMutations() {
       const { error } = await supabase.from("survey_responses").insert(payload);
       if (error) {
         toast.error("Erro ao enviar respostas: " + error.message);
+        announce("Erro ao registrar resposta", "assertive");
         return false;
       }
       if (survey.is_anonymous) {
         localStorage.setItem(ANSWERED_KEY(surveyId), "1");
       }
       toast.success("Respostas enviadas. Obrigado!");
+      announce("Resposta registrada");
       return true;
     },
-    [user]
+    [user, announce]
   );
 
   return { createSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses };

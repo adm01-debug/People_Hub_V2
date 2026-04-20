@@ -3,12 +3,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { createNotification } from "@/hooks/useNotifications";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import type { Competency, EvaluationRow, Rating } from "./evaluations.types";
 
 export type { Competency, EvaluationRow, Rating };
 
 export function useEvaluationDetail(evaluationId: string | null) {
   const { user } = useAuth();
+  const announce = useAnnounce();
   const [evaluation, setEvaluation] = useState<EvaluationRow | null>(null);
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [competencies, setCompetencies] = useState<Competency[]>([]);
@@ -55,6 +57,7 @@ export function useEvaluationDetail(evaluationId: string | null) {
       const del = await supabase.from("evaluation_ratings").delete().eq("evaluation_id", evaluationId);
       if (del.error) {
         toast({ title: "Erro ao salvar", description: del.error.message, variant: "destructive" });
+        if (submit) announce("Erro ao enviar avaliação", "assertive");
         setSaving(false);
         return false;
       }
@@ -70,6 +73,7 @@ export function useEvaluationDetail(evaluationId: string | null) {
         );
         if (ins.error) {
           toast({ title: "Erro ao salvar", description: ins.error.message, variant: "destructive" });
+          if (submit) announce("Erro ao enviar avaliação", "assertive");
           setSaving(false);
           return false;
         }
@@ -91,6 +95,7 @@ export function useEvaluationDetail(evaluationId: string | null) {
 
       if (upd.error) {
         toast({ title: "Erro", description: upd.error.message, variant: "destructive" });
+        if (submit) announce("Erro ao enviar avaliação", "assertive");
         setSaving(false);
         return false;
       }
@@ -109,12 +114,13 @@ export function useEvaluationDetail(evaluationId: string | null) {
         title: submit ? "Avaliação enviada!" : "Rascunho salvo",
         description: submit ? "Obrigado pela sua contribuição." : "Você pode continuar depois.",
       });
+      if (submit) announce("Avaliação enviada");
 
       setSaving(false);
       await load();
       return true;
     },
-    [evaluationId, evaluation, user, load]
+    [evaluationId, evaluation, user, load, announce]
   );
 
   return { evaluation, ratings, competencies, loading, saving, save, refetch: load };
