@@ -34,6 +34,22 @@ const notificationSchema = z.object({
   link: z.string().trim().max(500).optional().nullable(),
 });
 
+const COOLDOWN_MS = 5000;
+const recentCalls = new Map<string, number>();
+
+function isOnCooldown(key: string): boolean {
+  const now = Date.now();
+  if (recentCalls.size > 100) {
+    for (const [k, t] of recentCalls) {
+      if (now - t > COOLDOWN_MS) recentCalls.delete(k);
+    }
+  }
+  const last = recentCalls.get(key);
+  if (last !== undefined && now - last < COOLDOWN_MS) return true;
+  recentCalls.set(key, now);
+  return false;
+}
+
 export async function createNotification(input: {
   userId: string;
   type: (typeof NOTIFICATION_TYPES)[number];
@@ -46,6 +62,8 @@ export async function createNotification(input: {
     console.warn("createNotification: invalid payload", parsed.error.flatten());
     return;
   }
+  const key = `${parsed.data.userId}|${parsed.data.type}|${parsed.data.title}`;
+  if (isOnCooldown(key)) return;
   const { error } = await supabase.rpc("notify_user", {
     _user_id: parsed.data.userId,
     _type: parsed.data.type,
