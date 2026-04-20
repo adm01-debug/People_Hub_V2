@@ -60,7 +60,7 @@ export function ActionsList({ actions, onAdd, onToggle, onDelete, disabled }: Pr
             onKeyDown={(e) => e.key === "Enter" && submit()}
             className="h-9 flex-1"
           />
-          <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="h-9 w-40" />
+          <DatePicker value={due} onChange={setDue} placeholder="Prazo" aria-label="Prazo da ação" className="h-9 w-40" />
           <Button size="sm" onClick={submit} disabled={!title.trim()}>
             <Plus className="h-4 w-4" />
           </Button>
