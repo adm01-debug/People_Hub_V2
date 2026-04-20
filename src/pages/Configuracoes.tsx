@@ -121,7 +121,8 @@ export default function Configuracoes() {
                     <p className="font-medium">Modo de alto contraste</p>
                     <p className="text-sm text-muted-foreground">
                       Aplica cores com contraste AAA (7:1) em todos os textos para melhor
-                      legibilidade. Pode ser combinado com o tema claro ou escuro.
+                      legibilidade. Pode ser combinado com o tema claro ou escuro. Atalho:{" "}
+                      <kbd className="px-1.5 py-0.5 rounded border bg-muted text-xs font-mono">Alt+Shift+H</kbd>.
                     </p>
                     <p className="text-xs text-muted-foreground pt-1">
                       Estado atual: <span className="font-medium text-foreground">{highContrast ? "Ativado" : "Desativado"}</span>
