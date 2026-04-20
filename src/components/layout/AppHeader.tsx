@@ -73,9 +73,10 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
           aria-pressed={highContrast}
           aria-label={
             highContrast
-              ? "Alto contraste: ativado. Desativar"
-              : "Alto contraste: desativado. Ativar"
+              ? "Alto contraste: ativado. Desativar (Alt+Shift+H)"
+              : "Alto contraste: desativado. Ativar (Alt+Shift+H)"
           }
+          title="Alto contraste (Alt+Shift+H)"
         >
           {highContrast ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
           <span className="sr-only">
