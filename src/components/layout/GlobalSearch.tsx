@@ -144,6 +144,16 @@ export function GlobalSearch() {
     go(item.path);
   };
 
+  const togglePin = (e: React.MouseEvent, item: Omit<RecentItem, "ts">) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (isPinned(item.id, item.kind)) {
+      unpin(item.id, item.kind);
+    } else {
+      pin(item);
+    }
+  };
+
   const recentIconFor = (kind: RecentKind) => {
     switch (kind) {
       case "profile":
@@ -160,7 +170,30 @@ export function GlobalSearch() {
   const trimmed = query.trimStart();
   const isCommandMode = trimmed.startsWith(">");
   const isEmptyQuery = query.trim() === "";
-  const showRecents = !isCommandMode && isEmptyQuery && recentItems.length > 0;
+  const filteredRecents = recentItems.filter((it) => !isPinned(it.id, it.kind));
+  const showPinned = !isCommandMode && isEmptyQuery && pinnedItems.length > 0;
+  const showRecents = !isCommandMode && isEmptyQuery && filteredRecents.length > 0;
+
+  const PinToggleButton = ({ item }: { item: Omit<RecentItem, "ts"> }) => {
+    const pinned = isPinned(item.id, item.kind);
+    const Icon = pinned ? PinOff : Pin;
+    return (
+      <button
+        type="button"
+        onClick={(e) => togglePin(e, item)}
+        onMouseDown={(e) => e.preventDefault()}
+        className={cn(
+          "ml-auto inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground/60",
+          "hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+          pinned && "text-primary",
+        )}
+        aria-label={pinned ? "Desafixar do Cmd+K" : "Fixar no Cmd+K"}
+        aria-pressed={pinned}
+      >
+        <Icon className="h-3.5 w-3.5" />
+      </button>
+    );
+  };
 
   return (
     <>
