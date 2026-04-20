@@ -141,6 +141,7 @@ export function GlobalSearch() {
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
   const { items: pinnedItems, pin, unpin, isPinned, reorder } = usePinnedSearches();
   const shortcut = useMemo(getShortcutLabel, []);
+  const shortcutD = useMemo(getShortcutDLabel, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
