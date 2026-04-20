@@ -78,7 +78,7 @@ describe("GlobalSearch", () => {
 
     await user.click(screen.getByRole("button", { name: /Abrir busca global/i }));
     const input = await screen.findByPlaceholderText(/Buscar colaboradores/i);
-    await user.type(input, "Ana");
+    await user.type(input, "Costa");
 
     expect(await screen.findByText("Ana Costa")).toBeInTheDocument();
     await waitFor(() => {
