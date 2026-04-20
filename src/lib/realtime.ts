@@ -87,6 +87,10 @@ function connect(
     );
   }
 
+  // Capture the original unsubscribe BEFORE the interceptor so the error path
+  // can release the channel without triggering our dispose logic.
+  const origUnsub = channel.unsubscribe.bind(channel);
+
   channel.subscribe((status: RealtimeStatus, err?: Error) => {
     if (status === "SUBSCRIBED") {
       const s = getState(name);
@@ -99,34 +103,33 @@ function connect(
         `[${name}] realtime ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})`,
         err,
       );
+      // Release the dead channel without invoking the dispose interceptor.
       try {
-        supabase.removeChannel(channel);
+        void origUnsub();
       } catch {
-        // ignore — channel may already be torn down
+        // ignore
       }
       scheduleReconnect(name, subscriptions, onStatusChange);
-    } else if (onStatusChange) {
-      onStatusChange(status, err);
-      return;
-    } else if (status === "CLOSED") {
+    } else if (status === "CLOSED" && !onStatusChange) {
       console.warn(`[${name}] realtime subscribe status:`, status);
     }
 
-    if (onStatusChange && (status === "CHANNEL_ERROR" || status === "TIMED_OUT")) {
+    if (onStatusChange) {
       onStatusChange(status, err);
     }
   });
 
   // Intercept unsubscribe so caller cleanup (supabase.removeChannel) stops the reconnect cycle.
-  const origUnsub = channel.unsubscribe.bind(channel);
   channel.unsubscribe = async (...args: Parameters<typeof origUnsub>) => {
-    const s = getState(name);
-    s.disposed = true;
-    if (s.timer) {
-      clearTimeout(s.timer);
-      s.timer = null;
+    const s = reconnectState.get(name);
+    if (s) {
+      s.disposed = true;
+      if (s.timer) {
+        clearTimeout(s.timer);
+        s.timer = null;
+      }
+      reconnectState.delete(name);
     }
-    reconnectState.delete(name);
     return origUnsub(...args);
   };
 
