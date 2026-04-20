@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { type MouseEvent, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search } from "lucide-react";
+import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,8 @@ const categoryOf = (type: string): Category => {
 
 export default function Notificacoes() {
   const navigate = useNavigate();
-  const { notifications, unreadCount, loading, markAsRead, markAllAsRead } = useNotifications({ limit: 200 });
+  const announce = useAnnounce();
+  const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
   const [category, setCategory] = useState<Category>("all");
   const [query, setQuery] = useState("");
   const [onlyUnread, setOnlyUnread] = useState(false);
@@ -56,6 +58,17 @@ export default function Notificacoes() {
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
     if (n.link) navigate(n.link);
+  };
+
+  const handleToggleRead = async (event: MouseEvent<HTMLButtonElement>, n: AppNotification) => {
+    event.stopPropagation();
+    if (n.read) {
+      await markAsUnread(n.id);
+      announce("Notificação marcada como não lida");
+    } else {
+      await markAsRead(n.id);
+      announce("Notificação marcada como lida");
+    }
   };
 
   return (
@@ -132,11 +145,11 @@ export default function Notificacoes() {
               {filtered.map((n) => {
                 const Icon = iconForType(n.type);
                 return (
-                  <li key={n.id}>
+                  <li key={n.id} className="group flex items-stretch">
                     <button
                       onClick={() => handleClick(n)}
                       className={cn(
-                        "w-full text-left px-4 py-4 flex gap-3 hover:bg-muted/60 transition-colors",
+                        "min-w-0 flex-1 text-left px-4 py-4 flex gap-3 hover:bg-muted/60 transition-colors",
                         !n.read && "bg-primary/5",
                       )}
                     >
@@ -165,6 +178,14 @@ export default function Notificacoes() {
                           {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ptBR })}
                         </p>
                       </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(event) => handleToggleRead(event, n)}
+                      className="flex w-14 shrink-0 items-start justify-center px-3 py-4 text-muted-foreground transition-opacity hover:bg-muted/60 hover:text-foreground focus:bg-muted/60 focus:text-foreground md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
+                      aria-label={n.read ? "Marcar como não lida" : "Marcar como lida"}
+                    >
+                      {n.read ? <Mail className="h-4 w-4" aria-hidden="true" /> : <MailOpen className="h-4 w-4" aria-hidden="true" />}
                     </button>
                   </li>
                 );

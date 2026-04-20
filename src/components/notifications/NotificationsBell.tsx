@@ -1,12 +1,13 @@
-import { forwardRef } from "react";
+import { forwardRef, type MouseEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck } from "lucide-react";
+import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Mail, MailOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -54,11 +55,23 @@ BellTrigger.displayName = "BellTrigger";
 
 export function NotificationsBell() {
   const navigate = useNavigate();
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
+  const announce = useAnnounce();
+  const { notifications, unreadCount, markAsRead, markAsUnread, markAllAsRead } = useNotifications();
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
     if (n.link) navigate(n.link);
+  };
+
+  const handleToggleRead = async (event: MouseEvent<HTMLButtonElement>, n: AppNotification) => {
+    event.stopPropagation();
+    if (n.read) {
+      await markAsUnread(n.id);
+      announce("Notificação marcada como não lida");
+    } else {
+      await markAsRead(n.id);
+      announce("Notificação marcada como lida");
+    }
   };
 
   return (
@@ -97,35 +110,47 @@ export function NotificationsBell() {
               {notifications.map((n) => {
                 const Icon = iconForType(n.type);
                 return (
-                  <button
+                  <div
                     key={n.id}
-                    onClick={() => handleClick(n)}
                     className={cn(
-                      "w-full text-left px-4 py-3 flex gap-3 hover:bg-muted/60 transition-colors",
+                      "group flex w-full items-stretch hover:bg-muted/60 transition-colors",
                       !n.read && "bg-primary/5",
                     )}
                   >
-                    <div
-                      className={cn(
-                        "h-9 w-9 rounded-full flex items-center justify-center shrink-0",
-                        !n.read ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
-                      )}
+                    <button
+                      onClick={() => handleClick(n)}
+                      className="flex min-w-0 flex-1 gap-3 px-4 py-3 text-left"
                     >
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-medium leading-tight">{n.title}</p>
-                        {!n.read && <span className="h-2 w-2 rounded-full bg-primary mt-1.5 shrink-0" />}
+                      <div
+                        className={cn(
+                          "h-9 w-9 rounded-full flex items-center justify-center shrink-0",
+                          !n.read ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        <Icon className="h-4 w-4" />
                       </div>
-                      {n.message && (
-                        <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
-                      )}
-                      <p className="text-[10px] text-muted-foreground mt-1">
-                        {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ptBR })}
-                      </p>
-                    </div>
-                  </button>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-sm font-medium leading-tight">{n.title}</p>
+                          {!n.read && <span className="h-2 w-2 rounded-full bg-primary mt-1.5 shrink-0" />}
+                        </div>
+                        {n.message && (
+                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
+                        )}
+                        <p className="text-[10px] text-muted-foreground mt-1">
+                          {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ptBR })}
+                        </p>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(event) => handleToggleRead(event, n)}
+                      className="flex w-11 shrink-0 items-start justify-center px-2 py-3 text-muted-foreground transition-opacity hover:text-foreground focus:text-foreground md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
+                      aria-label={n.read ? "Marcar como não lida" : "Marcar como lida"}
+                    >
+                      {n.read ? <Mail className="h-4 w-4" /> : <MailOpen className="h-4 w-4" />}
+                    </button>
+                  </div>
                 );
               })}
             </div>
