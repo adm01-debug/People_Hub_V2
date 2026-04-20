@@ -261,6 +261,8 @@ export function GlobalSearch() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, pinnableMap, isPinned, pin, unpin]);
+
+  const recentIconFor = (kind: RecentKind) => {
     switch (kind) {
       case "profile":
         return User;
