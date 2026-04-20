@@ -92,5 +92,5 @@ export function usePinnedSearches() {
     }
   }, []);
 
-  return { items, pin, unpin, isPinned, clear };
+  return { items, pin, unpin, isPinned, reorder, clear };
 }
