@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { NotificationsBell } from "@/components/notifications";
 import { RealtimeStatusDot } from "@/components/layout/RealtimeStatusDot";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
