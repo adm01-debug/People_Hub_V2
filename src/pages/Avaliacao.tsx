@@ -23,6 +23,7 @@ import { AppLayout } from "@/components/layout";
 import { EvaluationForm } from "@/components/evaluation";
 import { useEvaluationsList, fetchEvaluationRatings } from "@/hooks/useEvaluationsList";
 import { useAuth } from "@/hooks/useAuth";
+import { formatLocalDateBR } from "@/lib/dates";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   ResponsiveContainer,
