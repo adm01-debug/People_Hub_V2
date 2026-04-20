@@ -153,6 +153,11 @@ export function useNotifications(options?: { limit?: number }) {
     if (error) console.warn("useNotifications.markAsRead error:", error.message);
   };
 
+  const markAsUnread = async (id: string) => {
+    const { error } = await supabase.from("notifications").update({ read: false }).eq("id", id);
+    if (error) console.warn("useNotifications.markAsUnread error:", error.message);
+  };
+
   const markAllAsRead = async () => {
     if (!user) return;
     const { error } = await supabase
@@ -163,5 +168,5 @@ export function useNotifications(options?: { limit?: number }) {
     if (error) console.warn("useNotifications.markAllAsRead error:", error.message);
   };
 
-  return { notifications, unreadCount, loading, markAsRead, markAllAsRead, reload: load };
+  return { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead, reload: load };
 }
