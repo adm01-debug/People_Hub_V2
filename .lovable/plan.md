@@ -1,51 +1,52 @@
 
-Highlight visual ao chegar via busca global em `/metas?highlight=ID`, `/feedback?id=ID`, `/treinamentos?id=ID`.
+Adicionar modo "comandos" no Cmd+K: quando o input começar com `> `, mostrar lista de ações rápidas em vez de resultados de busca. Enter executa.
 
-## Abordagem
+## Comandos iniciais
+- **Criar feedback** → `/feedback?action=new`
+- **Criar objetivo** → `/metas?action=new`
+- **Agendar 1:1** → `/one-on-one?action=new`
+- **Novo PDI** → `/pdi?action=new`
+- **Registrar treinamento** (admin) → `/treinamentos?action=new`
+- **Nova pesquisa de clima** (admin) → `/clima?action=new`
 
-Hook reusável `useHighlightFromQuery(paramNames: string[])` em `src/hooks/useHighlightFromQuery.ts`:
-- Lê `useSearchParams`, retorna o primeiro id encontrado entre os params dados.
-- Effect: quando id muda e existe, espera próximo frame, busca `document.getElementById(\`hl-\${id}\`)`, faz `scrollIntoView({behavior:'smooth', block:'center'})`, adiciona classe `ring-highlight` por 2.5s, depois remove.
-- Limpa o param da URL após disparar (replace state) para não re-disparar em re-render.
+## Mudanças
 
-CSS em `src/index.css`: classe utilitária
-```css
-.ring-highlight { @apply ring-2 ring-primary ring-offset-2 ring-offset-background rounded-lg transition-all; animation: highlight-pulse 2.5s ease-out; }
-@keyframes highlight-pulse { 0%,100%{box-shadow:0 0 0 0 hsl(var(--primary)/0)} 30%{box-shadow:0 0 0 6px hsl(var(--primary)/0.35)} }
-```
+### 1. `src/components/layout/GlobalSearch.tsx`
+- Estado `query` controlado no `CommandInput` (`value`/`onValueChange`).
+- Detectar prefixo: `isCommandMode = query.trimStart().startsWith("> ")`.
+- Quando `isCommandMode`: renderizar APENAS um `CommandGroup heading="Comandos"` com os items filtrados pela parte após `> ` (cmdk filtra automaticamente via `value` do CommandItem).
+- Quando não: fluxo atual (perfis/objetivos/feedbacks/treinamentos).
+- Cada `CommandItem` de comando tem `onSelect` que chama `go(path)`.
+- Adicionar dica no rodapé: `> comandos · ↑↓ navegar · ↵ executar`.
+- Limpar `query` ao fechar/abrir o dialog.
+- Filtrar comandos admin via `useAuth().profile?.role` ou `useUserRole` (verificar qual existe — provavelmente checar `isAdmin` do hook de roles; se não existir flag pronta no contexto, mostrar todos por simplicidade e gating já é feito nas próprias páginas).
 
-## Mudanças por página
+### 2. Páginas-alvo (abrir formulário ao detectar `?action=new`)
+Cada página já tem seu `*Form` controlado por estado local de Dialog. Mudança mínima: efeito que lê `searchParams.get("action") === "new"`, abre o dialog correspondente e limpa o param.
 
-**`src/pages/Metas.tsx`**
-- `useHighlightFromQuery(['highlight','id'])`.
-- Em `ObjectiveCard` (ou wrapper na lista), aplicar `id={\`hl-\${objective.id}\`}` no card raiz. Também trocar tab para a que contém o objetivo, se houver tabs (verificar — se houver filtro por escopo, expandir/setar para "all" antes do scroll).
+- `src/pages/Feedback.tsx` → abrir `FeedbackForm` dialog.
+- `src/pages/Metas.tsx` → abrir `ObjectiveForm` dialog.
+- `src/pages/OneOnOne.tsx` → abrir `OneOnOneForm` dialog.
+- `src/pages/PDI.tsx` → abrir `PDIPlanForm` dialog.
+- `src/pages/Treinamentos.tsx` → abrir `TrainingForm` dialog (admin).
+- `src/pages/Clima.tsx` → abrir `SurveyForm` dialog (admin).
 
-**`src/pages/Feedback.tsx`**
-- `useHighlightFromQuery(['id','highlight'])`.
-- Forçar `defaultValue` do `Tabs` para `"all"` (já é) e garantir que o feedback alvo está em `allFeedbacks`. Aplicar `id={\`hl-\${fb.id}\`}` no `FeedbackCard` raiz (passar via prop `id` ou wrapper `<div id=...>`).
+Verificar antes de editar: alguns `*Form` são auto-contidos com `DialogTrigger` próprio (estado interno) — nesses casos, refatorar para aceitar `open`/`onOpenChange` controlado externamente, OU adicionar uma prop `autoOpen`/ref imperativo. Caminho mais simples: cada página já renderiza o form no header — adicionar estado controlado `[autoOpenForm, setAutoOpenForm]` e passar via prop nova `defaultOpen` (effect que dispara click no trigger é frágil; melhor controlar de fora).
 
-**`src/pages/Treinamentos.tsx`**
-- `useHighlightFromQuery(['id','highlight'])`.
-- Default tab `"catalog"` (já é). Aplicar `id={\`hl-\${t.id}\`}` no `TrainingCard` raiz.
+Decisão: adicionar prop opcional `open?: boolean; onOpenChange?: (o:boolean)=>void` em cada `*Form` que hoje é auto-contido. Quando providos, sobrescrevem o estado interno. Effect na página seta `open=true` quando `?action=new` e limpa o param.
 
-## Componentes a tocar
-- `src/components/objectives/ObjectiveCard.tsx`: aceitar prop opcional `id?: string` aplicada no root.
-- `src/components/feedback/FeedbackCard.tsx`: idem.
-- `src/components/trainings/TrainingCard.tsx`: idem.
-
-(Alternativa sem mudar componentes: envolver em `<div id=...>` no map. Vou usar essa para evitar churn — mais simples.)
-
-## Decisão final
-Wrapper `<div id={\`hl-\${item.id}\`}>` no `.map(...)` de cada página → zero alteração nos componentes filhos. Hook único disparando scroll + classe.
-
-## Arquivos
-- novo: `src/hooks/useHighlightFromQuery.ts`
-- editar: `src/index.css` (keyframe + classe)
-- editar: `src/pages/Metas.tsx`, `src/pages/Feedback.tsx`, `src/pages/Treinamentos.tsx`
+### 3. UX
+- Placeholder do input muda dinamicamente: modo comando → `"Digite o comando..."`; normal → texto atual.
+- Hint sutil acima da lista quando vazio em modo normal: `Dica: digite '> ' para ver comandos`.
 
 ## Validação
-- Abrir busca, selecionar colaborador → vai pra `/feedback?to=...` (sem highlight, fluxo já existente — não mexer).
-- Selecionar objetivo → `/metas?highlight=ID` → scroll suave + ring pulsante 2.5s no card → URL limpa.
-- Selecionar feedback → `/feedback?id=ID` → idem.
-- Selecionar treinamento → `/treinamentos?id=ID` → idem.
-- Se id não existe na lista (filtro/tab), nada acontece (graceful).
+- Cmd+K → digitar `> fee` → ver "Criar feedback" → Enter → vai para `/feedback`, dialog do form abre, URL fica limpa.
+- Cmd+K → digitar `> ` (só prefixo) → lista todos os comandos.
+- Cmd+K → digitar `ana` → fluxo normal de busca (sem comandos).
+- Reabrir Cmd+K → input limpo, modo normal.
+- Mobile: mesmo comportamento via tap.
+
+## Arquivos
+- editar: `src/components/layout/GlobalSearch.tsx`
+- editar: `src/pages/Feedback.tsx`, `Metas.tsx`, `OneOnOne.tsx`, `PDI.tsx`, `Treinamentos.tsx`, `Clima.tsx`
+- editar: `FeedbackForm.tsx`, `ObjectiveForm.tsx`, `OneOnOneForm.tsx`, `PDIPlanForm.tsx`, `TrainingForm.tsx`, `SurveyForm.tsx` — adicionar suporte a `open`/`onOpenChange` controlado externamente (somente nos que hoje são 100% auto-contidos)
