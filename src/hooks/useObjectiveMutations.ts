@@ -31,7 +31,7 @@ export function useObjectiveMutations() {
       return;
     }
     toast({ title: "Objetivo criado!" });
-    announce("Objetivo criado");
+    setTimeout(() => announce("Objetivo criado com sucesso", "assertive"), 120);
   };
 
   const updateObjective = async (
@@ -102,7 +102,7 @@ export function useObjectiveMutations() {
       return;
     }
     toast({ title: "Progresso atualizado!" });
-    announce("Progresso atualizado");
+    setTimeout(() => announce("Progresso do Key Result atualizado", "assertive"), 120);
   };
 
   const getKRUpdates = async (kr_id: string): Promise<KRUpdate[]> => {
