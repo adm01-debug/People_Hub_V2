@@ -16,6 +16,8 @@ export interface DatePickerProps {
   id?: string;
   /** aria-label fallback when no visible label is associated. */
   "aria-label"?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
   className?: string;
 }
 
@@ -43,6 +45,8 @@ export function DatePicker({
           variant="outline"
           disabled={disabled}
           aria-label={rest["aria-label"]}
+          aria-invalid={rest["aria-invalid"]}
+          aria-describedby={rest["aria-describedby"]}
           className={cn(
             "w-full justify-start text-left font-normal",
             !value && "text-muted-foreground",
