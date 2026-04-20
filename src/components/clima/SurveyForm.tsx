@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { format } from "date-fns";
+import { toLocalDateString } from "@/lib/dates";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,8 +37,8 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
     const res = await onSubmit({
       name: name.trim(),
       description: description.trim() || undefined,
-      start_date: format(startDate, "yyyy-MM-dd"),
-      end_date: format(endDate, "yyyy-MM-dd"),
+      start_date: toLocalDateString(startDate),
+      end_date: toLocalDateString(endDate),
       is_anonymous: isAnon,
     });
     setSaving(false);
