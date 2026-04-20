@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type RecentKind = "profile" | "objective" | "feedback" | "training";
+export type RecentKind = "profile" | "objective" | "feedback" | "training" | "command";
 
 export interface RecentItem {
   id: string;

@@ -189,4 +189,29 @@ describe("GlobalSearch", () => {
     expect(pinnedGroup).not.toBeNull();
     expect(within(pinnedGroup!).getByText("Ana Costa")).toBeInTheDocument();
   });
+
+  it("records a quick command in recents when executed via '>' mode", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<GlobalSearch />);
+
+    await user.click(screen.getByRole("button", { name: /Abrir busca global/i }));
+    const input = await screen.findByPlaceholderText(/Buscar colaboradores/i);
+    await user.type(input, ">");
+
+    const item = await screen.findByText("Criar feedback");
+    await user.click(item);
+
+    expect(addRecentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "new-feedback",
+        kind: "command",
+        label: "Criar feedback",
+        sublabel: "Envie um novo feedback",
+        path: "/feedback?action=new",
+      })
+    );
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith("/feedback?action=new");
+    });
+  });
 });
