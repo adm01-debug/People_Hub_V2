@@ -413,6 +413,15 @@ export function GlobalSearch() {
                             {o.period} · {o.scope}
                           </span>
                         </div>
+                        <PinToggleButton
+                          item={{
+                            id: o.id,
+                            kind: "objective",
+                            label: o.title,
+                            sublabel: `${o.period} · ${o.scope}`,
+                            path: `/metas?highlight=${o.id}`,
+                          }}
+                        />
                       </CommandItem>
                     ))}
                   </CommandGroup>
