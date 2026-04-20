@@ -1,52 +1,28 @@
 
 
-## Filtros rápidos de status com contadores em `/notificacoes`
+## Rodar smoke + a11y para confirmar ausência de warnings
 
-### Estado atual
+Tarefa de execução pura — não requer mudanças de código. Em modo plano não posso rodar `vitest`, então o plano é simplesmente: ao aprovar, executo as duas suítes e reporto resultado.
 
-A página já tem tabs por categoria (Todas / Feedback / 1:1 / Avaliação / Outras) **sem contadores**, um switch binário "Apenas não lidas" e busca textual.
+### Comandos a executar
 
-### Decisões de UX
+1. `npx vitest run src/test/regressions/routes-smoke.test.tsx` — 18 testes (9 rotas × 2 asserts: render sem throw + zero `console.error` crítico).
+2. `npx vitest run src/test/a11y` — suíte axe-core nas 8 páginas principais (WCAG 2 A/AA).
 
-1. **Substituir o switch "Apenas não lidas"** por um `ToggleGroup` segmentado de 3 estados: **Todas (N) · Não lidas (N) · Lidas (N)**.
-   - Switch binário não cobre o caso "ver só lidas" (auditar histórico). Trio segmentado mostra todos contadores ao mesmo tempo e é mais escaneável.
-2. **Adicionar contador em cada `TabsTrigger`** (Todas / Feedback / 1:1 / Avaliação / Outras).
-3. **Contadores reativos cruzados**: 
-   - Contagem de status responde a **categoria + busca** (ignora o próprio status).
-   - Contagem de categoria responde a **status + busca** (ignora a própria categoria).
-   - Evita o anti-padrão "tab diz 5 mas a lista tá vazia".
-4. Estado puramente local (sem query params), alinhado ao restante do app.
+### Critérios de sucesso
 
-### Mudanças de código
+- **Smoke**: 18/18 verde. O segundo assert de cada rota (`não emite console.error crítico`) é o que pega regressões de `forwardRef`, keys duplicadas, etc. Se o warning do `LiveAnnouncer` ou de qualquer chart Recharts voltasse, falharia aqui.
+- **A11y**: 8/8 verde, zero violações WCAG 2 A/AA. Confirma que as regiões `aria-live` adicionais e os `ToggleGroup`/badges novos em `/notificacoes` (não coberta por essa suíte, mas os componentes compartilhados sim) não introduziram violações nas demais páginas.
 
-**`src/pages/Notificacoes.tsx`**
-- Trocar `onlyUnread: boolean` por `readFilter: "all" | "unread" | "read"`.
-- Computar via `useMemo`:
-  - `statusCounts: { all, unread, read }` aplicando categoria + busca.
-  - `categoryCounts: { all, feedback, oneonone, evaluation, other }` aplicando status + busca.
-- Reescrever `filtered` para usar `readFilter`.
-- Renderizar `ToggleGroup type="single"` (já em `@/components/ui/toggle-group`) com 3 itens: rótulo + `Badge` de contador.
-- Cada `TabsTrigger` recebe `Badge` quando count > 0.
-- Remover `Switch` (e `MailOpen` se não usado em outro lugar — verificar).
+### Reporte
 
-### Acessibilidade
-
-- `ToggleGroup` Radix entrega navegação por seta + `aria-pressed`.
-- Cada toggle tem texto visível + `aria-label` descritivo (`"Mostrar não lidas — 3 notificações"`).
-- Badges de contador `aria-hidden` (número já está no `aria-label`).
-- Mudança de filtro **não** dispara announce (resultado visual imediato; evitar ruído).
+Após rodar, devolvo:
+- Contagem de testes passando por suíte.
+- Tempo total.
+- Se houver falha: stack + arquivo + linha, e proposta de correção em mensagem de follow-up.
 
 ### Não escopo
 
-- Sem persistência entre sessões (sem localStorage).
-- Sem filtro por data.
-- Sem mudanças no popover do sino — só na página dedicada.
-
-### Validação
-
-1. Abrir `/notificacoes` com 2 notif lidas → "Todas (2) · Não lidas (0) · Lidas (2)" e tabs com contadores.
-2. Marcar uma como não lida → contadores reagem em tempo real.
-3. Alternar "Não lidas" → lista filtra; contadores de categoria refletem o subset.
-4. Digitar busca → todos contadores recalculam.
-5. "Marcar todas como lidas" → "Não lidas" vai a 0, filtro permanece.
+- Não vou adicionar `Notificacoes` ao smoke nesta rodada (pendência conhecida, fica para iteração própria).
+- Não vou rodar o resto da suíte (`src/test` inteira) — só o que foi pedido.
 
