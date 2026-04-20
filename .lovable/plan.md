@@ -1,36 +1,65 @@
 
 
-## Botão rápido de alto contraste no AppHeader
+## Respeitar `prefers-contrast: more` do sistema
 
-Adicionar um toggle de alto contraste ao lado do seletor de tema no `AppHeader`, usando ícone `Eye`/`EyeOff` para feedback visual imediato e mantendo a opção em `/configuracoes` como fonte canônica.
+Detectar a media query `prefers-contrast: more` e ativar alto contraste automaticamente **apenas** quando o usuário ainda não fez uma escolha manual, preservando override explícito.
 
-### Mudança única em `src/components/layout/AppHeader.tsx`
+### Mudança em `src/hooks/useTheme.tsx`
 
-1. Importar `Eye` e `EyeOff` de `lucide-react` (substituindo/somando ao import atual de `Sun, Moon, Menu, Monitor, Check`).
-2. Consumir `highContrast` e `toggleHighContrast` do hook `useTheme` (já exportados).
-3. Consumir `useAnnounce` de `@/hooks/useAnnounce` para anunciar a mudança a leitores de tela.
-4. Inserir um `Button variant="ghost" size="icon"` **antes** do `DropdownMenu` do tema, dentro do bloco `flex items-center gap-1 sm:gap-2 shrink-0`:
-   - `aria-label` dinâmico: `"Alto contraste: ativado. Desativar"` ou `"Alto contraste: desativado. Ativar"`.
-   - `aria-pressed={highContrast}` para refletir estado de toggle.
-   - Ícone: `EyeOff` quando ativo, `Eye` quando inativo (espelha o padrão visual do toggle de tema).
-   - `onClick`: chama `toggleHighContrast()` e em seguida `announce(\`Alto contraste \${!highContrast ? "ativado" : "desativado"}\`)`.
-   - `<span className="sr-only">` adicional reforçando o estado para SR que ignorem `aria-pressed`.
+1. **Separar "escolha do usuário" de "estado efetivo"**:
+   - Renomear conceitualmente o storage key `rh360-high-contrast` para armazenar `"true" | "false" | null`. `null` = não definido (segue sistema).
+   - Novo estado interno `highContrastPreference: boolean | null` (substitui o boolean atual).
+   - Novo estado `systemHighContrast: boolean` (espelha `matchMedia("(prefers-contrast: more)")`).
+   - `highContrast` exposto = `preference ?? systemHighContrast`.
 
-### Comportamento
+2. **Inicialização**:
+   - `getInitialHighContrastPreference()`: lê localStorage; retorna `true` se `"true"`, `false` se `"false"`, `null` caso contrário (inclusive valores legados ausentes).
+   - `getInitialSystemHighContrast()`: `window.matchMedia("(prefers-contrast: more)").matches`.
 
-- Persistência: já garantida por `useTheme` via `localStorage["rh360-high-contrast"]` — sem código adicional.
-- Sincronização com `/configuracoes → Acessibilidade`: ambos consomem o mesmo contexto, então alternar em qualquer lugar atualiza o outro instantaneamente.
-- Mobile: botão herda o mesmo `shrink-0` do container; não compete por espaço com a busca global.
+3. **Listener de sistema** (espelha o padrão já usado para `prefers-color-scheme`):
+   ```ts
+   useEffect(() => {
+     const mq = window.matchMedia("(prefers-contrast: more)");
+     const handler = (e: MediaQueryListEvent) => setSystemHighContrast(e.matches);
+     mq.addEventListener("change", handler);
+     return () => mq.removeEventListener("change", handler);
+   }, []);
+   ```
+
+4. **Persistência ajustada**:
+   - `useEffect` que grava no localStorage só persiste quando `preference !== null`.
+   - Se `preference === null`, faz `removeItem(HC_STORAGE_KEY)` para manter coerência (evita lixo de sessões anteriores).
+
+5. **API pública preservada + extensão mínima**:
+   - `highContrast: boolean` — continua sendo o valor efetivo (override OU sistema). Nenhum consumidor (`AppHeader`, `Configuracoes`) precisa mudar.
+   - `setHighContrast(b: boolean)` — define preferência manual (override).
+   - `toggleHighContrast()` — alterna baseado no estado efetivo atual e grava como preferência manual.
+   - **Nova função opcional** `resetHighContrastToSystem()`: define `preference = null`, voltando a seguir o sistema. Não é consumida agora; fica disponível para um futuro botão "Usar configuração do sistema" em `/configuracoes`.
+
+6. **Aplicação da classe `hc`**: `useEffect` continua igual, usando o valor efetivo `highContrast`.
 
 ### Sem mudanças
 
-- `useTheme.tsx`, `Configuracoes.tsx`, `index.css` (tokens AAA já existentes), testes existentes.
+- `AppHeader.tsx` — continua chamando `toggleHighContrast()`; ao alternar, vira override manual (comportamento esperado: clique do usuário ganha precedência).
+- `Configuracoes.tsx` — `Switch` continua funcionando; `checked={highContrast}` reflete valor efetivo, `onCheckedChange={toggleHighContrast}` cria override.
+- `index.css`, tokens AAA, testes existentes.
 - Sem nova dependência, sem migração, sem schema.
 
-### Validação
+### Compatibilidade com valores legados
 
-- Clicar no botão alterna a classe `hc` no `<html>` (validado visualmente igual ao teste AAA já aprovado).
-- `aria-label` muda dinamicamente; `aria-pressed` reflete estado.
-- `LiveAnnouncer` anuncia "Alto contraste ativado/desativado".
-- Estado persiste após reload (mesmo storage key).
+- Usuários que já têm `"true"` ou `"false"` em localStorage mantêm sua escolha manual (parsing explícito).
+- Apenas storage **ausente** (`null`) passa a seguir o sistema.
+
+### Validação manual
+
+1. Sem nada em localStorage + SO com alto contraste ligado → app inicia com classe `hc`.
+2. Sem nada em localStorage + SO normal → app inicia sem `hc`.
+3. Mudar `prefers-contrast` no SO durante a sessão (DevTools → Rendering → Emulate CSS media feature `prefers-contrast: more`) → classe `hc` aparece/desaparece em tempo real.
+4. Clicar no botão do header → grava override; mudanças subsequentes do SO são ignoradas.
+5. Reload preserva override.
+
+### Notas técnicas
+
+- `prefers-contrast` é suportado em Chromium 96+, Firefox 101+, Safari 18+. Em browsers sem suporte, `matchMedia(...).matches` retorna `false` silenciosamente — comportamento idêntico ao atual (sem regressão).
+- Sem `flash of wrong contrast` no SSR pois o app é client-side; primeiro paint já tem o estado correto.
 
