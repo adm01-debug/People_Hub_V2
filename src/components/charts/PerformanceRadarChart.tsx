@@ -1,5 +1,12 @@
-import { RadarChart, Radar, ResponsiveContainer, Tooltip } from "recharts";
-import { PolarGrid, PolarAngleAxis, PolarRadiusAxis } from "./recharts-fixes";
+import {
+  RadarChart,
+  Radar,
+  ResponsiveContainer,
+  Tooltip,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+} from "recharts";
+import { PolarGrid } from "./recharts-fixes";
 
 export interface CompetencyDatum {
   subject: string;
