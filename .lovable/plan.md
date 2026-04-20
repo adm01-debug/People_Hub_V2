@@ -1,36 +1,49 @@
 
 
-## Validar persistência e sincronização de buscas fixadas (Cmd+K)
+## Atalho de teclado para fixar/desafixar item selecionado no Cmd+K
 
-Verificação no preview, sem mudanças de código. Exercita o hook `usePinnedSearches` (storage local + sincronização entre abas via `storage` event ou Supabase Realtime, conforme implementado).
+Adiciona suporte a **Cmd/Ctrl+D** dentro do `CommandDialog` para alternar o pin do item atualmente destacado pela navegação ↑↓ do `cmdk`.
 
-### Pré-requisitos
+### Como o cmdk expõe o item selecionado
 
-- Logado no preview.
-- Existir pelo menos 1 colaborador (perfil) e 1 objetivo indexados na busca global.
+O `cmdk` marca o item ativo via atributo `data-selected="true"` no `[cmdk-item]`. Cada `CommandItem` recebe um `value` único — vou usar esse `value` como ponte para identificar qual item pinnable está selecionado quando o atalho dispara.
 
-### Passos
+### Estratégia
 
-1. **Abrir Cmd+K** na aba A do preview.
-2. **Fixar um colaborador**: digitar nome, localizar resultado, acionar ação "Fixar" (ícone pin).
-3. **Fixar um objetivo**: limpar busca, digitar título do objetivo, fixar.
-4. **Confirmar visualmente** que ambos aparecem na seção "Fixados" no topo do Cmd+K.
-5. **Recarregar a página** (F5). Reabrir Cmd+K → confirmar que os 2 fixados persistem.
-6. **Abrir o preview em uma segunda aba** (aba B). Abrir Cmd+K → confirmar que os mesmos 2 fixados aparecem.
-7. **Desfixar o objetivo na aba B**.
-8. **Voltar à aba A**, reabrir Cmd+K → confirmar que o objetivo sumiu (sincronização cross-tab).
+1. **Construir um mapa `value → item pinnable`** (`Map<string, Omit<RecentItem, "ts">>`) com `useMemo`, contendo:
+   - Itens fixados (chave: `fixado ${label} ${sublabel}`)
+   - Resultados de busca: profiles, objectives, feedbacks, trainings (mesmo `value` usado nos `CommandItem`)
+   - **Não inclui** comandos rápidos (não fazem sentido como pin) nem recentes (já são candidatos via search results).
 
-### Critérios de sucesso
+2. **Listener de teclado dentro do dialog**: `useEffect` ativo quando `open === true` que escuta `keydown` em `window`. Quando detecta `(metaKey || ctrlKey) && key === "d"`:
+   - `preventDefault()` (evitar bookmark do navegador).
+   - Buscar `[cmdk-item][data-selected="true"]` no DOM via `document.querySelector`.
+   - Ler `getAttribute("data-value")` (cmdk normaliza o `value` em lowercase nesse atributo).
+   - Lookup no mapa (chaves também normalizadas com `.toLowerCase().trim()`).
+   - Se encontrar, chamar `togglePin` com o item.
 
-- Após reload: 2 itens fixados continuam visíveis.
-- Em nova aba: mesmos 2 itens aparecem sem precisar refixar.
-- Desfixar em uma aba reflete na outra (após reabrir Cmd+K, no mínimo).
+3. **Dica visual**: adicionar texto no rodapé do dialog: `· ⌘D fixar/desafixar` ao lado das outras dicas.
 
-### Sem alterações de código
+### Mudanças
 
-Apenas verificação manual. Se algum passo falhar, abro plano dedicado para investigar `usePinnedSearches` (storage key, sync mechanism, race conditions).
+**`src/components/layout/GlobalSearch.tsx`** apenas:
 
-### Observação
+- Adicionar `pinnableMap` via `useMemo` (depende de `pinnedItems`, `data`).
+- Adicionar `useEffect` com listener `keydown` ativo enquanto `open`.
+- Helper `getShortcutDLabel()` (mesmo padrão do existente: `⌘D` no Mac, `Ctrl D` no resto).
+- Atualizar a barra de dicas no rodapé.
 
-Vou usar o browser para automatizar os passos 1–6. O passo 7–8 (segunda aba real) o navegador headless não suporta nativamente — vou simular abrindo o preview duas vezes em sessões separadas, ou pedir confirmação manual ao final.
+### Não muda
+
+- `usePinnedSearches` (já tem `pin`/`unpin`/`isPinned` — suficientes).
+- Estrutura dos `CommandItem`.
+- Nada no DnD recém-adicionado.
+
+### Validação
+
+1. Abrir Cmd+K, digitar nome de colaborador, navegar com ↓ até o resultado.
+2. `Cmd+D` → ícone pin vira PinOff e item aparece em "Fixados" ao limpar busca.
+3. `Cmd+D` novamente no mesmo item selecionado → desafixa.
+4. Sem item selecionado (lista vazia) → atalho é no-op silencioso.
+5. Em modo comando (`>`) → atalho é no-op (comandos não são pinnable).
 
