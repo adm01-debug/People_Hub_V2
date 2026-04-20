@@ -1,108 +1,117 @@
 
 
-## Auditoria leve de hits de rate limit em notificações
+## Validar trilha de auditoria de segurança em 4 cenários
 
-Quando `notify_user` detecta que o usuário ultrapassou 20 notificações/min, hoje retorna `NULL` silenciosamente. Sem visibilidade, não dá para distinguir entre **abuso real**, **loop no frontend** ou **uso legítimo intenso**. Solução: registrar cada estouro em uma tabela append-only enxuta e expô-la no painel de auditoria existente.
+Verificação no preview, sem mudanças de código. Exercita os 4 triggers de auditoria já existentes (`audit_user_roles` INSERT/DELETE, `audit_feedback_delete`, `audit_profile_update_by_other`) e confirma que auto-edição não gera ruído.
 
-### Mudança 1 — Nova tabela `notification_rate_limit_hits`
+### Pré-requisitos
 
-Migration cria:
+- Logado como **admin** no preview.
+- Existir pelo menos **1 outro usuário** em `profiles` (alvo das ações). Se não houver, criar via signup em aba anônima antes do teste.
+- Existir pelo menos **1 feedback** que o admin possa excluir (qualquer feedback serve — RLS de DELETE permite admin).
 
+### Baseline
+
+`supabase--read_query`:
 ```sql
-CREATE TABLE public.notification_rate_limit_hits (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,           -- destinatário pretendido
-  actor_id uuid,                   -- quem disparou (auth.uid())
-  type text NOT NULL,              -- tipo da notificação bloqueada
-  title text NOT NULL,             -- título tentado (max 200, validado no RPC)
-  window_start timestamptz NOT NULL,
-  hit_count int NOT NULL,          -- count no momento do bloqueio (>20)
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE INDEX idx_nrlh_created_at ON public.notification_rate_limit_hits (created_at DESC);
-CREATE INDEX idx_nrlh_actor ON public.notification_rate_limit_hits (actor_id, created_at DESC);
+SELECT count(*) AS total FROM public.security_audit_log;
+SELECT id, full_name, email FROM public.profiles WHERE id <> auth.uid() LIMIT 5;
+SELECT id, from_id, to_id, type, message FROM public.feedbacks ORDER BY created_at DESC LIMIT 5;
 ```
 
-**RLS**:
-- `ENABLE ROW LEVEL SECURITY`
-- `INSERT` direto bloqueado (`with check false`) — só o RPC `notify_user` (SECURITY DEFINER) escreve.
-- `SELECT` apenas para `admin` via `has_role(auth.uid(), 'admin')`.
-- Sem `UPDATE`/`DELETE` policies → append-only.
+(Como `supabase--read_query` não roda no contexto do admin logado, `auth.uid()` retorna NULL — então o segundo SELECT lista qualquer perfil. Eu identifico o user-alvo manualmente pelo nome.)
 
-### Mudança 2 — Atualizar `notify_user` RPC
+### Cenários
 
-Único trecho alterado: o ramo onde `_current_count > _max_per_window`. Antes de `RETURN NULL`, inserir uma linha em `notification_rate_limit_hits`:
+#### 1. Conceder papel `gestor` a outro usuário → ação `role_granted`
 
-```sql
-IF _current_count > _max_per_window THEN
-  INSERT INTO public.notification_rate_limit_hits
-    (user_id, actor_id, type, title, window_start, hit_count)
-  VALUES
-    (_user_id, _actor, _type, _title, _window, _current_count);
-  RETURN NULL;
-END IF;
+Em **Configurações → Auditoria** (ou onde `user_roles` é gerenciado pelo admin — confirmar caminho na UI; se não houver UI dedicada, executar via console do preview):
+
+```js
+// Console DevTools, logado como admin:
+const TARGET_USER_ID = "<uuid-do-colaborador>";
+const { data, error } = await supabase
+  .from("user_roles")
+  .insert({ user_id: TARGET_USER_ID, role: "gestor" });
+console.log({ data, error });
 ```
 
-Resto da função permanece igual (validações, dedupe server-side, INSERT em `notifications`).
+Esperado: 1 nova linha em `security_audit_log` com `action='role_granted'`, `target_user_id=<TARGET>`, `new_data={"role":"gestor"}`, `old_data=NULL`.
 
-**Nota**: registramos **toda tentativa acima do teto** na mesma janela. Em uma rajada de 25 com `_message` único, gera 5 hits — visibilidade granular do volume excedido. Sem `message`/`link` por privacidade (basta `type` + `title` para diagnóstico).
+#### 2. Revogar o mesmo papel → ação `role_revoked`
 
-### Mudança 3 — Limpeza periódica
-
-Estender `cleanup_notification_rate_limits()` (já agendada via pg_cron a cada 10 min) para também podar hits antigos (>30 dias, retenção curta, é log operacional não compliance):
-
-```sql
-CREATE OR REPLACE FUNCTION public.cleanup_notification_rate_limits()
-RETURNS void
-LANGUAGE sql
-SECURITY DEFINER
-SET search_path TO 'public'
-AS $$
-  DELETE FROM public.notification_rate_limits
-  WHERE window_start < now() - interval '10 minutes';
-
-  DELETE FROM public.notification_rate_limit_hits
-  WHERE created_at < now() - interval '30 days';
-$$;
+```js
+await supabase
+  .from("user_roles")
+  .delete()
+  .eq("user_id", TARGET_USER_ID)
+  .eq("role", "gestor");
 ```
 
-Zero mudança no job `pg_cron` — ele já chama essa função.
+Esperado: linha com `action='role_revoked'`, `old_data={"role":"gestor"}`, `new_data=NULL`.
 
-### Mudança 4 — Hook + UI no painel de auditoria
+#### 3. Excluir um feedback alheio → ação `feedback_deleted`
 
-**Novo hook** `src/hooks/useRateLimitHits.ts`: padrão idêntico a `useSecurityAuditLog` (gate por `hasRole('admin')`, `useCallback` + `useEffect` para load, `setLoading`/`setError`/`setEntries`, expõe `reload`). Lê últimos 100 com `select * from notification_rate_limit_hits order by created_at desc limit 100`.
+```js
+const FEEDBACK_ID = "<uuid-do-feedback>";
+await supabase.from("feedbacks").delete().eq("id", FEEDBACK_ID);
+```
 
-**Nova aba** `src/components/audit/RateLimitHitsTab.tsx` (espelho de `AuditLogTab.tsx`):
-- Header com ícone `Activity` ou `AlertTriangle`, título "Limites de notificação atingidos", descrição "Tentativas que excederam 20 notificações/minuto. Útil para detectar loops ou abuso."
-- Botão "Atualizar".
-- Estados: gate de admin, loading (skeletons), error, vazio (`EmptyState`), tabela.
-- Colunas: Quando (`formatDistanceToNow` ptBR) · Ator (email via lookup separado **opcional na v1** — começar mostrando `actor_id` truncado, ator humano fica como melhoria futura) · Destinatário (id truncado) · Tipo (Badge) · Título · Hits na janela (`hit_count`).
+Esperado: linha com `action='feedback_deleted'`, `old_data` contendo o feedback completo (from_id, to_id, type, message, etc.), `new_data=NULL`.
 
-**Integração**: em `src/pages/Configuracoes.tsx` (assumindo que é onde `AuditLogTab` está montado — confirmar no momento da implementação), adicionar nova `<TabsTrigger>`/`<TabsContent>` ao lado de "Auditoria de segurança", ou empilhar como segundo `Card` na mesma aba se já houver scroll vertical. Decisão durante a implementação após ler o arquivo da página.
+#### 4. Editar perfil de outro usuário → ação `profile_updated_by_other`
 
-### Não muda
+```js
+await supabase
+  .from("profiles")
+  .update({ job_title: "Auditoria QA — " + Date.now() })
+  .eq("id", TARGET_USER_ID);
+```
 
-- Schema de `notifications` e `notification_rate_limits`.
-- RLS de outras tabelas.
-- Frontend que cria notificações (`createNotification`, callers).
-- Cooldown client-side de 5s.
-- Job pg_cron já agendado.
+Esperado: linha com `action='profile_updated_by_other'`, `old_data={"job_title":"<antigo>"}`, `new_data={"job_title":"Auditoria QA — ..."}` (apenas o diff, graças ao loop `_old_diff`/`_new_diff` no trigger).
 
-### Validação
+#### 5. Controle negativo — auto-edição **não** registra
 
-1. Após migration, confirmar tabela criada e RLS ativa:
-   ```sql
-   select * from pg_tables where tablename = 'notification_rate_limit_hits';
-   select polname, polcmd from pg_policy where polrelid = 'public.notification_rate_limit_hits'::regclass;
-   ```
-2. Disparar rajada de 25 RPCs no console do preview (script já validado anteriormente, com `_message` único).
-3. Conferir: `select count(*) from notification_rate_limit_hits where created_at > now() - interval '2 minutes';` — esperar **5 linhas** (hits 21–25).
-4. Abrir Configurações como admin → ver as 5 entradas listadas.
+```js
+const { data: { user } } = await supabase.auth.getUser();
+await supabase
+  .from("profiles")
+  .update({ job_title: "Self-edit " + Date.now() })
+  .eq("id", user.id);
+```
 
-### Riscos e mitigações
+Esperado: **nenhuma nova linha** em `security_audit_log` (early-return `IF _actor IS NULL OR _actor = OLD.id` em `audit_profile_update_by_other`).
 
-- **Performance**: 1 INSERT extra apenas no caminho de erro (>20/min/usuário) — desprezível.
-- **Crescimento**: limpeza automática mantém retenção em 30 dias.
-- **Privacidade**: não armazenamos `message`/`link`, apenas metadados de tráfego.
+### Verificação final
+
+`supabase--read_query`:
+```sql
+SELECT created_at, action, target_table, target_user_id, old_data, new_data
+FROM public.security_audit_log
+ORDER BY created_at DESC
+LIMIT 10;
+```
+
+E confirmar visualmente em **Configurações → Auditoria** (admin only) que as 4 entradas aparecem com badges corretos:
+- "Papel concedido" (azul/default)
+- "Papel revogado" (vermelho)
+- "Feedback excluído" (vermelho)
+- "Perfil editado por outro" (cinza/secondary)
+
+E que clicando em "Detalhes" (ícone olho) o diff `Antes`/`Depois` mostra exatamente os campos alterados.
+
+### Critérios de sucesso
+
+- 4 novas linhas em `security_audit_log` (uma por cenário 1–4).
+- Cenário 5 não gera linha → diff `total_after - total_before = 4`.
+- UI da aba Auditoria reflete tudo após clicar **Atualizar**.
+- Em "Perfil editado por outro", o JSON `new_data` contém **apenas** `job_title` (não o perfil inteiro).
+
+### Sem alterações de código
+
+Apenas verificação. Se algum cenário falhar, abro plano dedicado:
+- Falha 1/2 → revisar trigger `audit_user_roles` e RLS de `user_roles`.
+- Falha 3 → revisar `audit_feedback_delete` e RLS de `feedbacks`.
+- Falha 4 → revisar `audit_profile_update_by_other` (loop de diff).
+- Falha 5 (gerou linha indevida) → bug crítico no early-return do trigger.
 
