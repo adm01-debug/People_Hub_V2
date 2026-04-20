@@ -16,12 +16,12 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  CartesianGrid,
   PieChart as RPieChart,
   Pie,
   Cell,
   Legend,
 } from "recharts";
+import { CartesianGrid } from "@/components/charts/recharts-fixes";
 
 const PIE_COLORS = ["hsl(var(--primary))", "hsl(var(--info))", "hsl(var(--success))", "hsl(var(--warning))", "hsl(var(--destructive))"];
 

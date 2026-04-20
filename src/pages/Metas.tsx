@@ -11,9 +11,10 @@ import { ObjectiveCard, ObjectiveForm } from "@/components/objectives";
 import { useObjectivesList } from "@/hooks/useObjectivesList";
 import { useHighlightFromQuery } from "@/hooks/useHighlightFromQuery";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
 } from "recharts";
+import { CartesianGrid } from "@/components/charts/recharts-fixes";
 
 const STATUS_COLORS: Record<string, string> = {
   not_started: "hsl(var(--muted-foreground))",
