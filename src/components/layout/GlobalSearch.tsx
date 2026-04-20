@@ -165,6 +165,8 @@ export function GlobalSearch() {
         return MessageSquare;
       case "training":
         return GraduationCap;
+      case "command":
+        return Zap;
     }
   };
 
