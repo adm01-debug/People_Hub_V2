@@ -1,0 +1,100 @@
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useRateLimitHits } from "@/hooks/useRateLimitHits";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+export function RateLimitHitsTab() {
+  const { entries, loading, error, isAdmin, reload } = useRateLimitHits({ limit: 100 });
+
+  if (!isAdmin) {
+    return (
+      <Card className="shadow-card">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5" />
+            Limites de notificação atingidos
+          </CardTitle>
+          <CardDescription>Apenas administradores podem visualizar este registro.</CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="shadow-card">
+      <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <div>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5" />
+            Limites de notificação atingidos
+          </CardTitle>
+          <CardDescription>
+            Tentativas que excederam 20 notificações/minuto. Útil para detectar loops ou abuso.
+          </CardDescription>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
+          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+          Atualizar
+        </Button>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Skeleton key={i} className="h-12 w-full" />
+            ))}
+          </div>
+        ) : error ? (
+          <p className="text-sm text-destructive">Erro ao carregar: {error}</p>
+        ) : entries.length === 0 ? (
+          <EmptyState
+            icon={AlertTriangle}
+            title="Nenhum limite atingido"
+            description="Quando alguém ultrapassar 20 notificações por minuto, aparecerá aqui."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Quando</TableHead>
+                  <TableHead>Ator</TableHead>
+                  <TableHead>Destinatário</TableHead>
+                  <TableHead>Tipo</TableHead>
+                  <TableHead>Título</TableHead>
+                  <TableHead className="text-right">Hits</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {entries.map((e) => (
+                  <TableRow key={e.id}>
+                    <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                      {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
+                    </TableCell>
+                    <TableCell className="text-xs font-mono text-muted-foreground">
+                      {e.actor_id ? e.actor_id.slice(0, 8) : "—"}
+                    </TableCell>
+                    <TableCell className="text-xs font-mono text-muted-foreground">
+                      {e.user_id.slice(0, 8)}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{e.type}</Badge>
+                    </TableCell>
+                    <TableCell className="text-sm max-w-xs truncate">{e.title}</TableCell>
+                    <TableCell className="text-right font-mono text-sm">{e.hit_count}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
