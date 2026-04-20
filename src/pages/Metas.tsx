@@ -107,6 +107,8 @@ export default function Metas() {
               </SelectContent>
             </Select>
             <ObjectiveForm
+              open={createOpen}
+              onOpenChange={setCreateOpen}
               trigger={
                 <Button className="gradient-primary shadow-glow">
                   <Plus className="h-4 w-4 mr-2" />Novo Objetivo

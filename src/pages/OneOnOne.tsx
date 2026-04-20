@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Users, Calendar, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,18 @@ export default function OneOnOne() {
     updateMeeting,
   } = useOneOnOneMutations();
   const [defaultReport, setDefaultReport] = useState<string | undefined>();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (searchParams.get("action") === "new") {
+      setCreateOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("action");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
 
   const now = Date.now();
   const upcoming = useMemo(
@@ -134,7 +147,13 @@ export default function OneOnOne() {
             <h1 className="text-3xl font-bold tracking-tight">1:1</h1>
             <p className="text-muted-foreground">Reuniões individuais — fortaleça o relacionamento com sua equipe</p>
           </div>
-          <OneOnOneForm reports={directReports} onSubmit={createMeeting} defaultReportId={defaultReport} />
+          <OneOnOneForm
+            reports={directReports}
+            onSubmit={createMeeting}
+            defaultReportId={defaultReport}
+            open={createOpen}
+            onOpenChange={setCreateOpen}
+          />
         </div>
 
         {/* Stats */}
