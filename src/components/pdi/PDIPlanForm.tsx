@@ -25,9 +25,11 @@ export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange }: Pro
   const [end, setEnd] = useState<Date | undefined>();
   const [saving, setSaving] = useState(false);
 
+  const dateRangeInvalid = !!(start && end && end < start);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!start || !end) return;
+    if (!start || !end || end < start) return;
     setSaving(true);
     const ok = await createPlan({
       title,
@@ -81,12 +83,19 @@ export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange }: Pro
                 onChange={setEnd}
                 placeholder="Data de fim"
                 disabledDates={start ? (date) => date < start : undefined}
+                aria-invalid={dateRangeInvalid}
+                aria-describedby={dateRangeInvalid ? "pdi-end-error" : undefined}
               />
+              {dateRangeInvalid && (
+                <p id="pdi-end-error" role="alert" className="text-xs text-destructive">
+                  A data de fim deve ser igual ou posterior ao início.
+                </p>
+              )}
             </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button type="submit" disabled={saving || !title || !start || !end}>Criar PDI</Button>
+            <Button type="submit" disabled={saving || !title || !start || !end || dateRangeInvalid}>Criar PDI</Button>
           </DialogFooter>
         </form>
       </DialogContent>
