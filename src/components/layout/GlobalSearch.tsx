@@ -256,15 +256,23 @@ export function GlobalSearch() {
             </CommandGroup>
           ) : (
             <>
-              {showRecents && (
-                <CommandGroup heading="Recentes">
-                  {recentItems.map((it) => {
+              {showPinned && (
+                <CommandGroup heading="Fixados">
+                  {pinnedItems.map((it) => {
                     const Icon = recentIconFor(it.kind);
                     return (
                       <CommandItem
-                        key={`recent-${it.kind}-${it.id}`}
-                        value={`recente ${it.label} ${it.sublabel ?? ""}`}
-                        onSelect={() => go(it.path)}
+                        key={`pinned-${it.kind}-${it.id}`}
+                        value={`fixado ${it.label} ${it.sublabel ?? ""}`}
+                        onSelect={() =>
+                          recordAndGo({
+                            id: it.id,
+                            kind: it.kind,
+                            label: it.label,
+                            sublabel: it.sublabel,
+                            path: it.path,
+                          })
+                        }
                       >
                         <Icon className="text-muted-foreground" />
                         <div className="flex flex-col min-w-0">
@@ -275,19 +283,66 @@ export function GlobalSearch() {
                             </span>
                           )}
                         </div>
-                        <Clock className="ml-auto h-3 w-3 text-muted-foreground/60" />
+                        <Star className="ml-auto h-3 w-3 text-primary" />
+                        <PinToggleButton
+                          item={{
+                            id: it.id,
+                            kind: it.kind,
+                            label: it.label,
+                            sublabel: it.sublabel,
+                            path: it.path,
+                          }}
+                        />
                       </CommandItem>
                     );
                   })}
-                  <CommandItem
-                    value="limpar histórico recentes clear"
-                    onSelect={() => clearRecent()}
-                    className="text-muted-foreground"
-                  >
-                    <Trash2 className="text-muted-foreground" />
-                    <span className="text-xs">Limpar histórico</span>
-                  </CommandItem>
                 </CommandGroup>
+              )}
+
+              {showRecents && (
+                <>
+                  {showPinned && <CommandSeparator />}
+                  <CommandGroup heading="Recentes">
+                    {filteredRecents.map((it) => {
+                      const Icon = recentIconFor(it.kind);
+                      return (
+                        <CommandItem
+                          key={`recent-${it.kind}-${it.id}`}
+                          value={`recente ${it.label} ${it.sublabel ?? ""}`}
+                          onSelect={() => go(it.path)}
+                        >
+                          <Icon className="text-muted-foreground" />
+                          <div className="flex flex-col min-w-0">
+                            <span className="truncate text-sm">{it.label}</span>
+                            {it.sublabel && (
+                              <span className="truncate text-xs text-muted-foreground">
+                                {it.sublabel}
+                              </span>
+                            )}
+                          </div>
+                          <Clock className="ml-auto h-3 w-3 text-muted-foreground/60" />
+                          <PinToggleButton
+                            item={{
+                              id: it.id,
+                              kind: it.kind,
+                              label: it.label,
+                              sublabel: it.sublabel,
+                              path: it.path,
+                            }}
+                          />
+                        </CommandItem>
+                      );
+                    })}
+                    <CommandItem
+                      value="limpar histórico recentes clear"
+                      onSelect={() => clearRecent()}
+                      className="text-muted-foreground"
+                    >
+                      <Trash2 className="text-muted-foreground" />
+                      <span className="text-xs">Limpar histórico</span>
+                    </CommandItem>
+                  </CommandGroup>
+                </>
               )}
 
               {data && data.profiles.length > 0 && (
