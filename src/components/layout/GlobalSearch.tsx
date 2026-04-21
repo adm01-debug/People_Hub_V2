@@ -17,6 +17,7 @@ import { RecentsSection } from "./global-search/RecentsSection";
 import { QuickCommandsList } from "./global-search/QuickCommandsList";
 import { ResultsSection } from "./global-search/ResultsSection";
 import type { PinnableItem } from "./global-search/types";
+import { buildPinnableMap, normalizeValue } from "./global-search/buildPinnableMap";
 
 function getShortcutLabel() {
   if (typeof navigator === "undefined") return "Ctrl K";
@@ -90,61 +91,10 @@ export function GlobalSearch() {
     }
   };
 
-  const pinnableMap = useMemo(() => {
-    const map = new Map<string, PinnableItem>();
-    const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
-    const add = (value: string, item: PinnableItem) => {
-      map.set(normalize(value), item);
-    };
-    pinnedItems.forEach((it) =>
-      add(`fixado ${it.label} ${it.sublabel ?? ""}`, {
-        id: it.id,
-        kind: it.kind,
-        label: it.label,
-        sublabel: it.sublabel,
-        path: it.path,
-      }),
-    );
-    if (data) {
-      data.profiles.forEach((p) =>
-        add(`colaborador ${p.full_name} ${p.job_title ?? ""} ${p.department ?? ""}`, {
-          id: p.id,
-          kind: "profile",
-          label: p.full_name,
-          sublabel: p.job_title ?? undefined,
-          path: `/feedback?to=${p.id}`,
-        }),
-      );
-      data.objectives.forEach((o) =>
-        add(`objetivo ${o.title} ${o.period} ${o.scope}`, {
-          id: o.id,
-          kind: "objective",
-          label: o.title,
-          sublabel: `${o.period} · ${o.scope}`,
-          path: `/metas?highlight=${o.id}`,
-        }),
-      );
-      data.feedbacks.forEach((f) =>
-        add(`feedback ${f.message} ${f.from_name ?? ""} ${f.to_name ?? ""} ${f.type}`, {
-          id: f.id,
-          kind: "feedback",
-          label: f.message,
-          sublabel: `${f.from_name ?? "?"} → ${f.to_name ?? "?"} · ${f.type}`,
-          path: `/feedback?id=${f.id}`,
-        }),
-      );
-      data.trainings.forEach((t) =>
-        add(`treinamento ${t.title} ${t.type}`, {
-          id: t.id,
-          kind: "training",
-          label: t.title,
-          sublabel: `${t.type}${t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}`,
-          path: `/treinamentos?id=${t.id}`,
-        }),
-      );
-    }
-    return map;
-  }, [pinnedItems, data]);
+  const pinnableMap = useMemo(
+    () => buildPinnableMap(pinnedItems, data),
+    [pinnedItems, data],
+  );
 
   // Cmd/Ctrl+D toggles pin on the currently selected cmdk item
   useEffect(() => {
@@ -157,8 +107,7 @@ export function GlobalSearch() {
       if (!selected) return;
       const value = selected.getAttribute("data-value");
       if (!value) return;
-      const normalized = value.toLowerCase().replace(/\s+/g, " ").trim();
-      const item = pinnableMap.get(normalized);
+      const item = pinnableMap.get(normalizeValue(value));
       if (!item) return;
       e.preventDefault();
       togglePinItem(item);
