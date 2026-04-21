@@ -88,7 +88,8 @@ async function runFailureNotifier(opts: {
   let sent = 0;
   let skipped = 0;
   for (const f of (list ?? []) as CronFailure[]) {
-    const link = `cron-failure://${f.runid}`;
+    const jobSlug = encodeURIComponent(f.jobname ?? `job-${f.jobid}`);
+    const link = `/configuracoes?tab=audit&runid=${f.runid}&job=${jobSlug}`;
     const { data: existing } = await fromMock("notifications")
       .select("id")
       .eq("link", link)
