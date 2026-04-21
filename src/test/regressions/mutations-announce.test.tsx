@@ -83,6 +83,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 import { useOneOnOneMutations } from "@/hooks/useOneOnOneMutations";
 import { useTrainingMutations } from "@/hooks/useTrainings";
+import { usePDIMutations } from "@/hooks/usePDIMutations";
 
 function Wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
