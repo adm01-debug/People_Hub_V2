@@ -138,17 +138,17 @@ export default function Notificacoes() {
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  const customRangeInvalid = useMemo(() => {
-    if (dateRange !== "custom") return false;
+  // Auto-corrige intervalo inválido (De > Até) invertendo as datas.
+  useEffect(() => {
+    if (dateRange !== "custom") return;
     const from = parseLocalDate(customFrom);
     const to = parseLocalDate(customTo);
-    return !!(from && to && from.getTime() > to.getTime());
-  }, [dateRange, customFrom, customTo]);
-
-  const swapCustomRange = () => {
-    setCustomFrom(customTo);
-    setCustomTo(customFrom);
-  };
+    if (from && to && from.getTime() > to.getTime()) {
+      setCustomFrom(toLocalDateString(to));
+      setCustomTo(toLocalDateString(from));
+      announce("Intervalo de datas inválido — datas invertidas automaticamente");
+    }
+  }, [dateRange, customFrom, customTo, announce]);
 
   // Category counts: apply unreadOnly + search + dateRange, ignore category
   const categoryCounts = useMemo(() => {
@@ -257,65 +257,35 @@ export default function Notificacoes() {
                 ]}
               />
               {dateRange === "custom" && (
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <DatePicker
-                      value={parseLocalDate(customFrom) ?? undefined}
-                      onChange={(d) => setCustomFrom(d ? toLocalDateString(d) : null)}
-                      placeholder="De"
-                      aria-label="Data inicial"
-                      aria-invalid={customRangeInvalid}
-                      aria-describedby={customRangeInvalid ? "custom-range-error" : undefined}
-                      className={cn("h-9 w-[170px]", customRangeInvalid && "border-destructive")}
-                      disabledDates={(date) => {
-                        const to = parseLocalDate(customTo);
-                        return to ? date > to : false;
+                <div className="flex items-center gap-2 flex-wrap">
+                  <DatePicker
+                    value={parseLocalDate(customFrom) ?? undefined}
+                    onChange={(d) => setCustomFrom(d ? toLocalDateString(d) : null)}
+                    placeholder="De"
+                    aria-label="Data inicial"
+                    className="h-9 w-[170px]"
+                  />
+                  <span className="text-sm text-muted-foreground" aria-hidden="true">→</span>
+                  <DatePicker
+                    value={parseLocalDate(customTo) ?? undefined}
+                    onChange={(d) => setCustomTo(d ? toLocalDateString(d) : null)}
+                    placeholder="Até"
+                    aria-label="Data final"
+                    className="h-9 w-[170px]"
+                  />
+                  {(customFrom || customTo) && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-9"
+                      onClick={() => {
+                        setCustomFrom(null);
+                        setCustomTo(null);
                       }}
-                    />
-                    <span className="text-sm text-muted-foreground" aria-hidden="true">→</span>
-                    <DatePicker
-                      value={parseLocalDate(customTo) ?? undefined}
-                      onChange={(d) => setCustomTo(d ? toLocalDateString(d) : null)}
-                      placeholder="Até"
-                      aria-label="Data final"
-                      aria-invalid={customRangeInvalid}
-                      aria-describedby={customRangeInvalid ? "custom-range-error" : undefined}
-                      className={cn("h-9 w-[170px]", customRangeInvalid && "border-destructive")}
-                      disabledDates={(date) => {
-                        const from = parseLocalDate(customFrom);
-                        return from ? date < from : false;
-                      }}
-                    />
-                    {customRangeInvalid && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-9"
-                        onClick={swapCustomRange}
-                      >
-                        Inverter datas
-                      </Button>
-                    )}
-                    {(customFrom || customTo) && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-9"
-                        onClick={() => {
-                          setCustomFrom(null);
-                          setCustomTo(null);
-                        }}
-                      >
-                        Limpar
-                      </Button>
-                    )}
-                  </div>
-                  {customRangeInvalid && (
-                    <p id="custom-range-error" role="alert" className="text-xs text-destructive">
-                      A data inicial não pode ser maior que a data final.
-                    </p>
+                    >
+                      Limpar
+                    </Button>
                   )}
                 </div>
               )}
