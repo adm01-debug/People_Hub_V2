@@ -101,7 +101,8 @@ Deno.serve(async (req) => {
 
   // 3. Para cada falha: dedupe + notificar admins
   for (const f of failureList) {
-    const link = `cron-failure://${f.runid}`;
+    const jobSlug = encodeURIComponent(f.jobname ?? `job-${f.jobid}`);
+    const link = `/configuracoes?tab=audit&runid=${f.runid}&job=${jobSlug}`;
 
     const { data: existing, error: dErr } = await admin
       .from("notifications")
