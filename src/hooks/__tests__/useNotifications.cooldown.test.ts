@@ -1,9 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const rpcMock = vi.fn();
+const toastInfoMock = vi.fn();
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: { rpc: rpcMock },
+}));
+
+vi.mock("sonner", () => ({
+  toast: { info: toastInfoMock },
 }));
 
 const baseInput = {
