@@ -240,12 +240,8 @@ export function RateLimitHitsTab() {
               icon={Search}
               title="Nenhum hit corresponde aos filtros"
               description="Ajuste os filtros de busca, período ou tipo para ver mais resultados."
-              action={
-                <Button variant="outline" size="sm" onClick={clearFilters}>
-                  <X className="h-4 w-4 mr-1" />
-                  Limpar filtros
-                </Button>
-              }
+              cta="Limpar filtros"
+              onAction={clearFilters}
             />
           ) : (
             <EmptyState
