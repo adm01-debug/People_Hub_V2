@@ -22,6 +22,7 @@ import {
 import { useRateLimitHits, type RateLimitHitEntry, type RateLimitHitsPeriod } from "@/hooks/useRateLimitHits";
 import { useRateLimitHitTypes } from "@/hooks/useRateLimitHitTypes";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { RateLimitHitsSummaryCard } from "@/components/audit/RateLimitHitsSummaryCard";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -92,6 +93,7 @@ export function RateLimitHitsTab() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [period, setPeriod] = useState<RateLimitHitsPeriod>("all");
   const [type, setType] = useState<string>("all");
+  const [summaryReloadKey, setSummaryReloadKey] = useState(0);
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
   useEffect(() => {
@@ -129,6 +131,13 @@ export function RateLimitHitsTab() {
     setType("all");
   };
 
+  const selectPerson = (term: string) => {
+    if (!term) return;
+    setSearchInput(term);
+    setDebouncedSearch(term);
+    announce(`Filtrando por ${term}`);
+  };
+
   if (!isAdmin) {
     return (
       <Card className="shadow-card">
@@ -149,32 +158,42 @@ export function RateLimitHitsTab() {
   const pageList = buildPageList(page, totalPages);
 
   return (
-    <Card className="shadow-card">
-      <CardHeader className="flex flex-row items-start justify-between gap-4">
-        <div>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5" />
-            Limites de notificação atingidos
-          </CardTitle>
-          <CardDescription>
-            Tentativas que excederam 20 notificações/minuto. Útil para detectar loops ou abuso.
-          </CardDescription>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setSearchParams({ tab: "audit", view: "cleanup-diagnostics" }, { replace: true })}
-          >
-            <Activity className="h-4 w-4 mr-2" />
-            Diagnóstico de cleanup
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Atualizar
-          </Button>
-        </div>
-      </CardHeader>
+    <div className="space-y-4">
+      <RateLimitHitsSummaryCard onFilterRecipient={selectPerson} reloadKey={summaryReloadKey} />
+      <Card className="shadow-card">
+        <CardHeader className="flex flex-row items-start justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5" />
+              Limites de notificação atingidos
+            </CardTitle>
+            <CardDescription>
+              Tentativas que excederam 20 notificações/minuto. Útil para detectar loops ou abuso.
+            </CardDescription>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setSearchParams({ tab: "audit", view: "cleanup-diagnostics" }, { replace: true })}
+            >
+              <Activity className="h-4 w-4 mr-2" />
+              Diagnóstico de cleanup
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                reload();
+                setSummaryReloadKey((k) => k + 1);
+              }}
+              disabled={loading}
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+              Atualizar
+            </Button>
+          </div>
+        </CardHeader>
       <CardContent>
         {/* Filters toolbar */}
         <div
@@ -355,5 +374,6 @@ export function RateLimitHitsTab() {
         )}
       </CardContent>
     </Card>
+    </div>
   );
 }

@@ -1635,6 +1635,7 @@ export type Database = {
               window_start: string
             }[]
           }
+      get_rate_limit_hits_summary: { Args: never; Returns: Json }
       get_security_audit_log: {
         Args: { _limit?: number; _offset?: number }
         Returns: {
