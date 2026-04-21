@@ -1,12 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play, Plus } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
+import { parseLocalDate } from "@/lib/dates";
+import { cn } from "@/lib/utils";
+
+type CatalogFilter = "all" | "overdue" | "soon" | "no_due";
+
+function filterByDue(list: import("@/hooks/useTrainings").TrainingWithEnrollment[], filter: CatalogFilter) {
+  if (filter === "all") return list;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const in7 = new Date(today);
+  in7.setDate(in7.getDate() + 7);
+  return list.filter((t) => {
+    const isCompleted = t.enrollment?.status === "completed";
+    const dd = parseLocalDate(t.due_date);
+    if (filter === "no_due") return !dd;
+    if (!dd || isCompleted) return false;
+    if (filter === "overdue") return dd.getTime() < today.getTime();
+    if (filter === "soon") return dd.getTime() >= today.getTime() && dd.getTime() <= in7.getTime();
+    return true;
+  });
+}
 import {
   useTrainingsList,
   useTrainingMutations,
@@ -35,6 +57,28 @@ export default function Treinamentos() {
   const [editTraining, setEditTraining] = useState<Training | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>("all");
+
+  const catalogCounts = useMemo(
+    () => ({
+      all: trainings.length,
+      overdue: filterByDue(trainings, "overdue").length,
+      soon: filterByDue(trainings, "soon").length,
+      no_due: filterByDue(trainings, "no_due").length,
+    }),
+    [trainings],
+  );
+  const filteredCatalog = useMemo(
+    () => filterByDue(trainings, catalogFilter),
+    [trainings, catalogFilter],
+  );
+  const catalogEmptyMsg: Record<CatalogFilter, string> = {
+    all: "Nenhum curso disponível ainda.",
+    overdue: "Nenhum curso vencido. 🎉",
+    soon: "Nenhum curso com prazo nos próximos 7 dias.",
+    no_due: "Todos os cursos têm prazo definido.",
+  };
+
 
   useEffect(() => {
     if (isAdmin && searchParams.get("action") === "new") {
@@ -146,7 +190,43 @@ export default function Treinamentos() {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="catalog" className="mt-4">
+              <TabsContent value="catalog" className="mt-4 space-y-4">
+                <div
+                  role="group"
+                  aria-label="Filtrar catálogo por prazo"
+                  className="flex flex-wrap gap-2"
+                >
+                  {([
+                    { key: "all", label: "Todos" },
+                    { key: "overdue", label: "Vencidos" },
+                    { key: "soon", label: "Próximos do prazo" },
+                    { key: "no_due", label: "Sem prazo" },
+                  ] as { key: CatalogFilter; label: string }[]).map((f) => {
+                    const isActive = catalogFilter === f.key;
+                    return (
+                      <Button
+                        key={f.key}
+                        type="button"
+                        variant={isActive ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCatalogFilter(f.key)}
+                        className={cn("h-8 gap-1.5", isActive && "shadow-glow")}
+                        aria-pressed={isActive}
+                      >
+                        {f.label}
+                        <Badge
+                          variant="secondary"
+                          className={cn(
+                            "h-5 px-1.5 text-[10px]",
+                            isActive && "bg-primary-foreground/20 text-primary-foreground",
+                          )}
+                        >
+                          {catalogCounts[f.key]}
+                        </Badge>
+                      </Button>
+                    );
+                  })}
+                </div>
                 {loading ? (
                   <div className="grid gap-4 md:grid-cols-2">
                     {[1, 2, 3, 4].map((i) => (
@@ -154,7 +234,7 @@ export default function Treinamentos() {
                     ))}
                   </div>
                 ) : (
-                  renderList(trainings, "Nenhum curso disponível ainda.", BookOpen)
+                  renderList(filteredCatalog, catalogEmptyMsg[catalogFilter], BookOpen)
                 )}
               </TabsContent>
 
