@@ -38,7 +38,7 @@ export function usePDIMutations() {
         return false;
       }
       toast({ title: "PDI criado!", description: "Adicione ações para começar." });
-      announce("Plano PDI criado");
+      setTimeout(() => announce("Plano PDI criado", "assertive"), 120);
       return true;
     },
     [user, announce]
@@ -54,9 +54,14 @@ export function usePDIMutations() {
         toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
         return false;
       }
+      if (patch.status === "completed") {
+        setTimeout(() => announce("Plano PDI concluído", "assertive"), 120);
+      } else if (patch.status === "cancelled") {
+        setTimeout(() => announce("Plano PDI cancelado", "assertive"), 120);
+      }
       return true;
     },
-    []
+    [announce]
   );
 
   const deletePlan = useCallback(async (id: string) => {
@@ -64,11 +69,13 @@ export function usePDIMutations() {
     const { error } = await supabase.from("pdi_plans").delete().eq("id", id);
     if (error) {
       toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
+      announce("Erro ao excluir plano PDI", "assertive");
       return false;
     }
     toast({ title: "PDI excluído" });
+    setTimeout(() => announce("Plano PDI excluído", "assertive"), 120);
     return true;
-  }, []);
+  }, [announce]);
 
   const createAction = useCallback(
     async (input: { plan_id: string; title: string; description?: string | null; due_date?: string | null }) => {
@@ -96,7 +103,7 @@ export function usePDIMutations() {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
       return false;
     }
-    if (completed) announce("Ação concluída");
+    if (completed) setTimeout(() => announce("Ação concluída", "assertive"), 120);
     return true;
   }, [announce]);
 

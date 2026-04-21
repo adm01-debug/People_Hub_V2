@@ -48,8 +48,13 @@ export function useObjectiveMutations() {
 
   const deleteObjective = async (id: string) => {
     const { error } = await supabase.from("objectives").delete().eq("id", id);
-    if (error) toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
-    else toast({ title: "Objetivo excluído" });
+    if (error) {
+      toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
+      announce("Erro ao excluir objetivo", "assertive");
+    } else {
+      toast({ title: "Objetivo excluído" });
+      setTimeout(() => announce("Objetivo excluído", "assertive"), 120);
+    }
   };
 
   const createKeyResult = async (input: {
@@ -68,8 +73,13 @@ export function useObjectiveMutations() {
       target_value: input.target_value,
       current_value: input.current_value ?? input.start_value,
     });
-    if (error) toast({ title: "Erro ao criar Key Result", description: error.message, variant: "destructive" });
-    else toast({ title: "Key Result criado!" });
+    if (error) {
+      toast({ title: "Erro ao criar Key Result", description: error.message, variant: "destructive" });
+      announce("Erro ao criar Key Result", "assertive");
+    } else {
+      toast({ title: "Key Result criado!" });
+      setTimeout(() => announce("Key Result criado", "assertive"), 120);
+    }
   };
 
   const deleteKeyResult = async (id: string) => {
