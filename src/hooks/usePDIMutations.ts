@@ -113,10 +113,12 @@ export function usePDIMutations() {
     const { error } = await supabase.from("pdi_actions").delete().eq("id", actionId);
     if (error) {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
+      announce("Erro ao excluir ação", "assertive");
       return false;
     }
+    setTimeout(() => announce("Ação excluída", "assertive"), 120);
     return true;
-  }, []);
+  }, [announce]);
 
   return { createPlan, updatePlan, deletePlan, createAction, toggleAction, deleteAction };
 }
