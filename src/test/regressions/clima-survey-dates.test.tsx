@@ -1,8 +1,7 @@
 import "../mocks/supabase";
 
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 import { SurveyForm } from "@/components/clima/SurveyForm";
 import { toLocalDateString, parseLocalDate, formatLocalDateBR } from "@/lib/dates";
