@@ -212,7 +212,7 @@ export function CleanupDiagnosticsView() {
     const entry = await runExplainNow(table);
     setBusy(null);
     if (entry) {
-      setSheetEntry(entry);
+      setLastExplain(entry);
       void explainLog.reload();
     }
   };
