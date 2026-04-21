@@ -25,6 +25,16 @@ export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
   const { hasRole } = useAuth();
   const isAdmin = hasRole("admin");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const initialTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "profile";
+
+  const handleTabChange = (value: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", value);
+    if (value !== "audit") next.delete("runid");
+    setSearchParams(next, { replace: true });
+  };
 
   return (
     <AppLayout>
@@ -34,7 +44,7 @@ export default function Configuracoes() {
           <p className="text-muted-foreground">Gerencie as configurações do sistema</p>
         </div>
 
-        <Tabs defaultValue="profile" className="space-y-6">
+        <Tabs value={initialTab} onValueChange={handleTabChange} className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="profile">Perfil</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
