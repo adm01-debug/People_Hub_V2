@@ -87,11 +87,13 @@ export function usePDIMutations() {
       });
       if (error) {
         toast({ title: "Erro ao criar ação", description: error.message, variant: "destructive" });
+        announce("Erro ao adicionar ação", "assertive");
         return false;
       }
+      setTimeout(() => announce("Ação adicionada ao plano PDI", "assertive"), 120);
       return true;
     },
-    []
+    [announce]
   );
 
   const toggleAction = useCallback(async (actionId: string, completed: boolean) => {
