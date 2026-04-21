@@ -235,13 +235,56 @@ export default function Notificacoes() {
                 value={dateRange}
                 onValueChange={(v) => setDateRange(v as DateRange)}
                 aria-label="Filtrar por período"
-                triggerClassName="h-9 w-[160px]"
+                triggerClassName="h-9 w-[180px]"
                 options={[
                   { value: "all", label: "Todo período" },
                   { value: "7d", label: "Últimos 7 dias" },
                   { value: "30d", label: "Últimos 30 dias" },
+                  { value: "90d", label: "Últimos 90 dias" },
+                  { value: "custom", label: "Personalizado" },
                 ]}
               />
+              {dateRange === "custom" && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <DatePicker
+                    value={parseLocalDate(customFrom) ?? undefined}
+                    onChange={(d) => setCustomFrom(d ? toLocalDateString(d) : null)}
+                    placeholder="De"
+                    aria-label="Data inicial"
+                    className="h-9 w-[170px]"
+                    disabledDates={(date) => {
+                      const to = parseLocalDate(customTo);
+                      return to ? date > to : false;
+                    }}
+                  />
+                  <span className="text-sm text-muted-foreground" aria-hidden="true">→</span>
+                  <DatePicker
+                    value={parseLocalDate(customTo) ?? undefined}
+                    onChange={(d) => setCustomTo(d ? toLocalDateString(d) : null)}
+                    placeholder="Até"
+                    aria-label="Data final"
+                    className="h-9 w-[170px]"
+                    disabledDates={(date) => {
+                      const from = parseLocalDate(customFrom);
+                      return from ? date < from : false;
+                    }}
+                  />
+                  {(customFrom || customTo) && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-9"
+                      onClick={() => {
+                        setCustomFrom(null);
+                        setCustomTo(null);
+                      }}
+                    >
+                      Limpar
+                    </Button>
+                  )}
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
                 <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
