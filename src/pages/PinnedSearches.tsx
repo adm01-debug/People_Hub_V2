@@ -1,0 +1,273 @@
+import { useMemo, useState } from "react";
+import {
+  DndContext,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  closestCenter,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { Star, Trash2, Search, X } from "lucide-react";
+import { AppLayout } from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
+import { usePinnedSearches } from "@/hooks/usePinnedSearches";
+import { useAnnounce } from "@/hooks/useAnnounce";
+import type { RecentKind } from "@/hooks/useRecentSearches";
+import { PinnedListItem } from "@/components/pinned/PinnedListItem";
+import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilters";
+import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
+
+const MAX_PINNED = 10;
+const FILTER_LABEL: Record<FilterKind, string> = {
+  all: "Todos",
+  profile: "Pessoas",
+  objective: "Objetivos",
+  feedback: "Feedbacks",
+  training: "Treinos",
+  command: "Comandos",
+};
+
+function normalize(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+export default function PinnedSearches() {
+  const { items, unpin, reorder, clear } = usePinnedSearches();
+  const navigate = useNavigate();
+  const announce = useAnnounce();
+
+  const [filter, setFilter] = useState<FilterKind>("all");
+  const [query, setQuery] = useState("");
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const counts = useMemo(() => {
+    const c: Record<FilterKind, number> = {
+      all: items.length,
+      profile: 0,
+      objective: 0,
+      feedback: 0,
+      training: 0,
+      command: 0,
+    };
+    for (const it of items) c[it.kind] = (c[it.kind] ?? 0) + 1;
+    return c;
+  }, [items]);
+
+  const filtered = useMemo(() => {
+    const q = normalize(query.trim());
+    return items.filter((it) => {
+      if (filter !== "all" && it.kind !== filter) return false;
+      if (!q) return true;
+      const hay = normalize(`${it.label} ${it.sublabel ?? ""}`);
+      return hay.includes(q);
+    });
+  }, [items, filter, query]);
+
+  const filteredIds = useMemo(() => filtered.map((it) => `${it.kind}:${it.id}`), [filtered]);
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const [fromKind, ...fromRest] = String(active.id).split(":");
+    const [toKind, ...toRest] = String(over.id).split(":");
+    reorder(fromRest.join(":"), fromKind as RecentKind, toRest.join(":"), toKind as RecentKind);
+    announce("Favoritos reordenados");
+  };
+
+  const handleRemove = (id: string, kind: RecentKind, label: string) => {
+    unpin(id, kind);
+    announce(`Favorito ${label} removido`);
+  };
+
+  const handleClearAll = () => {
+    const n = items.length;
+    clear();
+    announce(`${n} favoritos removidos`);
+  };
+
+  const openCmdK = () => {
+    // Dispara Cmd+K via evento de teclado sintético
+    const event = new KeyboardEvent("keydown", {
+      key: "k",
+      metaKey: true,
+      ctrlKey: true,
+      bubbles: true,
+    });
+    document.dispatchEvent(event);
+  };
+
+  const atLimit = items.length >= MAX_PINNED;
+
+  return (
+    <AppLayout>
+      <div className="space-y-6 animate-fade-in">
+        {/* Header */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-bold tracking-tight">Buscas Fixadas</h1>
+              <SyncStatusBadge status="local_only" />
+            </div>
+            <p className="text-muted-foreground">
+              Gerencie atalhos rápidos para os recursos que você mais acessa. Disponíveis também
+              no Cmd+K.
+            </p>
+          </div>
+
+          {items.length > 0 && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <Trash2 className="h-4 w-4" />
+                  Limpar tudo
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Remover todos os favoritos?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Esta ação removerá os {items.length} itens fixados. Você pode adicioná-los
+                    novamente a qualquer momento via Cmd+K.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleClearAll}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Remover tudo
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+        </div>
+
+        {/* Toolbar + lista */}
+        <Card className="shadow-card">
+          <CardHeader>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="space-y-2">
+                <CardTitle className="flex items-center gap-2">
+                  <Star className="h-5 w-5 text-primary" />
+                  Seus Favoritos
+                </CardTitle>
+                <CardDescription>
+                  Arraste pelo grip para reordenar. Clique em &ldquo;Remover&rdquo; duas vezes
+                  para confirmar.
+                </CardDescription>
+              </div>
+              <div
+                className={cn(
+                  "text-sm font-medium",
+                  atLimit ? "text-warning" : "text-muted-foreground",
+                )}
+                aria-live="polite"
+              >
+                {items.length} de {MAX_PINNED} favoritos
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            {items.length > 0 && (
+              <>
+                <PinnedFilters active={filter} onChange={setFilter} counts={counts} />
+
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Buscar em favoritos…"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    className="pl-9"
+                    aria-label="Buscar nos favoritos"
+                  />
+                </div>
+              </>
+            )}
+
+            {/* Lista */}
+            {items.length === 0 ? (
+              <EmptyState
+                icon={Star}
+                illustration="sparkles"
+                title="Nenhum favorito ainda"
+                description="Abra a busca global (Cmd+K), encontre algum recurso e clique no ícone de estrela para fixá-lo aqui."
+                cta="Abrir Cmd+K"
+                onAction={openCmdK}
+              />
+            ) : filtered.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 py-8 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Nenhum favorito do tipo &ldquo;{FILTER_LABEL[filter]}&rdquo;
+                  {query && ` correspondente a "${query}"`}.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setFilter("all");
+                    setQuery("");
+                  }}
+                  className="gap-2"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Limpar filtro
+                </Button>
+              </div>
+            ) : (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext items={filteredIds} strategy={verticalListSortingStrategy}>
+                  <ul className="space-y-2" aria-label="Lista de buscas fixadas">
+                    {filtered.map((item) => (
+                      <li key={`${item.kind}:${item.id}`}>
+                        <PinnedListItem item={item} onRemove={handleRemove} />
+                      </li>
+                    ))}
+                  </ul>
+                </SortableContext>
+              </DndContext>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}

@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Bell,
   Search,
+  Star,
   User
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -78,6 +79,7 @@ const menuItems = [
 ];
 
 const bottomMenuItems = [
+  { title: "Favoritos", url: "/configuracoes/favoritos", icon: Star },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
 
