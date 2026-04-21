@@ -193,7 +193,14 @@ export default function PDI() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, tone }: { icon: any; label: string; value: number | string; tone: string }) {
+interface StatCardProps {
+  icon: LucideIcon;
+  label: string;
+  value: number | string;
+  tone: string;
+}
+
+const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ icon: Icon, label, value, tone }, ref) => {
   const toneMap: Record<string, string> = {
     primary: "bg-primary-light text-primary",
     success: "bg-success-light text-success",
@@ -202,6 +209,7 @@ function StatCard({ icon: Icon, label, value, tone }: { icon: any; label: string
   };
   return (
     <Card
+      ref={ref}
       role="article"
       aria-label={`${label}: ${value}`}
       className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
@@ -217,5 +225,6 @@ function StatCard({ icon: Icon, label, value, tone }: { icon: any; label: string
       </CardContent>
     </Card>
   );
-}
+});
+StatCard.displayName = "StatCard";
 
