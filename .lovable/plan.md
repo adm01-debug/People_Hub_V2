@@ -1,59 +1,37 @@
 
 
-## Aplicar validação inline de range de datas no `SurveyForm` (Clima)
+## Teste manual: badge de prazo vencido em Treinamentos sem shift de fuso
 
-Replicar o padrão já consolidado em `PDIPlanForm` no formulário de criação de pesquisa de clima: mensagem inline com `role="alert"`, `aria-invalid` no trigger do DatePicker de fim e botão de submit desabilitado quando `end < start`.
+Validar via browser tools que ao criar um curso com `due_date` no passado, o `TrainingCard` exibe o badge `destructive` com a data correta (sem shift de timezone) — confirmando que `toLocalDateString` + `parseLocalDate` funcionam fim-a-fim.
 
-### Arquivo a editar
+### Passos
 
-`src/components/clima/SurveyForm.tsx`
-
-### Mudanças
-
-1. **Derivar flag de validação** logo após o estado:
-   ```tsx
-   const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
-   ```
-
-2. **Guard no `handleSubmit`**: estender a checagem de saída para incluir o range inválido:
-   ```tsx
-   if (!name.trim() || !startDate || !endDate || dateRangeInvalid) return;
-   ```
-
-3. **DatePicker de Término** — adicionar atributos de a11y e mensagem inline irmã:
-   ```tsx
-   <DatePicker
-     id="end"
-     value={endDate}
-     onChange={setEndDate}
-     placeholder="Data de término"
-     disabledDates={startDate ? (d) => d < startDate : undefined}
-     aria-invalid={dateRangeInvalid}
-     aria-describedby={dateRangeInvalid ? "survey-end-error" : undefined}
-   />
-   {dateRangeInvalid && (
-     <p id="survey-end-error" role="alert" className="text-xs text-destructive">
-       A data de término deve ser igual ou posterior ao início.
-     </p>
-   )}
-   ```
-
-4. **Botão "Criar rascunho"** — incluir `dateRangeInvalid` na prop `disabled`:
-   ```tsx
-   <Button type="submit" disabled={saving || dateRangeInvalid}>
-     {saving ? "Criando..." : "Criar rascunho"}
-   </Button>
-   ```
-
-### Por que essa abordagem
-
-- Espelha 1:1 o padrão de `PDIPlanForm` (já validado manualmente no fluxo aprovado anteriormente), mantendo consistência de UX e a11y entre módulos.
-- O `disabledDates` do DatePicker de fim continua bloqueando seleções inválidas no calendário; a mensagem inline cobre o caso em que o usuário muda o **início** para uma data posterior ao **fim** já selecionado — exatamente o gap que motivou a validação derivada.
-- Texto "término" (não "fim") para alinhar com o label visível do campo neste form.
+1. `browser--navigate_to_sandbox` → `/treinamentos`. Se redirecionar para `/auth`, parar e pedir login ao usuário.
+2. `browser--observe` para confirmar que o botão **Novo Curso** está visível (requer `isAdmin`). Se não estiver, parar e reportar — usuário do preview não tem permissão de admin.
+3. `browser--act` → clicar em **Novo Curso**.
+4. `browser--act` (fill) → **Título**: `QA prazo vencido`.
+5. `browser--act` → abrir o DatePicker **Prazo (opcional)** e navegar até **22/04/2025** (um ano no passado, garantidamente vencido em 2026‑04‑21).
+6. `browser--screenshot` → snapshot do form preenchido para confirmar a data selecionada como "22 de abril de 2025".
+7. `browser--act` → clicar em **Criar**.
+8. `browser--observe` → localizar o card `QA prazo vencido` no catálogo.
+9. `browser--screenshot` → snapshot do card.
+10. Verificar no screenshot:
+    - Badge com ícone `CalendarClock` exibindo **22/04/25** (formato `dd/MM/yy` pt-BR).
+    - Badge usando variante `destructive` (fundo vermelho), pois `dueDate < today` e não há matrícula concluída.
+    - `aria-label="Prazo vencido"` no badge (validar via `observe`).
 
 ### Critério de sucesso
 
-- Selecionar início 22/04 e término 25/04 → sem mensagem, botão habilitado.
-- Mudar início para 26/04 → mensagem em vermelho com `role="alert"` aparece, trigger do término ganha `aria-invalid="true"`, botão "Criar rascunho" desabilita e o submit é bloqueado mesmo se forçado.
-- Teste de regressão existente `clima-survey-dates.test.tsx` continua passando (datas iguais ao dia 22 não disparam `dateRangeInvalid`).
+- Texto do badge é exatamente **22/04/25** (não 21/04/25 nem 23/04/25 — qualquer shift de ±1 dia indica regressão de timezone).
+- Cor vermelha confirma branch `isOverdue === true`.
+
+### Pós-teste (cleanup)
+
+- `browser--act` → no card recém-criado, clicar no ícone de lixeira e confirmar exclusão no `confirm()` nativo. Se `confirm()` não puder ser dispensado pela automação, reportar e pedir limpeza manual ao usuário.
+
+### Caso falhe
+
+- Se a data exibir 21/04/25: regressão em `parseLocalDate` ou no caminho de leitura — inspecionar `TrainingCard.tsx:40-44` e `useTrainings.ts` para conferir se `due_date` chega como `"YYYY-MM-DD"` puro.
+- Se a data exibir 23/04/25: regressão em `toLocalDateString` ou no `TrainingForm` ao salvar — inspecionar `TrainingForm.tsx:73`.
+- Se o badge não for vermelho: revisar comparação `dueDate.getTime() < todayLocal.getTime()` em `TrainingCard.tsx:46`.
 
