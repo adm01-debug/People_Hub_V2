@@ -114,14 +114,53 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
               aria-label="Tipo de pergunta"
               className="flex-1"
               value={type}
-              onValueChange={(v) => setType(v as QuestionType)}
+              onValueChange={(v) => {
+                setType(v as QuestionType);
+                setError(null);
+              }}
               options={typeOptions}
             />
-            <Button type="submit" disabled={adding || !text.trim()}>
+            <Button type="submit" disabled={adding || !text.trim() || mcInvalid}>
               <Plus className="h-4 w-4 mr-1" />
               Adicionar
             </Button>
           </div>
+
+          {isMC && (
+            <div className="space-y-2 rounded-lg border p-3 bg-muted/30">
+              <Label className="text-xs">Opções de resposta (mínimo 2)</Label>
+              {options.map((opt, i) => (
+                <div key={i} className="flex gap-2 items-center">
+                  <Input
+                    value={opt}
+                    onChange={(e) => updateOption(i, e.target.value)}
+                    placeholder={`Opção ${i + 1}`}
+                    aria-label={`Opção ${i + 1}`}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removeOption(i)}
+                    disabled={options.length <= 2}
+                    aria-label={`Remover opção ${i + 1}`}
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              ))}
+              <Button type="button" variant="outline" size="sm" onClick={addOption}>
+                <Plus className="h-3 w-3 mr-1" />
+                Adicionar opção
+              </Button>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
         </form>
       </DialogContent>
     </Dialog>
