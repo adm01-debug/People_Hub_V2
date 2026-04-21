@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseLocalDate } from "@/lib/dates";
+import { parseLocalDate, formatLocalDateBR } from "@/lib/dates";
 
 /**
  * Casos extra para `parseLocalDate` cobrindo entradas problemáticas:
@@ -124,5 +124,80 @@ describe("parseLocalDate — entradas problemáticas", () => {
     it("retorna null para undefined", () => {
       expect(parseLocalDate(undefined)).toBeNull();
     });
+  });
+});
+
+describe("parseLocalDate — casos canônicos", () => {
+  it("date-only 'YYYY-MM-DD' é interpretada como horário LOCAL (sem shift de fuso)", () => {
+    const d = parseLocalDate("2099-06-22")!;
+    expect(d).not.toBeNull();
+    expect(d.getFullYear()).toBe(2099);
+    expect(d.getMonth()).toBe(5);
+    expect(d.getDate()).toBe(22);
+    expect(d.getHours()).toBe(0);
+    expect(d.getMinutes()).toBe(0);
+  });
+
+  it("timestamptz com sufixo 'Z' é parseado como UTC", () => {
+    const d = parseLocalDate("2099-06-22T15:30:00Z")!;
+    expect(d).not.toBeNull();
+    expect(d.getTime()).toBe(Date.UTC(2099, 5, 22, 15, 30, 0));
+  });
+
+  it("timestamptz com offset '-03:00' é convertido corretamente para UTC", () => {
+    // 12:00 em UTC-3 equivale a 15:00 UTC.
+    const d = parseLocalDate("2099-06-22T12:00:00-03:00")!;
+    expect(d).not.toBeNull();
+    expect(d.getTime()).toBe(Date.UTC(2099, 5, 22, 15, 0, 0));
+  });
+
+  it("retorna null para null", () => {
+    expect(parseLocalDate(null)).toBeNull();
+  });
+
+  it("retorna null para undefined", () => {
+    expect(parseLocalDate(undefined)).toBeNull();
+  });
+
+  it("retorna null para string inválida 'not-a-date'", () => {
+    expect(parseLocalDate("not-a-date")).toBeNull();
+  });
+});
+
+describe("formatLocalDateBR — casos canônicos", () => {
+  it("date-only 'YYYY-MM-DD' formata exatamente como 'DD/MM/YYYY'", () => {
+    expect(formatLocalDateBR("2099-06-22")).toBe("22/06/2099");
+  });
+
+  it("date-only com options { month: 'long' } repassa para toLocaleDateString", () => {
+    const formatted = formatLocalDateBR("2099-06-22", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+    expect(formatted).toMatch(/junho/i);
+    expect(formatted).toContain("2099");
+  });
+
+  it("timestamptz produz string no formato BR (sem travar dia exato)", () => {
+    const formatted = formatLocalDateBR("2099-06-22T12:00:00-03:00");
+    expect(formatted).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+    expect(formatted).not.toBe("—");
+  });
+
+  it("retorna fallback '—' para null", () => {
+    expect(formatLocalDateBR(null)).toBe("—");
+  });
+
+  it("retorna fallback '—' para undefined", () => {
+    expect(formatLocalDateBR(undefined)).toBe("—");
+  });
+
+  it("retorna fallback '—' para string vazia", () => {
+    expect(formatLocalDateBR("")).toBe("—");
+  });
+
+  it("retorna fallback custom 'N/A' para string inválida", () => {
+    expect(formatLocalDateBR("xyz", undefined, "N/A")).toBe("N/A");
   });
 });
