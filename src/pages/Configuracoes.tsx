@@ -19,6 +19,7 @@ import { RateLimitHitsTab } from "@/components/audit/RateLimitHitsTab";
 import { CronRunsTab } from "@/components/audit/CronRunsTab";
 import { CronJobsTab } from "@/components/audit/CronJobsTab";
 import { JobHistoryView } from "@/components/audit/JobHistoryView";
+import { CleanupDiagnosticsView } from "@/components/audit/CleanupDiagnosticsView";
 
 const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit"]);
 
@@ -183,6 +184,8 @@ export default function Configuracoes() {
             <TabsContent value="audit" className="space-y-6">
               {auditView === "job-history" ? (
                 <JobHistoryView />
+              ) : auditView === "cleanup-diagnostics" ? (
+                <CleanupDiagnosticsView />
               ) : (
                 <>
                   <AuditLogTab />

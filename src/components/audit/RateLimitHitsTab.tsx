@@ -1,4 +1,5 @@
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw, Activity } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -77,6 +78,7 @@ function buildPageList(current: number, total: number): (number | "ellipsis")[] 
 export function RateLimitHitsTab() {
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
     useRateLimitHits({ pageSize: 25 });
+  const [, setSearchParams] = useSearchParams();
 
   if (!isAdmin) {
     return (
@@ -109,10 +111,20 @@ export function RateLimitHitsTab() {
             Tentativas que excederam 20 notificações/minuto. Útil para detectar loops ou abuso.
           </CardDescription>
         </div>
-        <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-          Atualizar
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setSearchParams({ tab: "audit", view: "cleanup-diagnostics" }, { replace: true })}
+          >
+            <Activity className="h-4 w-4 mr-2" />
+            Diagnóstico de cleanup
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+            Atualizar
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
         {loading ? (
