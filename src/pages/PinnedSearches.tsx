@@ -38,6 +38,7 @@ import type { RecentKind } from "@/hooks/useRecentSearches";
 import { PinnedListItem } from "@/components/pinned/PinnedListItem";
 import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilters";
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
+import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
 
 const MAX_PINNED = 10;
 const FILTER_LABEL: Record<FilterKind, string> = {
