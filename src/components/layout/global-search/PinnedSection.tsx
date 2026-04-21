@@ -36,7 +36,13 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: Pinne
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  const announce = useAnnounce();
+
   const pinnedIds = useMemo(() => items.map((it) => `${it.kind}:${it.id}`), [items]);
+  const announcements = useMemo(
+    () => buildPinnedDndAnnouncements(items, announce),
+    [items, announce],
+  );
 
   if (items.length === 0) return null;
 
@@ -50,7 +56,15 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: Pinne
 
   return (
     <CommandGroup heading="Fixados">
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: pinnedScreenReaderInstructions,
+        }}
+      >
         <SortableContext items={pinnedIds} strategy={verticalListSortingStrategy}>
           {items.map((it) => (
             <SortablePinnedRow
