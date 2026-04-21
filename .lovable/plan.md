@@ -1,29 +1,20 @@
 
 
-## Rodar suíte Vitest completa
+## Atalhos de teclado — modal global via `?`
 
-Validar que nenhum teste regrediu após as mudanças recentes (modal de atalhos, botão de ajuda no header, wrappers do Recharts).
+O modal já existe e está integrado. Ver `src/components/layout/KeyboardShortcutsDialog.tsx`, `keyboard-shortcuts-context.ts`, botão de ajuda no `AppHeader` e provider no `AppLayout`.
 
-### Execução
+Atualmente lista:
+- **Navegação**: `Ctrl/⌘ K` (busca), `?` (este modal)
+- **Acessibilidade**: `Alt+Shift+H` (alto contraste)
+- **Busca global aberta**: `↑↓`, `↵`, `Ctrl/⌘ D` / `Alt+P`, `Esc`
 
-1. `npx vitest run --reporter=verbose` — uma única passada, sem watch.
-2. Se falhar por falta de dependências, tentar `bun run test -- --run`.
+### Nada a fazer
 
-### Critérios de sucesso
+A funcionalidade pedida já está implementada e validada (suíte 69/69 verde, E2E confirmado). Abrir via botão "Atalhos de teclado" no header ou tecla `?`.
 
-- 100% dos testes passando.
-- Nenhum erro novo no console relacionado a Recharts (`Invariant`, `angleAxisId`, `radiusAxisId`).
-- Suítes sensíveis a estado global (high-contrast, keyboard-shortcuts, routes-smoke) verdes.
-
-### Em caso de falha
-
-- Reportar arquivo + teste + mensagem.
-- Diagnosticar se é regressão real ou contaminação de estado entre suítes.
-- Propor correção mínima (não alterar lógica de produção sem nova aprovação).
-
-### Fora de escopo
-
-- Sem `--coverage`.
-- Sem lint/build.
-- Sem alterar código de produção.
+Se quiser **estender** (ex.: adicionar seções para Salvar/Editar/Voltar, ou agrupar por página), me diga qual escopo seguir — opções já discutidas anteriormente:
+- **A)** Implementar handlers globais de Salvar/Editar/Voltar e listá-los.
+- **B)** Listar apenas atalhos existentes hoje + marcar futuros como "em breve".
+- **C)** Manter como está (só o que existe).
 
