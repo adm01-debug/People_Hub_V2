@@ -1,13 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useAnnounce, useAnnounceSuccess } from "@/hooks/useAnnounce";
 
 function Trigger({ msg, priority }: { msg: string; priority?: "polite" | "assertive" }) {
   const announce = useAnnounce();
   return (
     <button onClick={() => announce(msg, priority)}>fire</button>
   );
+}
+
+function SuccessTrigger({ msg }: { msg: string }) {
+  const announceSuccess = useAnnounceSuccess();
+  return <button onClick={() => announceSuccess(msg)}>fire-success</button>;
 }
 
 describe("LiveAnnouncer", () => {
