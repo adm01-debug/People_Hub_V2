@@ -1,31 +1,92 @@
 
 
-## Reordenar itens fixados via drag-and-drop — já implementado
+## Tela dedicada de gerenciamento de buscas fixadas
 
-A funcionalidade pedida já está ativa em `src/components/layout/global-search/PinnedSection.tsx` + `SortablePinnedRow.tsx` (vide arquivos no contexto).
+Nova rota `/configuracoes/favoritos` com UI completa para gerenciar pinned searches: lista reordenável, remoção individual/em massa, e indicador de status de sincronização (assumindo que a sync backend da iteração anterior será aprovada — caso contrário, indicador degrada para "local apenas").
 
-### Estado atual
+### Arquitetura da tela
 
-| Camada | Implementação |
+```text
+/configuracoes/favoritos
+├─ Header
+│  ├─ Título + descrição
+│  ├─ Badge de status: ● Sincronizado | ◐ Sincronizando | ○ Local apenas | ⚠ Erro
+│  └─ Botão "Limpar tudo" (com confirm dialog)
+├─ Toolbar
+│  ├─ Filtro por tipo (chips: Todos · Pessoas · Objetivos · Feedbacks · Treinos · Comandos)
+│  ├─ Busca local (input filtra por label/sublabel)
+│  └─ Contador "X de 10 favoritos"
+├─ Lista (DnD vertical)
+│  └─ Para cada item:
+│     ├─ Handle GripVertical (drag)
+│     ├─ Ícone do kind + tone color
+│     ├─ Label + sublabel
+│     ├─ Badge do tipo
+│     ├─ Botão "Abrir" (navega ao path)
+│     └─ Botão "Remover" (lixeira)
+└─ Empty state (quando vazio)
+   └─ Ilustração + CTA "Abrir Cmd+K para começar a fixar"
+```
+
+### Componentes a criar
+
+| Arquivo | Responsabilidade |
 |---|---|
-| **Lib** | `@dnd-kit/core` + `@dnd-kit/sortable` |
-| **Container** | `PinnedSection` envolve a lista em `DndContext` (sensores Pointer + Keyboard) e `SortableContext` com `verticalListSortingStrategy` |
-| **Linha** | `SortablePinnedRow` usa `useSortable`; handle visual = ícone `GripVertical` à esquerda com `aria-label="Reordenar {label}"` |
-| **Acessibilidade** | `KeyboardSensor` com `sortableKeyboardCoordinates` → reordenação por teclado (Tab no handle, Espaço para pegar, ↑↓ para mover, Espaço para soltar) |
-| **Persistência** | `onDragEnd` chama `reorder(fromId, fromKind, toId, toKind)` em `usePinnedSearches`, que atualiza estado e grava em `localStorage` (`hr:pinned-searches:v1`) |
-| **Cross-tab sync** | Listener `storage` no hook propaga nova ordem para outras abas (verificado em iteração anterior) |
-| **UX clique vs drag** | `PointerSensor` com `activationConstraint: { distance: 4 }` → clique no handle não dispara seleção do `CommandItem`; `onMouseDown`/`onClick` no botão fazem `stopPropagation` |
-| **Feedback visual** | `opacity: 0.5` no item arrastado via `isDragging` |
+| `src/pages/PinnedSearches.tsx` | Página completa, monta header/toolbar/lista/empty |
+| `src/components/pinned/PinnedListItem.tsx` | Linha sortable (reusa padrão de `SortablePinnedRow`) |
+| `src/components/pinned/SyncStatusBadge.tsx` | Pill com cor + ícone + tooltip explicativo |
+| `src/components/pinned/PinnedFilters.tsx` | Chips de filtro por kind |
 
-### Conclusão
+### Roteamento
 
-Nada a implementar. Para validar manualmente:
+- Adicionar rota em `src/App.tsx`: `/configuracoes/favoritos` dentro de `<Protected>`.
+- Configurações já tem subrotas (`/configuracoes/*`) — a página vai funcionar como tab/subrota dentro de `Configuracoes.tsx`, ou rota standalone (decisão: standalone, mais focada).
+- Adicionar link no `AppSidebar` sob "Configurações" → "Favoritos" (ou item próprio com ícone `Star`).
+- Atalho rápido: comando no Cmd+K → "Gerenciar favoritos" abre a tela.
 
-1. Abra Cmd+K → fixe 2+ itens (clique no ícone de pin de qualquer resultado).
-2. Passe o mouse sobre um item fixado → ícone `GripVertical` aparece à esquerda.
-3. Arraste pelo grip para reordenar; ou foque o grip via Tab e use Espaço + ↑↓ + Espaço.
-4. Feche e reabra Cmd+K → nova ordem persiste.
-5. Abra outra aba → ordem reflete sem reload.
+### Status de sincronização
 
-Se quiser **algo adicional** (ex.: animação de spring mais elaborada, drag overlay com preview, suporte a touch gestures dedicado para mobile, ou indicador visual de drop zone), abra uma nova iteração descrevendo o comportamento desejado.
+Estados possíveis exibidos no `SyncStatusBadge`:
+
+| Estado | Cor | Ícone | Tooltip |
+|---|---|---|---|
+| `synced` | success | `CloudCheck` | "Sincronizado entre dispositivos · última sync: há Xs" |
+| `syncing` | info | `Cloud` (pulse) | "Sincronizando..." |
+| `local_only` | warning | `CloudOff` | "Sincronização backend não disponível · favoritos salvos só neste dispositivo" |
+| `error` | destructive | `CloudAlert` | "Erro ao sincronizar · clique para tentar novamente" |
+
+O hook `usePinnedSearches` será estendido para expor `{ syncStatus, lastSyncedAt, retrySync }`. Se a iteração de sync backend ainda não tiver sido aprovada, o badge fica permanentemente em `local_only` com mensagem explicativa.
+
+### Interações
+
+- **Reorder**: drag pelo handle (mesma lib `@dnd-kit/sortable`) → persiste imediatamente.
+- **Remover individual**: botão lixeira → confirm inline (botão vira "Confirmar?" por 3s) → chama `unpin`.
+- **Limpar tudo**: AlertDialog → "Remover todos os N favoritos?" → chama `clear`.
+- **Abrir item**: clica no card ou botão → `navigate(item.path)`.
+- **Filtrar por tipo**: clicar em chip filtra a lista (estado local, não persiste).
+- **Buscar**: input filtra `label`/`sublabel` (case-insensitive, normalizado).
+- **Empty state**: botão CTA dispara abertura do Cmd+K (custom event ou navega para `/dashboard?openCmdk=1`).
+
+### Acessibilidade
+
+- Lista anunciada via `LiveAnnouncer` em mudanças (ex.: "Favorito Ana Silva removido", "Reordenado para posição 2").
+- Reorder por teclado: handle focável, Espaço/Enter para pegar, ↑↓ para mover, Espaço para soltar (já vem do `@dnd-kit/sortable` com `KeyboardSensor`).
+- Botões com `aria-label` claros.
+- Confirm dialogs com foco trap (Radix AlertDialog padrão do projeto).
+
+### Edge cases
+
+| Cenário | Tratamento |
+|---|---|
+| Lista vazia | Empty state com CTA |
+| Filtro sem resultados | "Nenhum favorito do tipo X" + botão "Limpar filtro" |
+| Item com `path` quebrado (404) | Não tratado proativamente; navegação cai no NotFound |
+| Limite de 10 atingido (info) | Contador "10 de 10" em destaque amarelo |
+
+### Fora de escopo
+
+- Sem editar `label`/`sublabel` dos favoritos (vêm da fonte; renomear seria confuso).
+- Sem agrupar por tipo automaticamente (filtros chips bastam).
+- Sem export/import de favoritos.
+- Sem mudanças no `PinnedSection` do Cmd+K (continua funcional).
 
