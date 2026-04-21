@@ -259,31 +259,59 @@ export function CleanupDiagnosticsView() {
             Roda EXPLAIN (ANALYZE, BUFFERS) na consulta usada pelo cleanup. Não deleta nenhuma linha.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            onClick={() => handleExplain("notification_rate_limits")}
-            disabled={busy !== null}
-          >
-            {busy === "notification_rate_limits" ? (
-              <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Play className="h-4 w-4 mr-2" />
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-col gap-1.5 min-w-[260px]">
+              <label htmlFor="explain-table" className="text-sm font-medium">
+                Tabela alvo
+              </label>
+              <NativeSelect
+                id="explain-table"
+                aria-label="Tabela alvo do EXPLAIN"
+                value={explainTable}
+                onValueChange={(v) =>
+                  setExplainTable(v as "notification_rate_limits" | "notification_rate_limit_hits")
+                }
+                disabled={busy !== null}
+                options={[
+                  { value: "notification_rate_limits", label: "notification_rate_limits" },
+                  { value: "notification_rate_limit_hits", label: "notification_rate_limit_hits" },
+                ]}
+              />
+            </div>
+            <Button onClick={() => handleExplain(explainTable)} disabled={busy !== null}>
+              {busy === explainTable ? (
+                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <Play className="h-4 w-4 mr-2" />
+              )}
+              Executar EXPLAIN agora
+            </Button>
+            {lastExplain && (
+              <Button variant="ghost" size="sm" onClick={() => setLastExplain(null)}>
+                Limpar resultado
+              </Button>
             )}
-            notification_rate_limits
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => handleExplain("notification_rate_limit_hits")}
-            disabled={busy !== null}
-          >
-            {busy === "notification_rate_limit_hits" ? (
-              <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Play className="h-4 w-4 mr-2" />
-            )}
-            notification_rate_limit_hits
-          </Button>
+          </div>
+
+          {lastExplain && (
+            <div className="space-y-3 border-t pt-4">
+              <div>
+                <p className="text-sm font-medium">
+                  Último EXPLAIN — <code>{lastExplain.target_table}</code>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Cutoff: <code>{new Date(lastExplain.cutoff_used).toLocaleString("pt-BR")}</code> ·{" "}
+                  Capturado{" "}
+                  {formatDistanceToNow(new Date(lastExplain.created_at), {
+                    addSuffix: true,
+                    locale: ptBR,
+                  })}
+                </p>
+              </div>
+              <PlanSummary entry={lastExplain} />
+            </div>
+          )}
         </CardContent>
       </Card>
 
