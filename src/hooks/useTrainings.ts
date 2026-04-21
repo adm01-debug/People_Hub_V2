@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import type { Database } from "@/integrations/supabase/types";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createRealtimeChannel } from "@/lib/realtime";
@@ -187,7 +187,8 @@ export function useTrainingsList() {
 
 export function useTrainingMutations() {
   const { user } = useAuth();
-  const announce = useAnnounce();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
 
   const enroll = useCallback(
     async (trainingId: string) => {
@@ -200,13 +201,13 @@ export function useTrainingMutations() {
       });
       if (error) {
         toast.error("Erro ao matricular: " + error.message);
-        announce("Erro na inscrição", "assertive");
+        announceError("Erro na inscrição");
         return;
       }
       toast.success("Matrícula realizada!");
-      setTimeout(() => announce("Matrícula no curso realizada", "assertive"), 120);
+      announceSuccess("Matrícula no curso realizada");
     },
-    [user, announce]
+    [user, announceSuccess, announceError]
   );
 
   const updateProgress = useCallback(
@@ -247,9 +248,9 @@ export function useTrainingMutations() {
         });
       }
       toast.success(isComplete ? "Curso concluído! 🎉" : "Progresso atualizado");
-      if (isComplete) setTimeout(() => announce("Treinamento concluído com sucesso", "assertive"), 120);
+      if (isComplete) announceSuccess("Treinamento concluído com sucesso");
     },
-    [user, announce]
+    [user, announceSuccess]
   );
 
   const unenroll = useCallback(async (enrollmentId: string) => {

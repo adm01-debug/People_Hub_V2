@@ -1,13 +1,18 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useAnnounce, useAnnounceSuccess } from "@/hooks/useAnnounce";
 
 function Trigger({ msg, priority }: { msg: string; priority?: "polite" | "assertive" }) {
   const announce = useAnnounce();
   return (
     <button onClick={() => announce(msg, priority)}>fire</button>
   );
+}
+
+function SuccessTrigger({ msg }: { msg: string }) {
+  const announceSuccess = useAnnounceSuccess();
+  return <button onClick={() => announceSuccess(msg)}>fire-success</button>;
 }
 
 describe("LiveAnnouncer", () => {
@@ -46,5 +51,26 @@ describe("LiveAnnouncer", () => {
 
   it("useAnnounce is a no-op outside of provider (no throw)", () => {
     expect(() => render(<Trigger msg="x" />)).not.toThrow();
+  });
+
+  it("useAnnounceSuccess emits assertive after ~120ms delay", async () => {
+    render(
+      <LiveAnnouncer>
+        <SuccessTrigger msg="saved" />
+      </LiveAnnouncer>,
+    );
+    act(() => {
+      screen.getByText("fire-success").click();
+    });
+    // Wait past the 120ms delay + rAF flush
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 180));
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("saved");
+  });
+
+  it("useAnnounceSuccess is a no-op outside of provider (no throw)", () => {
+    expect(() => render(<SuccessTrigger msg="x" />)).not.toThrow();
   });
 });

@@ -44,7 +44,17 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
     [announce],
   );
 
-  const value = useMemo(() => ({ announce, announceError }), [announce, announceError]);
+  const announceSuccess = useCallback(
+    (message: string) => {
+      setTimeout(() => announce(message, "assertive"), 120);
+    },
+    [announce],
+  );
+
+  const value = useMemo(
+    () => ({ announce, announceError, announceSuccess }),
+    [announce, announceError, announceSuccess],
+  );
 
   return (
     <LiveAnnouncerContext.Provider value={value}>

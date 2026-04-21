@@ -1,12 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
-import { useAnnounce, useAnnounceError } from "@/hooks/useAnnounce";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import type { Objective, ObjectiveScope, KRUpdate } from "./objectives.types";
 
 export function useObjectiveMutations() {
   const { user } = useAuth();
-  const announce = useAnnounce();
+  const announceSuccess = useAnnounceSuccess();
   const announceError = useAnnounceError();
 
   const createObjective = async (input: {
@@ -36,7 +36,7 @@ export function useObjectiveMutations() {
       return;
     }
     toast({ title: "Objetivo criado!" });
-    setTimeout(() => announce("Objetivo criado com sucesso", "assertive"), 120);
+    announceSuccess("Objetivo criado com sucesso");
   };
 
   const updateObjective = async (
@@ -54,7 +54,7 @@ export function useObjectiveMutations() {
       announceError("Erro ao excluir objetivo");
     } else {
       toast({ title: "Objetivo excluído" });
-      setTimeout(() => announce("Objetivo excluído", "assertive"), 120);
+      announceSuccess("Objetivo excluído");
     }
   };
 
@@ -79,7 +79,7 @@ export function useObjectiveMutations() {
       announceError("Erro ao criar Key Result");
     } else {
       toast({ title: "Key Result criado!" });
-      setTimeout(() => announce("Key Result criado", "assertive"), 120);
+      announceSuccess("Key Result criado");
     }
   };
 
@@ -117,7 +117,7 @@ export function useObjectiveMutations() {
       return;
     }
     toast({ title: "Progresso atualizado!" });
-    setTimeout(() => announce("Progresso do Key Result atualizado", "assertive"), 120);
+    announceSuccess("Progresso do Key Result atualizado");
   };
 
   const getKRUpdates = async (kr_id: string): Promise<KRUpdate[]> => {

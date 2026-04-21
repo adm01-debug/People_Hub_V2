@@ -2,12 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
-import { useAnnounce, useAnnounceError } from "@/hooks/useAnnounce";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import type { OneOnOne } from "./oneonone.types";
 
 export function useOneOnOneMutations() {
   const { user } = useAuth();
-  const announce = useAnnounce();
+  const announceSuccess = useAnnounceSuccess();
   const announceError = useAnnounceError();
 
   const createMeeting = async (input: {
@@ -37,7 +37,7 @@ export function useOneOnOneMutations() {
       link: "/1-1",
     });
     toast.success("1:1 agendada");
-    setTimeout(() => announce("Reunião 1:1 agendada", "assertive"), 120);
+    announceSuccess("Reunião 1:1 agendada");
   };
 
   const updateMeeting = async (id: string, patch: Partial<OneOnOne>) => {
@@ -51,7 +51,7 @@ export function useOneOnOneMutations() {
       toast.error("Erro", { description: error.message });
     } else {
       toast.success("1:1 marcada como realizada");
-      setTimeout(() => announce("Reunião 1:1 marcada como realizada", "assertive"), 120);
+      announceSuccess("Reunião 1:1 marcada como realizada");
     }
   };
 
@@ -62,7 +62,7 @@ export function useOneOnOneMutations() {
       announceError("Erro ao remover 1:1");
     } else {
       toast.success("1:1 removida");
-      setTimeout(() => announce("Reunião 1:1 removida", "assertive"), 120);
+      announceSuccess("Reunião 1:1 removida");
     }
   };
 
