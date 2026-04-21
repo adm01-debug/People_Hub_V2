@@ -15,6 +15,7 @@ import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { AuditLogTab } from "@/components/audit/AuditLogTab";
 import { RateLimitHitsTab } from "@/components/audit/RateLimitHitsTab";
+import { CronRunsTab } from "@/components/audit/CronRunsTab";
 
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
@@ -161,6 +162,7 @@ export default function Configuracoes() {
             <TabsContent value="audit" className="space-y-6">
               <AuditLogTab />
               <RateLimitHitsTab />
+              <CronRunsTab />
             </TabsContent>
           )}
         </Tabs>

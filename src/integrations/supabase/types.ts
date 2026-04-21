@@ -1349,6 +1349,19 @@ export type Database = {
           total_audience: number
         }[]
       }
+      get_cron_run_details: {
+        Args: { _minutes?: number }
+        Returns: {
+          duration_s: number
+          end_time: string
+          jobid: number
+          jobname: string
+          return_message: string
+          runid: number
+          start_time: string
+          status: string
+        }[]
+      }
       get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
       get_survey_keyword_cloud: {
