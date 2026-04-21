@@ -1,4 +1,4 @@
-import { type MouseEvent, useMemo, useState } from "react";
+import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
@@ -18,6 +19,50 @@ import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
+type DateRange = "7d" | "30d" | "all";
+
+const STORAGE_KEY = "notificacoes:filters:v1";
+const VALID_CATEGORIES: Category[] = ["all", "feedback", "oneonone", "evaluation", "other"];
+const VALID_RANGES: DateRange[] = ["7d", "30d", "all"];
+
+type PersistedFilters = {
+  category: Category;
+  unreadOnly: boolean;
+  dateRange: DateRange;
+};
+
+const DEFAULT_FILTERS: PersistedFilters = {
+  category: "all",
+  unreadOnly: false,
+  dateRange: "all",
+};
+
+const loadFilters = (): PersistedFilters => {
+  if (typeof window === "undefined") return DEFAULT_FILTERS;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_FILTERS;
+    const parsed = JSON.parse(raw) as Partial<PersistedFilters>;
+    return {
+      category: VALID_CATEGORIES.includes(parsed.category as Category)
+        ? (parsed.category as Category)
+        : DEFAULT_FILTERS.category,
+      unreadOnly: typeof parsed.unreadOnly === "boolean" ? parsed.unreadOnly : DEFAULT_FILTERS.unreadOnly,
+      dateRange: VALID_RANGES.includes(parsed.dateRange as DateRange)
+        ? (parsed.dateRange as DateRange)
+        : DEFAULT_FILTERS.dateRange,
+    };
+  } catch {
+    return DEFAULT_FILTERS;
+  }
+};
+
+const matchesDateRange = (n: AppNotification, range: DateRange) => {
+  if (range === "all") return true;
+  const days = range === "7d" ? 7 : 30;
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  return new Date(n.created_at).getTime() >= cutoff;
+};
 
 
 const iconForType = (type: string) => {
