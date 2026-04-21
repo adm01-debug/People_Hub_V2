@@ -1,29 +1,24 @@
 
 
-## Rodar suíte completa de testes
+## Validar resultados do snippet no banco
 
-### Ação
+Não há contexto sobre qual snippet foi executado nem o que validar. Para rodar as queries de verificação corretas, preciso de uma destas informações:
 
-Executar `npx vitest run` na raiz do projeto para validar todas as suítes (a11y, regressions, hooks, components) sem filtro de path.
+### Opções
 
-### Critério de sucesso
+1. **Cole o SQL/snippet executado** — eu rodo `supabase--read_query` espelhando os mesmos `SELECT`s e comparo contagens, valores recentes e integridade referencial das linhas afetadas.
+2. **Diga o domínio afetado** (ex.: `notifications`, `feedbacks`, `objectives`, `climate_surveys`) — eu inspeciono as últimas N linhas da(s) tabela(s) relevantes, contadores por tipo/status e logs em `security_audit_log` / `notification_rate_limit_hits` quando aplicável.
+3. **Cite o objetivo da validação** (ex.: "ver se o backfill de notificações criou 1 linha por feedback recente", "confirmar que o rate limit não bloqueou nada nas últimas 24h") — eu desenho as queries específicas para esse critério.
 
-- Exit code 0.
-- Todos os arquivos em `src/**/*.{test,spec}.{ts,tsx}` passam.
-- Sem regressão nas suítes existentes:
-  - `src/hooks/__tests__/useNotifications.cooldown.test.ts`
-  - `src/hooks/__tests__/useNotifications.cooldown-flows.test.ts`
-  - `src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts` (novo)
-  - `src/test/regressions/*` (smoke das 9 rotas + realtime)
-  - `src/test/a11y/*` (axe nas 8 páginas)
-  - `src/components/layout/__tests__/GlobalSearch.test.tsx`
+### O que farei após receber a info
 
-### Em caso de falha
-
-Reportar o(s) arquivo(s) e o(s) teste(s) que falharam com a mensagem de erro, e propor correção em plano separado antes de tocar código.
+- Rodar `supabase--read_query` em modo somente-leitura nas tabelas indicadas.
+- Cruzar com `supabase--analytics_query` (postgres_logs) se houver suspeita de erro recente.
+- Reportar: contagens esperadas vs encontradas, linhas suspeitas (se houver) e veredito (passou / falhou / ambíguo).
 
 ### Não escopo
 
-- Não alterar nenhum arquivo de produção ou teste.
-- Não rodar build (`npm run build`) — escopo é apenas testes.
+- Não alterar dados (sem `INSERT`/`UPDATE`/`DELETE`).
+- Não criar migrations.
+- Não tocar código de aplicação.
 
