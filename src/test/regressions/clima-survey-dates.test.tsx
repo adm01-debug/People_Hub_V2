@@ -89,7 +89,5 @@ describe("regressão: pesquisa de clima preserva datas iguais (dia 22)", () => {
     // exibiria ao reabrir a pesquisa salva.
     expect(formatLocalDateBR(payload.start_date)).toMatch(/^22\//);
     expect(formatLocalDateBR(payload.end_date)).toMatch(/^22\//);
-
-    vi.useRealTimers();
   }, 15000);
 });
