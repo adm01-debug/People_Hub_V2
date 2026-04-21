@@ -83,10 +83,18 @@ function buildPageList(current: number, total: number): (number | "ellipsis")[] 
 
 const PERIOD_OPTIONS: { value: RateLimitHitsPeriod; label: string }[] = [
   { value: "all", label: "Todos os períodos" },
+  { value: "1h", label: "Última 1 hora" },
   { value: "today", label: "Hoje" },
   { value: "7d", label: "Últimos 7 dias" },
   { value: "30d", label: "Últimos 30 dias" },
 ];
+
+const VALID_PERIODS: RateLimitHitsPeriod[] = ["all", "1h", "today", "7d", "30d"];
+
+function isValidIsoDate(value: string): boolean {
+  const d = new Date(value);
+  return !Number.isNaN(d.getTime());
+}
 
 export function RateLimitHitsTab() {
   const [searchInput, setSearchInput] = useState("");
