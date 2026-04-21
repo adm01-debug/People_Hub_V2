@@ -33,6 +33,7 @@ const routes: Array<[string, React.ComponentType]> = [
   ["Clima", Clima],
   ["Treinamentos", Treinamentos],
   ["Configuracoes", Configuracoes],
+  ["Notificacoes", Notificacoes],
 ];
 
 describe.each(routes)("smoke: rota %s", (name, Page) => {
