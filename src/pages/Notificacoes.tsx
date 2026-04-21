@@ -90,16 +90,29 @@ export default function Notificacoes() {
   const navigate = useNavigate();
   const announce = useAnnounce();
   const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
-  const [category, setCategory] = useState<Category>("all");
+  const initial = useMemo(loadFilters, []);
+  const [category, setCategory] = useState<Category>(initial.category);
   const [query, setQuery] = useState("");
-  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(initial.unreadOnly);
+  const [dateRange, setDateRange] = useState<DateRange>(initial.dateRange);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const payload: PersistedFilters = { category, unreadOnly, dateRange };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors (quota, private mode)
+    }
+  }, [category, unreadOnly, dateRange]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  // Category counts: apply unreadOnly + search, ignore category
+  // Category counts: apply unreadOnly + search + dateRange, ignore category
   const categoryCounts = useMemo(() => {
     const base = notifications.filter((n) => {
       if (unreadOnly && n.read) return false;
+      if (!matchesDateRange(n, dateRange)) return false;
       return matchesQuery(n, normalizedQuery);
     });
     return {
@@ -109,25 +122,27 @@ export default function Notificacoes() {
       evaluation: base.filter((n) => categoryOf(n.type) === "evaluation").length,
       other: base.filter((n) => categoryOf(n.type) === "other").length,
     };
-  }, [notifications, unreadOnly, normalizedQuery]);
+  }, [notifications, unreadOnly, normalizedQuery, dateRange]);
 
   const unreadCountInScope = useMemo(
     () => notifications.filter(
       (n) => !n.read
         && (category === "all" || categoryOf(n.type) === category)
+        && matchesDateRange(n, dateRange)
         && matchesQuery(n, normalizedQuery),
     ).length,
-    [notifications, category, normalizedQuery],
+    [notifications, category, normalizedQuery, dateRange],
   );
 
   const filtered = useMemo(() => {
     return notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
       if (unreadOnly && n.read) return false;
+      if (!matchesDateRange(n, dateRange)) return false;
       if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
-  }, [notifications, category, unreadOnly, normalizedQuery]);
+  }, [notifications, category, unreadOnly, normalizedQuery, dateRange]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
