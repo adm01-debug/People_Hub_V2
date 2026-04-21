@@ -4,6 +4,7 @@ import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
 import { cn } from "@/lib/utils";
 import { useHighContrastShortcut } from "@/hooks/useHighContrastShortcut";
+import { useRealtimeInstabilityToast } from "@/hooks/useRealtimeInstabilityToast";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -15,6 +16,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const location = useLocation();
 
   useHighContrastShortcut();
+  useRealtimeInstabilityToast();
 
   // Close mobile drawer on route change
   useEffect(() => {
