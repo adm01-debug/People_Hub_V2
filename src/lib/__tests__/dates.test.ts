@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseLocalDate } from "@/lib/dates";
+import { parseLocalDate, formatLocalDateBR } from "@/lib/dates";
 
 /**
  * Casos extra para `parseLocalDate` cobrindo entradas problemáticas:
