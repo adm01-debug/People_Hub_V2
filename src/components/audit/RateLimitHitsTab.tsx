@@ -5,9 +5,53 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useRateLimitHits } from "@/hooks/useRateLimitHits";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useRateLimitHits, type RateLimitHitEntry } from "@/hooks/useRateLimitHits";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+
+function PersonCell({
+  uuid,
+  name,
+  email,
+  fallbackLabel,
+}: {
+  uuid: string | null;
+  name: string | null;
+  email: string | null;
+  fallbackLabel?: string;
+}) {
+  if (!uuid) {
+    return <span className="text-xs text-muted-foreground">{fallbackLabel ?? "—"}</span>;
+  }
+  if (!name && !email) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="text-xs font-mono text-muted-foreground cursor-help">
+            {uuid.slice(0, 8)}…
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>
+          <span className="font-mono text-xs">{uuid}</span>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div className="flex flex-col leading-tight cursor-help">
+          <span className="text-sm font-medium">{name ?? "—"}</span>
+          {email && <span className="text-xs text-muted-foreground">{email}</span>}
+        </div>
+      </TooltipTrigger>
+      <TooltipContent>
+        <span className="font-mono text-xs">{uuid}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function RateLimitHitsTab() {
   const { entries, loading, error, isAdmin, reload } = useRateLimitHits({ limit: 100 });
