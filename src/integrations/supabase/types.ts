@@ -1486,6 +1486,19 @@ export type Database = {
           out_status: string
         }[]
       }
+      get_cleanup_recent_runs: {
+        Args: { _minutes?: number }
+        Returns: {
+          out_duration_s: number
+          out_end_time: string
+          out_jobid: number
+          out_jobname: string
+          out_return_message: string
+          out_runid: number
+          out_start_time: string
+          out_status: string
+        }[]
+      }
       get_cleanup_run_log: {
         Args: { _limit?: number }
         Returns: {
