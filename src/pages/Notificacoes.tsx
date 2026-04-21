@@ -18,7 +18,7 @@ import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
-type ReadFilter = "all" | "unread" | "read";
+
 
 const iconForType = (type: string) => {
   if (type.startsWith("feedback")) return MessageSquare;
