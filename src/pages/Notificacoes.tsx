@@ -1,5 +1,5 @@
-import { type MouseEvent, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
