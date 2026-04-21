@@ -1,81 +1,40 @@
 
 
-## Paginação no Rate Limit Hits
+## Validar visualmente Audit Log (4 registros + modal de diff)
 
-Hoje o card carrega só os últimos 100 hits via `get_rate_limit_hits(_limit)`. Vou adicionar paginação server-side com `_limit` + `_offset` e contagem total, para navegar páginas de 25 entradas.
+Smoke test manual no preview para confirmar que `AuditLogTab` renderiza corretamente os eventos seedados/recentes e que o modal de detalhes exibe `old_data`/`new_data` lado a lado.
 
-### Migração SQL
+### Passos
 
-Estender a RPC `get_rate_limit_hits` aceitando `_offset` e devolvendo `total_count` via window function:
+1. Logar como admin no preview (se ainda não estiver).
+2. Navegar para `/configuracoes` → aba **Auditoria**.
+3. No card **Auditoria de segurança** (primeiro card da aba), verificar a tabela.
+4. Clicar no ícone de olho (👁) na coluna **Detalhes** de um registro com `old_data`/`new_data` populados (ex.: `profile_updated_by_other` ou `role_granted/revoked`).
 
-```sql
-CREATE OR REPLACE FUNCTION public.get_rate_limit_hits(
-  _limit int DEFAULT 25,
-  _offset int DEFAULT 0
-)
-RETURNS TABLE (
-  id uuid, user_id uuid, actor_id uuid,
-  type text, title text, window_start timestamptz,
-  hit_count int, created_at timestamptz,
-  actor_email text, actor_name text,
-  recipient_name text, recipient_email text,
-  total_count bigint
-)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
-AS $$
-  SELECT
-    h.id, h.user_id, h.actor_id, h.type, h.title,
-    h.window_start, h.hit_count, h.created_at,
-    pa.email, pa.full_name,
-    pr.full_name, pr.email,
-    COUNT(*) OVER() AS total_count
-  FROM public.notification_rate_limit_hits h
-  LEFT JOIN public.profiles pa ON pa.id = h.actor_id
-  LEFT JOIN public.profiles pr ON pr.id = h.user_id
-  WHERE public.has_role(auth.uid(), 'admin'::app_role)
-  ORDER BY h.created_at DESC
-  LIMIT GREATEST(_limit, 1)
-  OFFSET GREATEST(_offset, 0);
-$$;
+### Critérios de PASS
 
-REVOKE ALL ON FUNCTION public.get_rate_limit_hits(int, int) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.get_rate_limit_hits(int, int) TO authenticated;
--- assinatura antiga (apenas _limit) é substituída pela nova; default cobre chamadas legadas
-DROP FUNCTION IF EXISTS public.get_rate_limit_hits(int);
-```
-
-`COUNT(*) OVER()` retorna o total da query (mesmo critério de admin) em cada linha — ignora `LIMIT/OFFSET`, então a UI sabe quantas páginas existem sem segunda chamada.
-
-### Hook `src/hooks/useRateLimitHits.ts`
-
-- Aceitar `pageSize` (default 25) e expor estado `page` (1-indexed), `totalCount`, `totalPages`, `setPage(n)`.
-- Calcular `_offset = (page - 1) * pageSize` e passar ambos na RPC.
-- Ler `total_count` da primeira linha (ou 0 se vazio); strip do campo antes de devolver `entries`.
-- `reload()` mantém a página atual; mudar `pageSize` ou voltar para `page=1` em caso de página inválida (ex: total caiu).
-
-### Componente `src/components/audit/RateLimitHitsTab.tsx`
-
-- Consumir `page`, `totalCount`, `totalPages`, `setPage` do hook.
-- Adicionar rodapé do `CardContent` com:
-  - Texto: `Mostrando X–Y de N` (ex: "Mostrando 1–25 de 137").
-  - Componente `Pagination` (já existe em `src/components/ui/pagination.tsx`) com Previous, números (current ± 2 + ellipsis quando >7 páginas), Next.
-  - `disabled` no Previous quando `page === 1`, no Next quando `page === totalPages`.
-- Esconder paginação quando `totalCount <= pageSize`.
-- Botão **Atualizar** continua funcional e preserva a página atual.
-
-### Comportamento
-
-| Caso | Resultado |
+| Item | Esperado |
 |---|---|
-| 0 hits | EmptyState (sem rodapé) |
-| 1–25 hits | Tabela sem rodapé de paginação |
-| 26+ hits | Rodapé com "X–Y de N" + controles |
-| Admin clica Atualizar na página 3 | Recarrega página 3; se total caiu abaixo, hook ajusta para última página válida |
+| Quantidade de linhas | 4 registros visíveis na tabela |
+| Coluna "Quando" | timestamps relativos em pt-BR (ex.: "há 2 horas") |
+| Coluna "Ator" | email do ator ou "—" |
+| Coluna "Ação" | Badge com cor correta:<br>• `role_granted` → **default** (azul/primary)<br>• `role_revoked` → **destructive** (vermelho)<br>• `feedback_deleted` → **destructive**<br>• `profile_updated_by_other` → **secondary** (cinza) |
+| Coluna "Alvo" | `target_table · primeiros 8 chars do target_id` em mono |
+| Modal aberto | Título "Detalhes do evento" + subtítulo `<label da ação> • <data local pt-BR>` |
+| Grid superior do modal | Ator (email/UUID), Usuário-alvo (UUID), Tabela, ID do registro |
+| Painel **Antes** | JSON formatado de `old_data` em `<pre>` com scroll, ou "—" se null |
+| Painel **Depois** | JSON formatado de `new_data` em `<pre>` com scroll, ou "—" se null |
+
+### FAIL → ações
+
+- **0 registros**: confirmar que há eventos em `security_audit_log` (RPC `get_security_audit_log`) e que o admin tem `has_role(uid, 'admin')`.
+- **Badges sem cor**: regredir mapping em `ACTION_META` no `AuditLogTab.tsx`.
+- **Modal vazio**: verificar se `selected.old_data`/`new_data` chegam como objeto (não string) no payload da RPC.
+- **Ator "—" em todos**: hook não está fazendo join com profiles; investigar `useSecurityAuditLog`.
 
 ### Não escopo
 
-- Sem filtros (por ator, tipo, intervalo). Paginação é só navegação cronológica.
-- Sem mudar `pageSize` pela UI (fixo em 25; ajustável editando o hook).
-- Sem cache de páginas anteriores — toda navegação refaz a RPC (ok, dataset pequeno).
-- Sem realtime (cron-driven, refresh manual basta).
+- Sem testar filtros (ação/ator/data/target). Apenas visualização base + modal.
+- Sem testar o card RateLimitHits (já validado em iteração anterior).
+- Sem alterar código — apenas validação visual via browser.
 
