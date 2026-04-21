@@ -21,6 +21,11 @@ interface CronFailure {
   return_message: string | null;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const rpcMock = supabaseMock.rpc as unknown as any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const fromMock = supabaseMock.from as unknown as any;
+
 async function runFailureNotifier(opts: {
   failures: CronFailure[];
   existingLinks: Set<string>;
@@ -28,7 +33,7 @@ async function runFailureNotifier(opts: {
 }) {
   const { failures, existingLinks, adminIds } = opts;
 
-  supabaseMock.rpc.mockImplementation((fn: string, args?: Record<string, unknown>) => {
+  rpcMock.mockImplementation((fn: string, args?: Record<string, unknown>) => {
     if (fn === "get_cron_failures_recent") {
       return Promise.resolve({ data: failures, error: null });
     }
@@ -41,17 +46,19 @@ async function runFailureNotifier(opts: {
     return Promise.resolve({ data: null, error: null });
   });
 
-  supabaseMock.from.mockImplementation((table: string) => {
+  fromMock.mockImplementation((table: string) => {
     if (table === "user_roles") {
-      const builder = {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const builder: any = {
         select: () => builder,
         eq: () => Promise.resolve({ data: adminIds.map((id) => ({ user_id: id })), error: null }),
       };
-      return builder as never;
+      return builder;
     }
     if (table === "notifications") {
       const state: { link?: string } = {};
-      const builder = {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const builder: any = {
         select: () => builder,
         eq: (col: string, val: string) => {
           if (col === "link") state.link = val;
@@ -64,29 +71,26 @@ async function runFailureNotifier(opts: {
             error: null,
           }),
       };
-      return builder as never;
+      return builder;
     }
-    return { select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) } as never;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const fallback: any = {
+      select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
+    };
+    return fallback;
   });
 
   // Replicate the edge function flow
-  const { data: list } = await supabaseMock.rpc("get_cron_failures_recent", { _minutes: 10 });
-  const { data: roles } = await (supabaseMock.from("user_roles").select("user_id") as never as {
-    eq: (k: string, v: string) => Promise<{ data: { user_id: string }[] | null }>;
-  }).eq("role", "admin");
+  const { data: list } = await rpcMock("get_cron_failures_recent", { _minutes: 10 });
+  const { data: roles } = await fromMock("user_roles").select("user_id").eq("role", "admin");
 
-  const admins = (roles ?? []).map((r) => r.user_id);
+  const admins = ((roles ?? []) as { user_id: string }[]).map((r) => r.user_id);
   let sent = 0;
   let skipped = 0;
   for (const f of (list ?? []) as CronFailure[]) {
     const link = `cron-failure://${f.runid}`;
-    const { data: existing } = await (supabaseMock
-      .from("notifications")
-      .select("id") as never as {
-      eq: (k: string, v: string) => {
-        limit: (n: number) => { maybeSingle: () => Promise<{ data: unknown }> };
-      };
-    })
+    const { data: existing } = await fromMock("notifications")
+      .select("id")
       .eq("link", link)
       .limit(1)
       .maybeSingle();
@@ -95,7 +99,7 @@ async function runFailureNotifier(opts: {
       continue;
     }
     for (const userId of admins) {
-      await supabaseMock.rpc("notify_user", {
+      await rpcMock("notify_user", {
         _user_id: userId,
         _type: "system",
         _title: `⚠️ Job agendado falhou: ${f.jobname ?? `job#${f.jobid}`}`,
@@ -132,11 +136,14 @@ describe("cron failure notifications", () => {
 
     expect(result).toEqual({ sent: 2, skipped: 0 });
 
-    const notifyCalls = supabaseMock.rpc.mock.calls.filter(
-      ([fn]) => fn === "notify_user",
+    const notifyCalls = rpcMock.mock.calls.filter(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (c: any[]) => c[0] === "notify_user",
     );
     expect(notifyCalls).toHaveLength(2);
-    for (const [, args] of notifyCalls) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    for (const call of notifyCalls as any[][]) {
+      const args = call[1];
       expect(args._type).toBe("system");
       expect(args._link).toBe("cron-failure://42");
       expect(args._title).toContain("notify-training-due-soon-daily");
@@ -161,8 +168,9 @@ describe("cron failure notifications", () => {
     });
 
     expect(result).toEqual({ sent: 0, skipped: 1 });
-    const notifyCalls = supabaseMock.rpc.mock.calls.filter(
-      ([fn]) => fn === "notify_user",
+    const notifyCalls = rpcMock.mock.calls.filter(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (c: any[]) => c[0] === "notify_user",
     );
     expect(notifyCalls).toHaveLength(0);
   });
