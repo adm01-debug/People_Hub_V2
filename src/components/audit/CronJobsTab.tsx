@@ -305,6 +305,14 @@ export function CronJobsTab() {
           </div>
         )}
       </CardContent>
+      <JobDetailsSheet
+        job={selectedJob}
+        onOpenChange={(open) => !open && setSelectedJob(null)}
+        onOpenHistory={(id) => {
+          setSelectedJob(null);
+          openHistory(id);
+        }}
+      />
     </Card>
   );
 }
