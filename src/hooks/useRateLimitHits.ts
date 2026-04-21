@@ -22,6 +22,8 @@ interface RateLimitHitRow extends RateLimitHitEntry {
 }
 
 export type RateLimitHitsPeriod = "all" | "1h" | "today" | "7d" | "30d";
+export type RateLimitHitsSortBy = "created_at" | "hit_count";
+export type RateLimitHitsSortDir = "asc" | "desc";
 
 interface UseRateLimitHitsOptions {
   pageSize?: number;
@@ -30,6 +32,8 @@ interface UseRateLimitHitsOptions {
   type?: string;
   /** When set (valid ISO string), overrides the period-derived `_since` value. */
   sinceOverride?: string | null;
+  sortBy?: RateLimitHitsSortBy;
+  sortDir?: RateLimitHitsSortDir;
 }
 
 function periodToSince(period: RateLimitHitsPeriod): string | null {
