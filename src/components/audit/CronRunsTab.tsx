@@ -35,8 +35,17 @@ function truncate(text: string | null, n: number) {
 
 export function CronRunsTab() {
   const { entries, loading, error, isAdmin, reload } = useCronRuns({ minutes: 60 });
+  const [searchParams] = useSearchParams();
+  const highlightRunId = searchParams.get("runid");
+  const highlightedRowRef = useRef<HTMLTableRowElement | null>(null);
   const [jobFilter, setJobFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  useEffect(() => {
+    if (highlightRunId && highlightedRowRef.current) {
+      highlightedRowRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [highlightRunId, entries]);
 
   const jobOptions = useMemo(() => {
     const names = Array.from(new Set(entries.map((e) => e.jobname ?? "—"))).sort();
