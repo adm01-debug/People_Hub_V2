@@ -1,36 +1,65 @@
 
 
-## Rodar toda a suíte de testes (Vitest)
+## Adicionar caso de teste para atalho global Alt+Shift+H
 
-Validar que o novo `high-contrast-toggle.test.tsx` não regrediu nenhum teste existente e que a manipulação de `document.documentElement.classList`/`localStorage` não vaza entre suites.
+Estender `src/test/regressions/high-contrast-toggle.test.tsx` com um segundo `it(...)` que valida o atalho global de teclado (`useHighContrastShortcut`), complementando o caso atual que clica no switch da página Configurações.
 
-### Execução
+### Mudança
 
-1. `bun run test -- --run --reporter=verbose` (ou `npx vitest run --reporter=verbose` se `bun` falhar) — uma única passada, sem watch.
-2. Capturar: total de arquivos, testes passados/falhos/skipped, duração e qualquer stack trace.
+Em `src/test/regressions/high-contrast-toggle.test.tsx`, adicionar após o caso existente:
 
-### Análise pós-execução
+```ts
+it("toggles 'hc' class via global Alt+Shift+H shortcut", async () => {
+  renderWithProviders(<Configuracoes />, { route: "/configuracoes" });
 
-- **Tudo verde** → reportar contagem (`X files, Y tests passed`) e encerrar.
-- **Falhas em `high-contrast-toggle.test.tsx`** → ler erro, ajustar o próprio teste (provável: query do switch, timing do `waitFor`, ou aba "Acessibilidade" não existir em `Configuracoes.tsx`).
-- **Falhas em outros regressions** (especialmente `routes-smoke`, `pages.test.tsx` axe, `live-announcer`) com sintoma de classe `hc` presente ou `localStorage` populado → confirmar contaminação de estado global e corrigir adicionando ao novo teste:
-  ```ts
-  afterEach(() => {
-    document.documentElement.classList.remove("hc");
-    window.localStorage.clear();
+  // estado inicial: sem hc
+  expect(document.documentElement.classList.contains("hc")).toBe(false);
+
+  // dispara o atalho global no window (alvo != input/textarea/contentEditable)
+  fireEvent.keyDown(window, {
+    code: "KeyH",
+    key: "H",
+    altKey: true,
+    shiftKey: true,
   });
-  ```
-  e/ou mover a limpeza para `src/test/setup.ts` como `afterEach` global (limpar `hc`, `dark` e chaves `rh360-*`) — decisão tomada após ver o sintoma real.
-- **Timeouts** → aumentar `testTimeout` apenas no arquivo afetado, não global.
 
-### Critério de sucesso
+  await waitFor(() => {
+    expect(document.documentElement.classList.contains("hc")).toBe(true);
+    expect(window.localStorage.getItem("rh360-high-contrast")).toBe("true");
+  });
 
-- 100% dos testes passando em uma execução limpa.
-- Nenhuma ordem-dependência: rodar `vitest run high-contrast-toggle routes-smoke` e `vitest run routes-smoke high-contrast-toggle` produz o mesmo resultado (verificação extra se houver suspeita).
+  // segundo disparo desativa
+  fireEvent.keyDown(window, {
+    code: "KeyH",
+    key: "H",
+    altKey: true,
+    shiftKey: true,
+  });
+
+  await waitFor(() => {
+    expect(document.documentElement.classList.contains("hc")).toBe(false);
+    expect(window.localStorage.getItem("rh360-high-contrast")).toBe("false");
+  });
+});
+```
+
+E adicionar `fireEvent` ao import existente: `import { screen, waitFor, fireEvent } from "@testing-library/react";`.
+
+### Por que renderizar `Configuracoes` (e não só um wrapper vazio)
+
+O hook `useHighContrastShortcut` é montado pelo `AppLayout`, que envolve as páginas no `renderWithProviders`. Reusar a mesma página do primeiro teste mantém o setup idêntico e garante que o listener global está ativo.
+
+### Higiene do estado já existente
+
+O `beforeEach` atual já limpa `localStorage` e remove a classe `hc`, então o novo caso herda o reset sem mudanças.
+
+### Validação
+
+Rodar a suíte completa (Vitest) — esperado: 14 arquivos, 69 testes passando, sem regressões.
 
 ### Fora de escopo
 
-- Sem cobertura (`--coverage`).
-- Sem alterar lógica de produção (`useTheme`, `useHighContrastShortcut`, `AppHeader`) — só testes e/ou `setup.ts` se contaminação for confirmada.
-- Sem rodar lint/build.
+- Sem alterar `useHighContrastShortcut`, `useTheme` ou `AppHeader`.
+- Sem testar supressão em inputs (já coberta conceitualmente pela função `isEditableTarget`; pode virar caso futuro).
+- Sem mock de `toast`/`announce` — basta validar efeito no DOM e localStorage.
 
