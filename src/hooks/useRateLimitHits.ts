@@ -82,6 +82,8 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
         _search: search.trim() || null,
         _since: sinceOverride && sinceOverride.trim() ? sinceOverride : periodToSince(period),
         _type: type && type !== "all" ? type : null,
+        _order_by: sortBy,
+        _order_dir: sortDir,
       });
       if (error) {
         console.warn("useRateLimitHits error:", error.message);
@@ -106,13 +108,13 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
       setEntries(stripped);
       setLoading(false);
     },
-    [isAdmin, pageSize, search, period, type, sinceOverride],
+    [isAdmin, pageSize, search, period, type, sinceOverride, sortBy, sortDir],
   );
 
   // Reset to page 1 whenever filters change.
   useEffect(() => {
     setPage(1);
-  }, [search, period, type, sinceOverride]);
+  }, [search, period, type, sinceOverride, sortBy, sortDir]);
 
   useEffect(() => {
     load(page);
