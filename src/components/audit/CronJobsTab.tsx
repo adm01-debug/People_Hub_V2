@@ -8,10 +8,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useCronJobs } from "@/hooks/useCronJobs";
+import { useCronJobs, type CronJobStatus } from "@/hooks/useCronJobs";
 import { safeFormatDistanceToNow } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ptBR } from "date-fns/locale";
+import { JobDetailsSheet } from "./JobDetailsSheet";
 
 function statusVariant(status: string | null): "default" | "destructive" | "secondary" | "outline" {
   if (status === "succeeded") return "default";
@@ -37,6 +38,7 @@ export function CronJobsTab() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [failedWindowMin, setFailedWindowMin] = useState<number>(60);
   const [highlightedJobId, setHighlightedJobId] = useState<number | null>(null);
+  const [selectedJob, setSelectedJob] = useState<CronJobStatus | null>(null);
   const rowRefs = useRef<Map<number, HTMLTableRowElement>>(new Map());
 
   const openHistory = (jobid: number) => {
@@ -238,8 +240,21 @@ export function CronJobsTab() {
                       if (el) rowRefs.current.set(j.jobid, el);
                       else rowRefs.current.delete(j.jobid);
                     }}
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest("button, a")) return;
+                      setSelectedJob(j);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        if ((e.target as HTMLElement).closest("button, a")) return;
+                        e.preventDefault();
+                        setSelectedJob(j);
+                      }
+                    }}
                     className={cn(
-                      "outline-none transition-shadow",
+                      "outline-none transition-shadow cursor-pointer hover:bg-muted/50",
                       highlightedJobId === j.jobid &&
                         "ring-2 ring-destructive ring-offset-2 ring-offset-background bg-destructive/5",
                     )}
@@ -290,6 +305,14 @@ export function CronJobsTab() {
           </div>
         )}
       </CardContent>
+      <JobDetailsSheet
+        job={selectedJob}
+        onOpenChange={(open) => !open && setSelectedJob(null)}
+        onOpenHistory={(id) => {
+          setSelectedJob(null);
+          openHistory(id);
+        }}
+      />
     </Card>
   );
 }
