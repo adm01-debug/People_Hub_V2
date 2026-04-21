@@ -52,4 +52,25 @@ describe("LiveAnnouncer", () => {
   it("useAnnounce is a no-op outside of provider (no throw)", () => {
     expect(() => render(<Trigger msg="x" />)).not.toThrow();
   });
+
+  it("useAnnounceSuccess emits assertive after ~120ms delay", async () => {
+    render(
+      <LiveAnnouncer>
+        <SuccessTrigger msg="saved" />
+      </LiveAnnouncer>,
+    );
+    act(() => {
+      screen.getByText("fire-success").click();
+    });
+    // Wait past the 120ms delay + rAF flush
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 180));
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    });
+    expect(screen.getByRole("alert")).toHaveTextContent("saved");
+  });
+
+  it("useAnnounceSuccess is a no-op outside of provider (no throw)", () => {
+    expect(() => render(<SuccessTrigger msg="x" />)).not.toThrow();
+  });
 });
