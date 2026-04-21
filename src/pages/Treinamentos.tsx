@@ -1,12 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play, Plus } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
+import { parseLocalDate } from "@/lib/dates";
+import { cn } from "@/lib/utils";
+
+type CatalogFilter = "all" | "overdue" | "soon" | "no_due";
+
+function filterByDue(list: import("@/hooks/useTrainings").TrainingWithEnrollment[], filter: CatalogFilter) {
+  if (filter === "all") return list;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const in7 = new Date(today);
+  in7.setDate(in7.getDate() + 7);
+  return list.filter((t) => {
+    const isCompleted = t.enrollment?.status === "completed";
+    const dd = parseLocalDate(t.due_date);
+    if (filter === "no_due") return !dd;
+    if (!dd || isCompleted) return false;
+    if (filter === "overdue") return dd.getTime() < today.getTime();
+    if (filter === "soon") return dd.getTime() >= today.getTime() && dd.getTime() <= in7.getTime();
+    return true;
+  });
+}
 import {
   useTrainingsList,
   useTrainingMutations,
