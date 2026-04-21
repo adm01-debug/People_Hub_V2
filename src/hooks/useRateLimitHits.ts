@@ -54,6 +54,8 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
   const period: RateLimitHitsPeriod = options?.period ?? "all";
   const type = options?.type ?? "all";
   const sinceOverride = options?.sinceOverride ?? null;
+  const sortBy: RateLimitHitsSortBy = options?.sortBy ?? "created_at";
+  const sortDir: RateLimitHitsSortDir = options?.sortDir ?? "desc";
   const { hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const [entries, setEntries] = useState<RateLimitHitEntry[]>([]);
