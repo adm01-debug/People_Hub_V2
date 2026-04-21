@@ -71,4 +71,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`.
+    files: ["src/lib/dates.ts"],
+    rules: {
+      "no-restricted-syntax": "off",
+    },
+  },
 );
