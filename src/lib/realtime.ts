@@ -67,6 +67,13 @@ function scheduleReconnect(
   }
   const delay = computeDelay(state.attempts);
   state.attempts += 1;
+  const now = Date.now();
+  if (now - state.lastWarnAt >= WARN_THROTTLE_MS) {
+    console.info(
+      `[${name}] realtime: reconectando em ${delay}ms (tentativa ${state.attempts}/${MAX_ATTEMPTS})`,
+    );
+    state.lastWarnAt = now;
+  }
   if (state.timer) clearTimeout(state.timer);
   state.timer = setTimeout(() => {
     state.timer = null;
