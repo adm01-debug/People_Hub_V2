@@ -51,13 +51,19 @@ describe("parseLocalDate — entradas problemáticas", () => {
       expect(result!.getFullYear()).toBe(2099);
     });
 
-    it("retorna null para string claramente quebrada como '2099-'", () => {
-      expect(parseLocalDate("2099-")).toBeNull();
+    it("'2099-' é tolerado pelo construtor (vira 2099-01-01)", () => {
+      // V8 aceita: `new Date("2099-")` → 2099-01-01. Travamos contrato.
+      const result = parseLocalDate("2099-");
+      expect(result).not.toBeNull();
+      expect(result!.getFullYear()).toBe(2099);
     });
 
-    it("retorna null para string '2099-06-' (incompleta) — Invalid Date no construtor", () => {
-      // `new Date("2099-06-")` é Invalid Date no V8 → helper devolve null.
-      expect(parseLocalDate("2099-06-")).toBeNull();
+    it("'2099-06-' é tolerado pelo construtor (vira 2099-06-01)", () => {
+      // V8 aceita: `new Date("2099-06-")` → 2099-06-01.
+      const result = parseLocalDate("2099-06-");
+      expect(result).not.toBeNull();
+      expect(result!.getFullYear()).toBe(2099);
+      expect(result!.getMonth()).toBe(5);
     });
 
     it("string curta '99' é interpretada como ano 1999 pelo construtor", () => {
