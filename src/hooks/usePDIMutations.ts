@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useAnnounce, useAnnounceError } from "@/hooks/useAnnounce";
 import type { PDIPlan } from "./pdi.types";
 
 /**
@@ -13,6 +13,7 @@ import type { PDIPlan } from "./pdi.types";
 export function usePDIMutations() {
   const { user } = useAuth();
   const announce = useAnnounce();
+  const announceError = useAnnounceError();
 
   const createPlan = useCallback(
     async (input: {
