@@ -138,7 +138,7 @@ export function JobHistoryView() {
   );
 
   // Split entries into current period (last `minutes`) vs previous period (minutes..2*minutes ago)
-  const { entries, previousEntries, cutoffMs } = useMemo(() => {
+  const { entries, previousEntries } = useMemo(() => {
     const cutoff = Date.now() - minutes * 60 * 1000;
     const current: typeof allEntries = [];
     const previous: typeof allEntries = [];
@@ -147,7 +147,7 @@ export function JobHistoryView() {
       if (t >= cutoff) current.push(e);
       else previous.push(e);
     }
-    return { entries: current, previousEntries: previous, cutoffMs: cutoff };
+    return { entries: current, previousEntries: previous };
   }, [allEntries, minutes]);
 
   const computeStats = (rows: typeof allEntries) => {
