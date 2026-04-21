@@ -28,11 +28,13 @@ export type RealtimeStatus =
 const BASE_DELAY_MS = 1000;
 const MAX_DELAY_MS = 30000;
 const MAX_ATTEMPTS = 10;
+const WARN_THROTTLE_MS = 60_000;
 
 interface ReconnectState {
   attempts: number;
   timer: ReturnType<typeof setTimeout> | null;
   disposed: boolean;
+  lastWarnAt: number;
 }
 
 const reconnectState = new Map<string, ReconnectState>();
