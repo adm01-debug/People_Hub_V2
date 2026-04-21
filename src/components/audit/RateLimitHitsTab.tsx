@@ -249,6 +249,39 @@ export function RateLimitHitsTab() {
           </div>
         </CardHeader>
       <CardContent>
+        {/* Banner: arriving from a rate-limit alert link */}
+        {sinceOverride && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-4 flex flex-col gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 mt-0.5 text-warning shrink-0" aria-hidden="true" />
+              <span>
+                Mostrando hits desde{" "}
+                <span className="font-medium">
+                  {(() => {
+                    const d = new Date(sinceOverride);
+                    return Number.isNaN(d.getTime()) ? sinceOverride : format(d, "HH:mm");
+                  })()}
+                </span>{" "}
+                — vindo de alerta de rate limit.
+              </span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearSinceOverride}
+              aria-label="Limpar filtro do alerta"
+              className="shrink-0"
+            >
+              <X className="h-4 w-4 mr-1" />
+              Limpar
+            </Button>
+          </div>
+        )}
+
         {/* Filters toolbar */}
         <div
           role="search"
@@ -272,7 +305,7 @@ export function RateLimitHitsTab() {
           <div className="sm:w-48">
             <NativeSelect
               value={period}
-              onValueChange={(v) => setPeriod(v as RateLimitHitsPeriod)}
+              onValueChange={(v) => handlePeriodChange(v as RateLimitHitsPeriod)}
               aria-label="Filtrar por período"
               options={PERIOD_OPTIONS}
             />
