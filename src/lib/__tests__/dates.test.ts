@@ -55,42 +55,39 @@ describe("parseLocalDate — entradas problemáticas", () => {
       expect(parseLocalDate("2099-")).toBeNull();
     });
 
-    it("retorna null para string '2099-06-' (incompleta)", () => {
+    it("retorna null para string '2099-06-' (incompleta) — Invalid Date no construtor", () => {
+      // `new Date("2099-06-")` é Invalid Date no V8 → helper devolve null.
       expect(parseLocalDate("2099-06-")).toBeNull();
     });
 
-    it("retorna null para apenas dois dígitos '99'", () => {
-      // `new Date("99")` é Invalid Date.
-      expect(parseLocalDate("99")).toBeNull();
+    it("string curta '99' é interpretada como ano 1999 pelo construtor", () => {
+      // Comportamento documentado: `new Date("99")` no V8 retorna 1999-01-01.
+      // Travamos o contrato para flagrar mudanças futuras.
+      const result = parseLocalDate("99");
+      expect(result).not.toBeNull();
+      expect(result!.getFullYear()).toBe(1999);
     });
   });
 
   describe("datas inválidas", () => {
     it("'2099-02-30' é normalizada pelo JS (vira 02 de março), NÃO retorna null", () => {
-      // Comportamento documentado: o regex date-only casa, então construímos
-      // `new Date("2099-02-30T00:00:00")` que o JS normaliza para 2099-03-02.
-      // Isso NÃO é considerado inválido pelo helper. Travamos esse contrato
-      // para que mudanças futuras sejam intencionais.
+      // O regex date-only casa, então construímos `new Date("2099-02-30T00:00:00")`
+      // que o JS normaliza para 2099-03-02. Documentamos o contrato — o helper
+      // NÃO faz validação calendarial estrita.
       const result = parseLocalDate("2099-02-30");
       expect(result).not.toBeNull();
-      // 30/fev → 02/mar (em ano não-bissexto 2099, fev tem 28 dias; +2 = 02/mar)
+      // 30/fev em 2099 (não-bissexto: fev tem 28) → +2 dias = 02/mar.
       expect(result!.getMonth()).toBe(2); // março (0-indexed)
       expect(result!.getDate()).toBe(2);
     });
 
-    it("'2099-13-01' (mês 13) é normalizada para janeiro do ano seguinte", () => {
-      const result = parseLocalDate("2099-13-01");
-      expect(result).not.toBeNull();
-      expect(result!.getFullYear()).toBe(2100);
-      expect(result!.getMonth()).toBe(0); // janeiro
-      expect(result!.getDate()).toBe(1);
+    it("'2099-13-01' (mês 13) retorna null — construtor rejeita mês > 12 com sufixo T00:00:00", () => {
+      // O sufixo "T00:00:00" força parsing estrito de componentes; mês 13 = Invalid Date.
+      expect(parseLocalDate("2099-13-01")).toBeNull();
     });
 
-    it("'2099-00-15' (mês 00) é normalizada para dezembro do ano anterior", () => {
-      const result = parseLocalDate("2099-00-15");
-      expect(result).not.toBeNull();
-      expect(result!.getFullYear()).toBe(2098);
-      expect(result!.getMonth()).toBe(11); // dezembro
+    it("'2099-00-15' (mês 00) retorna null — construtor rejeita mês 0 com sufixo T00:00:00", () => {
+      expect(parseLocalDate("2099-00-15")).toBeNull();
     });
 
     it("'abcd-ef-gh' retorna null (não-numérico)", () => {
