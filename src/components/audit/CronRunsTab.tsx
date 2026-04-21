@@ -187,8 +187,13 @@ export function CronRunsTab() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map((e) => (
-                  <TableRow key={e.runid}>
+                {filtered.map((e) => {
+                  const isFailure = e.status !== "succeeded" && e.status !== "running" && e.status !== "starting";
+                  return (
+                  <TableRow
+                    key={e.runid}
+                    className={isFailure ? "border-l-4 border-l-destructive" : undefined}
+                  >
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                       {formatDistanceToNow(new Date(e.start_time), { addSuffix: true, locale: ptBR })}
                     </TableCell>
@@ -206,7 +211,8 @@ export function CronRunsTab() {
                       {truncate(e.return_message, 80)}
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
