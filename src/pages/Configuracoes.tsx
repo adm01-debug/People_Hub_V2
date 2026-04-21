@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import {
   User,
   Bell,
@@ -17,6 +18,8 @@ import { AuditLogTab } from "@/components/audit/AuditLogTab";
 import { RateLimitHitsTab } from "@/components/audit/RateLimitHitsTab";
 import { CronRunsTab } from "@/components/audit/CronRunsTab";
 import { CronJobsTab } from "@/components/audit/CronJobsTab";
+
+const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit"]);
 
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
