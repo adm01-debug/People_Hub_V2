@@ -12,30 +12,39 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/native-select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { parseLocalDate, toLocalDateString } from "@/lib/dates";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
-type DateRange = "7d" | "30d" | "all";
+type DateRange = "7d" | "30d" | "90d" | "custom" | "all";
 
 const STORAGE_KEY = "notificacoes:filters:v1";
 const VALID_CATEGORIES: Category[] = ["all", "feedback", "oneonone", "evaluation", "other"];
-const VALID_RANGES: DateRange[] = ["7d", "30d", "all"];
+const VALID_RANGES: DateRange[] = ["7d", "30d", "90d", "custom", "all"];
 
 type PersistedFilters = {
   category: Category;
   unreadOnly: boolean;
   dateRange: DateRange;
+  customFrom: string | null;
+  customTo: string | null;
 };
 
 const DEFAULT_FILTERS: PersistedFilters = {
   category: "all",
   unreadOnly: false,
   dateRange: "all",
+  customFrom: null,
+  customTo: null,
 };
+
+const isValidDateString = (v: unknown): v is string =>
+  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseLocalDate(v) !== null;
 
 const loadFilters = (): PersistedFilters => {
   if (typeof window === "undefined") return DEFAULT_FILTERS;
@@ -51,17 +60,36 @@ const loadFilters = (): PersistedFilters => {
       dateRange: VALID_RANGES.includes(parsed.dateRange as DateRange)
         ? (parsed.dateRange as DateRange)
         : DEFAULT_FILTERS.dateRange,
+      customFrom: isValidDateString(parsed.customFrom) ? parsed.customFrom : null,
+      customTo: isValidDateString(parsed.customTo) ? parsed.customTo : null,
     };
   } catch {
     return DEFAULT_FILTERS;
   }
 };
 
-const matchesDateRange = (n: AppNotification, range: DateRange) => {
+const matchesDateRange = (
+  n: AppNotification,
+  range: DateRange,
+  customFrom: string | null,
+  customTo: string | null,
+) => {
   if (range === "all") return true;
-  const days = range === "7d" ? 7 : 30;
+  const ts = new Date(n.created_at).getTime();
+  if (range === "custom") {
+    const from = parseLocalDate(customFrom);
+    const to = parseLocalDate(customTo);
+    if (from && ts < from.getTime()) return false;
+    if (to) {
+      // include the entire "to" day
+      const end = to.getTime() + 24 * 60 * 60 * 1000 - 1;
+      if (ts > end) return false;
+    }
+    return true;
+  }
+  const days = range === "7d" ? 7 : range === "30d" ? 30 : 90;
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  return new Date(n.created_at).getTime() >= cutoff;
+  return ts >= cutoff;
 };
 
 
