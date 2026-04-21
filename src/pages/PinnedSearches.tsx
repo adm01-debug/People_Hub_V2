@@ -94,6 +94,10 @@ export default function PinnedSearches() {
   }, [items, filter, query]);
 
   const filteredIds = useMemo(() => filtered.map((it) => `${it.kind}:${it.id}`), [filtered]);
+  const announcements = useMemo(
+    () => buildPinnedDndAnnouncements(filtered, announce),
+    [filtered, announce],
+  );
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
