@@ -1,55 +1,67 @@
 
 
-## Validar rate-limit (25 RPCs → ~5 hits)
+## Resolver ator humano no card de Rate Limit Hits
 
-Smoke test manual no preview para confirmar que o rate-limit de `notify_user` (20/min/destinatário) está funcionando e que o card **Limites de notificação atingidos** registra os excessos.
+Hoje a tabela mostra apenas UUIDs truncados de `actor_id` e `user_id`. Vou enriquecer com email do ator e nome do destinatário via RPC `SECURITY DEFINER` (necessária porque admin pode não ter visibilidade RLS de todos os profiles relacionados aos hits).
 
-### Passos
+### Migração SQL
 
-1. Navegar para `/configuracoes` no preview e abrir a aba **Auditoria** (visível só para admin).
-2. Abrir DevTools → Console e colar o snippet abaixo, substituindo `<USER_ID>` pelo `auth.uid()` do admin logado (mesmo usuário envia para si mesmo — sempre autorizado pelo guard `_user_id = _actor`):
-   ```js
-   const { supabase } = await import('/src/integrations/supabase/client.ts');
-   const userId = (await supabase.auth.getUser()).data.user.id;
-   const results = await Promise.all(
-     Array.from({ length: 25 }, (_, i) =>
-       supabase.rpc('notify_user', {
-         _user_id: userId,
-         _type: 'system',
-         _title: `Rate limit smoke #${Date.now()}`,
-         _message: `burst ${i}`,
-         _link: null,
-       })
-     )
-   );
-   console.table(results.map((r, i) => ({ i, id: r.data, error: r.error?.message })));
-   ```
-   Cada chamada usa `_message` único (`burst 0..24`) para escapar do dedupe de 60s e do cooldown client-side de 5s (que só aplica em `createNotification`, não em `supabase.rpc` direto).
+Criar RPC `public.get_rate_limit_hits(_limit int)`:
 
-3. Clicar **Atualizar** no card *Limites de notificação atingidos*.
+```sql
+CREATE OR REPLACE FUNCTION public.get_rate_limit_hits(_limit int DEFAULT 100)
+RETURNS TABLE (
+  id uuid,
+  user_id uuid,
+  actor_id uuid,
+  type text,
+  title text,
+  window_start timestamptz,
+  hit_count int,
+  created_at timestamptz,
+  actor_email text,
+  actor_name text,
+  recipient_name text,
+  recipient_email text
+)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $$
+  SELECT
+    h.id, h.user_id, h.actor_id, h.type, h.title,
+    h.window_start, h.hit_count, h.created_at,
+    pa.email AS actor_email,
+    pa.full_name AS actor_name,
+    pr.full_name AS recipient_name,
+    pr.email AS recipient_email
+  FROM public.notification_rate_limit_hits h
+  LEFT JOIN public.profiles pa ON pa.id = h.actor_id
+  LEFT JOIN public.profiles pr ON pr.id = h.user_id
+  WHERE public.has_role(auth.uid(), 'admin'::app_role)
+  ORDER BY h.created_at DESC
+  LIMIT GREATEST(_limit, 1);
+$$;
 
-### Resultado esperado
+REVOKE ALL ON FUNCTION public.get_rate_limit_hits(int) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.get_rate_limit_hits(int) TO authenticated;
+```
 
-| Métrica | Valor |
-|---|---|
-| RPCs com `data != null` | 20 (primeiras 20 dentro da janela de 1 min) |
-| RPCs com `data == null` | 5 (excedentes — função retorna `NULL` sem erro) |
-| Linhas novas em `notification_rate_limit_hits` | 5, com `hit_count` 21..25 |
-| Linhas novas em `notifications` (tipo `system`, título "Rate limit smoke #...") | 20 |
+### Hook `src/hooks/useRateLimitHits.ts`
 
-### Critérios de PASS/FAIL
+Trocar `supabase.from("notification_rate_limit_hits").select("*")` por `supabase.rpc("get_rate_limit_hits", { _limit: limit })`. Estender `RateLimitHitEntry` com `actor_email`, `actor_name`, `recipient_name`, `recipient_email` (todos `string | null`).
 
-- **PASS**: 5 hits aparecem no card com `Hits` 21–25, ator e destinatário batendo com o admin logado.
-- **FAIL — sem hits**: rate-limit não disparou. Investigar `notification_rate_limits` (race no `ON CONFLICT`?) ou se as 25 chamadas caíram em duas janelas de minuto distintas (rodar de novo no início de um minuto).
-- **FAIL — mais/menos hits**: contagem inesperada. Verificar se já havia notifications recentes do mesmo admin no minuto corrente inflando o contador.
+### Componente `src/components/audit/RateLimitHitsTab.tsx`
 
-### Cleanup
+Substituir as células mono de UUID por:
 
-Notifications e hits expiram sozinhos (cleanup cron job já agendado: `notifications` mantidas, `rate_limits` 10min, `rate_limit_hits` 30 dias). Sem ação manual necessária.
+- **Ator**: `actor_name` em uma linha + `actor_email` em `text-xs text-muted-foreground` abaixo. Fallback: UUID truncado em mono se ambos `null` (ator deletado/sistema). Badge "—" se `actor_id` null.
+- **Destinatário**: `recipient_name` + `recipient_email` no mesmo padrão. Fallback: UUID truncado.
+
+Tooltip no nome mostra o UUID completo (útil para debug). Layout: aumentar largura mínima dessas colunas (`min-w-[180px]`) para acomodar nome+email empilhados.
 
 ### Não escopo
 
-- Não alterar código, RLS ou a função `notify_user`.
-- Não testar dedupe de 60s (já validado em cenário anterior) — por isso `_message` é único por chamada.
-- Não testar cooldown client-side (5s) — bypass intencional usando `supabase.rpc` direto.
+- Sem mudança no schema de `notification_rate_limit_hits` (apenas leitura enriquecida).
+- Sem mudança em RLS — admin já tem `SELECT *` em profiles via policy "Admins can view all profiles".
+- Sem alteração no card de Cron Jobs/Runs.
+- Sem testes automatizados (depende de seed de profiles).
 
