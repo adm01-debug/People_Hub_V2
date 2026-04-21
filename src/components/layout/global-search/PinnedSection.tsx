@@ -17,6 +17,11 @@ import { CommandGroup } from "@/components/ui/command";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { SortablePinnedRow } from "./SortablePinnedRow";
 import type { PinnableItem } from "./types";
+import { useAnnounce } from "@/hooks/useAnnounce";
+import {
+  buildPinnedDndAnnouncements,
+  pinnedScreenReaderInstructions,
+} from "@/components/pinned/dndA11y";
 
 interface PinnedSectionProps {
   items: RecentItem[];
@@ -31,7 +36,13 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: Pinne
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  const announce = useAnnounce();
+
   const pinnedIds = useMemo(() => items.map((it) => `${it.kind}:${it.id}`), [items]);
+  const announcements = useMemo(
+    () => buildPinnedDndAnnouncements(items, announce),
+    [items, announce],
+  );
 
   if (items.length === 0) return null;
 
@@ -45,7 +56,15 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: Pinne
 
   return (
     <CommandGroup heading="Fixados">
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: pinnedScreenReaderInstructions,
+        }}
+      >
         <SortableContext items={pinnedIds} strategy={verticalListSortingStrategy}>
           {items.map((it) => (
             <SortablePinnedRow

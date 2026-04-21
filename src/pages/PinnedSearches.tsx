@@ -38,6 +38,7 @@ import type { RecentKind } from "@/hooks/useRecentSearches";
 import { PinnedListItem } from "@/components/pinned/PinnedListItem";
 import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilters";
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
+import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
 
 const MAX_PINNED = 10;
 const FILTER_LABEL: Record<FilterKind, string> = {
@@ -93,6 +94,10 @@ export default function PinnedSearches() {
   }, [items, filter, query]);
 
   const filteredIds = useMemo(() => filtered.map((it) => `${it.kind}:${it.id}`), [filtered]);
+  const announcements = useMemo(
+    () => buildPinnedDndAnnouncements(filtered, announce),
+    [filtered, announce],
+  );
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -253,6 +258,10 @@ export default function PinnedSearches() {
                 sensors={sensors}
                 collisionDetection={closestCenter}
                 onDragEnd={handleDragEnd}
+                accessibility={{
+                  announcements,
+                  screenReaderInstructions: pinnedScreenReaderInstructions,
+                }}
               >
                 <SortableContext items={filteredIds} strategy={verticalListSortingStrategy}>
                   <ul className="space-y-2" aria-label="Lista de buscas fixadas">
