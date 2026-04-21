@@ -1,22 +1,32 @@
 
 
-## Throttle de warns em `createRealtimeChannel`
+## Auditoria de imports `CartesianGrid`/`PolarGrid` em charts
 
-Já implementado em iteração anterior (vide `src/lib/realtime.ts` no contexto atual). Confirmando o estado:
+### Resultado da auditoria
 
-- `WARN_THROTTLE_MS = 60_000` ✅
-- `lastWarnAt: number` no `ReconnectState` ✅
-- Warn de `CHANNEL_ERROR`/`TIMED_OUT` respeita o throttle ✅
-- `SUBSCRIBED` reseta `lastWarnAt = 0` para o próximo erro logar imediatamente ✅
-- "max attempts reached" e `CLOSED` ficam fora do throttle ✅
+Varri todos os 14 arquivos que importam de `recharts`. **Todos os charts que usam `CartesianGrid` ou `PolarGrid` já importam dos wrappers** em `@/components/charts/recharts-fixes`:
 
-### Nada a fazer
+| Arquivo | Grid usado | Import correto? |
+|---|---|---|
+| `src/components/charts/ENPSTrendChart.tsx` | CartesianGrid | ✅ wrapper |
+| `src/components/charts/FeedbackCharts.tsx` | CartesianGrid | ✅ wrapper |
+| `src/components/charts/FeedbackTrendChart.tsx` | CartesianGrid | ✅ wrapper |
+| `src/components/charts/OKRProgressChart.tsx` | CartesianGrid | ✅ wrapper |
+| `src/components/charts/OneOnOneFrequencyChart.tsx` | CartesianGrid | ✅ wrapper |
+| `src/components/charts/TeamProgressChart.tsx` | CartesianGrid | ✅ wrapper |
+| `src/components/charts/PerformanceRadarChart.tsx` | PolarGrid | ✅ wrapper |
+| `src/components/trainings/TrainingsAnalytics.tsx` | CartesianGrid | ✅ wrapper |
+| `src/pages/Metas.tsx` | CartesianGrid | ✅ wrapper |
+| `src/pages/PDI.tsx` | CartesianGrid | ✅ wrapper |
+| `src/pages/Avaliacao.tsx` | CartesianGrid + PolarGrid | ✅ wrapper |
+| `src/components/charts/EngagementPieChart.tsx` | nenhum (PieChart) | n/a |
+| `src/components/ui/chart.tsx` | nenhum (genérico) | n/a |
 
-O comportamento solicitado já está em produção no arquivo. Se quiser, posso:
+### Mudanças necessárias
 
-1. **Adicionar contador de warns suprimidos** — após o throttle expirar, logar `[name] N warns suprimidos no último minuto` para visibilidade do volume real.
-2. **Expor o throttle como parâmetro opcional** em `createRealtimeChannel(name, subs, onStatus, { warnThrottleMs })` para hooks que precisem de janela diferente.
-3. **Adicionar teste unitário** em `realtime-reconnect.test.ts` cobrindo: 1º erro loga, 2º erro em <60s não loga, 3º erro em >60s loga.
+**Nenhuma.** A migração para os wrappers já foi 100% concluída em iterações anteriores. Nenhum arquivo do projeto importa `CartesianGrid` ou `PolarGrid` diretamente de `recharts`.
 
-Me diga qual (se algum) avançar — ou se prefere encerrar aqui já que o throttle está ativo.
+### Recomendação opcional (separada deste pedido)
+
+Para impedir regressão futura, posso adicionar uma regra ESLint `no-restricted-imports` proibindo `CartesianGrid`/`PolarGrid` vindos de `recharts` (com mensagem apontando para `@/components/charts/recharts-fixes`). Não faço sem aprovação — peça se quiser que eu planeje essa proteção.
 
