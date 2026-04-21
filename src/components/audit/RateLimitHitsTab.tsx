@@ -20,7 +20,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { useRateLimitHits, type RateLimitHitEntry, type RateLimitHitsPeriod } from "@/hooks/useRateLimitHits";
+import { useRateLimitHits, type RateLimitHitEntry, type RateLimitHitsPeriod, type RateLimitHitsSortBy, type RateLimitHitsSortDir } from "@/hooks/useRateLimitHits";
 import { useRateLimitHitTypes } from "@/hooks/useRateLimitHitTypes";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { RateLimitHitsSummaryCard } from "@/components/audit/RateLimitHitsSummaryCard";
