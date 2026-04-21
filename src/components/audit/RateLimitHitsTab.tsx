@@ -1,10 +1,13 @@
-import { AlertTriangle, RefreshCw, Activity } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, RefreshCw, Activity, Search, X } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
@@ -16,7 +19,9 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { useRateLimitHits, type RateLimitHitEntry } from "@/hooks/useRateLimitHits";
+import { useRateLimitHits, type RateLimitHitEntry, type RateLimitHitsPeriod } from "@/hooks/useRateLimitHits";
+import { useRateLimitHitTypes } from "@/hooks/useRateLimitHitTypes";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -75,10 +80,54 @@ function buildPageList(current: number, total: number): (number | "ellipsis")[] 
   return pages;
 }
 
+const PERIOD_OPTIONS: { value: RateLimitHitsPeriod; label: string }[] = [
+  { value: "all", label: "Todos os períodos" },
+  { value: "today", label: "Hoje" },
+  { value: "7d", label: "Últimos 7 dias" },
+  { value: "30d", label: "Últimos 30 dias" },
+];
+
 export function RateLimitHitsTab() {
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [period, setPeriod] = useState<RateLimitHitsPeriod>("all");
+  const [type, setType] = useState<string>("all");
+
+  // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchInput.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
-    useRateLimitHits({ pageSize: 25 });
+    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type });
+  const { types: typeOptions } = useRateLimitHitTypes();
   const [, setSearchParams] = useSearchParams();
+  const announce = useAnnounce();
+
+  const hasFilters = debouncedSearch !== "" || period !== "all" || type !== "all";
+
+  // Announce result count to screen readers when filters take effect.
+  useEffect(() => {
+    if (loading) return;
+    if (!hasFilters) return;
+    announce(`${totalCount} resultado${totalCount === 1 ? "" : "s"} encontrado${totalCount === 1 ? "" : "s"}`);
+  }, [loading, hasFilters, totalCount, announce]);
+
+  const typeSelectOptions = useMemo(
+    () => [
+      { value: "all", label: "Todos os tipos" },
+      ...typeOptions.map((t) => ({ value: t, label: t })),
+    ],
+    [typeOptions],
+  );
+
+  const clearFilters = () => {
+    setSearchInput("");
+    setDebouncedSearch("");
+    setPeriod("all");
+    setType("all");
+  };
 
   if (!isAdmin) {
     return (
@@ -127,6 +176,56 @@ export function RateLimitHitsTab() {
         </div>
       </CardHeader>
       <CardContent>
+        {/* Filters toolbar */}
+        <div
+          role="search"
+          aria-label="Filtros de hits de rate limit"
+          className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center"
+        >
+          <div className="relative flex-1 min-w-[200px]">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Buscar por nome ou email…"
+              aria-label="Buscar por nome ou email"
+              className="pl-9"
+            />
+          </div>
+          <div className="sm:w-48">
+            <NativeSelect
+              value={period}
+              onValueChange={(v) => setPeriod(v as RateLimitHitsPeriod)}
+              aria-label="Filtrar por período"
+              options={PERIOD_OPTIONS}
+            />
+          </div>
+          <div className="sm:w-56">
+            <NativeSelect
+              value={type}
+              onValueChange={(v) => setType(v)}
+              aria-label="Filtrar por tipo de notificação"
+              options={typeSelectOptions}
+            />
+          </div>
+          {hasFilters && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+              aria-label="Limpar filtros"
+              className="shrink-0"
+            >
+              <X className="h-4 w-4 mr-1" />
+              Limpar filtros
+            </Button>
+          )}
+        </div>
+
         {loading ? (
           <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -136,11 +235,21 @@ export function RateLimitHitsTab() {
         ) : error ? (
           <p className="text-sm text-destructive">Erro ao carregar: {error}</p>
         ) : entries.length === 0 ? (
-          <EmptyState
-            icon={AlertTriangle}
-            title="Nenhum limite atingido"
-            description="Quando alguém ultrapassar 20 notificações por minuto, aparecerá aqui."
-          />
+          hasFilters ? (
+            <EmptyState
+              icon={Search}
+              title="Nenhum hit corresponde aos filtros"
+              description="Ajuste os filtros de busca, período ou tipo para ver mais resultados."
+              cta="Limpar filtros"
+              onAction={clearFilters}
+            />
+          ) : (
+            <EmptyState
+              icon={AlertTriangle}
+              title="Nenhum limite atingido"
+              description="Quando alguém ultrapassar 20 notificações por minuto, aparecerá aqui."
+            />
+          )
         ) : (
           <TooltipProvider delayDuration={200}>
             <div className="overflow-x-auto">
