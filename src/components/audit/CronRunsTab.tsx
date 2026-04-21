@@ -200,10 +200,15 @@ export function CronRunsTab() {
               <TableBody>
                 {filtered.map((e) => {
                   const isFailure = e.status !== "succeeded" && e.status !== "running" && e.status !== "starting";
+                  const isHighlighted = highlightRunId != null && String(e.runid) === highlightRunId;
                   return (
                   <TableRow
                     key={e.runid}
-                    className={isFailure ? "border-l-4 border-l-destructive" : undefined}
+                    ref={isHighlighted ? highlightedRowRef : undefined}
+                    className={cn(
+                      isFailure && "border-l-4 border-l-destructive",
+                      isHighlighted && "bg-primary/10 ring-2 ring-primary/40",
+                    )}
                   >
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                       {formatDistanceToNow(new Date(e.start_time), { addSuffix: true, locale: ptBR })}
