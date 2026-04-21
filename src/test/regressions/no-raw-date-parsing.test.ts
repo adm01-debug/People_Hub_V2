@@ -15,18 +15,11 @@ describe("regressão: parsing bruto de campos de data", () => {
   it.skipIf(process.platform === "win32")(
     "não permite `new Date(...<campo>...)` fora de src/lib/dates.ts",
     () => {
-      const fields = [
-        "start_date",
-        "end_date",
-        "due_date",
-        "completed_at",
-        "created_at",
-        "updated_at",
-        "scheduled_at",
-        "submitted_at",
-        "enrolled_at",
-        "window_start",
-      ].join("|");
+      // Apenas colunas Postgres tipo `date` puro (YYYY-MM-DD), que sofrem
+      // shift de fuso quando passadas direto a `new Date()`. Colunas
+      // `timestamptz` (created_at, scheduled_at, etc.) carregam offset e
+      // são seguras com o construtor padrão.
+      const fields = ["start_date", "end_date", "due_date"].join("|");
 
       // Pattern: `new Date(` ... <campo> ... `)` dentro de uma única chamada.
       const pattern = `new Date\\([^)]*\\b(${fields})\\b[^)]*\\)`;
