@@ -1,4 +1,5 @@
-import { Cloud, CloudOff, CloudCheck, CloudAlert } from "lucide-react";
+import { Cloud, CloudOff, CloudCheck as CloudCheckIcon, CloudAlert as CloudAlertIcon } from "lucide-react";
+import { CloudCheck, CloudAlert } from "lucide-react/dynamic";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
