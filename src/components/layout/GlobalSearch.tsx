@@ -59,6 +59,16 @@ export function GlobalSearch() {
   }, []);
 
   useEffect(() => {
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent<{ query?: string }>).detail;
+      if (detail?.query) setQuery(detail.query);
+      setOpen(true);
+    };
+    window.addEventListener("hr:open-global-search", onOpen);
+    return () => window.removeEventListener("hr:open-global-search", onOpen);
+  }, []);
+
+  useEffect(() => {
     if (!open) setQuery("");
   }, [open]);
 

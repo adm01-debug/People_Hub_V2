@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Star, User, Target, MessageSquare, GraduationCap, Zap, X, GripVertical } from "lucide-react";
+import { Star, User, Target, MessageSquare, GraduationCap, Zap, X, GripVertical, Plus, Search } from "lucide-react";
 import {
   DndContext,
   type DragEndEvent,
@@ -109,6 +109,22 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          window.dispatchEvent(
+            new CustomEvent("hr:open-global-search", { detail: { query: item.label } }),
+          );
+        }}
+        aria-label={`Buscar itens similares a ${item.label}`}
+        className="absolute right-8 top-1 h-6 w-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+      >
+        <Search className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
           onUnpin(item.id, item.kind);
         }}
         aria-label={`Desafixar ${item.label}`}
@@ -153,6 +169,16 @@ export function PinnedShortcuts() {
             Itens favoritos fixados via Cmd+K — arraste para reordenar
           </CardDescription>
         </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => window.dispatchEvent(new CustomEvent("hr:open-global-search"))}
+          aria-label="Abrir busca para fixar novo atalho"
+          className="gap-1"
+        >
+          <Plus className="h-4 w-4" />
+          Fixar
+        </Button>
       </CardHeader>
       <CardContent>
         <DndContext
