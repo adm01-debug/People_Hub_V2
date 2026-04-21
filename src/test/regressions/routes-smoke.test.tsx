@@ -15,9 +15,10 @@ import PDI from "@/pages/PDI";
 import Clima from "@/pages/Clima";
 import Treinamentos from "@/pages/Treinamentos";
 import Configuracoes from "@/pages/Configuracoes";
+import Notificacoes from "@/pages/Notificacoes";
 
 /**
- * Smoke test: monta cada uma das 9 rotas protegidas e falha se qualquer uma
+ * Smoke test: monta cada uma das 10 rotas protegidas e falha se qualquer uma
  * lançar erro durante o render inicial. Captura também console.error para
  * detectar warnings críticos do React (forwardRef, key dup, etc.) que possam
  * indicar regressões antes do navegador.
