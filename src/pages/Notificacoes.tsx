@@ -1,4 +1,4 @@
-import { type MouseEvent, useMemo, useState } from "react";
+import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { NativeSelect } from "@/components/ui/native-select";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
@@ -18,6 +19,50 @@ import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
+type DateRange = "7d" | "30d" | "all";
+
+const STORAGE_KEY = "notificacoes:filters:v1";
+const VALID_CATEGORIES: Category[] = ["all", "feedback", "oneonone", "evaluation", "other"];
+const VALID_RANGES: DateRange[] = ["7d", "30d", "all"];
+
+type PersistedFilters = {
+  category: Category;
+  unreadOnly: boolean;
+  dateRange: DateRange;
+};
+
+const DEFAULT_FILTERS: PersistedFilters = {
+  category: "all",
+  unreadOnly: false,
+  dateRange: "all",
+};
+
+const loadFilters = (): PersistedFilters => {
+  if (typeof window === "undefined") return DEFAULT_FILTERS;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_FILTERS;
+    const parsed = JSON.parse(raw) as Partial<PersistedFilters>;
+    return {
+      category: VALID_CATEGORIES.includes(parsed.category as Category)
+        ? (parsed.category as Category)
+        : DEFAULT_FILTERS.category,
+      unreadOnly: typeof parsed.unreadOnly === "boolean" ? parsed.unreadOnly : DEFAULT_FILTERS.unreadOnly,
+      dateRange: VALID_RANGES.includes(parsed.dateRange as DateRange)
+        ? (parsed.dateRange as DateRange)
+        : DEFAULT_FILTERS.dateRange,
+    };
+  } catch {
+    return DEFAULT_FILTERS;
+  }
+};
+
+const matchesDateRange = (n: AppNotification, range: DateRange) => {
+  if (range === "all") return true;
+  const days = range === "7d" ? 7 : 30;
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  return new Date(n.created_at).getTime() >= cutoff;
+};
 
 
 const iconForType = (type: string) => {
@@ -45,16 +90,29 @@ export default function Notificacoes() {
   const navigate = useNavigate();
   const announce = useAnnounce();
   const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
-  const [category, setCategory] = useState<Category>("all");
+  const initial = useMemo(loadFilters, []);
+  const [category, setCategory] = useState<Category>(initial.category);
   const [query, setQuery] = useState("");
-  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(initial.unreadOnly);
+  const [dateRange, setDateRange] = useState<DateRange>(initial.dateRange);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const payload: PersistedFilters = { category, unreadOnly, dateRange };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors (quota, private mode)
+    }
+  }, [category, unreadOnly, dateRange]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  // Category counts: apply unreadOnly + search, ignore category
+  // Category counts: apply unreadOnly + search + dateRange, ignore category
   const categoryCounts = useMemo(() => {
     const base = notifications.filter((n) => {
       if (unreadOnly && n.read) return false;
+      if (!matchesDateRange(n, dateRange)) return false;
       return matchesQuery(n, normalizedQuery);
     });
     return {
@@ -64,25 +122,27 @@ export default function Notificacoes() {
       evaluation: base.filter((n) => categoryOf(n.type) === "evaluation").length,
       other: base.filter((n) => categoryOf(n.type) === "other").length,
     };
-  }, [notifications, unreadOnly, normalizedQuery]);
+  }, [notifications, unreadOnly, normalizedQuery, dateRange]);
 
   const unreadCountInScope = useMemo(
     () => notifications.filter(
       (n) => !n.read
         && (category === "all" || categoryOf(n.type) === category)
+        && matchesDateRange(n, dateRange)
         && matchesQuery(n, normalizedQuery),
     ).length,
-    [notifications, category, normalizedQuery],
+    [notifications, category, normalizedQuery, dateRange],
   );
 
   const filtered = useMemo(() => {
     return notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
       if (unreadOnly && n.read) return false;
+      if (!matchesDateRange(n, dateRange)) return false;
       if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
-  }, [notifications, category, unreadOnly, normalizedQuery]);
+  }, [notifications, category, unreadOnly, normalizedQuery, dateRange]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
@@ -129,8 +189,8 @@ export default function Notificacoes() {
         </div>
 
         <Card className="p-4 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center gap-3">
-            <div className="relative flex-1">
+          <div className="flex flex-col md:flex-row md:items-center gap-3 flex-wrap">
+            <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <Input
                 value={query}
@@ -140,12 +200,25 @@ export default function Notificacoes() {
                 aria-label="Buscar notificações"
               />
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
-              <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
-                Apenas não lidas
-                {unreadOnly && renderCountBadge(unreadCountInScope)}
-              </Label>
+            <div className="flex items-center gap-3 shrink-0 flex-wrap">
+              <NativeSelect
+                value={dateRange}
+                onValueChange={(v) => setDateRange(v as DateRange)}
+                aria-label="Filtrar por período"
+                triggerClassName="h-9 w-[160px]"
+                options={[
+                  { value: "all", label: "Todo período" },
+                  { value: "7d", label: "Últimos 7 dias" },
+                  { value: "30d", label: "Últimos 30 dias" },
+                ]}
+              />
+              <div className="flex items-center gap-2">
+                <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
+                <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
+                  Apenas não lidas
+                  {unreadOnly && renderCountBadge(unreadCountInScope)}
+                </Label>
+              </div>
             </div>
           </div>
 
