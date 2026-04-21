@@ -1,34 +1,29 @@
 
 
-## Filtros + paginação na aba Auditoria — já implementados
+## Paginação na aba Auditoria — já implementada
 
-A aba `AuditLogTab` em `src/components/audit/AuditLogTab.tsx` já possui tudo o que você pediu, implementado em iterações anteriores deste plano:
+A paginação solicitada (25 por página, anterior/próximo) já está ativa na aba `/configuracoes` → Auditoria, implementada nas iterações anteriores deste plano.
 
-### Filtros existentes (linhas 105-119, 158-217)
+### Estado atual
 
-| Filtro | Controle | Comportamento |
-|---|---|---|
-| **Ação** | `NativeSelect` com 4 opções + "Todas" | Filtra por `e.action === actionFilter` |
-| **Ator (email)** | `Input` com busca substring case-insensitive | `actor_email.includes(actorEmail)` |
-| **De** | `DatePicker` | `created_at >= startOfDay(dateFrom)` |
-| **Até** | `DatePicker` | `created_at <= endOfDay(dateTo)` |
-| **Usuário-alvo (UUID parcial)** | `Input` mono | `target_user_id.includes(targetUserId)` |
+**RPC** `public.get_security_audit_log(_limit int DEFAULT 25, _offset int DEFAULT 0)` — confirmada em `<db-functions>`. Retorna `total_count` via `COUNT(*) OVER()`.
 
-Botão **Limpar filtros** + contador "X de Y registros nesta página" aparecem quando há filtro ativo.
+**Hook** `src/hooks/useSecurityAuditLog.ts` — expõe:
+- `page`, `pageSize` (default 25), `totalCount`, `totalPages`
+- `setPage(n)` com clamp 1..totalPages
+- snap-back automático quando `targetPage > newTotalPages`
 
-### Paginação existente (linhas 271-323)
+**Componente** `src/components/audit/AuditLogTab.tsx` — rodapé do `CardContent` renderiza:
+- Texto "Mostrando X–Y de N"
+- Componente `Pagination` (shadcn) com `PaginationPrevious`, números com ellipsis (±2 da página atual), `PaginationNext`
+- Esconde quando `totalCount <= pageSize`
 
-- Server-side via RPC `get_security_audit_log(_limit, _offset)` com `total_count` (window function).
-- Hook `useSecurityAuditLog` expõe `page`, `pageSize=25`, `totalCount`, `totalPages`, `setPage`.
-- Rodapé mostra `Mostrando X–Y de N` + componente `Pagination` (Previous, números com ellipsis ±2 da página atual, Next).
-- Esconde paginação quando `totalCount <= pageSize`.
-- Snap-back: se total cair abaixo da página atual, hook ajusta automaticamente.
+### Validação no preview
 
-### Limitação conhecida (escopo de melhoria futura, se desejar)
+- Hoje há 4 registros no log → contador "1–4 de 4" aparece, controles de paginação ficam ocultos (esperado, < 25).
+- Para ver os controles ativos, é preciso gerar 26+ eventos (ex.: conceder/revogar roles em loop).
 
-Os filtros operam **client-side sobre a página atual** (25 registros). Se você quiser que filtros busquem em **todo o histórico** (não só a página visível), seria necessário uma nova iteração movendo os filtros para parâmetros da RPC. Isso não estava no escopo das aprovações anteriores.
+### Conclusão
 
-### Próxima ação sugerida
-
-Se quiser **filtros server-side** (buscar em todo o log, não só na página atual), aprove uma nova iteração para estender a RPC `get_security_audit_log` com parâmetros `_action`, `_actor_email`, `_target_user_id`, `_date_from`, `_date_to`. Caso contrário, nada precisa ser feito — a funcionalidade já está disponível em `/configuracoes` → aba Auditoria.
+Nada a implementar — funcionalidade entregue. Se quiser ajustar o `pageSize` (ex.: 10 ou 50) ou tornar configurável pela UI, abra uma nova iteração explicitando o desejado.
 
