@@ -1,26 +1,84 @@
 
 
-## Índice em `notification_rate_limits(window_start)`
+## Dashboard de jobs `pg_cron` ativos
 
-Acelera o `DELETE FROM notification_rate_limits WHERE window_start < now() - interval '10 minutes'` executado por `cleanup_notification_rate_limits` (rodado pelo cron job periódico). Hoje a tabela tem PK composta `(user_id, window_start)`, mas não há índice que comece por `window_start` — o DELETE faz seq scan.
+Adiciona um card admin-only acima do `CronRunsTab` mostrando os jobs agendados (`cron.job`) com status (ativo/inativo), schedule e o resultado da última execução de cada um.
 
 ### Migração SQL
 
+`cron.job` também não é exposto via PostgREST. Criar RPC `SECURITY DEFINER`:
+
 ```sql
-CREATE INDEX IF NOT EXISTS idx_nrl_window_start
-  ON public.notification_rate_limits (window_start);
+CREATE OR REPLACE FUNCTION public.get_cron_jobs_status()
+RETURNS TABLE (
+  jobid bigint,
+  jobname text,
+  schedule text,
+  active boolean,
+  command text,
+  last_status text,
+  last_start_time timestamptz,
+  last_duration_s numeric,
+  last_message text
+)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, cron, pg_catalog
+AS $$
+  SELECT
+    j.jobid,
+    j.jobname,
+    j.schedule,
+    j.active,
+    left(j.command, 300) AS command,
+    last.status AS last_status,
+    last.start_time AS last_start_time,
+    EXTRACT(EPOCH FROM (last.end_time - last.start_time))::numeric AS last_duration_s,
+    left(last.return_message, 300) AS last_message
+  FROM cron.job j
+  LEFT JOIN LATERAL (
+    SELECT d.status, d.start_time, d.end_time, d.return_message
+    FROM cron.job_run_details d
+    WHERE d.jobid = j.jobid
+    ORDER BY d.start_time DESC
+    LIMIT 1
+  ) last ON true
+  WHERE public.has_role(auth.uid(), 'admin'::app_role)
+  ORDER BY j.active DESC, j.jobname ASC;
+$$;
+
+REVOKE ALL ON FUNCTION public.get_cron_jobs_status() FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.get_cron_jobs_status() TO authenticated;
 ```
 
-`CREATE INDEX IF NOT EXISTS` é idempotente. Sem `CONCURRENTLY` (não permitido dentro de migration transaction; a tabela é pequena e churn é alto, então o lock breve é aceitável).
+### Hook `src/hooks/useCronJobs.ts` (novo)
 
-### Validação pós-migração
+Espelha `useCronRuns`. Estado `jobs/loading/error/isAdmin`, `reload()`. Tipo `CronJobStatus { jobid, jobname, schedule, active, command, last_status, last_start_time, last_duration_s, last_message }`.
 
-- `EXPLAIN` mental: o planner passa a usar `Index Scan using idx_nrl_window_start` no `DELETE` do cleanup.
-- Próxima execução do job `cleanup_notification_rate_limits` aparece no painel de cron (Configurações → Auditoria) com `duration_s` menor.
+### Componente `src/components/audit/CronJobsTab.tsx` (novo)
+
+**Header**: ícone `Calendar`, título "Jobs agendados (pg_cron)", descrição "Visão geral dos jobs registrados em `cron.job` e o resultado da última execução de cada um.", botão Atualizar.
+
+**Métricas** (3 mini-cards):
+- Total de jobs
+- Ativos (badge verde)
+- Última falha (timestamp relativo do `last_start_time` mais recente com `last_status='failed'`, ou "—")
+
+**Tabela**:
+| Job | Schedule | Ativo | Última execução | Status | Duração | Mensagem |
+|---|---|---|---|---|---|---|
+| `jobname` (mono) | `schedule` (mono) | Badge `Sim`/`Não` (default/outline) | relativo pt-BR ou "—" | Badge (succeeded=default, failed=destructive, running=secondary, outros=outline) | `Xs` | truncada 80 + tooltip |
+
+Estados: loading (5 Skeletons), error, sem jobs (EmptyState "Nenhum job agendado").
+
+Linha do `command` disponível em tooltip da célula `Job` (full text) — útil para auditar qual SQL/RPC roda.
+
+### Integração `src/pages/Configuracoes.tsx`
+
+Renderizar `<CronJobsTab />` dentro do `TabsContent value="audit"`, **antes** de `<CronRunsTab />`. Ordem final: AuditLog · RateLimitHits · **CronJobs (novo)** · CronRuns.
 
 ### Não escopo
 
-- Não toca em `notification_rate_limit_hits` (já tem `created_at` em uso, mas volume baixo e cleanup roda só uma vez ao dia — sem ganho prático).
-- Não altera a função `cleanup_notification_rate_limits` nem o agendamento do cron.
-- Não mexe em RLS, código de aplicação ou tipos gerados.
+- Sem realtime (cron não publica). Refresh manual.
+- Sem habilitar/desabilitar/desagendar jobs pela UI (apenas leitura).
+- Sem histórico além do "último" — para histórico use o painel `CronRunsTab` já existente.
+- Sem testes automatizados (depende de schema `cron`).
 
