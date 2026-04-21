@@ -112,9 +112,9 @@ describe("JobHistoryView", () => {
     fireEvent.click(screen.getByRole("button", { name: /Investigar execução 102/i }));
 
     await waitFor(() => {
-      // After click, jobid should be cleared from URL & view=runs set; component will
-      // re-render without jobid → empty state appears.
-      expect(screen.getByText(/Selecione um job/i)).toBeInTheDocument();
+      // After click, jobid is cleared from URL & view=runs is set; the empty-state
+      // description appears (distinct from the placeholder option).
+      expect(screen.getByText(/Escolha um job no seletor acima/i)).toBeInTheDocument();
     });
   });
 
