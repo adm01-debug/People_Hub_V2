@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Calendar, RefreshCw } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Calendar, History, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,16 @@ function truncate(text: string | null, n: number) {
 
 export function CronJobsTab() {
   const { jobs, loading, error, isAdmin, reload } = useCronJobs();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const openHistory = (jobid: number) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", "audit");
+    next.set("view", "job-history");
+    next.set("jobid", String(jobid));
+    next.delete("runid");
+    setSearchParams(next, { replace: true });
+  };
 
   const metrics = useMemo(() => {
     const total = jobs.length;
@@ -116,6 +127,7 @@ export function CronJobsTab() {
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Duração</TableHead>
                   <TableHead>Mensagem</TableHead>
+                  <TableHead className="text-right">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -148,6 +160,17 @@ export function CronJobsTab() {
                       title={j.last_message ?? undefined}
                     >
                       {truncate(j.last_message, 80)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openHistory(j.jobid)}
+                        aria-label={`Ver histórico do job ${j.jobname ?? j.jobid}`}
+                      >
+                        <History className="h-3.5 w-3.5 mr-1.5" />
+                        Histórico
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

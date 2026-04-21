@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Clock, RefreshCw } from "lucide-react";
+import { Clock, History, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,8 +35,17 @@ function truncate(text: string | null, n: number) {
 
 export function CronRunsTab() {
   const { entries, loading, error, isAdmin, reload } = useCronRuns({ minutes: 60 });
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const highlightRunId = searchParams.get("runid");
+
+  const openJobHistory = (jobid: number) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", "audit");
+    next.set("view", "job-history");
+    next.set("jobid", String(jobid));
+    next.delete("runid");
+    setSearchParams(next, { replace: true });
+  };
   const highlightedRowRef = useRef<HTMLTableRowElement | null>(null);
   const [jobFilter, setJobFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -213,7 +222,21 @@ export function CronRunsTab() {
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                       {formatDistanceToNow(new Date(e.start_time), { addSuffix: true, locale: ptBR })}
                     </TableCell>
-                    <TableCell className="text-sm font-medium">{e.jobname ?? "—"}</TableCell>
+                    <TableCell className="text-sm font-medium">
+                      <div className="flex items-center gap-2">
+                        <span>{e.jobname ?? "—"}</span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 px-1.5 text-xs text-muted-foreground hover:text-foreground"
+                          onClick={() => openJobHistory(e.jobid)}
+                          title="Ver histórico deste job"
+                          aria-label={`Ver histórico do job ${e.jobname ?? e.jobid}`}
+                        >
+                          <History className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <Badge variant={statusVariant(e.status)}>{e.status}</Badge>
                     </TableCell>
