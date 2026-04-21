@@ -83,6 +83,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 import { useOneOnOneMutations } from "@/hooks/useOneOnOneMutations";
 import { useTrainingMutations } from "@/hooks/useTrainings";
+import { usePDIMutations } from "@/hooks/usePDIMutations";
 
 function Wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
@@ -132,6 +133,18 @@ function OneOnOneTester() {
 function TrainingTester() {
   const { updateProgress } = useTrainingMutations();
   return <button onClick={() => updateProgress("enr1", 100)}>go</button>;
+}
+
+function PDICreateActionTester() {
+  const { createAction } = usePDIMutations();
+  return (
+    <button onClick={() => createAction({ plan_id: "p1", title: "Estudar testes" })}>go</button>
+  );
+}
+
+function PDIDeleteActionTester() {
+  const { deleteAction } = usePDIMutations();
+  return <button onClick={() => deleteAction("a1")}>go</button>;
 }
 
 describe("mutations announce — regression", () => {
@@ -187,6 +200,36 @@ describe("mutations announce — regression", () => {
           "Treinamento concluído com sucesso",
         ),
       { timeout: 1500 },
+    );
+  });
+
+  it("announces 'Ação adicionada ao plano PDI' on PDI createAction (assertive)", async () => {
+    render(
+      <Wrapper>
+        <PDICreateActionTester />
+      </Wrapper>,
+    );
+    await act(async () => {
+      screen.getByText("go").click();
+    });
+    await waitFor(
+      () => expect(screen.getByRole("alert")).toHaveTextContent("Ação adicionada ao plano PDI"),
+      { timeout: 1000 },
+    );
+  });
+
+  it("announces 'Ação excluída' on PDI deleteAction (assertive)", async () => {
+    render(
+      <Wrapper>
+        <PDIDeleteActionTester />
+      </Wrapper>,
+    );
+    await act(async () => {
+      screen.getByText("go").click();
+    });
+    await waitFor(
+      () => expect(screen.getByRole("alert")).toHaveTextContent("Ação excluída"),
+      { timeout: 1000 },
     );
   });
 });
