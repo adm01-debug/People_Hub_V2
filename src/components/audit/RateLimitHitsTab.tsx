@@ -6,6 +6,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { useRateLimitHits, type RateLimitHitEntry } from "@/hooks/useRateLimitHits";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -53,8 +62,21 @@ function PersonCell({
   );
 }
 
+function buildPageList(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 2);
+  const end = Math.min(total - 1, current + 2);
+  if (start > 2) pages.push("ellipsis");
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
+}
+
 export function RateLimitHitsTab() {
-  const { entries, loading, error, isAdmin, reload } = useRateLimitHits({ limit: 100 });
+  const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
+    useRateLimitHits({ pageSize: 25 });
 
   if (!isAdmin) {
     return (
@@ -69,6 +91,11 @@ export function RateLimitHitsTab() {
       </Card>
     );
   }
+
+  const showPagination = totalCount > pageSize;
+  const rangeStart = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
+  const rangeEnd = Math.min(page * pageSize, totalCount);
+  const pageList = buildPageList(page, totalPages);
 
   return (
     <Card className="shadow-card">
@@ -147,6 +174,62 @@ export function RateLimitHitsTab() {
                 </TableBody>
               </Table>
             </div>
+
+            {showPagination && (
+              <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground">
+                  Mostrando <span className="font-medium text-foreground">{rangeStart}</span>–
+                  <span className="font-medium text-foreground">{rangeEnd}</span> de{" "}
+                  <span className="font-medium text-foreground">{totalCount}</span>
+                </p>
+                <Pagination className="mx-0 w-auto justify-end">
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        href="#"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                          if (page > 1) setPage(page - 1);
+                        }}
+                        aria-disabled={page === 1}
+                        className={page === 1 ? "pointer-events-none opacity-50" : ""}
+                      />
+                    </PaginationItem>
+                    {pageList.map((p, idx) =>
+                      p === "ellipsis" ? (
+                        <PaginationItem key={`ellipsis-${idx}`}>
+                          <PaginationEllipsis />
+                        </PaginationItem>
+                      ) : (
+                        <PaginationItem key={p}>
+                          <PaginationLink
+                            href="#"
+                            isActive={p === page}
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              setPage(p);
+                            }}
+                          >
+                            {p}
+                          </PaginationLink>
+                        </PaginationItem>
+                      ),
+                    )}
+                    <PaginationItem>
+                      <PaginationNext
+                        href="#"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                          if (page < totalPages) setPage(page + 1);
+                        }}
+                        aria-disabled={page === totalPages}
+                        className={page === totalPages ? "pointer-events-none opacity-50" : ""}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
           </TooltipProvider>
         )}
       </CardContent>

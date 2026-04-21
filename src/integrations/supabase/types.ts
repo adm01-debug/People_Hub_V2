@@ -1379,7 +1379,7 @@ export type Database = {
       get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
       get_rate_limit_hits: {
-        Args: { _limit?: number }
+        Args: { _limit?: number; _offset?: number }
         Returns: {
           actor_email: string
           actor_id: string
@@ -1390,6 +1390,7 @@ export type Database = {
           recipient_email: string
           recipient_name: string
           title: string
+          total_count: number
           type: string
           user_id: string
           window_start: string
