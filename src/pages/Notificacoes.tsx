@@ -68,6 +68,35 @@ const loadFilters = (): PersistedFilters => {
   }
 };
 
+const readFiltersFromParams = (
+  params: URLSearchParams,
+  fallback: PersistedFilters,
+): PersistedFilters => {
+  const catParam = params.get("cat");
+  const statusParam = params.get("status");
+  const rangeParam = params.get("range");
+  const fromParam = params.get("from");
+  const toParam = params.get("to");
+
+  const category = VALID_CATEGORIES.includes(catParam as Category)
+    ? (catParam as Category)
+    : fallback.category;
+  const unreadOnly = statusParam === "unread" ? true : statusParam === "all" ? false : fallback.unreadOnly;
+  const dateRange = VALID_RANGES.includes(rangeParam as DateRange)
+    ? (rangeParam as DateRange)
+    : fallback.dateRange;
+  const customFrom =
+    dateRange === "custom"
+      ? (isValidDateString(fromParam) ? fromParam : fallback.customFrom)
+      : fallback.customFrom;
+  const customTo =
+    dateRange === "custom"
+      ? (isValidDateString(toParam) ? toParam : fallback.customTo)
+      : fallback.customTo;
+
+  return { category, unreadOnly, dateRange, customFrom, customTo };
+};
+
 const matchesDateRange = (
   n: AppNotification,
   range: DateRange,
