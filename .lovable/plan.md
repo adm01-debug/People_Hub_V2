@@ -1,58 +1,75 @@
 
 
-## Validar dedupe server-side (cenário B)
+## Painel de execuções do cron (últimos 60 min)
 
-### Objetivo
+Adiciona um novo card admin-only na aba **Auditoria** de Configurações que mostra o histórico recente do `cron.job_run_details`, com filtros, contagens e duração média.
 
-Confirmar que `notify_user` (RPC) deduplica corretamente: 2 INSERTs em `feedbacks` com mensagem idêntica para o mesmo destinatário, em janela <60s, devem produzir **1 única** linha em `notifications` (e não 2).
+### Migração SQL
 
-### Queries somente-leitura
+Schema `cron` não é exposto via PostgREST. Criar RPC `SECURITY DEFINER` em `public`:
 
-1. **Feedbacks idênticos recentes** (mesmo `to_id` + mesmo trecho de `message`, últimos 60 min):
-   ```sql
-   SELECT to_id, left(message,120) AS msg_key, COUNT(*) AS n,
-          MIN(created_at) AS first_at, MAX(created_at) AS last_at,
-          EXTRACT(EPOCH FROM (MAX(created_at)-MIN(created_at))) AS span_s
-   FROM public.feedbacks
-   WHERE created_at > now() - interval '60 minutes'
-   GROUP BY to_id, left(message,120)
-   HAVING COUNT(*) > 1;
-   ```
+```sql
+CREATE OR REPLACE FUNCTION public.get_cron_run_details(_minutes int DEFAULT 60)
+RETURNS TABLE (
+  runid bigint, jobid bigint, jobname text, status text,
+  start_time timestamptz, end_time timestamptz,
+  duration_s numeric, return_message text
+)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, cron, pg_catalog
+AS $$
+  SELECT d.runid, d.jobid, j.jobname, d.status,
+         d.start_time, d.end_time,
+         EXTRACT(EPOCH FROM (d.end_time - d.start_time))::numeric AS duration_s,
+         left(d.return_message, 500)
+  FROM cron.job_run_details d
+  LEFT JOIN cron.job j ON j.jobid = d.jobid
+  WHERE d.start_time > now() - make_interval(mins => _minutes)
+    AND public.has_role(auth.uid(), 'admin'::app_role)
+  ORDER BY d.start_time DESC
+  LIMIT 500;
+$$;
 
-2. **Notifications correspondentes** (para cada `to_id` + `title='Você recebeu um novo feedback'` + mesmo `message`):
-   ```sql
-   SELECT user_id, title, message, COUNT(*) AS n,
-          MIN(created_at) AS first_at, MAX(created_at) AS last_at
-   FROM public.notifications
-   WHERE type = 'feedback'
-     AND created_at > now() - interval '60 minutes'
-   GROUP BY user_id, title, message
-   ORDER BY last_at DESC;
-   ```
+REVOKE ALL ON FUNCTION public.get_cron_run_details(int) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.get_cron_run_details(int) TO authenticated;
+```
 
-3. **Postgres logs** (últimos 60 min, severity WARNING/ERROR contendo `notify_user` ou `duplicate`):
-   ```sql
-   select postgres_logs.timestamp, event_message, parsed.error_severity
-   from postgres_logs
-     cross join unnest(metadata) as m
-     cross join unnest(m.parsed) as parsed
-   where postgres_logs.timestamp > now() - interval '60 minutes'
-     and (event_message ilike '%notify_user%' or event_message ilike '%duplicate%')
-   order by timestamp desc
-   limit 50;
-   ```
+Guard `has_role` dentro do `WHERE` garante que não-admins recebem zero linhas mesmo com SECURITY DEFINER.
 
-### Critério de veredito
+### Hook `src/hooks/useCronRuns.ts` (novo)
 
-| Cenário em `feedbacks` | Esperado em `notifications` | Resultado |
-|---|---|---|
-| 2 feedbacks idênticos `to_id=X, msg=M`, span <60s | 1 linha (`user_id=X, message=M`) | **PASS** dedupe server-side OK |
-| 2 feedbacks idênticos, span <60s | 2 linhas | **FAIL** dedupe falhou — investigar `notify_user` |
-| Nenhum par idêntico encontrado | n/a | **INCONCLUSIVO** — pedir ao usuário para disparar o cenário (2 envios idênticos consecutivos via UI) |
+- Espelha o padrão de `useRateLimitHits`: estado `entries/loading/error/isAdmin`, `reload()`.
+- Chama `supabase.rpc("get_cron_run_details", { _minutes: 60 })`.
+- Tipo `CronRunEntry { runid, jobid, jobname, status, start_time, end_time, duration_s, return_message }`.
+
+### Componente `src/components/audit/CronRunsTab.tsx` (novo)
+
+Estrutura idêntica a `AuditLogTab` (Card + filtros + Table + EmptyState).
+
+**Header**: ícone `Clock` (lucide), título "Execuções de jobs agendados", descrição "Últimos 60 min de `cron.job_run_details`. Janela rolante.", botão Atualizar.
+
+**Métricas agregadas** (3 mini-cards no topo do CardContent):
+- Total de execuções
+- % `succeeded` (badge verde se 100%, amarelo 90-99%, vermelho <90%)
+- Duração média (segundos, 2 casas)
+
+Calculadas via `useMemo` sobre `entries` filtradas.
+
+**Filtros** (grid 2 colunas):
+- `NativeSelect` jobname — opções derivadas de `entries` (distinct) + "Todos"
+- `NativeSelect` status — opções: Todos / succeeded / failed / running / starting
+
+**Tabela**: Quando (relativo pt-BR) · Job · Status (Badge: succeeded=default, failed=destructive, running=secondary, outros=outline) · Duração (`Xs` 2 casas) · Mensagem (truncada 80 chars, tooltip com texto completo via `title`).
+
+Estados: loading (5 Skeletons), error, sem dados (EmptyState), sem filtro-match (EmptyState com "Limpar filtros").
+
+### Integração `src/pages/Configuracoes.tsx`
+
+Adicionar import e renderizar `<CronRunsTab />` dentro do `TabsContent value="audit"`, abaixo de `<RateLimitHitsTab />`.
 
 ### Não escopo
 
-- Não inserir feedbacks de teste (read-only).
-- Não alterar `notify_user` nem RLS.
-- Cooldown client-side (5s) já validado em vitest — foco aqui é só o guard de 60s do RPC.
+- Sem realtime (sem subscription — `cron.job_run_details` não publica via `supabase_realtime`). Refresh manual via botão.
+- Sem janela configurável na UI nesta iteração (fixo em 60 min). Argumento `_minutes` da RPC fica disponível para uso futuro.
+- Sem alertas/notifications de falha — apenas leitura.
+- Sem testes automatizados nesta iteração (RPC depende de schema `cron` que mocks não cobrem).
 
