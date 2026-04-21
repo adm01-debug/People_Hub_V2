@@ -8,10 +8,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useCronJobs } from "@/hooks/useCronJobs";
+import { useCronJobs, type CronJobStatus } from "@/hooks/useCronJobs";
 import { safeFormatDistanceToNow } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ptBR } from "date-fns/locale";
+import { JobDetailsSheet } from "./JobDetailsSheet";
 
 function statusVariant(status: string | null): "default" | "destructive" | "secondary" | "outline" {
   if (status === "succeeded") return "default";
