@@ -29,6 +29,7 @@ describe("createNotification cooldown", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
     rpcMock.mockReset();
+    toastInfoMock.mockReset();
     rpcMock.mockResolvedValue({ data: "id-1", error: null });
   });
 
