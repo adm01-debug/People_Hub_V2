@@ -88,7 +88,8 @@ async function runFailureNotifier(opts: {
   let sent = 0;
   let skipped = 0;
   for (const f of (list ?? []) as CronFailure[]) {
-    const link = `cron-failure://${f.runid}`;
+    const jobSlug = encodeURIComponent(f.jobname ?? `job-${f.jobid}`);
+    const link = `/configuracoes?tab=audit&runid=${f.runid}&job=${jobSlug}`;
     const { data: existing } = await fromMock("notifications")
       .select("id")
       .eq("link", link)
@@ -145,7 +146,7 @@ describe("cron failure notifications", () => {
     for (const call of notifyCalls as any[][]) {
       const args = call[1];
       expect(args._type).toBe("system");
-      expect(args._link).toBe("cron-failure://42");
+      expect(args._link).toMatch(/^\/configuracoes\?tab=audit&runid=42&job=/);
       expect(args._title).toContain("notify-training-due-soon-daily");
     }
   });
@@ -163,7 +164,7 @@ describe("cron failure notifications", () => {
           return_message: "boom",
         },
       ],
-      existingLinks: new Set(["cron-failure://99"]),
+      existingLinks: new Set(["/configuracoes?tab=audit&runid=99&job=some-job"]),
       adminIds: ["admin-1"],
     });
 

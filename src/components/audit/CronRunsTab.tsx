@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Clock, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useCronRuns } from "@/hooks/useCronRuns";
+import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -33,8 +35,17 @@ function truncate(text: string | null, n: number) {
 
 export function CronRunsTab() {
   const { entries, loading, error, isAdmin, reload } = useCronRuns({ minutes: 60 });
+  const [searchParams] = useSearchParams();
+  const highlightRunId = searchParams.get("runid");
+  const highlightedRowRef = useRef<HTMLTableRowElement | null>(null);
   const [jobFilter, setJobFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  useEffect(() => {
+    if (highlightRunId && highlightedRowRef.current) {
+      highlightedRowRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [highlightRunId, entries]);
 
   const jobOptions = useMemo(() => {
     const names = Array.from(new Set(entries.map((e) => e.jobname ?? "—"))).sort();
@@ -189,10 +200,15 @@ export function CronRunsTab() {
               <TableBody>
                 {filtered.map((e) => {
                   const isFailure = e.status !== "succeeded" && e.status !== "running" && e.status !== "starting";
+                  const isHighlighted = highlightRunId != null && String(e.runid) === highlightRunId;
                   return (
                   <TableRow
                     key={e.runid}
-                    className={isFailure ? "border-l-4 border-l-destructive" : undefined}
+                    ref={isHighlighted ? highlightedRowRef : undefined}
+                    className={cn(
+                      isFailure && "border-l-4 border-l-destructive",
+                      isHighlighted && "bg-primary/10 ring-2 ring-primary/40",
+                    )}
                   >
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                       {formatDistanceToNow(new Date(e.start_time), { addSuffix: true, locale: ptBR })}
