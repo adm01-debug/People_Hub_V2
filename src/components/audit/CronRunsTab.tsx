@@ -171,11 +171,8 @@ export function CronRunsTab() {
             icon={Clock}
             title="Nenhum resultado para os filtros"
             description="Ajuste ou limpe os filtros para ver as execuções."
-            action={
-              <Button variant="outline" size="sm" onClick={clearFilters}>
-                Limpar filtros
-              </Button>
-            }
+            cta="Limpar filtros"
+            onAction={clearFilters}
           />
         ) : (
           <div className="overflow-x-auto">
