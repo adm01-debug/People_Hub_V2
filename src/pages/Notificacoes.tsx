@@ -138,6 +138,18 @@ export default function Notificacoes() {
 
   const normalizedQuery = query.trim().toLowerCase();
 
+  const customRangeInvalid = useMemo(() => {
+    if (dateRange !== "custom") return false;
+    const from = parseLocalDate(customFrom);
+    const to = parseLocalDate(customTo);
+    return !!(from && to && from.getTime() > to.getTime());
+  }, [dateRange, customFrom, customTo]);
+
+  const swapCustomRange = () => {
+    setCustomFrom(customTo);
+    setCustomTo(customFrom);
+  };
+
   // Category counts: apply unreadOnly + search + dateRange, ignore category
   const categoryCounts = useMemo(() => {
     const base = notifications.filter((n) => {
