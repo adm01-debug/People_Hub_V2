@@ -103,7 +103,7 @@ export function usePDIMutations() {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
       return false;
     }
-    if (completed) announce("Ação concluída");
+    if (completed) setTimeout(() => announce("Ação concluída", "assertive"), 120);
     return true;
   }, [announce]);
 
