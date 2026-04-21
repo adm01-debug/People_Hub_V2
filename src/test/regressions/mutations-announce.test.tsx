@@ -135,6 +135,18 @@ function TrainingTester() {
   return <button onClick={() => updateProgress("enr1", 100)}>go</button>;
 }
 
+function PDICreateActionTester() {
+  const { createAction } = usePDIMutations();
+  return (
+    <button onClick={() => createAction({ plan_id: "p1", title: "Estudar testes" })}>go</button>
+  );
+}
+
+function PDIDeleteActionTester() {
+  const { deleteAction } = usePDIMutations();
+  return <button onClick={() => deleteAction("a1")}>go</button>;
+}
+
 describe("mutations announce — regression", () => {
   beforeEach(() => {
     vi.clearAllMocks();
