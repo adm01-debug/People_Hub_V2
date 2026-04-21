@@ -1591,24 +1591,50 @@ export type Database = {
       }
       get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
-      get_rate_limit_hits: {
-        Args: { _limit?: number; _offset?: number }
-        Returns: {
-          actor_email: string
-          actor_id: string
-          actor_name: string
-          created_at: string
-          hit_count: number
-          id: string
-          recipient_email: string
-          recipient_name: string
-          title: string
-          total_count: number
-          type: string
-          user_id: string
-          window_start: string
-        }[]
-      }
+      get_rate_limit_hit_types: { Args: never; Returns: string[] }
+      get_rate_limit_hits:
+        | {
+            Args: { _limit?: number; _offset?: number }
+            Returns: {
+              actor_email: string
+              actor_id: string
+              actor_name: string
+              created_at: string
+              hit_count: number
+              id: string
+              recipient_email: string
+              recipient_name: string
+              title: string
+              total_count: number
+              type: string
+              user_id: string
+              window_start: string
+            }[]
+          }
+        | {
+            Args: {
+              _limit?: number
+              _offset?: number
+              _search?: string
+              _since?: string
+              _type?: string
+            }
+            Returns: {
+              actor_email: string
+              actor_id: string
+              actor_name: string
+              created_at: string
+              hit_count: number
+              id: string
+              recipient_email: string
+              recipient_name: string
+              title: string
+              total_count: number
+              type: string
+              user_id: string
+              window_start: string
+            }[]
+          }
       get_security_audit_log: {
         Args: { _limit?: number; _offset?: number }
         Returns: {
