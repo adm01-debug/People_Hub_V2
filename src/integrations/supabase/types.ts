@@ -1396,6 +1396,25 @@ export type Database = {
           window_start: string
         }[]
       }
+      get_security_audit_log: {
+        Args: { _limit?: number; _offset?: number }
+        Returns: {
+          action: string
+          actor_email: string
+          actor_id: string
+          actor_name: string
+          created_at: string
+          id: string
+          new_data: Json
+          old_data: Json
+          target_id: string
+          target_table: string
+          target_user_email: string
+          target_user_id: string
+          target_user_name: string
+          total_count: number
+        }[]
+      }
       get_survey_keyword_cloud: {
         Args: { _limit?: number; _survey_id: string }
         Returns: {
