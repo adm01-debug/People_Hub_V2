@@ -1,12 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useAnnounce, useAnnounceError } from "@/hooks/useAnnounce";
 import type { Objective, ObjectiveScope, KRUpdate } from "./objectives.types";
 
 export function useObjectiveMutations() {
   const { user } = useAuth();
   const announce = useAnnounce();
+  const announceError = useAnnounceError();
 
   const createObjective = async (input: {
     title: string;

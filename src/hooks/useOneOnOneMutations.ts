@@ -2,12 +2,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useAnnounce, useAnnounceError } from "@/hooks/useAnnounce";
 import type { OneOnOne } from "./oneonone.types";
 
 export function useOneOnOneMutations() {
   const { user } = useAuth();
   const announce = useAnnounce();
+  const announceError = useAnnounceError();
 
   const createMeeting = async (input: {
     report_id: string;
