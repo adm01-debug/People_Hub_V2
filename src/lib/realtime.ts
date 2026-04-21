@@ -28,11 +28,13 @@ export type RealtimeStatus =
 const BASE_DELAY_MS = 1000;
 const MAX_DELAY_MS = 30000;
 const MAX_ATTEMPTS = 10;
+const WARN_THROTTLE_MS = 60_000;
 
 interface ReconnectState {
   attempts: number;
   timer: ReturnType<typeof setTimeout> | null;
   disposed: boolean;
+  lastWarnAt: number;
 }
 
 const reconnectState = new Map<string, ReconnectState>();
@@ -40,7 +42,7 @@ const reconnectState = new Map<string, ReconnectState>();
 function getState(name: string): ReconnectState {
   let s = reconnectState.get(name);
   if (!s) {
-    s = { attempts: 0, timer: null, disposed: false };
+    s = { attempts: 0, timer: null, disposed: false, lastWarnAt: 0 };
     reconnectState.set(name, s);
   }
   return s;
@@ -104,14 +106,19 @@ function connect(
     if (status === "SUBSCRIBED") {
       const s = getState(name);
       s.attempts = 0;
+      s.lastWarnAt = 0;
     }
     if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
       const s = getState(name);
       const nextAttempt = s.attempts + 1;
-      console.warn(
-        `[${name}] realtime ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})`,
-        err,
-      );
+      const now = Date.now();
+      if (now - s.lastWarnAt >= WARN_THROTTLE_MS) {
+        console.warn(
+          `[${name}] realtime ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})`,
+          err,
+        );
+        s.lastWarnAt = now;
+      }
       // Release the dead channel without invoking the dispose interceptor.
       try {
         void origUnsub();
