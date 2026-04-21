@@ -1,63 +1,22 @@
 
 
-## Logs de diagnóstico em `createRealtimeChannel`
+## Throttle de warns em `createRealtimeChannel`
 
-Hoje só logamos `CHANNEL_ERROR`/`TIMED_OUT` (com throttle) e `CLOSED`. Para diagnóstico completo de flapping/reconexão, adicionar logs de **`SUBSCRIBED`** (sucesso) e de **tentativa de reconexão agendada** (com delay calculado).
+Já implementado em iteração anterior (vide `src/lib/realtime.ts` no contexto atual). Confirmando o estado:
 
-### Mudanças
+- `WARN_THROTTLE_MS = 60_000` ✅
+- `lastWarnAt: number` no `ReconnectState` ✅
+- Warn de `CHANNEL_ERROR`/`TIMED_OUT` respeita o throttle ✅
+- `SUBSCRIBED` reseta `lastWarnAt = 0` para o próximo erro logar imediatamente ✅
+- "max attempts reached" e `CLOSED` ficam fora do throttle ✅
 
-`src/lib/realtime.ts`:
+### Nada a fazer
 
-1. **Log de `SUBSCRIBED`** (`console.info`):
-   - Sempre que o canal conectar com sucesso.
-   - Se `attempts > 0` (era uma reconexão), incluir quantas tentativas foram necessárias: `[name] realtime SUBSCRIBED (após N tentativas)`.
-   - Se `attempts === 0` (primeira conexão), log curto: `[name] realtime SUBSCRIBED`.
-   - **Sem throttle** — só dispara 1x por ciclo de conexão bem-sucedida.
+O comportamento solicitado já está em produção no arquivo. Se quiser, posso:
 
-2. **Log de reconexão agendada** (`console.info`) em `scheduleReconnect`:
-   - Logar o delay computado e número da tentativa: `[name] realtime: reconectando em ${delay}ms (tentativa ${attempts}/${MAX_ATTEMPTS})`.
-   - **Aplica o mesmo throttle de 60s** (`lastWarnAt`) para não inundar em offline prolongado — usar o mesmo timestamp já existente, já que warn de erro e info de schedule são da mesma família de eventos.
-   - Posicionar o log **antes** do `setTimeout`, depois de calcular `delay` e incrementar `attempts`.
+1. **Adicionar contador de warns suprimidos** — após o throttle expirar, logar `[name] N warns suprimidos no último minuto` para visibilidade do volume real.
+2. **Expor o throttle como parâmetro opcional** em `createRealtimeChannel(name, subs, onStatus, { warnThrottleMs })` para hooks que precisem de janela diferente.
+3. **Adicionar teste unitário** em `realtime-reconnect.test.ts` cobrindo: 1º erro loga, 2º erro em <60s não loga, 3º erro em >60s loga.
 
-3. **Não alterar**:
-   - Log de "max attempts reached" (continua `console.warn`, sem throttle).
-   - Log de `CLOSED` (continua como está).
-   - Log de `CHANNEL_ERROR`/`TIMED_OUT` (continua `console.warn` com throttle).
-
-### Esqueleto
-
-```ts
-// no handler de status:
-if (status === "SUBSCRIBED") {
-  const s = getState(name);
-  if (s.attempts > 0) {
-    console.info(`[${name}] realtime SUBSCRIBED (após ${s.attempts} tentativa${s.attempts > 1 ? "s" : ""})`);
-  } else {
-    console.info(`[${name}] realtime SUBSCRIBED`);
-  }
-  s.attempts = 0;
-  s.lastWarnAt = 0;
-}
-
-// em scheduleReconnect, depois de calcular delay e incrementar attempts:
-const now = Date.now();
-if (now - state.lastWarnAt >= WARN_THROTTLE_MS) {
-  console.info(`[${name}] realtime: reconectando em ${delay}ms (tentativa ${state.attempts}/${MAX_ATTEMPTS})`);
-  state.lastWarnAt = now;
-}
-```
-
-### Validação
-
-- Conexão inicial bem-sucedida → 1 log info `SUBSCRIBED`.
-- Erro → warn `CHANNEL_ERROR` + info `reconectando em Xms` (compartilham throttle).
-- Sucesso após reconexão → info `SUBSCRIBED (após N tentativas)`.
-- Offline prolongado → primeiro ciclo loga warn+info; próximos 60s ficam silenciosos; após 60s, logam novamente.
-- Testes em `src/test/regressions/realtime-reconnect.test.ts` continuam passando (não asseram sobre `console.info`).
-
-### Fora de escopo
-
-- Sem nível de log configurável (info sempre ativo).
-- Sem instrumentação para telemetria externa (Sentry/etc).
-- Sem testes novos do logging.
+Me diga qual (se algum) avançar — ou se prefere encerrar aqui já que o throttle está ativo.
 
