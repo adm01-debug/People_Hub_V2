@@ -1,77 +1,51 @@
 
 
-## Validação manual de dedupe em feedbacks reais
+## Teste vitest: cooldown client-side com mensagens diferentes vs idênticas
 
-### Objetivo
+### Estado atual
 
-Confirmar no banco que o dedupe (cooldown 5s client-side + 60s server-side em `notify_user`) se comporta corretamente em fluxo real de feedbacks:
+`src/hooks/__tests__/useNotifications.cooldown.test.ts` já cobre:
+- 1ª chamada dispara RPC
+- 2ª idêntica em <5s bloqueia
+- Após 5s passa de novo
+- Chave diferente (`message`) não bloqueia
+- Toast mostrado no bloqueio / suprimido com `silent`
 
-1. 2 feedbacks com mensagens **diferentes** ao mesmo destinatário em rajada → **2 notificações**.
-2. 2 feedbacks com mensagens **idênticas** ao mesmo destinatário em rajada → **1 notificação**.
+E `useNotifications.cooldown-flows.test.ts` cobre rajadas reais (reações, KR, isolamento por usuário).
 
-### Pré-requisito de código
+O cenário pedido — "mensagens diferentes geram 2 RPCs; idênticas em rajada geram 1" no contexto de **feedback recém-criado** (`type: "feedback"`, `title: "Você recebeu um novo feedback"`, mesma `userId` destinatário) — não está explicitamente coberto como suite dedicada. Vale criar para espelhar 1:1 o roteiro de validação manual do plano anterior e travar a regressão.
 
-Hoje, ao criar um feedback (`useFeedbacks.createFeedback`), **não há chamada a `createNotification`** — o destinatário nunca é notificado. Então o teste "envie 2 feedbacks e confirme notificações" não pode ser executado sem antes ligar o destinatário ao pipeline de notificação.
+### Mudança (1 arquivo novo)
 
-### Mudança (1 arquivo)
+**`src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts`**
 
-**`src/hooks/useFeedbacks.ts`** — após o INSERT bem-sucedido em `feedbacks`, disparar:
+Mesma infra dos testes existentes (mock `supabase.rpc` + `sonner`, `vi.useFakeTimers`, `loadFresh()` com `vi.resetModules()` para limpar o `Map` de cooldown entre cenários).
 
-```ts
-import { createNotification } from "@/hooks/useNotifications";
+4 casos focados no fluxo de feedback:
 
-// dentro de createFeedback, logo após o insert ok e quando to_id !== from_id:
-await createNotification({
-  userId: insertedFeedback.to_id,
-  type: "feedback",
-  title: "Você recebeu um novo feedback",
-  message: feedbackMessagePreview, // primeiros ~120 chars do feedback
-  link: `/feedback?highlight=${insertedFeedback.id}`,
-  silent: true, // não mostrar toast de cooldown ao remetente
-});
-```
+1. **2 mensagens diferentes ao mesmo destinatário em rajada → 2 RPCs**
+   - `message: "Ótima entrega no projeto X"` → 200ms → `message: "Excelente colaboração na reunião"`.
+   - Expect: `rpcMock` chamado 2x, ambos com `_type: "feedback"`, `_user_id` igual, `_message` distintos.
 
-- Usar `silent: true`: o remetente não deve ver o toast "Notificação já enviada recentemente" — esse toast faz sentido em ações UI explícitas (reagir), não em criação de feedback.
-- `message` deduplicado por conteúdo: garante que feedbacks com texto diferente passem e idênticos sejam bloqueados, exatamente o comportamento que vamos testar.
-- Pular se `to_id === from_id` (auto-feedback não notifica).
+2. **2 mensagens idênticas ao mesmo destinatário em rajada → 1 RPC**
+   - `message: "Bom trabalho na demo"` → 1000ms → mesma `message`.
+   - Expect: `rpcMock` chamado 1x; toast.info chamado 1x (cooldown ativou).
 
-### Roteiro de validação
+3. **Idênticas com `silent: true` (fluxo real do `useFeedbacks`) → 1 RPC, 0 toasts**
+   - Reproduz exatamente o payload que `useFeedbacks.sendFeedback` monta.
+   - Expect: `rpcMock` 1x, `toast.info` 0x (silent suprime).
 
-Após o ajuste estar em produção (preview), executar via UI logado como usuário A com destinatário usuário B:
-
-**Cenário 1 — mensagens diferentes (esperado: 2 notificações)**
-1. Abrir `/feedback`, formulário "Enviar Feedback".
-2. Selecionar B, tipo "praise", mensagem `"Ótima entrega no projeto X"`. Enviar.
-3. Sem recarregar, mudar mensagem para `"Excelente colaboração na reunião"`. Enviar.
-4. Verificar via SQL (read-only): 
-   ```sql
-   SELECT id, title, message, created_at 
-   FROM notifications 
-   WHERE user_id = '<B_id>' AND type = 'feedback' 
-   ORDER BY created_at DESC LIMIT 5;
-   ```
-   Esperado: **2 linhas** distintas nos últimos 30 segundos.
-
-**Cenário 2 — mensagens idênticas (esperado: 1 notificação)**
-1. Aguardar >60s para limpar a janela do dedupe server-side.
-2. Enviar 2 feedbacks consecutivos para B com mensagem **exatamente igual** (`"Bom trabalho na demo"`).
-3. Verificar com a mesma query: **apenas 1 linha** nova; a 2ª chamada foi bloqueada (5s client-side se <5s; 60s server-side se entre 5s e 60s).
-
-### Observações
-
-- O cooldown client-side (5s) intercepta no browser do remetente; se ele esperar >5s mas <60s, a 2ª chamada vai ao servidor mas é bloqueada pelo dedupe interno do `notify_user`. Em ambos casos o resultado final é "1 notificação", o que é o que o teste verifica.
-- O dedupe usa `(user_id, type, title, message)`: como `title` é fixo (`"Você recebeu um novo feedback"`) e `message` carrega o texto do feedback, mensagens diferentes geram chaves diferentes — passa; idênticas geram mesma chave — bloqueia.
-- Toast "Notificação já enviada recentemente" **não aparecerá** porque usamos `silent: true`. Isso é intencional: a confirmação do dedupe é via consulta ao banco, não via UI do remetente.
+4. **Mesma mensagem para destinatários diferentes → 2 RPCs**
+   - Garante que a chave do cooldown inclui `userId` (B vs C recebem separadamente).
 
 ### Não escopo
 
-- Não notificar reações (curtir/descurtir) neste passo — escopo do plano anterior, ainda pendente.
-- Não criar teste vitest novo para esse fluxo — o cooldown já tem cobertura unitária; este é um teste de integração manual.
-- Não alterar `notify_user` nem `createNotification`.
+- Não duplicar casos já cobertos em `cooldown.test.ts` (chave diferente genérica, retorno após 5s).
+- Não testar dedupe server-side de 60s do `notify_user` (escopo SQL, fora do client).
+- Não tocar código de produção — `useNotifications.ts` e `useFeedbacks.ts` permanecem intocados.
 
-### Validação técnica
+### Validação
 
-- `npm run build` sem erros TS.
-- Console limpo no `/feedback` ao enviar.
-- Linha extra em `useFeedbacks.ts` cercada por try/catch ou ignorando erro silenciosamente para não quebrar o fluxo de criação se a notificação falhar.
+- `npx vitest run src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts` → 4 testes verdes.
+- `npx vitest run` → suíte completa sem regressão.
 
