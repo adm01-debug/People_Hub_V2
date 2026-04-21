@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   DndContext,
   PointerSensor,
@@ -13,8 +13,10 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { Trash2 } from "lucide-react";
 import { CommandGroup } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { MAX_PINNED_ITEMS } from "@/hooks/usePinnedSearches";
 import { SortablePinnedRow } from "./SortablePinnedRow";
@@ -30,15 +32,23 @@ interface PinnedSectionProps {
   onSelect: (item: PinnableItem) => void;
   onTogglePin: (item: PinnableItem) => void;
   onReorder: (fromId: string, fromKind: RecentKind, toId: string, toKind: RecentKind) => void;
+  onClearAll: () => void;
 }
 
-export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: PinnedSectionProps) {
+export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClearAll }: PinnedSectionProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
   const announce = useAnnounce();
+  const [confirming, setConfirming] = useState(false);
+
+  useEffect(() => {
+    if (!confirming) return;
+    const t = setTimeout(() => setConfirming(false), 3000);
+    return () => clearTimeout(t);
+  }, [confirming]);
 
   const pinnedIds = useMemo(() => items.map((it) => `${it.kind}:${it.id}`), [items]);
   const announcements = useMemo(
@@ -56,6 +66,18 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: Pinne
     onReorder(fromRest.join(":"), fromKind as RecentKind, toRest.join(":"), toKind as RecentKind);
   };
 
+  const handleClear = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+    const n = items.length;
+    onClearAll();
+    announce(`${n} favoritos removidos`);
+    setConfirming(false);
+  };
+
   const atLimit = items.length >= MAX_PINNED_ITEMS;
 
   return (
@@ -63,13 +85,32 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: Pinne
       heading={
         <span className="flex items-center justify-between gap-2">
           <span>Fixados</span>
-          <Badge
-            variant={atLimit ? "destructive" : "secondary"}
-            className="h-4 px-1.5 text-[10px] font-normal"
-            aria-label={`${items.length} de ${MAX_PINNED_ITEMS} itens fixados${atLimit ? ", limite atingido" : ""}`}
-          >
-            {items.length} / {MAX_PINNED_ITEMS}
-          </Badge>
+          <span className="flex items-center gap-2">
+            <Badge
+              variant={atLimit ? "destructive" : "secondary"}
+              className="h-4 px-1.5 text-[10px] font-normal"
+              aria-label={`${items.length} de ${MAX_PINNED_ITEMS} itens fixados${atLimit ? ", limite atingido" : ""}`}
+            >
+              {items.length} / {MAX_PINNED_ITEMS}
+            </Badge>
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={handleClear}
+              aria-label={
+                confirming
+                  ? `Confirmar remoção de ${items.length} fixados`
+                  : "Limpar todos os fixados"
+              }
+              className={cn(
+                "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-normal transition-colors hover:bg-muted",
+                confirming && "text-destructive hover:bg-destructive/10",
+              )}
+            >
+              <Trash2 className="h-3 w-3" />
+              {confirming ? "Confirmar?" : "Limpar"}
+            </button>
+          </span>
         </span>
       }
     >
