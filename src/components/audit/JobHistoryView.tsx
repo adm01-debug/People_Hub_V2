@@ -58,6 +58,68 @@ function formatAbsolute(ts: string): string {
   }
 }
 
+const WINDOW_LABELS: Record<string, string> = {
+  "60": "vs. 1h anterior",
+  "360": "vs. 6h anteriores",
+  "1440": "vs. 24h anteriores",
+  "10080": "vs. 7 dias anteriores",
+};
+
+interface DeltaInfo {
+  pct: number | null;
+  direction: "up" | "down" | "flat";
+}
+
+function computeDelta(current: number, previous: number): DeltaInfo {
+  if (previous <= 0 || !isFinite(previous)) return { pct: null, direction: "flat" };
+  const pct = ((current - previous) / previous) * 100;
+  const direction = Math.abs(pct) < 1 ? "flat" : pct > 0 ? "up" : "down";
+  return { pct, direction };
+}
+
+function DeltaBadge({
+  delta,
+  goodWhenDown = true,
+  windowLabel,
+}: {
+  delta: DeltaInfo;
+  goodWhenDown?: boolean;
+  windowLabel: string;
+}) {
+  if (delta.pct === null) {
+    return <p className="text-[11px] text-muted-foreground mt-1">Sem dados {windowLabel}</p>;
+  }
+  const Icon = delta.direction === "up" ? ArrowUp : delta.direction === "down" ? ArrowDown : Minus;
+  const isImprovement =
+    delta.direction === "flat"
+      ? null
+      : goodWhenDown
+        ? delta.direction === "down"
+        : delta.direction === "up";
+  const significant = Math.abs(delta.pct) >= 10;
+  const colorClass =
+    isImprovement === null
+      ? "text-muted-foreground"
+      : isImprovement
+        ? "text-green-600 dark:text-green-500"
+        : significant
+          ? "text-destructive"
+          : "text-amber-600 dark:text-amber-500";
+  const sign = delta.pct > 0 ? "+" : "";
+  return (
+    <p
+      className={cn("text-[11px] mt-1 flex items-center gap-0.5 font-medium", colorClass)}
+      aria-label={`Variação ${windowLabel}: ${sign}${delta.pct.toFixed(1)} por cento`}
+    >
+      <Icon className="h-3 w-3" aria-hidden="true" />
+      <span>
+        {sign}
+        {delta.pct.toFixed(1)}% {windowLabel}
+      </span>
+    </p>
+  );
+}
+
 export function JobHistoryView() {
   const [searchParams, setSearchParams] = useSearchParams();
   const jobidParam = searchParams.get("jobid");
