@@ -32,9 +32,22 @@ export default tseslint.config(
           message: "Do not wrap Recharts axes in forwardRef — parents (e.g. <Radar>) locate axes by type identity. Use them directly from 'recharts'.",
         },
       ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "recharts",
+              importNames: ["CartesianGrid", "PolarGrid"],
+              message: "Import CartesianGrid/PolarGrid from '@/components/charts/recharts-fixes' instead — the wrappers silence the React 'Function components cannot be given refs' warning. Axes (XAxis/YAxis/PolarAngleAxis/PolarRadiusAxis) must still be imported directly from 'recharts'.",
+            },
+          ],
+        },
+      ],
     },
   },
   {
+    // recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them.
     files: ["src/components/charts/recharts-fixes.tsx"],
     rules: {
       "no-restricted-syntax": [
