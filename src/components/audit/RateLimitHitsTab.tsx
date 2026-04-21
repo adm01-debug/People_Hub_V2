@@ -92,6 +92,29 @@ const PERIOD_OPTIONS: { value: RateLimitHitsPeriod; label: string }[] = [
 
 const VALID_PERIODS: RateLimitHitsPeriod[] = ["all", "1h", "today", "7d", "30d"];
 
+type SortKey = "recent" | "oldest" | "most_hits" | "least_hits";
+
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "recent", label: "Mais recentes" },
+  { value: "oldest", label: "Mais antigos" },
+  { value: "most_hits", label: "Mais hits" },
+  { value: "least_hits", label: "Menos hits" },
+];
+
+function sortKeyToParams(key: SortKey): { sortBy: RateLimitHitsSortBy; sortDir: RateLimitHitsSortDir } {
+  switch (key) {
+    case "oldest":
+      return { sortBy: "created_at", sortDir: "asc" };
+    case "most_hits":
+      return { sortBy: "hit_count", sortDir: "desc" };
+    case "least_hits":
+      return { sortBy: "hit_count", sortDir: "asc" };
+    case "recent":
+    default:
+      return { sortBy: "created_at", sortDir: "desc" };
+  }
+}
+
 function isValidIsoDate(value: string): boolean {
   const d = new Date(value);
   return !Number.isNaN(d.getTime());
