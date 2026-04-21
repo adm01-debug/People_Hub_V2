@@ -16,7 +16,13 @@ interface RateLimitHitsSummaryCardProps {
 }
 
 export function RateLimitHitsSummaryCard({ onFilterRecipient, reloadKey }: RateLimitHitsSummaryCardProps) {
-  const { topRecipient, hourlyBuckets, loading, error, isAdmin, reload } = useRateLimitHitsSummary();
+  const { topRecipient: realTopRecipient, hourlyBuckets, loading, error, isAdmin, reload } = useRateLimitHitsSummary();
+  const [simulateMissingProfile, setSimulateMissingProfile] = useState(false);
+
+  const topRecipient = useMemo(() => {
+    if (!simulateMissingProfile || !realTopRecipient) return realTopRecipient;
+    return { ...realTopRecipient, recipient_name: null, recipient_email: null };
+  }, [simulateMissingProfile, realTopRecipient]);
 
   // Reload when parent signals (e.g. user clicked "Atualizar")
   useMemo(() => {
