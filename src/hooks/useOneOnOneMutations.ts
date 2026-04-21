@@ -56,8 +56,13 @@ export function useOneOnOneMutations() {
 
   const deleteMeeting = async (id: string) => {
     const { error } = await supabase.from("one_on_ones").delete().eq("id", id);
-    if (error) toast.error("Erro ao remover", { description: error.message });
-    else toast.success("1:1 removida");
+    if (error) {
+      toast.error("Erro ao remover", { description: error.message });
+      announce("Erro ao remover 1:1", "assertive");
+    } else {
+      toast.success("1:1 removida");
+      setTimeout(() => announce("Reunião 1:1 removida", "assertive"), 120);
+    }
   };
 
   const addTopic = async (meeting_id: string, title: string) => {
