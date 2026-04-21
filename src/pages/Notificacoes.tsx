@@ -47,27 +47,14 @@ export default function Notificacoes() {
   const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
   const [category, setCategory] = useState<Category>("all");
   const [query, setQuery] = useState("");
-  const [readFilter, setReadFilter] = useState<ReadFilter>("all");
+  const [unreadOnly, setUnreadOnly] = useState(false);
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  // Status counts: apply category + search, ignore status
-  const statusCounts = useMemo(() => {
-    const base = notifications.filter(
-      (n) => (category === "all" || categoryOf(n.type) === category) && matchesQuery(n, normalizedQuery),
-    );
-    return {
-      all: base.length,
-      unread: base.filter((n) => !n.read).length,
-      read: base.filter((n) => n.read).length,
-    };
-  }, [notifications, category, normalizedQuery]);
-
-  // Category counts: apply status + search, ignore category
+  // Category counts: apply unreadOnly + search, ignore category
   const categoryCounts = useMemo(() => {
     const base = notifications.filter((n) => {
-      if (readFilter === "unread" && n.read) return false;
-      if (readFilter === "read" && !n.read) return false;
+      if (unreadOnly && n.read) return false;
       return matchesQuery(n, normalizedQuery);
     });
     return {
@@ -77,17 +64,25 @@ export default function Notificacoes() {
       evaluation: base.filter((n) => categoryOf(n.type) === "evaluation").length,
       other: base.filter((n) => categoryOf(n.type) === "other").length,
     };
-  }, [notifications, readFilter, normalizedQuery]);
+  }, [notifications, unreadOnly, normalizedQuery]);
+
+  const unreadCountInScope = useMemo(
+    () => notifications.filter(
+      (n) => !n.read
+        && (category === "all" || categoryOf(n.type) === category)
+        && matchesQuery(n, normalizedQuery),
+    ).length,
+    [notifications, category, normalizedQuery],
+  );
 
   const filtered = useMemo(() => {
     return notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
-      if (readFilter === "unread" && n.read) return false;
-      if (readFilter === "read" && !n.read) return false;
+      if (unreadOnly && n.read) return false;
       if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
-  }, [notifications, category, readFilter, normalizedQuery]);
+  }, [notifications, category, unreadOnly, normalizedQuery]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
@@ -145,25 +140,13 @@ export default function Notificacoes() {
                 aria-label="Buscar notificações"
               />
             </div>
-            <ToggleGroup
-              type="single"
-              value={readFilter}
-              onValueChange={(v) => v && setReadFilter(v as ReadFilter)}
-              variant="outline"
-              size="sm"
-              className="shrink-0 justify-start"
-              aria-label="Filtrar por status de leitura"
-            >
-              <ToggleGroupItem value="all" aria-label={`Mostrar todas — ${statusCounts.all} notificações`}>
-                Todas {renderCountBadge(statusCounts.all)}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="unread" aria-label={`Mostrar não lidas — ${statusCounts.unread} notificações`}>
-                Não lidas {renderCountBadge(statusCounts.unread)}
-              </ToggleGroupItem>
-              <ToggleGroupItem value="read" aria-label={`Mostrar lidas — ${statusCounts.read} notificações`}>
-                Lidas {renderCountBadge(statusCounts.read)}
-              </ToggleGroupItem>
-            </ToggleGroup>
+            <div className="flex items-center gap-2 shrink-0">
+              <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
+              <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
+                Apenas não lidas
+                {unreadOnly && renderCountBadge(unreadCountInScope)}
+              </Label>
+            </div>
           </div>
 
           <Tabs value={category} onValueChange={(v) => setCategory(v as Category)}>
