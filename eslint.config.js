@@ -31,6 +31,14 @@ export default tseslint.config(
           selector: "VariableDeclarator[id.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/] CallExpression[callee.name='forwardRef']",
           message: "Do not wrap Recharts axes in forwardRef — parents (e.g. <Radar>) locate axes by type identity. Use them directly from 'recharts'.",
         },
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=1] > MemberExpression.arguments[property.name=/^(start_date|end_date|due_date)$/]",
+          message: "Não use `new Date(x.start_date|end_date|due_date)` — colunas Postgres `date` (YYYY-MM-DD) sofrem shift de fuso. Use `parseLocalDate(x.start_date)` de `@/lib/dates`.",
+        },
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=1] > MemberExpression.arguments[computed=true][property.value=/^(start_date|end_date|due_date)$/]",
+          message: "Não use `new Date(x[\"start_date\"|\"end_date\"|\"due_date\"])` — colunas Postgres `date` (YYYY-MM-DD) sofrem shift de fuso. Use `parseLocalDate(...)` de `@/lib/dates`.",
+        },
       ],
       "no-restricted-imports": [
         "error",
