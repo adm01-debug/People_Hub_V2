@@ -28,7 +28,8 @@ export function useCronJobHistory(options: { jobid: number | null; minutes?: num
       return;
     }
     setLoading(true);
-    const { data, error } = await supabase.rpc("get_cron_job_history", { _jobid: jobid, _minutes: minutes });
+    // Fetch double the window so the component can split current vs previous period for comparison.
+    const { data, error } = await supabase.rpc("get_cron_job_history", { _jobid: jobid, _minutes: minutes * 2 });
     if (error) {
       console.warn("useCronJobHistory error:", error.message);
       setError(error.message);
