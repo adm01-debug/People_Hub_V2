@@ -57,6 +57,19 @@ export function RateLimitHitsTab() {
   const { entries, loading, error, isAdmin, reload } = useRateLimitHits({ limit: 100 });
 
   if (!isAdmin) {
+    return (
+      <Card className="shadow-card">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5" />
+            Limites de notificação atingidos
+          </CardTitle>
+          <CardDescription>Apenas administradores podem visualizar este registro.</CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
   return (
     <Card className="shadow-card">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
