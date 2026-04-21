@@ -14,7 +14,8 @@ export interface CleanupRecentRun {
 }
 
 export function useCleanupRecentRuns(minutes: number = 60, autoRefreshMs = 60_000) {
-  const { isAdmin } = useAuth();
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole("admin");
   const [entries, setEntries] = useState<CleanupRecentRun[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

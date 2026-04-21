@@ -135,14 +135,15 @@ export function CleanupRecentDurationCard() {
           <div className="flex items-center gap-2">
             <NativeSelect
               value={String(minutes)}
-              onChange={(e) => setMinutes(Number(e.target.value))}
-              className="w-32"
+              onValueChange={(v) => setMinutes(Number(v))}
+              className="w-40"
               aria-label="Janela em minutos"
-            >
-              <option value="30">Últimos 30 min</option>
-              <option value="60">Últimos 60 min</option>
-              <option value="180">Últimos 180 min</option>
-            </NativeSelect>
+              options={[
+                { value: "30", label: "Últimos 30 min" },
+                { value: "60", label: "Últimos 60 min" },
+                { value: "180", label: "Últimos 180 min" },
+              ]}
+            />
             <Button variant="outline" size="sm" onClick={() => void reload()} disabled={loading}>
               <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
               Atualizar
