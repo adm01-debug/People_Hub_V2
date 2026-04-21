@@ -23,7 +23,7 @@ function timeAgo(ts: number) {
 export function SyncStatusBadge({ status, lastSyncedAt, onRetry }: SyncStatusBadgeProps) {
   const config = {
     synced: {
-      Icon: CloudCheck,
+      Icon: Check,
       label: "Sincronizado",
       classes: "bg-success/10 text-success border-success/20",
       tooltip: lastSyncedAt
@@ -46,7 +46,7 @@ export function SyncStatusBadge({ status, lastSyncedAt, onRetry }: SyncStatusBad
       pulse: false,
     },
     error: {
-      Icon: CloudAlert,
+      Icon: AlertTriangle,
       label: "Erro",
       classes: "bg-destructive/10 text-destructive border-destructive/20",
       tooltip: "Erro ao sincronizar · clique para tentar novamente",
