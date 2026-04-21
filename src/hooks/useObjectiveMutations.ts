@@ -31,7 +31,7 @@ export function useObjectiveMutations() {
     });
     if (error) {
       toast({ title: "Erro ao criar objetivo", description: error.message, variant: "destructive" });
-      announce("Erro ao criar objetivo", "assertive");
+      announceError("Erro ao criar objetivo");
       return;
     }
     toast({ title: "Objetivo criado!" });
@@ -50,7 +50,7 @@ export function useObjectiveMutations() {
     const { error } = await supabase.from("objectives").delete().eq("id", id);
     if (error) {
       toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
-      announce("Erro ao excluir objetivo", "assertive");
+      announceError("Erro ao excluir objetivo");
     } else {
       toast({ title: "Objetivo excluído" });
       setTimeout(() => announce("Objetivo excluído", "assertive"), 120);
@@ -75,7 +75,7 @@ export function useObjectiveMutations() {
     });
     if (error) {
       toast({ title: "Erro ao criar Key Result", description: error.message, variant: "destructive" });
-      announce("Erro ao criar Key Result", "assertive");
+      announceError("Erro ao criar Key Result");
     } else {
       toast({ title: "Key Result criado!" });
       setTimeout(() => announce("Key Result criado", "assertive"), 120);
@@ -103,7 +103,7 @@ export function useObjectiveMutations() {
     });
     if (insertErr) {
       toast({ title: "Erro ao registrar atualização", description: insertErr.message, variant: "destructive" });
-      announce("Erro ao atualizar progresso", "assertive");
+      announceError("Erro ao atualizar progresso");
       return;
     }
     const { error: updErr } = await supabase
@@ -112,7 +112,7 @@ export function useObjectiveMutations() {
       .eq("id", input.kr_id);
     if (updErr) {
       toast({ title: "Erro ao atualizar progresso", description: updErr.message, variant: "destructive" });
-      announce("Erro ao atualizar progresso", "assertive");
+      announceError("Erro ao atualizar progresso");
       return;
     }
     toast({ title: "Progresso atualizado!" });

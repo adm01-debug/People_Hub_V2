@@ -35,7 +35,7 @@ export function usePDIMutations() {
       });
       if (error) {
         toast({ title: "Erro ao criar PDI", description: error.message, variant: "destructive" });
-        announce("Erro ao criar plano", "assertive");
+        announceError("Erro ao criar plano");
         return false;
       }
       toast({ title: "PDI criado!", description: "Adicione ações para começar." });
@@ -70,7 +70,7 @@ export function usePDIMutations() {
     const { error } = await supabase.from("pdi_plans").delete().eq("id", id);
     if (error) {
       toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
-      announce("Erro ao excluir plano PDI", "assertive");
+      announceError("Erro ao excluir plano PDI");
       return false;
     }
     toast({ title: "PDI excluído" });
@@ -88,7 +88,7 @@ export function usePDIMutations() {
       });
       if (error) {
         toast({ title: "Erro ao criar ação", description: error.message, variant: "destructive" });
-        announce("Erro ao adicionar ação", "assertive");
+        announceError("Erro ao adicionar ação");
         return false;
       }
       setTimeout(() => announce("Ação adicionada ao plano PDI", "assertive"), 120);
@@ -114,7 +114,7 @@ export function usePDIMutations() {
     const { error } = await supabase.from("pdi_actions").delete().eq("id", actionId);
     if (error) {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
-      announce("Erro ao excluir ação", "assertive");
+      announceError("Erro ao excluir ação");
       return false;
     }
     setTimeout(() => announce("Ação excluída", "assertive"), 120);

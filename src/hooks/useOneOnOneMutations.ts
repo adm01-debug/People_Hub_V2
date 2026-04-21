@@ -25,7 +25,7 @@ export function useOneOnOneMutations() {
     });
     if (error) {
       toast.error("Erro ao agendar", { description: error.message });
-      announce("Erro ao agendar 1:1", "assertive");
+      announceError("Erro ao agendar 1:1");
       return;
     }
     await createNotification({
@@ -58,7 +58,7 @@ export function useOneOnOneMutations() {
     const { error } = await supabase.from("one_on_ones").delete().eq("id", id);
     if (error) {
       toast.error("Erro ao remover", { description: error.message });
-      announce("Erro ao remover 1:1", "assertive");
+      announceError("Erro ao remover 1:1");
     } else {
       toast.success("1:1 removida");
       setTimeout(() => announce("Reunião 1:1 removida", "assertive"), 120);
