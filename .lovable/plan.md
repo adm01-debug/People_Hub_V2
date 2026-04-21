@@ -1,48 +1,44 @@
 
 
-## Filtros "Vencidos" / "Próximos do prazo" no Catálogo de Treinamentos
+## QA manual: criar pesquisa de Clima com `end_date` amanhã e validar exibição sem shift de fuso
 
-Adicionar barra de filtros acima do grid do Catálogo permitindo segmentar por status de prazo.
+Validar fim-a-fim que o pipeline `toLocalDateString` (no `SurveyForm`) → coluna `date` no Postgres → `formatLocalDateBR` (no `SurveyCard`) preserva a data informada pelo usuário, sem o shift clássico de UTC-3 (America/Sao_Paulo).
 
-### Filtros
+### Passos de execução
 
-- **Todos** (default)
-- **Vencidos** — `due_date < hoje` e matrícula ≠ `completed` (ou sem matrícula)
-- **Próximos do prazo** — `due_date` entre hoje e hoje+7 dias, e matrícula ≠ `completed`
-- **Sem prazo** — `due_date` é `null`
-
-### Arquivo a editar
-
-`src/pages/Treinamentos.tsx`
-
-### Mudanças
-
-1. Novo estado `catalogFilter: 'all' | 'overdue' | 'soon' | 'no_due'` (default `'all'`).
-2. Helper local `filterByDue(list, filter)` usando `parseLocalDate` de `@/lib/dates` para comparar `due_date` (string `YYYY-MM-DD`) com hoje à meia-noite local — mesmo padrão já aplicado em `TrainingCard` para evitar shift de fuso.
-3. Computar contadores por filtro a partir de `trainings` (memoizado) para mostrar badge com contagem em cada botão.
-4. Renderizar barra de filtros (componente inline reaproveitando `Button` + `Badge`, padrão visual igual a `PinnedFilters`) **dentro** do `TabsContent value="catalog"`, acima do grid/skeleton.
-5. Aplicar `filterByDue(trainings, catalogFilter)` no `renderList` da aba Catálogo. Empty state ganha mensagem contextual ("Nenhum curso vencido", "Nenhum curso com prazo próximo", etc.).
-6. Texto do `TabsTrigger` continua mostrando o total geral (`trainings.length`) — os contadores filtrados ficam nos botões de filtro, não na aba.
-
-### A11y
-
-- `role="group"` + `aria-label="Filtrar catálogo por prazo"` no container.
-- `aria-pressed` nos botões.
-- Sem mudança nos demais comportamentos da aba.
+1. `browser--navigate_to_sandbox` → `/clima`.
+2. `browser--screenshot` para confirmar que a página carregou autenticada (se cair em `/auth`, parar e pedir login ao usuário — não preencher credenciais).
+3. Clicar em **"Nova Pesquisa"** (visível só para admin; se não aparecer, reportar e parar).
+4. Preencher:
+   - **Nome**: `QA fuso amanhã <timestamp curto>` (sufixo único para facilitar identificação e cleanup).
+   - **Início**: manter o default (hoje).
+   - **Término**: abrir o DatePicker e selecionar **amanhã**.
+5. Submeter ("Criar rascunho").
+6. Localizar o card recém-criado na aba **Pesquisas** e capturar `browser--screenshot`.
+7. Validar visualmente o texto **"Encerra em DD/MM/AAAA"** no `SurveyCard` — deve bater exatamente com a data de amanhã no fuso local (não o dia de hoje).
+8. Confirmação cruzada via `supabase--read_query`:
+   ```sql
+   select id, name, start_date, end_date, created_at
+   from public.climate_surveys
+   where name ilike 'QA fuso amanhã%'
+   order by created_at desc
+   limit 1;
+   ```
+   - `end_date` deve ser exatamente `YYYY-MM-DD` de amanhã (string pura, sem `T`/timezone).
 
 ### Critério de sucesso
 
-- Catálogo abre com **Todos** ativo e mesmo conteúdo de hoje.
-- Clicar em **Vencidos** mostra apenas cursos com badge vermelho do `TrainingCard` (consistência visual ↔ filtro).
-- Clicar em **Próximos do prazo** mostra cursos com badge âmbar/secondary (`due_date` ≤ hoje+7 e ≥ hoje).
-- Cursos `completed` pelo usuário atual não aparecem em Vencidos/Próximos (alinhado à lógica do badge).
-- Contadores nos botões refletem corretamente os totais.
-- Demais abas (Meus Cursos, Certificados, Analytics) **inalteradas**.
+- Card exibe `Encerra em <amanhã DD/MM/AAAA>` (não hoje, não depois de amanhã).
+- `end_date` no banco = `current_date + 1` (formato `YYYY-MM-DD`).
+- Nenhum erro no console relacionado a parsing de data.
 
-### Detalhes técnicos
+### Caso falhe
 
-- Usar `parseLocalDate(t.due_date)` (já existe em `src/lib/dates.ts`) — não usar `new Date(string)` direto.
-- "Hoje" calculado uma vez no `useMemo` com `new Date()` zerando hora via `setHours(0,0,0,0)`.
-- "Próximo do prazo" inclusivo: `dueDate >= today && dueDate <= today+7d`.
-- Filtro **não persiste** entre navegações nesta iteração (estado local). Se o usuário quiser persistência via URL, faremos em iteração separada.
+- **Card mostra "hoje"**: regressão em `toLocalDateString` (`SurveyForm.tsx:43`) ou `formatLocalDateBR` interpretando como UTC. Inspecionar `src/lib/dates.ts`.
+- **Card mostra "depois de amanhã"**: improvável; indicaria duplo shift. Inspecionar `parseLocalDate` (`src/lib/dates.ts:33`).
+- **`end_date` no banco difere de amanhã**: serialização errada no submit — inspecionar `SurveyForm.tsx:46`.
+
+### Cleanup
+
+- Pedir ao usuário para encerrar/excluir a pesquisa de teste pela própria UI (não há tool de delete em modo padrão de RLS, e a pesquisa fica em estado `draft`, sem impacto em métricas).
 
