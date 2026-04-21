@@ -1,31 +1,49 @@
 
 
-## Reorder por DnD no widget "Meus favoritos" do Dashboard
+## "+ Fixar" abre Cmd+K com query pré-preenchida e foco no input
 
-Adicionar drag-and-drop ao `PinnedShortcuts` no Dashboard, reaproveitando a infraestrutura já consolidada (`@dnd-kit` + `usePinnedSearches.reorder` + helpers de a11y). A ordem é compartilhada via `localStorage` `hr:pinned-searches:v1`, então qualquer mudança aqui aparece no Cmd+K e na tela `/configuracoes/favoritos` (após reload, dada a limitação intra-aba já documentada).
+Refinar o fluxo do botão "+ Fixar" no widget "Meus favoritos" para aceitar uma query inicial opcional e abrir o Cmd+K já com o texto digitado, reduzindo passos para o usuário.
 
-### Mudanças
+### Estado atual
 
-**1. `src/components/dashboard/PinnedShortcuts.tsx`** (refatorar)
-- Envolver o grid em `DndContext` + `SortableContext` (estratégia `rectSortingStrategy` para grid 2D).
-- Sensores: `PointerSensor` (8px ativação) + `KeyboardSensor` com `sortableKeyboardCoordinates`.
-- Handler `onDragEnd` calcula novo array via `arrayMove(items, oldIndex, newIndex)` e chama `reorder(newOrder)` do `usePinnedSearches`.
-- Reaproveitar `buildPinnedDndAnnouncements` + `pinnedScreenReaderInstructions` de `src/components/pinned/dndA11y.ts` para anúncios PT-BR.
-- Reaproveitar `useAnnounce` do `LiveAnnouncer`.
-- Extrair o card atual em sub-componente `SortableShortcutCard` que usa `useSortable({ id: ${kind}:${id} })`.
+- `PinnedShortcuts` tem botão `+ Fixar` que dispara `CustomEvent("hr:open-global-search")` sem payload.
+- `GlobalSearch` escuta o evento e chama `setOpen(true)`, abrindo o dialog vazio.
 
-**2. `SortableShortcutCard`** (novo, mesmo arquivo)
-- Recebe `item` + `onUnpin`.
-- Aplica `transform`/`transition` do `@dnd-kit/utilities` `CSS.Transform.toString`.
-- `opacity: 0.5` durante `isDragging` + `ring-2 ring-primary` para feedback visual.
-- **Layout**: adicionar handle de arrasto (`GripVertical`) no canto superior esquerdo do card, visível em hover/focus (mesma técnica do `X`). Botão `<button>` com `{...attributes} {...listeners}` e `aria-label="Reordenar {label}"`.
-- O `Link` continua envolvendo apenas o conteúdo (ícone + texto), **não** o handle nem o `X`, para evitar interferência do DnD com a navegação.
+### Mudança principal
 
-### Estrutura do card (resultado visual)
+Estender o evento para aceitar `detail.query?: string`. Quando presente, `GlobalSearch` pré-popula o input e o `CommandDialog` foca automaticamente, então o usuário já vê resultados filtrados sem digitar.
+
+### Onde adicionar o gatilho com query
+
+A solicitação pede "pré-selecionar o item que clico em Fixar", mas o widget atual só mostra itens **já fixados** (não há lista de itens fixáveis no Dashboard). Para entregar valor real, adicionar um **segundo ponto de entrada**: cards de entidades ao longo do app que abram o Cmd+K com o nome da entidade pré-preenchido.
+
+**Decisão pragmática nesta iteração**: focar no que existe hoje. O botão "+ Fixar" do widget continua abrindo Cmd+K vazio (não há contexto de item específico ali). A infra de `query` no evento fica pronta para ser reutilizada por qualquer card futuro (cards de colaborador, treinamento, etc.) que queira oferecer "Fixar este item" com um clique.
+
+**Adicionar agora um exemplo concreto de uso**: nos cards de **resultado da busca** dentro do próprio Cmd+K, o botão de pin já existe (`ResultsSection`). Esse fluxo já é 1-clique. O ganho real da query pré-preenchida é em cards **fora** do Cmd+K. Como nenhum card de página atual tem esse botão hoje, a iteração entrega:
+
+1. **Infra**: evento aceita `query` opcional.
+2. **Aplicação imediata**: nos cards do widget "Meus favoritos", **adicionar um botão alternativo "Fixar similar"** (ícone `Search` pequeno, hover) que abre o Cmd+K pré-preenchido com o `label` do item já fixado, facilitando achar e fixar itens parecidos (ex: outros colaboradores do mesmo time).
+
+### Arquivos editados
+
+| Arquivo | Mudança |
+|---|---|
+| `src/components/layout/GlobalSearch.tsx` | Listener do evento lê `e.detail?.query`; se presente, chama `setQuery(detail.query)` antes de `setOpen(true)`. Tipar como `CustomEvent<{ query?: string }>`. |
+| `src/components/dashboard/PinnedShortcuts.tsx` | (a) Botão `+ Fixar` do header continua sem query. (b) Em cada `SortableShortcutCard`, adicionar terceiro botão flutuante (`Search` icon) ao lado do `X`, `aria-label="Buscar itens similares a {label}"`, que dispara `new CustomEvent("hr:open-global-search", { detail: { query: item.label } })`. Visível apenas em `group-hover`/`focus-within` como os outros. |
+
+### Detalhes técnicos
+
+- Tipagem: declarar `interface OpenGlobalSearchDetail { query?: string }` e usar `CustomEvent<OpenGlobalSearchDetail>` no listener com `as unknown as` cast onde necessário.
+- `setQuery` já existe em `GlobalSearch` e o `CommandInput` é controlado por ele — pré-preencher antes de `setOpen(true)` garante que o cmdk filtre na primeira renderização.
+- Foco: `CommandDialog` foca o input automaticamente ao abrir (comportamento padrão `cmdk`). Não precisa de ref.
+- Evento sem `detail` continua funcionando (botão `+ Fixar` original) — `e.detail?.query` é `undefined` e `setQuery` não é chamado, mantendo string vazia.
+- `stopPropagation` + `preventDefault` no novo botão (mesma técnica do `X` e do handle de drag) para não ativar o `Link` pai nem iniciar drag.
+
+### Layout do card resultante
 
 ```
 ┌─────────────────────────┐
-│ ⋮⋮              ✕       │ ← handle (esq, hover) + unpin (dir, hover)
+│ ⋮⋮          🔍  ✕       │  ← handle, "buscar similar", desafixar (todos hover)
 │ ┌──┐                    │
 │ │🎯│                    │
 │ └──┘                    │
@@ -34,42 +52,21 @@ Adicionar drag-and-drop ao `PinnedShortcuts` no Dashboard, reaproveitando a infr
 └─────────────────────────┘
 ```
 
-- Handle e X só aparecem em `group-hover` / `focus-within`.
-- Card inteiro continua clicável via `Link` absoluto sobreposto OU mantendo `Link` como container com `stopPropagation` no handle e no X.
-- **Decisão**: manter `Link` como container atual; adicionar `e.preventDefault()` + `e.stopPropagation()` nos handlers do handle (mesma técnica já usada no `X`). O `pointer-events` durante o drag impede ativação do `Link`.
-
 ### Acessibilidade
 
-- `KeyboardSensor` ativa: Tab → handle → Espaço → setas → Espaço.
-- Anúncios via `LiveAnnouncer` global (já validado): "Pegou X. Posição N de M…", "X movido para posição N de M", "X solto na posição N de M", "Reordenação cancelada".
-- `screenReaderInstructions` PT-BR injetadas no `DndContext`.
-- Handle tem `aria-label="Reordenar {label}"` e é focável.
+- Botão "buscar similar" com `aria-label` descritivo incluindo o nome do item.
+- Foco visível padrão (`focus-visible:ring-2`).
+- Tab order: handle → buscar-similar → desafixar (esquerda → direita).
+- Ao abrir Cmd+K com query, leitor de tela anuncia o dialog e o input já contém texto (cmdk lê resultados filtrados normalmente).
 
-### Sincronização com Cmd+K e tela dedicada
+### Sincronização
 
-- `usePinnedSearches.reorder(newOrder)` grava em `localStorage` (`hr:pinned-searches:v1`) e atualiza o estado local da instância.
-- **Limitação conhecida** (mesma da iteração anterior): outras instâncias do hook na **mesma aba** não recebem o update sem reload — só entre abas via `storage` event. Isso afeta Dashboard ↔ Cmd+K abertos simultaneamente.
-- **Esta iteração não resolve essa limitação** (fora de escopo; já registrada como recomendação anterior). A ordem persiste corretamente e aparece sincronizada após reload ou ao abrir Cmd+K em nova aba.
-
-### Arquivos editados
-
-| Arquivo | Mudança |
-|---|---|
-| `src/components/dashboard/PinnedShortcuts.tsx` | Adiciona DnD: `DndContext`, `SortableContext`, sub-componente `SortableShortcutCard` com handle, anúncios via helper compartilhado |
-
-Nenhum outro arquivo é tocado: `usePinnedSearches.reorder` já existe; `dndA11y.ts` já existe; `useAnnounce` já existe.
-
-### Validação manual sugerida (próxima iteração)
-
-1. Dashboard com 3+ fixados → arrastar card 1 para posição 3 → reload → confirma nova ordem.
-2. Tab até handle → Espaço → ↓↓ → Espaço → ouvir anúncios → reload → confirma.
-3. Abrir Cmd+K → confirma mesma ordem.
-4. Click no card durante drag não deve navegar; click normal continua navegando.
+- Sem mudança no contrato de `usePinnedSearches`. Limitação intra-aba conhecida persiste (fora de escopo).
 
 ### Fora de escopo
 
-- Sincronização intra-aba entre instâncias do hook (recomendação aberta da iteração anterior).
-- Mudar visual base do card (apenas adicionar handle).
-- Drag entre o widget do Dashboard e o Cmd+K (são contextos separados; ordem é compartilhada via storage, não via drag cross-context).
-- Animação custom de drop (usar default do `@dnd-kit`).
+- Não fixar automaticamente o primeiro resultado (usuário ainda confirma com clique no pin do resultado).
+- Não adicionar botão "Fixar este item" em cards de outras páginas (Feedback, Treinamentos, Metas) — pode ser próxima iteração reutilizando a mesma infra de evento.
+- Não persistir histórico de "buscas similares".
+- Sem mudança visual no botão `+ Fixar` do header.
 
