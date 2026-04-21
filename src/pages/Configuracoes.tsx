@@ -18,6 +18,7 @@ import { AuditLogTab } from "@/components/audit/AuditLogTab";
 import { RateLimitHitsTab } from "@/components/audit/RateLimitHitsTab";
 import { CronRunsTab } from "@/components/audit/CronRunsTab";
 import { CronJobsTab } from "@/components/audit/CronJobsTab";
+import { JobHistoryView } from "@/components/audit/JobHistoryView";
 
 const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit"]);
 
@@ -28,11 +29,17 @@ export default function Configuracoes() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
   const initialTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "profile";
+  const auditView = searchParams.get("view") ?? "runs";
 
   const handleTabChange = (value: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("tab", value);
-    if (value !== "audit") next.delete("runid");
+    if (value !== "audit") {
+      next.delete("runid");
+      next.delete("view");
+      next.delete("jobid");
+      next.delete("minutes");
+    }
     setSearchParams(next, { replace: true });
   };
 
@@ -174,10 +181,16 @@ export default function Configuracoes() {
 
           {isAdmin && (
             <TabsContent value="audit" className="space-y-6">
-              <AuditLogTab />
-              <RateLimitHitsTab />
-              <CronJobsTab />
-              <CronRunsTab />
+              {auditView === "job-history" ? (
+                <JobHistoryView />
+              ) : (
+                <>
+                  <AuditLogTab />
+                  <RateLimitHitsTab />
+                  <CronJobsTab />
+                  <CronRunsTab />
+                </>
+              )}
             </TabsContent>
           )}
         </Tabs>
