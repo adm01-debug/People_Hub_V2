@@ -1,40 +1,78 @@
 
 
-## Padronização de `forwardRef` — varredura e ajuste mínimo
+## Investigação — erro `angleAxisId` no `PerformanceRadarChart`
 
-### Resultado da varredura
+### Diagnóstico
 
-Vasculhei `src/**` por componentes function que poderiam receber `ref` via `motion()` ou Radix `Slot`/`asChild`:
+O erro vem do Recharts quando `<Radar>` não consegue localizar seu `PolarAngleAxis` correspondente. A causa, **já documentada no próprio repo** em `src/components/charts/recharts-fixes.tsx`, é:
 
-| Vetor | Resultado |
-|---|---|
-| `<MotionCard …>` em consumidores | **0 ocorrências** — wrapper definido mas não usado |
-| `motion.X` direto envolvendo componentes function customizados | nenhum |
-| `*Trigger asChild` com filho function-component customizado | nenhum (todos são `Button`/`Link`/`span`/`div`, que já encaminham ref) |
-| Componentes UI que usam `Slot` internamente | já em `forwardRef` (`Button`, `SidebarMenuButton`, `SidebarGroupLabel`, `SidebarGroupAction`, `SidebarMenuAction`, `SidebarMenuSubButton`) |
-| Console do preview | sem warning "Function components cannot be given refs" |
+> Recharts localiza eixos polares por **identidade de tipo** (`child.type === PolarAngleAxis`). Envolver `PolarAngleAxis`/`PolarRadiusAxis` em `forwardRef` quebra essa comparação e dispara o invariant.
 
-Conclusão: **não há regressão ativa.** Único componente local que segue o padrão antigo de `function StatCard` é o de `src/pages/PDI.tsx` (espelha o que foi corrigido em `Metas.tsx`). Padronizar agora previne warning futuro se alguém envolver o grid em `MotionCard` ou animação `motion()`.
+O arquivo `recharts-fixes.tsx` deixa isso explícito e lista esses dois axes como **DO NOT WRAP**.
 
-### Mudança proposta (1 arquivo)
+### Onde está o problema
 
-**`src/pages/PDI.tsx`** — converter `StatCard` interno para `forwardRef`:
+**`src/components/charts/PerformanceRadarChart.tsx`** está correto: importa `PolarAngleAxis` e `PolarRadiusAxis` direto de `recharts` e só usa o wrapper para `PolarGrid`. **Não é a fonte do erro.**
 
-- Importar `forwardRef` e `LucideIcon` (substitui `icon: any`).
-- `const StatCard = forwardRef<HTMLDivElement, StatCardProps>((props, ref) => …)` repassando `ref` ao `<Card>`.
-- Definir `StatCard.displayName = "StatCard"`.
-- Sem alteração de markup, classes, ARIA ou comportamento.
+A fonte é **`src/pages/Avaliacao.tsx`** (linhas 39-50): importa `PolarAngleAxis` e `PolarRadiusAxis` direto de `recharts` (ok), mas o `RadarChart` da aba Analytics renderiza com `radarData` vindo de estado assíncrono iniciado vazio. **Quando `radarData.length === 0` o gráfico nem entra em tela** (guard `EmptyState`), então o erro só aparece **depois** que dados chegam — e aí entra outro problema:
+
+O cálculo de `radarData` usa `useMemo` com efeito assíncrono dentro (`(async () => { … setRadarData(…) })()`). Isso é antipattern: o `useMemo` retorna `undefined`, dispara `setState` durante render em alguns paths e re-renderiza o `RadarChart` várias vezes com children mudando de identidade entre passes. Em combinação com StrictMode, o reconciliador pode reordenar children e o `Radar` perde o axis no primeiro commit pós-update.
+
+### Hipóteses ranqueadas
+
+1. **Mais provável**: `useMemo` + `async` em `Avaliacao.tsx` causa render instável → Radar avalia children antes do axis estar montado no mesmo commit.
+2. Possível: alguma versão futura do `MotionCard` ou wrapper envolvendo o `<Card>` que contém o chart pode forwardar ref e mexer na árvore — **não é o caso hoje** (varredura recente confirmou 0 consumidores de `MotionCard`).
+3. Improvável: bug do Recharts com `domain` custom — o `PerformanceRadarChart` usa `[0, 100]` e `Avaliacao` usa `[0, 5]`, ambos válidos.
+
+### Correção proposta (1 arquivo)
+
+**`src/pages/Avaliacao.tsx`**
+
+Substituir o `useMemo` async por `useEffect` correto:
+
+```tsx
+const [radarData, setRadarData] = useState<{ subject: string; score: number }[]>([]);
+
+useEffect(() => {
+  let cancelled = false;
+  (async () => {
+    if (!myReceived.length || !competencies.length) {
+      if (!cancelled) setRadarData([]);
+      return;
+    }
+    const all: Record<string, number[]> = {};
+    for (const ev of myReceived) {
+      const ratings = await fetchEvaluationRatings(ev.id);
+      ratings.forEach((r) => {
+        all[r.competency_id] ??= [];
+        all[r.competency_id].push(r.rating);
+      });
+    }
+    const data = competencies
+      .filter((c) => all[c.id])
+      .map((c) => ({
+        subject: c.name,
+        score: all[c.id].reduce((a, b) => a + b, 0) / all[c.id].length,
+      }));
+    if (!cancelled) setRadarData(data);
+  })();
+  return () => { cancelled = true; };
+}, [myReceived, competencies]);
+```
+
+Adicionar `useEffect` ao import do React.
 
 ### Não escopo
 
-- Não tocar em `MotionCard` (já correto, sem consumidores).
-- Não modificar componentes `ui/*` que já usam `forwardRef`.
-- Não converter `Drawer`, `DrawerHeader`, `DrawerFooter`, `Pagination` — não recebem ref nos consumidores atuais; conversão preventiva infla diff sem ganho.
-- Sem testes novos (mudança puramente estrutural, coberta por `routes-smoke.test.tsx`).
+- **Não tocar** em `recharts-fixes.tsx` — comportamento correto e bem documentado.
+- **Não envolver** `PolarAngleAxis`/`PolarRadiusAxis` em `forwardRef` — provocaria exatamente o erro investigado.
+- **Não alterar** `PerformanceRadarChart.tsx` — está correto e não é consumido por `Avaliacao.tsx` (página implementa o radar inline).
+- Avaliar em iteração futura: refatorar `Avaliacao.tsx` para reutilizar `PerformanceRadarChart` em vez de inline (reduz duplicação).
 
 ### Validação
 
+- Abrir `/avaliacao` → aba **Analytics** com pelo menos uma avaliação recebida.
+- Console limpo, sem `Invariant failed: Specifying a(n) angleAxisId…`.
+- Radar renderiza com as competências e médias corretas.
 - `npm run build` sem erros TS.
-- Console limpo em `/pdi` (e demais rotas, já confirmado para `Metas`/`Badge`).
-- `grep -rn "^function StatCard\|^const StatCard = (" src/` retorna apenas a versão `forwardRef`.
 
