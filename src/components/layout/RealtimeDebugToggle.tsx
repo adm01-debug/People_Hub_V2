@@ -57,7 +57,7 @@ export function RealtimeDebugToggle() {
           }
         >
           {simulatedOffline ? (
-            <WifiOff className="h-5 w-5 text-amber-500" />
+            <WifiOff className="h-5 w-5 text-warning" />
           ) : (
             <Wifi className="h-5 w-5" />
           )}
