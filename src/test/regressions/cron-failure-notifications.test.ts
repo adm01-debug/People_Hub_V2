@@ -146,7 +146,7 @@ describe("cron failure notifications", () => {
     for (const call of notifyCalls as any[][]) {
       const args = call[1];
       expect(args._type).toBe("system");
-      expect(args._link).toBe("cron-failure://42");
+      expect(args._link).toMatch(/^\/configuracoes\?tab=audit&runid=42&job=/);
       expect(args._title).toContain("notify-training-due-soon-daily");
     }
   });
