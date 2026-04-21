@@ -100,13 +100,13 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
       setEntries(stripped);
       setLoading(false);
     },
-    [isAdmin, pageSize, search, period, type],
+    [isAdmin, pageSize, search, period, type, sinceOverride],
   );
 
   // Reset to page 1 whenever filters change.
   useEffect(() => {
     setPage(1);
-  }, [search, period, type]);
+  }, [search, period, type, sinceOverride]);
 
   useEffect(() => {
     load(page);
