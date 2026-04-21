@@ -1,4 +1,4 @@
-import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff } from "lucide-react";
+import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff, Keyboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,6 +11,7 @@ import { NotificationsBell } from "@/components/notifications";
 import { RealtimeStatusDot } from "@/components/layout/RealtimeStatusDot";
 import { RealtimeDebugToggle } from "@/components/layout/RealtimeDebugToggle";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
+import { useKeyboardShortcutsDialog } from "@/components/layout/keyboard-shortcuts-context";
 import { useTheme } from "@/hooks/useTheme";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ interface AppHeaderProps {
 export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
   const { theme, resolvedTheme, setTheme, highContrast, toggleHighContrast } = useTheme();
   const announce = useAnnounce();
+  const { setOpen: setShortcutsOpen } = useKeyboardShortcutsDialog();
   const isDark = resolvedTheme === "dark";
 
   const handleToggleHighContrast = () => {
@@ -68,6 +70,24 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         <RealtimeStatusDot />
         <RealtimeDebugToggle />
         <NotificationsBell />
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShortcutsOpen(true)}
+              aria-label="Abrir atalhos de teclado (?)"
+            >
+              <Keyboard className="h-5 w-5" />
+              <span className="sr-only">Atalhos de teclado</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p className="font-medium">Atalhos de teclado</p>
+            <p className="text-xs text-muted-foreground">Atalho: ?</p>
+          </TooltipContent>
+        </Tooltip>
 
         <Tooltip>
           <TooltipTrigger asChild>
