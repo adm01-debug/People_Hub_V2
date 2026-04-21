@@ -38,6 +38,7 @@ export function CronJobsTab() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [failedWindowMin, setFailedWindowMin] = useState<number>(60);
   const [highlightedJobId, setHighlightedJobId] = useState<number | null>(null);
+  const [selectedJob, setSelectedJob] = useState<CronJobStatus | null>(null);
   const rowRefs = useRef<Map<number, HTMLTableRowElement>>(new Map());
 
   const openHistory = (jobid: number) => {
