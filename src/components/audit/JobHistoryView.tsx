@@ -265,10 +265,13 @@ export function JobHistoryView() {
         </div>
 
         {/* Métricas */}
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-5">
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">Total de execuções</p>
             <p className="text-2xl font-semibold mt-1">{metrics.total}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {metrics.previous.total > 0 ? `${metrics.previous.total} no período anterior` : "—"}
+            </p>
           </div>
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">% succeeded</p>
@@ -277,14 +280,39 @@ export function JobHistoryView() {
                 {metrics.total > 0 ? `${metrics.succeededPct.toFixed(0)}%` : "—"}
               </Badge>
             </div>
+            {metrics.total > 0 && (
+              <DeltaBadge
+                delta={computeDelta(metrics.succeededPct, metrics.previous.succeededPct)}
+                goodWhenDown={false}
+                windowLabel={WINDOW_LABELS[String(minutes)] ?? "vs. período anterior"}
+              />
+            )}
           </div>
           <div className="rounded-lg border p-3">
-            <p className="text-xs text-muted-foreground">Duração média / p95</p>
+            <p className="text-xs text-muted-foreground">Duração média</p>
             <p className="text-base font-semibold mt-1 font-mono">
-              {metrics.total > 0
-                ? `${metrics.avg.toFixed(2)}s / ${metrics.p95.toFixed(2)}s`
-                : "—"}
+              {metrics.hasDurations ? `${metrics.avg.toFixed(2)}s` : "—"}
             </p>
+            {metrics.hasDurations && (
+              <DeltaBadge
+                delta={computeDelta(metrics.avg, metrics.previous.avg)}
+                goodWhenDown
+                windowLabel={WINDOW_LABELS[String(minutes)] ?? "vs. período anterior"}
+              />
+            )}
+          </div>
+          <div className="rounded-lg border p-3">
+            <p className="text-xs text-muted-foreground">Duração p95</p>
+            <p className="text-base font-semibold mt-1 font-mono">
+              {metrics.hasDurations ? `${metrics.p95.toFixed(2)}s` : "—"}
+            </p>
+            {metrics.hasDurations && (
+              <DeltaBadge
+                delta={computeDelta(metrics.p95, metrics.previous.p95)}
+                goodWhenDown
+                windowLabel={WINDOW_LABELS[String(minutes)] ?? "vs. período anterior"}
+              />
+            )}
           </div>
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">Última falha</p>
