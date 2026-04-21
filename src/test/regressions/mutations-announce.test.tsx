@@ -202,4 +202,34 @@ describe("mutations announce — regression", () => {
       { timeout: 1500 },
     );
   });
+
+  it("announces 'Ação adicionada ao plano PDI' on PDI createAction (assertive)", async () => {
+    render(
+      <Wrapper>
+        <PDICreateActionTester />
+      </Wrapper>,
+    );
+    await act(async () => {
+      screen.getByText("go").click();
+    });
+    await waitFor(
+      () => expect(screen.getByRole("alert")).toHaveTextContent("Ação adicionada ao plano PDI"),
+      { timeout: 1000 },
+    );
+  });
+
+  it("announces 'Ação excluída' on PDI deleteAction (assertive)", async () => {
+    render(
+      <Wrapper>
+        <PDIDeleteActionTester />
+      </Wrapper>,
+    );
+    await act(async () => {
+      screen.getByText("go").click();
+    });
+    await waitFor(
+      () => expect(screen.getByRole("alert")).toHaveTextContent("Ação excluída"),
+      { timeout: 1000 },
+    );
+  });
 });
