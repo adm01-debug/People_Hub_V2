@@ -46,7 +46,7 @@ export function GlobalSearch() {
   const navigate = useNavigate();
   const { data, loading } = useGlobalSearchIndex(open);
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
-  const { items: pinnedItems, pin, unpin, isPinned, reorder } = usePinnedSearches();
+  const { items: pinnedItems, pin, unpin, isPinned, reorder, clear: clearPinned } = usePinnedSearches();
   const shortcut = useMemo(getShortcutLabel, []);
   const shortcutD = useMemo(getShortcutDLabel, []);
   const shortcutP = useMemo(getShortcutPLabel, []);
@@ -174,6 +174,7 @@ export function GlobalSearch() {
                   onSelect={recordAndGo}
                   onTogglePin={togglePinItem}
                   onReorder={reorder}
+                  onClearAll={clearPinned}
                 />
               )}
               {showRecents && (
