@@ -1,5 +1,5 @@
-import { type MouseEvent, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -68,6 +68,35 @@ const loadFilters = (): PersistedFilters => {
   }
 };
 
+const readFiltersFromParams = (
+  params: URLSearchParams,
+  fallback: PersistedFilters,
+): PersistedFilters => {
+  const catParam = params.get("cat");
+  const statusParam = params.get("status");
+  const rangeParam = params.get("range");
+  const fromParam = params.get("from");
+  const toParam = params.get("to");
+
+  const category = VALID_CATEGORIES.includes(catParam as Category)
+    ? (catParam as Category)
+    : fallback.category;
+  const unreadOnly = statusParam === "unread" ? true : statusParam === "all" ? false : fallback.unreadOnly;
+  const dateRange = VALID_RANGES.includes(rangeParam as DateRange)
+    ? (rangeParam as DateRange)
+    : fallback.dateRange;
+  const customFrom =
+    dateRange === "custom"
+      ? (isValidDateString(fromParam) ? fromParam : fallback.customFrom)
+      : fallback.customFrom;
+  const customTo =
+    dateRange === "custom"
+      ? (isValidDateString(toParam) ? toParam : fallback.customTo)
+      : fallback.customTo;
+
+  return { category, unreadOnly, dateRange, customFrom, customTo };
+};
+
 const matchesDateRange = (
   n: AppNotification,
   range: DateRange,
@@ -118,13 +147,20 @@ export default function Notificacoes() {
   const navigate = useNavigate();
   const announce = useAnnounce();
   const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
-  const initial = useMemo(loadFilters, []);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initial = useMemo(
+    () => readFiltersFromParams(searchParams, loadFilters()),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   const [category, setCategory] = useState<Category>(initial.category);
   const [query, setQuery] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(initial.unreadOnly);
   const [dateRange, setDateRange] = useState<DateRange>(initial.dateRange);
   const [customFrom, setCustomFrom] = useState<string | null>(initial.customFrom);
   const [customTo, setCustomTo] = useState<string | null>(initial.customTo);
+
+  const lastSyncedQueryRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -135,6 +171,21 @@ export default function Notificacoes() {
       // ignore storage errors (quota, private mode)
     }
   }, [category, unreadOnly, dateRange, customFrom, customTo]);
+
+  // Sync state → URL (replace, no history pollution). Defaults are omitted.
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (category !== "all") next.set("cat", category); else next.delete("cat");
+    if (unreadOnly) next.set("status", "unread"); else next.delete("status");
+    if (dateRange !== "all") next.set("range", dateRange); else next.delete("range");
+    if (dateRange === "custom" && customFrom) next.set("from", customFrom); else next.delete("from");
+    if (dateRange === "custom" && customTo) next.set("to", customTo); else next.delete("to");
+    const nextStr = next.toString();
+    if (nextStr === searchParams.toString()) return;
+    if (nextStr === lastSyncedQueryRef.current) return;
+    lastSyncedQueryRef.current = nextStr;
+    setSearchParams(next, { replace: true });
+  }, [category, unreadOnly, dateRange, customFrom, customTo, searchParams, setSearchParams]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
