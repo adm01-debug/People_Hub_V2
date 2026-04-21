@@ -1,43 +1,31 @@
 
 
-## Erro do Radar — não há regressão a corrigir
+## Reordenar itens fixados via drag-and-drop — já implementado
 
-Investiguei o código e o estado runtime e o erro **não está ocorrendo atualmente**.
+A funcionalidade pedida já está ativa em `src/components/layout/global-search/PinnedSection.tsx` + `SortablePinnedRow.tsx` (vide arquivos no contexto).
 
-### Evidências
+### Estado atual
 
-| Verificação | Resultado |
+| Camada | Implementação |
 |---|---|
-| `src/components/charts/PerformanceRadarChart.tsx` | `PolarAngleAxis`/`PolarRadiusAxis` importados direto de `recharts`. Apenas `PolarGrid` é wrappado. |
-| `src/pages/Avaliacao.tsx` (radar de competências) | Mesmo padrão correto. |
-| `src/components/charts/recharts-fixes.tsx` | Comentário JSDoc documenta exatamente esse erro como **já mitigado** — explica por que axes não podem ser wrappados. |
-| `code--read_console_logs` filtrando "angleAxisId" | Sem ocorrências. |
-| `code--read_runtime_errors` filtrando "Radar" | Sem ocorrências. |
-| Versão Recharts | `^2.15.4` (compatível com o padrão atual). |
+| **Lib** | `@dnd-kit/core` + `@dnd-kit/sortable` |
+| **Container** | `PinnedSection` envolve a lista em `DndContext` (sensores Pointer + Keyboard) e `SortableContext` com `verticalListSortingStrategy` |
+| **Linha** | `SortablePinnedRow` usa `useSortable`; handle visual = ícone `GripVertical` à esquerda com `aria-label="Reordenar {label}"` |
+| **Acessibilidade** | `KeyboardSensor` com `sortableKeyboardCoordinates` → reordenação por teclado (Tab no handle, Espaço para pegar, ↑↓ para mover, Espaço para soltar) |
+| **Persistência** | `onDragEnd` chama `reorder(fromId, fromKind, toId, toKind)` em `usePinnedSearches`, que atualiza estado e grava em `localStorage` (`hr:pinned-searches:v1`) |
+| **Cross-tab sync** | Listener `storage` no hook propaga nova ordem para outras abas (verificado em iteração anterior) |
+| **UX clique vs drag** | `PointerSensor` com `activationConstraint: { distance: 4 }` → clique no handle não dispara seleção do `CommandItem`; `onMouseDown`/`onClick` no botão fazem `stopPropagation` |
+| **Feedback visual** | `opacity: 0.5` no item arrastado via `isDragging` |
 
-### Causa do erro (histórica)
+### Conclusão
 
-O invariant é disparado quando `<Radar>` não consegue achar `<PolarAngleAxis>`/`<PolarRadiusAxis>` por identidade de tipo. Isso aconteceria se algum desses axes fosse envolto em `forwardRef` (mudando `child.type`). O arquivo `recharts-fixes.tsx` proíbe explicitamente essa prática e exporta apenas `CartesianGrid` e `PolarGrid` (que são seguros para wrap).
+Nada a implementar. Para validar manualmente:
 
-### Plano
+1. Abra Cmd+K → fixe 2+ itens (clique no ícone de pin de qualquer resultado).
+2. Passe o mouse sobre um item fixado → ícone `GripVertical` aparece à esquerda.
+3. Arraste pelo grip para reordenar; ou foque o grip via Tab e use Espaço + ↑↓ + Espaço.
+4. Feche e reabra Cmd+K → nova ordem persiste.
+5. Abra outra aba → ordem reflete sem reload.
 
-**Nenhuma alteração de código necessária.** A blindagem já está em vigor. Para evitar reintrodução acidental:
-
-1. **Lint guard** — adicionar regra `no-restricted-imports` em `eslint.config.js` que bloqueia exportar `PolarAngleAxis`, `PolarRadiusAxis`, `XAxis`, `YAxis` a partir de `@/components/charts/recharts-fixes`.
-2. **Teste de regressão** — criar `src/test/regressions/radar-axes.test.tsx` que monta `PerformanceRadarChart` e o radar de `Avaliacao.tsx`, falhando se qualquer console.error contiver "angleAxisId" ou "radiusAxisId".
-
-### Se você está vendo o erro agora
-
-Compartilhe:
-- Print do console do navegador, **ou**
-- Rota/ação que dispara o erro (Dashboard? Avaliação → aba Analytics? outro lugar?), **ou**
-- Mensagem completa do stack trace.
-
-Sem repro confirmado, o reforço descrito acima (lint + teste) é o máximo defensivo a fazer agora.
-
-### Não escopo
-
-- Sem mexer em `PerformanceRadarChart.tsx` ou no radar de `Avaliacao.tsx` — código correto.
-- Sem mudar versão do Recharts.
-- Sem alterar `recharts-fixes.tsx` (a doutrina já está correta).
+Se quiser **algo adicional** (ex.: animação de spring mais elaborada, drag overlay com preview, suporte a touch gestures dedicado para mobile, ou indicador visual de drop zone), abra uma nova iteração descrevendo o comportamento desejado.
 
