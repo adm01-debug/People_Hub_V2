@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Plus } from "lucide-react";
+import { Trash2, Plus, X } from "lucide-react";
 import type { SurveyQuestion, QuestionType } from "@/hooks/useClimate";
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
   surveyId: string;
   surveyName: string;
   questions: SurveyQuestion[];
-  onAdd: (input: { survey_id: string; text: string; type: QuestionType; position: number }) => Promise<void>;
+  onAdd: (input: { survey_id: string; text: string; type: QuestionType; position: number; options?: string[] | null }) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
 }
 
@@ -29,28 +29,54 @@ const typeOptions = [
   { value: "enps", label: "eNPS (0-10)" },
   { value: "scale", label: "Escala (1-5)" },
   { value: "text", label: "Texto livre" },
+  { value: "multiple_choice", label: "Múltipla escolha" },
 ];
 
 export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, questions, onAdd, onRemove }: Props) {
   const [text, setText] = useState("");
   const [type, setType] = useState<QuestionType>("scale");
+  const [options, setOptions] = useState<string[]>(["", ""]);
+  const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
   const surveyQuestions = questions.filter((q) => q.survey_id === surveyId).sort((a, b) => a.position - b.position);
 
+  const cleanOptions = useMemo(
+    () => options.map((o) => o.trim()).filter((o) => o.length > 0),
+    [options],
+  );
+
+  const isMC = type === "multiple_choice";
+  const mcInvalid = isMC && cleanOptions.length < 2;
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     if (!text.trim()) return;
+    if (isMC && cleanOptions.length < 2) {
+      setError("Adicione pelo menos 2 opções para perguntas de múltipla escolha.");
+      return;
+    }
     setAdding(true);
     await onAdd({
       survey_id: surveyId,
       text: text.trim(),
       type,
       position: surveyQuestions.length,
+      options: isMC ? cleanOptions : null,
     });
     setText("");
+    setOptions(["", ""]);
     setAdding(false);
   };
+
+  const updateOption = (i: number, value: string) => {
+    setOptions((prev) => prev.map((o, idx) => (idx === i ? value : o)));
+    if (error) setError(null);
+  };
+  const addOption = () => setOptions((prev) => [...prev, ""]);
+  const removeOption = (i: number) =>
+    setOptions((prev) => (prev.length <= 2 ? prev : prev.filter((_, idx) => idx !== i)));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -88,14 +114,53 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
               aria-label="Tipo de pergunta"
               className="flex-1"
               value={type}
-              onValueChange={(v) => setType(v as QuestionType)}
+              onValueChange={(v) => {
+                setType(v as QuestionType);
+                setError(null);
+              }}
               options={typeOptions}
             />
-            <Button type="submit" disabled={adding || !text.trim()}>
+            <Button type="submit" disabled={adding || !text.trim() || mcInvalid}>
               <Plus className="h-4 w-4 mr-1" />
               Adicionar
             </Button>
           </div>
+
+          {isMC && (
+            <div className="space-y-2 rounded-lg border p-3 bg-muted/30">
+              <Label className="text-xs">Opções de resposta (mínimo 2)</Label>
+              {options.map((opt, i) => (
+                <div key={i} className="flex gap-2 items-center">
+                  <Input
+                    value={opt}
+                    onChange={(e) => updateOption(i, e.target.value)}
+                    placeholder={`Opção ${i + 1}`}
+                    aria-label={`Opção ${i + 1}`}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removeOption(i)}
+                    disabled={options.length <= 2}
+                    aria-label={`Remover opção ${i + 1}`}
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              ))}
+              <Button type="button" variant="outline" size="sm" onClick={addOption}>
+                <Plus className="h-3 w-3 mr-1" />
+                Adicionar opção
+              </Button>
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
         </form>
       </DialogContent>
     </Dialog>
