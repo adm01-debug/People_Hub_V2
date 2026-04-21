@@ -42,7 +42,7 @@ export function usePDIMutations() {
       setTimeout(() => announce("Plano PDI criado", "assertive"), 120);
       return true;
     },
-    [user, announce]
+    [user, announce, announceError]
   );
 
   const updatePlan = useCallback(
@@ -62,7 +62,7 @@ export function usePDIMutations() {
       }
       return true;
     },
-    [announce]
+    [announce, announceError]
   );
 
   const deletePlan = useCallback(async (id: string) => {
@@ -76,7 +76,7 @@ export function usePDIMutations() {
     toast({ title: "PDI excluído" });
     setTimeout(() => announce("Plano PDI excluído", "assertive"), 120);
     return true;
-  }, [announce]);
+  }, [announce, announceError]);
 
   const createAction = useCallback(
     async (input: { plan_id: string; title: string; description?: string | null; due_date?: string | null }) => {
@@ -94,7 +94,7 @@ export function usePDIMutations() {
       setTimeout(() => announce("Ação adicionada ao plano PDI", "assertive"), 120);
       return true;
     },
-    [announce]
+    [announce, announceError]
   );
 
   const toggleAction = useCallback(async (actionId: string, completed: boolean) => {
@@ -108,7 +108,7 @@ export function usePDIMutations() {
     }
     if (completed) setTimeout(() => announce("Ação concluída", "assertive"), 120);
     return true;
-  }, [announce]);
+  }, [announce, announceError]);
 
   const deleteAction = useCallback(async (actionId: string) => {
     const { error } = await supabase.from("pdi_actions").delete().eq("id", actionId);
@@ -119,7 +119,7 @@ export function usePDIMutations() {
     }
     setTimeout(() => announce("Ação excluída", "assertive"), 120);
     return true;
-  }, [announce]);
+  }, [announce, announceError]);
 
   return { createPlan, updatePlan, deletePlan, createAction, toggleAction, deleteAction };
 }
