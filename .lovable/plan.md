@@ -1,78 +1,35 @@
 
 
-## Investigação — erro `angleAxisId` no `PerformanceRadarChart`
+## Teste de regressão para cooldown client-side de 5s
 
-### Diagnóstico
+Já existe `src/hooks/__tests__/useNotifications.cooldown.test.ts` cobrindo exatamente esse cenário (1ª chamada passa, 2ª idêntica em <5s bloqueia, após 5s passa de novo, chave diferente passa). Cobertura atual: 4 casos via `vi.useFakeTimers()` e mock de `supabase.rpc`.
 
-O erro vem do Recharts quando `<Radar>` não consegue localizar seu `PolarAngleAxis` correspondente. A causa, **já documentada no próprio repo** em `src/components/charts/recharts-fixes.tsx`, é:
+### O que falta
 
-> Recharts localiza eixos polares por **identidade de tipo** (`child.type === PolarAngleAxis`). Envolver `PolarAngleAxis`/`PolarRadiusAxis` em `forwardRef` quebra essa comparação e dispara o invariant.
+O teste atual não cobre **rajadas reais dos fluxos sensíveis** (reações em feedback, atualizações de KR), que foram justamente os que validamos manualmente. Adicionar um arquivo complementar que simule esses padrões de chamada com títulos/mensagens reais reforça a regressão e documenta o contrato.
 
-O arquivo `recharts-fixes.tsx` deixa isso explícito e lista esses dois axes como **DO NOT WRAP**.
+### Mudança (1 arquivo novo)
 
-### Onde está o problema
+**`src/hooks/__tests__/useNotifications.cooldown-flows.test.ts`**
 
-**`src/components/charts/PerformanceRadarChart.tsx`** está correto: importa `PolarAngleAxis` e `PolarRadiusAxis` direto de `recharts` e só usa o wrapper para `PolarGrid`. **Não é a fonte do erro.**
+Mesma infra do teste existente (mock `supabase.rpc`, `vi.useFakeTimers`), com 3 cenários focados em padrões reais:
 
-A fonte é **`src/pages/Avaliacao.tsx`** (linhas 39-50): importa `PolarAngleAxis` e `PolarRadiusAxis` direto de `recharts` (ok), mas o `RadarChart` da aba Analytics renderiza com `radarData` vindo de estado assíncrono iniciado vazio. **Quando `radarData.length === 0` o gráfico nem entra em tela** (guard `EmptyState`), então o erro só aparece **depois** que dados chegam — e aí entra outro problema:
+1. **Reação repetida em feedback** (curtir → descurtir → curtir mesmo emoji em <5s) → 1 RPC.
+2. **Reação com emoji diferente** após 1s → 2 RPCs (chave `message` diferente).
+3. **Update de KR mesmo valor em rajada** (3 cliques rápidos) → 1 RPC; mudar valor → 2 RPCs.
+4. **Isolamento entre usuários** — mesma chave, `userId` diferente → 2 RPCs.
 
-O cálculo de `radarData` usa `useMemo` com efeito assíncrono dentro (`(async () => { … setRadarData(…) })()`). Isso é antipattern: o `useMemo` retorna `undefined`, dispara `setState` durante render em alguns paths e re-renderiza o `RadarChart` várias vezes com children mudando de identidade entre passes. Em combinação com StrictMode, o reconciliador pode reordenar children e o `Radar` perde o axis no primeiro commit pós-update.
-
-### Hipóteses ranqueadas
-
-1. **Mais provável**: `useMemo` + `async` em `Avaliacao.tsx` causa render instável → Radar avalia children antes do axis estar montado no mesmo commit.
-2. Possível: alguma versão futura do `MotionCard` ou wrapper envolvendo o `<Card>` que contém o chart pode forwardar ref e mexer na árvore — **não é o caso hoje** (varredura recente confirmou 0 consumidores de `MotionCard`).
-3. Improvável: bug do Recharts com `domain` custom — o `PerformanceRadarChart` usa `[0, 100]` e `Avaliacao` usa `[0, 5]`, ambos válidos.
-
-### Correção proposta (1 arquivo)
-
-**`src/pages/Avaliacao.tsx`**
-
-Substituir o `useMemo` async por `useEffect` correto:
-
-```tsx
-const [radarData, setRadarData] = useState<{ subject: string; score: number }[]>([]);
-
-useEffect(() => {
-  let cancelled = false;
-  (async () => {
-    if (!myReceived.length || !competencies.length) {
-      if (!cancelled) setRadarData([]);
-      return;
-    }
-    const all: Record<string, number[]> = {};
-    for (const ev of myReceived) {
-      const ratings = await fetchEvaluationRatings(ev.id);
-      ratings.forEach((r) => {
-        all[r.competency_id] ??= [];
-        all[r.competency_id].push(r.rating);
-      });
-    }
-    const data = competencies
-      .filter((c) => all[c.id])
-      .map((c) => ({
-        subject: c.name,
-        score: all[c.id].reduce((a, b) => a + b, 0) / all[c.id].length,
-      }));
-    if (!cancelled) setRadarData(data);
-  })();
-  return () => { cancelled = true; };
-}, [myReceived, competencies]);
-```
-
-Adicionar `useEffect` ao import do React.
-
-### Não escopo
-
-- **Não tocar** em `recharts-fixes.tsx` — comportamento correto e bem documentado.
-- **Não envolver** `PolarAngleAxis`/`PolarRadiusAxis` em `forwardRef` — provocaria exatamente o erro investigado.
-- **Não alterar** `PerformanceRadarChart.tsx` — está correto e não é consumido por `Avaliacao.tsx` (página implementa o radar inline).
-- Avaliar em iteração futura: refatorar `Avaliacao.tsx` para reutilizar `PerformanceRadarChart` em vez de inline (reduz duplicação).
+Cada caso usa `loadFresh()` (igual ao teste existente) para resetar o `Map` interno via `vi.resetModules()`.
 
 ### Validação
 
-- Abrir `/avaliacao` → aba **Analytics** com pelo menos uma avaliação recebida.
-- Console limpo, sem `Invariant failed: Specifying a(n) angleAxisId…`.
-- Radar renderiza com as competências e médias corretas.
-- `npm run build` sem erros TS.
+- `npx vitest run src/hooks/__tests__/useNotifications.cooldown-flows.test.ts` → 4 testes passando.
+- `npx vitest run` → suíte completa verde, sem regressão nos testes pré-existentes.
+- Sem mudanças em código de produção (`src/hooks/useNotifications.ts` permanece intocado).
+
+### Não escopo
+
+- Não duplicar os 4 casos básicos já cobertos no `useNotifications.cooldown.test.ts`.
+- Não testar dedupe server-side (`notify_user` 60s) — pertence a teste de migration/SQL, fora da camada client.
+- Não adicionar workflow CI separado — o `regressions.yml` já roda `src/test/regressions/` e o vitest default cobre `src/**/*.test.ts`.
 
