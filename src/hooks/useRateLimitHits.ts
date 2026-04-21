@@ -74,7 +74,7 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
         _limit: pageSize,
         _offset: offset,
         _search: search.trim() || null,
-        _since: periodToSince(period),
+        _since: sinceOverride && sinceOverride.trim() ? sinceOverride : periodToSince(period),
         _type: type && type !== "all" ? type : null,
       });
       if (error) {
