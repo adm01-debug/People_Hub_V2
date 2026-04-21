@@ -240,8 +240,21 @@ export function CronJobsTab() {
                       if (el) rowRefs.current.set(j.jobid, el);
                       else rowRefs.current.delete(j.jobid);
                     }}
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest("button, a")) return;
+                      setSelectedJob(j);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        if ((e.target as HTMLElement).closest("button, a")) return;
+                        e.preventDefault();
+                        setSelectedJob(j);
+                      }
+                    }}
                     className={cn(
-                      "outline-none transition-shadow",
+                      "outline-none transition-shadow cursor-pointer hover:bg-muted/50",
                       highlightedJobId === j.jobid &&
                         "ring-2 ring-destructive ring-offset-2 ring-offset-background bg-destructive/5",
                     )}
