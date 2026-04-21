@@ -339,14 +339,15 @@ export function CleanupIndexComparisonCard() {
           {meta && <Badge variant={meta.variant} className={meta.className}>{meta.label}</Badge>}
           <NativeSelect
             value={String(windowDays)}
-            onChange={(e) => setWindowDays(Number(e.target.value))}
+            onValueChange={(v) => setWindowDays(Number(v))}
             className="w-28"
             aria-label="Janela em dias"
-          >
-            <option value="7">7 dias</option>
-            <option value="30">30 dias</option>
-            <option value="90">90 dias</option>
-          </NativeSelect>
+            options={[
+              { value: "7", label: "7 dias" },
+              { value: "30", label: "30 dias" },
+              { value: "90", label: "90 dias" },
+            ]}
+          />
           <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             <span className="sr-only">Atualizar</span>
