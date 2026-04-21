@@ -1,62 +1,75 @@
 
 
-## Índice composto `(user_id, window_start)` em `notification_rate_limits`
+## Botão admin para executar EXPLAIN do cleanup direto no painel
 
-Adicionar índice composto para suportar futuros cleanups/queries que filtrem por `user_id` + janela de tempo, mantendo o índice atual `idx_nrl_window_start` para o cleanup global por tempo.
+A funcionalidade já existe parcialmente: o card "Capturar EXPLAIN" em `CleanupDiagnosticsView` chama `runExplainNow('notification_rate_limits')` via RPC `explain_cleanup_rate_limits`. Falta tornar a ação **explícita por tabela** (hoje só dispara para `notification_rate_limits` num único botão genérico) e dar feedback visual mais claro do plano capturado sem precisar rolar até o histórico.
 
 ### Arquitetura
 
 ```text
-notification_rate_limits
-   ├─ idx_nrl_window_start (existente)         ── usado pelo cleanup global por tempo
-   └─ idx_nrl_user_window  (novo, composto)    ── suporta filtros (user_id, window_start)
-                                                  e também queries só por user_id (prefix match)
+CleanupDiagnosticsView ▸ card "Capturar EXPLAIN" (refeito)
+   ├─ NativeSelect: tabela alvo
+   │     ├─ notification_rate_limits  (default)
+   │     └─ notification_rate_limit_hits
+   ├─ Botão "Executar EXPLAIN agora"
+   │     └─ runExplainNow(table) → RPC explain_cleanup_rate_limits(_table)
+   ├─ Resultado inline (último plano capturado nesta sessão):
+   │     ├─ PlanSummary (banner verde/amarelo já existente — Index Scan vs Seq Scan)
+   │     ├─ stats: cutoff_used, total_cost, actual_time_ms, buffers hit/read
+   │     └─ <details> com plan_text completo (collapsed por default)
+   └─ Link "Ver histórico completo ↓" → âncora para o card de histórico abaixo
 ```
 
 ### Mudanças
 
-**1. Migração SQL**
+**1. `src/components/audit/CleanupDiagnosticsView.tsx`**
 
-- `CREATE INDEX IF NOT EXISTS idx_nrl_user_window ON public.notification_rate_limits (user_id, window_start DESC);`
-  - Ordem das colunas: `user_id` primeiro (igualdade) → `window_start` segundo (range), padrão Postgres para queries `WHERE user_id = X AND window_start > Y`.
-  - `DESC` em `window_start` favorece "últimas janelas do usuário" (padrão de queries de rate limit).
-  - Cobre também buscas só por `user_id` via prefix match — não precisa de índice separado.
-- Comentário SQL explicando o propósito (cleanup futuro por user_id + suporte a queries `notify_user`).
-- `ANALYZE public.notification_rate_limits;` no fim para o planner atualizar estatísticas imediatamente.
+- Substituir o botão único "Capturar EXPLAIN" por:
+  - `NativeSelect` controlado (`useState<'notification_rate_limits' | 'notification_rate_limit_hits'>`).
+  - Botão "Executar EXPLAIN agora" — desabilitado durante `isRunning`.
+  - Estado local `lastExplain: CleanupExplainLogEntry | null` populado pelo retorno de `runExplainNow`.
+- Bloco de resultado inline renderizado quando `lastExplain` existe:
+  - `<PlanSummary entry={lastExplain} />` (componente já existe na view).
+  - Grid 2-col com cutoff, total_cost, actual_time_ms, shared_buffers_hit, shared_buffers_read formatados.
+  - `<details><summary>Plano completo (texto)</summary><pre>{plan_text}</pre></details>`.
+  - Botão "Limpar" para resetar o `lastExplain` exibido.
+- Após capturar com sucesso, também chamar `explainLog.reload()` para atualizar o histórico abaixo.
+- Mensagem de não-admin já coberta pelo hook (`isAdmin === false` → não renderiza nada útil); manter empty state.
 
-**2. Atualização da view de diagnóstico**
+**2. Sem mudanças de DB**
 
-- Em `CleanupDiagnosticsView` / `PlanSummary` (`src/components/audit/CleanupDiagnosticsView.tsx`):
-  - Banner de detecção de Index Scan já procura `idx_nrl_window_start`. Estender para também aceitar `idx_nrl_user_window` como índice válido (mensagem ajustada para "Index Scan em uso ✓ (idx_nrl_window_start ou idx_nrl_user_window)").
-  - Texto da mensagem de erro atualizado para citar ambos os índices esperados.
+- RPC `explain_cleanup_rate_limits(_table)` já aceita ambas as tabelas (`notification_rate_limits`, `notification_rate_limit_hits`) — confirmado pelo tipo do parâmetro em `runExplainNow`.
+- Sem migração necessária.
 
-**3. Função SQL de extração de índice (se aplicável)**
+**3. Teste de regressão `src/test/regressions/cleanup-explain-button.test.tsx`**
 
-- Se `explain_cleanup_rate_limits` faz parsing do `Index Name` (memória do plano anterior menciona `Index Name = 'idx_nrl_window_start'`), atualizar o regex/jsonb_path para aceitar qualquer um dos dois índices (`idx_nrl_window_start` OU `idx_nrl_user_window`) como sinal positivo de `index_scan_used = true`.
-
-**4. Teste de regressão `src/test/regressions/notification-rate-limits-indexes.test.ts`**
-
-- Mock de `pg_indexes`/RPC inspect: verifica que ambos os índices existem em `notification_rate_limits`.
-- Mock de plano EXPLAIN com `Node Type: Index Scan` e `Index Name: idx_nrl_user_window` → verifica que `index_scan_used` é `true` e banner verde aparece.
+- Mock `explain_cleanup_rate_limits` retornando linha com `out_index_scan_used = true`.
+- Render `<CleanupDiagnosticsView />` com mock de admin.
+- Trocar select para `notification_rate_limit_hits`, clicar "Executar EXPLAIN agora".
+- Verifica:
+  - RPC chamada com `{ _table: 'notification_rate_limit_hits' }`.
+  - Banner "Index Scan em uso ✓" aparece inline.
+  - `plan_text` renderizado dentro de `<details>`.
+- Caso erro RPC: toast destrutivo, sem `lastExplain` setado.
 
 ### Critérios de sucesso
 
-- `idx_nrl_user_window` existe em `notification_rate_limits` após a migração (verificável via `\d notification_rate_limits` ou `pg_indexes`).
-- Cleanup atual (filtro só por `window_start`) continua usando `idx_nrl_window_start` — sem regressão de performance.
-- Queries hipotéticas `WHERE user_id = X AND window_start > Y` passam a usar `idx_nrl_user_window` (verificável capturando EXPLAIN no painel quando o cleanup futuro existir).
-- Tamanho da tabela continua aceitável: índice composto adiciona ~32 bytes/linha, mas o cleanup mantém a tabela enxuta (linhas >10min são removidas).
+- Admin escolhe a tabela e dispara EXPLAIN sem sair do painel.
+- Resultado aparece imediatamente acima do histórico, com banner verde/amarelo indicando se o índice foi usado.
+- Histórico recarrega automaticamente para refletir a nova entrada.
+- Não-admin continua sem acesso à ação (RPC é `SECURITY DEFINER` admin-only).
 
 ### Detalhes técnicos
 
-- **Por que não substituir o índice atual?** O índice composto `(user_id, window_start)` **não** substitui eficientemente `(window_start)` — Postgres precisa varrer todos os `user_id` para filtros só por tempo. Manter ambos é a escolha correta.
-- **Custo**: dois índices em uma tabela com retenção curta (10 min) custa MB, não GB. Inserts ficam ~10% mais lentos (negligível para o volume de rate limits).
-- **`CONCURRENTLY`?** Não é necessário em migração — tabela é pequena (cleanup mantém <100k linhas). `CREATE INDEX` simples é instantâneo e seguro.
-- **Memória do projeto**: anotar em `mem://design/cleanup-indexes` os dois índices e seus papéis, para que iterações futuras (cleanup por user_id, queries de auditoria por usuário) já saibam qual índice esperar.
+- `NativeSelect` (regra de projeto) — Radix Select banido.
+- `runExplainNow` já retorna `CleanupExplainLogEntry | null` e já dispara toast — basta capturar o retorno em estado local.
+- `PlanSummary` já existe no arquivo e aceita `CleanupExplainLogEntry` — reuso direto.
+- `<details>` nativo evita dependência de Collapsible para um caso simples e read-only.
 
 ### Fora de escopo
 
-- Implementar agora o cleanup que filtra por `user_id` (índice é preparação — cleanup atual continua global por tempo).
-- Reescrever queries em `notify_user` / hooks para tirar proveito imediato (não há ganho mensurável até haver query que case com o índice).
-- Índice em `notification_rate_limit_hits (user_id, created_at)` — outra iteração se surgir necessidade.
-- Benchmark sintético com pgbench — validação fica via painel de diagnóstico em produção.
+- Permitir EXPLAIN de queries arbitrárias (escopo restrito ao cleanup das duas tabelas de rate limit).
+- Diff lado-a-lado entre dois planos capturados (próxima iteração se necessário).
+- Persistir a tabela escolhida em URL/localStorage (estado efêmero por sessão é suficiente).
+- Auto-disparo programado de EXPLAIN (já existe captura sob demanda + histórico).
 
