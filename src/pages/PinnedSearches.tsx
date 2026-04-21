@@ -258,6 +258,10 @@ export default function PinnedSearches() {
                 sensors={sensors}
                 collisionDetection={closestCenter}
                 onDragEnd={handleDragEnd}
+                accessibility={{
+                  announcements,
+                  screenReaderInstructions: pinnedScreenReaderInstructions,
+                }}
               >
                 <SortableContext items={filteredIds} strategy={verticalListSortingStrategy}>
                   <ul className="space-y-2" aria-label="Lista de buscas fixadas">
