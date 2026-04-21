@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      cleanup_explain_log: {
+        Row: {
+          actual_time_ms: number | null
+          created_at: string
+          cutoff_used: string
+          id: string
+          index_scan_used: boolean
+          plan_json: Json
+          plan_text: string
+          shared_buffers_hit: number | null
+          shared_buffers_read: number | null
+          target_table: string
+          total_cost: number | null
+          triggered_by: string | null
+        }
+        Insert: {
+          actual_time_ms?: number | null
+          created_at?: string
+          cutoff_used: string
+          id?: string
+          index_scan_used?: boolean
+          plan_json: Json
+          plan_text: string
+          shared_buffers_hit?: number | null
+          shared_buffers_read?: number | null
+          target_table: string
+          total_cost?: number | null
+          triggered_by?: string | null
+        }
+        Update: {
+          actual_time_ms?: number | null
+          created_at?: string
+          cutoff_used?: string
+          id?: string
+          index_scan_used?: boolean
+          plan_json?: Json
+          plan_text?: string
+          shared_buffers_hit?: number | null
+          shared_buffers_read?: number | null
+          target_table?: string
+          total_cost?: number | null
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
+      cleanup_run_log: {
+        Row: {
+          batches_run: number
+          created_at: string
+          deleted_rows: number
+          duration_ms: number
+          id: string
+          notes: string | null
+          table_name: string
+          triggered_by: string | null
+        }
+        Insert: {
+          batches_run?: number
+          created_at?: string
+          deleted_rows?: number
+          duration_ms?: number
+          id?: string
+          notes?: string | null
+          table_name: string
+          triggered_by?: string | null
+        }
+        Update: {
+          batches_run?: number
+          created_at?: string
+          deleted_rows?: number
+          duration_ms?: number
+          id?: string
+          notes?: string | null
+          table_name?: string
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
       climate_surveys: {
         Row: {
           created_at: string
@@ -1325,7 +1403,65 @@ export type Database = {
       }
     }
     Functions: {
-      cleanup_notification_rate_limits: { Args: never; Returns: undefined }
+      cleanup_notification_rate_limits: {
+        Args: { _batch_size?: number; _log?: boolean; _max_batches?: number }
+        Returns: {
+          out_batches_run: number
+          out_deleted_rows: number
+          out_duration_ms: number
+          out_table_name: string
+        }[]
+      }
+      explain_cleanup_rate_limits: {
+        Args: { _table?: string }
+        Returns: {
+          out_actual_time_ms: number
+          out_created_at: string
+          out_cutoff_used: string
+          out_id: string
+          out_index_scan_used: boolean
+          out_plan_json: Json
+          out_plan_text: string
+          out_shared_buffers_hit: number
+          out_shared_buffers_read: number
+          out_target_table: string
+          out_total_cost: number
+          out_triggered_by: string
+        }[]
+      }
+      get_cleanup_explain_log: {
+        Args: { _limit?: number }
+        Returns: {
+          out_actual_time_ms: number
+          out_created_at: string
+          out_cutoff_used: string
+          out_id: string
+          out_index_scan_used: boolean
+          out_plan_json: Json
+          out_plan_text: string
+          out_shared_buffers_hit: number
+          out_shared_buffers_read: number
+          out_target_table: string
+          out_total_cost: number
+          out_triggered_by: string
+          out_triggered_by_email: string
+        }[]
+      }
+      get_cleanup_run_log: {
+        Args: { _limit?: number }
+        Returns: {
+          out_batches_run: number
+          out_created_at: string
+          out_deleted_rows: number
+          out_duration_ms: number
+          out_id: string
+          out_notes: string
+          out_table_name: string
+          out_triggered_by: string
+          out_triggered_by_email: string
+          out_triggered_by_name: string
+        }[]
+      }
       get_climate_enps_history: {
         Args: never
         Returns: {
@@ -1494,6 +1630,15 @@ export type Database = {
           _user_id: string
         }
         Returns: string
+      }
+      run_cleanup_rate_limits_logged: {
+        Args: never
+        Returns: {
+          out_batches_run: number
+          out_deleted_rows: number
+          out_duration_ms: number
+          out_table_name: string
+        }[]
       }
     }
     Enums: {
