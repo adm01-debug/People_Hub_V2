@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { forwardRef, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar } from "lucide-react";
+import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -215,9 +215,16 @@ export default function Metas() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, color }: { icon: any; label: string; value: string | number; color: string }) {
+interface StatCardProps {
+  icon: LucideIcon;
+  label: string;
+  value: string | number;
+  color: string;
+}
+
+const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ icon: Icon, label, value, color }, ref) => {
   return (
-    <Card className="shadow-card">
+    <Card ref={ref} className="shadow-card">
       <CardContent className="p-4 flex items-center gap-4">
         <div className={`p-2 rounded-lg bg-${color}-light`}>
           <Icon className={`h-5 w-5 text-${color}`} />
@@ -229,4 +236,5 @@ function StatCard({ icon: Icon, label, value, color }: { icon: any; label: strin
       </CardContent>
     </Card>
   );
-}
+});
+StatCard.displayName = "StatCard";
