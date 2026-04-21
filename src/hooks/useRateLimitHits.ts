@@ -21,17 +21,20 @@ interface RateLimitHitRow extends RateLimitHitEntry {
   total_count: number | string | null;
 }
 
-export type RateLimitHitsPeriod = "all" | "today" | "7d" | "30d";
+export type RateLimitHitsPeriod = "all" | "1h" | "today" | "7d" | "30d";
 
 interface UseRateLimitHitsOptions {
   pageSize?: number;
   search?: string;
   period?: RateLimitHitsPeriod;
   type?: string;
+  /** When set (valid ISO string), overrides the period-derived `_since` value. */
+  sinceOverride?: string | null;
 }
 
 function periodToSince(period: RateLimitHitsPeriod): string | null {
   if (period === "all") return null;
+  if (period === "1h") return new Date(Date.now() - 3_600_000).toISOString();
   if (period === "today") {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -46,6 +49,7 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
   const search = options?.search ?? "";
   const period: RateLimitHitsPeriod = options?.period ?? "all";
   const type = options?.type ?? "all";
+  const sinceOverride = options?.sinceOverride ?? null;
   const { hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const [entries, setEntries] = useState<RateLimitHitEntry[]>([]);
