@@ -21,6 +21,33 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ExportNamedDeclaration[source.value='recharts'] ExportSpecifier[exported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]",
+          message: "Do not re-export Recharts axes (PolarAngleAxis/PolarRadiusAxis/XAxis/YAxis) from recharts-fixes — wrapping them in forwardRef breaks type identity and causes 'Specifying a(n) angleAxisId requires a corresponding angleAxisId on the targeted graphical component Radar'. Import these axes directly from 'recharts'.",
+        },
+        {
+          selector: "VariableDeclarator[id.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/] CallExpression[callee.name='forwardRef']",
+          message: "Do not wrap Recharts axes in forwardRef — parents (e.g. <Radar>) locate axes by type identity. Use them directly from 'recharts'.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/components/charts/recharts-fixes.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ExportNamedDeclaration ExportSpecifier[exported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]",
+          message: "recharts-fixes must NEVER export Recharts axes. See file JSDoc.",
+        },
+        {
+          selector: "VariableDeclarator[id.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]",
+          message: "recharts-fixes must NEVER define wrappers for Recharts axes. See file JSDoc.",
+        },
+      ],
     },
   },
 );
