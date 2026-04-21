@@ -1,40 +1,29 @@
 
 
-## Mostrar contador de não lidas ao lado do Switch quando ativo
+## Filtro por intervalo de data — já implementado
 
-Pequeno ajuste em `src/pages/Notificacoes.tsx`: exibir o badge com a contagem de não lidas (respeitando busca + categoria atual) ao lado do `Label` do Switch "Apenas não lidas", apenas quando `unreadOnly === true`.
+Esta funcionalidade já está presente em `src/pages/Notificacoes.tsx` (implementada em iteração anterior do plano de filtros + persistência). Não há mudanças a fazer.
 
-### Mudanças (apenas `src/pages/Notificacoes.tsx`)
+### O que já existe
 
-**1. Calcular contagem de não lidas no escopo atual (busca + categoria)**
+- **Tipo e estado**: `type DateRange = "7d" | "30d" | "all"` + `useState<DateRange>` inicializado por `loadFilters()` (lê localStorage).
+- **Helper**: `matchesDateRange(n, range)` calcula cutoff a partir de `Date.now()`.
+- **Aplicado em**:
+  - `filtered` (lista principal)
+  - `categoryCounts` (badges das tabs Todas / Feedback / 1:1 / Avaliação / Outras)
+  - `unreadCountInScope` (badge ao lado do Switch "Apenas não lidas")
+- **UI**: `NativeSelect` (regra do projeto: Radix Select banido) ao lado do Switch, dentro do mesmo container `flex-wrap` para responsividade mobile.
+- **Persistência**: `localStorage` key `notificacoes:filters:v1` salva `{ category, unreadOnly, dateRange }` com validação de valores ao carregar.
+- **Opções renderizadas**:
+  - `"all"` → "Todo período" (default)
+  - `"7d"` → "Últimos 7 dias"
+  - `"30d"` → "Últimos 30 dias"
 
-Adicionar um `useMemo` simples:
-```tsx
-const unreadCountInScope = useMemo(
-  () => notifications.filter(
-    (n) => !n.read
-      && (category === "all" || categoryOf(n.type) === category)
-      && matchesQuery(n, normalizedQuery),
-  ).length,
-  [notifications, category, normalizedQuery],
-);
-```
+### Verificação visual no teste E2E anterior
 
-**2. Renderizar o badge condicionalmente ao lado do Label**
+O screenshot do teste end-to-end já mostrou o `NativeSelect "Todo período"` posicionado à esquerda do Switch "Apenas não lidas", confirmando layout e funcionamento.
 
-```tsx
-<Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
-  Apenas não lidas
-  {unreadOnly && renderCountBadge(unreadCountInScope)}
-</Label>
-```
+### Ação recomendada
 
-### Critérios de sucesso
-- Switch desligado → apenas o texto "Apenas não lidas" (sem badge).
-- Switch ligado → badge com a contagem de não lidas que correspondem à busca + categoria atual.
-- Contagem reativa a mudanças em busca, categoria e marcações de leitura/não leitura.
-
-### Fora de escopo
-- Mexer em tabs, lista, ou em `useNotifications`.
-- Mostrar contador também quando o Switch estiver desligado.
+Nenhuma. Se você quiser uma variação (ex.: adicionar "Últimos 90 dias", trocar por date picker de intervalo arbitrário, ou mover o controle para outro lugar do layout), descreva a mudança desejada e eu preparo um novo plano.
 
