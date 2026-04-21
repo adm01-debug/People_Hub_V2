@@ -53,8 +53,8 @@ function PlanSummary({ entry }: { entry: CleanupExplainLogEntry }) {
           </p>
           <p className="text-sm text-muted-foreground">
             {ok
-              ? "O cleanup está usando o índice esperado — varredura eficiente apenas das linhas antigas."
-              : "O índice não foi usado. Verifique se idx_nrl_window_start / idx_nrlh_created_at existe e está válido."}
+              ? "O cleanup está usando um índice esperado (idx_nrl_window_start, idx_nrl_user_window ou idx_nrlh_created_at) — varredura eficiente apenas das linhas antigas."
+              : "O índice não foi usado. Verifique se idx_nrl_window_start, idx_nrl_user_window ou idx_nrlh_created_at existe e está válido."}
           </p>
         </div>
       </div>
