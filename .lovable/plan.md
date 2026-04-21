@@ -1,32 +1,49 @@
 
 
-## Auditoria de imports `CartesianGrid`/`PolarGrid` em charts
+## Teste manual do atalho Alt+Shift+H em múltiplas páginas
 
-### Resultado da auditoria
+Validar via browser automation que o atalho global de alto contraste funciona consistentemente em Dashboard, Clima e PDI, e que é corretamente ignorado quando o foco está em campos editáveis.
 
-Varri todos os 14 arquivos que importam de `recharts`. **Todos os charts que usam `CartesianGrid` ou `PolarGrid` já importam dos wrappers** em `@/components/charts/recharts-fixes`:
+### Cenários
 
-| Arquivo | Grid usado | Import correto? |
-|---|---|---|
-| `src/components/charts/ENPSTrendChart.tsx` | CartesianGrid | ✅ wrapper |
-| `src/components/charts/FeedbackCharts.tsx` | CartesianGrid | ✅ wrapper |
-| `src/components/charts/FeedbackTrendChart.tsx` | CartesianGrid | ✅ wrapper |
-| `src/components/charts/OKRProgressChart.tsx` | CartesianGrid | ✅ wrapper |
-| `src/components/charts/OneOnOneFrequencyChart.tsx` | CartesianGrid | ✅ wrapper |
-| `src/components/charts/TeamProgressChart.tsx` | CartesianGrid | ✅ wrapper |
-| `src/components/charts/PerformanceRadarChart.tsx` | PolarGrid | ✅ wrapper |
-| `src/components/trainings/TrainingsAnalytics.tsx` | CartesianGrid | ✅ wrapper |
-| `src/pages/Metas.tsx` | CartesianGrid | ✅ wrapper |
-| `src/pages/PDI.tsx` | CartesianGrid | ✅ wrapper |
-| `src/pages/Avaliacao.tsx` | CartesianGrid + PolarGrid | ✅ wrapper |
-| `src/components/charts/EngagementPieChart.tsx` | nenhum (PieChart) | n/a |
-| `src/components/ui/chart.tsx` | nenhum (genérico) | n/a |
+1. **Dashboard (`/`)**
+   - Pressionar `Alt+Shift+H` → confirmar que `<html>` ganha classe `hc`, toast "Alto contraste ativado" aparece, `localStorage["rh360-high-contrast"] === "true"`.
+   - Pressionar novamente → classe removida, toast "Alto contraste desativado", localStorage `"false"`.
 
-### Mudanças necessárias
+2. **Clima (`/clima`)**
+   - Repetir toggle ON/OFF → confirmar mesmo comportamento (estado persiste entre rotas).
 
-**Nenhuma.** A migração para os wrappers já foi 100% concluída em iterações anteriores. Nenhum arquivo do projeto importa `CartesianGrid` ou `PolarGrid` diretamente de `recharts`.
+3. **PDI (`/pdi`)**
+   - Repetir toggle ON/OFF → idem.
 
-### Recomendação opcional (separada deste pedido)
+4. **Supressão em Input (na página com campo de busca/form mais acessível, ex.: Clima ou PDI)**
+   - Focar um `<input>` ou `<textarea>` visível.
+   - Pressionar `Alt+Shift+H` enquanto digita.
+   - Confirmar: classe `hc` **não** muda, **nenhum toast** aparece, valor digitado contém os caracteres esperados (ou a tecla é simplesmente ignorada pelo browser quando não imprimível).
 
-Para impedir regressão futura, posso adicionar uma regra ESLint `no-restricted-imports` proibindo `CartesianGrid`/`PolarGrid` vindos de `recharts` (com mensagem apontando para `@/components/charts/recharts-fixes`). Não faço sem aprovação — peça se quiser que eu planeje essa proteção.
+### Ferramentas
+
+- `browser--navigate_to_sandbox` para cada rota.
+- `browser--act` (mode `structured`, method `press`, arguments `["Alt+Shift+H"]`) no `body` para disparar o atalho global.
+- `browser--act` para focar input antes do teste de supressão.
+- `browser--extract` para ler `document.documentElement.classList.contains("hc")` e `localStorage.getItem("rh360-high-contrast")` após cada toggle.
+- `browser--read_console_logs` para garantir ausência de erros.
+- `browser--screenshot` em pelo menos um estado HC ativo para evidência visual.
+
+### Critério de sucesso
+
+- 6 toggles bem-sucedidos (3 páginas × ON/OFF), cada um refletido em `hc` class + localStorage + toast.
+- 1 toggle suprimido com input focado: nenhuma mudança de estado, nenhum toast.
+- Console sem erros novos.
+
+### Pré-requisitos / parada
+
+- Se cair em `/auth`, parar e pedir login ao usuário (sem preencher credenciais).
+- Se browser falhar ao iniciar, reportar e parar (sem retry).
+
+### Fora de escopo
+
+- Sem alteração de código.
+- Sem teste de outros atalhos.
+- Sem validação visual detalhada do estilo `hc` (só presença da classe).
 
