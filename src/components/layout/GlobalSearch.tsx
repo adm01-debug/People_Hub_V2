@@ -174,6 +174,7 @@ export function GlobalSearch() {
                   onSelect={recordAndGo}
                   onTogglePin={togglePinItem}
                   onReorder={reorder}
+                  onClearAll={clearPinned}
                 />
               )}
               {showRecents && (
