@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 
 const STORAGE_KEY = "hr:pinned-searches:v1";
-const MAX_ITEMS = 10;
+export const MAX_PINNED_ITEMS = 10;
 
 function readStorage(): RecentItem[] {
   if (typeof window === "undefined") return [];
