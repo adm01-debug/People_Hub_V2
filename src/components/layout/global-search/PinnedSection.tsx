@@ -56,7 +56,6 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: Pinne
     onReorder(fromRest.join(":"), fromKind as RecentKind, toRest.join(":"), toKind as RecentKind);
   };
 
-  return (
   const atLimit = items.length >= MAX_PINNED_ITEMS;
 
   return (
