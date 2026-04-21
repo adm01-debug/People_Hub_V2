@@ -30,9 +30,11 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
   const [isAnon, setIsAnon] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !startDate || !endDate) return;
+    if (!name.trim() || !startDate || !endDate || dateRangeInvalid) return;
     setSaving(true);
     const res = await onSubmit({
       name: name.trim(),
