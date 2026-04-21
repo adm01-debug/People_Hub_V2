@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Crown, Filter, BarChart3 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Crown, Filter, BarChart3, CheckCircle2, XCircle, MinusCircle, FlaskConical } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
