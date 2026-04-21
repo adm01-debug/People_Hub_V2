@@ -21,8 +21,31 @@ interface RateLimitHitRow extends RateLimitHitEntry {
   total_count: number | string | null;
 }
 
-export function useRateLimitHits(options?: { pageSize?: number }) {
+export type RateLimitHitsPeriod = "all" | "today" | "7d" | "30d";
+
+interface UseRateLimitHitsOptions {
+  pageSize?: number;
+  search?: string;
+  period?: RateLimitHitsPeriod;
+  type?: string;
+}
+
+function periodToSince(period: RateLimitHitsPeriod): string | null {
+  if (period === "all") return null;
+  if (period === "today") {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.toISOString();
+  }
+  const days = period === "7d" ? 7 : 30;
+  return new Date(Date.now() - days * 86_400_000).toISOString();
+}
+
+export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
   const pageSize = options?.pageSize ?? 25;
+  const search = options?.search ?? "";
+  const period: RateLimitHitsPeriod = options?.period ?? "all";
+  const type = options?.type ?? "all";
   const { hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const [entries, setEntries] = useState<RateLimitHitEntry[]>([]);
@@ -46,6 +69,9 @@ export function useRateLimitHits(options?: { pageSize?: number }) {
       const { data, error } = await supabase.rpc("get_rate_limit_hits", {
         _limit: pageSize,
         _offset: offset,
+        _search: search.trim() || null,
+        _since: periodToSince(period),
+        _type: type && type !== "all" ? type : null,
       });
       if (error) {
         console.warn("useRateLimitHits error:", error.message);
@@ -70,8 +96,13 @@ export function useRateLimitHits(options?: { pageSize?: number }) {
       setEntries(stripped);
       setLoading(false);
     },
-    [isAdmin, pageSize],
+    [isAdmin, pageSize, search, period, type],
   );
+
+  // Reset to page 1 whenever filters change.
+  useEffect(() => {
+    setPage(1);
+  }, [search, period, type]);
 
   useEffect(() => {
     load(page);
