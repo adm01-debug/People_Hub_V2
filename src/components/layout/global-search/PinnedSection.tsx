@@ -14,7 +14,9 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CommandGroup } from "@/components/ui/command";
+import { Badge } from "@/components/ui/badge";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
+import { MAX_PINNED_ITEMS } from "@/hooks/usePinnedSearches";
 import { SortablePinnedRow } from "./SortablePinnedRow";
 import type { PinnableItem } from "./types";
 import { useAnnounce } from "@/hooks/useAnnounce";
@@ -54,8 +56,23 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder }: Pinne
     onReorder(fromRest.join(":"), fromKind as RecentKind, toRest.join(":"), toKind as RecentKind);
   };
 
+  const atLimit = items.length >= MAX_PINNED_ITEMS;
+
   return (
-    <CommandGroup heading="Fixados">
+    <CommandGroup
+      heading={
+        <span className="flex items-center justify-between gap-2">
+          <span>Fixados</span>
+          <Badge
+            variant={atLimit ? "destructive" : "secondary"}
+            className="h-4 px-1.5 text-[10px] font-normal"
+            aria-label={`${items.length} de ${MAX_PINNED_ITEMS} itens fixados${atLimit ? ", limite atingido" : ""}`}
+          >
+            {items.length} / {MAX_PINNED_ITEMS}
+          </Badge>
+        </span>
+      }
+    >
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

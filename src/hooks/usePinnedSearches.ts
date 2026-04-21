@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 
 const STORAGE_KEY = "hr:pinned-searches:v1";
-const MAX_ITEMS = 10;
+export const MAX_PINNED_ITEMS = 10;
 
 function readStorage(): RecentItem[] {
   if (typeof window === "undefined") return [];
@@ -49,7 +49,7 @@ export function usePinnedSearches() {
   const pin = useCallback((item: Omit<RecentItem, "ts">) => {
     setItems((prev) => {
       if (prev.some((p) => p.id === item.id && p.kind === item.kind)) return prev;
-      const next = [{ ...item, ts: Date.now() }, ...prev].slice(0, MAX_ITEMS);
+      const next = [{ ...item, ts: Date.now() }, ...prev].slice(0, MAX_PINNED_ITEMS);
       writeStorage(next);
       return next;
     });
