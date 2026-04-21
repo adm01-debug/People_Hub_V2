@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useAnnounce, useAnnounceError } from "@/hooks/useAnnounce";
 import type { PDIPlan } from "./pdi.types";
 
 /**
@@ -13,6 +13,7 @@ import type { PDIPlan } from "./pdi.types";
 export function usePDIMutations() {
   const { user } = useAuth();
   const announce = useAnnounce();
+  const announceError = useAnnounceError();
 
   const createPlan = useCallback(
     async (input: {
@@ -34,14 +35,14 @@ export function usePDIMutations() {
       });
       if (error) {
         toast({ title: "Erro ao criar PDI", description: error.message, variant: "destructive" });
-        announce("Erro ao criar plano", "assertive");
+        announceError("Erro ao criar plano");
         return false;
       }
       toast({ title: "PDI criado!", description: "Adicione ações para começar." });
       setTimeout(() => announce("Plano PDI criado", "assertive"), 120);
       return true;
     },
-    [user, announce]
+    [user, announce, announceError]
   );
 
   const updatePlan = useCallback(
@@ -61,7 +62,7 @@ export function usePDIMutations() {
       }
       return true;
     },
-    [announce]
+    [announce, announceError]
   );
 
   const deletePlan = useCallback(async (id: string) => {
@@ -69,13 +70,13 @@ export function usePDIMutations() {
     const { error } = await supabase.from("pdi_plans").delete().eq("id", id);
     if (error) {
       toast({ title: "Erro ao excluir", description: error.message, variant: "destructive" });
-      announce("Erro ao excluir plano PDI", "assertive");
+      announceError("Erro ao excluir plano PDI");
       return false;
     }
     toast({ title: "PDI excluído" });
     setTimeout(() => announce("Plano PDI excluído", "assertive"), 120);
     return true;
-  }, [announce]);
+  }, [announce, announceError]);
 
   const createAction = useCallback(
     async (input: { plan_id: string; title: string; description?: string | null; due_date?: string | null }) => {
@@ -87,13 +88,13 @@ export function usePDIMutations() {
       });
       if (error) {
         toast({ title: "Erro ao criar ação", description: error.message, variant: "destructive" });
-        announce("Erro ao adicionar ação", "assertive");
+        announceError("Erro ao adicionar ação");
         return false;
       }
       setTimeout(() => announce("Ação adicionada ao plano PDI", "assertive"), 120);
       return true;
     },
-    [announce]
+    [announce, announceError]
   );
 
   const toggleAction = useCallback(async (actionId: string, completed: boolean) => {
@@ -107,18 +108,18 @@ export function usePDIMutations() {
     }
     if (completed) setTimeout(() => announce("Ação concluída", "assertive"), 120);
     return true;
-  }, [announce]);
+  }, [announce, announceError]);
 
   const deleteAction = useCallback(async (actionId: string) => {
     const { error } = await supabase.from("pdi_actions").delete().eq("id", actionId);
     if (error) {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
-      announce("Erro ao excluir ação", "assertive");
+      announceError("Erro ao excluir ação");
       return false;
     }
     setTimeout(() => announce("Ação excluída", "assertive"), 120);
     return true;
-  }, [announce]);
+  }, [announce, announceError]);
 
   return { createPlan, updatePlan, deletePlan, createAction, toggleAction, deleteAction };
 }

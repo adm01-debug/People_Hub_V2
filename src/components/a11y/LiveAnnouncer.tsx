@@ -37,7 +37,14 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ announce }), [announce]);
+  const announceError = useCallback(
+    (message: string, priority: AnnouncePriority = "assertive") => {
+      announce(message, priority);
+    },
+    [announce],
+  );
+
+  const value = useMemo(() => ({ announce, announceError }), [announce, announceError]);
 
   return (
     <LiveAnnouncerContext.Provider value={value}>
