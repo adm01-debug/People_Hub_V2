@@ -172,6 +172,21 @@ export default function Notificacoes() {
     }
   }, [category, unreadOnly, dateRange, customFrom, customTo]);
 
+  // Sync state → URL (replace, no history pollution). Defaults are omitted.
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (category !== "all") next.set("cat", category); else next.delete("cat");
+    if (unreadOnly) next.set("status", "unread"); else next.delete("status");
+    if (dateRange !== "all") next.set("range", dateRange); else next.delete("range");
+    if (dateRange === "custom" && customFrom) next.set("from", customFrom); else next.delete("from");
+    if (dateRange === "custom" && customTo) next.set("to", customTo); else next.delete("to");
+    const nextStr = next.toString();
+    if (nextStr === searchParams.toString()) return;
+    if (nextStr === lastSyncedQueryRef.current) return;
+    lastSyncedQueryRef.current = nextStr;
+    setSearchParams(next, { replace: true });
+  }, [category, unreadOnly, dateRange, customFrom, customTo, searchParams, setSearchParams]);
+
   const normalizedQuery = query.trim().toLowerCase();
 
   // Auto-corrige intervalo inválido (De > Até) invertendo as datas.
