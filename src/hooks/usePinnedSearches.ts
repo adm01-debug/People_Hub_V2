@@ -49,7 +49,7 @@ export function usePinnedSearches() {
   const pin = useCallback((item: Omit<RecentItem, "ts">) => {
     setItems((prev) => {
       if (prev.some((p) => p.id === item.id && p.kind === item.kind)) return prev;
-      const next = [{ ...item, ts: Date.now() }, ...prev].slice(0, MAX_ITEMS);
+      const next = [{ ...item, ts: Date.now() }, ...prev].slice(0, MAX_PINNED_ITEMS);
       writeStorage(next);
       return next;
     });
