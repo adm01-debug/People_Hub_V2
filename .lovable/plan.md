@@ -1,78 +1,28 @@
 
 
-## Botão "Limpar todos" nos fixados do Cmd+K
+## Verificar radar de competências no Dashboard
 
-Adicionar ação para remover todos os itens fixados de uma vez no `PinnedSection`, com confirmação inline para evitar perda acidental.
+Validar visualmente que `PerformanceRadarChart` renderiza no Dashboard sem o erro de invariante do Recharts (`angleAxisId`/`radiusAxisId`).
 
-### Mudanças
+### Passos
 
-| Arquivo | Mudança |
-|---|---|
-| `src/components/layout/global-search/PinnedSection.tsx` | Adicionar prop `onClearAll: () => void`. No heading, ao lado do badge `N/10`, renderizar botão pequeno "Limpar" (ícone `Trash2`). Ao clicar, alternar para estado `confirming` que mostra "Confirmar?" por ~3s; segundo clique chama `onClearAll`. Anunciar via `useAnnounce` (`"X favoritos removidos"`). |
-| `src/components/layout/GlobalSearch.tsx` | Extrair `clear` de `usePinnedSearches()` e passar como `onClearAll` para `<PinnedSection>`. |
+1. `browser--navigate_to_sandbox` → `/dashboard`
+2. Se cair em `/auth`: parar e pedir login ao usuário (não preencher credenciais).
+3. `browser--screenshot` da seção do radar
+4. `browser--read_console_logs` filtrando por `error|Invariant|angleAxisId|radiusAxisId`
+5. Reportar:
+   - Radar visível (sim/não)
+   - Erros relevantes no console (lista ou "nenhum")
+   - Se vazio (sem avaliações submetidas), confirmar que o fallback de 6 competências zeradas aparece
 
-### Detalhes UX
+### Critério de sucesso
 
-- Botão fica oculto se `items.length === 0` (seção já não renderiza).
-- Padrão "click-to-confirm" inline (sem `AlertDialog`) — Cmd+K já é um overlay, abrir outro modal por cima é ruim. Mesmo padrão usado em listas de remover.
-- `aria-label="Limpar todos os fixados"`; após confirmação, `aria-label="Confirmar remoção de N fixados"`.
-- Timeout de 3s reseta o estado `confirming` se o usuário não clicar de novo.
-- `onMouseDown`/`stopPropagation` para não disparar seleção do `cmdk`.
-
-### Esqueleto
-
-```tsx
-// PinnedSection.tsx
-const [confirming, setConfirming] = useState(false);
-useEffect(() => {
-  if (!confirming) return;
-  const t = setTimeout(() => setConfirming(false), 3000);
-  return () => clearTimeout(t);
-}, [confirming]);
-
-const handleClear = (e: React.MouseEvent) => {
-  e.stopPropagation();
-  if (!confirming) { setConfirming(true); return; }
-  const n = items.length;
-  onClearAll();
-  announce(`${n} favoritos removidos`);
-  setConfirming(false);
-};
-```
-
-Heading novo:
-```tsx
-<span className="flex items-center justify-between gap-2">
-  <span>Fixados</span>
-  <span className="flex items-center gap-2">
-    <Badge ...>{items.length} / {MAX_PINNED_ITEMS}</Badge>
-    <button
-      type="button"
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={handleClear}
-      className={cn(
-        "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-normal hover:bg-muted",
-        confirming && "text-destructive"
-      )}
-    >
-      <Trash2 className="h-3 w-3" />
-      {confirming ? "Confirmar?" : "Limpar"}
-    </button>
-  </span>
-</span>
-```
-
-### Validação
-
-- Cmd+K → seção "Fixados" mostra badge + botão "Limpar".
-- Clique 1: muda para "Confirmar?" em vermelho.
-- Clique 2 em ≤3s: remove tudo, seção some, anúncio SR. Dashboard `PinnedShortcuts` também esvazia (singleton já sincroniza).
-- Não clicar: após 3s volta ao estado normal.
-- Sem clique acidental ao navegar com setas (botão fora do `CommandItem`).
+- Sem `Invariant failed` no console.
+- Radar SVG presente no DOM (6 eixos visíveis, mesmo que com score 0).
+- Teste de regressão `radar-axes.test.tsx` já cobre isso em CI; esta verificação é apenas visual no preview.
 
 ### Fora de escopo
 
-- Sem undo/toast (página `/pinned` já tem `AlertDialog` completo se o usuário precisar de mais segurança).
-- Sem atalho de teclado dedicado.
-- Sem teste unitário nesta iteração.
+- Sem alteração de código.
+- Sem login automatizado.
 
