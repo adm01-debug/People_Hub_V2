@@ -1,53 +1,71 @@
 
 
-## Lint guard via regex no CI contra `new Date(...start_date|end_date|due_date...)`
+## Alertas para falhas de jobs agendados
 
-Já existe o teste `src/test/regressions/no-raw-date-parsing.test.ts` que faz exatamente esse grep via `execSync` e roda no Vitest (CI). E o ESLint `no-restricted-syntax` (adicionado anteriormente) já cobre o caso AST. Falta apenas uma **terceira barreira: step dedicado no GitHub Actions** que falha rápido (antes do build/test) com mensagem clara, sem depender do Vitest carregar.
+Notificar todos os admins quando algum `cron.job_run_details` registrar status diferente de `succeeded` (e diferente de `running`/`starting`, que são transientes) nos últimos 10 minutos.
 
-### Mudança
+### Arquitetura
 
-**`.github/workflows/regressions.yml`** — adicionar job/step `lint-guard-raw-date-parsing` antes dos demais:
-
-```yaml
-- name: Guard — no `new Date(x.start_date|end_date|due_date)` outside src/lib/dates.ts
-  run: |
-    set -e
-    PATTERN='new Date\([^)]*\b(start_date|end_date|due_date)\b[^)]*\)'
-    EXCLUDE='^(src/lib/dates\.ts|src/lib/__tests__/dates\.test\.ts|src/test/regressions/no-raw-date-parsing\.test\.ts|src/integrations/supabase/types\.ts):'
-    MATCHES=$(grep -RnE --include='*.ts' --include='*.tsx' "$PATTERN" src/ | grep -vE "$EXCLUDE" || true)
-    if [ -n "$MATCHES" ]; then
-      echo "::error::Found raw `new Date(...)` on date columns. Use parseLocalDate() from @/lib/dates."
-      echo "$MATCHES"
-      exit 1
-    fi
-    echo "OK — no violations."
+```text
+pg_cron (a cada 5 min)
+   └─► net.http_post → edge function `notify-cron-failures`
+                          ├─ lê get_cron_failures_recent(_minutes=10)
+                          ├─ para cada falha nova, chama notify_user
+                          │  para cada admin (type='system')
+                          └─ dedupe por (jobid, runid) já notificados
 ```
 
-### Por que três barreiras
+Dedupe é necessário porque a função roda a cada 5 min com janela de 10 min → mesma falha apareceria 2×. Usamos a coluna `link` da notificação no formato `cron-failure://{runid}` para checar duplicatas via SELECT antes de notificar.
 
-| Barreira | Quando dispara | Custo |
-|---|---|---|
-| ESLint `no-restricted-syntax` | Editor + `npm run lint` | Imediato, mas requer rodar lint |
-| Vitest `no-raw-date-parsing.test.ts` | `npm test` | Roda junto com a suíte |
-| **CI grep step (novo)** | Push/PR no GitHub | Falha em ~5s, mensagem `::error::` no PR |
+### Mudanças
 
-A redundância é intencional: o grep no CI é a barreira **mais rápida e mais visível** no PR, e não depende de toolchain JS.
+**1. Migração SQL — RPC `get_cron_failures_recent`**
+- `STABLE SECURITY DEFINER`, `search_path = public, cron, pg_catalog`.
+- Acesso permitido a admins **OU** quando chamada com role `service_role` (edge function).
+- Retorna `runid, jobid, jobname, status, start_time, end_time, return_message` para `start_time > now() - _minutes` e `status NOT IN ('succeeded','running','starting')`.
 
-### Arquivos isentos (mesma lista das outras barreiras)
+**2. Edge function `supabase/functions/notify-cron-failures/index.ts`**
+- Padrão idêntico a `notify-training-due-soon`: aceita `x-cron-secret` OU `Authorization: Bearer SERVICE_ROLE_KEY`.
+- `verify_jwt = false` em `supabase/config.toml`.
+- Fluxo:
+  1. `admin.rpc('get_cron_failures_recent', { _minutes: 10 })`.
+  2. Para cada falha: `SELECT id FROM notifications WHERE link = 'cron-failure://{runid}' LIMIT 1`. Se existe → skip.
+  3. Buscar admins: `SELECT user_id FROM user_roles WHERE role = 'admin'`.
+  4. Para cada admin × falha: `notify_user(_user_id, 'system', '⚠️ Job agendado falhou: {jobname}', '{status} — {return_message truncado a 500}', 'cron-failure://{runid}')`.
+  5. Retorna `{ failures_found, notifications_sent, skipped_dupes, errors }`.
 
-- `src/lib/dates.ts` — implementação canônica.
-- `src/lib/__tests__/dates.test.ts` — testa o helper.
-- `src/test/regressions/no-raw-date-parsing.test.ts` — contém o pattern como string.
-- `src/integrations/supabase/types.ts` — auto-gerado.
+**3. Cron schedule (insert via tool, não migração — contém URL/anon key)**
+```sql
+select cron.schedule(
+  'notify-cron-failures-every-5min',
+  '*/5 * * * *',
+  $$ select net.http_post(
+    url:='https://ylwiaaelvwkdaocpojke.supabase.co/functions/v1/notify-cron-failures',
+    headers:='{"Content-Type":"application/json","Authorization":"Bearer <ANON_KEY>"}'::jsonb,
+    body:='{}'::jsonb
+  ); $$
+);
+```
+
+**4. UI — link clicável no `CronRunsTab`**
+- Linhas com `status !== 'succeeded'` ganham borda esquerda destrutiva e tooltip já existente mostra `return_message` completo. Sem mudança de UX além disso — o alerta principal é a notificação no sino.
+
+**5. Teste de regressão `src/test/regressions/cron-failure-notifications.test.ts`**
+- Mock `supabase.rpc('get_cron_failures_recent')` retorna 1 falha.
+- Mock `from('notifications').select(...).eq('link', ...)` retorna vazio (sem dupe).
+- Verifica que `notify_user` foi chamado com `type='system'`, `link='cron-failure://{runid}'`, título contém jobname.
+- Segundo cenário: link já existe → `notify_user` não é chamado.
 
 ### Critérios de sucesso
 
-- PR contendo `new Date(survey.end_date)` falha o workflow `regressions.yml` no step novo, com annotation visível no GitHub.
-- PRs limpos passam o step em <5s.
-- Arquivos isentos não disparam o guard.
+- Job falhando em produção gera ≤1 notificação por admin por `runid`.
+- Notificações `system` aparecem no `NotificationsBell` (já suportado pelo enum).
+- Janela rolante 10 min + execução 5 min = cobertura total sem gaps; dedupe garante não-duplicação.
+- Limpar manualmente: dedupe sobrevive a reinício do cron porque vive em `notifications.link`.
 
 ### Fora de escopo
 
-- Bloquear `new Date("YYYY-MM-DD")` literal — outra iteração.
-- Bloquear acesso via alias (`const d = row.start_date; new Date(d)`) — limitação aceita; code review pega.
+- E-mail / Slack — apenas notificação in-app por enquanto.
+- Alertar em jobs `running` há muito tempo (stuck jobs) — outra iteração.
+- Página dedicada de "alertas de infraestrutura" — admins consomem via sino + aba `CronRunsTab`.
 
