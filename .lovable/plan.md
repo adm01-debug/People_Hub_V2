@@ -1,65 +1,45 @@
 
 
-## Adicionar caso de teste para atalho global Alt+Shift+H
+## Teste end-to-end: radar no Dashboard + botão de alto contraste no header
 
-Estender `src/test/regressions/high-contrast-toggle.test.tsx` com um segundo `it(...)` que valida o atalho global de teclado (`useHighContrastShortcut`), complementando o caso atual que clica no switch da página Configurações.
+Validar via browser automation o fluxo completo do botão de alto contraste no `AppHeader` (não o atalho de teclado, já coberto), em conjunto com a renderização do radar de competências no Dashboard.
 
-### Mudança
+### Cenário
 
-Em `src/test/regressions/high-contrast-toggle.test.tsx`, adicionar após o caso existente:
+1. **Navegar** para `/dashboard` (sandbox).
+   - Se cair em `/auth`, parar e pedir login (sem preencher credenciais).
+2. **Radar renderiza**:
+   - `observe` por elemento SVG do `PerformanceRadarChart` (procurar container Recharts ou subject "Liderança"/"Comunicação").
+   - Screenshot para confirmar visualmente (sem erros de invariant no console).
+   - `read_console_logs` filtrando por `angleAxisId|radiusAxisId|Invariant` — esperado vazio.
+3. **Estado inicial do botão de alto contraste**:
+   - `observe` o botão por `aria-label` contendo "Alto contraste".
+   - `extract` `aria-pressed` (esperado `"false"`) e classe `hc` no `<html>` (esperado ausente).
+4. **Ativar via clique**:
+   - `act` clicar no botão.
+   - `extract` novamente: `aria-pressed="true"`, `<html>` contém `hc`, `localStorage["rh360-high-contrast"] === "true"`.
+   - Verificar região aria-live (polite ou assertive) contém "Alto contraste ativado" (extract do texto dentro de `[aria-live]`).
+   - Screenshot pós-ativação.
+5. **Desativar**:
+   - `act` clicar de novo.
+   - `extract`: `aria-pressed="false"`, classe `hc` removida, anúncio "Alto contraste desativado".
+6. **Console limpo**: `read_console_logs` sem novos errors críticos durante o fluxo.
 
-```ts
-it("toggles 'hc' class via global Alt+Shift+H shortcut", async () => {
-  renderWithProviders(<Configuracoes />, { route: "/configuracoes" });
+### Critérios de sucesso
 
-  // estado inicial: sem hc
-  expect(document.documentElement.classList.contains("hc")).toBe(false);
+- Radar SVG presente no DOM, sem warnings de invariant Recharts.
+- 2 toggles consecutivos com `aria-pressed` + classe `hc` + `localStorage` + anúncio aria-live coerentes.
+- Sem erros novos no console.
 
-  // dispara o atalho global no window (alvo != input/textarea/contentEditable)
-  fireEvent.keyDown(window, {
-    code: "KeyH",
-    key: "H",
-    altKey: true,
-    shiftKey: true,
-  });
+### Pré-requisitos / parada
 
-  await waitFor(() => {
-    expect(document.documentElement.classList.contains("hc")).toBe(true);
-    expect(window.localStorage.getItem("rh360-high-contrast")).toBe("true");
-  });
-
-  // segundo disparo desativa
-  fireEvent.keyDown(window, {
-    code: "KeyH",
-    key: "H",
-    altKey: true,
-    shiftKey: true,
-  });
-
-  await waitFor(() => {
-    expect(document.documentElement.classList.contains("hc")).toBe(false);
-    expect(window.localStorage.getItem("rh360-high-contrast")).toBe("false");
-  });
-});
-```
-
-E adicionar `fireEvent` ao import existente: `import { screen, waitFor, fireEvent } from "@testing-library/react";`.
-
-### Por que renderizar `Configuracoes` (e não só um wrapper vazio)
-
-O hook `useHighContrastShortcut` é montado pelo `AppLayout`, que envolve as páginas no `renderWithProviders`. Reusar a mesma página do primeiro teste mantém o setup idêntico e garante que o listener global está ativo.
-
-### Higiene do estado já existente
-
-O `beforeEach` atual já limpa `localStorage` e remove a classe `hc`, então o novo caso herda o reset sem mudanças.
-
-### Validação
-
-Rodar a suíte completa (Vitest) — esperado: 14 arquivos, 69 testes passando, sem regressões.
+- Sessão autenticada na preview. Se `/auth` aparecer, parar e avisar.
+- Browser indisponível: reportar e parar (sem retry).
 
 ### Fora de escopo
 
-- Sem alterar `useHighContrastShortcut`, `useTheme` ou `AppHeader`.
-- Sem testar supressão em inputs (já coberta conceitualmente pela função `isEditableTarget`; pode virar caso futuro).
-- Sem mock de `toast`/`announce` — basta validar efeito no DOM e localStorage.
+- Sem testar o atalho `Alt+Shift+H` (já coberto em testes unitários).
+- Sem alterar código.
+- Sem testar outras páginas (Clima, PDI) — foco no Dashboard + header.
+- Sem validação visual detalhada do estilo `hc`, só presença da classe e atributos ARIA.
 
