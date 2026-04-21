@@ -97,10 +97,23 @@ function isValidIsoDate(value: string): boolean {
 }
 
 export function RateLimitHitsTab() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Initial state derived from URL (e.g. when arriving from a rate-limit alert link).
+  const initialPeriod: RateLimitHitsPeriod = (() => {
+    const p = searchParams.get("period");
+    return p && (VALID_PERIODS as string[]).includes(p) ? (p as RateLimitHitsPeriod) : "all";
+  })();
+  const initialSinceOverride: string | null = (() => {
+    const s = searchParams.get("since");
+    return s && isValidIsoDate(s) ? s : null;
+  })();
+
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [period, setPeriod] = useState<RateLimitHitsPeriod>("all");
+  const [period, setPeriod] = useState<RateLimitHitsPeriod>(initialPeriod);
   const [type, setType] = useState<string>("all");
+  const [sinceOverride, setSinceOverride] = useState<string | null>(initialSinceOverride);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
@@ -110,12 +123,12 @@ export function RateLimitHitsTab() {
   }, [searchInput]);
 
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
-    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type });
+    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type, sinceOverride });
   const { types: typeOptions } = useRateLimitHitTypes();
-  const [, setSearchParams] = useSearchParams();
   const announce = useAnnounce();
 
-  const hasFilters = debouncedSearch !== "" || period !== "all" || type !== "all";
+  const hasFilters =
+    debouncedSearch !== "" || period !== "all" || type !== "all" || sinceOverride !== null;
 
   // Announce result count to screen readers when filters take effect.
   useEffect(() => {
@@ -123,6 +136,14 @@ export function RateLimitHitsTab() {
     if (!hasFilters) return;
     announce(`${totalCount} resultado${totalCount === 1 ? "" : "s"} encontrado${totalCount === 1 ? "" : "s"}`);
   }, [loading, hasFilters, totalCount, announce]);
+
+  // Announce once on mount when arriving via alert link.
+  useEffect(() => {
+    if (initialSinceOverride) {
+      announce("Filtrado pelo alerta de rate limit");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const typeSelectOptions = useMemo(
     () => [
@@ -137,6 +158,30 @@ export function RateLimitHitsTab() {
     setDebouncedSearch("");
     setPeriod("all");
     setType("all");
+    setSinceOverride(null);
+    // Strip period/since from URL but keep tab/view.
+    const next = new URLSearchParams(searchParams);
+    next.delete("period");
+    next.delete("since");
+    setSearchParams(next, { replace: true });
+  };
+
+  const handlePeriodChange = (value: RateLimitHitsPeriod) => {
+    setPeriod(value);
+    // Manual period change overrides any alert-driven `since`.
+    if (sinceOverride) {
+      setSinceOverride(null);
+      const next = new URLSearchParams(searchParams);
+      next.delete("since");
+      setSearchParams(next, { replace: true });
+    }
+  };
+
+  const clearSinceOverride = () => {
+    setSinceOverride(null);
+    const next = new URLSearchParams(searchParams);
+    next.delete("since");
+    setSearchParams(next, { replace: true });
   };
 
   const selectPerson = (term: string) => {
