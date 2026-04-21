@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { format } from "date-fns";
 import { AlertTriangle, RefreshCw, Activity, Search, X } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -83,16 +84,37 @@ function buildPageList(current: number, total: number): (number | "ellipsis")[] 
 
 const PERIOD_OPTIONS: { value: RateLimitHitsPeriod; label: string }[] = [
   { value: "all", label: "Todos os períodos" },
+  { value: "1h", label: "Última 1 hora" },
   { value: "today", label: "Hoje" },
   { value: "7d", label: "Últimos 7 dias" },
   { value: "30d", label: "Últimos 30 dias" },
 ];
 
+const VALID_PERIODS: RateLimitHitsPeriod[] = ["all", "1h", "today", "7d", "30d"];
+
+function isValidIsoDate(value: string): boolean {
+  const d = new Date(value);
+  return !Number.isNaN(d.getTime());
+}
+
 export function RateLimitHitsTab() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Initial state derived from URL (e.g. when arriving from a rate-limit alert link).
+  const initialPeriod: RateLimitHitsPeriod = (() => {
+    const p = searchParams.get("period");
+    return p && (VALID_PERIODS as string[]).includes(p) ? (p as RateLimitHitsPeriod) : "all";
+  })();
+  const initialSinceOverride: string | null = (() => {
+    const s = searchParams.get("since");
+    return s && isValidIsoDate(s) ? s : null;
+  })();
+
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [period, setPeriod] = useState<RateLimitHitsPeriod>("all");
+  const [period, setPeriod] = useState<RateLimitHitsPeriod>(initialPeriod);
   const [type, setType] = useState<string>("all");
+  const [sinceOverride, setSinceOverride] = useState<string | null>(initialSinceOverride);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
@@ -102,12 +124,12 @@ export function RateLimitHitsTab() {
   }, [searchInput]);
 
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
-    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type });
+    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type, sinceOverride });
   const { types: typeOptions } = useRateLimitHitTypes();
-  const [, setSearchParams] = useSearchParams();
   const announce = useAnnounce();
 
-  const hasFilters = debouncedSearch !== "" || period !== "all" || type !== "all";
+  const hasFilters =
+    debouncedSearch !== "" || period !== "all" || type !== "all" || sinceOverride !== null;
 
   // Announce result count to screen readers when filters take effect.
   useEffect(() => {
@@ -115,6 +137,14 @@ export function RateLimitHitsTab() {
     if (!hasFilters) return;
     announce(`${totalCount} resultado${totalCount === 1 ? "" : "s"} encontrado${totalCount === 1 ? "" : "s"}`);
   }, [loading, hasFilters, totalCount, announce]);
+
+  // Announce once on mount when arriving via alert link.
+  useEffect(() => {
+    if (initialSinceOverride) {
+      announce("Filtrado pelo alerta de rate limit");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const typeSelectOptions = useMemo(
     () => [
@@ -129,6 +159,30 @@ export function RateLimitHitsTab() {
     setDebouncedSearch("");
     setPeriod("all");
     setType("all");
+    setSinceOverride(null);
+    // Strip period/since from URL but keep tab/view.
+    const next = new URLSearchParams(searchParams);
+    next.delete("period");
+    next.delete("since");
+    setSearchParams(next, { replace: true });
+  };
+
+  const handlePeriodChange = (value: RateLimitHitsPeriod) => {
+    setPeriod(value);
+    // Manual period change overrides any alert-driven `since`.
+    if (sinceOverride) {
+      setSinceOverride(null);
+      const next = new URLSearchParams(searchParams);
+      next.delete("since");
+      setSearchParams(next, { replace: true });
+    }
+  };
+
+  const clearSinceOverride = () => {
+    setSinceOverride(null);
+    const next = new URLSearchParams(searchParams);
+    next.delete("since");
+    setSearchParams(next, { replace: true });
   };
 
   const selectPerson = (term: string) => {
@@ -195,6 +249,39 @@ export function RateLimitHitsTab() {
           </div>
         </CardHeader>
       <CardContent>
+        {/* Banner: arriving from a rate-limit alert link */}
+        {sinceOverride && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-4 flex flex-col gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 mt-0.5 text-warning shrink-0" aria-hidden="true" />
+              <span>
+                Mostrando hits desde{" "}
+                <span className="font-medium">
+                  {(() => {
+                    const d = new Date(sinceOverride);
+                    return Number.isNaN(d.getTime()) ? sinceOverride : format(d, "HH:mm");
+                  })()}
+                </span>{" "}
+                — vindo de alerta de rate limit.
+              </span>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearSinceOverride}
+              aria-label="Limpar filtro do alerta"
+              className="shrink-0"
+            >
+              <X className="h-4 w-4 mr-1" />
+              Limpar
+            </Button>
+          </div>
+        )}
+
         {/* Filters toolbar */}
         <div
           role="search"
@@ -218,7 +305,7 @@ export function RateLimitHitsTab() {
           <div className="sm:w-48">
             <NativeSelect
               value={period}
-              onValueChange={(v) => setPeriod(v as RateLimitHitsPeriod)}
+              onValueChange={(v) => handlePeriodChange(v as RateLimitHitsPeriod)}
               aria-label="Filtrar por período"
               options={PERIOD_OPTIONS}
             />

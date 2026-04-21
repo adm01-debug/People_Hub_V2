@@ -21,17 +21,20 @@ interface RateLimitHitRow extends RateLimitHitEntry {
   total_count: number | string | null;
 }
 
-export type RateLimitHitsPeriod = "all" | "today" | "7d" | "30d";
+export type RateLimitHitsPeriod = "all" | "1h" | "today" | "7d" | "30d";
 
 interface UseRateLimitHitsOptions {
   pageSize?: number;
   search?: string;
   period?: RateLimitHitsPeriod;
   type?: string;
+  /** When set (valid ISO string), overrides the period-derived `_since` value. */
+  sinceOverride?: string | null;
 }
 
 function periodToSince(period: RateLimitHitsPeriod): string | null {
   if (period === "all") return null;
+  if (period === "1h") return new Date(Date.now() - 3_600_000).toISOString();
   if (period === "today") {
     const d = new Date();
     d.setHours(0, 0, 0, 0);
@@ -46,6 +49,7 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
   const search = options?.search ?? "";
   const period: RateLimitHitsPeriod = options?.period ?? "all";
   const type = options?.type ?? "all";
+  const sinceOverride = options?.sinceOverride ?? null;
   const { hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const [entries, setEntries] = useState<RateLimitHitEntry[]>([]);
@@ -70,7 +74,7 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
         _limit: pageSize,
         _offset: offset,
         _search: search.trim() || null,
-        _since: periodToSince(period),
+        _since: sinceOverride && sinceOverride.trim() ? sinceOverride : periodToSince(period),
         _type: type && type !== "all" ? type : null,
       });
       if (error) {
@@ -96,13 +100,13 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
       setEntries(stripped);
       setLoading(false);
     },
-    [isAdmin, pageSize, search, period, type],
+    [isAdmin, pageSize, search, period, type, sinceOverride],
   );
 
   // Reset to page 1 whenever filters change.
   useEffect(() => {
     setPage(1);
-  }, [search, period, type]);
+  }, [search, period, type, sinceOverride]);
 
   useEffect(() => {
     load(page);
