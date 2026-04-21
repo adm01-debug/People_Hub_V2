@@ -31,7 +31,7 @@ export interface SurveyQuestion {
   text: string;
   type: QuestionType;
   position: number;
-  options: any;
+  options: string[] | null;
 }
 
 export interface ClimateMetrics {
@@ -90,7 +90,16 @@ async function fetchAll(userId: string) {
     ]);
     if (!cache || cache.userId !== userId) return;
 
-    const qList = (qs ?? []) as SurveyQuestion[];
+    const qList: SurveyQuestion[] = ((qs ?? []) as any[]).map((q) => ({
+      id: q.id,
+      survey_id: q.survey_id,
+      text: q.text,
+      type: q.type,
+      position: q.position,
+      options: Array.isArray(q.options)
+        ? (q.options as unknown[]).filter((o): o is string => typeof o === "string")
+        : null,
+    }));
     const surveyList = (srvs ?? []) as any[];
 
     const metricsResults = await Promise.all(
@@ -308,8 +317,19 @@ export function useClimateMutations() {
   );
 
   const addQuestion = useCallback(
-    async (input: { survey_id: string; text: string; type: QuestionType; position: number }) => {
-      const { error } = await supabase.from("survey_questions").insert(input);
+    async (input: {
+      survey_id: string;
+      text: string;
+      type: QuestionType;
+      position: number;
+      options?: string[] | null;
+    }) => {
+      const { options, ...rest } = input;
+      const payload = {
+        ...rest,
+        options: input.type === "multiple_choice" && options && options.length > 0 ? options : null,
+      };
+      const { error } = await supabase.from("survey_questions").insert(payload);
       if (error) toast.error("Erro ao adicionar pergunta: " + error.message);
     },
     []
