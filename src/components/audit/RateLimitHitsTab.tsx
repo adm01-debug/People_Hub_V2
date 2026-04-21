@@ -139,6 +139,7 @@ export function RateLimitHitsTab() {
   const [type, setType] = useState<string>("all");
   const [sinceOverride, setSinceOverride] = useState<string | null>(initialSinceOverride);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
+  const [sort, setSort] = useState<SortKey>("recent");
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
   useEffect(() => {
@@ -146,8 +147,9 @@ export function RateLimitHitsTab() {
     return () => clearTimeout(t);
   }, [searchInput]);
 
+  const { sortBy, sortDir } = sortKeyToParams(sort);
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
-    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type, sinceOverride });
+    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type, sinceOverride, sortBy, sortDir });
   const { types: typeOptions } = useRateLimitHitTypes();
   const announce = useAnnounce();
 
