@@ -35,6 +35,7 @@ interface ReconnectState {
   timer: ReturnType<typeof setTimeout> | null;
   disposed: boolean;
   lastWarnAt: number;
+  suppressedWarns: number;
 }
 
 const reconnectState = new Map<string, ReconnectState>();
