@@ -343,6 +343,14 @@ export function RateLimitHitsTab() {
               options={typeSelectOptions}
             />
           </div>
+          <div className="sm:w-44">
+            <NativeSelect
+              value={sort}
+              onValueChange={(v) => setSort(v as SortKey)}
+              aria-label="Ordenar por"
+              options={SORT_OPTIONS}
+            />
+          </div>
           {hasFilters && (
             <Button
               variant="ghost"
