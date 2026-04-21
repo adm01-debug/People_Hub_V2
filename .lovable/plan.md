@@ -1,71 +1,97 @@
 
 
-## Alertas para falhas de jobs agendados
+## Tela de Histórico por Job (`/configuracoes?tab=audit&view=job-history`)
 
-Notificar todos os admins quando algum `cron.job_run_details` registrar status diferente de `succeeded` (e diferente de `running`/`starting`, que são transientes) nos últimos 10 minutos.
+Nova visualização admin para drill-down em um job específico: selecionar `jobname` → ver linha do tempo completa de execuções, com filtros, métricas e link para o `runid` no `CronRunsTab`.
 
 ### Arquitetura
 
 ```text
-pg_cron (a cada 5 min)
-   └─► net.http_post → edge function `notify-cron-failures`
-                          ├─ lê get_cron_failures_recent(_minutes=10)
-                          ├─ para cada falha nova, chama notify_user
-                          │  para cada admin (type='system')
-                          └─ dedupe por (jobid, runid) já notificados
+CronJobsTab (lista de jobs)
+   │
+   ├─► botão "Ver histórico" em cada linha
+   │     navega para /configuracoes?tab=audit&view=job-history&jobid={jobid}
+   │
+JobHistoryView (novo componente)
+   ├─ select jobname (carrega via get_cron_jobs_status)
+   ├─ filtro de janela (1h / 6h / 24h / 7d)
+   ├─ métricas: total, % succeeded, duração média/p95, última falha
+   ├─ Timeline (lista vertical com bullets coloridos por status)
+   │   └─ cada item: timestamp, duração, badge status, return_message truncado
+   │       + botão "Investigar" → ?tab=audit&view=runs&runid={runid}
+   └─ usa nova RPC get_cron_job_history(_jobid, _minutes)
 ```
-
-Dedupe é necessário porque a função roda a cada 5 min com janela de 10 min → mesma falha apareceria 2×. Usamos a coluna `link` da notificação no formato `cron-failure://{runid}` para checar duplicatas via SELECT antes de notificar.
 
 ### Mudanças
 
-**1. Migração SQL — RPC `get_cron_failures_recent`**
+**1. Migração SQL — RPC `get_cron_job_history`**
 - `STABLE SECURITY DEFINER`, `search_path = public, cron, pg_catalog`.
-- Acesso permitido a admins **OU** quando chamada com role `service_role` (edge function).
-- Retorna `runid, jobid, jobname, status, start_time, end_time, return_message` para `start_time > now() - _minutes` e `status NOT IN ('succeeded','running','starting')`.
+- Apenas admins.
+- Args: `_jobid bigint`, `_minutes int default 1440` (24h).
+- Retorna mesmas colunas de `get_cron_run_details` mas filtrado por `jobid` específico, sem o limite de 60 min hard-coded. Limite 1000 linhas.
 
-**2. Edge function `supabase/functions/notify-cron-failures/index.ts`**
-- Padrão idêntico a `notify-training-due-soon`: aceita `x-cron-secret` OU `Authorization: Bearer SERVICE_ROLE_KEY`.
-- `verify_jwt = false` em `supabase/config.toml`.
-- Fluxo:
-  1. `admin.rpc('get_cron_failures_recent', { _minutes: 10 })`.
-  2. Para cada falha: `SELECT id FROM notifications WHERE link = 'cron-failure://{runid}' LIMIT 1`. Se existe → skip.
-  3. Buscar admins: `SELECT user_id FROM user_roles WHERE role = 'admin'`.
-  4. Para cada admin × falha: `notify_user(_user_id, 'system', '⚠️ Job agendado falhou: {jobname}', '{status} — {return_message truncado a 500}', 'cron-failure://{runid}')`.
-  5. Retorna `{ failures_found, notifications_sent, skipped_dupes, errors }`.
+**2. Hook `src/hooks/useCronJobHistory.ts`**
+- Padrão idêntico a `useCronRuns`: `supabase.rpc('get_cron_job_history', { _jobid, _minutes })`.
+- Retorna `{ entries, loading, error, isAdmin, reload }`.
 
-**3. Cron schedule (insert via tool, não migração — contém URL/anon key)**
-```sql
-select cron.schedule(
-  'notify-cron-failures-every-5min',
-  '*/5 * * * *',
-  $$ select net.http_post(
-    url:='https://ylwiaaelvwkdaocpojke.supabase.co/functions/v1/notify-cron-failures',
-    headers:='{"Content-Type":"application/json","Authorization":"Bearer <ANON_KEY>"}'::jsonb,
-    body:='{}'::jsonb
-  ); $$
-);
+**3. Componente `src/components/audit/JobHistoryView.tsx`**
+- Lê `jobid` e `minutes` de `useSearchParams`.
+- Header com `NativeSelect` de jobs (carregado de `useCronJobs`) + select de janela (1h, 6h, 24h, 7d).
+- Cards de métricas (mesma estrutura visual do `CronRunsTab`): total, % succeeded (badge colorido), duração média, duração p95, última falha (timestamp relativo + jobname).
+- **Timeline visual**: lista vertical com:
+  - Bullet circular colorido (verde succeeded, vermelho failed, cinza outros) com linha conectora à esquerda.
+  - Coluna direita: timestamp absoluto + relativo, badge status, duração mono, return_message truncado a 120 chars com tooltip completo.
+  - Botão "Investigar" (variant outline, size sm) que navega para `?tab=audit&view=runs&runid={runid}` — preserva o `view=runs` para cair no `CronRunsTab` com highlight existente.
+- Botão "Voltar" no topo navega para `?tab=audit` (limpa `view`/`jobid`).
+- EmptyState quando sem execuções na janela.
+
+**4. Roteamento por query param em `Configuracoes.tsx`**
+- Ler `view` (`runs` default | `job-history`) na aba `audit`.
+- Quando `view=job-history` && admin → renderizar `<JobHistoryView />` no lugar dos 4 cards atuais.
+- Quando `view=runs` ou ausente → manter layout atual (`AuditLogTab`, `RateLimitHitsTab`, `CronJobsTab`, `CronRunsTab`).
+- `handleTabChange` limpa `view`, `jobid`, `runid` ao trocar de aba.
+
+**5. Botão "Ver histórico" em `CronJobsTab.tsx`**
+- Adicionar coluna "Ações" com botão `outline size-sm` History icon → seta `?tab=audit&view=job-history&jobid={jobid}` via `setSearchParams`.
+
+**6. Link cruzado no `CronRunsTab.tsx`**
+- No header da tabela ou no jobname de cada linha, adicionar pequeno botão/link "histórico deste job" que aponta para `?view=job-history&jobid={jobid}`.
+
+**7. Teste de regressão `src/test/regressions/job-history-view.test.tsx`**
+- Mock `get_cron_job_history` retorna 3 execuções (1 failed, 2 succeeded).
+- Verifica: timeline renderiza 3 itens; métricas calculam 66% succeeded; botão "Investigar" tem `href`/onClick correto contendo `runid={id}&view=runs`.
+- Verifica: select de jobname muda URL e re-fetcha.
+
+### Layout da timeline
+
+```text
+●─── 14:32:05 (há 3 min)             [succeeded]  0.42s
+│    "OK — sent 0 notifications"
+│    [Investigar →]
+│
+●─── 14:27:01 (há 8 min)             [failed]     1.20s
+│    "ERROR: rate limit exceeded for user_id=…"
+│    [Investigar →]
+│
+●─── 14:22:00 (há 13 min)            [succeeded]  0.38s
+     "OK — sent 2 notifications"
+     [Investigar →]
 ```
 
-**4. UI — link clicável no `CronRunsTab`**
-- Linhas com `status !== 'succeeded'` ganham borda esquerda destrutiva e tooltip já existente mostra `return_message` completo. Sem mudança de UX além disso — o alerta principal é a notificação no sino.
-
-**5. Teste de regressão `src/test/regressions/cron-failure-notifications.test.ts`**
-- Mock `supabase.rpc('get_cron_failures_recent')` retorna 1 falha.
-- Mock `from('notifications').select(...).eq('link', ...)` retorna vazio (sem dupe).
-- Verifica que `notify_user` foi chamado com `type='system'`, `link='cron-failure://{runid}'`, título contém jobname.
-- Segundo cenário: link já existe → `notify_user` não é chamado.
+Bullet usa `bg-green-500` / `bg-destructive` / `bg-muted-foreground`. Linha conectora `border-l-2 border-border`.
 
 ### Critérios de sucesso
 
-- Job falhando em produção gera ≤1 notificação por admin por `runid`.
-- Notificações `system` aparecem no `NotificationsBell` (já suportado pelo enum).
-- Janela rolante 10 min + execução 5 min = cobertura total sem gaps; dedupe garante não-duplicação.
-- Limpar manualmente: dedupe sobrevive a reinício do cron porque vive em `notifications.link`.
+- Admin clica "Ver histórico" em qualquer job → tela carrega timeline em <1s para janela de 24h.
+- Mudar janela (1h → 7d) re-fetcha sem recarregar página.
+- Métricas (% succeeded, p95) batem com cálculo manual sobre as linhas exibidas.
+- Botão "Investigar" leva ao `CronRunsTab` com a linha correta destacada (highlight já implementado).
+- Não-admin recebe estado vazio com mensagem "apenas administradores".
 
 ### Fora de escopo
 
-- E-mail / Slack — apenas notificação in-app por enquanto.
-- Alertar em jobs `running` há muito tempo (stuck jobs) — outra iteração.
-- Página dedicada de "alertas de infraestrutura" — admins consomem via sino + aba `CronRunsTab`.
+- Gráfico de duração ao longo do tempo (linha/barra) — segunda iteração.
+- Comparação entre jobs lado-a-lado.
+- Export CSV das execuções.
+- Filtro por status dentro do histórico (já dá para ler visualmente; pode vir depois).
 
