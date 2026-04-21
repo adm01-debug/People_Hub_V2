@@ -1378,6 +1378,23 @@ export type Database = {
       }
       get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
+      get_rate_limit_hits: {
+        Args: { _limit?: number }
+        Returns: {
+          actor_email: string
+          actor_id: string
+          actor_name: string
+          created_at: string
+          hit_count: number
+          id: string
+          recipient_email: string
+          recipient_name: string
+          title: string
+          type: string
+          user_id: string
+          window_start: string
+        }[]
+      }
       get_survey_keyword_cloud: {
         Args: { _limit?: number; _survey_id: string }
         Returns: {
