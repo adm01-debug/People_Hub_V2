@@ -1,99 +1,39 @@
 
 
-## Link "investigar surto" no alerta de rate limit
+## Filtro por tipo no Rate Limit Hits — já implementado
 
-Adicionar ao alerta enviado aos admins um link contextual que abre a aba **Auditoria → Rate Limit Hits** já filtrada para mostrar exatamente os hits que compuseram o surto da última hora — facilitando o pulo direto da notificação para a investigação.
+A funcionalidade pedida **já existe** na aba Rate Limit Hits.
 
-### Como funciona
+### O que já está no código
 
-A função SQL que dispara o alerta (a mesma da iteração anterior, com severidade Info/Aviso/Crítico) passa a montar o campo `link` da notificação com query params que pré-aplicam os filtros existentes na aba:
+Em `src/components/audit/RateLimitHitsTab.tsx`, na toolbar de filtros, há um `NativeSelect` dedicado ao filtro de tipo:
 
-```
-/configuracoes?tab=audit&view=rate-limit-hits&period=1h&since=<ISO8601>
-```
-
-- `tab=audit&view=rate-limit-hits` — já é a deep-link suportada da aba.
-- `period=1h` — nova opção do filtro de período (hoje há `all`, `today`, `7d`, `30d`).
-- `since=<ISO8601>` — timestamp de quando o surto começou a ser contado (`now() - interval '1 hour'` no momento do disparo), preservado para que reabrir o link minutos depois ainda mostre a mesma janela.
-
-A tabela já exibe as colunas pedidas (horário, ator com email, destinatário, tipo, título, hits) — não precisa de nova view.
-
-### Arquitetura
-
-```text
-Alert SQL function (severidade)
-   └─ link = /configuracoes?tab=audit&view=rate-limit-hits&period=1h&since=<ISO>
-
-NotificationsBell / Notificacoes page
-   └─ clique no link → React Router navega para /configuracoes?...
-
-Configuracoes page (tab router existente)
-   └─ ativa aba "audit" + view "rate-limit-hits"
-
-RateLimitHitsTab
-   ├─ lê searchParams na montagem
-   ├─ se period=1h: aplica novo preset "1h"
-   ├─ se since presente: usa como override do cálculo de "since"
-   └─ banner discreto: "Mostrando hits desde HH:mm (do alerta)" + botão "limpar"
+```tsx
+<NativeSelect
+  value={type}
+  onValueChange={(v) => setType(v)}
+  aria-label="Filtrar por tipo de notificação"
+  options={typeSelectOptions}
+/>
 ```
 
-### Mudanças
+As opções vêm do hook `useRateLimitHitTypes` (`src/hooks/useRateLimitHitTypes.ts`), que chama a RPC `get_rate_limit_hit_types` para listar dinamicamente os tipos presentes em `notification_rate_limit_hits` — mantendo as opções sempre em sincronia com os dados reais (sem hardcoded).
 
-**1. Migração — função de alerta**
+O valor selecionado é passado para `useRateLimitHits` como `type`, que repassa ao parâmetro `_type` da RPC `get_rate_limit_hits`. A primeira opção é `"Todos os tipos"` (valor `"all"`), que desativa o filtro.
 
-Atualizar a função `alert_admins_on_rate_limit_hits()` (a mesma já planejada para severidade) para:
+### Como usar
 
-- Calcular `surge_since := now() - interval '1 hour'` no início.
-- Construir `link_url := '/configuracoes?tab=audit&view=rate-limit-hits&period=1h&since=' || to_char(surge_since AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`.
-- Passar `link_url` como argumento `_link` em `notify_user(...)` para cada admin.
+1. Abra **Configurações → Auditoria → Rate Limit Hits**.
+2. No 3º campo da toolbar de filtros (depois de busca e período), selecione o tipo desejado (ex.: `feedback_received`, `evaluation_due`, etc.).
+3. A tabela e a paginação atualizam automaticamente; o card de resumo no topo continua mostrando o panorama geral.
+4. Use **"Limpar filtros"** para voltar ao estado padrão.
 
-Sem mudança de schema; apenas conteúdo do `link`.
+### Se a intenção é diferente
 
-**2. Frontend — `useRateLimitHits.ts`**
+Caso você queira algo além do que já existe, confirme qual destes (e eu planejo a mudança):
 
-- Adicionar `"1h"` em `RateLimitHitsPeriod` (`"all" | "1h" | "today" | "7d" | "30d"`).
-- Em `periodToSince`: caso `"1h"` → `new Date(Date.now() - 3_600_000).toISOString()`.
-- Aceitar opção `sinceOverride?: string | null`. Quando presente e não vazio, prevalece sobre `periodToSince(period)` na chamada da RPC. Não muda assinatura da RPC — só substitui o valor passado em `_since`.
-
-**3. Frontend — `RateLimitHitsTab.tsx`**
-
-- Adicionar opção `{ value: "1h", label: "Última 1 hora" }` em `PERIOD_OPTIONS` (antes de "today").
-- Ler `searchParams` na montagem com `useSearchParams`:
-  - Se `period` ∈ {`1h`, `today`, `7d`, `30d`, `all`} → `setPeriod(...)`.
-  - Se `since` presente e ISO válido → guardar em estado local `sinceOverride` e passar para o hook.
-- Banner condicional acima da toolbar de filtros quando `sinceOverride` está ativo:
-  - Texto: `"Mostrando hits desde {HH:mm} — vindo de alerta de rate limit."` (formatado com `date-fns` em `ptBR`).
-  - Botão `"Limpar"` que limpa `sinceOverride`, remove `since` da URL (mantém `tab`/`view`/`period`).
-- Ao mudar manualmente o `period` no select, descartar `sinceOverride` (filtros manuais sobrepõem o override do alerta).
-- Anúncio para leitores de tela: `"Filtrado pelo alerta de rate limit"` quando `sinceOverride` é aplicado na primeira render.
-
-**4. Sem mudanças em outros arquivos**
-
-- `NotificationsBell` e a página `Notificacoes` já navegam para o `link` da notificação via React Router — comportamento atual é reaproveitado.
-- `Configuracoes` já roteia `tab=audit` + `view=rate-limit-hits` — sem mudança.
-- `useRateLimitHitTypes` e o card de resumo seguem iguais.
-
-### Critérios de sucesso
-
-- O alerta enviado aos admins (Info/Aviso/Crítico) inclui um link clicável.
-- Clicar no link abre `Configurações → Auditoria → Rate Limit Hits` já com filtro de **1h** ativo.
-- A tabela mostra apenas os hits da última hora a partir do `since` gravado no alerta — independentemente de quanto tempo passou entre o disparo e o clique.
-- Banner indica claramente "vindo do alerta" e oferece botão para limpar.
-- Mudar o filtro de período manualmente descarta o override e atualiza a URL.
-- Recarregar a página com a URL completa preserva o estado filtrado.
-
-### Detalhes técnicos
-
-- `since` no link usa o `surge_since` calculado no momento do alerta — não `now()` no clique. Isso evita que cliques tardios mostrem janela diferente da que disparou o alerta.
-- Validação do `since` no front: tentar `new Date(value)` e checar `!isNaN(date.getTime())`. Inválido → ignora, usa só `period`.
-- O hook continua server-side via RPC `get_rate_limit_hits` (que aceita `_since`); nenhum esforço extra de filtro client-side.
-- Acessibilidade: o banner é um `role="status"` discreto com `aria-live="polite"`, não rouba foco.
-- Sem novas dependências, sem mudança de schema, sem nova RPC.
-
-### Fora de escopo
-
-- Página dedicada "Investigação de surto" com timeline própria — a aba existente já cobre a demanda com filtros.
-- Filtrar também por `actor_id`/`type` dominante do surto — exigiria a função SQL escolher um critério (qual dominante?); por ora o admin filtra na UI se quiser.
-- Compartilhamento do link fora da notificação (ex.: copiar para clipboard) — pode virar próxima iteração.
-- Histórico de surtos passados (lista de "alertas anteriores") — tabela `notifications` já guarda isso; nova UI seria escopo separado.
+- **Multi-seleção** de tipos (ex.: ver `feedback_received` + `evaluation_due` ao mesmo tempo).
+- **Agrupar tipos por categoria** (ex.: "Avaliações", "Feedback", "Sistema") em vez de lista plana.
+- **Persistir o filtro escolhido** entre sessões (atualmente reseta ao recarregar a página, exceto via URL).
+- **Filtro também no card de resumo** (hoje o resumo ignora o filtro de tipo).
 
