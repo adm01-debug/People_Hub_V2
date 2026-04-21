@@ -19,6 +19,7 @@ import {
   type CleanupExplainLogEntry,
 } from "@/hooks/useCleanupDiagnostics";
 import { CleanupIndexComparisonCard } from "@/components/audit/CleanupIndexComparisonCard";
+import { CleanupRecentDurationCard } from "@/components/audit/CleanupRecentDurationCard";
 
 function fmtMs(ms: number | null | undefined): string {
   if (ms == null) return "—";
@@ -239,8 +240,11 @@ export function CleanupDiagnosticsView() {
       {/* Impacto do índice */}
       <CleanupIndexComparisonCard />
 
+      {/* Duração recente por execução */}
+      <CleanupRecentDurationCard />
+
       {/* Capturar EXPLAIN */}
-      <Card className="shadow-card">
+      <Card className="shadow-card" data-cleanup-explain-section>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Activity className="h-5 w-5" />
