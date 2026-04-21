@@ -66,7 +66,7 @@ export function JobHistoryView() {
   const minutes = Number(minutesParam);
 
   const { jobs, loading: jobsLoading, isAdmin } = useCronJobs();
-  const { entries, loading, error, reload } = useCronJobHistory({ jobid, minutes });
+  const { entries: allEntries, loading, error, reload } = useCronJobHistory({ jobid, minutes });
 
   const selectedJob = useMemo(() => jobs.find((j) => j.jobid === jobid) ?? null, [jobs, jobid]);
 
@@ -75,16 +75,37 @@ export function JobHistoryView() {
     [jobs],
   );
 
-  const metrics = useMemo(() => {
-    const total = entries.length;
-    const succeeded = entries.filter((e) => e.status === "succeeded").length;
+  // Split entries into current period (last `minutes`) vs previous period (minutes..2*minutes ago)
+  const { entries, previousEntries, cutoffMs } = useMemo(() => {
+    const cutoff = Date.now() - minutes * 60 * 1000;
+    const current: typeof allEntries = [];
+    const previous: typeof allEntries = [];
+    for (const e of allEntries) {
+      const t = new Date(e.start_time).getTime();
+      if (t >= cutoff) current.push(e);
+      else previous.push(e);
+    }
+    return { entries: current, previousEntries: previous, cutoffMs: cutoff };
+  }, [allEntries, minutes]);
+
+  const computeStats = (rows: typeof allEntries) => {
+    const total = rows.length;
+    const succeeded = rows.filter((e) => e.status === "succeeded").length;
     const succeededPct = total > 0 ? (succeeded / total) * 100 : 0;
-    const durations = entries.map((e) => e.duration_s).filter((d): d is number => d != null);
+    const durations = rows.map((e) => e.duration_s).filter((d): d is number => d != null);
     const avg = durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
     const p95 = percentile([...durations].sort((a, b) => a - b), 95);
-    const lastFailureEntry = entries.find((e) => e.status !== "succeeded" && e.status !== "running" && e.status !== "starting");
-    return { total, succeededPct, avg, p95, lastFailure: lastFailureEntry?.start_time ?? null };
-  }, [entries]);
+    return { total, succeededPct, avg, p95, hasDurations: durations.length > 0 };
+  };
+
+  const metrics = useMemo(() => {
+    const current = computeStats(entries);
+    const previous = computeStats(previousEntries);
+    const lastFailureEntry = entries.find(
+      (e) => e.status !== "succeeded" && e.status !== "running" && e.status !== "starting",
+    );
+    return { ...current, lastFailure: lastFailureEntry?.start_time ?? null, previous };
+  }, [entries, previousEntries]);
 
   const succeededVariant = metrics.succeededPct === 100
     ? "default"
