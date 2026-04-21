@@ -147,13 +147,20 @@ export default function Notificacoes() {
   const navigate = useNavigate();
   const announce = useAnnounce();
   const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
-  const initial = useMemo(loadFilters, []);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initial = useMemo(
+    () => readFiltersFromParams(searchParams, loadFilters()),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
   const [category, setCategory] = useState<Category>(initial.category);
   const [query, setQuery] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(initial.unreadOnly);
   const [dateRange, setDateRange] = useState<DateRange>(initial.dateRange);
   const [customFrom, setCustomFrom] = useState<string | null>(initial.customFrom);
   const [customTo, setCustomTo] = useState<string | null>(initial.customTo);
+
+  const lastSyncedQueryRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
