@@ -191,6 +191,10 @@ export function CleanupDiagnosticsView() {
   const [busy, setBusy] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [explainTable, setExplainTable] = useState<
+    "notification_rate_limits" | "notification_rate_limit_hits"
+  >("notification_rate_limits");
+  const [lastExplain, setLastExplain] = useState<CleanupExplainLogEntry | null>(null);
 
   if (!runLog.isAdmin) {
     return (
