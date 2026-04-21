@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
     const { data: existing, error: dErr } = await admin
       .from("notifications")
       .select("id")
-      .eq("link", link)
+      .like("link", `/configuracoes?tab=audit&runid=${f.runid}%`)
       .limit(1)
       .maybeSingle();
 
