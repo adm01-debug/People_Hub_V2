@@ -35,6 +35,7 @@ interface ReconnectState {
   timer: ReturnType<typeof setTimeout> | null;
   disposed: boolean;
   lastWarnAt: number;
+  suppressedWarns: number;
 }
 
 const reconnectState = new Map<string, ReconnectState>();
@@ -42,7 +43,7 @@ const reconnectState = new Map<string, ReconnectState>();
 function getState(name: string): ReconnectState {
   let s = reconnectState.get(name);
   if (!s) {
-    s = { attempts: 0, timer: null, disposed: false, lastWarnAt: 0 };
+    s = { attempts: 0, timer: null, disposed: false, lastWarnAt: 0, suppressedWarns: 0 };
     reconnectState.set(name, s);
   }
   return s;
@@ -69,10 +70,15 @@ function scheduleReconnect(
   state.attempts += 1;
   const now = Date.now();
   if (now - state.lastWarnAt >= WARN_THROTTLE_MS) {
+    const suppressedNote =
+      state.suppressedWarns > 0 ? ` (${state.suppressedWarns} warns suprimidos)` : "";
     console.info(
-      `[${name}] realtime: reconectando em ${delay}ms (tentativa ${state.attempts}/${MAX_ATTEMPTS})`,
+      `[${name}] realtime: reconectando em ${delay}ms (tentativa ${state.attempts}/${MAX_ATTEMPTS})${suppressedNote}`,
     );
     state.lastWarnAt = now;
+    state.suppressedWarns = 0;
+  } else {
+    state.suppressedWarns += 1;
   }
   if (state.timer) clearTimeout(state.timer);
   state.timer = setTimeout(() => {
@@ -121,17 +127,23 @@ function connect(
       }
       s.attempts = 0;
       s.lastWarnAt = 0;
+      s.suppressedWarns = 0;
     }
     if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
       const s = getState(name);
       const nextAttempt = s.attempts + 1;
       const now = Date.now();
       if (now - s.lastWarnAt >= WARN_THROTTLE_MS) {
+        const suppressedNote =
+          s.suppressedWarns > 0 ? ` (${s.suppressedWarns} warns suprimidos)` : "";
         console.warn(
-          `[${name}] realtime ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})`,
+          `[${name}] realtime ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})${suppressedNote}`,
           err,
         );
         s.lastWarnAt = now;
+        s.suppressedWarns = 0;
+      } else {
+        s.suppressedWarns += 1;
       }
       // Release the dead channel without invoking the dispose interceptor.
       try {
