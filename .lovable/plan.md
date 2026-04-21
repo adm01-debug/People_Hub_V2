@@ -1,29 +1,24 @@
 
 
-## Filtro por intervalo de data — já implementado
+## Adicionar `/notificacoes` ao smoke test
 
-Esta funcionalidade já está presente em `src/pages/Notificacoes.tsx` (implementada em iteração anterior do plano de filtros + persistência). Não há mudanças a fazer.
+Incluir `Notificacoes` na lista de rotas cobertas por `src/test/regressions/routes-smoke.test.tsx`, fechando a lacuna da 10ª página protegida.
 
-### O que já existe
+### Mudanças
 
-- **Tipo e estado**: `type DateRange = "7d" | "30d" | "all"` + `useState<DateRange>` inicializado por `loadFilters()` (lê localStorage).
-- **Helper**: `matchesDateRange(n, range)` calcula cutoff a partir de `Date.now()`.
-- **Aplicado em**:
-  - `filtered` (lista principal)
-  - `categoryCounts` (badges das tabs Todas / Feedback / 1:1 / Avaliação / Outras)
-  - `unreadCountInScope` (badge ao lado do Switch "Apenas não lidas")
-- **UI**: `NativeSelect` (regra do projeto: Radix Select banido) ao lado do Switch, dentro do mesmo container `flex-wrap` para responsividade mobile.
-- **Persistência**: `localStorage` key `notificacoes:filters:v1` salva `{ category, unreadOnly, dateRange }` com validação de valores ao carregar.
-- **Opções renderizadas**:
-  - `"all"` → "Todo período" (default)
-  - `"7d"` → "Últimos 7 dias"
-  - `"30d"` → "Últimos 30 dias"
+Arquivo único: `src/test/regressions/routes-smoke.test.tsx`.
 
-### Verificação visual no teste E2E anterior
+1. Adicionar `import Notificacoes from "@/pages/Notificacoes";` junto aos demais imports de páginas.
+2. Adicionar a entrada `["Notificacoes", Notificacoes]` ao array `routes` (após `Configuracoes`).
 
-O screenshot do teste end-to-end já mostrou o `NativeSelect "Todo período"` posicionado à esquerda do Switch "Apenas não lidas", confirmando layout e funcionamento.
+### Comportamento esperado
 
-### Ação recomendada
+- O `describe.each` passa a executar os 2 testes existentes (monta sem lançar + sem `console.error` crítico) também para `Notificacoes`.
+- Total de casos: 10 rotas × 2 testes = 20.
+- Mocks atuais (`../mocks/supabase`, `../mocks/auth`) e `renderWithProviders` já cobrem tudo que `Notificacoes` consome (Supabase client, auth, query client, router, theme, live announcer). Sem necessidade de novos mocks.
+- O `useEffect` de auto-swap em `Notificacoes` não dispara no render inicial (sem datas custom inválidas em estado default), então não introduz `console.error`.
 
-Nenhuma. Se você quiser uma variação (ex.: adicionar "Últimos 90 dias", trocar por date picker de intervalo arbitrário, ou mover o controle para outro lugar do layout), descreva a mudança desejada e eu preparo um novo plano.
+### Notas
+
+- Atualizar o comentário do header do arquivo de "9 rotas protegidas" para "10 rotas protegidas" para manter a documentação consistente.
 
