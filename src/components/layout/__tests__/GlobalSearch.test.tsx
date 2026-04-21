@@ -68,6 +68,7 @@ vi.mock("@/hooks/useRecentSearches", async () => {
 });
 
 vi.mock("@/hooks/usePinnedSearches", () => ({
+  MAX_PINNED_ITEMS: 10,
   usePinnedSearches: () => ({
     items: pinnedItemsMock,
     pin: pinMock,
