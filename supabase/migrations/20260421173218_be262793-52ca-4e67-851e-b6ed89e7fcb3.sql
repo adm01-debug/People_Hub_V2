@@ -1,0 +1,1 @@
+DELETE FROM trainings WHERE id = '1a90580e-e085-4155-93a9-da8af882f898';
