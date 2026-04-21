@@ -189,8 +189,8 @@ export default function Notificacoes() {
         </div>
 
         <Card className="p-4 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center gap-3">
-            <div className="relative flex-1">
+          <div className="flex flex-col md:flex-row md:items-center gap-3 flex-wrap">
+            <div className="relative flex-1 min-w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <Input
                 value={query}
@@ -200,12 +200,25 @@ export default function Notificacoes() {
                 aria-label="Buscar notificações"
               />
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
-              <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
-                Apenas não lidas
-                {unreadOnly && renderCountBadge(unreadCountInScope)}
-              </Label>
+            <div className="flex items-center gap-3 shrink-0 flex-wrap">
+              <NativeSelect
+                value={dateRange}
+                onValueChange={(v) => setDateRange(v as DateRange)}
+                aria-label="Filtrar por período"
+                triggerClassName="h-9 w-[160px]"
+                options={[
+                  { value: "all", label: "Todo período" },
+                  { value: "7d", label: "Últimos 7 dias" },
+                  { value: "30d", label: "Últimos 30 dias" },
+                ]}
+              />
+              <div className="flex items-center gap-2">
+                <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
+                <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
+                  Apenas não lidas
+                  {unreadOnly && renderCountBadge(unreadCountInScope)}
+                </Label>
+              </div>
             </div>
           </div>
 
