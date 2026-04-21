@@ -31,4 +31,34 @@ describe("regression: high contrast toggle persists to DOM and localStorage", ()
       expect(toggle).toHaveAttribute("aria-checked", "true");
     });
   });
+
+  it("toggles 'hc' class via global Alt+Shift+H shortcut", async () => {
+    renderWithProviders(<Configuracoes />, { route: "/configuracoes" });
+
+    expect(document.documentElement.classList.contains("hc")).toBe(false);
+
+    fireEvent.keyDown(window, {
+      code: "KeyH",
+      key: "H",
+      altKey: true,
+      shiftKey: true,
+    });
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains("hc")).toBe(true);
+      expect(window.localStorage.getItem("rh360-high-contrast")).toBe("true");
+    });
+
+    fireEvent.keyDown(window, {
+      code: "KeyH",
+      key: "H",
+      altKey: true,
+      shiftKey: true,
+    });
+
+    await waitFor(() => {
+      expect(document.documentElement.classList.contains("hc")).toBe(false);
+      expect(window.localStorage.getItem("rh360-high-contrast")).toBe("false");
+    });
+  });
 });
