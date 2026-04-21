@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowLeft, Calendar, RefreshCw, Search } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Calendar, Minus, RefreshCw, Search } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +58,68 @@ function formatAbsolute(ts: string): string {
   }
 }
 
+const WINDOW_LABELS: Record<string, string> = {
+  "60": "vs. 1h anterior",
+  "360": "vs. 6h anteriores",
+  "1440": "vs. 24h anteriores",
+  "10080": "vs. 7 dias anteriores",
+};
+
+interface DeltaInfo {
+  pct: number | null;
+  direction: "up" | "down" | "flat";
+}
+
+function computeDelta(current: number, previous: number): DeltaInfo {
+  if (previous <= 0 || !isFinite(previous)) return { pct: null, direction: "flat" };
+  const pct = ((current - previous) / previous) * 100;
+  const direction = Math.abs(pct) < 1 ? "flat" : pct > 0 ? "up" : "down";
+  return { pct, direction };
+}
+
+function DeltaBadge({
+  delta,
+  goodWhenDown = true,
+  windowLabel,
+}: {
+  delta: DeltaInfo;
+  goodWhenDown?: boolean;
+  windowLabel: string;
+}) {
+  if (delta.pct === null) {
+    return <p className="text-[11px] text-muted-foreground mt-1">Sem dados {windowLabel}</p>;
+  }
+  const Icon = delta.direction === "up" ? ArrowUp : delta.direction === "down" ? ArrowDown : Minus;
+  const isImprovement =
+    delta.direction === "flat"
+      ? null
+      : goodWhenDown
+        ? delta.direction === "down"
+        : delta.direction === "up";
+  const significant = Math.abs(delta.pct) >= 10;
+  const colorClass =
+    isImprovement === null
+      ? "text-muted-foreground"
+      : isImprovement
+        ? "text-green-600 dark:text-green-500"
+        : significant
+          ? "text-destructive"
+          : "text-amber-600 dark:text-amber-500";
+  const sign = delta.pct > 0 ? "+" : "";
+  return (
+    <p
+      className={cn("text-[11px] mt-1 flex items-center gap-0.5 font-medium", colorClass)}
+      aria-label={`Variação ${windowLabel}: ${sign}${delta.pct.toFixed(1)} por cento`}
+    >
+      <Icon className="h-3 w-3" aria-hidden="true" />
+      <span>
+        {sign}
+        {delta.pct.toFixed(1)}% {windowLabel}
+      </span>
+    </p>
+  );
+}
+
 export function JobHistoryView() {
   const [searchParams, setSearchParams] = useSearchParams();
   const jobidParam = searchParams.get("jobid");
@@ -66,7 +128,7 @@ export function JobHistoryView() {
   const minutes = Number(minutesParam);
 
   const { jobs, loading: jobsLoading, isAdmin } = useCronJobs();
-  const { entries, loading, error, reload } = useCronJobHistory({ jobid, minutes });
+  const { entries: allEntries, loading, error, reload } = useCronJobHistory({ jobid, minutes });
 
   const selectedJob = useMemo(() => jobs.find((j) => j.jobid === jobid) ?? null, [jobs, jobid]);
 
@@ -75,16 +137,37 @@ export function JobHistoryView() {
     [jobs],
   );
 
-  const metrics = useMemo(() => {
-    const total = entries.length;
-    const succeeded = entries.filter((e) => e.status === "succeeded").length;
+  // Split entries into current period (last `minutes`) vs previous period (minutes..2*minutes ago)
+  const { entries, previousEntries } = useMemo(() => {
+    const cutoff = Date.now() - minutes * 60 * 1000;
+    const current: typeof allEntries = [];
+    const previous: typeof allEntries = [];
+    for (const e of allEntries) {
+      const t = new Date(e.start_time).getTime();
+      if (t >= cutoff) current.push(e);
+      else previous.push(e);
+    }
+    return { entries: current, previousEntries: previous };
+  }, [allEntries, minutes]);
+
+  const computeStats = (rows: typeof allEntries) => {
+    const total = rows.length;
+    const succeeded = rows.filter((e) => e.status === "succeeded").length;
     const succeededPct = total > 0 ? (succeeded / total) * 100 : 0;
-    const durations = entries.map((e) => e.duration_s).filter((d): d is number => d != null);
+    const durations = rows.map((e) => e.duration_s).filter((d): d is number => d != null);
     const avg = durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
     const p95 = percentile([...durations].sort((a, b) => a - b), 95);
-    const lastFailureEntry = entries.find((e) => e.status !== "succeeded" && e.status !== "running" && e.status !== "starting");
-    return { total, succeededPct, avg, p95, lastFailure: lastFailureEntry?.start_time ?? null };
-  }, [entries]);
+    return { total, succeededPct, avg, p95, hasDurations: durations.length > 0 };
+  };
+
+  const metrics = useMemo(() => {
+    const current = computeStats(entries);
+    const previous = computeStats(previousEntries);
+    const lastFailureEntry = entries.find(
+      (e) => e.status !== "succeeded" && e.status !== "running" && e.status !== "starting",
+    );
+    return { ...current, lastFailure: lastFailureEntry?.start_time ?? null, previous };
+  }, [entries, previousEntries]);
 
   const succeededVariant = metrics.succeededPct === 100
     ? "default"
@@ -182,10 +265,13 @@ export function JobHistoryView() {
         </div>
 
         {/* Métricas */}
-        <div className="grid gap-3 md:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-5">
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">Total de execuções</p>
             <p className="text-2xl font-semibold mt-1">{metrics.total}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              {metrics.previous.total > 0 ? `${metrics.previous.total} no período anterior` : "—"}
+            </p>
           </div>
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">% succeeded</p>
@@ -194,14 +280,39 @@ export function JobHistoryView() {
                 {metrics.total > 0 ? `${metrics.succeededPct.toFixed(0)}%` : "—"}
               </Badge>
             </div>
+            {metrics.total > 0 && (
+              <DeltaBadge
+                delta={computeDelta(metrics.succeededPct, metrics.previous.succeededPct)}
+                goodWhenDown={false}
+                windowLabel={WINDOW_LABELS[String(minutes)] ?? "vs. período anterior"}
+              />
+            )}
           </div>
           <div className="rounded-lg border p-3">
-            <p className="text-xs text-muted-foreground">Duração média / p95</p>
+            <p className="text-xs text-muted-foreground">Duração média</p>
             <p className="text-base font-semibold mt-1 font-mono">
-              {metrics.total > 0
-                ? `${metrics.avg.toFixed(2)}s / ${metrics.p95.toFixed(2)}s`
-                : "—"}
+              {metrics.hasDurations ? `${metrics.avg.toFixed(2)}s` : "—"}
             </p>
+            {metrics.hasDurations && (
+              <DeltaBadge
+                delta={computeDelta(metrics.avg, metrics.previous.avg)}
+                goodWhenDown
+                windowLabel={WINDOW_LABELS[String(minutes)] ?? "vs. período anterior"}
+              />
+            )}
+          </div>
+          <div className="rounded-lg border p-3">
+            <p className="text-xs text-muted-foreground">Duração p95</p>
+            <p className="text-base font-semibold mt-1 font-mono">
+              {metrics.hasDurations ? `${metrics.p95.toFixed(2)}s` : "—"}
+            </p>
+            {metrics.hasDurations && (
+              <DeltaBadge
+                delta={computeDelta(metrics.p95, metrics.previous.p95)}
+                goodWhenDown
+                windowLabel={WINDOW_LABELS[String(minutes)] ?? "vs. período anterior"}
+              />
+            )}
           </div>
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">Última falha</p>
