@@ -138,17 +138,17 @@ export default function Notificacoes() {
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  const customRangeInvalid = useMemo(() => {
-    if (dateRange !== "custom") return false;
+  // Auto-corrige intervalo inválido (De > Até) invertendo as datas.
+  useEffect(() => {
+    if (dateRange !== "custom") return;
     const from = parseLocalDate(customFrom);
     const to = parseLocalDate(customTo);
-    return !!(from && to && from.getTime() > to.getTime());
-  }, [dateRange, customFrom, customTo]);
-
-  const swapCustomRange = () => {
-    setCustomFrom(customTo);
-    setCustomTo(customFrom);
-  };
+    if (from && to && from.getTime() > to.getTime()) {
+      setCustomFrom(toLocalDateString(to));
+      setCustomTo(toLocalDateString(from));
+      announce("Intervalo de datas inválido — datas invertidas automaticamente");
+    }
+  }, [dateRange, customFrom, customTo, announce]);
 
   // Category counts: apply unreadOnly + search + dateRange, ignore category
   const categoryCounts = useMemo(() => {
