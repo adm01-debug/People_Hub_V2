@@ -44,6 +44,8 @@ describe("KeyboardShortcutsProvider — '?' global shortcut", () => {
       <div data-testid="editable" contentEditable suppressContentEditableWarning />,
     );
     const editable = screen.getByTestId("editable");
+    // jsdom does not implement isContentEditable; force it for the test
+    Object.defineProperty(editable, "isContentEditable", { value: true, configurable: true });
     editable.focus();
 
     fireEvent.keyDown(editable, { key: "?", code: "Slash", shiftKey: true });
