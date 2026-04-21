@@ -1,48 +1,39 @@
 
 
-## Auditoria: usos de `format(date, 'yyyy-MM-dd')` no projeto
+## Teste manual do fluxo de validação de datas no formulário Novo PDI
 
-### Resultado da auditoria
+Verificar via browser tools que o formulário `PDIPlanForm` reage corretamente quando o usuário inverte a ordem de início/fim, exibindo a mensagem de erro e desabilitando o botão "Criar PDI".
 
-**Nenhum uso encontrado.** A migração para `toLocalDateString` já está completa.
+### Passos
 
-### Buscas executadas
+1. `browser--navigate_to_sandbox` → `/pdi`.
+2. `browser--act` → clicar em **Novo PDI** para abrir o dialog.
+3. `browser--act` → abrir o DatePicker de **Início**, selecionar **22/04** (mês corrente).
+4. `browser--act` → abrir o DatePicker de **Fim**, selecionar **25/04**.
+5. `browser--screenshot` → snapshot do estado válido (sem mensagem de erro, botão habilitado se `title` preenchido).
+6. Preencher **Título** com `QA datas` (`browser--act` fill) para isolar a validação de data como única causa de bloqueio do botão.
+7. `browser--act` → reabrir o DatePicker de **Início** e mudar para **26/04** (depois do fim).
+8. `browser--screenshot` → snapshot do estado inválido.
+9. `browser--observe` no dialog para confirmar:
+   - Mensagem `"A data de fim deve ser igual ou posterior ao início."` visível com `role="alert"` e `id="pdi-end-error"`.
+   - `aria-invalid="true"` no trigger do DatePicker de fim.
+   - Botão **Criar PDI** com atributo `disabled`.
 
-| Padrão | Resultado |
-|---|---|
-| `format(..., "yyyy-MM-dd")` (date-fns) | 0 ocorrências |
-| `toISOString().slice(0,10)` / `.substring` / `.substr` | 0 ocorrências |
-| `toISOString().split('T')[0]` | 0 ocorrências |
-| Literal `"yyyy-MM-dd"` em código | apenas comentários em `src/lib/dates.ts` e no teste de regressão |
+### Pontos de atenção
 
-### Usos legítimos de `format()` remanescentes (não migrar)
+- O `DatePicker` de fim tem `disabledDates={start ? (date) => date < start : undefined}`. Quando o usuário muda o início para depois do fim já selecionado, o estado `end` não é limpo — a validação derivada `dateRangeInvalid = !!(start && end && end < start)` é o que dispara a mensagem. Esse é exatamente o cenário a validar.
+- O calendário usa `pointer-events-auto`, então `browser--act` em modo `natural_language` ("clique no dia 25") deve funcionar; se falhar, fallback para `observe()` + clique estruturado por `backendNodeId` na célula da data.
+- Se o mês corrente não for abril, ajustar a navegação do calendário (cliques nas setas de mês) antes de selecionar 22/25/26. Plano usa "abril" pois o usuário pediu 22/04, 25/04, 26/04 explicitamente — assumir ano corrente.
+- Pré-requisito de auth: `/pdi` está sob `ProtectedRoute`. Se a sessão do preview não estiver autenticada, primeiro navegar para `/auth` e logar antes do passo 1. Validar com `browser--get_url` após o navigate inicial — se redirecionar para `/auth`, executar login antes de prosseguir.
 
-Estes formatam para **exibição visual**, não serialização para banco — devem permanecer como estão:
+### Critério de sucesso
 
-- `src/pages/Dashboard.tsx:309` → `format(new Date(u.at), "dd/MM HH:mm", { locale: ptBR })` — exibe timestamp de notificação no feed.
-- `src/components/ui/date-picker.tsx:57` → `format(value, "PPP", { locale: ptBR })` — label do botão do DatePicker (ex.: "22 de junho de 2099").
+- Screenshot 1 (estado válido): sem texto de erro, botão habilitado.
+- Screenshot 2 (estado inválido): mensagem visível em vermelho (`text-destructive`), botão "Criar PDI" desabilitado.
+- `observe()` confirma os três sinais de a11y (`role="alert"`, `aria-invalid="true"`, `disabled`).
 
-### Usos legítimos de `toISOString()` remanescentes (não migrar)
+### Caso falhe
 
-Todos serializam **timestamptz** (data + hora), não colunas `date`:
-
-- `useEvaluationDetail.ts:92` — `submitted_at` (timestamptz)
-- `usePDIMutations.ts:103` — `completed_at` (timestamptz)
-- `useTrainings.ts:228` — `completed_at` (timestamptz)
-- `OneOnOneForm.tsx:41` — `scheduled_at` (timestamptz, hora local convertida para UTC corretamente via construtor `setHours`)
-- `useDashboard.ts:102-105` — bounds de query em `created_at`/`scheduled_at` (timestamptz)
-- Mocks de teste e fallbacks de timestamp
-
-### Pontos de serialização para colunas `date` (já corretos)
-
-Confirmados usando `toLocalDateString`:
-
-- `src/components/clima/SurveyForm.tsx` — `start_date`, `end_date`
-- `src/components/pdi/PDIActionForm.tsx` — `due_date`
-
-### Conclusão
-
-Nenhuma mudança de código necessária. O projeto está **100% aderente** à convenção de usar `toLocalDateString` para colunas `date` do Postgres e `toISOString` apenas para `timestamptz`. A blindagem contra o bug de shift de timezone está consistente em toda a base.
-
-Nenhuma ação a executar — auditoria fechada como aprovada.
+- Se a mensagem não aparecer ao mudar o início para 26/04, investigar `PDIPlanForm.tsx` linha 30: a condição `end < start` pode estar sendo afetada por horários (Date com hora 00:00 vs hora atual). Verificar se `setStart` está zerando o tempo.
+- Se o botão não desabilitar, conferir o `disabled` da linha 95: `disabled={saving || !title || !start || !end || dateRangeInvalid}`.
 
