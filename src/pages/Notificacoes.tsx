@@ -12,30 +12,39 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/native-select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { parseLocalDate, toLocalDateString } from "@/lib/dates";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
-type DateRange = "7d" | "30d" | "all";
+type DateRange = "7d" | "30d" | "90d" | "custom" | "all";
 
 const STORAGE_KEY = "notificacoes:filters:v1";
 const VALID_CATEGORIES: Category[] = ["all", "feedback", "oneonone", "evaluation", "other"];
-const VALID_RANGES: DateRange[] = ["7d", "30d", "all"];
+const VALID_RANGES: DateRange[] = ["7d", "30d", "90d", "custom", "all"];
 
 type PersistedFilters = {
   category: Category;
   unreadOnly: boolean;
   dateRange: DateRange;
+  customFrom: string | null;
+  customTo: string | null;
 };
 
 const DEFAULT_FILTERS: PersistedFilters = {
   category: "all",
   unreadOnly: false,
   dateRange: "all",
+  customFrom: null,
+  customTo: null,
 };
+
+const isValidDateString = (v: unknown): v is string =>
+  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseLocalDate(v) !== null;
 
 const loadFilters = (): PersistedFilters => {
   if (typeof window === "undefined") return DEFAULT_FILTERS;
@@ -51,17 +60,36 @@ const loadFilters = (): PersistedFilters => {
       dateRange: VALID_RANGES.includes(parsed.dateRange as DateRange)
         ? (parsed.dateRange as DateRange)
         : DEFAULT_FILTERS.dateRange,
+      customFrom: isValidDateString(parsed.customFrom) ? parsed.customFrom : null,
+      customTo: isValidDateString(parsed.customTo) ? parsed.customTo : null,
     };
   } catch {
     return DEFAULT_FILTERS;
   }
 };
 
-const matchesDateRange = (n: AppNotification, range: DateRange) => {
+const matchesDateRange = (
+  n: AppNotification,
+  range: DateRange,
+  customFrom: string | null,
+  customTo: string | null,
+) => {
   if (range === "all") return true;
-  const days = range === "7d" ? 7 : 30;
+  const ts = new Date(n.created_at).getTime();
+  if (range === "custom") {
+    const from = parseLocalDate(customFrom);
+    const to = parseLocalDate(customTo);
+    if (from && ts < from.getTime()) return false;
+    if (to) {
+      // include the entire "to" day
+      const end = to.getTime() + 24 * 60 * 60 * 1000 - 1;
+      if (ts > end) return false;
+    }
+    return true;
+  }
+  const days = range === "7d" ? 7 : range === "30d" ? 30 : 90;
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  return new Date(n.created_at).getTime() >= cutoff;
+  return ts >= cutoff;
 };
 
 
@@ -95,16 +123,18 @@ export default function Notificacoes() {
   const [query, setQuery] = useState("");
   const [unreadOnly, setUnreadOnly] = useState(initial.unreadOnly);
   const [dateRange, setDateRange] = useState<DateRange>(initial.dateRange);
+  const [customFrom, setCustomFrom] = useState<string | null>(initial.customFrom);
+  const [customTo, setCustomTo] = useState<string | null>(initial.customTo);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const payload: PersistedFilters = { category, unreadOnly, dateRange };
+      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage errors (quota, private mode)
     }
-  }, [category, unreadOnly, dateRange]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -112,7 +142,7 @@ export default function Notificacoes() {
   const categoryCounts = useMemo(() => {
     const base = notifications.filter((n) => {
       if (unreadOnly && n.read) return false;
-      if (!matchesDateRange(n, dateRange)) return false;
+      if (!matchesDateRange(n, dateRange, customFrom, customTo)) return false;
       return matchesQuery(n, normalizedQuery);
     });
     return {
@@ -122,27 +152,27 @@ export default function Notificacoes() {
       evaluation: base.filter((n) => categoryOf(n.type) === "evaluation").length,
       other: base.filter((n) => categoryOf(n.type) === "other").length,
     };
-  }, [notifications, unreadOnly, normalizedQuery, dateRange]);
+  }, [notifications, unreadOnly, normalizedQuery, dateRange, customFrom, customTo]);
 
   const unreadCountInScope = useMemo(
     () => notifications.filter(
       (n) => !n.read
         && (category === "all" || categoryOf(n.type) === category)
-        && matchesDateRange(n, dateRange)
+        && matchesDateRange(n, dateRange, customFrom, customTo)
         && matchesQuery(n, normalizedQuery),
     ).length,
-    [notifications, category, normalizedQuery, dateRange],
+    [notifications, category, normalizedQuery, dateRange, customFrom, customTo],
   );
 
   const filtered = useMemo(() => {
     return notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
       if (unreadOnly && n.read) return false;
-      if (!matchesDateRange(n, dateRange)) return false;
+      if (!matchesDateRange(n, dateRange, customFrom, customTo)) return false;
       if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
-  }, [notifications, category, unreadOnly, normalizedQuery, dateRange]);
+  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, customFrom, customTo]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
@@ -205,13 +235,56 @@ export default function Notificacoes() {
                 value={dateRange}
                 onValueChange={(v) => setDateRange(v as DateRange)}
                 aria-label="Filtrar por período"
-                triggerClassName="h-9 w-[160px]"
+                triggerClassName="h-9 w-[180px]"
                 options={[
                   { value: "all", label: "Todo período" },
                   { value: "7d", label: "Últimos 7 dias" },
                   { value: "30d", label: "Últimos 30 dias" },
+                  { value: "90d", label: "Últimos 90 dias" },
+                  { value: "custom", label: "Personalizado" },
                 ]}
               />
+              {dateRange === "custom" && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <DatePicker
+                    value={parseLocalDate(customFrom) ?? undefined}
+                    onChange={(d) => setCustomFrom(d ? toLocalDateString(d) : null)}
+                    placeholder="De"
+                    aria-label="Data inicial"
+                    className="h-9 w-[170px]"
+                    disabledDates={(date) => {
+                      const to = parseLocalDate(customTo);
+                      return to ? date > to : false;
+                    }}
+                  />
+                  <span className="text-sm text-muted-foreground" aria-hidden="true">→</span>
+                  <DatePicker
+                    value={parseLocalDate(customTo) ?? undefined}
+                    onChange={(d) => setCustomTo(d ? toLocalDateString(d) : null)}
+                    placeholder="Até"
+                    aria-label="Data final"
+                    className="h-9 w-[170px]"
+                    disabledDates={(date) => {
+                      const from = parseLocalDate(customFrom);
+                      return from ? date < from : false;
+                    }}
+                  />
+                  {(customFrom || customTo) && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-9"
+                      onClick={() => {
+                        setCustomFrom(null);
+                        setCustomTo(null);
+                      }}
+                    >
+                      Limpar
+                    </Button>
+                  )}
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
                 <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
