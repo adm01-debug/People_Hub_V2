@@ -1,48 +1,43 @@
 
 
-## Validar sincronização de pinned items entre abas via storage event
+## Erro do Radar — não há regressão a corrigir
 
-Smoke test manual com `browser--navigate_to_sandbox` para verificar que `usePinnedSearches` propaga mudanças entre abas via `localStorage` + evento `storage` (mesmo padrão de `useRecentSearches`).
+Investiguei o código e o estado runtime e o erro **não está ocorrendo atualmente**.
 
-### Limitação técnica
+### Evidências
 
-A ferramenta de browser automation opera **uma única aba por sessão** — não consigo abrir duas janelas reais simultaneamente. Para simular sincronização cross-tab vou:
-
-1. Abrir o preview, autenticar (se necessário) e abrir Cmd+K.
-2. Fixar um item (ex.: um perfil ou objetivo) — confirmar ícone vira `PinOff` e item aparece na seção "Fixados".
-3. Inspecionar `localStorage.getItem('hr:pinned-searches:v1')` (ou chave equivalente) via `browser--observe`/console para confirmar persistência.
-4. Disparar manualmente um `StorageEvent` no console simulando outra aba: `window.dispatchEvent(new StorageEvent('storage', { key: 'hr:pinned-searches:v1', newValue: '[]' }))` e confirmar que a UI esvazia "Fixados" sem reload.
-5. Recarregar a página (equivalente a "reabrir Cmd+K em outra aba") e confirmar que o estado persiste corretamente.
-
-### Passos detalhados
-
-1. `navigate_to_sandbox` → `/dashboard`.
-2. Abrir Cmd+K (`act`: pressionar Ctrl+K ou clicar no trigger de busca no header).
-3. Digitar uma query simples (ex.: "ana") para popular resultados.
-4. Clicar no ícone de pin de um resultado → confirmar ícone vira `PinOff` e item migra para "Fixados".
-5. Fechar Cmd+K, reabrir → confirmar que "Fixados" persiste no topo.
-6. Via console (`browser--read_console_logs` após injetar via `act`), inspecionar `localStorage` para confirmar chave/valor.
-7. Simular evento storage de "outra aba" desfixando o item; confirmar reflexo imediato sem F5.
-8. Recarregar página; confirmar estado final consistente.
-
-### Critérios de aceite
-
-| Cenário | Esperado |
+| Verificação | Resultado |
 |---|---|
-| Fixar item | Ícone muda; item aparece em "Fixados"; `localStorage` atualizado |
-| Storage event externo (desfixar) | "Fixados" atualiza sem reload |
-| Reload da página | Estado persiste exatamente como deixado |
-| Reordenação via drag (se houver tempo) | Nova ordem persiste após reload |
+| `src/components/charts/PerformanceRadarChart.tsx` | `PolarAngleAxis`/`PolarRadiusAxis` importados direto de `recharts`. Apenas `PolarGrid` é wrappado. |
+| `src/pages/Avaliacao.tsx` (radar de competências) | Mesmo padrão correto. |
+| `src/components/charts/recharts-fixes.tsx` | Comentário JSDoc documenta exatamente esse erro como **já mitigado** — explica por que axes não podem ser wrappados. |
+| `code--read_console_logs` filtrando "angleAxisId" | Sem ocorrências. |
+| `code--read_runtime_errors` filtrando "Radar" | Sem ocorrências. |
+| Versão Recharts | `^2.15.4` (compatível com o padrão atual). |
 
-### Falhas possíveis e diagnóstico
+### Causa do erro (histórica)
 
-- **Não persiste**: `usePinnedSearches` pode não escrever em `localStorage` — inspecionar hook.
-- **Não escuta `storage`**: hook pode faltar `addEventListener('storage', ...)` — mesmo bug que já foi resolvido em `useRecentSearches`.
-- **Cmd+K não abre**: atalho pode estar capturado por extensão; usar trigger visual no header.
+O invariant é disparado quando `<Radar>` não consegue achar `<PolarAngleAxis>`/`<PolarRadiusAxis>` por identidade de tipo. Isso aconteceria se algum desses axes fosse envolto em `forwardRef` (mudando `child.type`). O arquivo `recharts-fixes.tsx` proíbe explicitamente essa prática e exporta apenas `CartesianGrid` e `PolarGrid` (que são seguros para wrap).
+
+### Plano
+
+**Nenhuma alteração de código necessária.** A blindagem já está em vigor. Para evitar reintrodução acidental:
+
+1. **Lint guard** — adicionar regra `no-restricted-imports` em `eslint.config.js` que bloqueia exportar `PolarAngleAxis`, `PolarRadiusAxis`, `XAxis`, `YAxis` a partir de `@/components/charts/recharts-fixes`.
+2. **Teste de regressão** — criar `src/test/regressions/radar-axes.test.tsx` que monta `PerformanceRadarChart` e o radar de `Avaliacao.tsx`, falhando se qualquer console.error contiver "angleAxisId" ou "radiusAxisId".
+
+### Se você está vendo o erro agora
+
+Compartilhe:
+- Print do console do navegador, **ou**
+- Rota/ação que dispara o erro (Dashboard? Avaliação → aba Analytics? outro lugar?), **ou**
+- Mensagem completa do stack trace.
+
+Sem repro confirmado, o reforço descrito acima (lint + teste) é o máximo defensivo a fazer agora.
 
 ### Não escopo
 
-- Sem testar realmente duas abas físicas (limitação do browser tool); a simulação via `dispatchEvent('storage')` é equivalente funcional.
-- Sem alterar código — apenas validação. Se faltar listener de `storage`, abrir nova iteração para corrigir.
-- Sem testar reorder via DnD entre abas (escopo de teste futuro se relevante).
+- Sem mexer em `PerformanceRadarChart.tsx` ou no radar de `Avaliacao.tsx` — código correto.
+- Sem mudar versão do Recharts.
+- Sem alterar `recharts-fixes.tsx` (a doutrina já está correta).
 
