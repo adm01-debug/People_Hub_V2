@@ -1,92 +1,48 @@
 
 
-## Tela dedicada de gerenciamento de buscas fixadas
+## Validar reorder via DnD dos itens fixados no Cmd+K
 
-Nova rota `/configuracoes/favoritos` com UI completa para gerenciar pinned searches: lista reordenável, remoção individual/em massa, e indicador de status de sincronização (assumindo que a sync backend da iteração anterior será aprovada — caso contrário, indicador degrada para "local apenas").
+Smoke test manual no preview com `browser--*` para confirmar três comportamentos já implementados:
 
-### Arquitetura da tela
+1. Drag-and-drop reordena itens fixados na seção "Fixados" do Cmd+K.
+2. A nova ordem persiste após reload (via `localStorage` em `hr:pinned-searches:v1`).
+3. Não há regressão: clicar no handle não dispara seleção do `CommandItem`.
 
-```text
-/configuracoes/favoritos
-├─ Header
-│  ├─ Título + descrição
-│  ├─ Badge de status: ● Sincronizado | ◐ Sincronizando | ○ Local apenas | ⚠ Erro
-│  └─ Botão "Limpar tudo" (com confirm dialog)
-├─ Toolbar
-│  ├─ Filtro por tipo (chips: Todos · Pessoas · Objetivos · Feedbacks · Treinos · Comandos)
-│  ├─ Busca local (input filtra por label/sublabel)
-│  └─ Contador "X de 10 favoritos"
-├─ Lista (DnD vertical)
-│  └─ Para cada item:
-│     ├─ Handle GripVertical (drag)
-│     ├─ Ícone do kind + tone color
-│     ├─ Label + sublabel
-│     ├─ Badge do tipo
-│     ├─ Botão "Abrir" (navega ao path)
-│     └─ Botão "Remover" (lixeira)
-└─ Empty state (quando vazio)
-   └─ Ilustração + CTA "Abrir Cmd+K para começar a fixar"
-```
+### Passos do teste
 
-### Componentes a criar
+| # | Ação | Resultado esperado |
+|---|---|---|
+| 1 | `navigate_to_sandbox /dashboard` + login se necessário | Dashboard carrega |
+| 2 | Abrir Cmd+K via clique no botão "Buscar..." do header | `CommandDialog` abre |
+| 3 | Digitar query (ex.: "a") → fixar 3 resultados clicando no ícone de pin | Toasts/UI confirmam, "Fixados" passa a ter 3 itens |
+| 4 | Limpar query → confirmar seção "Fixados" com ordem A→B→C | Lista visível com `GripVertical` |
+| 5 | `browser--act` mode `structured` method `dragAndDrop` no handle do 1º item soltando no 3º | Itens reordenam para B→C→A |
+| 6 | Fechar Cmd+K (Esc) | Dialog fecha |
+| 7 | `navigate_to_sandbox /dashboard` (reload) | App recarrega |
+| 8 | Abrir Cmd+K novamente | Seção "Fixados" mantém ordem B→C→A |
+| 9 | `browser--read_console_logs` filtrando "error" | Sem erros relacionados |
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `src/pages/PinnedSearches.tsx` | Página completa, monta header/toolbar/lista/empty |
-| `src/components/pinned/PinnedListItem.tsx` | Linha sortable (reusa padrão de `SortablePinnedRow`) |
-| `src/components/pinned/SyncStatusBadge.tsx` | Pill com cor + ícone + tooltip explicativo |
-| `src/components/pinned/PinnedFilters.tsx` | Chips de filtro por kind |
+### Limitações conhecidas
 
-### Roteamento
+- DnD via `dragAndDrop` do browser tool depende do `PointerSensor` reagir corretamente; se falhar, fallback é teclado: focar handle via Tab → Espaço → ↑↓ → Espaço.
+- `localStorage` é por origin/perfil de browser; o reload no mesmo sandbox preserva o storage.
 
-- Adicionar rota em `src/App.tsx`: `/configuracoes/favoritos` dentro de `<Protected>`.
-- Configurações já tem subrotas (`/configuracoes/*`) — a página vai funcionar como tab/subrota dentro de `Configuracoes.tsx`, ou rota standalone (decisão: standalone, mais focada).
-- Adicionar link no `AppSidebar` sob "Configurações" → "Favoritos" (ou item próprio com ícone `Star`).
-- Atalho rápido: comando no Cmd+K → "Gerenciar favoritos" abre a tela.
+### Critérios de sucesso
 
-### Status de sincronização
+- Item arrastado muda de posição visivelmente durante o drag (`opacity: 0.5`).
+- Após soltar, ordem reflete no DOM imediatamente.
+- Após reload, ordem persistida é a mesma do passo 5.
+- Console sem `Warning`/`Error` do `@dnd-kit` ou do `cmdk`.
 
-Estados possíveis exibidos no `SyncStatusBadge`:
+### Se algum passo falhar
 
-| Estado | Cor | Ícone | Tooltip |
-|---|---|---|---|
-| `synced` | success | `CloudCheck` | "Sincronizado entre dispositivos · última sync: há Xs" |
-| `syncing` | info | `Cloud` (pulse) | "Sincronizando..." |
-| `local_only` | warning | `CloudOff` | "Sincronização backend não disponível · favoritos salvos só neste dispositivo" |
-| `error` | destructive | `CloudAlert` | "Erro ao sincronizar · clique para tentar novamente" |
+- **DnD não move**: provável regressão em `PinnedSection.handleDragEnd` ou em `usePinnedSearches.reorder` — abrir nova iteração para corrigir.
+- **Ordem não persiste**: `writeStorage` quebrado ou chave mudada — investigar `STORAGE_KEY`.
+- **Clique no handle abre o item**: faltando `stopPropagation` em `SortablePinnedRow` — reaplicar.
 
-O hook `usePinnedSearches` será estendido para expor `{ syncStatus, lastSyncedAt, retrySync }`. Se a iteração de sync backend ainda não tiver sido aprovada, o badge fica permanentemente em `local_only` com mensagem explicativa.
+### Não escopo
 
-### Interações
-
-- **Reorder**: drag pelo handle (mesma lib `@dnd-kit/sortable`) → persiste imediatamente.
-- **Remover individual**: botão lixeira → confirm inline (botão vira "Confirmar?" por 3s) → chama `unpin`.
-- **Limpar tudo**: AlertDialog → "Remover todos os N favoritos?" → chama `clear`.
-- **Abrir item**: clica no card ou botão → `navigate(item.path)`.
-- **Filtrar por tipo**: clicar em chip filtra a lista (estado local, não persiste).
-- **Buscar**: input filtra `label`/`sublabel` (case-insensitive, normalizado).
-- **Empty state**: botão CTA dispara abertura do Cmd+K (custom event ou navega para `/dashboard?openCmdk=1`).
-
-### Acessibilidade
-
-- Lista anunciada via `LiveAnnouncer` em mudanças (ex.: "Favorito Ana Silva removido", "Reordenado para posição 2").
-- Reorder por teclado: handle focável, Espaço/Enter para pegar, ↑↓ para mover, Espaço para soltar (já vem do `@dnd-kit/sortable` com `KeyboardSensor`).
-- Botões com `aria-label` claros.
-- Confirm dialogs com foco trap (Radix AlertDialog padrão do projeto).
-
-### Edge cases
-
-| Cenário | Tratamento |
-|---|---|
-| Lista vazia | Empty state com CTA |
-| Filtro sem resultados | "Nenhum favorito do tipo X" + botão "Limpar filtro" |
-| Item com `path` quebrado (404) | Não tratado proativamente; navegação cai no NotFound |
-| Limite de 10 atingido (info) | Contador "10 de 10" em destaque amarelo |
-
-### Fora de escopo
-
-- Sem editar `label`/`sublabel` dos favoritos (vêm da fonte; renomear seria confuso).
-- Sem agrupar por tipo automaticamente (filtros chips bastam).
-- Sem export/import de favoritos.
-- Sem mudanças no `PinnedSection` do Cmd+K (continua funcional).
+- Sem testar sync cross-tab (já validado em iteração anterior).
+- Sem alterar código nesta iteração — apenas validação.
+- Sem testar reorder por teclado (cobertura adicional, fora de pedido).
 
