@@ -238,13 +238,16 @@ export function useFeedbackMutations() {
         toast.error("Erro ao enviar feedback");
         return { error: error.message };
       }
-      await createNotification({
-        userId: input.to_id,
-        type: "feedback",
-        title: "Você recebeu um novo feedback",
-        message: input.message.slice(0, 120),
-        link: "/feedback",
-      });
+      if (input.to_id !== user.id) {
+        await createNotification({
+          userId: input.to_id,
+          type: "feedback",
+          title: "Você recebeu um novo feedback",
+          message: input.message.slice(0, 120),
+          link: "/feedback",
+          silent: true,
+        });
+      }
       toast.success("Feedback enviado!");
       // Delay so Sonner's own polite region consumes its slot first; assertive
       // priority routes to role="alert" and won't compete with the toast.
