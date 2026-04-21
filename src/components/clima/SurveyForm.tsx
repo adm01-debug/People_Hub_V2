@@ -79,7 +79,14 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
                 onChange={setEndDate}
                 placeholder="Data de término"
                 disabledDates={startDate ? (d) => d < startDate : undefined}
+                aria-invalid={dateRangeInvalid}
+                aria-describedby={dateRangeInvalid ? "survey-end-error" : undefined}
               />
+              {dateRangeInvalid && (
+                <p id="survey-end-error" role="alert" className="text-xs text-destructive">
+                  A data de término deve ser igual ou posterior ao início.
+                </p>
+              )}
             </div>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">
@@ -91,7 +98,7 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={saving}>{saving ? "Criando..." : "Criar rascunho"}</Button>
+            <Button type="submit" disabled={saving || dateRangeInvalid}>{saving ? "Criando..." : "Criar rascunho"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
