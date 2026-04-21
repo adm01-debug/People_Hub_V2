@@ -57,6 +57,28 @@ export default function Treinamentos() {
   const [editTraining, setEditTraining] = useState<Training | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>("all");
+
+  const catalogCounts = useMemo(
+    () => ({
+      all: trainings.length,
+      overdue: filterByDue(trainings, "overdue").length,
+      soon: filterByDue(trainings, "soon").length,
+      no_due: filterByDue(trainings, "no_due").length,
+    }),
+    [trainings],
+  );
+  const filteredCatalog = useMemo(
+    () => filterByDue(trainings, catalogFilter),
+    [trainings, catalogFilter],
+  );
+  const catalogEmptyMsg: Record<CatalogFilter, string> = {
+    all: "Nenhum curso disponível ainda.",
+    overdue: "Nenhum curso vencido. 🎉",
+    soon: "Nenhum curso com prazo nos próximos 7 dias.",
+    no_due: "Todos os cursos têm prazo definido.",
+  };
+
 
   useEffect(() => {
     if (isAdmin && searchParams.get("action") === "new") {
