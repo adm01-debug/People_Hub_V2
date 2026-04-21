@@ -17,6 +17,11 @@ import { CommandGroup } from "@/components/ui/command";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { SortablePinnedRow } from "./SortablePinnedRow";
 import type { PinnableItem } from "./types";
+import { useAnnounce } from "@/hooks/useAnnounce";
+import {
+  buildPinnedDndAnnouncements,
+  pinnedScreenReaderInstructions,
+} from "@/components/pinned/dndA11y";
 
 interface PinnedSectionProps {
   items: RecentItem[];
