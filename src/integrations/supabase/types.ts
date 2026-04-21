@@ -1349,6 +1349,20 @@ export type Database = {
           total_audience: number
         }[]
       }
+      get_cron_jobs_status: {
+        Args: never
+        Returns: {
+          active: boolean
+          command: string
+          jobid: number
+          jobname: string
+          last_duration_s: number
+          last_message: string
+          last_start_time: string
+          last_status: string
+          schedule: string
+        }[]
+      }
       get_cron_run_details: {
         Args: { _minutes?: number }
         Returns: {
