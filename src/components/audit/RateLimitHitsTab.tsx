@@ -20,7 +20,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { useRateLimitHits, type RateLimitHitEntry, type RateLimitHitsPeriod } from "@/hooks/useRateLimitHits";
+import { useRateLimitHits, type RateLimitHitEntry, type RateLimitHitsPeriod, type RateLimitHitsSortBy, type RateLimitHitsSortDir } from "@/hooks/useRateLimitHits";
 import { useRateLimitHitTypes } from "@/hooks/useRateLimitHitTypes";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { RateLimitHitsSummaryCard } from "@/components/audit/RateLimitHitsSummaryCard";
@@ -92,6 +92,29 @@ const PERIOD_OPTIONS: { value: RateLimitHitsPeriod; label: string }[] = [
 
 const VALID_PERIODS: RateLimitHitsPeriod[] = ["all", "1h", "today", "7d", "30d"];
 
+type SortKey = "recent" | "oldest" | "most_hits" | "least_hits";
+
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "recent", label: "Mais recentes" },
+  { value: "oldest", label: "Mais antigos" },
+  { value: "most_hits", label: "Mais hits" },
+  { value: "least_hits", label: "Menos hits" },
+];
+
+function sortKeyToParams(key: SortKey): { sortBy: RateLimitHitsSortBy; sortDir: RateLimitHitsSortDir } {
+  switch (key) {
+    case "oldest":
+      return { sortBy: "created_at", sortDir: "asc" };
+    case "most_hits":
+      return { sortBy: "hit_count", sortDir: "desc" };
+    case "least_hits":
+      return { sortBy: "hit_count", sortDir: "asc" };
+    case "recent":
+    default:
+      return { sortBy: "created_at", sortDir: "desc" };
+  }
+}
+
 function isValidIsoDate(value: string): boolean {
   const d = new Date(value);
   return !Number.isNaN(d.getTime());
@@ -116,6 +139,7 @@ export function RateLimitHitsTab() {
   const [type, setType] = useState<string>("all");
   const [sinceOverride, setSinceOverride] = useState<string | null>(initialSinceOverride);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
+  const [sort, setSort] = useState<SortKey>("recent");
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
   useEffect(() => {
@@ -123,8 +147,9 @@ export function RateLimitHitsTab() {
     return () => clearTimeout(t);
   }, [searchInput]);
 
+  const { sortBy, sortDir } = sortKeyToParams(sort);
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
-    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type, sinceOverride });
+    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type, sinceOverride, sortBy, sortDir });
   const { types: typeOptions } = useRateLimitHitTypes();
   const announce = useAnnounce();
 
@@ -316,6 +341,14 @@ export function RateLimitHitsTab() {
               onValueChange={(v) => setType(v)}
               aria-label="Filtrar por tipo de notificação"
               options={typeSelectOptions}
+            />
+          </div>
+          <div className="sm:w-44">
+            <NativeSelect
+              value={sort}
+              onValueChange={(v) => setSort(v as SortKey)}
+              aria-label="Ordenar por"
+              options={SORT_OPTIONS}
             />
           </div>
           {hasFilters && (

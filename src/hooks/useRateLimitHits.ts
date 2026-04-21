@@ -22,6 +22,8 @@ interface RateLimitHitRow extends RateLimitHitEntry {
 }
 
 export type RateLimitHitsPeriod = "all" | "1h" | "today" | "7d" | "30d";
+export type RateLimitHitsSortBy = "created_at" | "hit_count";
+export type RateLimitHitsSortDir = "asc" | "desc";
 
 interface UseRateLimitHitsOptions {
   pageSize?: number;
@@ -30,6 +32,8 @@ interface UseRateLimitHitsOptions {
   type?: string;
   /** When set (valid ISO string), overrides the period-derived `_since` value. */
   sinceOverride?: string | null;
+  sortBy?: RateLimitHitsSortBy;
+  sortDir?: RateLimitHitsSortDir;
 }
 
 function periodToSince(period: RateLimitHitsPeriod): string | null {
@@ -50,6 +54,8 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
   const period: RateLimitHitsPeriod = options?.period ?? "all";
   const type = options?.type ?? "all";
   const sinceOverride = options?.sinceOverride ?? null;
+  const sortBy: RateLimitHitsSortBy = options?.sortBy ?? "created_at";
+  const sortDir: RateLimitHitsSortDir = options?.sortDir ?? "desc";
   const { hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const [entries, setEntries] = useState<RateLimitHitEntry[]>([]);
@@ -76,6 +82,8 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
         _search: search.trim() || null,
         _since: sinceOverride && sinceOverride.trim() ? sinceOverride : periodToSince(period),
         _type: type && type !== "all" ? type : null,
+        _order_by: sortBy,
+        _order_dir: sortDir,
       });
       if (error) {
         console.warn("useRateLimitHits error:", error.message);
@@ -100,13 +108,13 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
       setEntries(stripped);
       setLoading(false);
     },
-    [isAdmin, pageSize, search, period, type, sinceOverride],
+    [isAdmin, pageSize, search, period, type, sinceOverride, sortBy, sortDir],
   );
 
   // Reset to page 1 whenever filters change.
   useEffect(() => {
     setPage(1);
-  }, [search, period, type, sinceOverride]);
+  }, [search, period, type, sinceOverride, sortBy, sortDir]);
 
   useEffect(() => {
     load(page);
