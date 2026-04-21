@@ -16,6 +16,18 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
+      - name: Guard — no raw `new Date(x.start_date|end_date|due_date)` outside src/lib/dates.ts
+        run: |
+          set -e
+          PATTERN='new Date\([^)]*\b(start_date|end_date|due_date)\b[^)]*\)'
+          EXCLUDE='^(src/lib/dates\.ts|src/lib/__tests__/dates\.test\.ts|src/test/regressions/no-raw-date-parsing\.test\.ts|src/integrations/supabase/types\.ts):'
+          MATCHES=$(grep -RnE --include='*.ts' --include='*.tsx' "$PATTERN" src/ | grep -vE "$EXCLUDE" || true)
+          if [ -n "$MATCHES" ]; then
+            echo "::error::Found raw 'new Date(...)' on date columns (start_date/end_date/due_date). Use parseLocalDate() from @/lib/dates."
+            echo "$MATCHES"
+            exit 1
+          fi
+          echo "OK — no violations of raw date parsing guard."
       - name: Install coverage provider
         run: npm install --no-save @vitest/coverage-v8
       - name: Run route smoke tests with coverage
