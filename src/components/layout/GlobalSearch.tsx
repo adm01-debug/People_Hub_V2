@@ -12,12 +12,15 @@ import {
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { useRecentSearches, type RecentItem } from "@/hooks/useRecentSearches";
 import { usePinnedSearches } from "@/hooks/usePinnedSearches";
-import { PinnedSection } from "./global-search/PinnedSection";
-import { RecentsSection } from "./global-search/RecentsSection";
-import { QuickCommandsList } from "./global-search/QuickCommandsList";
-import { ResultsSection } from "./global-search/ResultsSection";
-import type { PinnableItem } from "./global-search/types";
-import { buildPinnableMap, normalizeValue } from "./global-search/buildPinnableMap";
+import {
+  PinnedSection,
+  RecentsSection,
+  QuickCommandsList,
+  ResultsSection,
+  buildPinnableMap,
+  normalizeValue,
+  type PinnableItem,
+} from "./global-search";
 
 function getShortcutLabel() {
   if (typeof navigator === "undefined") return "Ctrl K";
