@@ -11,6 +11,10 @@ export interface RateLimitHitEntry {
   window_start: string;
   hit_count: number;
   created_at: string;
+  actor_email: string | null;
+  actor_name: string | null;
+  recipient_name: string | null;
+  recipient_email: string | null;
 }
 
 export function useRateLimitHits(options?: { limit?: number }) {
@@ -28,11 +32,7 @@ export function useRateLimitHits(options?: { limit?: number }) {
       return;
     }
     setLoading(true);
-    const { data, error } = await supabase
-      .from("notification_rate_limit_hits")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(limit);
+    const { data, error } = await supabase.rpc("get_rate_limit_hits", { _limit: limit });
     if (error) {
       console.warn("useRateLimitHits error:", error.message);
       setError(error.message);

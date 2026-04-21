@@ -5,9 +5,53 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useRateLimitHits } from "@/hooks/useRateLimitHits";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useRateLimitHits, type RateLimitHitEntry } from "@/hooks/useRateLimitHits";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+
+function PersonCell({
+  uuid,
+  name,
+  email,
+  fallbackLabel,
+}: {
+  uuid: string | null;
+  name: string | null;
+  email: string | null;
+  fallbackLabel?: string;
+}) {
+  if (!uuid) {
+    return <span className="text-xs text-muted-foreground">{fallbackLabel ?? "—"}</span>;
+  }
+  if (!name && !email) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="text-xs font-mono text-muted-foreground cursor-help">
+            {uuid.slice(0, 8)}…
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>
+          <span className="font-mono text-xs">{uuid}</span>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div className="flex flex-col leading-tight cursor-help">
+          <span className="text-sm font-medium">{name ?? "—"}</span>
+          {email && <span className="text-xs text-muted-foreground">{email}</span>}
+        </div>
+      </TooltipTrigger>
+      <TooltipContent>
+        <span className="font-mono text-xs">{uuid}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 export function RateLimitHitsTab() {
   const { entries, loading, error, isAdmin, reload } = useRateLimitHits({ limit: 100 });
@@ -59,40 +103,51 @@ export function RateLimitHitsTab() {
             description="Quando alguém ultrapassar 20 notificações por minuto, aparecerá aqui."
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Quando</TableHead>
-                  <TableHead>Ator</TableHead>
-                  <TableHead>Destinatário</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Título</TableHead>
-                  <TableHead className="text-right">Hits</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {entries.map((e) => (
-                  <TableRow key={e.id}>
-                    <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
-                      {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
-                    </TableCell>
-                    <TableCell className="text-xs font-mono text-muted-foreground">
-                      {e.actor_id ? e.actor_id.slice(0, 8) : "—"}
-                    </TableCell>
-                    <TableCell className="text-xs font-mono text-muted-foreground">
-                      {e.user_id.slice(0, 8)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{e.type}</Badge>
-                    </TableCell>
-                    <TableCell className="text-sm max-w-xs truncate">{e.title}</TableCell>
-                    <TableCell className="text-right font-mono text-sm">{e.hit_count}</TableCell>
+          <TooltipProvider delayDuration={200}>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Quando</TableHead>
+                    <TableHead className="min-w-[180px]">Ator</TableHead>
+                    <TableHead className="min-w-[180px]">Destinatário</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Título</TableHead>
+                    <TableHead className="text-right">Hits</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {entries.map((e: RateLimitHitEntry) => (
+                    <TableRow key={e.id}>
+                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                        {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
+                      </TableCell>
+                      <TableCell>
+                        <PersonCell
+                          uuid={e.actor_id}
+                          name={e.actor_name}
+                          email={e.actor_email}
+                          fallbackLabel="— (sistema)"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <PersonCell
+                          uuid={e.user_id}
+                          name={e.recipient_name}
+                          email={e.recipient_email}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{e.type}</Badge>
+                      </TableCell>
+                      <TableCell className="text-sm max-w-xs truncate">{e.title}</TableCell>
+                      <TableCell className="text-right font-mono text-sm">{e.hit_count}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </TooltipProvider>
         )}
       </CardContent>
     </Card>
