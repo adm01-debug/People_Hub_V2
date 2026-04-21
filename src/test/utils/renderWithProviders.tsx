@@ -18,7 +18,12 @@ export function renderWithProviders(ui: ReactElement, { route = "/", ...options 
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+          <MemoryRouter
+            initialEntries={[route]}
+            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+          >
+            {children}
+          </MemoryRouter>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
