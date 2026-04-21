@@ -18,6 +18,7 @@ import {
   runCleanupNow,
   type CleanupExplainLogEntry,
 } from "@/hooks/useCleanupDiagnostics";
+import { CleanupIndexComparisonCard } from "@/components/audit/CleanupIndexComparisonCard";
 
 function fmtMs(ms: number | null | undefined): string {
   if (ms == null) return "—";
@@ -234,6 +235,9 @@ export function CleanupDiagnosticsView() {
           Voltar para Auditoria
         </Button>
       </div>
+
+      {/* Impacto do índice */}
+      <CleanupIndexComparisonCard />
 
       {/* Capturar EXPLAIN */}
       <Card className="shadow-card">

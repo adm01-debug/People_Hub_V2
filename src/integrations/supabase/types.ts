@@ -1403,6 +1403,8 @@ export type Database = {
       }
     }
     Functions: {
+      _cleanup_index_created_at: { Args: never; Returns: string }
+      _cleanup_job_id: { Args: never; Returns: number }
       cleanup_notification_rate_limits: {
         Args: { _batch_size?: number; _log?: boolean; _max_batches?: number }
         Returns: {
@@ -1410,6 +1412,31 @@ export type Database = {
           out_deleted_rows: number
           out_duration_ms: number
           out_table_name: string
+        }[]
+      }
+      compare_cleanup_duration_around_index: {
+        Args: { _index_created_at?: string; _window_days?: number }
+        Returns: {
+          out_after_avg_s: number
+          out_after_from: string
+          out_after_max_s: number
+          out_after_n: number
+          out_after_p95_s: number
+          out_after_to: string
+          out_before_avg_s: number
+          out_before_from: string
+          out_before_max_s: number
+          out_before_n: number
+          out_before_p95_s: number
+          out_before_to: string
+          out_delta_avg_pct: number
+          out_delta_p95_pct: number
+          out_index_created_at: string
+          out_jobid: number
+          out_jobname: string
+          out_verdict: string
+          out_verdict_reason: string
+          out_window_days: number
         }[]
       }
       explain_cleanup_rate_limits: {
@@ -1445,6 +1472,18 @@ export type Database = {
           out_total_cost: number
           out_triggered_by: string
           out_triggered_by_email: string
+        }[]
+      }
+      get_cleanup_job_runs: {
+        Args: { _index_created_at?: string; _window_days?: number }
+        Returns: {
+          out_duration_s: number
+          out_end_time: string
+          out_phase: string
+          out_return_message: string
+          out_runid: number
+          out_start_time: string
+          out_status: string
         }[]
       }
       get_cleanup_run_log: {
