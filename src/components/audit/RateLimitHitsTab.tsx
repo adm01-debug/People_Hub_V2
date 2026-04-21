@@ -57,19 +57,6 @@ export function RateLimitHitsTab() {
   const { entries, loading, error, isAdmin, reload } = useRateLimitHits({ limit: 100 });
 
   if (!isAdmin) {
-    return (
-      <Card className="shadow-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5" />
-            Limites de notificação atingidos
-          </CardTitle>
-          <CardDescription>Apenas administradores podem visualizar este registro.</CardDescription>
-        </CardHeader>
-      </Card>
-    );
-  }
-
   return (
     <Card className="shadow-card">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
@@ -103,40 +90,51 @@ export function RateLimitHitsTab() {
             description="Quando alguém ultrapassar 20 notificações por minuto, aparecerá aqui."
           />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Quando</TableHead>
-                  <TableHead>Ator</TableHead>
-                  <TableHead>Destinatário</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Título</TableHead>
-                  <TableHead className="text-right">Hits</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {entries.map((e) => (
-                  <TableRow key={e.id}>
-                    <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
-                      {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
-                    </TableCell>
-                    <TableCell className="text-xs font-mono text-muted-foreground">
-                      {e.actor_id ? e.actor_id.slice(0, 8) : "—"}
-                    </TableCell>
-                    <TableCell className="text-xs font-mono text-muted-foreground">
-                      {e.user_id.slice(0, 8)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{e.type}</Badge>
-                    </TableCell>
-                    <TableCell className="text-sm max-w-xs truncate">{e.title}</TableCell>
-                    <TableCell className="text-right font-mono text-sm">{e.hit_count}</TableCell>
+          <TooltipProvider delayDuration={200}>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Quando</TableHead>
+                    <TableHead className="min-w-[180px]">Ator</TableHead>
+                    <TableHead className="min-w-[180px]">Destinatário</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Título</TableHead>
+                    <TableHead className="text-right">Hits</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {entries.map((e: RateLimitHitEntry) => (
+                    <TableRow key={e.id}>
+                      <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                        {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
+                      </TableCell>
+                      <TableCell>
+                        <PersonCell
+                          uuid={e.actor_id}
+                          name={e.actor_name}
+                          email={e.actor_email}
+                          fallbackLabel="— (sistema)"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <PersonCell
+                          uuid={e.user_id}
+                          name={e.recipient_name}
+                          email={e.recipient_email}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{e.type}</Badge>
+                      </TableCell>
+                      <TableCell className="text-sm max-w-xs truncate">{e.title}</TableCell>
+                      <TableCell className="text-right font-mono text-sm">{e.hit_count}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </TooltipProvider>
         )}
       </CardContent>
     </Card>
