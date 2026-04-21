@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 
 const STORAGE_KEY = "hr:pinned-searches:v1";
@@ -34,33 +34,55 @@ function writeStorage(items: RecentItem[]) {
   }
 }
 
-export function usePinnedSearches() {
-  const [items, setItems] = useState<RecentItem[]>(() => readStorage());
+// Module-level singleton state shared across all hook instances in the same tab.
+let pinnedState: RecentItem[] = readStorage();
+const subscribers = new Set<() => void>();
+let storageListenerAttached = false;
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setItems(readStorage());
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+function notify() {
+  subscribers.forEach((fn) => fn());
+}
+
+function setPinnedState(updater: (prev: RecentItem[]) => RecentItem[]) {
+  const next = updater(pinnedState);
+  if (next === pinnedState) return;
+  pinnedState = next;
+  writeStorage(pinnedState);
+  notify();
+}
+
+function subscribe(fn: () => void) {
+  subscribers.add(fn);
+  if (!storageListenerAttached && typeof window !== "undefined") {
+    storageListenerAttached = true;
+    window.addEventListener("storage", (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY) return;
+      pinnedState = readStorage();
+      notify();
+    });
+  }
+  return () => {
+    subscribers.delete(fn);
+  };
+}
+
+const getSnapshot = () => pinnedState;
+
+export function usePinnedSearches() {
+  const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+
+  // Keep effect-free; useSyncExternalStore handles subscriptions.
+  useEffect(() => undefined, []);
 
   const pin = useCallback((item: Omit<RecentItem, "ts">) => {
-    setItems((prev) => {
+    setPinnedState((prev) => {
       if (prev.some((p) => p.id === item.id && p.kind === item.kind)) return prev;
-      const next = [{ ...item, ts: Date.now() }, ...prev].slice(0, MAX_PINNED_ITEMS);
-      writeStorage(next);
-      return next;
+      return [{ ...item, ts: Date.now() }, ...prev].slice(0, MAX_PINNED_ITEMS);
     });
   }, []);
 
   const unpin = useCallback((id: string, kind: RecentKind) => {
-    setItems((prev) => {
-      const next = prev.filter((p) => !(p.id === id && p.kind === kind));
-      writeStorage(next);
-      return next;
-    });
+    setPinnedState((prev) => prev.filter((p) => !(p.id === id && p.kind === kind)));
   }, []);
 
   const isPinned = useCallback(
@@ -68,21 +90,23 @@ export function usePinnedSearches() {
     [items],
   );
 
-  const reorder = useCallback((fromId: string, fromKind: RecentKind, toId: string, toKind: RecentKind) => {
-    setItems((prev) => {
-      const fromIdx = prev.findIndex((p) => p.id === fromId && p.kind === fromKind);
-      const toIdx = prev.findIndex((p) => p.id === toId && p.kind === toKind);
-      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev;
-      const next = [...prev];
-      const [moved] = next.splice(fromIdx, 1);
-      next.splice(toIdx, 0, moved);
-      writeStorage(next);
-      return next;
-    });
-  }, []);
+  const reorder = useCallback(
+    (fromId: string, fromKind: RecentKind, toId: string, toKind: RecentKind) => {
+      setPinnedState((prev) => {
+        const fromIdx = prev.findIndex((p) => p.id === fromId && p.kind === fromKind);
+        const toIdx = prev.findIndex((p) => p.id === toId && p.kind === toKind);
+        if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return prev;
+        const next = [...prev];
+        const [moved] = next.splice(fromIdx, 1);
+        next.splice(toIdx, 0, moved);
+        return next;
+      });
+    },
+    [],
+  );
 
   const clear = useCallback(() => {
-    setItems([]);
+    setPinnedState(() => []);
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem(STORAGE_KEY);
