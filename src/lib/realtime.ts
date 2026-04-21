@@ -112,6 +112,13 @@ function connect(
     realtimeStatusEmitter.emit(name, status);
     if (status === "SUBSCRIBED") {
       const s = getState(name);
+      if (s.attempts > 0) {
+        console.info(
+          `[${name}] realtime SUBSCRIBED (após ${s.attempts} tentativa${s.attempts > 1 ? "s" : ""})`,
+        );
+      } else {
+        console.info(`[${name}] realtime SUBSCRIBED`);
+      }
       s.attempts = 0;
       s.lastWarnAt = 0;
     }
