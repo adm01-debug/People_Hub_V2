@@ -78,4 +78,26 @@ describe("createNotification cooldown", () => {
     await createNotification({ ...baseInput, message: "Outra mensagem" });
     expect(rpcMock).toHaveBeenCalledTimes(2);
   });
+
+  it("toast.info é chamado quando cooldown bloqueia", async () => {
+    const createNotification = await loadFresh();
+    await createNotification(baseInput);
+    vi.advanceTimersByTime(500);
+    await createNotification(baseInput);
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+    expect(toastInfoMock).toHaveBeenCalledTimes(1);
+    expect(toastInfoMock).toHaveBeenCalledWith(
+      "Notificação já enviada recentemente",
+      expect.objectContaining({ duration: 3000 }),
+    );
+  });
+
+  it("silent: true suprime o toast no bloqueio", async () => {
+    const createNotification = await loadFresh();
+    await createNotification({ ...baseInput, silent: true });
+    vi.advanceTimersByTime(500);
+    await createNotification({ ...baseInput, silent: true });
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+    expect(toastInfoMock).not.toHaveBeenCalled();
+  });
 });
