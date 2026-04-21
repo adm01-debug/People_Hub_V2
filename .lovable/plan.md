@@ -1,37 +1,53 @@
 
 
-## Testes unitários canônicos para `parseLocalDate` e `formatLocalDateBR`
+## Lint guard via regex no CI contra `new Date(...start_date|end_date|due_date...)`
 
-Append em `src/lib/__tests__/dates.test.ts` (preservar todos os `describe` existentes de "entradas problemáticas") cobrindo os cenários canônicos solicitados.
+Já existe o teste `src/test/regressions/no-raw-date-parsing.test.ts` que faz exatamente esse grep via `execSync` e roda no Vitest (CI). E o ESLint `no-restricted-syntax` (adicionado anteriormente) já cobre o caso AST. Falta apenas uma **terceira barreira: step dedicado no GitHub Actions** que falha rápido (antes do build/test) com mensagem clara, sem depender do Vitest carregar.
 
-### Novos blocos
+### Mudança
 
-**1. `describe("parseLocalDate — casos canônicos")`**
+**`.github/workflows/regressions.yml`** — adicionar job/step `lint-guard-raw-date-parsing` antes dos demais:
 
-- **date-only `"2099-06-22"`** → Date local, `getFullYear()===2099`, `getMonth()===5`, `getDate()===22`, `getHours()===0`, `getMinutes()===0`. Garante ausência de shift de fuso (em UTC-3 o bug clássico devolveria dia 21).
-- **timestamptz com `Z`** `"2099-06-22T15:30:00Z"` → `getTime() === Date.UTC(2099, 5, 22, 15, 30, 0)`.
-- **timestamptz com offset `-03:00`** `"2099-06-22T12:00:00-03:00"` → `getTime() === Date.UTC(2099, 5, 22, 15, 0, 0)` (12:00 em UTC-3 = 15:00 UTC).
-- **`null`** → `null`.
-- **`undefined`** → `null`.
-- **`"not-a-date"`** → `null`.
+```yaml
+- name: Guard — no `new Date(x.start_date|end_date|due_date)` outside src/lib/dates.ts
+  run: |
+    set -e
+    PATTERN='new Date\([^)]*\b(start_date|end_date|due_date)\b[^)]*\)'
+    EXCLUDE='^(src/lib/dates\.ts|src/lib/__tests__/dates\.test\.ts|src/test/regressions/no-raw-date-parsing\.test\.ts|src/integrations/supabase/types\.ts):'
+    MATCHES=$(grep -RnE --include='*.ts' --include='*.tsx' "$PATTERN" src/ | grep -vE "$EXCLUDE" || true)
+    if [ -n "$MATCHES" ]; then
+      echo "::error::Found raw `new Date(...)` on date columns. Use parseLocalDate() from @/lib/dates."
+      echo "$MATCHES"
+      exit 1
+    fi
+    echo "OK — no violations."
+```
 
-**2. `describe("formatLocalDateBR — casos canônicos")`**
+### Por que três barreiras
 
-- **date-only `"2099-06-22"`** → `"22/06/2099"` exato.
-- **date-only com `options { day: "2-digit", month: "long", year: "numeric" }`** → contém `"junho"` e `"2099"` (valida repasse de `options` para `toLocaleDateString`).
-- **timestamptz `"2099-06-22T12:00:00-03:00"`** → casa regex `^\d{2}\/\d{2}\/\d{4}$` e não é o fallback. Não trava dia exato (depende do fuso do runner) — apenas garante render válido.
-- **`null`** → `"—"` (fallback default).
-- **`undefined`** → `"—"`.
-- **`""`** (string vazia) → `"—"`.
-- **`"xyz"` com fallback custom `"N/A"`** → `"N/A"`.
+| Barreira | Quando dispara | Custo |
+|---|---|---|
+| ESLint `no-restricted-syntax` | Editor + `npm run lint` | Imediato, mas requer rodar lint |
+| Vitest `no-raw-date-parsing.test.ts` | `npm test` | Roda junto com a suíte |
+| **CI grep step (novo)** | Push/PR no GitHub | Falha em ~5s, mensagem `::error::` no PR |
+
+A redundância é intencional: o grep no CI é a barreira **mais rápida e mais visível** no PR, e não depende de toolchain JS.
+
+### Arquivos isentos (mesma lista das outras barreiras)
+
+- `src/lib/dates.ts` — implementação canônica.
+- `src/lib/__tests__/dates.test.ts` — testa o helper.
+- `src/test/regressions/no-raw-date-parsing.test.ts` — contém o pattern como string.
+- `src/integrations/supabase/types.ts` — auto-gerado.
 
 ### Critérios de sucesso
 
-- `npm test -- src/lib/__tests__/dates.test.ts` passa 100%, incluindo os testes pré-existentes.
-- Nenhum teste depende de fuso do runner (validações usam componentes locais ou regex de formato).
-- Sem `vi.useFakeTimers()` — testes puros input/output.
+- PR contendo `new Date(survey.end_date)` falha o workflow `regressions.yml` no step novo, com annotation visível no GitHub.
+- PRs limpos passam o step em <5s.
+- Arquivos isentos não disparam o guard.
 
 ### Fora de escopo
 
-- Testes de `safeFormatDistanceToNow` e `toLocalDateString` — não foram pedidos nesta iteração.
+- Bloquear `new Date("YYYY-MM-DD")` literal — outra iteração.
+- Bloquear acesso via alias (`const d = row.start_date; new Date(d)`) — limitação aceita; code review pega.
 
