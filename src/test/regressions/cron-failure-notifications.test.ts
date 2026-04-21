@@ -164,7 +164,7 @@ describe("cron failure notifications", () => {
           return_message: "boom",
         },
       ],
-      existingLinks: new Set(["cron-failure://99"]),
+      existingLinks: new Set(["/configuracoes?tab=audit&runid=99&job=some-job"]),
       adminIds: ["admin-1"],
     });
 
