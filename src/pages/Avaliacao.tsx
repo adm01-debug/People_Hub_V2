@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ClipboardCheck,
   Calendar,
@@ -95,17 +95,18 @@ export default function Avaliacao() {
 
   // Radar data: average rating per competency from received evaluations
   const [radarData, setRadarData] = useState<{ subject: string; score: number }[]>([]);
-  useMemo(() => {
+  useEffect(() => {
+    let cancelled = false;
     (async () => {
       if (!myReceived.length || !competencies.length) {
-        setRadarData([]);
+        if (!cancelled) setRadarData([]);
         return;
       }
       const all: Record<string, number[]> = {};
       for (const ev of myReceived) {
         const ratings = await fetchEvaluationRatings(ev.id);
         ratings.forEach((r) => {
-          if (!all[r.competency_id]) all[r.competency_id] = [];
+          all[r.competency_id] ??= [];
           all[r.competency_id].push(r.rating);
         });
       }
@@ -115,8 +116,11 @@ export default function Avaliacao() {
           subject: c.name,
           score: all[c.id].reduce((a, b) => a + b, 0) / all[c.id].length,
         }));
-      setRadarData(data);
+      if (!cancelled) setRadarData(data);
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [myReceived, competencies]);
 
   const distribution = useMemo(() => {
