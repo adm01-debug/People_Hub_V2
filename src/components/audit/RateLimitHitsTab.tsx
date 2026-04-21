@@ -374,5 +374,6 @@ export function RateLimitHitsTab() {
         )}
       </CardContent>
     </Card>
+    </div>
   );
 }
