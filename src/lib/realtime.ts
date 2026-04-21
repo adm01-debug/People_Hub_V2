@@ -67,6 +67,13 @@ function scheduleReconnect(
   }
   const delay = computeDelay(state.attempts);
   state.attempts += 1;
+  const now = Date.now();
+  if (now - state.lastWarnAt >= WARN_THROTTLE_MS) {
+    console.info(
+      `[${name}] realtime: reconectando em ${delay}ms (tentativa ${state.attempts}/${MAX_ATTEMPTS})`,
+    );
+    state.lastWarnAt = now;
+  }
   if (state.timer) clearTimeout(state.timer);
   state.timer = setTimeout(() => {
     state.timer = null;
@@ -105,6 +112,13 @@ function connect(
     realtimeStatusEmitter.emit(name, status);
     if (status === "SUBSCRIBED") {
       const s = getState(name);
+      if (s.attempts > 0) {
+        console.info(
+          `[${name}] realtime SUBSCRIBED (após ${s.attempts} tentativa${s.attempts > 1 ? "s" : ""})`,
+        );
+      } else {
+        console.info(`[${name}] realtime SUBSCRIBED`);
+      }
       s.attempts = 0;
       s.lastWarnAt = 0;
     }
