@@ -52,18 +52,19 @@ describe("regressão: pesquisa de clima preserva datas iguais (dia 22)", () => {
     // (today / today + 30d) já contenha um dia 22. Isso evita interagir com
     // o calendário e garante teste determinístico.
     vi.useFakeTimers();
-    // 22 de junho de 2099, meio-dia local — escolha que coloca today=22 e
-    // today+30d=22/jul/2099. Ambos os campos do form já vêm com dia 22.
     vi.setSystemTime(new Date(2099, 5, 22, 12, 0, 0));
 
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const onSubmit = vi.fn().mockResolvedValue({ id: "fake-id" });
     const onOpenChange = vi.fn();
 
     render(<SurveyForm open={true} onOpenChange={onOpenChange} onSubmit={onSubmit} />);
 
-    await user.type(screen.getByLabelText("Nome"), "QA datas dia 22");
-    await user.click(screen.getByRole("button", { name: /criar rascunho/i }));
+    const nameInput = screen.getByLabelText("Nome") as HTMLInputElement;
+    fireEvent.change(nameInput, { target: { value: "QA datas dia 22" } });
+    fireEvent.click(screen.getByRole("button", { name: /criar rascunho/i }));
+
+    vi.useRealTimers();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 
