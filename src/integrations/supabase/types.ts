@@ -1361,6 +1361,19 @@ export type Database = {
           status: string
         }[]
       }
+      get_cron_job_history: {
+        Args: { _jobid: number; _minutes?: number }
+        Returns: {
+          duration_s: number
+          end_time: string
+          jobid: number
+          jobname: string
+          return_message: string
+          runid: number
+          start_time: string
+          status: string
+        }[]
+      }
       get_cron_jobs_status: {
         Args: never
         Returns: {
