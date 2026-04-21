@@ -190,7 +190,43 @@ export default function Treinamentos() {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="catalog" className="mt-4">
+              <TabsContent value="catalog" className="mt-4 space-y-4">
+                <div
+                  role="group"
+                  aria-label="Filtrar catálogo por prazo"
+                  className="flex flex-wrap gap-2"
+                >
+                  {([
+                    { key: "all", label: "Todos" },
+                    { key: "overdue", label: "Vencidos" },
+                    { key: "soon", label: "Próximos do prazo" },
+                    { key: "no_due", label: "Sem prazo" },
+                  ] as { key: CatalogFilter; label: string }[]).map((f) => {
+                    const isActive = catalogFilter === f.key;
+                    return (
+                      <Button
+                        key={f.key}
+                        type="button"
+                        variant={isActive ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setCatalogFilter(f.key)}
+                        className={cn("h-8 gap-1.5", isActive && "shadow-glow")}
+                        aria-pressed={isActive}
+                      >
+                        {f.label}
+                        <Badge
+                          variant="secondary"
+                          className={cn(
+                            "h-5 px-1.5 text-[10px]",
+                            isActive && "bg-primary-foreground/20 text-primary-foreground",
+                          )}
+                        >
+                          {catalogCounts[f.key]}
+                        </Badge>
+                      </Button>
+                    );
+                  })}
+                </div>
                 {loading ? (
                   <div className="grid gap-4 md:grid-cols-2">
                     {[1, 2, 3, 4].map((i) => (
@@ -198,7 +234,7 @@ export default function Treinamentos() {
                     ))}
                   </div>
                 ) : (
-                  renderList(trainings, "Nenhum curso disponível ainda.", BookOpen)
+                  renderList(filteredCatalog, catalogEmptyMsg[catalogFilter], BookOpen)
                 )}
               </TabsContent>
 
