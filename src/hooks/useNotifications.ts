@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { z } from "zod";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useAnnounce } from "@/hooks/useAnnounce";
@@ -57,6 +58,7 @@ export async function createNotification(input: {
   title: string;
   message?: string | null;
   link?: string | null;
+  silent?: boolean;
 }) {
   const parsed = notificationSchema.safeParse(input);
   if (!parsed.success) {
@@ -64,7 +66,15 @@ export async function createNotification(input: {
     return;
   }
   const key = `${parsed.data.userId}|${parsed.data.type}|${parsed.data.title}|${parsed.data.message ?? ""}`;
-  if (isOnCooldown(key)) return;
+  if (isOnCooldown(key)) {
+    if (!input.silent) {
+      toast.info("Notificação já enviada recentemente", {
+        description: "Aguarde alguns segundos antes de repetir a ação.",
+        duration: 3000,
+      });
+    }
+    return;
+  }
   const { error } = await supabase.rpc("notify_user", {
     _user_id: parsed.data.userId,
     _type: parsed.data.type,

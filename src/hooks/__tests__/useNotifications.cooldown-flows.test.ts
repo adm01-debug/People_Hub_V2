@@ -6,6 +6,10 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { rpc: rpcMock },
 }));
 
+vi.mock("sonner", () => ({
+  toast: { info: vi.fn() },
+}));
+
 async function loadFresh() {
   vi.resetModules();
   const mod = await import("@/hooks/useNotifications");
