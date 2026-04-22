@@ -134,11 +134,15 @@ export function useNotifications(options?: { limit?: number }) {
           filter: `user_id=eq.${userId}`,
           onChange: (payload: { new?: Partial<AppNotification> }) => {
             const title = payload?.new?.title;
+            const id = payload?.new?.id;
+            // Logs em debug ajudam diagnosticar fluxo realtime → unreadCount → live region
+            // sem poluir produção (default: warn). Veja src/lib/logger.ts.
+            logger.debug("[useNotifications] realtime INSERT", { id, title });
             if (title) {
-              setTimeout(
-                () => announceRef.current(`Nova notificação: ${title}`, "assertive"),
-                150,
-              );
+              setTimeout(() => {
+                logger.debug("[useNotifications] announcing", { title });
+                announceRef.current(`Nova notificação: ${title}`, "assertive");
+              }, 150);
             }
             loadRef.current();
           },
