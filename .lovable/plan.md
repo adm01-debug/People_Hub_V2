@@ -1,73 +1,82 @@
 
 
-## Sincronizar ordem dos cards "Meus favoritos" do Dashboard com Cmd+K
+## Navegação por teclado nos cards de "Meus favoritos"
 
 ### Objetivo
 
-Garantir que o widget `PinnedShortcuts` no Dashboard renderize os cards na mesma ordem do `pinnedState` (singleton compartilhado) do Cmd+K, e reaja imediatamente a `unpin`/`reorder` sem reload.
+Permitir Tab pelos cards do widget `PinnedShortcuts` no Dashboard e ativar o link (Enter) e o botão de desafixar (Enter/Espaço) com teclado, sem depender de hover para revelar controles.
 
 ### Estado atual
 
-- `usePinnedSearches` usa `useSyncExternalStore` com singleton `pinnedState` no módulo, então qualquer consumidor (Dashboard ou Cmd+K) recebe a mesma referência atualizada.
-- O widget `src/components/dashboard/PinnedShortcuts.tsx` consome `items` do hook — em teoria já compartilha a ordem.
-- **Risco/possível causa**: o widget pode estar:
-  1. Aplicando `sort` próprio (por `ts` desc, ou alfabético) em cima de `items`, quebrando a ordem manual de reorder.
-  2. Memoizando `items` com dependências erradas que prendem snapshot antigo.
-  3. Não re-renderizando após `unpin` por usar `items.length` como key ou similar.
-- O reorder do Cmd+K usa `splice` em `pinnedState` e notifica subscribers — o Dashboard deveria receber via `useSyncExternalStore`.
+Em `src/components/dashboard/PinnedShortcuts.tsx`:
+- O `<Link>` já é focável (recebe Tab) e ativa com Enter — OK.
+- Os botões de **reordenar** (handle), **buscar similares** e **desafixar** ficam com `opacity-0 group-hover:opacity-100 focus-visible:opacity-100`. Ou seja: tecnicamente já aparecem ao receber foco — **mas só se o foco chegar até eles**.
+- Problema real: a ordem natural de Tab passa pelo `<Link>` → handle de drag (`{...attributes} {...listeners}`) → botão buscar → botão desafixar. O `useSortable` injeta `tabIndex={0}` no handle, e o `onClick` do handle faz `e.preventDefault()`, então **Enter/Espaço no handle não faz nada útil** (só ativa drag por teclado do dnd-kit). Isso confunde: o usuário tabula, vê o handle focado, aperta Enter e nada acontece visivelmente.
+- Botão de desafixar usa `<Button onClick={...}>` — Enter/Espaço já funcionam (semântica nativa). Só precisa estar visível ao foco — o que já está via `focus-visible:opacity-100`, mas **só nele mesmo**, não nos irmãos. Ou seja: ao tabular do Link para o handle, o handle aparece, mas os outros dois continuam invisíveis até o foco chegar neles individualmente. Confuso visualmente.
 
 ### Solução
 
-**1. Auditar e corrigir `PinnedShortcuts.tsx`**
+**1. Revelar todos os controles quando qualquer elemento do card recebe foco**
 
-- Remover qualquer `sort`/reordenação local que diverja de `items`.
-- Renderizar diretamente `items` na ordem retornada pelo hook.
-- Garantir `key={`${it.kind}:${it.id}`}` (estável, não depende do índice) para permitir reconciliação correta após `unpin`.
-- Não memoizar `items` com `useMemo([...items])` — usar a referência do hook diretamente. Filtros (caso já tenham sido adicionados em iteração anterior de busca) preservam a ordem com `filter()`.
+Trocar a classe de visibilidade dos três botões (handle, buscar, desafixar) de:
+```
+opacity-0 group-hover:opacity-100 focus-visible:opacity-100
+```
+para usar `focus-within` no container do card:
+```
+opacity-0 group-hover:opacity-100 group-focus-within:opacity-100
+```
 
-**2. Garantir reatividade ao `unpin`**
+Tailwind já suporta `group-focus-within:` nativamente. Resultado: ao tabular para o `<Link>`, todos os três controles aparecem juntos, sinalizando claramente que são interativos.
 
-- `unpin` no hook já chama `setPinnedState` → `notify()` → `useSyncExternalStore` re-renderiza todos os subscribers.
-- Verificar que o widget não está condicionalmente desmontado (ex: `if (!items.length) return null` é OK; condições mais agressivas seriam problema).
-- Confirmar que não há cache `useMemo`/`useState` local de `items` que precisaria de `useEffect` de sincronização.
+**2. Ordem de Tab previsível e sem armadilha no handle de drag**
 
-**3. Teste cross-component**
+O handle do `useSortable` precisa continuar focável para o reorder por teclado (Espaço para "pegar", setas para mover) — isso é acessibilidade legítima do dnd-kit. Manter como está, mas:
 
-- Cenário: pin A, B, C → reorder para C, A, B no Cmd+K → Dashboard mostra C, A, B na mesma ordem.
-- Cenário: unpin B no Dashboard → Cmd+K e Dashboard removem B simultaneamente, ordem restante preservada.
-- Cenário: pin novo D via Cmd+K → Dashboard mostra D no topo (comportamento atual do `pin()` que faz prepend).
+- Garantir `aria-label="Reordenar {item.label}"` (já existe).
+- Adicionar `title` igual ao `aria-label` para tooltip de mouse.
+- Ordem visual/DOM atual já é razoável: handle (top-left), Link (corpo), buscar (top-right antes de X), desafixar (top-right). A ordem de Tab segue o DOM: handle → Link → buscar → desafixar. Aceitável.
+
+**3. Confirmar Enter/Espaço no botão de desafixar**
+
+`<Button>` do shadcn é `<button type="button">` nativo — Enter e Espaço já disparam `onClick`. Nenhuma mudança de código necessária; o teste novo cobre regressão.
+
+**4. Anel de foco visível**
+
+Os botões de ícone do shadcn já têm `focus-visible:ring-2 focus-visible:ring-ring` via variantes. O `<Link>` precisa garantir o mesmo — já tem `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`. OK.
 
 ### Mudanças
 
 **Modificados:**
-- `src/components/dashboard/PinnedShortcuts.tsx` — remover sort local se houver; usar `items` direto do hook; key estável `${kind}:${id}`; remover memoizações que prendam snapshot.
+- `src/components/dashboard/PinnedShortcuts.tsx` — trocar `focus-visible:opacity-100` por `group-focus-within:opacity-100` nos três botões (handle de drag, buscar similares, desafixar). Adicionar `title` no handle.
 
-**Sem mudança em:** `usePinnedSearches.ts` (já correto), `PinnedSection.tsx` (já correto).
+**Sem mudança em:** `usePinnedSearches`, hook de DnD, estilos globais.
 
 **Novos:**
-- `src/test/regressions/dashboard-pinned-order-sync.test.tsx`:
-  - Renderiza Dashboard + Cmd+K no mesmo árvore; pin A, B, C; reorder para C, A, B via API do hook; assert que os cards do Dashboard aparecem em C, A, B.
-  - Unpin via Dashboard reflete imediatamente em Cmd+K (e vice-versa).
-  - Pin novo no Cmd+K com Dashboard montado: novo card aparece no topo do widget sem reload.
-  - Reorder no Cmd+K (drag) reflete no widget na próxima render.
+- `src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx`:
+  - Tab a partir de antes do widget chega no `<Link>` do primeiro card e Enter navega (verificado via `useNavigate` mock).
+  - Tab continua para handle, buscar, desafixar do mesmo card antes de ir ao próximo.
+  - Espaço ou Enter no botão "Desafixar" remove o item do estado (`usePinnedSearches.unpin` chamado).
+  - Ao focar qualquer elemento do card, os três controles ficam visíveis (computed style `opacity: 1` via `group-focus-within`).
 
 ### Critérios de sucesso
 
-- Ordem dos cards do widget = ordem do `items` do hook = ordem visível no Cmd+K, sempre.
-- `unpin` em qualquer superfície atualiza o widget no mesmo tick (sem polling/timeout).
-- `reorder` no Cmd+K reflete no widget imediatamente.
-- Nenhum sort local (alfabético, por `ts`, etc) sobrescreve a ordem manual.
-- Sem regressão na suíte existente; novos testes passam.
+- Tab percorre cards em ordem previsível: handle → link → buscar → desafixar → próximo card.
+- Enter no `<Link>` navega para `item.path`.
+- Enter ou Espaço no botão "Desafixar" remove o card.
+- Ao focar qualquer parte de um card, os três controles aparecem juntos (não só o focado).
+- Anel de foco visível em todos os elementos interativos.
+- Sem regressão na suíte existente; novo teste passa.
 
 ### Detalhes técnicos
 
-- **Por que pode estar fora de ordem hoje**: `pinnedState` é singleton, mas o widget pode ter herdado de versão antiga lógica que ordenava por `ts desc` (recência) — natural para "recentes", errado para "fixados manualmente". Auditoria do componente confirmará e removerá.
-- **Key estável**: `${it.kind}:${it.id}` evita que React reuse DOM nodes errados quando a ordem muda (sem isso, animações/foco podem pular).
-- **Sem useEffect de sincronização**: `useSyncExternalStore` já garante consistência. Adicionar `useEffect` para "copiar items para state local" introduziria latência e bugs de stale closure.
+- **`group-focus-within` vs `focus-visible` por elemento**: `focus-within` no container revela todos os controles juntos quando qualquer descendente tem foco — bem mais claro visualmente que cada controle aparecer isolado conforme o Tab avança.
+- **Por que não trocar handle para `tabIndex={-1}`**: removeria o reorder por teclado, que é uma feature de a11y do dnd-kit. O preço é que o handle "não faz nada visível" no Enter — mitigado pelo `aria-label` explicativo e pelo fato de Espaço ativar o modo drag.
+- **Testes via `userEvent.tab()`**: já é o padrão no projeto (ver `GlobalSearch.keyboard-reorder.test.tsx`).
 
 ### Fora de escopo
 
-- Adicionar drag-to-reorder no widget do Dashboard (escopo é apenas espelhar a ordem; reorder vive no Cmd+K e na página `/configuracoes/favoritos`).
-- Animação de transição entre posições (nice-to-have, não pedido).
-- Sincronização cross-tab (já coberta pelo `storage event` + polling do hook singleton).
+- Atalho global "ir para favoritos" — escopo é navegação dentro do widget.
+- Reorder por teclado no widget do Dashboard — já existe no Cmd+K e na página `/configuracoes/favoritos`, e o widget herda do dnd-kit por baixo.
+- Reordenar a sequência DOM dos botões — atual já segue uma lógica espacial defensável.
 
