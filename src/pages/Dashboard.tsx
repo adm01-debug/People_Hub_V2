@@ -67,7 +67,59 @@ export default function Dashboard() {
         {/* Pinned shortcuts (Cmd+K) */}
         <PinnedShortcuts />
 
-        {/* KPI Grid */}
+        {/* === Destaque: Treinamentos & Agenda === */}
+        <section aria-label="Atalhos de Treinamentos e Agenda" className="grid gap-4 md:grid-cols-2">
+          <FeatureCard
+            loading={loading}
+            icon={GraduationCap}
+            tone="success"
+            title="Treinamentos"
+            href="/treinamentos"
+            primaryStat={{
+              label: "em andamento",
+              value: kpis.trainingsInProgress,
+            }}
+            secondaryStat={{
+              label: "concluídos",
+              value: kpis.trainingsCompleted,
+            }}
+            items={activities
+              .filter((a) => a.kind === "training")
+              .slice(0, 3)
+              .map((a) => ({
+                id: a.id,
+                title: a.title,
+                description: a.description,
+                at: a.at,
+                link: a.link,
+              }))}
+            emptyMessage="Nenhum treinamento ativo."
+          />
+          <FeatureCard
+            loading={loading}
+            icon={CalendarClock}
+            tone="warning"
+            title="Agenda"
+            subtitle="Próximos 1:1s e prazos"
+            href="/agenda"
+            primaryStat={{
+              label: "1:1s agendados",
+              value: kpis.oneOnOnesUpcoming,
+            }}
+            secondaryStat={{
+              label: "1:1s realizados",
+              value: kpis.oneOnOnesCompleted,
+            }}
+            items={upcoming.slice(0, 3).map((u) => ({
+              id: u.id,
+              title: u.title,
+              description: u.description,
+              at: u.at,
+              link: u.link,
+            }))}
+            emptyMessage="Nenhum compromisso próximo."
+          />
+        </section>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <KpiCard
             loading={loading}
