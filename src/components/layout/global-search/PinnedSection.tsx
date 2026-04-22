@@ -41,6 +41,7 @@ interface PinnedSectionProps {
 
 export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClearAll }: PinnedSectionProps) {
   const { limit: pinnedLimit } = usePinnedLimit();
+  const sync = usePinnedSearchesSyncStatus();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
