@@ -3,7 +3,7 @@ import { History, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRemovalHistory } from "@/hooks/usePinnedSearches";
-import { recentIconFor } from "@/components/layout/global-search/icons";
+import { recentIconFor } from "@/components/layout/global-search";
 import type { RecentKind } from "@/hooks/useRecentSearches";
 
 const KIND_LABEL: Record<RecentKind, string> = {
