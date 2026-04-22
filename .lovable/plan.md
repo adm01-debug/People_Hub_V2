@@ -1,142 +1,135 @@
 
 
-## Fallback automático para reordenação quando o DnD falha
+## Histórico / Undo de reordenação e remoção dentro do Cmd+K
 
 ### Objetivo
 
-Detectar quando o drag-and-drop por mouse/touch falha (erro no `@dnd-kit`, sensores indisponíveis, contexto bloqueado por extensão, motion-reduce extremo) e oferecer ao usuário uma alternativa por setas + botões — mantendo a persistência server-side já existente, então a ordem sobrevive a reload em qualquer dispositivo.
+Permitir que o usuário desfaça rapidamente a última ação de reordenação ou remoção de fixados, sem sair do Cmd+K. Janela de undo curta + atalho de teclado + toast com botão "Desfazer".
 
-### Diagnóstico do estado atual
+### Estado atual
 
-- `PinnedSearches.tsx` (`/configuracoes/favoritos`): usa `@dnd-kit` com `PointerSensor` + `KeyboardSensor`. Não há captura de erro nem detecção de falha.
-- `PinnedSection.tsx` (Cmd+K): mesma stack, com Alt+↑↓ já implementado como caminho keyboard-only.
-- `usePinnedSearches.reorder()` já é a única operação de mutação de ordem — DnD, Alt+seta e qualquer fallback convergem para ela. `schedulePush` server-side dispara automaticamente, garantindo persistência cross-device.
-
-Portanto: o "fallback" é puramente sobre **detectar a falha + oferecer UI alternativa**. A camada de persistência não muda.
-
-### Sinais de falha detectáveis
-
-1. **Erro lançado pelo `@dnd-kit`** durante `onDragStart`/`onDragEnd` — capturável via `ErrorBoundary` em volta do `DndContext`.
-2. **Sensores indisponíveis**: `PointerEvent` ausente (browsers muito antigos), ou `pointerdown` no handle não dispara `onDragStart` em até 800ms (handle clicado mas DnD não inicia).
-3. **Usuário tentou arrastar 3× sem sucesso** (drag inicia mas `onDragEnd` chega com `over === null` toda vez) — heurística de fricção.
-4. **Manual override**: usuário clica em "Usar setas" no aviso para forçar o modo, sem precisar falhar antes.
-5. **`prefers-reduced-motion: reduce`** + flag de usuário "preferir teclado" (opcional — fora de escopo se não pedido).
-
-Sinais 1, 2 e 3 ativam o fallback automaticamente. Sinal 4 é opt-in manual visível sempre.
+- `usePinnedSearches` expõe `pin`, `unpin`, `reorder`, `clear`, `restoreOne` (este último já existe via `useRemovalHistory` para remoções, mas só é exposto em `RemovalHistoryPanel.tsx` na página `/configuracoes/favoritos`).
+- Não há histórico de **reordenação**.
+- Cmd+K (`GlobalSearch.tsx`) não tem nenhuma UI de undo.
+- Toast já é usado no projeto via `useToast` (sonner está disponível também).
 
 ### Solução
 
-#### 1. Novo componente `PinnedReorderControls.tsx`
+#### 1. Stack de undo unificada `usePinnedUndoStack.ts` (novo hook)
 
-Botões inline em cada linha do fixado (mostrados apenas quando o modo fallback está ativo OU em telas touch < 640px onde DnD é notoriamente frágil):
+Estado em memória (não persistido — undo é efêmero por design, evita confusão após reload):
 
-- `↑` (Mover para cima) — desabilitado no índice 0
-- `↓` (Mover para baixo) — desabilitado no último
-- `⇈` (Mover para o topo) — colapsado em menu "Mais" se espaço apertar
-- `⇊` (Mover para a base) — idem
-
-Cada botão chama `reorder(...)` direto via prop, anuncia via `useAnnounce` ("X movido para posição N de M"), e foca o próximo botão da mesma linha após a ação para permitir múltiplas movimentações sem re-Tab.
-
-#### 2. Detector de falha `useDndFallbackDetection.ts` (novo hook)
-
-Estado: `'auto' | 'forced-on' | 'forced-off'`. Persistido em `localStorage` (`hr:pinned-dnd-fallback:v1`) para sobreviver reload — se usuário ligou manualmente, fica ligado.
-
-Heurísticas no modo `'auto'`:
-- Conta `failedDragAttempts` em ref (incrementa quando `onDragEnd` retorna sem `over`). Em ≥3 falhas consecutivas em 60s → ativa fallback e dispara toast "Reordenação por arrastar parece não estar funcionando. Ativamos os botões de seta.".
-- Watchdog de `pointerdown` no handle: se `onDragStart` não chega em 800ms → conta como falha do sensor.
-- Reset do contador a cada drag bem-sucedido (`onDragEnd` com `over` válido e `active.id !== over.id` ou cancelamento intencional via Esc).
+```ts
+type PinnedUndoEntry =
+  | { kind: "reorder"; snapshot: RecentItem[]; timestamp: number; label: string }
+  | { kind: "remove"; items: RecentItem[]; positions: number[]; timestamp: number; label: string }
+  | { kind: "clear"; snapshot: RecentItem[]; timestamp: number };
+```
 
 API:
 ```ts
-const { fallbackActive, source, enableFallback, disableFallback, recordDragOutcome, recordHandleActivation } = useDndFallbackDetection();
+const { lastEntry, push, undo, clear, canUndo } = usePinnedUndoStack();
 ```
 
-#### 3. ErrorBoundary localizado em volta do `DndContext`
+- Capacidade: **5 entradas** (LIFO). Mais antigas descartadas.
+- TTL: entradas expiram após **30 segundos** (timer interno faz prune; `lastEntry` retorna `null` quando expirada).
+- `undo()` reaplica o snapshot anterior chamando `setPinnedState` direto via API exposta de `usePinnedSearches` — não passa por `pin/unpin/reorder` individuais (evita disparar múltiplos `schedulePush`).
 
-Componente `<DndErrorBoundary>` que envolve `DndContext` em ambas as telas. Em caso de erro:
-- Log via `console.error` + chamada a `enableFallback("error")`.
-- Re-renderiza o `SortableContext` (filhos) **sem** o `DndContext` — apenas a UI estática + os botões de fallback. Ordem continua editável, persistência continua funcionando.
-- Banner persistente "Modo arrastar indisponível. Use os botões para reordenar." com link "Tentar novamente" (reseta o boundary e o estado para `'auto'`).
+#### 2. Captura automática nas mutações
 
-#### 4. Aviso visual `DndFallbackBanner.tsx`
+Modificar `usePinnedSearches.ts` para receber um `onMutation` opcional ou expor um evento que o hook de undo escuta. Mais simples: adicionar parâmetro opcional ao próprio singleton (já é um singleton) — emitir antes de cada mutação:
 
-Mostrado em `PinnedSearches.tsx` (não no Cmd+K — espaço apertado e Alt+seta já cobre) quando `fallbackActive === true`:
+- Antes de `reorder(...)`: snapshot do array atual + label `"Reordenação de {labelDoItemMovido}"`.
+- Antes de `unpin(id, kind)`: registrar `{ items: [removed], positions: [oldIdx] }` com label `"Remoção de {label}"`.
+- Antes de `clear()`: snapshot completo com label `"Limpeza de {N} fixados"`.
+- `pin(item)` **não** entra na pilha — desfazer um pin é trivialmente um clique no mesmo botão (já é o gesto natural).
 
-- Estilo `Alert` (variant info), ícone `MousePointerOff`.
-- Texto: "Reordenação por arrastar está indisponível. Use os botões ↑/↓ ao lado de cada item ou as teclas Alt+↑/↓ no Cmd+K."
-- Botão "Tentar arrastar novamente" → `disableFallback()` + reseta contador.
-- Quando `source === "manual"`, texto muda para "Modo botões ativo (você ativou)" + botão "Voltar para arrastar".
-- `role="status"` `aria-live="polite"` para anunciar a transição.
+Implementação: módulo singleton de undo escuta via `subscribe` ao state changes e detecta o tipo de mudança comparando snapshots prev/next. Mais limpo do que mexer na assinatura pública. **Decisão:** usar `subscribe` do singleton + diff inline no hook de undo.
 
-#### 5. Toggle manual nas configurações da página
+#### 3. UI dentro do Cmd+K
 
-Em `PinnedSearches.tsx`, adicionar pequeno controle ao lado do header "Pesquisas fixadas":
-- `<button>` "Modo arrastar" / "Modo botões" com ícone — toggle visível sempre, permitindo opt-in sem precisar falhar.
-- Estado refletido pelo hook (`forced-on` / `forced-off` / `auto`).
+**Toast efêmero após cada mutação** (via `useToast`):
+- "Item removido — [Desfazer]"
+- "Reordenação aplicada — [Desfazer]"
+- "5 fixados removidos — [Desfazer]"
+- Duração: 6s. Botão "Desfazer" chama `undo()` do hook.
+- `aria-live="polite"` para anúncio.
 
-#### 6. Integração com `SortablePinnedRow.tsx`
+**Banner inline** no topo da seção "Fixados" no Cmd+K, mostrado apenas se `canUndo === true`:
+- Texto pequeno: "Última: {label} · há {N}s"
+- Botão "Desfazer" (`<button>` com ícone `Undo2`).
+- Some quando a entrada expira (re-render via tick de 1s).
 
-Renderizar `<PinnedReorderControls>` inline ao lado do handle:
-- Quando `fallbackActive === true`: handle visualmente atenuado (`opacity-40`) e `aria-disabled`, controles de seta visíveis e funcionais.
-- Quando `fallbackActive === false`: handle normal, controles ocultos (mas presentes no DOM com `sr-only` — descoberta por leitor de tela como caminho alternativo sempre disponível).
+**Atalho de teclado**:
+- `Cmd/Ctrl + Z` dentro do Cmd+K → undo da última ação.
+- `e.preventDefault()` para não conflitar com undo do input de busca quando o usuário acabou de digitar (verificar se o `CommandInput` está com texto não-vazio: se sim, deixa o browser tratar; se vazio, dispara nosso undo).
 
-Isso garante: mesmo sem o fallback "ativo", usuário de leitor de tela tem botões `↑/↓` rotulados acessíveis na linha.
+#### 4. Anúncio SR
 
-#### 7. Persistência da ordem após reload
+Após `undo()`:
+- Reorder: "Reordenação desfeita, {N} itens restaurados à ordem anterior"
+- Remove: "{label} restaurado na posição {N}"
+- Clear: "{N} fixados restaurados"
 
-Já existe via `usePinnedSearches.reorder` → `setPinnedState` → `localStorage` + `schedulePush` → `replace_user_pinned` RPC. Nenhum trabalho novo aqui — só validar nos testes que o caminho dos botões dispara o mesmo pipeline.
+Usa `useAnnounce` (PT-BR).
+
+#### 5. Persistência server-side
+
+`undo()` chama `setPinnedState` diretamente, que dispara `schedulePush` (debounce 500ms) → RPC `replace_user_pinned`. Sem mudança no pipeline.
 
 ### Mudanças
 
 **Novos:**
-- `src/hooks/useDndFallbackDetection.ts` — hook com singleton-state + persistência localStorage.
-- `src/components/pinned/PinnedReorderControls.tsx` — botões ↑/↓/⇈/⇊ por linha.
-- `src/components/pinned/DndErrorBoundary.tsx` — boundary que ativa fallback em erro.
-- `src/components/pinned/DndFallbackBanner.tsx` — alerta com toggle.
-- `src/test/regressions/pinned-dnd-fallback.test.tsx` — testes:
-  - 3 falhas consecutivas ativam fallback automaticamente.
-  - Erro no DnD ativa boundary + fallback + UI ainda funcional via botões.
-  - Botão ↑ chama `reorder` com índices corretos.
-  - Toggle manual liga/desliga e persiste em `localStorage`.
-  - Reload simulado (re-mount) preserva ordem (via `usePinnedSearches`) e estado do fallback.
-  - Anúncio SR PT-BR em cada movimento.
+- `src/hooks/usePinnedUndoStack.ts` — hook + singleton com stack LIFO, TTL, captura via `subscribe`.
+- `src/components/layout/global-search/UndoBanner.tsx` — banner inline com botão "Desfazer" e contador de tempo.
+- `src/test/regressions/pinned-undo.test.tsx` — testes:
+  - Reorder → undo restaura ordem original.
+  - Unpin → undo restaura item na posição original.
+  - Clear → undo restaura todos os fixados.
+  - Stack respeita capacidade 5.
+  - TTL de 30s expira entrada.
+  - Cmd+Z dentro do Cmd+K com input vazio dispara undo.
+  - Cmd+Z com input não-vazio NÃO dispara undo (deixa browser).
+  - Toast aparece e botão funciona.
+  - Anúncio SR PT-BR correto para cada tipo.
 
 **Modificados:**
-- `src/pages/PinnedSearches.tsx` — envolver `DndContext` em `DndErrorBoundary`, adicionar `DndFallbackBanner` e toggle no header, passar `fallbackActive` para os rows.
-- `src/components/pinned/PinnedListItem.tsx` — renderizar `PinnedReorderControls`, alternar visibilidade do handle conforme `fallbackActive`.
-- `src/components/layout/global-search/PinnedSection.tsx` — envolver `DndContext` em `DndErrorBoundary` (sem banner, espaço apertado); ao ativar fallback, desabilitar handles e mostrar mini-dica "Use Alt+↑/↓".
-- `src/components/layout/global-search/SortablePinnedRow.tsx` — receber `fallbackActive` e renderizar controles `sr-only` para SR mesmo sem fallback ativo.
-- `src/components/layout/KeyboardShortcutsDialog.tsx` — adicionar nota sobre o modo fallback.
-- `src/lib/storage-keys.ts` — registrar nova chave `pinnedDndFallback`.
+- `src/hooks/usePinnedSearches.ts` — expor método `setStateDirectly(items)` (ou nome equivalente) que aplica snapshot sem disparar lógica de mutação individual, mas dispara `schedulePush`. Garantir que `subscribe` notifica com snapshot antigo + novo (já notifica com novo; adicionar prev se necessário, ou o consumidor compara com seu cache local).
+- `src/components/layout/GlobalSearch.tsx`:
+  - Instanciar `usePinnedUndoStack`.
+  - Adicionar `useEffect` para Cmd/Ctrl+Z (prevenir quando input vazio).
+  - Renderizar `<UndoBanner>` no topo do `CommandList` quando `canUndo`.
+  - Disparar toast com ação "Desfazer" após cada mutação detectada.
+- `src/components/layout/KeyboardShortcutsDialog.tsx` — documentar `Cmd/Ctrl+Z` como "Desfazer última alteração nos fixados (no Cmd+K)".
 
-**Sem mudança em:** `usePinnedSearches.ts`, `serverSync.ts`, schema do banco — pipeline de persistência já cobre.
+**Sem mudança em:** schema do banco, `serverSync.ts`, página `/configuracoes/favoritos` (undo é proposital apenas no Cmd+K — pedido específico do usuário). `RemovalHistoryPanel` continua sendo o histórico persistente de longa duração lá.
 
 ### Critérios de sucesso
 
-- Forçar erro em `onDragEnd` (mock no teste) → boundary captura, banner aparece, botões ↑/↓ visíveis e funcionais, ordem persiste após re-mount.
-- 3 drags consecutivos sem `over` → toast aparece, fallback ativa, botões disponíveis.
-- Reload com fallback ativado manualmente → estado persiste (`localStorage`).
-- Reorder via botão dispara `schedulePush` → badge "Sincronizando" → "Sincronizado · via servidor".
-- Cross-device: reorder via botão em desktop reflete em mobile via Realtime.
-- Leitor de tela anuncia cada movimento em PT-BR.
-- Botão "Tentar arrastar novamente" reativa DnD limpo.
-- Modo manual sobrevive a reload e logout/login (chave por origem, não por user — comportamento desejado já que é preferência de UX, não dado pessoal).
-- Suíte de testes existente sem regressão; novos testes passam.
+- Reordenar item via Alt+↓ no Cmd+K → toast aparece com "Desfazer" → clicar restaura ordem original em <1s.
+- Cmd+Z no Cmd+K (com input vazio) desfaz última ação; com input cheio, não interfere.
+- Banner inline mostra "Última: {label} · há Ns" e atualiza o contador a cada segundo.
+- Stack guarda até 5 ações; 6ª descarta a mais antiga.
+- Após 30s sem novas ações, undo expira silenciosamente.
+- Undo de remoção restaura o item na **mesma posição** original (não no fim).
+- Undo de clear restaura todos os fixados na ordem original.
+- Sync server-side dispara após undo (badge "Sincronizando" → "Sincronizado · via servidor").
+- Anúncio SR PT-BR correto.
+- Sem regressão na suíte existente; novos testes passam.
 
 ### Detalhes técnicos
 
-- ErrorBoundary precisa ser de classe (React não tem hook equivalente). Mantém `componentDidCatch` mínimo: log + `enableFallback("error")` + render fallback UI.
-- Watchdog de 800ms: usa `setTimeout` agendado em `pointerdown` no handle, cancelado se `onDragStart` chegar a tempo. Threshold conservador para não disparar em throttle de CPU.
-- Contador de falhas em `useRef` com timestamp; janela deslizante de 60s para evitar acumulação eterna.
-- `recordDragOutcome("success" | "no-drop" | "cancelled")` chamado em `onDragEnd`/`onDragCancel`.
-- Toggle manual usa o mesmo singleton para sincronizar entre Cmd+K e página.
-- Modo `forced-off` desliga até a heurística automática — útil se usuário rejeitar o fallback proposto.
-- Telas touch < 640px **não** ativam fallback automaticamente (usuário pode preferir long-press); só por opt-in ou erro real.
+- **Por que stack em memória, não localStorage**: undo cross-tab/cross-reload causa confusão ("desfazer o quê?" depois de 1h fechado). Janela curta (30s) + memória é o padrão de UX (Gmail, Notion, VSCode toast undo).
+- **Diff de snapshots**: `subscribe` callback recebe novo state; consumidor mantém ref do anterior, compara por id+ordem para classificar (reorder vs unpin vs clear). Simples e suficiente para 10 itens.
+- **`setStateDirectly`**: nome interno do método que aplica snapshot; público para o hook de undo. Documentado como "uso restrito ao undo stack".
+- **Conflito com Realtime**: se outro device modificar enquanto undo está pendente, o undo aplica o snapshot local — pode "sobrescrever" mudança remota. Aceitável: undo é gesto explícito do usuário, sobrepõe-se a sync passivo. `lastWriteFromThisTabAt` já cuida do echo-guard.
+- **Toast no Cmd+K**: usar o sonner global (já montado em `App.tsx`); aparece sobre o dialog naturalmente.
+- **`canUndo` reativo**: hook força re-render via `useState` tick a cada mudança no singleton.
 
 ### Fora de escopo
 
-- Animações de transição na reordenação por botão (Framer Motion) — pode entrar em iteração futura.
-- Persistir `forced-on/off` por usuário no servidor — preferência local é suficiente; cada device pode ter UX diferente.
-- Detectar especificamente quais extensões/contextos quebram DnD — heurística de falhas cobre todos os casos sem precisar enumerar causas.
-- Substituir `@dnd-kit` por outra lib em caso de falha repetida — over-engineering.
+- Histórico visível com múltiplos passos (timeline de undo) — over-engineering para 5 entradas.
+- Redo (Cmd+Shift+Z) — pode ser pedido em iteração futura.
+- Persistência cross-reload do undo — confusão de UX.
+- Undo na página `/configuracoes/favoritos` — pedido foi explicitamente "dentro do Cmd+K". `RemovalHistoryPanel` já cobre o caso de longo prazo lá.
 
