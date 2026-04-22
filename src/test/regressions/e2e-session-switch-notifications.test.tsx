@@ -10,7 +10,6 @@
  *     usuário, recriamos o componente via `key` para reinscrever o canal
  *     com o novo `user.id`.
  */
-import "../mocks/auth"; // garante mock base; o re-mock de useAuth abaixo o sobrepõe.
 import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
