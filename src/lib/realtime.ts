@@ -318,14 +318,50 @@ export function getAllRealtimeChannelStatuses(): RealtimeChannelStatus[] {
   return Array.from(reconnectState.entries()).map(([name, s]) => snapshot(name, s));
 }
 
+/**
+ * Métricas internas resumidas por canal — pensadas para inspeção rápida no
+ * console durante incidentes (`window.__realtimeDebug()`).
+ */
+export interface RealtimeDebugMetric {
+  attempts: number;
+  maxAttempts: number;
+  suppressedWarns: number;
+  lastStatus: RealtimeStatus | "PENDING";
+  lastError: string | null;
+  reconnectScheduled: boolean;
+  ageMs: number | null;
+}
+
+/**
+ * Retorna um mapa `{ [channelName]: RealtimeDebugMetric }` com `attempts`,
+ * `suppressedWarns`, último status, último erro e se há reconnect agendado —
+ * formato amigável para inspecionar no DevTools (`console.table(...)`).
+ */
+export function getRealtimeDebugMetrics(): Record<string, RealtimeDebugMetric> {
+  const out: Record<string, RealtimeDebugMetric> = {};
+  for (const [name, s] of reconnectState.entries()) {
+    const snap = snapshot(name, s);
+    out[name] = {
+      attempts: snap.attempts,
+      maxAttempts: snap.maxAttempts,
+      suppressedWarns: snap.suppressedWarns,
+      lastStatus: snap.lastStatus,
+      lastError: snap.lastError,
+      reconnectScheduled: snap.reconnectScheduled,
+      ageMs: snap.ageMs,
+    };
+  }
+  return out;
+}
+
 // Expor no window para inspeção rápida via DevTools em produção.
 if (typeof window !== "undefined") {
-  (window as unknown as {
+  const w = window as unknown as {
     __realtimeStatus?: typeof getRealtimeChannelStatus;
     __realtimeStatusAll?: typeof getAllRealtimeChannelStatuses;
-  }).__realtimeStatus = getRealtimeChannelStatus;
-  (window as unknown as {
-    __realtimeStatus?: typeof getRealtimeChannelStatus;
-    __realtimeStatusAll?: typeof getAllRealtimeChannelStatuses;
-  }).__realtimeStatusAll = getAllRealtimeChannelStatuses;
+    __realtimeDebug?: typeof getRealtimeDebugMetrics;
+  };
+  w.__realtimeStatus = getRealtimeChannelStatus;
+  w.__realtimeStatusAll = getAllRealtimeChannelStatuses;
+  w.__realtimeDebug = getRealtimeDebugMetrics;
 }
