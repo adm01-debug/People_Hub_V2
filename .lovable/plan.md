@@ -1,111 +1,183 @@
 
 
-## Botão "Fixar este colaborador" nos cards fora do Cmd+K
+## Persistência confiável de favoritos (pin/unpin/reorder) entre reloads
 
 ### Objetivo
 
-Adicionar um botão de atalho nos cards/itens que representam colaboradores em telas como Dashboard, Feedback, 1:1, PDI, Avaliações etc., que abre o Cmd+K já pré-preenchido com o nome do colaborador e foco direto no botão de pin do primeiro resultado — fluxo "buscar similar / fixar" que já está implementado no GlobalSearch.
+Garantir que toda mutação de favoritos — pin, unpin e reorder via drag-and-drop ou botões de teclado — seja persistida de forma resiliente em **localStorage** (offline-first) e **backend** (`user_pinned_searches` via RPC `replace_user_pinned`), sem perda em reload, sem condições de corrida entre tabs/devices, e com diagnóstico claro quando algo falhar.
 
-### Estado atual
+### Estado atual (auditoria)
 
-- `GlobalSearch.tsx` já escuta `hr:open-global-search` com `detail: { query?, focusTarget? }` e implementa foco no primeiro pin quando `focusTarget === "first-pin"`.
-- `PinnedShortcuts.tsx` (Dashboard) já dispara esse evento com `focusTarget: "first-pin"` no fluxo "buscar similar".
-- Cards de colaboradores aparecem em vários lugares: 
-  - `OneOnOneCard` (mostra colaborador da reunião)
-  - `FeedbackCard` (autor/destinatário)
-  - `PDIPlanCard` (colaborador do plano)
-  - `EvaluationForm` / cards de avaliação
-  - Listas de colaboradores em filtros e seletores
-- **Nenhum desses cards tem botão de "fixar colaborador"**. Usuário precisa: abrir Cmd+K manualmente → digitar nome → achar item → clicar pin. Atrito alto.
+Já existe boa parte da infraestrutura — este plano endurece pontos frágeis identificados:
+
+**O que já funciona:**
+- `usePinnedSearches.ts`: singleton em memória + escrita em `localStorage[hr:pinned-searches:v1]` com envelope versionado (`wrapEnvelope`/`unwrapEnvelope`).
+- `serverSync.ts`: push debounced (500ms) via RPC `replace_user_pinned`, fetch inicial ao login, canal Realtime por user para cross-device, echo guard de 1500ms.
+- Sync cross-tab via `storage` event (testado em `pinned-cross-tab-storage-sync.test.ts`).
+- Migração inicial localStorage → server (one-shot por user com flag).
+- Dedup defensivo (idempotência do `pin()`).
+
+**Pontos frágeis a endurecer:**
+
+1. **Reorder via DnD não chama `schedulePush` explicitamente em todos os caminhos**. `setPinnedState` (usado por `reorder`) escreve no localStorage mas o push ao servidor depende do effect que observa o singleton. Verificar: se a aba fechar/recarregar dentro dos 500ms de debounce, o push é perdido — reload mostra ordem antiga via fetch inicial do servidor.
+
+2. **Sem flush no `beforeunload`/`pagehide`**. Mutação rápida + reload imediato → push pendente é descartado.
+
+3. **Sem retry em falha de RPC**. Se `replace_user_pinned` falha (rede, 5xx), o status vai para `error` e fica lá. Próxima mutação tenta de novo, mas se o usuário sair antes, a mutação é perdida no servidor (local fica correto, mas próxima sessão em outro device não vê).
+
+4. **Sem indicador visual claro de "salvando"/"salvo"/"erro"**. `SyncStatusBadge` existe mas pode não estar visível em todos os contextos (Cmd+K, Dashboard `PinnedShortcuts`, página `/configuracoes/favoritos`).
+
+5. **Reload durante DnD ativo**: se o usuário recarrega no meio de um drag (raro mas possível), o `onDragEnd` nunca dispara — sem perda de dados (estado original mantido), mas vale documentar.
+
+6. **Server fetch inicial sobrescreve mutações locais não-pushed**. Cenário: aba A mutou e fechou antes do debounce; aba B abre e faz fetch — vê estado antigo do servidor — sobrescreve localStorage de A. Este é o **bug crítico** a corrigir.
 
 ### Solução
 
-**1. Componente reutilizável `PinEmployeeButton`**
+**1. Flush imediato no `beforeunload`/`pagehide`**
 
-Novo arquivo: `src/components/pinned/PinEmployeeButton.tsx`. Botão pequeno (ícone `Pin` + tooltip) que recebe:
+Em `src/hooks/pinned/serverSync.ts`, adicionar listener global registrado em `startServerSync`:
+
 ```ts
-{ employeeName: string; variant?: "icon" | "icon-text"; size?: "sm" | "md" }
+window.addEventListener("pagehide", () => {
+  if (pushTimer && pendingItems) {
+    // Cancela debounce e usa sendBeacon para push síncrono
+    clearTimeout(pushTimer);
+    flushPushSync(pendingItems);
+  }
+});
 ```
-Click despacha:
-```ts
-window.dispatchEvent(new CustomEvent("hr:open-global-search", {
-  detail: { query: employeeName, focusTarget: "first-pin" }
-}));
-```
-- Variante padrão `"icon"`: só ícone `Pin` em botão `ghost` 8x8, com `aria-label="Fixar [nome]"` e tooltip "Fixar este colaborador".
-- Variante `"icon-text"`: ícone + texto "Fixar" (para uso em menus/dropdowns).
-- Anuncia via `useAnnounce`: `"Abrindo busca para fixar [nome]"`.
 
-**2. Integração nos cards**
+`flushPushSync`: usa `navigator.sendBeacon` para POST ao endpoint REST do PostgREST do RPC (`/rest/v1/rpc/replace_user_pinned`) com `apikey` + `Authorization: Bearer ${token}` headers. Beacon é fire-and-forget e sobrevive ao unload.
 
-Adicionar `<PinEmployeeButton employeeName={...} />` nos seguintes locais (canto superior direito do card, alinhado com outros action buttons existentes ou em dropdown menu se já houver):
+Fallback para browsers sem `sendBeacon`: `fetch` com `keepalive: true`.
 
-- `src/components/oneonone/OneOnOneCard.tsx`: usar nome do colaborador (`employee.full_name` ou similar). Posicionar perto do menu de ações existente.
-- `src/components/feedback/FeedbackCard.tsx`: usar nome do destinatário (`recipient_name`) — quem é alvo do feedback é mais relevante para fixar.
-- `src/components/pdi/PDIPlanCard.tsx`: usar nome do colaborador do plano.
-- Não adicionar em: `EvaluationForm` (é form, não card), `TrainingCard` (não é colaborador), `ObjectiveCard` (objetivo, não pessoa) — fora do escopo "cards de colaboradores".
+**2. Detectar mutações pendentes vs. servidor no fetch inicial**
 
-**3. Posicionamento e estilo**
+Adicionar marcador `pendingMutationAt` em localStorage ao agendar push:
+- Chave: `hr:pinned-searches:pending:v1` (timestamp).
+- Limpa ao receber `synced` do servidor.
 
-- Posição: alinhar à direita do header do card, antes ou depois do menu de ações `⋯` existente, sem deslocar layout principal.
-- Mostrar apenas no hover do card em desktop (via `group-hover:opacity-100 opacity-0 transition`), sempre visível em mobile (via media query).
-- Tooltip via `Tooltip` shadcn já presente no projeto.
+No `fetchAndApply("server")` inicial:
+- Se `pendingMutationAt` existe e é mais novo que o `updated_at` máximo do servidor: **NÃO** aplicar dados do servidor; em vez disso, fazer push imediato dos dados locais.
+- Caso contrário: aplicar normal.
 
-**4. Acessibilidade**
+Isso resolve o cenário "aba A mutou e fechou, aba B abre e sobrescreveria".
 
-- `aria-label="Fixar [nome do colaborador]"` (interpolado).
-- `title` idem para tooltip nativo fallback.
-- Foco visível com `focus-visible:ring-1 focus-visible:ring-ring`.
-- Anúncio SR ao clicar: `"Abrindo busca para fixar [nome]"`.
-- Comportamento em teclado: Tab navega até o botão, Enter ativa, foco passa para Cmd+K → primeiro pin (já implementado).
+**3. Retry com backoff exponencial em falhas de push**
 
-**5. Edge cases**
+Em `pushNow`: ao receber `error`:
+- Agendar retry com backoff: 1s, 2s, 4s, 8s, 16s (max 5 tentativas).
+- Status vira `syncing` durante tentativas, `error` apenas após esgotar.
+- Manter `pendingItems` até sucesso.
+- Limpar retry agendado se uma nova mutação chegar (debounce reinicia o ciclo).
 
-- Nome vazio/null: botão não renderiza (return null).
-- Nome com caracteres especiais (acentos, hífens): cmdk normaliza, sem tratamento adicional necessário.
-- Colaborador já fixado: o botão segue funcionando — ao chegar no Cmd+K, o primeiro pin button mostra estado "Desafixar". Sem custo, sem confusão (usuário verá `PinOff` icon + tooltip "Desafixar").
+**4. Indicador de status visível**
+
+- Garantir `SyncStatusBadge` renderizado no header do `CommandDialog` (Cmd+K) quando há pin context — já existe componente, conferir se está montado.
+- Adicionar mesmo badge no `PinnedShortcuts.tsx` (Dashboard) próximo ao título "Meus favoritos".
+- Estados: `idle` (sem badge), `syncing` (spinner + "Salvando…"), `synced` (check verde por 1.5s, depois some), `error` (alerta vermelho + tooltip "Falha ao sincronizar. Suas mudanças estão salvas localmente; tentaremos de novo em breve.").
+
+**5. Garantir push em todos os caminhos de mutação**
+
+Auditar `usePinnedSearches.ts` e confirmar que `schedulePush(snapshot)` é chamado após:
+- `pin(item)`
+- `unpin(id, kind)`
+- `reorder(fromIndex, toIndex)` (DnD)
+- `clear()` (já chama `flushPush()`)
+- `restore(snapshot)` (do undo stack)
+
+Centralizar via wrapper `setPinnedState(updater, options?: { skipPush?: boolean })` que:
+1. Aplica updater.
+2. Persiste em localStorage (envelope).
+3. Atualiza `pendingMutationAt`.
+4. Chama `schedulePush(newState)` (a menos que `skipPush`, usado por `applyRemote` para evitar eco).
+
+**6. Recuperação após falha persistente**
+
+Se após 5 retries o push continua falhando:
+- Status `error` permanece.
+- Toast informativo: `"Não foi possível sincronizar seus favoritos com o servidor. Tentaremos novamente quando você fizer outra ação ou reabrir a página."`
+- Próxima mutação OU próximo `onAuthStateChange`/foco da janela tenta de novo.
+- Adicionar listener `window.addEventListener("focus", ...)` que chama `flushPush()` se houver `pendingItems`.
+
+**7. DnD: garantir snapshot final no `onDragEnd`**
+
+Em componentes que usam DnD (`PinnedSection.tsx`, `PinnedShortcuts.tsx` se aplicável):
+- `onDragEnd` chama `reorder(...)` que via `setPinnedState` agenda push.
+- Já está correto via fluxo atual; teste de regressão garante.
 
 ### Mudanças
 
-**Novos:**
-
-- `src/components/pinned/PinEmployeeButton.tsx`: componente conforme descrito (~50 linhas, usa `Button` ghost + `Pin` icon + `Tooltip`).
-- `src/components/pinned/__tests__/PinEmployeeButton.test.tsx`:
-  - Render com `employeeName="João Silva"` → botão presente com `aria-label="Fixar João Silva"`.
-  - Click dispara `hr:open-global-search` com `{ query: "João Silva", focusTarget: "first-pin" }` (verificar via spy em `window.dispatchEvent`).
-  - `employeeName` vazio → não renderiza.
-  - Anúncio SR chamado com mensagem correta.
-
 **Modificados:**
 
-- `src/components/oneonone/OneOnOneCard.tsx`: importar e usar `PinEmployeeButton` no header do card.
-- `src/components/feedback/FeedbackCard.tsx`: idem com `recipient_name`.
-- `src/components/pdi/PDIPlanCard.tsx`: idem com nome do colaborador.
+- `src/hooks/pinned/serverSync.ts`:
+  - Adicionar `pendingMutationAt` em localStorage ao `schedulePush`; limpar ao `synced`.
+  - `fetchAndApply("server")` inicial: comparar `pendingMutationAt` com `updated_at` máximo do servidor; se local é mais novo, push em vez de pull.
+  - Retry com backoff exponencial em `pushNow` (max 5 tentativas).
+  - Listener `pagehide` que dispara `flushPushSync` via `navigator.sendBeacon`.
+  - Listener `focus` na window para retomar push pendente.
+  - Nova função `flushPushSync(items)` usando sendBeacon/keepalive.
 
-**Sem mudança em:** `GlobalSearch.tsx` (contrato do evento já suporta), hooks de pinned, outros cards.
+- `src/hooks/usePinnedSearches.ts`:
+  - Centralizar mutações via `setPinnedState` wrapper que sempre persiste + agenda push.
+  - Escrever marker `pendingMutationAt` em localStorage junto com a lista.
+  - Garantir `schedulePush` chamado em `pin`, `unpin`, `reorder`, `restore`.
+
+- `src/components/pinned/SyncStatusBadge.tsx`:
+  - Adicionar variante para erro persistente (após retries esgotarem) com tooltip explicativo.
+  - Estados `syncing` / `synced` / `error` claramente diferenciados.
+
+- `src/components/dashboard/PinnedShortcuts.tsx`:
+  - Renderizar `SyncStatusBadge` no header da seção "Meus favoritos".
+
+- `src/components/layout/global-search/PinnedSection.tsx`:
+  - Renderizar `SyncStatusBadge` no header da seção pinned no Cmd+K (se ainda não estiver).
+
+**Novos:**
+
+- `src/lib/pendingMutationMarker.ts`:
+  - Helpers `setPendingMarker()`, `clearPendingMarker()`, `getPendingMarker()`.
+  - Chave: `hr:pinned-searches:pending:v1`.
+  - Adicionar entrada no `STORAGE_KEYS` em `src/lib/storage-keys.ts`.
+
+- `src/test/regressions/pinned-persistence-survives-reload.test.tsx`:
+  - Cenário 1: mutação local + simular `pagehide` antes do debounce → `sendBeacon` chamado com payload correto.
+  - Cenário 2: mutação local pendente + outra aba faz fetch inicial → fetch detecta `pendingMutationAt` mais novo, push local prevalece.
+  - Cenário 3: push falha 3x → 3 retries com backoff (1s, 2s, 4s) — verificar via `vi.useFakeTimers`.
+  - Cenário 4: push falha 5x → status `error`, toast disparado, `pendingItems` mantido.
+  - Cenário 5: window `focus` event → se `pendingItems` existe, dispara push.
+  - Cenário 6: reorder via API simulada (`reorder(0, 2)`) → localStorage atualizado E `schedulePush` chamado.
+  - Cenário 7: reload (re-import do módulo) com localStorage populado e flag `pendingMutationAt` recente → singleton inicializa com dados locais, NÃO sobrescreve com fetch.
+
+- `src/test/regressions/pinned-dnd-reorder-persists.test.tsx`:
+  - Simular `onDragEnd` em `PinnedSection` → estado atualizado, localStorage refletido, `schedulePush` chamado.
+  - Re-importar módulo (simulando reload) → ordem nova preservada.
 
 ### Critérios de sucesso
 
-- Cards de colaborador (1:1, Feedback, PDI) mostram botão "Fixar este colaborador".
-- Click abre Cmd+K com query pré-preenchida e foco no botão de pin do primeiro resultado.
-- Enter no botão de pin fixa o colaborador imediatamente (fluxo já existente).
-- Tooltip claro, aria-label descritivo, anúncio SR.
-- Sem regressão visual nos cards (botão discreto, hover-reveal em desktop).
-- Novo teste passa; sem regressão em testes de cards existentes.
+- Pin/unpin/reorder sempre persistem em localStorage **e** agendam push ao servidor.
+- Reload imediato após mutação rápida não perde a mutação (graças ao `pagehide` + sendBeacon).
+- Aba A muta e fecha; aba B abre — vê o estado correto (push imediato no `pagehide` OU detecção de `pendingMutationAt` na aba B).
+- Falhas transientes de rede são retryadas automaticamente com backoff.
+- Usuário tem feedback visual do estado da sincronização.
+- Falha persistente é comunicada sem perder dados locais.
+- Sem regressão em: `pinned-cross-tab-storage-sync`, `pinned-cross-device-sync`, `pinned-undo`, `dashboard-pinned-order-sync`, `dashboard-pinned-keyboard-nav`, `pinned-no-duplicate`.
 
 ### Detalhes técnicos
 
-- **Por que reutilizar `hr:open-global-search` em vez de chamar `pin()` direto**: pin direto pula a confirmação visual no Cmd+K, frustrando o usuário se o colaborador não estiver no índice (fora de scope de busca). Passar pelo Cmd+K dá feedback imediato + permite cancelar com Esc.
-- **Por que `focusTarget: "first-pin"`**: paridade com `PinnedShortcuts` "buscar similar"; usuário só precisa apertar Enter para concluir.
-- **Por que componente separado em vez de helper inline**: 3+ call sites com mesmo padrão; encapsular tooltip, aria, dispatch e announce evita duplicação.
-- **Por que hover-reveal em desktop**: cards já são densos; botão sempre visível polui. Mobile não tem hover, então mantém visível.
-- **Por que não em `ObjectiveCard`/`TrainingCard`**: não representam colaboradores. Pedido foi explícito ("cards de colaboradores").
+- **Por que `sendBeacon` no `pagehide`**: único mecanismo confiável durante unload; `fetch` síncrono está descontinuado e `fetch keepalive` tem suporte parcial.
+- **Por que `pagehide` em vez de `beforeunload`**: `pagehide` cobre BFCache (back/forward) e funciona em mobile (iOS Safari não dispara `beforeunload` confiavelmente).
+- **Por que `pendingMutationAt` separado do envelope**: evita reescrever a lista inteira só para marcar pendente; também sobrevive a `unwrapEnvelope` falhar (defesa em profundidade).
+- **Por que comparar com `updated_at` máximo do servidor**: se servidor foi mais novo (outro device pushed depois), é o autoritativo. Se local é mais novo, local ganha. Política "last-write-wins por timestamp" — apropriada para preferências pessoais.
+- **Por que backoff exponencial 1-2-4-8-16s**: padrão de indústria; equilibra recuperação rápida (1s) com não-saturar servidor em outage (16s no fim).
+- **Por que limitar a 5 retries**: 1+2+4+8+16 = 31s. Após isso, problema provavelmente persistente; melhor dar feedback ao usuário e esperar próxima ação.
+- **Por que listener de `focus`**: usuário voltando à aba é boa hora pra retomar push (provavelmente rede voltou se estava offline).
 
 ### Fora de escopo
 
-- Botão equivalente para objetivos, treinamentos, feedbacks (entidades não-pessoa) — pedido restrito a colaboradores.
-- Atalho de teclado dedicado por card — atrito desnecessário; botão visível resolve.
-- Confirmação modal antes de abrir Cmd+K — quebra fluxo rápido.
-- Preview/avatar do colaborador no botão — over-design; ícone `Pin` é universal.
-- Bulk pin de vários colaboradores selecionados — fora do escopo do pedido.
+- Migrar para CRDT/OT para merge real entre devices simultâneos — overkill para favoritos pessoais; LWW é suficiente.
+- Histórico de versões dos favoritos no servidor — não pedido.
+- Sync de outras preferências (`pinnedLimit`, ordem de colunas etc.) — escopo deste pedido é favoritos.
+- Constraint UNIQUE em `(user_id, kind, item_id)` no banco — útil mas independente; já há dedup no cliente.
+- Indicador de "última sincronização há X minutos" — over-design para o caso comum.
 
