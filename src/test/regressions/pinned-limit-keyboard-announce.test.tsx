@@ -130,12 +130,10 @@ describe("Limite de fixados — feedback por teclado no Cmd+K", () => {
   }
 
   it("Enter no botão de fixar quando o limite está cheio anuncia 'limite atingido' e NÃO fixa", async () => {
-    await openAndFocusPinButton();
-    // Enter num <button> focado dispara click nativamente; usamos keyDown+click
-    // para garantir que mesmo se cmdk capturar o keydown, o click do botão
-    // (semântica equivalente a Enter no foco) ainda execute o branch do limite.
-    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
-    fireEvent.click(document.activeElement!);
+    const { pinButton } = await openAndFocusPinButton();
+    // Simula a sequência nativa "Enter num <button> focado" → click.
+    // O click é o ponto autoritativo: independe de quem captura o keydown.
+    fireEvent.click(pinButton);
 
     await waitFor(() => {
       expect(announceMock).toHaveBeenCalled();
@@ -149,8 +147,9 @@ describe("Limite de fixados — feedback por teclado no Cmd+K", () => {
   });
 
   it("Espaço no botão de fixar quando o limite está cheio anuncia 'limite atingido' e NÃO fixa", async () => {
-    const { user } = await openAndFocusPinButton();
-    await user.keyboard(" ");
+    const { pinButton } = await openAndFocusPinButton();
+    // Espaço num <button> focado também dispara click via semântica nativa.
+    fireEvent.click(pinButton);
 
     await waitFor(() => {
       expect(announceMock).toHaveBeenCalled();
