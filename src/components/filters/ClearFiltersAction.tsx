@@ -29,6 +29,12 @@ export interface ClearFiltersActionProps<T> {
   triggerLabel?: string;
   triggerVariant?: "ghost" | "outline";
   className?: string;
+  /**
+   * Optional list of localStorage keys this view owns. They are removed
+   * after `onClear()` runs and surfaced in the toast/modal so the user
+   * sees exactly what was wiped from this device.
+   */
+  clearedStorageKeys?: string[];
 }
 
 const UNDO_DURATION_MS = 8000;
@@ -41,6 +47,24 @@ function formatDescription(items: ActiveFilterDescription[]): string {
   return overflow > 0 ? `${text} (+${overflow} mais)` : text;
 }
 
+function removeStorageKeys(keys: string[]): string[] {
+  if (typeof window === "undefined") return [];
+  const removed: string[] = [];
+  for (const key of keys) {
+    try {
+      if (window.localStorage.getItem(key) !== null) {
+        window.localStorage.removeItem(key);
+        removed.push(key);
+      }
+    } catch {
+      // ignore quota / private mode
+    }
+  }
+  return removed;
+}
+
+
+
 export function ClearFiltersAction<T>({
   current,
   describe,
@@ -50,6 +74,7 @@ export function ClearFiltersAction<T>({
   triggerLabel = "Limpar filtros",
   triggerVariant = "ghost",
   className,
+  clearedStorageKeys,
 }: ClearFiltersActionProps<T>) {
   const announce = useAnnounce();
   const [open, setOpen] = useState(false);
@@ -62,8 +87,22 @@ export function ClearFiltersAction<T>({
     snapshotRef.current = current;
     onClear();
 
-    const description = formatDescription(items);
-    announce(`Filtros limpos. ${description}`);
+    const removedKeys = clearedStorageKeys ? removeStorageKeys(clearedStorageKeys) : [];
+
+    const filtersLine = formatDescription(items);
+    const storageLine =
+      removedKeys.length > 0
+        ? `Removido do navegador: ${
+            removedKeys.slice(0, 3).join(", ") +
+            (removedKeys.length > 3 ? ` (+${removedKeys.length - 3} mais)` : "")
+          }`
+        : null;
+
+    const description = storageLine ? `${filtersLine}\n${storageLine}` : filtersLine;
+    const announcement = storageLine
+      ? `Filtros limpos. ${filtersLine}. ${storageLine}.`
+      : `Filtros limpos. ${filtersLine}`;
+    announce(announcement);
 
     toast.success("Filtros limpos", {
       description,
@@ -79,7 +118,7 @@ export function ClearFiltersAction<T>({
         },
       },
     });
-  }, [current, describe, onClear, onRestore, announce]);
+  }, [current, describe, onClear, onRestore, announce, clearedStorageKeys]);
 
   const handleTriggerClick = (e: MouseEvent<HTMLButtonElement>) => {
     if (e.shiftKey) {
@@ -98,6 +137,16 @@ export function ClearFiltersAction<T>({
   if (!hasActiveFilters) return null;
 
   const previewItems = describe(current);
+  const presentStorageKeys =
+    clearedStorageKeys && typeof window !== "undefined"
+      ? clearedStorageKeys.filter((k) => {
+          try {
+            return window.localStorage.getItem(k) !== null;
+          } catch {
+            return false;
+          }
+        })
+      : [];
 
   return (
     <>
@@ -147,6 +196,25 @@ export function ClearFiltersAction<T>({
                       {previewItems.length > 6 && (
                         <li className="text-xs text-muted-foreground">
                           +{previewItems.length - 6} mais
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                )}
+                {presentStorageKeys.length > 0 && (
+                  <div className="rounded-md border bg-muted/50 p-3">
+                    <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                      Chaves do navegador que serão removidas ({presentStorageKeys.length})
+                    </p>
+                    <ul className="space-y-1">
+                      {presentStorageKeys.slice(0, 4).map((key) => (
+                        <li key={key} className="text-xs font-mono text-muted-foreground break-all">
+                          {key}
+                        </li>
+                      ))}
+                      {presentStorageKeys.length > 4 && (
+                        <li className="text-xs text-muted-foreground">
+                          +{presentStorageKeys.length - 4} mais
                         </li>
                       )}
                     </ul>

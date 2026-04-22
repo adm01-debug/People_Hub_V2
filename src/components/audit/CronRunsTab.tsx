@@ -203,6 +203,7 @@ export function CronRunsTab() {
               onClear={clearFilters}
               onRestore={restore}
               hasActiveFilters={hasFilters}
+              clearedStorageKeys={["view-prefs:cron-runs:filters"]}
             />
           </div>
         )}

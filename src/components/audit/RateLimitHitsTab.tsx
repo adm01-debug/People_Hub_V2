@@ -488,6 +488,7 @@ export function RateLimitHitsTab() {
               onRestore={restoreRL}
               hasActiveFilters={hasFilters}
               className="shrink-0"
+              clearedStorageKeys={["view-prefs:rate-limit-hits:filters"]}
             />
           )}
         </div>
