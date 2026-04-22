@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Star, User, Target, MessageSquare, GraduationCap, Zap, X, GripVertical, Plus, Search } from "lucide-react";
+import { Star, User, Target, MessageSquare, GraduationCap, Zap, GripVertical, Plus, X, Search } from "lucide-react";
 import {
   DndContext,
   type DragEndEvent,
@@ -20,8 +20,13 @@ import { Button } from "@/components/ui/button";
 import { usePinnedSearches, usePinnedSearchesSyncStatus } from "@/hooks/usePinnedSearches";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
+import { DndErrorBoundary } from "@/components/pinned/DndErrorBoundary";
+import { DndFallbackBanner } from "@/components/pinned/DndFallbackBanner";
+import { PinnedReorderControls } from "@/components/pinned/PinnedReorderControls";
+import { PinnedActionsMenu } from "@/components/pinned/PinnedActionsMenu";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<RecentKind, typeof User> = {
@@ -42,13 +47,31 @@ const TONES: Record<RecentKind, { bg: string; text: string }> = {
 
 interface SortableShortcutCardProps {
   item: RecentItem;
+  index: number;
+  total: number;
+  items: RecentItem[];
   onUnpin: (id: string, kind: RecentKind) => void;
+  onReorder: (fromId: string, fromKind: RecentKind, toId: string, toKind: RecentKind) => void;
+  fallbackActive: boolean;
+  onHandleActivate: (handleId: string) => void;
+  onHandleRelease: (handleId: string) => void;
 }
 
-function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
+function SortableShortcutCard({
+  item,
+  index,
+  total,
+  items,
+  onUnpin,
+  onReorder,
+  fallbackActive,
+  onHandleActivate,
+  onHandleRelease,
+}: SortableShortcutCardProps) {
   const sortableId = `${item.kind}:${item.id}`;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: sortableId,
+    disabled: fallbackActive,
   });
   const Icon = ICONS[item.kind];
   const tone = TONES[item.kind];
@@ -68,6 +91,7 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
       <Link
         to={item.path}
         aria-label={`Abrir ${item.label}`}
+        aria-describedby="dashboard-pinned-instructions"
         className={cn(
           "flex h-full flex-col gap-2 rounded-lg border bg-card p-3",
           "hover:border-primary/40 hover:bg-muted/40 hover:shadow-md hover:-translate-y-0.5",
@@ -84,26 +108,51 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
           )}
         </div>
       </Link>
+
+      {/* Grip handle — disabled em fallback */}
       <button
         type="button"
-        {...attributes}
-        {...listeners}
+        {...(fallbackActive ? {} : attributes)}
+        {...(fallbackActive ? {} : listeners)}
+        onPointerDown={(e) => {
+          if (fallbackActive) return;
+          onHandleActivate(sortableId);
+          // dnd-kit listeners também recebem o evento via spread
+          listeners?.onPointerDown?.(e as unknown as PointerEvent);
+        }}
+        onPointerUp={() => onHandleRelease(sortableId)}
+        onPointerCancel={() => onHandleRelease(sortableId)}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
         }}
         onMouseDown={(e) => e.stopPropagation()}
-        aria-label={`Reordenar ${item.label}`}
-        title={`Reordenar ${item.label}`}
+        disabled={fallbackActive}
+        aria-disabled={fallbackActive}
+        tabIndex={-1}
+        aria-label={
+          fallbackActive
+            ? `Arrastar desabilitado — use os botões para reordenar ${item.label}`
+            : `Reordenar ${item.label}`
+        }
+        title={
+          fallbackActive
+            ? "Arrastar desabilitado — use os botões"
+            : `Reordenar ${item.label}`
+        }
         className={cn(
           "absolute left-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground/70",
-          "cursor-grab active:cursor-grabbing hover:bg-muted hover:text-foreground",
+          !fallbackActive && "cursor-grab active:cursor-grabbing hover:bg-muted hover:text-foreground",
+          fallbackActive && "cursor-not-allowed opacity-40",
           "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity",
+          fallbackActive && "group-hover:opacity-40 group-focus-within:opacity-40",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         )}
       >
         <GripVertical className="h-3.5 w-3.5" />
       </button>
+
+      {/* Botão "buscar similares" — Tab-acessível por compatibilidade. */}
       <Button
         type="button"
         variant="ghost"
@@ -118,10 +167,24 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
           );
         }}
         aria-label={`Buscar itens similares a ${item.label}`}
-        className="absolute right-8 top-1 h-6 w-6 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
+        className="absolute right-16 top-1 h-6 w-6 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
       >
         <Search className="h-3.5 w-3.5" />
       </Button>
+
+      {/* Menu de ações — sempre disponível */}
+      <div className="absolute right-8 top-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+        <PinnedActionsMenu
+          item={item}
+          index={index}
+          total={total}
+          items={items}
+          onReorder={onReorder}
+          onUnpin={onUnpin}
+        />
+      </div>
+
+      {/* Botão direto de desafixar — preserva contrato existente. */}
       <Button
         type="button"
         variant="ghost"
@@ -136,6 +199,18 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
       >
         <X className="h-3.5 w-3.5" />
       </Button>
+
+      {/* Botões de reordenação visíveis em fallback / sr-only quando DnD ativo */}
+      <div className={cn("mt-1", fallbackActive ? "flex justify-center" : "")}>
+        <PinnedReorderControls
+          item={item}
+          index={index}
+          total={total}
+          items={items}
+          onReorder={onReorder}
+          srOnly={!fallbackActive}
+        />
+      </div>
     </div>
   );
 }
@@ -144,6 +219,7 @@ export function PinnedShortcuts() {
   const { items, unpin, reorder } = usePinnedSearches();
   const sync = usePinnedSearchesSyncStatus();
   const announce = useAnnounce();
+  const fallback = useDndFallbackDetection();
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -154,13 +230,40 @@ export function PinnedShortcuts() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
+    if (!over) {
+      fallback.recordDragOutcome("no-drop");
+      return;
+    }
+    if (active.id === over.id) {
+      fallback.recordDragOutcome("success");
+      return;
+    }
     const [fromKind, ...fromRest] = String(active.id).split(":");
     const [toKind, ...toRest] = String(over.id).split(":");
     reorder(fromRest.join(":"), fromKind as RecentKind, toRest.join(":"), toKind as RecentKind);
+    fallback.recordDragOutcome("success");
   };
 
   const sortableIds = items.map((it) => `${it.kind}:${it.id}`);
+
+  const renderGrid = () => (
+    <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      {items.map((item, idx) => (
+        <SortableShortcutCard
+          key={`${item.kind}-${item.id}`}
+          item={item}
+          index={idx}
+          total={items.length}
+          items={items}
+          onUnpin={unpin}
+          onReorder={reorder}
+          fallbackActive={fallback.fallbackActive}
+          onHandleActivate={fallback.recordHandleActivation}
+          onHandleRelease={fallback.clearHandleActivation}
+        />
+      ))}
+    </div>
+  );
 
   return (
     <Card className="shadow-card">
@@ -177,7 +280,7 @@ export function PinnedShortcuts() {
             />
           </CardTitle>
           <CardDescription>
-            Itens favoritos fixados via Cmd+K — arraste para reordenar
+            Itens favoritos fixados via Cmd+K — arraste ou use os botões para reordenar
           </CardDescription>
         </div>
         <Button
@@ -197,27 +300,37 @@ export function PinnedShortcuts() {
           Fixar
         </Button>
       </CardHeader>
-      <CardContent>
-        <DndContext
-          sensors={sensors}
-          onDragEnd={handleDragEnd}
-          accessibility={{
-            announcements: buildPinnedDndAnnouncements(items, announce),
-            screenReaderInstructions: pinnedScreenReaderInstructions,
-          }}
+      <CardContent className="space-y-3">
+        {fallback.fallbackActive && (
+          <DndFallbackBanner
+            source={fallback.source}
+            onDisable={
+              fallback.mode === "forced-on" ? fallback.resetToAuto : fallback.disableFallback
+            }
+          />
+        )}
+        <span id="dashboard-pinned-instructions" className="sr-only">
+          Use o menu de ações ou os botões de seta para reordenar este favorito.
+          O modo de reordenação é compartilhado com a busca rápida (Cmd+K).
+        </span>
+        <DndErrorBoundary
+          onError={() => fallback.enableFallback("error")}
+          fallback={() => renderGrid()}
         >
-          <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
-            <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {items.map((item) => (
-                <SortableShortcutCard
-                  key={`${item.kind}-${item.id}`}
-                  item={item}
-                  onUnpin={unpin}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
+          <DndContext
+            sensors={sensors}
+            onDragEnd={handleDragEnd}
+            onDragCancel={() => fallback.recordDragOutcome("cancelled")}
+            accessibility={{
+              announcements: buildPinnedDndAnnouncements(items, announce),
+              screenReaderInstructions: pinnedScreenReaderInstructions,
+            }}
+          >
+            <SortableContext items={sortableIds} strategy={rectSortingStrategy}>
+              {renderGrid()}
+            </SortableContext>
+          </DndContext>
+        </DndErrorBoundary>
       </CardContent>
     </Card>
   );
