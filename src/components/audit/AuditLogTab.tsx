@@ -282,14 +282,15 @@ export function AuditLogTab() {
     );
   }, [page, setSearchParams]);
 
-  const hasActiveFilters =
-    actionFilter !== "all" ||
-    actorEmail !== "" ||
-    targetUserId !== "" ||
-    targetTable !== "all" ||
-    targetIdSearch !== "" ||
-    !!dateFrom ||
-    !!dateTo;
+  const activeFilterCount =
+    (actionFilter !== "all" ? 1 : 0) +
+    (actorEmail !== "" ? 1 : 0) +
+    (targetUserId !== "" ? 1 : 0) +
+    (targetTable !== "all" ? 1 : 0) +
+    (targetIdSearch !== "" ? 1 : 0) +
+    (dateFrom ? 1 : 0) +
+    (dateTo ? 1 : 0);
+  const hasActiveFilters = activeFilterCount > 0;
 
   const clearFilters = () => {
     setActionFilter("all");
@@ -412,13 +413,19 @@ export function AuditLogTab() {
             </div>
           </div>
           {hasActiveFilters && (
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">
-                {totalCount} {totalCount === 1 ? "resultado filtrado" : "resultados filtrados"}
-              </p>
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant="secondary">
+                  {activeFilterCount} {activeFilterCount === 1 ? "filtro ativo" : "filtros ativos"}
+                </Badge>
+                <p className="text-xs text-muted-foreground">
+                  Buscando em todo o histórico — {totalCount.toLocaleString("pt-BR")}{" "}
+                  {totalCount === 1 ? "evento corresponde" : "eventos correspondem"}
+                </p>
+              </div>
               <Button variant="ghost" size="sm" onClick={clearFilters}>
                 <X className="h-4 w-4 mr-1" />
-                Limpar filtros
+                Limpar todos
               </Button>
             </div>
           )}
@@ -446,7 +453,7 @@ export function AuditLogTab() {
           />
         ) : (
           <TooltipProvider delayDuration={200}>
-            <div className="overflow-x-auto">
+            <div className={`overflow-x-auto transition-opacity ${loading ? "opacity-60 cursor-wait" : ""}`}>
               <Table>
                 <TableHeader>
                   <TableRow>
