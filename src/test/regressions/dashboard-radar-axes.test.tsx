@@ -101,7 +101,7 @@ describe("Dashboard radar axes regression", () => {
     await assertNoRadarInvariantErrors(errorSpy, warnSpy);
   });
 
-  it("renders without axis-identity invariant when competencies are empty (zeroed axes fallback)", async () => {
+  it("renders without axis-identity invariant when competencies are empty (Dashboard guards radar with empty state)", async () => {
     Object.assign(mockState, {
       ...baseDashboardState,
       competencies: [],
@@ -110,13 +110,14 @@ describe("Dashboard radar axes regression", () => {
     renderWithProviders(<Dashboard />);
     await assertNoRadarInvariantErrors(errorSpy, warnSpy);
 
-    // Empty-state message should be visible alongside the zeroed radar.
+    // Dashboard short-circuits to an empty state instead of mounting the radar
+    // when there are no competencies — this is what prevents any axis-id error.
     expect(
-      await screen.findByText(/Ainda não há avaliações/i),
+      await screen.findByText(/Sem avaliações submetidas ainda/i),
     ).toBeInTheDocument();
   });
 
-  it("renders without axis-identity invariant when only 1 competency is returned (below MIN_VERTICES)", async () => {
+  it("renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay)", async () => {
     Object.assign(mockState, {
       ...baseDashboardState,
       competencies: [{ subject: "Liderança", score: 80, fullMark: 100 }],
@@ -124,5 +125,11 @@ describe("Dashboard radar axes regression", () => {
 
     renderWithProviders(<Dashboard />);
     await assertNoRadarInvariantErrors(errorSpy, warnSpy);
+
+    // With 1 competency, Dashboard renders PerformanceRadarChart which falls
+    // back to zeroed axes + an overlay message.
+    expect(
+      await screen.findByText(/Ainda não há avaliações/i),
+    ).toBeInTheDocument();
   });
 });
