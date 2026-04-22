@@ -311,13 +311,13 @@ export function RateLimitHitsTab() {
 
   const describeRL = useCallback((v: RLFilters) => {
     const items: { label: string; value: string }[] = [];
-    if (v.searchInput.trim()) items.push({ label: "Busca", value: v.searchInput.trim() });
+    if (v.searchInput.trim()) items.push({ label: "Nome ou email", value: v.searchInput.trim() });
     if (v.period !== "all") {
       const opt = PERIOD_OPTIONS.find((o) => o.value === v.period);
       items.push({ label: "Período", value: opt?.label ?? v.period });
     }
-    if (v.type !== "all") items.push({ label: "Tipo", value: v.type });
-    if (v.sinceOverride) items.push({ label: "Desde (alerta)", value: v.sinceOverride });
+    if (v.type !== "all") items.push({ label: "Tipo de notificação", value: v.type });
+    if (v.sinceOverride) items.push({ label: "Desde (link de alerta)", value: v.sinceOverride });
     return items;
   }, []);
 
