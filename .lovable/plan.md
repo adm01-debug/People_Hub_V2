@@ -1,65 +1,73 @@
 
 
-## ESLint guard: bloquear wrappers de `PolarAngleAxis`/`PolarRadiusAxis`
+## Tratamento de data vazio no Radar do Dashboard
 
-### Contexto
+### Diagnóstico
 
-`eslint.config.js` já tem 3 regras protegendo a identidade de tipo dos eixos do Recharts:
+`src/components/charts/PerformanceRadarChart.tsx` é o único Radar usado no Dashboard (`src/pages/Dashboard.tsx`) e em `Avaliacao.tsx`. Hoje o componente já tem um `FALLBACK` interno quando `data` é vazio — mas o fallback é renderizado **dentro** do mesmo `<RadarChart>`, e existe um caminho onde o componente pode receber `data=[]` durante o carregamento inicial do `useDashboard` antes do `setCompetencies` rodar.
 
-1. `no-restricted-syntax` — bloqueia `export ... from 'recharts'` dos eixos em qualquer arquivo.
-2. `no-restricted-syntax` — bloqueia `forwardRef(...)` com nome de eixo em qualquer arquivo.
-3. Override em `recharts-fixes.tsx` — bloqueia exports/declarações de eixos lá dentro.
+Cenários de risco:
+1. **`data=[]` explícito** (loading inicial): se o fallback estiver mal aplicado, `<Radar dataKey="score">` aponta para um array vazio — Recharts ainda monta os eixos sem itens, mas sem garantia de correspondência se os eixos vierem antes dos dados.
+2. **`data=undefined`** (não há prop): mesma rota do `??`, mas se o consumer passar `null`, o `??` não dispara (nullish), beleza, mas se passar `[]`, o `||` seria necessário.
+3. **`data` com items sem `subject`/`score`**: Recharts vai tentar plotar e gerar ticks vazios, podendo emitir warning de chave única.
+4. **Mudança de identidade do array entre renders** (loading→loaded): pode causar reconciliation onde Radar tenta achar eixos que ainda não montaram.
 
-Faltam **duas brechas**:
+### Solução
 
-- **Importar eixos de `@/components/charts/recharts-fixes`** (qualquer arquivo) — hoje só `CartesianGrid`/`PolarGrid` estão restritos via `no-restricted-imports` apontando para `recharts`. Se alguém adicionar `XAxis` ao `recharts-fixes` e importar de lá em outra página, nenhuma regra atual pega no consumer.
-- **Re-exports indiretos** (`export { PolarAngleAxis } from '@/components/charts/recharts-fixes'` ou `export * from '@/components/charts/recharts-fixes'`) — a regra #1 só cobre `source.value='recharts'`.
+Centralizar o noop no `PerformanceRadarChart` com 3 camadas defensivas:
+
+1. **Sanitização de input**: helper `useMemo` que retorna sempre um array válido — filtra items sem `subject` (string não-vazia) ou sem `score` numérico finito; se resultado for vazio, usa `FALLBACK`.
+2. **Renderização guardada**: se mesmo após sanitização o array final tiver `length < 3` (Radar precisa de no mínimo 3 vértices para fazer sentido visual), renderizar um `EmptyState` ao invés do chart — evita Radar degenerado.
+3. **Estabilidade de identidade**: o `useMemo` garante que enquanto o input não muda referencialmente, o array sanitizado também não muda — Recharts não precisa reconciliar eixos.
 
 ### Mudanças
 
-**Modificado: `eslint.config.js`**
+**Modificado: `src/components/charts/PerformanceRadarChart.tsx`**
 
-1. **Adicionar a `no-restricted-imports`** (bloco global, já existe apontando para `recharts`):
-   - Novo entry com `name: "@/components/charts/recharts-fixes"` + `importNames: ["PolarAngleAxis", "PolarRadiusAxis", "XAxis", "YAxis"]` + mensagem explicando que `recharts-fixes` não pode exportar eixos e que devem ser importados direto de `recharts`.
-   - Manter o entry existente para `recharts` (CartesianGrid/PolarGrid).
+1. Importar `EmptyState` de `@/components/ui/empty-state` e ícone `Radar` de `lucide-react` (ou `BarChart3` se Radar não existir).
+2. Adicionar `useMemo` para `safeData`:
+   - Se `data == null` ou não-array → `FALLBACK`.
+   - Filtrar items: `typeof item?.subject === "string" && item.subject.trim() && Number.isFinite(item?.score)`.
+   - Se filtrado vazio → `FALLBACK`.
+   - Caso contrário → array filtrado.
+3. Early return: se `safeData.length < 3`, renderizar `<EmptyState icon={Radar} title="Sem dados suficientes" description="O radar precisa de pelo menos 3 competências para ser exibido." />`.
+4. Passar `safeData` para `<RadarChart data={...}>` e `<Radar data={...}>` (consistência).
+5. Manter `FALLBACK` exportado/interno como antes (compat).
 
-2. **Adicionar selectors a `no-restricted-syntax`** (bloco global) cobrindo re-exports a partir do `recharts-fixes`:
-   - Selector: `ExportNamedDeclaration[source.value='@/components/charts/recharts-fixes'] ExportSpecifier[exported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]` — bloqueia `export { PolarAngleAxis } from '@/components/charts/recharts-fixes'`.
-   - Selector: `ExportAllDeclaration[source.value='@/components/charts/recharts-fixes']` — bloqueia `export * from '@/components/charts/recharts-fixes'` (varre tudo, perigoso).
-   - Manter os selectors existentes (recharts re-export, forwardRef wrapper, `new Date(...)`).
-
-3. **Reforçar override em `recharts-fixes.tsx`** (já existe):
-   - Adicionar selector adicional: `ImportSpecifier[imported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]` dentro de `ImportDeclaration[source.value='recharts']` — proíbe sequer importar os eixos no arquivo (não há motivo para tê-los lá; reduz tentação de wrappear).
-   - Manter os selectors existentes.
+**Modificado: `src/pages/Dashboard.tsx`** (verificar consumo, sem mudança esperada)
+- O Dashboard hoje passa `competencies` direto. Como `useDashboard` inicializa `competencies` como `[]`, o novo guard cobre. Nada a fazer no Dashboard se a prop interface não muda.
 
 ### Critérios de sucesso
 
-- Tentar `import { PolarAngleAxis } from "@/components/charts/recharts-fixes"` em qualquer arquivo → erro ESLint com mensagem clara apontando para `recharts`.
-- Tentar `export { PolarAngleAxis } from "@/components/charts/recharts-fixes"` → erro ESLint.
-- Tentar `export * from "@/components/charts/recharts-fixes"` → erro ESLint (varre tudo).
-- Tentar `import { PolarAngleAxis } from "recharts"` dentro de `recharts-fixes.tsx` → erro ESLint.
-- `npm run lint` continua passando no estado atual do código (ninguém faz nada disso hoje — verificado: `PerformanceRadarChart.tsx` e `Avaliacao.tsx` importam `PolarAngleAxis`/`PolarRadiusAxis` direto de `recharts` ✅).
-- Workflow `regressions.yml` continua verde.
-- Sem mudanças em código de produção, testes ou config Vitest.
+- Com `data={[]}` → renderiza `EmptyState`, sem warning Recharts no console.
+- Com `data={undefined}` → mesma coisa.
+- Com `data=null` → mesma coisa (sem crash).
+- Com `data=[{subject: "A", score: 80}]` (1 item) → `EmptyState` (degenerado).
+- Com 3+ items válidos → renderiza Radar normalmente, sem mudança visual em relação ao comportamento atual.
+- Items inválidos (sem `subject`, score `NaN`/`null`) são filtrados antes do Radar, sem propagar para Recharts.
+- `radar-axes.test.tsx` continua verde — o teste já cobre Avaliacao com Supabase mockado vazio (caminho do fallback).
+- Sem mudança de assinatura pública do componente.
+- Sem novo deps; sem mudanças em hooks ou na página.
 
 ### Detalhes técnicos
 
-- `no-restricted-imports` aceita múltiplos paths no array `paths` — basta adicionar segundo entry.
-- Selectors de AST do ESLint usam esquema esprima/typescript-eslint — sintaxe `[source.value='...']` é o padrão usado no resto do arquivo.
-- A regra de `import` em `recharts-fixes.tsx` precisa de exceção: o arquivo **precisa** importar `CartesianGrid` e `PolarGrid` originais para wrappear. O selector usa regex apenas para os 4 nomes de eixos, então `CartesianGrid`/`PolarGrid` continuam liberados.
-- Mensagens em português curto, alinhadas com o estilo das mensagens existentes.
+- Por que `length < 3`? Radar com 1-2 vértices vira linha/ponto degenerado e é o cenário mais comum de bug visual silencioso.
+- Sanitização com `Number.isFinite` cobre `NaN`, `Infinity`, `null`, `undefined`, strings — tudo o que pode vir de divisão por zero em `useDashboard` (`v.sum / v.count` quando `count=0`).
+- `EmptyState` já é o padrão do projeto para "sem dados" (ver `PDI.tsx`, `Treinamentos.tsx`).
+- Sem mexer em `recharts-fixes.tsx` — eixos continuam importados direto de `recharts` no `PerformanceRadarChart` (regra ESLint preservada).
 
 ### Arquivos
 
 **Modificados:**
-- `eslint.config.js` — 1 entry novo em `no-restricted-imports` global, 2 selectors novos em `no-restricted-syntax` global, 1 selector novo em override de `recharts-fixes.tsx`.
+- `src/components/charts/PerformanceRadarChart.tsx` — adicionar `useMemo` para `safeData`, early return com `EmptyState`, propagar `safeData` para `RadarChart`/`Radar`.
 
-**Sem mudanças em:** `recharts-fixes.tsx`, `PerformanceRadarChart.tsx`, `Avaliacao.tsx`, testes, workflows CI.
+**Sem mudanças em:** `Dashboard.tsx`, `useDashboard.ts`, `Avaliacao.tsx`, `recharts-fixes.tsx`, `eslint.config.js`, testes (regressão existente continua válida).
 
 ### Fora de escopo
 
-- Cobrir outros aliases do path (`./recharts-fixes`, `../charts/recharts-fixes`) — projeto usa `@/` consistentemente; se alguém burlar com path relativo, a regra de `forwardRef` global ainda pega o wrapping em si.
-- Criar regra para forçar import de `CartesianGrid`/`PolarGrid` de `recharts-fixes` (já existe via `no-restricted-imports` em `recharts`).
-- Teste unitário do ESLint config (RuleTester) — overkill; a regressão de runtime em `radar-axes.test.tsx` já cobre o impacto.
-- Migrar para Flat Config schema diferente — já está em flat config.
+- Adicionar prop `minVertices` configurável — 3 é razoável como padrão fixo.
+- Skeleton específico para o Radar enquanto `loading=true` no Dashboard — Dashboard já tem skeletons de KPI; cobrir o chart pode ser próxima iteração.
+- Animar transição EmptyState ↔ Radar quando dados chegam — overkill.
+- Aplicar mesma defesa a `EngagementPieChart`/`OKRProgressChart` — Pie/Bar toleram melhor arrays vazios; criar tarefa separada se aparecer regressão.
+- Telemetria de quantas vezes o EmptyState aparece — ruído.
 
