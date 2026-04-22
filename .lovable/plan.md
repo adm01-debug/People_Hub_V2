@@ -1,100 +1,59 @@
 
 
-## Notificação de burst com IDs dos eventos + deep link para Auditoria filtrada
+## Botão "Recarregar" + auto-reset de página ao mudar filtros na Auditoria
 
-### O que muda
+### Diagnóstico
 
-A notificação enviada por `notify_sensitive_action_burst` hoje só diz "X ações nos últimos Y minutos" e linka para `/configuracoes?tab=audit` genérico. Vamos enriquecê-la com:
+`useSecurityAuditLog` já reseta para a página 1 quando filtros mudam (efeito com `isFirstRun.current` que pula a primeira execução e depois faz `setPage(1)` em qualquer mudança de filtro). Também já expõe `reload()` que recarrega a página atual.
 
-1. **Resumo dos IDs**: até 10 primeiros `security_audit_log.id` da janela na mensagem (e o total entre parênteses se exceder 10).
-2. **Lista completa**: todos os IDs da janela passam como query param na URL para o front-end destacá-los.
-3. **Deep link**: `/configuracoes?tab=audit&actor=<actor_id>&from=<first_at>&to=<last_at>&highlight=<id1,id2,...>` — abre a aba Auditoria já filtrada pelo ator e janela exata, com as linhas relevantes destacadas.
+Faltam duas coisas em `AuditLogTab.tsx`:
 
-### 1. Migração SQL
+1. **Botão "Recarregar"** visível ao lado dos filtros, que chama `reload()` e dá feedback (spinner enquanto `loading=true` + announce de acessibilidade).
+2. **Garantia de auto-reset**: o reset já funciona via hook, mas hoje o `initialPage` vem da URL (`?auditPage=N`) e na primeira mudança de filtro o reset funciona. Vou adicionar um teste de regressão simples para travar esse comportamento.
 
-`CREATE OR REPLACE FUNCTION public.notify_sensitive_action_burst(_actor_id uuid, _count int, _window_minutes int default null)`:
-
-- Após o cooldown check, antes de montar `_msg`, seleciona os IDs da janela:
-  ```sql
-  SELECT array_agg(id ORDER BY created_at), min(created_at), max(created_at)
-    INTO _ids, _first_at, _last_at
-    FROM public.security_audit_log
-   WHERE actor_id = _actor_id
-     AND action IN ('role_granted','role_revoked','feedback_deleted','profile_updated_by_other')
-     AND created_at >= now() - make_interval(mins => _w)
-     AND created_at <= now();
-  ```
-- Monta `_ids_preview text` com os primeiros 10 IDs (truncados a 8 chars) separados por vírgula; se `array_length(_ids,1) > 10`, sufixo `... (+N mais)`.
-- Mensagem nova:
-  ```
-  O usuário <name> executou <count> ações sensíveis nos últimos <w> minutos.
-  Eventos: <id1>, <id2>, ... (+N mais)
-  ```
-- Link novo (ISO sem ms para URL limpa):
-  ```
-  /configuracoes?tab=audit&actor=<actor_id>&from=<first_at>&to=<last_at>&highlight=<id1,id2,...>
-  ```
-  Limita `highlight` a 50 IDs para não estourar URL (se houver mais, o filtro `actor + from + to` já cobre).
-
-Sem mudança em assinatura, RLS, cooldown ou retorno — só conteúdo da notificação.
-
-### 2. Front-end — `AuditLogTab` lê params da URL
-
-**`src/hooks/useSecurityAuditLog.ts`**: adicionar opções `actor` (filtro por `actor_id`), `from`, `to`, `highlightIds` se ainda não existirem (verificar; senão, expor via opções do hook).
+### Mudanças
 
 **`src/components/audit/AuditLogTab.tsx`**:
-- `useSearchParams` para ler `actor`, `from`, `to`, `highlight`.
-- Aplicar como filtros iniciais ao montar (e em mudanças de URL).
-- Para cada linha cujo `id` está em `highlightIds`, aplicar classe `bg-warning/10 border-l-2 border-warning` e `data-highlighted="true"`.
-- Banner discreto no topo quando há filtros vindos da URL: "Filtrando por alerta de burst — N eventos destacados. [Limpar filtros]".
+- Importar ícone `RefreshCw` (já está importado).
+- Desestruturar `reload` do hook `useSecurityAuditLog` (já é retornado, só precisa expor).
+- Adicionar `<Button variant="outline" size="sm">` ao lado do botão "Limpar filtros" (ou abaixo do bloco de filtros, alinhado à direita) com:
+  - Ícone `RefreshCw` com `animate-spin` quando `loading=true`.
+  - `onClick` chama `reload()` + `announce("Auditoria recarregada")` via `useAnnounce`.
+  - `aria-label="Recarregar auditoria"`.
+  - `disabled={loading}`.
 
-**Configurações**: `src/pages/Configuracoes.tsx` já trata `?tab=audit` — sem mudança.
-
-### 3. Edge function — sem mudança
-
-`notify-sensitive-action-bursts` continua chamando `notify_sensitive_action_burst(actor, count, window)`. Toda a lógica de IDs+link fica server-side.
-
-### 4. Testes
-
-**Atualizar `supabase/functions/notify-sensitive-action-bursts/index.test.ts`**:
-- T2 ganha asserção extra: notificação criada contém `link LIKE '%actor=<actor>%'` e `link LIKE '%highlight=%'`.
-- Novo T13: 7 ações → mensagem contém `(+0 mais)` ou os 7 IDs (preview ≤ 10), e `highlight` na URL contém todos.
-- Novo T14: 60 ações (acima do cap de 50 no highlight) → URL trunca highlight a 50 IDs mas mantém `actor+from+to` completos.
+**`src/test/regressions/audit-log-reload-and-reset.test.tsx`** (novo):
+- Renderiza `AuditLogTab` com mock de `supabase.rpc`.
+- Cenário 1: navega para página 3 → muda `actionFilter` → assert que próxima chamada de `get_security_audit_log` usa `_offset: 0`.
+- Cenário 2: clica no botão "Recarregar" → assert que `supabase.rpc` é chamado novamente com os mesmos params.
 
 ### Mudanças de arquivos
 
-**Migração SQL única:**
-- `CREATE OR REPLACE FUNCTION notify_sensitive_action_burst` com IDs + link enriquecido.
-
 **Modificados:**
-- `src/components/audit/AuditLogTab.tsx` — leitura de params + highlight de linhas.
-- `src/hooks/useSecurityAuditLog.ts` — suportar `actor`, `from`, `to` se faltarem.
-- `supabase/functions/notify-sensitive-action-bursts/index.test.ts` — asserções de link + 2 testes novos.
+- `src/components/audit/AuditLogTab.tsx` — botão "Recarregar" + announce.
 
-**Sem mudanças em:** edge function, RLS, settings, types gerados.
+**Novos:**
+- `src/test/regressions/audit-log-reload-and-reset.test.tsx` — regressão.
+
+**Sem mudanças em:** hook `useSecurityAuditLog` (já tem `reload` e auto-reset), RPC, edge function, migrações.
 
 ### Critérios de sucesso
 
-- Disparar burst de 5 ações cria notificação cuja mensagem mostra preview de IDs.
-- Clicar na notificação abre `/configuracoes?tab=audit` já filtrado pelo ator e janela, com as 5 linhas destacadas visualmente.
-- Burst de 15 ações: mensagem mostra primeiros 10 IDs + "(+5 mais)"; URL highlight tem 15 IDs.
-- Burst de 80 ações: URL highlight tem 50 IDs, mas filtro `actor+from+to` retorna todos os 80 e o usuário vê todos (50 destacados, 30 só dentro do filtro).
-- T2/T13/T14 passam.
-- Sem regressão no cooldown nem na detecção.
+- Aba Auditoria mostra botão "Recarregar" com ícone girando enquanto carrega.
+- Clicar no botão refaz a query e anuncia "Auditoria recarregada" via live region.
+- Mudar qualquer filtro (ação, ator, target, período, tabela) volta para página 1 automaticamente, mesmo estando em página 5.
+- Botão fica desabilitado enquanto `loading=true` para evitar duplo clique.
+- Teste de regressão garante reset + reload.
 
 ### Detalhes técnicos
 
-- IDs truncados na mensagem (8 chars) só para legibilidade; URL leva UUIDs completos.
-- `highlight` cap de 50 evita URLs > 2KB (50 UUIDs = ~1850 chars + outros params).
-- `from`/`to` em ISO 8601 UTC; `AuditLogTab` já usa o mesmo formato dos outros filtros.
-- Não criamos coluna nova em `security_alerts` (não existe ainda nesta iteração) — a info vive na própria notificação.
-- Highlight aplica só visual (classe CSS + scroll-into-view do primeiro highlighted no mount); filtros `actor/from/to` é que reduzem o resultset.
+- Reuso do `useAnnounce` para acessibilidade — segue padrão de outras mutações.
+- O reset para página 1 já existe em `useSecurityAuditLog.ts` (linhas 60-67) — não precisa tocar; só validar com teste.
+- Botão posicionado logo após "Limpar filtros" na barra de ações dos filtros.
 
 ### Fora de escopo
 
-- Persistir os IDs em uma coluna `security_alerts.event_ids` — a tabela `security_alerts` ainda não existe (entrega futura aprovada mas não implementada). Quando vier, migra essa info para lá.
-- Acknowledge/dismiss da notificação ou do alerta.
-- Export CSV dos eventos do burst.
-- Email/SMS além do in-app.
-- Highlight persistente (após reload sem URL params).
+- Auto-refresh periódico (polling).
+- Realtime via Supabase channel para `security_audit_log` (volume alto, custo desnecessário).
+- Atalho de teclado para recarregar.
 
