@@ -399,7 +399,10 @@ export function PinnedShortcuts() {
           />
         )}
         <span id="dashboard-pinned-instructions" className="sr-only">
-          Use o menu de ações ou os botões de seta para reordenar este favorito.
+          Para reordenar pelo teclado: com o card focado, use Alt+Seta para cima ou para baixo
+          para mover uma posição, Alt+Home para o topo e Alt+End para o final. Alternativamente,
+          pressione Tab até o ícone de arrasto e use Espaço ou Enter para iniciar, Setas para mover
+          e Espaço novamente para confirmar. O menu de ações também oferece os mesmos comandos.
           O modo de reordenação é compartilhado com a busca rápida (Cmd+K).
         </span>
         <DndErrorBoundary
