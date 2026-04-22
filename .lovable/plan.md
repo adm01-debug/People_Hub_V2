@@ -1,77 +1,112 @@
 
 
-## Filtros server-side na Auditoria de Segurança
+## Resumo textual de mudanças no modal de Detalhes da Auditoria
 
-A aba **Configurações → Auditoria → Auditoria de Segurança** já tem 5 filtros UI (ação, ator-email, usuário-alvo, data de/até), mas eles operam **apenas sobre a página atual de 25 registros** — o que dá a falsa impressão de "vazio" quando o que você procura está em outra página. Falta também filtro por **tabela-alvo** (`target_table`) e **ID do registro** (`target_id`).
-
-Esta iteração move todos os filtros para o servidor (RPC) e adiciona os dois que faltam.
+Hoje o modal mostra **Antes** e **Depois** como JSON cru lado a lado. Para entender o que mudou, o admin precisa comparar os dois objetos visualmente. Esta iteração adiciona um **resumo legível** acima dos JSONs, listando cada campo alterado no formato "Campo: valor antigo → valor novo".
 
 ### Como funciona
 
-A RPC `get_security_audit_log` passa a aceitar 7 parâmetros opcionais. A UI envia os valores atuais a cada mudança (com debounce de 300ms para os inputs de texto), e o `total_count` retornado já reflete o conjunto filtrado — então a paginação fica coerente.
+Um utilitário puro `diffAuditPayload(old, new)` percorre as chaves de ambos os objetos e produz uma lista de mudanças tipadas:
 
-```text
-UI filtros  →  useSecurityAuditLog (debounce + reset page=1)
-              →  RPC get_security_audit_log(action, actor, target_table, target_id, target_user, date_from, date_to)
-                  →  WHERE l.action = ... AND l.target_table ILIKE ... AND l.created_at BETWEEN ...
-```
+- `added` — chave só existe no `new_data`
+- `removed` — chave só existe no `old_data`
+- `changed` — existe em ambos com valores diferentes
+- (chaves iguais são omitidas)
+
+Cada item vira uma linha no modal, com label amigável (PT-BR) para campos conhecidos e fallback para o nome técnico nos demais. Valores são formatados conforme o tipo (string, boolean, null, objeto/array → JSON inline curto).
 
 ### Mudanças
 
-**1. Migração SQL — `get_security_audit_log`**
+**1. Novo arquivo — `src/lib/auditDiff.ts`**
 
-Adicionar parâmetros opcionais (defaults `null`/vazio mantêm comportamento atual):
+Exporta:
 
-- `_action text default null` — match exato (ou `null` = todas).
-- `_actor_search text default null` — `ILIKE '%term%'` em `pa.email` OR `pa.full_name` OR `l.actor_email`.
-- `_target_table text default null` — match exato.
-- `_target_id_search text default null` — `l.target_id::text ILIKE 'term%'` (UUID parcial).
-- `_target_user_search text default null` — `ILIKE '%term%'` em `pt.email` OR `pt.full_name` OR `l.target_user_id::text`.
-- `_date_from timestamptz default null` — `l.created_at >= _date_from`.
-- `_date_to timestamptz default null` — `l.created_at <= _date_to`.
+```ts
+type AuditChange =
+  | { kind: 'added'; key: string; label: string; newValue: unknown }
+  | { kind: 'removed'; key: string; label: string; oldValue: unknown }
+  | { kind: 'changed'; key: string; label: string; oldValue: unknown; newValue: unknown };
 
-Filtros combinam com `AND`. `total_count` continua via `COUNT(*) OVER()` sobre o conjunto filtrado. Sem mudança de retorno, RLS ou `SECURITY DEFINER`.
+function diffAuditPayload(oldData: unknown, newData: unknown): AuditChange[]
+function formatAuditValue(value: unknown): string
+function getFieldLabel(key: string): string
+```
 
-**2. Hook — `src/hooks/useSecurityAuditLog.ts`**
+- Trata `old`/`new` como `Record<string, unknown>` quando ambos são objetos planos; se um deles for `null`/array/primitivo, devolve uma única mudança no nível raiz.
+- Comparação de igualdade: `JSON.stringify(a) === JSON.stringify(b)` para cobrir objetos/arrays aninhados sem dependência externa.
+- `formatAuditValue`:
+  - `null`/`undefined` → `"—"`
+  - `boolean` → `"Sim"`/`"Não"`
+  - `string` → entre aspas, truncada em 80 chars com "…"
+  - `number` → toString
+  - objetos/arrays → `JSON.stringify` truncado em 80 chars
+- `getFieldLabel` — mapa estático com os campos mais comuns nas tabelas auditadas hoje:
+  - `role` → "Papel"
+  - `user_id` → "Usuário"
+  - `is_public` → "Público"
+  - `message` → "Mensagem"
+  - `type` → "Tipo"
+  - `full_name` → "Nome"
+  - `email` → "E-mail"
+  - `manager_id` → "Gestor"
+  - `job_title` → "Cargo"
+  - `department` → "Departamento"
+  - `avatar_url` → "Avatar"
+  - Fallback: o próprio `key` em `font-mono`.
 
-- Nova interface `UseSecurityAuditLogOptions` com `pageSize`, `action`, `actorSearch`, `targetTable`, `targetIdSearch`, `targetUserSearch`, `dateFrom`, `dateTo` (ISO strings).
-- Repassar todos como `_action`, `_actor_search`, etc. para a RPC.
-- `useEffect` que reseta `page` para 1 quando qualquer filtro muda (mesmo padrão de `useRateLimitHits`).
+**2. Novo arquivo — `src/lib/__tests__/auditDiff.test.ts`**
+
+Casos:
+- `old` e `new` ambos `null` → lista vazia.
+- Mesmo objeto → lista vazia.
+- Campo alterado → 1 entrada `changed` com valores corretos.
+- Chave nova no `new` → entrada `added`.
+- Chave removida → entrada `removed`.
+- Boolean false→true → labels "Não"/"Sim".
+- Valor longo truncado em 80 chars.
+- `old=null` + `new={...}` (insert/grant) → todas as chaves como `added`.
 
 **3. UI — `src/components/audit/AuditLogTab.tsx`**
 
-- Remover `useMemo`/`filtered` (filtragem agora é server-side; usa `entries` direto).
-- Adicionar estados novos: `targetTable` (NativeSelect) e `targetIdSearch` (Input).
-- Adicionar debounce de 300ms para os 3 inputs de texto (ator, usuário-alvo, target-id) antes de mandar pro hook — evita uma RPC por tecla.
-- Lista de tabelas no select é estática (whitelist das tabelas que aparecem em audit hoje):
-  - Todas as tabelas
-  - `user_roles` — Papéis
-  - `feedbacks` — Feedbacks
-  - `profiles` — Perfis
-- Layout: ampliar o grid para acomodar o novo select (linha 1: Ação, Ator, Tabela-alvo, ID do registro; linha 2: Usuário-alvo, De, Até).
-- Converter `dateFrom`/`dateTo` para ISO via `startOfDay`/`endOfDay` antes de enviar (mantém semântica atual).
-- O contador hoje diz "X de Y nesta página" — substituir por "X resultados filtrados" usando `totalCount` direto, já que o filtro agora é global.
+No bloco do `<Dialog>`, **acima** do grid "Antes/Depois", adicionar uma seção "Resumo das mudanças":
+
+```text
+Resumo das mudanças
+  • Papel: "user" → "admin"
+  • Público: Sim → Não
+  • [N] campos alterados
+```
+
+- Computar `changes = useMemo(() => selected ? diffAuditPayload(selected.old_data, selected.new_data) : [], [selected])`.
+- Se `changes.length === 0` (ambos vazios, ou caso raro onde JSONs são iguais): mostrar texto cinza "Sem alterações de campos detectadas — veja os payloads abaixo".
+- Renderizar como `<ul>` com até 8 itens visíveis; se >8, mostrar os primeiros 8 e um `<details>` "Ver mais (N)" com o restante.
+- Cada linha:
+  - `added` — badge verde "+" + label + ` ${formatAuditValue(newValue)}`
+  - `removed` — badge vermelho "−" + label + ` ${formatAuditValue(oldValue)}`
+  - `changed` — label + ` ${formatAuditValue(oldValue)} → ${formatAuditValue(newValue)}` (seta `→` em cor neutra; valores em `<code>`)
+- Manter os blocos JSON Antes/Depois logo abaixo (alguns admins ainda querem o detalhe completo).
 
 ### Critérios de sucesso
 
-- Filtrar por ação `feedback_deleted` mostra **todos** os feedbacks excluídos do banco, não só os que estavam na página atual.
-- Filtrar por `target_table = user_roles` mostra apenas eventos de papel concedido/revogado.
-- Colar UUID parcial (`a1b2c3d4`) em **ID do registro** filtra pelo `target_id` correspondente.
-- Combinar "Ação = Papel concedido" + "De = ontem" funciona no servidor; paginação reflete o total filtrado.
-- "Limpar filtros" volta tudo ao estado inicial e mostra o conjunto completo.
-- Inputs de texto não disparam RPC a cada tecla (debounce 300ms).
-- Valores ausentes/`null` mantêm comportamento atual (sem regressão).
+- Ao clicar no olho de um evento `role_granted`, o resumo mostra "Papel: — → admin" (antes vazio, depois com role).
+- Ao clicar num `profile_updated_by_other` que mudou só `job_title`, aparece exatamente uma linha "Cargo: …antigo… → …novo…", sem ruído de campos iguais.
+- Eventos `feedback_deleted` (apenas `old_data`) listam todos os campos como removidos.
+- Campos sem label conhecido aparecem com a chave técnica em `font-mono` — sem quebrar.
+- Strings longas são truncadas em 80 chars com "…"; o JSON completo continua disponível abaixo.
+- Sem regressão visual nos blocos Antes/Depois existentes.
+- Testes unitários cobrem cada `kind` e o caso "sem mudanças".
 
 ### Detalhes técnicos
 
-- Sem novos índices: `security_audit_log` é pequeno (eventos sensíveis raros) e `created_at DESC` já tem índice implícito por padrão. Se o volume crescer, adicionar `idx_sal_action`, `idx_sal_target_table` numa iteração futura.
-- `target_id` filtra por prefixo (`ILIKE 'term%'`) em vez de match exato, para aceitar UUID parcial igual aos outros campos.
-- Whitelist de tabelas é hard-coded na UI (3 tabelas conhecidas hoje). Se uma nova tabela passar a gerar audit, basta adicionar uma entrada — a RPC aceita qualquer string.
+- Lógica 100% pura em `src/lib/auditDiff.ts` — sem chamadas de banco, sem deps novas.
+- Comparação por `JSON.stringify` é suficiente: payloads são pequenos (linhas de tabela) e a ordem de chaves no `jsonb` do Postgres é estável dentro de uma mesma versão.
+- O mapa de labels é hard-coded; se uma nova tabela passar a aparecer na auditoria, o fallback `font-mono` evita quebras enquanto o mapa não é atualizado.
+- Sem mudanças em RPC, hook, schema ou índices.
 
 ### Fora de escopo
 
-- Persistir filtros na URL (próxima iteração, se útil para compartilhar links).
-- Filtro multi-seleção de ações.
-- Exportar CSV do conjunto filtrado.
-- Mostrar contagem de eventos por tipo (ex.: "12 papéis concedidos no período").
+- Diff visual estilo "code review" (linhas verdes/vermelhas no JSON).
+- Diff profundo dentro de objetos aninhados (mostraria só a chave de topo alterada).
+- Tradução de valores enum (ex.: `'admin'` → "Administrador") — exibimos o valor cru por enquanto.
+- Copiar resumo para clipboard.
 
