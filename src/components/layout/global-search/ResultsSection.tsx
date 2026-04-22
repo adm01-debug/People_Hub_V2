@@ -38,6 +38,9 @@ export function ResultsSection({
   onTogglePin,
   isPinned,
   hasPrecedingSection,
+  atLimit = false,
+  onManagePinned,
+  onViewPinned,
 }: ResultsSectionProps) {
   if (!data) return null;
 
