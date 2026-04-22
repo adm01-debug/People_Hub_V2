@@ -115,7 +115,7 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
           );
         }}
         aria-label={`Buscar itens similares a ${item.label}`}
-        className="absolute right-8 top-1 h-6 w-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+        className="absolute right-8 top-1 h-6 w-6 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
       >
         <Search className="h-3.5 w-3.5" />
       </Button>
@@ -129,7 +129,7 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
           onUnpin(item.id, item.kind);
         }}
         aria-label={`Desafixar ${item.label}`}
-        className="absolute right-1 top-1 h-6 w-6 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
+        className="absolute right-1 top-1 h-6 w-6 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
       >
         <X className="h-3.5 w-3.5" />
       </Button>
