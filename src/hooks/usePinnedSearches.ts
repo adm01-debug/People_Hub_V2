@@ -388,11 +388,13 @@ if (typeof window !== "undefined") {
     // current state and only flip the badge to "error" — don't blow away
     // good local state because another tab wrote garbage.
     if (e.newValue !== null && e.newValue !== "") {
-      const parsed = parseRawPinned(e.newValue, `${STORAGE_KEY} (storage-event)`);
-      if (!parsed) {
+      const outcome = parseRawPinned(e.newValue, `${STORAGE_KEY} (storage-event)`);
+      if (outcome.kind === "corrupt") {
         setSyncState({ status: "error", lastSyncSource: "storage-event" });
         return;
       }
+      // "future" or "ok" → fall through to refreshFromStorage which re-reads
+      // and will treat future as empty without removing the key.
     }
     refreshFromStorage("storage-event");
   });
