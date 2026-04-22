@@ -219,6 +219,51 @@ function buildPageList(current: number, total: number): (number | "ellipsis")[] 
   return pages;
 }
 
+const STORAGE_KEY = "audit-log:filters:v1";
+
+type PersistedFilters = {
+  actionFilter: string;
+  actorEmail: string;
+  targetUserId: string;
+  targetTable: string;
+  targetIdSearch: string;
+  dateFrom: string | null; // ISO date string
+  dateTo: string | null;
+};
+
+const DEFAULT_FILTERS: PersistedFilters = {
+  actionFilter: "all",
+  actorEmail: "",
+  targetUserId: "",
+  targetTable: "all",
+  targetIdSearch: "",
+  dateFrom: null,
+  dateTo: null,
+};
+
+const isStr = (v: unknown): v is string => typeof v === "string";
+const isStrOrNull = (v: unknown): v is string | null => v === null || typeof v === "string";
+
+function loadPersistedFilters(): PersistedFilters {
+  if (typeof window === "undefined") return DEFAULT_FILTERS;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_FILTERS;
+    const parsed = JSON.parse(raw) as Partial<PersistedFilters>;
+    return {
+      actionFilter: isStr(parsed.actionFilter) ? parsed.actionFilter : DEFAULT_FILTERS.actionFilter,
+      actorEmail: isStr(parsed.actorEmail) ? parsed.actorEmail : DEFAULT_FILTERS.actorEmail,
+      targetUserId: isStr(parsed.targetUserId) ? parsed.targetUserId : DEFAULT_FILTERS.targetUserId,
+      targetTable: isStr(parsed.targetTable) ? parsed.targetTable : DEFAULT_FILTERS.targetTable,
+      targetIdSearch: isStr(parsed.targetIdSearch) ? parsed.targetIdSearch : DEFAULT_FILTERS.targetIdSearch,
+      dateFrom: isStrOrNull(parsed.dateFrom) ? parsed.dateFrom : DEFAULT_FILTERS.dateFrom,
+      dateTo: isStrOrNull(parsed.dateTo) ? parsed.dateTo : DEFAULT_FILTERS.dateTo,
+    };
+  } catch {
+    return DEFAULT_FILTERS;
+  }
+}
+
 function useDebounced<T>(value: T, delay = 300): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
