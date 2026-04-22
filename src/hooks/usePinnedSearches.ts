@@ -3,11 +3,9 @@ import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { buildStorageKey, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
 import {
   flushPush,
-  isServerSyncActive,
   schedulePush,
   startServerSync,
   type ServerSyncSource,
-  type ServerSyncStatus,
 } from "@/hooks/pinned/serverSync";
 
 const STORAGE_KEY = buildStorageKey("pinnedSearches");
