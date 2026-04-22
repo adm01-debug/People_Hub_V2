@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { PinEmployeeButton } from "@/components/pinned/PinEmployeeButton";
 import type { FeedbackWithRelations, FeedbackType } from "@/hooks/useFeedbacks";
 
 const TYPE_META: Record<FeedbackType, { label: string; icon: typeof ThumbsUp; cls: string }> = {
@@ -33,7 +34,7 @@ export function FeedbackCard({
   const reacted = feedback.reactions.some((r) => r.user_id === user?.id);
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-shadow">
+    <Card className="group shadow-card hover:shadow-lg transition-shadow">
       <CardContent className="p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -54,10 +55,13 @@ export function FeedbackCard({
               )}
             </div>
           </div>
-          <Badge variant="outline" className={meta.cls}>
-            <Icon className="h-3 w-3 mr-1" />
-            {meta.label}
-          </Badge>
+          <div className="flex items-center gap-1">
+            <PinEmployeeButton employeeName={feedback.to?.full_name} />
+            <Badge variant="outline" className={meta.cls}>
+              <Icon className="h-3 w-3 mr-1" />
+              {meta.label}
+            </Badge>
+          </div>
         </div>
 
         <p className="text-sm leading-relaxed whitespace-pre-wrap">{feedback.message}</p>
