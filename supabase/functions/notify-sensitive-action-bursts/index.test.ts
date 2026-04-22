@@ -289,6 +289,78 @@ Deno.test("T10: idempotência — 2 execuções <60s não duplicam", async () =>
   await cleanupActor(actor);
 });
 
+async function setSettings(
+  threshold: number,
+  windowMinutes: number,
+  cooldownMinutes: number,
+) {
+  const res = await pgRest(
+    `security_alert_settings?alert_type=eq.sensitive_action_burst`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        threshold,
+        window_minutes: windowMinutes,
+        cooldown_minutes: cooldownMinutes,
+      }),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(`setSettings failed: ${res.status} ${await res.text()}`);
+  }
+  await res.text();
+}
+
+async function clearCooldown(actorId: string) {
+  await pgRest(
+    `security_alert_last_fired?actor_id=eq.${actorId}&alert_type=eq.sensitive_action_burst`,
+    { method: "DELETE" },
+  ).then((r) => r.text());
+}
+
+Deno.test("T11: settings com threshold=3 — dispara com 3 ações", async () => {
+  await setSettings(3, 10, 30);
+  const actor = crypto.randomUUID();
+  await seedAuditEvents(actor, [
+    { action: "role_granted", minutesAgo: 5 },
+    { action: "role_revoked", minutesAgo: 4 },
+    { action: "feedback_deleted", minutesAgo: 3 },
+  ]);
+  const { status } = await callFunction();
+  assertEquals(status, 200);
+  const notifs = await countNotificationsForActor(actor);
+  assert(notifs >= 1, `threshold=3 deveria disparar com 3 ações, recebi ${notifs}`);
+  await cleanupActor(actor);
+  await clearCooldown(actor);
+  await setSettings(5, 10, 30);
+});
+
+Deno.test("T12: cooldown=30min bloqueia segunda execução", async () => {
+  await setSettings(5, 10, 30);
+  const actor = crypto.randomUUID();
+  await clearCooldown(actor);
+  await seedAuditEvents(actor, [
+    { action: "role_granted", minutesAgo: 5 },
+    { action: "role_granted", minutesAgo: 4 },
+    { action: "role_granted", minutesAgo: 3 },
+    { action: "role_granted", minutesAgo: 2 },
+    { action: "role_granted", minutesAgo: 1 },
+  ]);
+  const r1 = await callFunction();
+  assertEquals(r1.status, 200);
+  const after1 = await countNotificationsForActor(actor);
+  assert(after1 >= 1, "primeira execução deveria notificar");
+
+  // Segunda execução imediata: cooldown ativo, sem novas notificações
+  const r2 = await callFunction();
+  assertEquals(r2.status, 200);
+  const after2 = await countNotificationsForActor(actor);
+  assertEquals(after2, after1, "cooldown deveria bloquear segunda notificação");
+
+  await cleanupActor(actor);
+  await clearCooldown(actor);
+});
+
 // Final cleanup garantia (caso algum teste falhe)
 Deno.test({
   name: "cleanup",
