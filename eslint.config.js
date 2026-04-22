@@ -71,6 +71,7 @@ export default tseslint.config(
     // recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them.
     files: ["src/components/charts/recharts-fixes.tsx"],
     rules: {
+      "no-restricted-imports": "off",
       "no-restricted-syntax": [
         "error",
         {
