@@ -212,11 +212,22 @@ export function useDashboard() {
         .select("id", { count: "exact", head: true })
         .eq("evaluator_id", uid)
         .in("status", ["pending", "in_progress"]),
-      supabase
-        .from("evaluation_ratings")
-        .select("rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status)")
-        .eq("evaluation.evaluee_id", uid)
-        .eq("evaluation.status", "submitted"),
+      (() => {
+        let q = supabase
+          .from("evaluation_ratings")
+          .select(
+            "rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status, submitted_at)",
+          )
+          .eq("evaluation.evaluee_id", uid)
+          .eq("evaluation.status", "submitted");
+        if (competenciesPeriod !== "all") {
+          const cutoff = new Date(
+            Date.now() - competenciesPeriod * 24 * 3600 * 1000,
+          ).toISOString();
+          q = q.gte("evaluation.submitted_at", cutoff);
+        }
+        return q;
+      })(),
       supabase
         .from("climate_surveys")
         .select("id")
