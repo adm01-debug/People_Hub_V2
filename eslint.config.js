@@ -32,6 +32,14 @@ export default tseslint.config(
           message: "Do not wrap Recharts axes in forwardRef — parents (e.g. <Radar>) locate axes by type identity. Use them directly from 'recharts'.",
         },
         {
+          selector: "ExportNamedDeclaration[source.value='@/components/charts/recharts-fixes'] ExportSpecifier[exported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]",
+          message: "Não re-exporte eixos do Recharts (PolarAngleAxis/PolarRadiusAxis/XAxis/YAxis) a partir de '@/components/charts/recharts-fixes'. Importe direto de 'recharts' — wrappers quebram a identidade de tipo e causam invariant no <Radar>.",
+        },
+        {
+          selector: "ExportAllDeclaration[source.value='@/components/charts/recharts-fixes']",
+          message: "Não use `export * from '@/components/charts/recharts-fixes'` — pode propagar wrappers de eixos sem querer. Importe nomes específicos (CartesianGrid/PolarGrid) explicitamente.",
+        },
+        {
           selector: "NewExpression[callee.name='Date'][arguments.length=1] > MemberExpression.arguments[property.name=/^(start_date|end_date|due_date)$/]",
           message: "Não use `new Date(x.start_date|end_date|due_date)` — colunas Postgres `date` (YYYY-MM-DD) sofrem shift de fuso. Use `parseLocalDate(x.start_date)` de `@/lib/dates`.",
         },
@@ -48,6 +56,11 @@ export default tseslint.config(
               name: "recharts",
               importNames: ["CartesianGrid", "PolarGrid"],
               message: "Import CartesianGrid/PolarGrid from '@/components/charts/recharts-fixes' instead — the wrappers silence the React 'Function components cannot be given refs' warning. Axes (XAxis/YAxis/PolarAngleAxis/PolarRadiusAxis) must still be imported directly from 'recharts'.",
+            },
+            {
+              name: "@/components/charts/recharts-fixes",
+              importNames: ["PolarAngleAxis", "PolarRadiusAxis", "XAxis", "YAxis"],
+              message: "recharts-fixes NÃO deve exportar eixos. Importe PolarAngleAxis/PolarRadiusAxis/XAxis/YAxis direto de 'recharts' — wrappers (forwardRef) quebram a identidade de tipo e causam 'Specifying a(n) angleAxisId requires a corresponding angleAxisId on the targeted graphical component Radar'.",
             },
           ],
         },
@@ -67,6 +80,10 @@ export default tseslint.config(
         {
           selector: "VariableDeclarator[id.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]",
           message: "recharts-fixes must NEVER define wrappers for Recharts axes. See file JSDoc.",
+        },
+        {
+          selector: "ImportDeclaration[source.value='recharts'] ImportSpecifier[imported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]",
+          message: "recharts-fixes must NEVER import Recharts axes — there is no valid reason to have them here, and importing tempts wrapping. Axes must be used directly from 'recharts' at the call site.",
         },
       ],
     },
