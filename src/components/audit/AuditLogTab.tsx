@@ -540,8 +540,18 @@ export function AuditLogTab() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {entries.map((e) => (
-                    <TableRow key={e.id}>
+                  {entries.map((e, idx) => {
+                    const isHighlighted = highlightIds.has(e.id);
+                    const isFirstHighlighted =
+                      isHighlighted &&
+                      entries.findIndex((x) => highlightIds.has(x.id)) === idx;
+                    return (
+                      <TableRow
+                        key={e.id}
+                        ref={isFirstHighlighted ? firstHighlightRef : undefined}
+                        data-highlighted={isHighlighted ? "true" : undefined}
+                        className={isHighlighted ? "bg-warning/10 border-l-2 border-l-warning" : undefined}
+                      >
                       <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                         {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
                       </TableCell>
