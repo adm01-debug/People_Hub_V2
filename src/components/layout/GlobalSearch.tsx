@@ -492,7 +492,7 @@ export function GlobalSearch() {
               <>
                 {`Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
                   showPinned && pinnedItems.length >= 2 ? " · Alt+↑↓ reordenar fixados" : ""
-                }`}
+                }${showPinned ? " · Shift+Del limpar fixados" : ""}`}
                 {atLimit && (
                   <span className="ml-1 text-amber-600 dark:text-amber-400">
                     {` · ${shortcut.includes("⌘") ? "⌘" : "Ctrl"}+Shift+P gerenciar fixados`}
