@@ -29,6 +29,12 @@ export interface ClearFiltersActionProps<T> {
   triggerLabel?: string;
   triggerVariant?: "ghost" | "outline";
   className?: string;
+  /**
+   * Optional list of localStorage keys this view owns. They are removed
+   * after `onClear()` runs and surfaced in the toast/modal so the user
+   * sees exactly what was wiped from this device.
+   */
+  clearedStorageKeys?: string[];
 }
 
 const UNDO_DURATION_MS = 8000;
@@ -41,6 +47,40 @@ function formatDescription(items: ActiveFilterDescription[]): string {
   return overflow > 0 ? `${text} (+${overflow} mais)` : text;
 }
 
+function formatStorageKeysLine(keys: string[]): string | null {
+  const present =
+    typeof window === "undefined"
+      ? keys
+      : keys.filter((k) => {
+          try {
+            return window.localStorage.getItem(k) !== null;
+          } catch {
+            return false;
+          }
+        });
+  if (present.length === 0) return null;
+  const visible = present.slice(0, 3);
+  const overflow = present.length - visible.length;
+  const text = visible.join(", ");
+  return overflow > 0 ? `${text} (+${overflow} mais)` : text;
+}
+
+function removeStorageKeys(keys: string[]): string[] {
+  if (typeof window === "undefined") return [];
+  const removed: string[] = [];
+  for (const key of keys) {
+    try {
+      if (window.localStorage.getItem(key) !== null) {
+        window.localStorage.removeItem(key);
+        removed.push(key);
+      }
+    } catch {
+      // ignore quota / private mode
+    }
+  }
+  return removed;
+}
+
 export function ClearFiltersAction<T>({
   current,
   describe,
@@ -50,6 +90,7 @@ export function ClearFiltersAction<T>({
   triggerLabel = "Limpar filtros",
   triggerVariant = "ghost",
   className,
+  clearedStorageKeys,
 }: ClearFiltersActionProps<T>) {
   const announce = useAnnounce();
   const [open, setOpen] = useState(false);
@@ -62,8 +103,22 @@ export function ClearFiltersAction<T>({
     snapshotRef.current = current;
     onClear();
 
-    const description = formatDescription(items);
-    announce(`Filtros limpos. ${description}`);
+    const removedKeys = clearedStorageKeys ? removeStorageKeys(clearedStorageKeys) : [];
+
+    const filtersLine = formatDescription(items);
+    const storageLine =
+      removedKeys.length > 0
+        ? `Removido do navegador: ${
+            removedKeys.slice(0, 3).join(", ") +
+            (removedKeys.length > 3 ? ` (+${removedKeys.length - 3} mais)` : "")
+          }`
+        : null;
+
+    const description = storageLine ? `${filtersLine}\n${storageLine}` : filtersLine;
+    const announcement = storageLine
+      ? `Filtros limpos. ${filtersLine}. ${storageLine}.`
+      : `Filtros limpos. ${filtersLine}`;
+    announce(announcement);
 
     toast.success("Filtros limpos", {
       description,
@@ -79,7 +134,7 @@ export function ClearFiltersAction<T>({
         },
       },
     });
-  }, [current, describe, onClear, onRestore, announce]);
+  }, [current, describe, onClear, onRestore, announce, clearedStorageKeys]);
 
   const handleTriggerClick = (e: MouseEvent<HTMLButtonElement>) => {
     if (e.shiftKey) {
