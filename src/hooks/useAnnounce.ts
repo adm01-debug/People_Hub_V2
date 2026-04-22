@@ -32,8 +32,14 @@ export function useAnnounceError(): AnnounceErrorFn {
 
 /**
  * useAnnounceSuccess — assertive announcement helper for success callbacks
- * after a mutation. Encapsulates the 120ms delay used to let toast/UI settle
+ * after a mutation. Encapsulates the delay used to let toast/UI settle
  * before the screen reader emits the announcement.
+ *
+ * Signature: `announceSuccess(message, delayMs?)`
+ *  - `delayMs` defaults to **120ms** (the project standard for mutation success).
+ *  - Pass `0` to fire immediately (e.g. tests or non-mutation flows).
+ *  - Pass a larger value when the UI needs more time to settle.
+ *
  * Safe outside <LiveAnnouncer/> (returns a no-op).
  */
 export function useAnnounceSuccess(): AnnounceSuccessFn {
