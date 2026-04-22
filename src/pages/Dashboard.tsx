@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { AppLayout } from "@/components/layout";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
 import { KPISkeleton } from "@/components/ui/skeletons";
 import {
