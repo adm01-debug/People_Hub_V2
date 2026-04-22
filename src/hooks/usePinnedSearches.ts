@@ -37,10 +37,27 @@ function writeStorage(items: RecentItem[]) {
 // Module-level singleton state shared across all hook instances in the same tab.
 let pinnedState: RecentItem[] = readStorage();
 const subscribers = new Set<() => void>();
-let storageListenerAttached = false;
 
 function notify() {
   subscribers.forEach((fn) => fn());
+}
+
+function itemsEqual(a: RecentItem[], b: RecentItem[]) {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].id !== b[i].id || a[i].kind !== b[i].kind || a[i].ts !== b[i].ts) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function refreshFromStorage() {
+  const next = readStorage();
+  if (itemsEqual(next, pinnedState)) return;
+  pinnedState = next;
+  notify();
 }
 
 function setPinnedState(updater: (prev: RecentItem[]) => RecentItem[]) {
@@ -51,16 +68,23 @@ function setPinnedState(updater: (prev: RecentItem[]) => RecentItem[]) {
   notify();
 }
 
+// Attach the cross-tab storage listener once at module load so it stays active
+// even when no components are subscribed (e.g. user on a route without GlobalSearch).
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e: StorageEvent) => {
+    if (e.key !== STORAGE_KEY) return;
+    if (e.storageArea && e.storageArea !== window.localStorage) return;
+    refreshFromStorage();
+  });
+}
+
 function subscribe(fn: () => void) {
-  subscribers.add(fn);
-  if (!storageListenerAttached && typeof window !== "undefined") {
-    storageListenerAttached = true;
-    window.addEventListener("storage", (e: StorageEvent) => {
-      if (e.key !== STORAGE_KEY) return;
-      pinnedState = readStorage();
-      notify();
-    });
+  // Defensive refresh on first subscription in case a storage event was missed
+  // (e.g. browser extension interference) before any component mounted.
+  if (subscribers.size === 0) {
+    refreshFromStorage();
   }
+  subscribers.add(fn);
   return () => {
     subscribers.delete(fn);
   };
