@@ -149,10 +149,31 @@ export function GlobalSearch() {
     go(item.path);
   };
 
+  const atLimit = pinnedItems.length >= MAX_PINNED_ITEMS;
+
+  const goManagePinned = () => {
+    setOpen(false);
+    announce("Abrindo gerenciamento de fixados");
+    navigate("/configuracoes/favoritos");
+  };
+
   const togglePinItem = (item: PinnableItem) => {
     if (isPinned(item.id, item.kind)) {
       unpin(item.id, item.kind);
     } else {
+      if (pinnedItems.length >= MAX_PINNED_ITEMS) {
+        toast.warning(
+          `Limite de ${MAX_PINNED_ITEMS} fixados atingido. Desafixe um item para liberar espaço.`,
+          {
+            duration: 5000,
+            action: {
+              label: "Gerenciar",
+              onClick: goManagePinned,
+            },
+          },
+        );
+        return;
+      }
       pin(item);
     }
   };
