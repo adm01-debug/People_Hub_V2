@@ -228,44 +228,67 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
           </Tooltip>
         ))}
 
-        {/* User profile */}
-        <div className={cn(
-          "flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50",
-          collapsed && "justify-center px-2"
-        )}>
-          <Avatar className="h-8 w-8">
-            <AvatarImage src={profile?.avatar_url ?? ""} />
-            <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground text-xs">
-              {initials || "?"}
-            </AvatarFallback>
-          </Avatar>
-          {!collapsed && (
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-sidebar-foreground truncate">
-                {profile?.full_name ?? "Carregando..."}
-              </p>
-              <p className="text-[10px] text-sidebar-muted truncate">
-                {roleLabel}
-              </p>
+        {/* User profile — wrapped in tooltip for consistent header pattern.
+            Always shows full name + role on hover, including when expanded. */}
+        <Tooltip delayDuration={0}>
+          <TooltipTrigger asChild>
+            <div
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 rounded-lg bg-sidebar-accent/50",
+                collapsed && "justify-center px-2 cursor-default",
+              )}
+              role="group"
+              aria-label={
+                profile?.full_name
+                  ? `Usuário: ${profile.full_name}${roleLabel ? ` · ${roleLabel}` : ""}`
+                  : "Perfil do usuário"
+              }
+            >
+              <Avatar className="h-8 w-8">
+                <AvatarImage src={profile?.avatar_url ?? ""} />
+                <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground text-xs">
+                  {initials || "?"}
+                </AvatarFallback>
+              </Avatar>
+              {!collapsed && (
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-sidebar-foreground truncate">
+                    {profile?.full_name ?? "Carregando..."}
+                  </p>
+                  <p className="text-[10px] text-sidebar-muted truncate">
+                    {roleLabel}
+                  </p>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            <p className="font-medium">{profile?.full_name ?? "Carregando..."}</p>
+            {roleLabel && (
+              <p className="text-xs text-muted-foreground">{roleLabel}</p>
+            )}
+          </TooltipContent>
+        </Tooltip>
 
         <Tooltip delayDuration={0}>
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
               onClick={() => signOut()}
+              aria-label="Sair da conta"
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground justify-start",
-                collapsed && "justify-center px-0"
+                collapsed && "justify-center px-0",
               )}
             >
               <LogOut className="h-5 w-5 flex-shrink-0" />
               {!collapsed && <span className="text-sm font-medium">Sair</span>}
             </Button>
           </TooltipTrigger>
-          {collapsed && <TooltipContent side="right">Sair</TooltipContent>}
+          <TooltipContent side="right">
+            <p className="font-medium">Sair da conta</p>
+            <p className="text-xs text-muted-foreground">Encerra a sessão atual</p>
+          </TooltipContent>
         </Tooltip>
       </div>
 

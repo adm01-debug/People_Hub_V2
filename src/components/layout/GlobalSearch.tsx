@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import {
   CommandDialog,
   CommandEmpty,
@@ -401,19 +402,29 @@ export function GlobalSearch() {
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => setOpen(true)}
-        className="h-9 w-9 sm:w-64 md:w-80 justify-start gap-2 px-2 sm:px-3 text-muted-foreground"
-        aria-label="Abrir busca global"
-      >
-        <Search className="h-4 w-4 shrink-0" />
-        <span className="hidden sm:inline truncate text-sm">Buscar...</span>
-        <kbd className="ml-auto hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-          {shortcut}
-        </kbd>
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setOpen(true)}
+            className="h-9 w-9 sm:w-64 md:w-80 justify-start gap-2 px-2 sm:px-3 text-muted-foreground"
+            aria-label={`Abrir busca global (${shortcut})`}
+          >
+            <Search className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline truncate text-sm">Buscar...</span>
+            <kbd className="ml-auto hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+              {shortcut}
+            </kbd>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">
+          <p className="font-medium">Buscar globalmente</p>
+          <p className="text-xs text-muted-foreground">
+            Colaboradores, objetivos, feedbacks · Atalho: {shortcut}
+          </p>
+        </TooltipContent>
+      </Tooltip>
 
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput
