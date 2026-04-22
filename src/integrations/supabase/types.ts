@@ -1619,25 +1619,55 @@ export type Database = {
         }[]
       }
       get_rate_limit_hits_summary: { Args: never; Returns: Json }
-      get_security_audit_log: {
-        Args: { _limit?: number; _offset?: number }
-        Returns: {
-          action: string
-          actor_email: string
-          actor_id: string
-          actor_name: string
-          created_at: string
-          id: string
-          new_data: Json
-          old_data: Json
-          target_id: string
-          target_table: string
-          target_user_email: string
-          target_user_id: string
-          target_user_name: string
-          total_count: number
-        }[]
-      }
+      get_security_audit_log:
+        | {
+            Args: { _limit?: number; _offset?: number }
+            Returns: {
+              action: string
+              actor_email: string
+              actor_id: string
+              actor_name: string
+              created_at: string
+              id: string
+              new_data: Json
+              old_data: Json
+              target_id: string
+              target_table: string
+              target_user_email: string
+              target_user_id: string
+              target_user_name: string
+              total_count: number
+            }[]
+          }
+        | {
+            Args: {
+              _action?: string
+              _actor_search?: string
+              _date_from?: string
+              _date_to?: string
+              _limit?: number
+              _offset?: number
+              _target_id_search?: string
+              _target_table?: string
+              _target_user_search?: string
+            }
+            Returns: {
+              action: string
+              actor_email: string
+              actor_id: string
+              actor_name: string
+              created_at: string
+              id: string
+              new_data: Json
+              old_data: Json
+              target_id: string
+              target_table: string
+              target_user_email: string
+              target_user_id: string
+              target_user_name: string
+              total_count: number
+            }[]
+          }
       get_survey_keyword_cloud: {
         Args: { _limit?: number; _survey_id: string }
         Returns: {
