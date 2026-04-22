@@ -277,22 +277,30 @@ export function useDashboard() {
         ? submittedEvals.reduce((s, e) => s + Number(e.overall_score || 0), 0) / submittedEvals.length
         : null;
 
-    // Competency radar
-    const compMap: Record<string, { sum: number; count: number }> = {};
-    (ratingsRes.data ?? []).forEach((r: any) => {
-      const name = r.competency?.name;
-      if (!name) return;
-      if (!compMap[name]) compMap[name] = { sum: 0, count: 0 };
-      compMap[name].sum += Number(r.rating);
-      compMap[name].count += 1;
-    });
-    setCompetencies(
-      Object.entries(compMap).map(([subject, v]) => ({
-        subject,
-        score: Math.round((v.sum / v.count) * 20),
-        fullMark: 100,
-      }))
-    );
+    // Competency radar — captura erro para exibir aviso amigável no card.
+    if (ratingsRes.error) {
+      setCompetenciesError(
+        ratingsRes.error.message || "Falha ao carregar competências",
+      );
+      setCompetencies([]);
+    } else {
+      setCompetenciesError(null);
+      const compMap: Record<string, { sum: number; count: number }> = {};
+      (ratingsRes.data ?? []).forEach((r: any) => {
+        const name = r.competency?.name;
+        if (!name) return;
+        if (!compMap[name]) compMap[name] = { sum: 0, count: 0 };
+        compMap[name].sum += Number(r.rating);
+        compMap[name].count += 1;
+      });
+      setCompetencies(
+        Object.entries(compMap).map(([subject, v]) => ({
+          subject,
+          score: Math.round((v.sum / v.count) * 20),
+          fullMark: 100,
+        })),
+      );
+    }
 
     // eNPS from active survey
     let enps: number | null = null;
