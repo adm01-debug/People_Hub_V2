@@ -179,15 +179,26 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
             />
             <button
               type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={handleClear}
+              data-pinned-clear-button="true"
+              onMouseDown={handleClearMouseDown}
+              onPointerDown={handleClearPointerDown}
+              onClick={handleClearClick}
+              onKeyDown={handleClearKeyDown}
+              onKeyDownCapture={(e) => {
+                // Bloqueia o atalho global Shift+Del enquanto o foco está aqui:
+                // o handler global escuta em capture, então paramos antes.
+                if (e.shiftKey && (e.key === "Delete" || e.key === "Backspace")) {
+                  e.stopPropagation();
+                }
+              }}
               aria-label={
                 confirming
                   ? `Confirmar remoção de ${items.length} fixados`
                   : "Limpar todos os fixados"
               }
+              aria-pressed={confirming}
               className={cn(
-                "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-normal transition-colors hover:bg-muted",
+                "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-normal transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 confirming && "text-destructive hover:bg-destructive/10",
               )}
             >
