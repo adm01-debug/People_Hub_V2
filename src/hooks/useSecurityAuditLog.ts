@@ -31,6 +31,7 @@ export interface UseSecurityAuditLogOptions {
   targetUserSearch?: string | null;
   dateFrom?: string | null;
   dateTo?: string | null;
+  initialPage?: number;
 }
 
 export function useSecurityAuditLog(options?: UseSecurityAuditLogOptions) {
