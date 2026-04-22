@@ -138,6 +138,8 @@ function connect(
 ): RealtimeChannel {
   const state = getState(name);
   state.disposed = false;
+  state.subscriptions = subscriptions;
+  state.onStatusChange = onStatusChange ?? null;
 
   let channel = supabase.channel(name);
   for (const sub of subscriptions) {
@@ -152,6 +154,7 @@ function connect(
       sub.onChange,
     );
   }
+  state.channel = channel;
 
   // Capture the original unsubscribe BEFORE the interceptor so the error path
   // can release the channel without triggering our dispose logic.
