@@ -37,28 +37,45 @@ Deno.serve(async (req) => {
 
   const cronSecret = Deno.env.get("CRON_SECRET");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const headerSecret = req.headers.get("x-cron-secret");
   const authHeader = req.headers.get("Authorization") ?? "";
   const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
-  const okBySecret = cronSecret && headerSecret === cronSecret;
-  const okByService = bearer && bearer === serviceRoleKey;
+  let okBySecret = !!(cronSecret && headerSecret === cronSecret);
+  let okByService = !!(bearer && bearer === serviceRoleKey);
+
+  // Fallback: validate JWT bearer via Supabase claims and require service_role.
+  // Necessary because the edge runtime SERVICE_ROLE_KEY may differ from the
+  // string the caller has (e.g. rotated keys, multiple project credentials).
+  if (!okBySecret && !okByService && bearer) {
+    try {
+      const verifier = createClient(supabaseUrl, anonKey, {
+        auth: { persistSession: false },
+      });
+      const { data, error } = await verifier.auth.getClaims(bearer);
+      if (!error && data?.claims?.role === "service_role") {
+        okByService = true;
+      }
+    } catch (e) {
+      console.warn("getClaims failed", (e as Error).message);
+    }
+  }
 
   console.log("auth-check", {
     has_cron_secret_env: !!cronSecret,
     has_service_role_env: !!serviceRoleKey,
     has_header_secret: !!headerSecret,
     has_bearer: !!bearer,
-    bearer_len: bearer.length,
-    service_len: serviceRoleKey?.length ?? 0,
-    bearer_match: okByService,
+    ok_by_secret: okBySecret,
+    ok_by_service: okByService,
   });
 
   if (!okBySecret && !okByService) {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
