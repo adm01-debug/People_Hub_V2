@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
+import { useState } from "react";
 import { Star, User, Target, MessageSquare, GraduationCap, Zap, GripVertical, Plus, X, Search } from "lucide-react";
 import {
   DndContext,
   type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -55,6 +58,12 @@ interface SortableShortcutCardProps {
   fallbackActive: boolean;
   onHandleActivate: (handleId: string) => void;
   onHandleRelease: (handleId: string) => void;
+  /** Posição final (1-based) onde o card cairia se o usuário soltasse agora. null quando não está sendo arrastado. */
+  previewPosition: number | null;
+  /** True se este card é o alvo atual de drop (irá receber o card arrastado). */
+  isDropTarget: boolean;
+  /** True se algum drag está ativo (qualquer card). */
+  isAnyDragging: boolean;
 }
 
 function SortableShortcutCard({
@@ -67,6 +76,9 @@ function SortableShortcutCard({
   fallbackActive,
   onHandleActivate,
   onHandleRelease,
+  previewPosition,
+  isDropTarget,
+  isAnyDragging,
 }: SortableShortcutCardProps) {
   const sortableId = `${item.kind}:${item.id}`;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -79,15 +91,31 @@ function SortableShortcutCard({
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
+    opacity: isDragging ? 0.4 : 1,
+    zIndex: isDragging ? 10 : undefined,
   };
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={cn("group relative", isDragging && "ring-2 ring-primary rounded-lg")}
+      className={cn(
+        "group relative rounded-lg transition-all",
+        isDragging && "ring-2 ring-primary shadow-lg scale-[1.02]",
+        isDropTarget && !isDragging && "ring-2 ring-primary/60 ring-offset-2 ring-offset-background bg-primary/5",
+        isAnyDragging && !isDragging && !isDropTarget && "opacity-80",
+      )}
+      data-drop-target={isDropTarget || undefined}
     >
+      {/* Badge mostra a posição final (1-based) onde o card cairia se soltasse agora */}
+      {isDragging && previewPosition !== null && (
+        <div
+          className="pointer-events-none absolute -top-2 -right-2 z-20 inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground shadow-md ring-2 ring-background"
+          aria-hidden="true"
+        >
+          {previewPosition}
+        </div>
+      )}
       <Link
         to={item.path}
         aria-label={`Abrir ${item.label}`}
@@ -221,6 +249,13 @@ export function PinnedShortcuts() {
   const announce = useAnnounce();
   const fallback = useDndFallbackDetection();
 
+  // Estado de feedback visual durante o drag-and-drop:
+  //   activeId  → card sendo arrastado
+  //   overId    → card atualmente sob o cursor (alvo de drop)
+  // Limpos em onDragEnd/onDragCancel para evitar estado preso após erro.
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -228,8 +263,23 @@ export function PinnedShortcuts() {
 
   if (items.length === 0) return null;
 
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(String(event.active.id));
+    setOverId(String(event.active.id));
+  };
+
+  const handleDragOver = (event: DragOverEvent) => {
+    setOverId(event.over ? String(event.over.id) : null);
+  };
+
+  const resetDragState = () => {
+    setActiveId(null);
+    setOverId(null);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    resetDragState();
     if (!over) {
       fallback.recordDragOutcome("no-drop");
       return;
@@ -246,22 +296,39 @@ export function PinnedShortcuts() {
 
   const sortableIds = items.map((it) => `${it.kind}:${it.id}`);
 
+  // Posição final (1-based) onde o card arrastado cairia se soltasse agora.
+  // Calculada a partir do índice atual de `overId` em sortableIds — bate com a
+  // semântica do reorder() (splice na posição do alvo).
+  const previewPosition =
+    activeId && overId
+      ? sortableIds.indexOf(overId) + 1
+      : null;
+
   const renderGrid = () => (
     <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-      {items.map((item, idx) => (
-        <SortableShortcutCard
-          key={`${item.kind}-${item.id}`}
-          item={item}
-          index={idx}
-          total={items.length}
-          items={items}
-          onUnpin={unpin}
-          onReorder={reorder}
-          fallbackActive={fallback.fallbackActive}
-          onHandleActivate={fallback.recordHandleActivation}
-          onHandleRelease={fallback.clearHandleActivation}
-        />
-      ))}
+      {items.map((item, idx) => {
+        const sortableId = `${item.kind}:${item.id}`;
+        const isThisDragging = activeId === sortableId;
+        const isThisDropTarget =
+          activeId !== null && overId === sortableId && activeId !== overId;
+        return (
+          <SortableShortcutCard
+            key={`${item.kind}-${item.id}`}
+            item={item}
+            index={idx}
+            total={items.length}
+            items={items}
+            onUnpin={unpin}
+            onReorder={reorder}
+            fallbackActive={fallback.fallbackActive}
+            onHandleActivate={fallback.recordHandleActivation}
+            onHandleRelease={fallback.clearHandleActivation}
+            previewPosition={isThisDragging ? previewPosition : null}
+            isDropTarget={isThisDropTarget}
+            isAnyDragging={activeId !== null}
+          />
+        );
+      })}
     </div>
   );
 
@@ -319,8 +386,13 @@ export function PinnedShortcuts() {
         >
           <DndContext
             sensors={sensors}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
-            onDragCancel={() => fallback.recordDragOutcome("cancelled")}
+            onDragCancel={() => {
+              resetDragState();
+              fallback.recordDragOutcome("cancelled");
+            }}
             accessibility={{
               announcements: buildPinnedDndAnnouncements(items, announce),
               screenReaderInstructions: pinnedScreenReaderInstructions,
@@ -331,6 +403,19 @@ export function PinnedShortcuts() {
             </SortableContext>
           </DndContext>
         </DndErrorBoundary>
+        {/* Indicador textual da posição final durante o drag — visível abaixo da grade */}
+        {activeId && previewPosition !== null && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs font-medium text-primary"
+          >
+            <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+              {previewPosition}
+            </span>
+            <span>Solte para mover para a posição {previewPosition} de {items.length}</span>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
