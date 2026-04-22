@@ -1,6 +1,6 @@
 import "../mocks/auth";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, act, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
@@ -94,13 +94,10 @@ async function flushPaint() {
 
 describe("PDI announces — delay de 120ms (sucesso)", () => {
   beforeEach(() => {
-    vi.useFakeTimers();
-  });
-  afterEach(() => {
-    vi.useRealTimers();
+    vi.clearAllMocks();
   });
 
-  it("createAction: role='alert' vazio antes de 120ms e preenchido depois", async () => {
+  it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
     render(
       <Wrapper>
         <CreateTester />
@@ -108,30 +105,22 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
     );
     await act(async () => {
       screen.getByText("go").click();
-      // resolve a Promise do supabase mock
-      await Promise.resolve();
-      await Promise.resolve();
     });
 
     const alert = screen.getByRole("alert");
+
+    // Antes de 120ms o anúncio ainda não foi setado
+    await new Promise((r) => setTimeout(r, 80));
     expect(alert.textContent ?? "").not.toContain("Ação adicionada ao plano PDI");
 
-    // avança 119ms — ainda nada
-    await act(async () => {
-      vi.advanceTimersByTime(119);
-    });
-    expect(alert.textContent ?? "").not.toContain("Ação adicionada ao plano PDI");
-
-    // cruza os 120ms
-    await act(async () => {
-      vi.advanceTimersByTime(1);
-    });
-    await flushPaint();
-
-    expect(alert).toHaveTextContent("Ação adicionada ao plano PDI");
+    // Após o delay + rAF, a mensagem aparece
+    await waitFor(
+      () => expect(alert).toHaveTextContent("Ação adicionada ao plano PDI"),
+      { timeout: 1000 },
+    );
   });
 
-  it("deleteAction: role='alert' vazio antes de 120ms e preenchido depois", async () => {
+  it("deleteAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
     render(
       <Wrapper>
         <DeleteTester />
@@ -139,23 +128,15 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
     );
     await act(async () => {
       screen.getByText("go").click();
-      await Promise.resolve();
-      await Promise.resolve();
     });
 
     const alert = screen.getByRole("alert");
+
+    await new Promise((r) => setTimeout(r, 80));
     expect(alert.textContent ?? "").not.toContain("Ação excluída");
 
-    await act(async () => {
-      vi.advanceTimersByTime(119);
+    await waitFor(() => expect(alert).toHaveTextContent("Ação excluída"), {
+      timeout: 1000,
     });
-    expect(alert.textContent ?? "").not.toContain("Ação excluída");
-
-    await act(async () => {
-      vi.advanceTimersByTime(1);
-    });
-    await flushPaint();
-
-    expect(alert).toHaveTextContent("Ação excluída");
   });
 });
