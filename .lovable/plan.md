@@ -1,54 +1,65 @@
 
 
-## Teste de regressão: Radar não emite invariant `angleAxisId`
+## ESLint guard: bloquear wrappers de `PolarAngleAxis`/`PolarRadiusAxis`
 
 ### Contexto
 
-Já existe `src/test/regressions/radar-axes.test.tsx` que monta `PerformanceRadarChart` standalone e falha se `console.error/warn` mencionar `angleAxisId`, `radiusAxisId` ou `Invariant failed`. Falta cobrir o uso real do Radar dentro de `src/pages/Avaliacao.tsx` — se alguém wrappar `PolarAngleAxis`/`PolarRadiusAxis` em `forwardRef` no `recharts-fixes.tsx`, a regressão tem que pegar nos dois caminhos (componente isolado + página completa).
+`eslint.config.js` já tem 3 regras protegendo a identidade de tipo dos eixos do Recharts:
 
-### Mudança
+1. `no-restricted-syntax` — bloqueia `export ... from 'recharts'` dos eixos em qualquer arquivo.
+2. `no-restricted-syntax` — bloqueia `forwardRef(...)` com nome de eixo em qualquer arquivo.
+3. Override em `recharts-fixes.tsx` — bloqueia exports/declarações de eixos lá dentro.
 
-**Modificado: `src/test/regressions/radar-axes.test.tsx`**
+Faltam **duas brechas**:
 
-Adicionar um segundo `it()` que renderiza `Avaliacao` (com providers via `renderWithProviders` de `src/test/utils/renderWithProviders.tsx`) e aplica o mesmo guard de `console.error/warn`:
+- **Importar eixos de `@/components/charts/recharts-fixes`** (qualquer arquivo) — hoje só `CartesianGrid`/`PolarGrid` estão restritos via `no-restricted-imports` apontando para `recharts`. Se alguém adicionar `XAxis` ao `recharts-fixes` e importar de lá em outra página, nenhuma regra atual pega no consumer.
+- **Re-exports indiretos** (`export { PolarAngleAxis } from '@/components/charts/recharts-fixes'` ou `export * from '@/components/charts/recharts-fixes'`) — a regra #1 só cobre `source.value='recharts'`.
 
-1. Manter o teste existente (`PerformanceRadarChart` isolado).
-2. Adicionar `it("renders Avaliacao page without axis-identity invariant")`:
-   - Mockar `useAuth` via `src/test/mocks/auth.tsx` (padrão das outras regressões).
-   - Mockar `@/integrations/supabase/client` via `src/test/mocks/supabase.ts` (retornos vazios — Radar usa fallback `FALLBACK` quando não há dados).
-   - Renderizar `<Avaliacao />` com `renderWithProviders`.
-   - `await screen.findBy...` em algum elemento estável da página (ex.: heading "Avaliações" ou similar) para garantir que o Radar foi montado, não só o skeleton.
-   - Concatenar `errorSpy.mock.calls + warnSpy.mock.calls` e assertar `not.toMatch(/angleAxisId/i)`, `/radiusAxisId/i`, `/Invariant failed/i`.
+### Mudanças
 
-3. Setup compartilhado: mover `errorSpy`/`warnSpy` para o `beforeEach` que já existe (já está). Reaproveitar.
+**Modificado: `eslint.config.js`**
 
-4. Garantir que mocks não vazem entre testes: `vi.clearAllMocks()` no `afterEach` (já coberto pelo `mockRestore`).
+1. **Adicionar a `no-restricted-imports`** (bloco global, já existe apontando para `recharts`):
+   - Novo entry com `name: "@/components/charts/recharts-fixes"` + `importNames: ["PolarAngleAxis", "PolarRadiusAxis", "XAxis", "YAxis"]` + mensagem explicando que `recharts-fixes` não pode exportar eixos e que devem ser importados direto de `recharts`.
+   - Manter o entry existente para `recharts` (CartesianGrid/PolarGrid).
 
-### Decisões técnicas
+2. **Adicionar selectors a `no-restricted-syntax`** (bloco global) cobrindo re-exports a partir do `recharts-fixes`:
+   - Selector: `ExportNamedDeclaration[source.value='@/components/charts/recharts-fixes'] ExportSpecifier[exported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]` — bloqueia `export { PolarAngleAxis } from '@/components/charts/recharts-fixes'`.
+   - Selector: `ExportAllDeclaration[source.value='@/components/charts/recharts-fixes']` — bloqueia `export * from '@/components/charts/recharts-fixes'` (varre tudo, perigoso).
+   - Manter os selectors existentes (recharts re-export, forwardRef wrapper, `new Date(...)`).
 
-- **Por que renderizar a página inteira e não só o `EvaluationForm`?** Avaliacao é onde o Radar vive em produção. Se algum dia alguém adicionar provider/wrapper que afete identidade de tipo (improvável mas possível), o teste pega.
-- **Mock de Supabase sem dados**: o `PerformanceRadarChart` aceita `data` opcional e usa `FALLBACK` interno quando vazio — ideal para teste, sem precisar mockar competências reais.
-- **`findBy` com timeout curto**: garantir que o componente que contém o Radar realmente montou. Se a página renderizar só skeletons, a regressão não exercita o Radar.
-- **Não criar arquivo novo**: melhor consolidar no `radar-axes.test.tsx` existente — ambos os testes têm a mesma intenção e setup.
+3. **Reforçar override em `recharts-fixes.tsx`** (já existe):
+   - Adicionar selector adicional: `ImportSpecifier[imported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]` dentro de `ImportDeclaration[source.value='recharts']` — proíbe sequer importar os eixos no arquivo (não há motivo para tê-los lá; reduz tentação de wrappear).
+   - Manter os selectors existentes.
 
 ### Critérios de sucesso
 
-- `radar-axes.test.tsx` passa com 2 testes.
-- Se alguém wrappar `PolarAngleAxis`/`PolarRadiusAxis` em `forwardRef` em `recharts-fixes.tsx`, **ambos** os testes falham com mensagem clara mencionando `angleAxisId`.
-- Sem mock de `recharts` — usa a lib real (queremos testar identidade de tipo verdadeira).
-- Workflow `regressions.yml` continua passando (nenhuma config de Vitest muda).
-- Sem mudanças em código de produção (`PerformanceRadarChart`, `Avaliacao`, `recharts-fixes`).
+- Tentar `import { PolarAngleAxis } from "@/components/charts/recharts-fixes"` em qualquer arquivo → erro ESLint com mensagem clara apontando para `recharts`.
+- Tentar `export { PolarAngleAxis } from "@/components/charts/recharts-fixes"` → erro ESLint.
+- Tentar `export * from "@/components/charts/recharts-fixes"` → erro ESLint (varre tudo).
+- Tentar `import { PolarAngleAxis } from "recharts"` dentro de `recharts-fixes.tsx` → erro ESLint.
+- `npm run lint` continua passando no estado atual do código (ninguém faz nada disso hoje — verificado: `PerformanceRadarChart.tsx` e `Avaliacao.tsx` importam `PolarAngleAxis`/`PolarRadiusAxis` direto de `recharts` ✅).
+- Workflow `regressions.yml` continua verde.
+- Sem mudanças em código de produção, testes ou config Vitest.
+
+### Detalhes técnicos
+
+- `no-restricted-imports` aceita múltiplos paths no array `paths` — basta adicionar segundo entry.
+- Selectors de AST do ESLint usam esquema esprima/typescript-eslint — sintaxe `[source.value='...']` é o padrão usado no resto do arquivo.
+- A regra de `import` em `recharts-fixes.tsx` precisa de exceção: o arquivo **precisa** importar `CartesianGrid` e `PolarGrid` originais para wrappear. O selector usa regex apenas para os 4 nomes de eixos, então `CartesianGrid`/`PolarGrid` continuam liberados.
+- Mensagens em português curto, alinhadas com o estilo das mensagens existentes.
 
 ### Arquivos
 
 **Modificados:**
-- `src/test/regressions/radar-axes.test.tsx` — adicionar segundo `it()` cobrindo `Avaliacao.tsx`.
+- `eslint.config.js` — 1 entry novo em `no-restricted-imports` global, 2 selectors novos em `no-restricted-syntax` global, 1 selector novo em override de `recharts-fixes.tsx`.
 
-**Sem mudanças em:** componentes de produção, mocks, `vitest.config.ts`, workflows CI.
+**Sem mudanças em:** `recharts-fixes.tsx`, `PerformanceRadarChart.tsx`, `Avaliacao.tsx`, testes, workflows CI.
 
 ### Fora de escopo
 
-- Snapshot test do SVG do Radar (frágil, não agrega ao guard).
-- Cobrir outras páginas que usam Recharts (Dashboard, Clima) — esses não usam Radar; se aparecer regressão de `XAxis`/`YAxis` no futuro, criar teste análogo nesse momento.
-- Refatorar `radar-axes.test.tsx` para `describe.each` — overkill para 2 casos.
+- Cobrir outros aliases do path (`./recharts-fixes`, `../charts/recharts-fixes`) — projeto usa `@/` consistentemente; se alguém burlar com path relativo, a regra de `forwardRef` global ainda pega o wrapping em si.
+- Criar regra para forçar import de `CartesianGrid`/`PolarGrid` de `recharts-fixes` (já existe via `no-restricted-imports` em `recharts`).
+- Teste unitário do ESLint config (RuleTester) — overkill; a regressão de runtime em `radar-axes.test.tsx` já cobre o impacto.
+- Migrar para Flat Config schema diferente — já está em flat config.
 
