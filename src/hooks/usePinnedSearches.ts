@@ -192,10 +192,7 @@ function writeStorage(items: RecentItem[]): boolean {
     logger.debug("[pinned] persisted", items.length);
     return true;
   } catch (err) {
-    if (import.meta.env.DEV) {
-      // eslint-disable-next-line no-console
-      console.warn("[pinned] write failed", err);
-    }
+    logger.warn("[pinned] write failed", err);
     return false;
   }
 }
@@ -337,20 +334,14 @@ function startPolling() {
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     refreshFromStorage("poll");
   }, POLL_INTERVAL_MS);
-  if (import.meta.env.DEV) {
-    // eslint-disable-next-line no-console
-    console.debug("[pinned] polling started");
-  }
+  logger.debug("[pinned] polling started");
 }
 
 function stopPolling() {
   if (pollHandle === null) return;
   clearInterval(pollHandle);
   pollHandle = null;
-  if (import.meta.env.DEV) {
-    // eslint-disable-next-line no-console
-    console.debug("[pinned] polling stopped");
-  }
+  logger.debug("[pinned] polling stopped");
 }
 
 // Periodic purge of expired history entries while at least one consumer is subscribed.
