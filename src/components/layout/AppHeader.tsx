@@ -12,6 +12,7 @@ import { RealtimeStatusDot } from "@/components/layout/RealtimeStatusDot";
 import { RealtimeDebugToggle } from "@/components/layout/RealtimeDebugToggle";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { useKeyboardShortcutsDialog } from "@/components/layout/keyboard-shortcuts-context";
+import { HEADER_TOOLTIPS, THEME_LABELS } from "@/components/layout/header-tooltips";
 import { useTheme } from "@/hooks/useTheme";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { cn } from "@/lib/utils";
@@ -34,8 +35,11 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
     announce(`Alto contraste ${!highContrast ? "ativado" : "desativado"}`, "assertive");
   };
 
-  const themeLabel =
-    theme === "system" ? "sistema" : theme === "dark" ? "escuro" : "claro";
+  // Strings centralizadas em header-tooltips.ts para facilitar i18n/manutenção.
+  const themeLabel = THEME_LABELS[theme as keyof typeof THEME_LABELS] ?? THEME_LABELS.system;
+  const shortcutsCopy = HEADER_TOOLTIPS.keyboardShortcuts();
+  const hcCopy = HEADER_TOOLTIPS.highContrast(highContrast);
+  const themeCopy = HEADER_TOOLTIPS.theme(themeLabel);
 
   const items: Array<{ value: "light" | "dark" | "system"; label: string; Icon: typeof Sun }> = [
     { value: "light", label: "Claro", Icon: Sun },
@@ -79,8 +83,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
               variant="ghost"
               size="icon"
               onClick={() => setShortcutsOpen(true)}
-              aria-label="Abrir atalhos de teclado (atalho: tecla ?)"
-              aria-keyshortcuts="?"
+              aria-label={shortcutsCopy.ariaLabel}
+              aria-keyshortcuts={shortcutsCopy.keyShortcut}
             >
               <Keyboard className="h-5 w-5" aria-hidden="true" />
             </Button>
@@ -88,8 +92,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
           {/* aria-hidden no conteúdo evita que Radix anuncie o tooltip via aria-describedby
               duplicando o que já está no aria-label do Button. SR usa aria-label; tooltip é apenas visual. */}
           <TooltipContent side="bottom" aria-hidden="true">
-            <p className="font-medium">Atalhos de teclado</p>
-            <p className="text-xs text-muted-foreground">Atalho: ?</p>
+            <p className="font-medium">{shortcutsCopy.title}</p>
+            <p className="text-xs text-muted-foreground">{shortcutsCopy.description}</p>
           </TooltipContent>
         </Tooltip>
 
@@ -100,12 +104,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
               size="icon"
               onClick={handleToggleHighContrast}
               aria-pressed={highContrast}
-              aria-keyshortcuts="Alt+Shift+H"
-              aria-label={
-                highContrast
-                  ? "Alto contraste ativado. Pressione para desativar (atalho: Alt+Shift+H)"
-                  : "Alto contraste desativado. Pressione para ativar (atalho: Alt+Shift+H)"
-              }
+              aria-keyshortcuts={hcCopy.keyShortcut}
+              aria-label={hcCopy.ariaLabel}
             >
               {highContrast ? (
                 <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -115,12 +115,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom" aria-hidden="true">
-            <p className="font-medium">
-              {highContrast ? "Desativar alto contraste" : "Ativar alto contraste"}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Realça bordas e cores para melhor legibilidade · Atalho: Alt+Shift+H
-            </p>
+            <p className="font-medium">{hcCopy.title}</p>
+            <p className="text-xs text-muted-foreground">{hcCopy.description}</p>
           </TooltipContent>
         </Tooltip>
 
@@ -131,7 +127,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Tema atual: ${themeLabel}. Abrir seletor de tema`}
+                  aria-label={themeCopy.ariaLabel}
                   aria-haspopup="menu"
                 >
                   <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
@@ -140,8 +136,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
               </DropdownMenuTrigger>
             </TooltipTrigger>
             <TooltipContent side="bottom" aria-hidden="true">
-              <p className="font-medium">Alternar modo claro/escuro</p>
-              <p className="text-xs text-muted-foreground">Tema atual: {themeLabel}</p>
+              <p className="font-medium">{themeCopy.title}</p>
+              <p className="text-xs text-muted-foreground">{themeCopy.description}</p>
             </TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end" className="w-40">

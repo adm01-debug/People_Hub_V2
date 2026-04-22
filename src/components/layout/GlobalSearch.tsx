@@ -32,22 +32,18 @@ import {
 } from "@/components/pinned/pinnedReorderAnnounce";
 import { toast } from "sonner";
 
-function getShortcutLabel() {
-  if (typeof navigator === "undefined") return "Ctrl K";
-  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
-  return isMac ? "⌘K" : "Ctrl K";
-}
+import {
+  HEADER_TOOLTIPS,
+  getSearchShortcutLabel,
+  isMacPlatform,
+} from "@/components/layout/header-tooltips";
 
 function getShortcutDLabel() {
-  if (typeof navigator === "undefined") return "Ctrl D";
-  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
-  return isMac ? "⌘D" : "Ctrl D";
+  return isMacPlatform() ? "⌘D" : "Ctrl D";
 }
 
 function getShortcutPLabel() {
-  if (typeof navigator === "undefined") return "Alt P";
-  const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
-  return isMac ? "⌥P" : "Alt P";
+  return isMacPlatform() ? "⌥P" : "Alt P";
 }
 
 export function GlobalSearch() {
@@ -59,9 +55,11 @@ export function GlobalSearch() {
   const { items: pinnedItems, pin, unpin, isPinned, reorder, clear: clearPinned } = usePinnedSearches();
   const announce = useAnnounce();
   const { lastEntry, canUndo, undo, clear: clearUndo } = usePinnedUndoStack();
-  const shortcut = useMemo(getShortcutLabel, []);
+  const shortcut = useMemo(getSearchShortcutLabel, []);
   const shortcutD = useMemo(getShortcutDLabel, []);
   const shortcutP = useMemo(getShortcutPLabel, []);
+  // Copy centralizado em header-tooltips.ts (i18n-ready).
+  const searchCopy = useMemo(() => HEADER_TOOLTIPS.search(shortcut), [shortcut]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
