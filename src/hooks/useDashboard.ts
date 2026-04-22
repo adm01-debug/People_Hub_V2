@@ -70,10 +70,17 @@ const BAR_COLORS = [
   "hsl(0 84% 60%)",
 ];
 
+/** Allowed period filters (in days) for the competencies radar. */
+export type CompetenciesPeriodDays = 30 | 90 | 180 | 365 | "all";
+
+const DEFAULT_COMPETENCIES_PERIOD: CompetenciesPeriodDays = "all";
+
 export function useDashboard() {
   const { user } = useAuth();
   const channelId = useId();
   const [loading, setLoading] = useState(true);
+  const [competenciesPeriod, setCompetenciesPeriod] =
+    useState<CompetenciesPeriodDays>(DEFAULT_COMPETENCIES_PERIOD);
   const [kpis, setKpis] = useState<DashboardKPIs>({
     objectivesAvgProgress: 0,
     objectivesCount: 0,
@@ -99,18 +106,25 @@ export function useDashboard() {
   const [competenciesLoading, setCompetenciesLoading] = useState(false);
 
   // Recarrega APENAS a query de competências (radar). Usado pelo botão de
-  // retry no card "Competências" do Dashboard.
+  // retry e quando o filtro de período do radar muda.
   const reloadCompetencies = useCallback(async () => {
     if (!user) return;
     setCompetenciesLoading(true);
     setCompetenciesError(null);
-    const { data, error } = await supabase
+    let query = supabase
       .from("evaluation_ratings")
       .select(
-        "rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status)",
+        "rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status, submitted_at)",
       )
       .eq("evaluation.evaluee_id", user.id)
       .eq("evaluation.status", "submitted");
+    if (competenciesPeriod !== "all") {
+      const cutoff = new Date(
+        Date.now() - competenciesPeriod * 24 * 3600 * 1000,
+      ).toISOString();
+      query = query.gte("evaluation.submitted_at", cutoff);
+    }
+    const { data, error } = await query;
     if (error) {
       setCompetenciesError(error.message || "Falha ao carregar competências");
       setCompetenciesLoading(false);
@@ -132,7 +146,13 @@ export function useDashboard() {
       })),
     );
     setCompetenciesLoading(false);
-  }, [user]);
+  }, [user, competenciesPeriod]);
+
+  // Recarrega o radar sempre que o filtro de período mudar (após o load inicial).
+  useEffect(() => {
+    if (!user) return;
+    reloadCompetencies();
+  }, [competenciesPeriod, reloadCompetencies, user]);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -192,11 +212,22 @@ export function useDashboard() {
         .select("id", { count: "exact", head: true })
         .eq("evaluator_id", uid)
         .in("status", ["pending", "in_progress"]),
-      supabase
-        .from("evaluation_ratings")
-        .select("rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status)")
-        .eq("evaluation.evaluee_id", uid)
-        .eq("evaluation.status", "submitted"),
+      (() => {
+        let q = supabase
+          .from("evaluation_ratings")
+          .select(
+            "rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status, submitted_at)",
+          )
+          .eq("evaluation.evaluee_id", uid)
+          .eq("evaluation.status", "submitted");
+        if (competenciesPeriod !== "all") {
+          const cutoff = new Date(
+            Date.now() - competenciesPeriod * 24 * 3600 * 1000,
+          ).toISOString();
+          q = q.gte("evaluation.submitted_at", cutoff);
+        }
+        return q;
+      })(),
       supabase
         .from("climate_surveys")
         .select("id")
@@ -415,7 +446,7 @@ export function useDashboard() {
     setUpcoming(up);
 
     setLoading(false);
-  }, [user]);
+  }, [user, competenciesPeriod]);
 
   useEffect(() => {
     load();
@@ -444,6 +475,8 @@ export function useDashboard() {
     competencies,
     competenciesError,
     competenciesLoading,
+    competenciesPeriod,
+    setCompetenciesPeriod,
     reloadCompetencies,
     objectivesBars,
     activities,
