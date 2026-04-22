@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { createRealtimeChannel } from "@/lib/realtime";
+import { logger } from "@/lib/logger";
 
 export interface AppNotification {
   id: string;
