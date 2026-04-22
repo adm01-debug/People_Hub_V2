@@ -1,73 +1,71 @@
 
 
-## Tratamento de data vazio no Radar do Dashboard
+## Logs de diagnóstico (dev-only) para Radar sem eixos esperados
 
 ### Diagnóstico
 
-`src/components/charts/PerformanceRadarChart.tsx` é o único Radar usado no Dashboard (`src/pages/Dashboard.tsx`) e em `Avaliacao.tsx`. Hoje o componente já tem um `FALLBACK` interno quando `data` é vazio — mas o fallback é renderizado **dentro** do mesmo `<RadarChart>`, e existe um caminho onde o componente pode receber `data=[]` durante o carregamento inicial do `useDashboard` antes do `setCompetencies` rodar.
+Hoje, se o Radar do `PerformanceRadarChart` for montado em condição anômala (eixos com identidade quebrada por wrapper, dados degenerados que escapam do guard, ou regressão futura no `recharts-fixes`), o sintoma aparece só como erro do Recharts no console — sem contexto de qual página, qual prop, qual stack. Falta um "early warning" em dev que:
 
-Cenários de risco:
-1. **`data=[]` explícito** (loading inicial): se o fallback estiver mal aplicado, `<Radar dataKey="score">` aponta para um array vazio — Recharts ainda monta os eixos sem itens, mas sem garantia de correspondência se os eixos vierem antes dos dados.
-2. **`data=undefined`** (não há prop): mesma rota do `??`, mas se o consumer passar `null`, o `??` não dispara (nullish), beleza, mas se passar `[]`, o `||` seria necessário.
-3. **`data` com items sem `subject`/`score`**: Recharts vai tentar plotar e gerar ticks vazios, podendo emitir warning de chave única.
-4. **Mudança de identidade do array entre renders** (loading→loaded): pode causar reconciliation onde Radar tenta achar eixos que ainda não montaram.
+1. Detecte quando o Radar montou mas os eixos esperados (`PolarAngleAxis`/`PolarRadiusAxis`) não estão presentes no DOM renderizado.
+2. Logue stack trace do componente (via `console.trace`) para localizar o consumer (Dashboard vs Avaliacao vs futuro).
+3. Seja **silencioso em produção** (`import.meta.env.DEV` guard) — zero overhead para usuários finais.
 
 ### Solução
 
-Centralizar o noop no `PerformanceRadarChart` com 3 camadas defensivas:
-
-1. **Sanitização de input**: helper `useMemo` que retorna sempre um array válido — filtra items sem `subject` (string não-vazia) ou sem `score` numérico finito; se resultado for vazio, usa `FALLBACK`.
-2. **Renderização guardada**: se mesmo após sanitização o array final tiver `length < 3` (Radar precisa de no mínimo 3 vértices para fazer sentido visual), renderizar um `EmptyState` ao invés do chart — evita Radar degenerado.
-3. **Estabilidade de identidade**: o `useMemo` garante que enquanto o input não muda referencialmente, o array sanitizado também não muda — Recharts não precisa reconciliar eixos.
+Adicionar um `useEffect` dev-only no `PerformanceRadarChart` que, após o mount, inspeciona o DOM próximo (via `ref` no wrapper) e verifica se elementos com classes Recharts dos eixos polares existem. Se não, dispara `console.warn` + `console.trace` com contexto.
 
 ### Mudanças
 
 **Modificado: `src/components/charts/PerformanceRadarChart.tsx`**
 
-1. Importar `EmptyState` de `@/components/ui/empty-state` e ícone `Radar` de `lucide-react` (ou `BarChart3` se Radar não existir).
-2. Adicionar `useMemo` para `safeData`:
-   - Se `data == null` ou não-array → `FALLBACK`.
-   - Filtrar items: `typeof item?.subject === "string" && item.subject.trim() && Number.isFinite(item?.score)`.
-   - Se filtrado vazio → `FALLBACK`.
-   - Caso contrário → array filtrado.
-3. Early return: se `safeData.length < 3`, renderizar `<EmptyState icon={Radar} title="Sem dados suficientes" description="O radar precisa de pelo menos 3 competências para ser exibido." />`.
-4. Passar `safeData` para `<RadarChart data={...}>` e `<Radar data={...}>` (consistência).
-5. Manter `FALLBACK` exportado/interno como antes (compat).
+1. Adicionar `useRef<HTMLDivElement>(null)` envolvendo o `ResponsiveContainer` num `<div ref={containerRef}>`.
+2. Adicionar `useEffect` que roda só quando `import.meta.env.DEV === true`:
+   - Após mount (e quando `safeData` muda), aguardar 1 frame (`requestAnimationFrame`) para Recharts terminar de renderizar SVG.
+   - Procurar no `containerRef.current`:
+     - `.recharts-polar-angle-axis` (classe canônica do `PolarAngleAxis` no SVG do Recharts).
+     - `.recharts-polar-radius-axis` (classe canônica do `PolarRadiusAxis`).
+   - Se faltar **qualquer um** dos dois, emitir:
+     ```
+     console.warn(
+       "[PerformanceRadarChart] Radar montado sem eixos esperados:",
+       { hasAngleAxis, hasRadiusAxis, dataLength: safeData.length, sample: safeData.slice(0,2) }
+     );
+     console.trace("[PerformanceRadarChart] Stack do componente que renderizou o Radar:");
+     ```
+3. Cleanup: cancelar `requestAnimationFrame` no return do effect (evita warning em strict mode dev).
+4. Sem mudança visual; sem mudança de assinatura.
 
-**Modificado: `src/pages/Dashboard.tsx`** (verificar consumo, sem mudança esperada)
-- O Dashboard hoje passa `competencies` direto. Como `useDashboard` inicializa `competencies` como `[]`, o novo guard cobre. Nada a fazer no Dashboard se a prop interface não muda.
+### Decisões técnicas
+
+- **Por que inspeção de DOM e não introspecção de `children` do Recharts?** Recharts não expõe API pública para "quais eixos foram registrados". Inspecionar SVG renderizado é o único sinal confiável de "eixo realmente existe na árvore".
+- **Por que `requestAnimationFrame`?** O `useEffect` roda antes do paint; Recharts pode não ter terminado de inserir SVG ainda. 1 RAF garante que o DOM final foi commitado.
+- **Por que `import.meta.env.DEV`?** Vite expõe esse flag; tree-shake remove o bloco em prod build. Confirmado em outros lugares do projeto (ver `RealtimeDebugToggle.tsx`).
+- **Classes `recharts-polar-*`**: são classes públicas e estáveis do Recharts (parte do contrato visual via CSS). Usadas inclusive em customização de tema. Risco baixo de quebrar entre minor versions.
+- **Stack trace via `console.trace`**: aparece como árvore expansível no DevTools, mostrando o caminho `Dashboard → Card → CardContent → PerformanceRadarChart`. Suficiente para localizar consumer sem instrumentar cada call site.
+- **Não logar no `EmptyState` path** (length < 3): esse caso é esperado, não anômalo.
+- **Não logar quando `safeData === FALLBACK`**: também esperado (loading inicial). Adicionar flag `usingFallback` no log para deixar claro qual cenário disparou — ajuda a filtrar ruído.
 
 ### Critérios de sucesso
 
-- Com `data={[]}` → renderiza `EmptyState`, sem warning Recharts no console.
-- Com `data={undefined}` → mesma coisa.
-- Com `data=null` → mesma coisa (sem crash).
-- Com `data=[{subject: "A", score: 80}]` (1 item) → `EmptyState` (degenerado).
-- Com 3+ items válidos → renderiza Radar normalmente, sem mudança visual em relação ao comportamento atual.
-- Items inválidos (sem `subject`, score `NaN`/`null`) são filtrados antes do Radar, sem propagar para Recharts.
-- `radar-axes.test.tsx` continua verde — o teste já cobre Avaliacao com Supabase mockado vazio (caminho do fallback).
-- Sem mudança de assinatura pública do componente.
-- Sem novo deps; sem mudanças em hooks ou na página.
-
-### Detalhes técnicos
-
-- Por que `length < 3`? Radar com 1-2 vértices vira linha/ponto degenerado e é o cenário mais comum de bug visual silencioso.
-- Sanitização com `Number.isFinite` cobre `NaN`, `Infinity`, `null`, `undefined`, strings — tudo o que pode vir de divisão por zero em `useDashboard` (`v.sum / v.count` quando `count=0`).
-- `EmptyState` já é o padrão do projeto para "sem dados" (ver `PDI.tsx`, `Treinamentos.tsx`).
-- Sem mexer em `recharts-fixes.tsx` — eixos continuam importados direto de `recharts` no `PerformanceRadarChart` (regra ESLint preservada).
+- Em dev, abrir Dashboard com dados válidos (3+ competências) → nenhum log (caso saudável).
+- Em dev, se alguém wrappar `PolarAngleAxis` em `forwardRef` no `recharts-fixes` (quebrando identidade) → console mostra warn + trace apontando para `Dashboard.tsx` e `Avaliacao.tsx`.
+- Em prod build (`npm run build` + preview), o bloco do `useEffect` é eliminado pelo dead-code-elimination do Vite (verificável via `grep` no bundle gerado por "PerformanceRadarChart] Radar"`).
+- `radar-axes.test.tsx` continua verde (jsdom não renderiza SVG do Recharts completo, mas o effect é silencioso quando `DEV` é falso ou quando os elementos não estão lá por limitação do jsdom; ajustar para só logar se `containerRef.current.children.length > 0` evita falso positivo em jsdom).
+- Sem mudança visual, sem novo deps, sem mudança em `Dashboard.tsx`/`Avaliacao.tsx`.
+- Sem regressão de performance (1 effect, 1 RAF, 1 query DOM).
 
 ### Arquivos
 
 **Modificados:**
-- `src/components/charts/PerformanceRadarChart.tsx` — adicionar `useMemo` para `safeData`, early return com `EmptyState`, propagar `safeData` para `RadarChart`/`Radar`.
+- `src/components/charts/PerformanceRadarChart.tsx` — adicionar `useRef`, wrapper `<div>`, `useEffect` dev-only com inspeção DOM + `console.warn` + `console.trace`.
 
-**Sem mudanças em:** `Dashboard.tsx`, `useDashboard.ts`, `Avaliacao.tsx`, `recharts-fixes.tsx`, `eslint.config.js`, testes (regressão existente continua válida).
+**Sem mudanças em:** `Dashboard.tsx`, `Avaliacao.tsx`, `useDashboard.ts`, `recharts-fixes.tsx`, `eslint.config.js`, testes (regressão existente continua válida).
 
 ### Fora de escopo
 
-- Adicionar prop `minVertices` configurável — 3 é razoável como padrão fixo.
-- Skeleton específico para o Radar enquanto `loading=true` no Dashboard — Dashboard já tem skeletons de KPI; cobrir o chart pode ser próxima iteração.
-- Animar transição EmptyState ↔ Radar quando dados chegam — overkill.
-- Aplicar mesma defesa a `EngagementPieChart`/`OKRProgressChart` — Pie/Bar toleram melhor arrays vazios; criar tarefa separada se aparecer regressão.
-- Telemetria de quantas vezes o EmptyState aparece — ruído.
+- Aplicar o mesmo diagnóstico a outros charts (`FeedbackTrendChart`, `OneOnOneFrequencyChart`) — Radar é o único com histórico de bug de identidade de eixo.
+- Enviar logs para telemetria/Sentry — só dev local; sem backend de logging configurado para esse fim.
+- Inspecionar `data-*` attributes do Recharts para validar `dataKey` correto — overkill; warn de eixo ausente já cobre o cenário crítico.
+- Testar o effect em si com vitest (DOM inspection em jsdom é frágil) — confiar na regressão de runtime existente + verificação manual em dev.
+- Adicionar toggle UI para ligar/desligar o log — `import.meta.env.DEV` já é o switch; ruído extra desnecessário.
 
