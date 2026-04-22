@@ -4,12 +4,31 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 
 export type SyncStatus = "synced" | "syncing" | "local_only" | "error";
+export type SyncSource =
+  | "local"
+  | "storage-event"
+  | "visibility"
+  | "poll"
+  | "server"
+  | "realtime"
+  | null
+  | undefined;
 
 interface SyncStatusBadgeProps {
   status: SyncStatus;
   lastSyncedAt?: number | null;
+  lastSyncSource?: SyncSource;
   onRetry?: () => void;
 }
+
+const SOURCE_LABELS: Record<Exclude<SyncSource, null | undefined>, string> = {
+  local: "alteração local",
+  "storage-event": "outra aba",
+  visibility: "retorno ao foco",
+  poll: "verificação periódica",
+  server: "servidor",
+  realtime: "tempo real",
+};
 
 const RECENT_THRESHOLD_MS = 5000;
 
