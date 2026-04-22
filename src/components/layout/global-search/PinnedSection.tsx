@@ -19,11 +19,13 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { usePinnedLimit } from "@/hooks/usePinnedLimit";
+import { usePinnedSearchesSyncStatus } from "@/hooks/usePinnedSearches";
 import { SortablePinnedRow } from "./SortablePinnedRow";
 import type { PinnableItem } from "./types";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
 import { DndErrorBoundary } from "@/components/pinned/DndErrorBoundary";
+import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import {
   buildPinnedDndAnnouncements,
   pinnedScreenReaderInstructions,
