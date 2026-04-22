@@ -4,6 +4,7 @@ import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, C
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
@@ -75,9 +76,20 @@ export function NotificationsBell() {
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <BellTrigger unreadCount={unreadCount} />
-      </PopoverTrigger>
+      <Tooltip delayDuration={200}>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <BellTrigger unreadCount={unreadCount} />
+          </PopoverTrigger>
+        </TooltipTrigger>
+        {/* aria-hidden: tooltip é decorativo; SR já lê o aria-label do botão. */}
+        <TooltipContent side="bottom" aria-hidden="true">
+          <p className="font-medium">Ver notificações</p>
+          <p className="text-xs text-muted-foreground">
+            {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Nenhuma pendente"}
+          </p>
+        </TooltipContent>
+      </Tooltip>
       <PopoverContent align="end" className="w-96 p-0">
         <div className="flex items-center justify-between px-4 py-3">
           <div>

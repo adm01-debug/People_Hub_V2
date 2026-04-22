@@ -140,8 +140,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
               </DropdownMenuTrigger>
             </TooltipTrigger>
             <TooltipContent side="bottom" aria-hidden="true">
-              <p className="font-medium">Alternar tema</p>
-              <p className="text-xs text-muted-foreground">Atual: {themeLabel}</p>
+              <p className="font-medium">Alternar modo claro/escuro</p>
+              <p className="text-xs text-muted-foreground">Tema atual: {themeLabel}</p>
             </TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end" className="w-40">
