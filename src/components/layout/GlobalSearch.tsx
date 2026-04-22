@@ -263,6 +263,17 @@ export function GlobalSearch() {
               : "Buscar colaboradores, objetivos, feedbacks, treinamentos..."
           }
         />
+        {!isCommandMode && canUndo && lastEntry && (
+          <UndoBanner
+            entry={lastEntry}
+            onUndo={() => {
+              const undone = undo();
+              if (undone) {
+                announce(describeUndo(undone, undone.snapshot.length));
+              }
+            }}
+          />
+        )}
         <CommandList>
           <CommandEmpty>
             {isCommandMode
