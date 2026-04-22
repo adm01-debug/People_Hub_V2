@@ -1,99 +1,113 @@
 
 
-## Atalho "Gerenciar fixados" no Cmd+K quando limite atingido
+## Limite de fixados configurável por usuário
 
 ### Objetivo
 
-Quando o usuário atinge 10 fixados e tenta fixar mais, oferecer um caminho rápido para gerenciar/remover via Cmd+K — sem precisar lembrar a URL `/configuracoes/favoritos` ou rolar até a seção Fixados.
+Substituir o `MAX_PINNED_ITEMS = 10` fixo por um limite configurável por usuário (5–50), persistido no servidor, com UI de ajuste na página `/configuracoes/favoritos` e fallback local.
+
+### Estado atual
+
+- `usePinnedSearches.ts` exporta `MAX_PINNED_ITEMS = 10` constante.
+- Usado em: `GlobalSearch.tsx` (atLimit, toast, atalho), `PinnedSection.tsx` (badge `X / 10`), `ResultsSection.tsx` (banner), `RecentsSection.tsx`, página de favoritos.
+- Persistência server-side via `user_pinned_searches` (tabela já existente).
+- Não há tabela de preferências de usuário ainda.
 
 ### Solução
 
-**1. Novo item de comando "Gerenciar fixados" no `QuickCommandsList`**
+**1. Nova tabela `user_preferences`** (migration)
 
-Adicionar entrada no modo `>` comandos:
-- Label: `"Gerenciar fixados"`
-- Sublabel: `"Reordenar, remover ou limpar pesquisas fixadas"`
-- Ícone: `Settings2` (lucide)
-- Path: `/configuracoes/favoritos`
-- Sempre disponível (não depende do limite).
+```sql
+CREATE TABLE public.user_preferences (
+  user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  pinned_limit integer NOT NULL DEFAULT 10 CHECK (pinned_limit BETWEEN 5 AND 50),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
 
-**2. Banner do limite (já planejado) ganha botão de ação**
+ALTER TABLE public.user_preferences ENABLE ROW LEVEL SECURITY;
 
-No banner inline em `ResultsSection` que aparece quando `atLimit === true`, adicionar dois botões à direita:
-- **"Ver fixados"** → fecha o Cmd+K e faz scroll para a seção Fixados (se houver `pinned > 0` no Cmd+K, basta rolar dentro do dialog até `[data-pinned-section]`; alternativa: fechar e abrir novamente sem query, que mostra fixados no topo).
-- **"Gerenciar"** → fecha o Cmd+K e navega para `/configuracoes/favoritos`.
+CREATE POLICY "Users view own preferences" ON public.user_preferences
+  FOR SELECT TO authenticated USING (user_id = auth.uid());
+CREATE POLICY "Users insert own preferences" ON public.user_preferences
+  FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Users update own preferences" ON public.user_preferences
+  FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+```
 
-Ambos com `aria-label` PT-BR claros.
+Trigger `updated_at` reaproveitado do padrão existente. Range 5–50 protege contra abuso e mantém UX (badges pequenas, scroll razoável).
 
-**3. Toast "limite atingido" ganha ação navegacional**
+**2. Novo hook `usePinnedLimit`** em `src/hooks/usePinnedLimit.ts`
 
-O toast `toast.warning("Limite de 10 fixados atingido...")` (já implementado) recebe `action`:
-- Label: `"Gerenciar"`
-- onClick: `setOpen(false)` + `navigate("/configuracoes/favoritos")`.
+- Busca `pinned_limit` da tabela ao montar; cache em `localStorage` (chave `hr:pinned-limit:<userId>`) para resposta instantânea offline-first.
+- Expõe `{ limit: number, setLimit: (n: number) => Promise<void>, loading: boolean, error: Error | null }`.
+- Constantes: `DEFAULT_PINNED_LIMIT = 10`, `MIN_PINNED_LIMIT = 5`, `MAX_PINNED_LIMIT = 50`.
+- `setLimit` faz upsert otimista (atualiza estado local + cache, depois persiste; rollback em erro com toast).
+- Sem auth → retorna `DEFAULT_PINNED_LIMIT` e `setLimit` no-op.
 
-Isso transforma a rejeição em um caminho de ação imediato.
+**3. Refatorar `usePinnedSearches.ts`**
 
-**4. Atalho de teclado dedicado**
+- Remover constante `MAX_PINNED_ITEMS` exportada (ou mantê-la como `DEFAULT_PINNED_LIMIT` para compat de testes existentes).
+- Aceitar `limit?: number` opcional no hook (default `DEFAULT_PINNED_LIMIT`); `pin()` usa esse limit.
+- Internamente, ler `usePinnedLimit()` direto (mais simples) — hook fica auto-suficiente. Trade-off: mais um query por mount, mitigado por cache.
 
-Quando o Cmd+K está aberto E `pinnedItems.length >= MAX_PINNED_ITEMS`, `Cmd/Ctrl + Shift + P` (ou `g f` em sequência ao estilo Vim — escolhido `Cmd+Shift+P` por ser mais descobrível e consistente com VSCode):
-- Fecha o dialog e navega para `/configuracoes/favoritos`.
-- Anúncio SR: `"Abrindo gerenciamento de fixados"`.
-- Visível na linha de dica do rodapé do Cmd+K quando `atLimit`.
+**4. Atualizar consumidores**
 
-**5. Dica no rodapé do Cmd+K**
+- `GlobalSearch.tsx`: `const { limit } = usePinnedLimit()`; substituir `MAX_PINNED_ITEMS` por `limit` em `atLimit`, mensagens de toast/announce, dica do rodapé.
+- `PinnedSection.tsx`: receber `limit` via prop ou consumir hook → badge `X / limit`.
+- `ResultsSection.tsx` e `RecentsSection.tsx`: idem (banner mostra "Limite de X fixados…").
+- Página `/configuracoes/favoritos` (`PinnedSearches.tsx`): novo card "Configurações de fixados" com slider/input numérico (5–50), valor atual, botão "Salvar", descrição explicativa em PT-BR.
 
-A linha de dica em `GlobalSearch.tsx` (rodapé) ganha um sufixo condicional quando `atLimit`:
-- `"… · Cmd+Shift+P gerenciar fixados"` (ou `Ctrl+Shift+P`).
-- Cor `text-amber-600 dark:text-amber-400` para chamar atenção.
+**5. Validação e edge cases**
 
-**6. Documentar atalho no `KeyboardShortcutsDialog`**
-
-Adicionar linha:
-- `"Cmd/Ctrl+Shift+P"` — `"Gerenciar fixados (no Cmd+K, quando limite atingido)"`.
+- Se usuário tem mais fixados que o novo `limit` (reduziu de 20 → 10): **não remover** automaticamente. UI mostra warning "Você tem X fixados; novos itens não poderão ser adicionados até desafixar Y." `pin()` continua bloqueando até `pinnedItems.length < limit`.
+- Limit alterado em outra aba: realtime opcional via canal `user_preferences:<userId>` (fora de escopo — recarregar página resolve; cache local invalida na próxima query).
+- Migrations não criam linha por usuário; row é criada lazy no primeiro `setLimit`. Default `10` aplicado client-side quando query retorna vazia.
 
 ### Mudanças
 
-**Modificados:**
-- `src/components/layout/global-search/QuickCommandsList.tsx` — adicionar comando "Gerenciar fixados".
-- `src/components/layout/global-search/ResultsSection.tsx` — banner de limite ganha botões "Ver fixados" + "Gerenciar".
-- `src/components/layout/GlobalSearch.tsx`:
-  - Toast de limite recebe `action: { label: "Gerenciar", onClick: ... }`.
-  - Listener de `Cmd/Ctrl+Shift+P` quando `atLimit`.
-  - Sufixo condicional na dica do rodapé.
-- `src/components/layout/KeyboardShortcutsDialog.tsx` — documentar novo atalho.
-
-**Sem mudança em:** `usePinnedSearches.ts`, página `/configuracoes/favoritos` (já existe e cobre gestão completa).
+**Migration:**
+- `supabase/migrations/<ts>_user_preferences.sql` — tabela + RLS + trigger updated_at.
 
 **Novos:**
-- `src/test/regressions/pinned-limit-manage-shortcut.test.tsx`:
-  - Comando "Gerenciar fixados" aparece no modo `>`.
-  - Botão "Gerenciar" no banner de limite navega para `/configuracoes/favoritos` e fecha o dialog.
-  - Botão "Ver fixados" fecha o dialog (ou rola, conforme implementação escolhida).
-  - Toast de limite tem botão "Gerenciar" funcional.
-  - `Cmd+Shift+P` com Cmd+K aberto e limite atingido navega corretamente.
-  - `Cmd+Shift+P` sem limite atingido **não** dispara navegação (atalho só ativa no contexto certo).
-  - Sufixo do rodapé aparece só quando `atLimit`.
+- `src/hooks/usePinnedLimit.ts` — hook com cache local + persistência server.
+- `src/components/pinned/PinnedLimitCard.tsx` — UI de configuração (Card + Slider/Input + Button).
+- `src/test/regressions/pinned-limit-configurable.test.tsx`:
+  - `usePinnedLimit` retorna default 10 sem dados; reflete valor server após query.
+  - `setLimit(15)` atualiza otimisticamente, persiste, e reflete em `usePinnedSearches.pin()`.
+  - Limite < 5 ou > 50 rejeitado client-side com toast.
+  - Reduzir limit abaixo do count atual não deleta itens; novos `pin()` retornam `"limit-reached"`.
+  - Cache `localStorage` evita flicker em remount.
+
+**Modificados:**
+- `src/hooks/usePinnedSearches.ts` — consumir `usePinnedLimit()` ou aceitar `limit` opcional; remover constante hard-coded (manter export como `DEFAULT_PINNED_LIMIT` para compat).
+- `src/components/layout/GlobalSearch.tsx` — usar `limit` dinâmico em todas as menções.
+- `src/components/layout/global-search/PinnedSection.tsx` — badge dinâmico.
+- `src/components/layout/global-search/ResultsSection.tsx` — banner dinâmico.
+- `src/components/layout/global-search/RecentsSection.tsx` — propagar limit.
+- `src/pages/PinnedSearches.tsx` — adicionar `<PinnedLimitCard />` no topo.
 
 ### Critérios de sucesso
 
-- Com 10 fixados, banner inline em `ResultsSection` mostra botões "Ver fixados" e "Gerenciar".
-- Toast warning de tentativa de fixar tem ação "Gerenciar" que leva para `/configuracoes/favoritos`.
-- `Cmd+Shift+P` (ou `Ctrl+Shift+P`) no Cmd+K com limite atingido fecha o dialog e abre a página de favoritos.
-- Comando "Gerenciar fixados" aparece sempre no modo `>` (descoberta passiva).
-- Sufixo amarelo no rodapé só aparece quando relevante.
-- Anúncios SR PT-BR em todas as transições.
+- Usuário pode ajustar limite entre 5 e 50 na página de favoritos; mudança persiste cross-reload e cross-device.
+- Cmd+K reflete o novo limite em badges, banners, toasts e atalho `Cmd+Shift+P` sem reload.
+- Reduzir limite com fixados acima do novo cap não causa perda de dados.
+- Default 10 mantido para usuários sem preferência salva (zero migração de dados necessária).
+- Cache local elimina flicker no primeiro paint.
+- Anúncios SR PT-BR ao salvar nova preferência.
 - Sem regressão na suíte existente; novos testes passam.
 
 ### Detalhes técnicos
 
-- `Cmd+Shift+P` foi escolhido por: (a) consistência com VSCode "Command Palette"; (b) baixa colisão com atalhos do navegador (Chrome usa `Ctrl+Shift+P` para "Nova janela anônima" no Linux/Windows mas o `e.preventDefault()` dentro do Cmd+K aberto resolve); (c) descoberta natural via dica visível.
-- A navegação usa `navigate()` do react-router já em escopo. Sem refresh.
-- O comando "Gerenciar fixados" no modo `>` reutiliza o pipeline de `recordAndGo` (entra em recentes, comportamento esperado).
-- Alternativa rejeitada: scroll-to-section dentro do Cmd+K. Motivo: a seção "Fixados" no Cmd+K já está no topo quando vazia query, então "Ver fixados" basicamente significa "limpar input"; melhor levar diretamente à página de gestão completa onde o usuário pode reordenar/remover em massa com UI dedicada.
+- **Range 5–50**: 5 é o mínimo útil (abaixo, recência domina); 50 é o máximo antes de UX degradar (badge de 2 dígitos ainda cabe, scroll na seção fixados continua razoável).
+- **Cache local**: `localStorage` com TTL implícito (sobrescrito a cada query); chave por usuário evita vazamento entre contas no mesmo navegador.
+- **Por que tabela dedicada e não JSON em `profiles`**: separação de domínio (preferências de UI ≠ identidade do usuário); facilita expansão futura (tema padrão, atalhos custom, etc.) sem migrar `profiles`.
+- **CHECK constraint vs trigger**: `BETWEEN 5 AND 50` é imutável → CHECK é seguro aqui (não é validação temporal). Segue regra do projeto.
+- **`MAX_PINNED_ITEMS` legado**: mantém export como alias de `DEFAULT_PINNED_LIMIT = 10` para não quebrar testes/imports existentes; novos consumidores usam o hook.
 
 ### Fora de escopo
 
-- Modal inline de gestão dentro do Cmd+K (duplicaria a página existente).
-- Permitir remover fixados em massa via Cmd+K (a página `/configuracoes/favoritos` já cobre).
-- Tornar o atalho `Cmd+Shift+P` global fora do Cmd+K (escopo do pedido é "no Cmd+K").
+- Limites por perfil (admin, gestor, colaborador) — pedido foi "por usuário"; perfis exigem políticas adicionais e UI de admin.
+- Sincronização realtime cross-tab da preferência (recarregar resolve; raro o usuário mudar limite com 2 abas abertas).
+- Migração automática de fixados quando reduz limite (UX confusa; preservar dados é mais seguro).
+- UI de admin para forçar limite global (over-engineering).
 
