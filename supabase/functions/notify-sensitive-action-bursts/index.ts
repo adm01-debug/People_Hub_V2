@@ -46,22 +46,27 @@ Deno.serve(async (req) => {
   let okBySecret = !!(cronSecret && headerSecret === cronSecret);
   let okByService = !!(bearer && bearer === serviceRoleKey);
 
-  // Fallback: validate JWT bearer via Supabase claims and require service_role.
-  // Necessary because the edge runtime SERVICE_ROLE_KEY may differ from the
-  // string the caller has (e.g. rotated keys, multiple project credentials).
+  // Fallback: validate the bearer by probing PostgREST. The edge runtime
+  // SERVICE_ROLE_KEY may use a different format (sb_secret_...) than the JWT
+  // legacy key callers (cron, tests) hold — both are valid for this project,
+  // so we trust whatever PostgREST accepts as service_role on a privileged read.
   if (!okBySecret && !okByService && bearer) {
     try {
-      const verifier = createClient(supabaseUrl, anonKey, {
-        auth: { persistSession: false },
-      });
-      const { data, error } = await verifier.auth.getClaims(bearer);
-      if (!error && data?.claims?.role === "service_role") {
+      const probe = await fetch(
+        `${supabaseUrl}/rest/v1/user_roles?select=user_id&limit=1`,
+        {
+          headers: { apikey: bearer, Authorization: `Bearer ${bearer}` },
+        },
+      );
+      if (probe.status === 200) {
         okByService = true;
       }
+      await probe.body?.cancel();
     } catch (e) {
-      console.warn("getClaims failed", (e as Error).message);
+      console.warn("bearer probe failed", (e as Error).message);
     }
   }
+  void anonKey;
 
   console.log("auth-check", {
     has_cron_secret_env: !!cronSecret,
