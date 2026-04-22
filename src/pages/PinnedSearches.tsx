@@ -360,14 +360,27 @@ export default function PinnedSearches() {
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
+                    ref={searchInputRef}
                     type="search"
-                    placeholder="Buscar em favoritos…"
+                    placeholder="Buscar em favoritos… (pressione /)"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     className="pl-9"
                     aria-label="Buscar nos favoritos"
                   />
                 </div>
+
+                {(filtered.length !== items.length || totalPages > 1) && (
+                  <p
+                    className="text-xs text-muted-foreground"
+                    aria-live="polite"
+                  >
+                    Mostrando {rangeStart}
+                    {rangeEnd > rangeStart ? `–${rangeEnd}` : ""} de {filtered.length}{" "}
+                    {filtered.length === 1 ? "favorito" : "favoritos"}
+                    {filtered.length !== items.length && ` (${items.length} no total)`}
+                  </p>
+                )}
               </>
             )}
 
@@ -402,25 +415,93 @@ export default function PinnedSearches() {
                 </Button>
               </div>
             ) : (
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-                accessibility={{
-                  announcements,
-                  screenReaderInstructions: pinnedScreenReaderInstructions,
-                }}
-              >
-                <SortableContext items={filteredIds} strategy={verticalListSortingStrategy}>
-                  <ul className="space-y-2" aria-label="Lista de buscas fixadas">
-                    {filtered.map((item) => (
-                      <li key={`${item.kind}:${item.id}`}>
-                        <PinnedListItem item={item} onRemove={handleRemove} />
-                      </li>
-                    ))}
-                  </ul>
-                </SortableContext>
-              </DndContext>
+              <>
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleDragEnd}
+                  accessibility={{
+                    announcements,
+                    screenReaderInstructions: pinnedScreenReaderInstructions,
+                  }}
+                >
+                  <SortableContext items={paginatedIds} strategy={verticalListSortingStrategy}>
+                    <ul className="space-y-2" aria-label="Lista de buscas fixadas">
+                      {paginated.map((item) => (
+                        <li key={`${item.kind}:${item.id}`}>
+                          <PinnedListItem
+                            item={item}
+                            onRemove={handleRemove}
+                            highlightQuery={query}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </SortableContext>
+                </DndContext>
+
+                {totalPages > 1 && (
+                  <Pagination className="pt-2">
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          href="#"
+                          aria-label="Página anterior"
+                          aria-disabled={page === 1}
+                          className={cn(
+                            page === 1 && "pointer-events-none opacity-50",
+                          )}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (page > 1) setPage(page - 1);
+                          }}
+                        >
+                          <span>Anterior</span>
+                        </PaginationPrevious>
+                      </PaginationItem>
+
+                      {buildPageNumbers(page, totalPages).map((p, idx) =>
+                        p === "ellipsis" ? (
+                          <PaginationItem key={`e-${idx}`}>
+                            <PaginationEllipsis />
+                          </PaginationItem>
+                        ) : (
+                          <PaginationItem key={p}>
+                            <PaginationLink
+                              href="#"
+                              isActive={p === page}
+                              aria-label={`Ir para página ${p}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setPage(p);
+                              }}
+                            >
+                              {p}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ),
+                      )}
+
+                      <PaginationItem>
+                        <PaginationNext
+                          href="#"
+                          aria-label="Próxima página"
+                          aria-disabled={page === totalPages}
+                          className={cn(
+                            page === totalPages && "pointer-events-none opacity-50",
+                          )}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (page < totalPages) setPage(page + 1);
+                          }}
+                        >
+                          <span>Próxima</span>
+                        </PaginationNext>
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                )}
+              </>
             )}
           </CardContent>
         </Card>
