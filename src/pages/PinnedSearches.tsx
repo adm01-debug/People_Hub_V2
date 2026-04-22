@@ -88,6 +88,7 @@ export default function PinnedSearches() {
   const { restore, restoreOne } = useRemovalHistory();
   const navigate = useNavigate();
   const announce = useAnnounce();
+  const fallback = useDndFallbackDetection();
 
   const [filter, setFilter] = useState<FilterKind>("all");
   const [query, setQuery] = useState("");
