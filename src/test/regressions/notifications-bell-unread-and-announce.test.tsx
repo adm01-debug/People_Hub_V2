@@ -79,9 +79,11 @@ function triggerInsert(row: Record<string, unknown>) {
 function renderBell() {
   return render(
     <MemoryRouter>
-      <LiveAnnouncer>
-        <NotificationsBell />
-      </LiveAnnouncer>
+      <TooltipProvider>
+        <LiveAnnouncer>
+          <NotificationsBell />
+        </LiveAnnouncer>
+      </TooltipProvider>
     </MemoryRouter>,
   );
 }
