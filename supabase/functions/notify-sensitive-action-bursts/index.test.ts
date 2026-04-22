@@ -136,7 +136,7 @@ Deno.test("T1: 4 ações em 5min — não dispara (count < 5)", async () => {
   await cleanupActor(actor);
 });
 
-Deno.test("T2: 5 ações variadas em 5min — dispara", async () => {
+Deno.test("T2: 5 ações variadas em 5min — dispara com link enriquecido", async () => {
   const actor = crypto.randomUUID();
   await seedAuditEvents(actor, [
     { action: "role_granted", minutesAgo: 5 },
@@ -147,8 +147,16 @@ Deno.test("T2: 5 ações variadas em 5min — dispara", async () => {
   ]);
   const { status } = await callFunction();
   assertEquals(status, 200);
-  const notifs = await countNotificationsForActor(actor);
-  assert(notifs >= 1, `esperado ≥1 notificação, recebi ${notifs}`);
+  const res = await pgRest(
+    `notifications?type=eq.system&message=ilike.*${actor}*&select=link,message`,
+  );
+  const rows = (await res.json()) as { link: string; message: string }[];
+  assert(rows.length >= 1, `esperado ≥1 notificação, recebi ${rows.length}`);
+  const r = rows[0];
+  assert(r.link.includes(`actor=${actor}`), `link deve conter actor=${actor}: ${r.link}`);
+  assert(r.link.includes("highlight="), `link deve conter highlight=: ${r.link}`);
+  assert(r.link.includes("from=") && r.link.includes("to="), `link deve conter from/to: ${r.link}`);
+  assert(r.message.includes("Eventos:"), `mensagem deve conter "Eventos:": ${r.message}`);
   await cleanupActor(actor);
 });
 
