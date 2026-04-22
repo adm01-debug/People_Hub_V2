@@ -49,8 +49,25 @@ export function CronRunsTab() {
     setSearchParams(next, { replace: true });
   };
   const highlightedRowRef = useRef<HTMLTableRowElement | null>(null);
-  const [jobFilter, setJobFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  type CronFilters = { jobFilter: string; statusFilter: string };
+  const DEFAULTS: CronFilters = { jobFilter: "all", statusFilter: "all" };
+  const validate = useCallback((raw: unknown): CronFilters | null => {
+    if (!raw || typeof raw !== "object") return null;
+    const r = raw as Record<string, unknown>;
+    return {
+      jobFilter: typeof r.jobFilter === "string" ? r.jobFilter : DEFAULTS.jobFilter,
+      statusFilter: typeof r.statusFilter === "string" ? r.statusFilter : DEFAULTS.statusFilter,
+    };
+  }, []);
+  const { values: filters, setValues: setFilters, restore } = useViewPreferences<CronFilters>(
+    "cron-runs:filters",
+    DEFAULTS,
+    validate,
+  );
+  const { jobFilter, statusFilter } = filters;
+  const setJobFilter = (v: string) => setFilters((p) => ({ ...p, jobFilter: v }));
+  const setStatusFilter = (v: string) => setFilters((p) => ({ ...p, statusFilter: v }));
 
   useEffect(() => {
     if (highlightRunId && highlightedRowRef.current) {
