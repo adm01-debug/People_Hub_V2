@@ -66,6 +66,29 @@ export function useOneOnOneMutations() {
     }
   };
 
+  const confirmAttendance = async (meeting: { id: string; manager_id: string; scheduled_at: string }) => {
+    if (!user) return;
+    const { error } = await supabase
+      .from("one_on_ones")
+      .update({ confirmed_at: new Date().toISOString() })
+      .eq("id", meeting.id)
+      .eq("report_id", user.id);
+    if (error) {
+      toast.error("Erro ao confirmar presença", { description: error.message });
+      announceError("Erro ao confirmar presença");
+      return;
+    }
+    await createNotification({
+      userId: meeting.manager_id,
+      type: "one_on_one",
+      title: "Presença confirmada",
+      message: `Liderado confirmou a 1:1 de ${new Date(meeting.scheduled_at).toLocaleString("pt-BR")}`,
+      link: "/1-1",
+    });
+    toast.success("Presença confirmada");
+    announceSuccess("Presença confirmada");
+  };
+
   const addTopic = async (meeting_id: string, title: string) => {
     if (!user || !title.trim()) return;
     const { error } = await supabase
@@ -113,6 +136,7 @@ export function useOneOnOneMutations() {
     updateMeeting,
     completeMeeting,
     deleteMeeting,
+    confirmAttendance,
     addTopic,
     toggleTopicDiscussed,
     deleteTopic,

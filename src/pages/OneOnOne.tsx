@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Users, Calendar, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
+import { Users, Calendar, CheckCircle2, AlertCircle, ArrowRight, CalendarDays } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,7 @@ import { AppLayout } from "@/components/layout";
 import { useAuth } from "@/hooks/useAuth";
 import { useOneOnOnesList } from "@/hooks/useOneOnOnesList";
 import { useOneOnOneMutations } from "@/hooks/useOneOnOneMutations";
-import { OneOnOneCard, OneOnOneForm } from "@/components/oneonone";
+import { OneOnOneCard, OneOnOneForm, AgendaView } from "@/components/oneonone";
 import { OneOnOneFrequencyChart } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -33,6 +33,7 @@ export default function OneOnOne() {
     createMeeting,
     completeMeeting,
     deleteMeeting,
+    confirmAttendance,
     addTopic,
     toggleTopicDiscussed,
     deleteTopic,
@@ -184,13 +185,30 @@ export default function OneOnOne() {
           </Card>
         </div>
 
-        <Tabs defaultValue="upcoming" className="space-y-6">
+        <Tabs defaultValue="agenda" className="space-y-6">
           <TabsList className="bg-muted/50">
+            <TabsTrigger value="agenda"><CalendarDays className="h-4 w-4 mr-1.5" />Agenda</TabsTrigger>
             <TabsTrigger value="upcoming">Próximas</TabsTrigger>
             <TabsTrigger value="past">Histórico</TabsTrigger>
             <TabsTrigger value="team">Minha Equipe</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="agenda" className="space-y-4">
+            <AgendaView
+              meetings={meetings}
+              reports={directReports}
+              currentUserId={user?.id ?? ""}
+              onCreate={createMeeting}
+              onConfirm={(m) =>
+                confirmAttendance({ id: m.id, manager_id: m.manager_id, scheduled_at: m.scheduled_at })
+              }
+              onComplete={(m) => completeMeeting(m.id)}
+              onOpenMeeting={() => {
+                /* abrir detalhes futuramente; por ora a aba "Próximas" mantém o card completo */
+              }}
+            />
+          </TabsContent>
 
           <TabsContent value="upcoming" className="space-y-4">
             {loading ? (

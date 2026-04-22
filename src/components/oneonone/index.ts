@@ -3,3 +3,8 @@ export { OneOnOneCard } from "./OneOnOneCard";
 export { TopicsList } from "./TopicsList";
 export { ActionsList } from "./ActionsList";
 export { MeetingNotesEditor } from "./MeetingNotesEditor";
+export { AgendaView } from "./AgendaView";
+export { AgendaWeekGrid } from "./AgendaWeekGrid";
+export { AgendaDayList } from "./AgendaDayList";
+export { AgendaMeetingChip } from "./AgendaMeetingChip";
+export { ConfirmAttendanceButton } from "./ConfirmAttendanceButton";

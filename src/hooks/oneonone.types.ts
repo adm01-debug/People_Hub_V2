@@ -35,6 +35,7 @@ export interface OneOnOne {
   duration_minutes: number;
   status: MeetingStatus;
   notes: string | null;
+  confirmed_at: string | null;
   created_at: string;
   updated_at: string;
   manager?: ProfileLite;
