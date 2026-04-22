@@ -5,6 +5,7 @@ import {
   Sparkles,
   BookPlus,
   ClipboardList,
+  Settings2,
   type LucideIcon,
 } from "lucide-react";
 import { CommandGroup, CommandItem } from "@/components/ui/command";
@@ -67,6 +68,14 @@ export const QUICK_COMMANDS: QuickCommand[] = [
     icon: ClipboardList,
     path: "/clima?action=new",
     keywords: "clima pesquisa survey enps novo criar",
+  },
+  {
+    id: "manage-pinned",
+    label: "Gerenciar fixados",
+    description: "Reordenar, remover ou limpar pesquisas fixadas",
+    icon: Settings2,
+    path: "/configuracoes/favoritos",
+    keywords: "fixados favoritos gerenciar remover reordenar limpar pin",
   },
 ];
 

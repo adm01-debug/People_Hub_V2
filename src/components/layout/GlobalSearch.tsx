@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/command";
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { useRecentSearches, type RecentItem } from "@/hooks/useRecentSearches";
-import { usePinnedSearches } from "@/hooks/usePinnedSearches";
+import { usePinnedSearches, MAX_PINNED_ITEMS } from "@/hooks/usePinnedSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import {
   PinnedSection,
@@ -149,10 +149,31 @@ export function GlobalSearch() {
     go(item.path);
   };
 
+  const atLimit = pinnedItems.length >= MAX_PINNED_ITEMS;
+
+  const goManagePinned = () => {
+    setOpen(false);
+    announce("Abrindo gerenciamento de fixados");
+    navigate("/configuracoes/favoritos");
+  };
+
   const togglePinItem = (item: PinnableItem) => {
     if (isPinned(item.id, item.kind)) {
       unpin(item.id, item.kind);
     } else {
+      if (pinnedItems.length >= MAX_PINNED_ITEMS) {
+        toast.warning(
+          `Limite de ${MAX_PINNED_ITEMS} fixados atingido. Desafixe um item para liberar espaço.`,
+          {
+            duration: 5000,
+            action: {
+              label: "Gerenciar",
+              onClick: goManagePinned,
+            },
+          },
+        );
+        return;
+      }
       pin(item);
     }
   };
@@ -229,6 +250,24 @@ export function GlobalSearch() {
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open, pinnedItems, reorder, announce]);
+
+  // Cmd/Ctrl+Shift+P → manage pinned (only when limit reached, inside Cmd+K).
+  useEffect(() => {
+    if (!open) return;
+    if (!atLimit) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      if (!e.shiftKey) return;
+      if (e.altKey) return;
+      if (e.key.toLowerCase() !== "p") return;
+      e.preventDefault();
+      e.stopPropagation();
+      goManagePinned();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, atLimit]);
 
   const trimmed = query.trimStart();
   const isCommandMode = trimmed.startsWith(">");
@@ -316,17 +355,32 @@ export function GlobalSearch() {
                 onTogglePin={togglePinItem}
                 isPinned={isPinned}
                 hasPrecedingSection={showPinned || showRecents}
+                atLimit={atLimit}
+                onManagePinned={goManagePinned}
+                onViewPinned={() => {
+                  setQuery("");
+                  announce("Mostrando itens fixados");
+                }}
               />
             </>
           )}
         </CommandList>
         <div className="flex items-center justify-between border-t px-3 py-2 text-[11px] text-muted-foreground">
           <span>
-            {isCommandMode
-              ? "↑↓ navegar · ↵ executar · esc fechar"
-              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
+            {isCommandMode ? (
+              "↑↓ navegar · ↵ executar · esc fechar"
+            ) : (
+              <>
+                {`Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
                   showPinned && pinnedItems.length >= 2 ? " · Alt+↑↓ reordenar fixados" : ""
                 }`}
+                {atLimit && (
+                  <span className="ml-1 text-amber-600 dark:text-amber-400">
+                    {` · ${shortcut.includes("⌘") ? "⌘" : "Ctrl"}+Shift+P gerenciar fixados`}
+                  </span>
+                )}
+              </>
+            )}
           </span>
           <span className="hidden sm:inline">Atalho: {shortcut}</span>
         </div>
