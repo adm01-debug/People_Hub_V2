@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Shield, RefreshCw, Eye, X } from "lucide-react";
 import { startOfDay, endOfDay, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -239,6 +240,16 @@ export function AuditLogTab() {
   const debouncedTargetUser = useDebounced(targetUserId, 300);
   const debouncedTargetId = useDebounced(targetIdSearch, 300);
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Hydrate initial page from URL once on mount.
+  const initialPage = useMemo(() => {
+    const raw = searchParams.get("auditPage");
+    const n = raw ? parseInt(raw, 10) : 1;
+    return Number.isFinite(n) && n >= 1 ? n : 1;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const hookOptions = useMemo(
     () => ({
       pageSize: 25,
@@ -249,13 +260,27 @@ export function AuditLogTab() {
       targetUserSearch: debouncedTargetUser.trim() || null,
       dateFrom: dateFrom ? startOfDay(dateFrom).toISOString() : null,
       dateTo: dateTo ? endOfDay(dateTo).toISOString() : null,
+      initialPage,
     }),
-    [actionFilter, debouncedActor, targetTable, debouncedTargetId, debouncedTargetUser, dateFrom, dateTo],
+    [actionFilter, debouncedActor, targetTable, debouncedTargetId, debouncedTargetUser, dateFrom, dateTo, initialPage],
   );
 
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
     useSecurityAuditLog(hookOptions);
   const [selected, setSelected] = useState<SecurityAuditEntry | null>(null);
+
+  // Sync page → URL (replace, no history bloat).
+  useEffect(() => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (page > 1) next.set("auditPage", String(page));
+        else next.delete("auditPage");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [page, setSearchParams]);
 
   const hasActiveFilters =
     actionFilter !== "all" ||
