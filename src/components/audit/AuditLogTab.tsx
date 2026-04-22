@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Shield, RefreshCw, Eye, X } from "lucide-react";
 import { startOfDay, endOfDay, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
