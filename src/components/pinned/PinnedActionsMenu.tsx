@@ -64,6 +64,7 @@ export function PinnedActionsMenu({
           type="button"
           variant="ghost"
           size="icon"
+          tabIndex={-1}
           aria-label={`Ações para ${item.label}`}
           className={cn("h-6 w-6", triggerClassName)}
           onClick={(e) => {

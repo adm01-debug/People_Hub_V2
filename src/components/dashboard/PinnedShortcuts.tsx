@@ -129,6 +129,7 @@ function SortableShortcutCard({
         onMouseDown={(e) => e.stopPropagation()}
         disabled={fallbackActive}
         aria-disabled={fallbackActive}
+        tabIndex={-1}
         aria-label={
           fallbackActive
             ? `Arrastar desabilitado — use os botões para reordenar ${item.label}`
