@@ -1,181 +1,78 @@
 
 
-## Limpar filtros: toast detalhado, persistência na conta, undo e confirmação
+## Agenda 1:1 — visão dia/semana com confirmação
 
-### Objetivo
+Adicionar uma **agenda dedicada** ao módulo 1:1, com criação rápida de encontros, **confirmação por parte do liderado** e visualizações de **dia** e **semana** voltadas ao time de RH/gestores.
 
-Tornar a ação "Limpar filtros" reversível, transparente e sincronizada entre dispositivos em todos os 4 locais que a oferecem hoje (Auditoria, Rate Limit, Cron Runs, Notificações). Adicionar:
+### Entrega
 
-1. **Toast detalhando** o que foi limpo (lista os filtros que estavam ativos).
-2. **Persistência na conta** (cloud) além do localStorage — preferências viajam entre navegadores.
-3. **Undo** por 8s no próprio toast, restaurando exatamente o snapshot anterior.
-4. **Modal de confirmação** antes de limpar, para evitar perda acidental.
+**1. Nova aba "Agenda" em `/one-on-one`**
+Adicionada como primeira aba (antes de "Próximas"), reaproveitando `useOneOnOnesList` e `useOneOnOneMutations`. Layout em duas seções:
+- **Seletor de visualização** (Dia / Semana) + navegação `‹ Hoje ›`.
+- **Grade temporal** das reuniões agendadas no período.
 
-### Estado atual
+```text
+[ Dia | Semana ]   ‹  Sem 22–28 abr  ›   [+ Agendar 1:1]
 
-- `AuditLogTab` — 7 filtros persistidos em `localStorage["audit-log:filters:v1"]`.
-- `RateLimitHitsTab` — 4 filtros (search, period, type, sinceOverride) sem persistência.
-- `CronRunsTab` — 2 filtros (jobFilter, statusFilter) sem persistência.
-- `Notificacoes` — 5 filtros persistidos em `localStorage["notificacoes:filters:v1"]`. Botão "Limpar filtros" global ainda não existe (só existe "Limpar" para o range custom).
+Seg 22       Ter 23       Qua 24       Qui 25       Sex 26
+─────────    ─────────    ─────────    ─────────    ─────────
+09:00        14:00        ─            10:30        ─
+ Maria        João          —          Ana, Pedro     —
+ ✓ Confirm.   ⏳ Pend.                  ✓ Confirm.
+```
 
-Nenhum dos 4 tem: toast com diff, undo, confirmação, ou cloud sync.
+**2. Confirmação de presença** (nova feature)
+- Nova coluna `confirmed_at timestamptz` em `one_on_ones`.
+- Botão **"Confirmar presença"** visível para `report_id` quando `status='scheduled'` e `confirmed_at IS NULL`.
+- Badge de estado: `Confirmada` (verde) / `Aguardando confirmação` (amarelo) / `Atrasada` (vermelha, quando `scheduled_at < now`).
+- Notificação automática para o gestor quando o liderado confirma (via `notify_user` RPC).
 
-### Solução — arquitetura
+**3. Lista do dia (painel lateral)**
+Card "Hoje" sempre visível na aba Agenda, mostrando reuniões em ordem cronológica com horário, contraparte, duração, status de confirmação e ação rápida (Confirmar / Realizar / Abrir).
 
-#### 1. Backend: nova tabela `user_view_preferences`
+**4. Criação rápida na grade**
+Clicar em uma célula vazia (dia/hora) abre o `OneOnOneForm` pré-preenchido com a data/hora selecionada.
 
-Genérica, key/value por escopo de view, escopada a cada usuário. Permite expansão futura (ordenação, colunas visíveis, paginação).
+### Componentes (novos)
+
+- `src/components/oneonone/AgendaView.tsx` — orquestra modo dia/semana, navegação e grade.
+- `src/components/oneonone/AgendaWeekGrid.tsx` — grade Seg–Sex × faixas horárias (08–20h, slots de 30 min).
+- `src/components/oneonone/AgendaDayList.tsx` — lista cronológica do dia selecionado.
+- `src/components/oneonone/AgendaMeetingChip.tsx` — bloco visual da reunião na grade (cor por status).
+- `src/components/oneonone/ConfirmAttendanceButton.tsx` — botão + estado otimista.
+
+### Hooks / mutações
+
+- `useOneOnOneMutations` ganha `confirmAttendance(id)` → `update one_on_ones set confirmed_at = now() where id = $1 and report_id = auth.uid()` + notificação ao gestor + `announceSuccess("Presença confirmada")` com delay 120 ms.
+- `useOneOnOnesList` já retorna `meetings`; expor helpers `getByDay(date)` e `getByWeek(date)` derivados via `useMemo` no componente AgendaView (sem mudar o hook).
+
+### Mudança de schema (migration)
 
 ```sql
-CREATE TABLE public.user_view_preferences (
-  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  view_key text NOT NULL,           -- 'audit-log:filters', 'notificacoes:filters', etc.
-  data jsonb NOT NULL DEFAULT '{}'::jsonb,
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, view_key)
-);
-ALTER TABLE public.user_view_preferences ENABLE ROW LEVEL SECURITY;
+alter table public.one_on_ones
+  add column confirmed_at timestamptz null;
 
-CREATE POLICY "Users view own view prefs" ON public.user_view_preferences
-  FOR SELECT TO authenticated USING (user_id = auth.uid());
-CREATE POLICY "Users insert own view prefs" ON public.user_view_preferences
-  FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
-CREATE POLICY "Users update own view prefs" ON public.user_view_preferences
-  FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
-CREATE POLICY "Users delete own view prefs" ON public.user_view_preferences
-  FOR DELETE TO authenticated USING (user_id = auth.uid());
-
-CREATE TRIGGER trg_uvp_updated_at BEFORE UPDATE ON public.user_view_preferences
-  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+create index idx_one_on_ones_scheduled_at
+  on public.one_on_ones (scheduled_at);
 ```
 
-`view_key` enumerados: `audit-log:filters`, `rate-limit-hits:filters`, `cron-runs:filters`, `notificacoes:filters`.
+RLS atual já cobre `manager_id = auth.uid() OR report_id = auth.uid()`, então o liderado consegue executar o UPDATE de `confirmed_at`. Sem mudança de policy.
 
-Validação leve por trigger: `data` deve ser objeto JSON e `view_key` deve estar numa whitelist (defesa em profundidade contra escrita arbitrária).
+### Acessibilidade
 
-#### 2. Hook compartilhado: `useViewPreferences<T>(viewKey, defaults, validate)`
-
-`src/hooks/useViewPreferences.ts` — fonte única para os 4 casos.
-
-Comportamento:
-- **Hidratação inicial**: lê localStorage primeiro (instantâneo, sem flash) → dispara fetch da nuvem → se cloud é mais recente (compara `updated_at`), reaplica e sobrescreve local.
-- **Persistência**: debounce 500ms para escrever em ambos (local + cloud upsert via `supabase.from("user_view_preferences").upsert(...)`).
-- **Sync cross-device**: assina `postgres_changes` em `user_view_preferences` filtrando por `user_id`. Atualizações em outro dispositivo entram instantaneamente.
-- **Sync cross-tab**: ouve `storage` event para sincronizar abas no mesmo navegador.
-- **Fallback offline**: se cloud falhar, mantém local; tenta reenviar no próximo `online` event.
-- **Validação**: cada caller passa um `validate(unknown) => T | null` para sanitizar payloads vindos de versões antigas / outro dispositivo.
-
-API:
-```ts
-const { values, setValues, clear, restore } = useViewPreferences<AuditFilters>(
-  "audit-log:filters",
-  DEFAULT_AUDIT_FILTERS,
-  validateAuditFilters,
-);
-// `restore(snapshot)` reaplica integralmente sem disparar diff de toast (usado pelo undo).
-```
-
-#### 3. Componente compartilhado: `ClearFiltersAction`
-
-`src/components/filters/ClearFiltersAction.tsx`. Reúne os 4 comportamentos novos num único trigger.
-
-Props:
-```ts
-interface ClearFiltersActionProps<T> {
-  current: T;
-  defaults: T;
-  describe: (values: T) => Array<{ label: string; value: string }>; // diff legível
-  onClear: () => void;       // limpa state + persistência
-  onRestore: (snapshot: T) => void; // restaura snapshot
-  hasActiveFilters: boolean;
-  triggerLabel?: string;     // default "Limpar filtros"
-  triggerVariant?: "ghost" | "outline";
-}
-```
-
-Fluxo:
-1. Clique no trigger → abre `AlertDialog` de confirmação ("Limpar todos os filtros?" + lista do que será limpo).
-2. Confirmação → snapshot do `current` → executa `onClear()` → mostra toast detalhado com botão **Desfazer** (8s).
-3. **Toast**: `sonner` com `description` listando filtros limpos (ex.: "Ação: Papel concedido · Período: últimos 7 dias · Email: ana@..."). Limita a 5 itens com "+N mais".
-4. **Undo**: clique em "Desfazer" → `onRestore(snapshot)` → toast confirmando "Filtros restaurados".
-5. **Skip confirm via Shift+Click**: power-users que seguram Shift pulam o modal (anunciado via tooltip do trigger).
-6. **Anúncio LiveAnnouncer**: cada etapa anuncia via `useAnnounce` para SR.
-
-#### 4. Integrações
-
-**`AuditLogTab`** (caso completo):
-- Substituir `clearFilters` direto pelo `ClearFiltersAction`.
-- Migrar `loadPersistedFilters`/`useEffect` de persistência para `useViewPreferences("audit-log:filters", DEFAULT_FILTERS, validateAuditFilters)`.
-- `describe()` mapeia: `actionFilter` (label do ACTION_META), `actorEmail`, `targetUserId`, `targetTable`, `targetIdSearch`, `dateFrom`/`dateTo` formatados em pt-BR.
-- Migração one-shot: na primeira leitura, se cloud está vazia mas localStorage tem dados, faz upsert para subir.
-
-**`RateLimitHitsTab`**:
-- Adicionar persistência via `useViewPreferences("rate-limit-hits:filters", { search, period, type, sinceOverride })`.
-- `describe()` mapeia para labels do `PERIOD_OPTIONS`/`typeOptions`.
-- `ClearFiltersAction` substitui o botão atual.
-
-**`CronRunsTab`**:
-- Adicionar persistência via `useViewPreferences("cron-runs:filters", { jobFilter, statusFilter })`.
-- `describe()` simples (Job + Status). Botão `cta="Limpar filtros"` do EmptyState passa a abrir o mesmo modal.
-
-**`Notificacoes`**:
-- Migrar `loadFilters`/`useEffect` para `useViewPreferences("notificacoes:filters", DEFAULT_FILTERS, validateNotifFilters)`. URL params continuam tendo precedência sobre cloud (regra existente preservada).
-- Adicionar botão "Limpar filtros" global (próximo ao Switch "Apenas não lidas") que usa `ClearFiltersAction`.
-- `describe()` lista categoria, status (lidas/não lidas), range, e datas custom.
-
-#### 5. Coexistência localStorage ↔ cloud
-
-- LocalStorage continua sendo escrito (fonte rápida pré-fetch).
-- Cloud é fonte de verdade quando disponível e mais recente.
-- Logout limpa apenas localStorage; cloud permanece para o próximo login.
-- Tests verificam que: (a) cloud vence local em conflito, (b) hidratação não causa flash, (c) sync cross-device funciona, (d) limpar local não afeta cloud sem reconfirmar.
-
-### Mudanças
-
-**Migração SQL:**
-- Criar tabela `user_view_preferences` + RLS + trigger updated_at + trigger de validação de `view_key` (whitelist).
-
-**Novos arquivos:**
-- `src/hooks/useViewPreferences.ts` — hook genérico cloud+local+realtime.
-- `src/components/filters/ClearFiltersAction.tsx` — trigger + AlertDialog + toast com undo.
-- `src/components/filters/__tests__/ClearFiltersAction.test.tsx` — render, confirma, cancela, undo, skip via Shift.
-- `src/hooks/__tests__/useViewPreferences.test.ts` — hidratação local→cloud, conflito, realtime, fallback offline.
-- `src/test/regressions/clear-filters-flow.test.tsx` — fluxo end-to-end nos 4 locais.
-
-**Modificados:**
-- `src/components/audit/AuditLogTab.tsx` — substitui `loadPersistedFilters` + `clearFilters` pelo hook + componente.
-- `src/components/audit/RateLimitHitsTab.tsx` — adiciona persistência + ClearFiltersAction.
-- `src/components/audit/CronRunsTab.tsx` — adiciona persistência + ClearFiltersAction.
-- `src/pages/Notificacoes.tsx` — migra para hook + adiciona botão global "Limpar filtros".
-- `src/integrations/supabase/types.ts` — auto-regenerado.
-
-### Critérios de sucesso
-
-- Tabela `user_view_preferences` criada com RLS por usuário e validação de `view_key`.
-- Os 4 locais usam `ClearFiltersAction`: toast detalhado, modal de confirmação, undo de 8s funcionando.
-- Filtros persistem em cloud e sincronizam entre navegadores (mesmo usuário).
-- Sync cross-tab e cross-device via `postgres_changes` sem flash visual.
-- Migração one-shot de localStorage → cloud na primeira leitura por usuário.
-- Logout não apaga preferências cloud; novo login restaura.
-- Testes regressão: nenhum dos testes existentes (`notificacoes-url-precedence`, `notificacoes-date-range-autoswap`, `audit-log-reload-and-reset`) quebra.
-- Anúncios pt-BR via LiveAnnouncer em cada etapa (abrir confirmação, limpar, desfazer).
-- Tempo total de execução dos novos testes < 6s.
+- Grade com `role="grid"`, células com `role="gridcell"` e navegação por setas.
+- Botão de confirmação dispara `announceSuccess` (assertive, 120 ms) seguindo o contrato do `LiveAnnouncer` documentado em `docs/a11y-assertive-announces.md`.
+- Filtros e seletor de visão usam `NativeSelect` (regra do projeto).
 
 ### Detalhes técnicos
 
-- **Por que tabela genérica `user_view_preferences` e não 4 colunas em `user_preferences`**: extensibilidade (ordenação de colunas, page size, sort futuros) sem migrações novas; um único hook serve para todos.
-- **Por que `AlertDialog` e não `Dialog`**: ações destrutivas devem usar `AlertDialog` (semântica + foco automático no Cancel).
-- **Por que undo de 8s**: equilíbrio entre tempo suficiente para reagir e não poluir UI; mesmo padrão do toast de unpin existente.
-- **Por que Shift+Click bypass**: power-users no fluxo Auditoria limpam filtros frequentemente; modal vira fricção. Sem prejudicar acessibilidade (operação principal segue confirmando).
-- **Por que descrição compacta com cap "+N mais"**: toast tem espaço limitado; resumo legível > listagem completa truncada brutalmente.
-- **Por que realtime via `postgres_changes`**: mesmo padrão já usado no projeto (`useNotifications`, `usePinnedSearches`), zero infra extra.
-- **Por que validação no trigger SQL**: defesa em profundidade — cliente pode ser comprometido, banco protege whitelist de `view_key`.
+- Reuso total de realtime: a aba Agenda reage a INSERT/UPDATE/DELETE em `one_on_ones` automaticamente (canal já existe em `useOneOnOnesList`).
+- Cálculo de semana: segunda-feira como início (pt-BR), via `date-fns` `startOfWeek({ weekStartsOn: 1 })`.
+- Persistência da preferência de visão (Dia/Semana) em `user_view_preferences` com `view_key='oneonone-agenda'`.
+- Sem novas dependências.
 
-### Fora de escopo
+### Fora do escopo
 
-- Reordenação/colunas customizadas via mesma tabela — possível, fica para próximo plano se houver demanda.
-- "Salvar conjunto de filtros nomeado" (presets tipo Linear views) — feature adjacente mas distinta.
-- Sync para usuários anônimos — sem login, fica em localStorage apenas (esperado).
-- Histórico de N undos — apenas o último snapshot; mais que isso vira UX confuso e overhead.
-- Aplicar `ClearFiltersAction` em outros lugares com filtros (ex.: `JobDetailsSheet`) — esse "Limpar filtros" interno é local ao sheet e não persiste; pode ser próxima iteração.
+- Sincronização com Google/Outlook Calendar (pode entrar em iteração futura via connector).
+- Reagendamento drag-and-drop na grade (planejável depois; primeira versão usa "Editar" no chip).
 
