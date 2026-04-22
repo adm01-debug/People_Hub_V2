@@ -22,7 +22,9 @@ export function useRealtimeInstabilityToast() {
     const showToast = (channel: string, attempt: number, status: RealtimeStatus) => {
       toast.warning("Conexão instável", {
         id: TOAST_ID,
-        description: `Reconectando ao canal "${channel}" (tentativa ${attempt}, motivo: ${status}).`,
+        description:
+          `Após ${attempt} tentativas de reconexão (limite p/ alerta: ${THRESHOLD}), ` +
+          `o canal "${channel}" continua falhando — último motivo: ${status}.`,
         duration: Infinity,
         action: {
           label: "Reconectar agora",
