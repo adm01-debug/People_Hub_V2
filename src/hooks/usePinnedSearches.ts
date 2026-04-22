@@ -259,6 +259,12 @@ function itemsEqual(a: RecentItem[], b: RecentItem[]) {
 
 function refreshFromStorage(source: Exclude<PinnedSyncSource, "local" | null> = "poll") {
   const next = readStorage();
+  // If readStorage encountered corrupt data it already cleared the key and
+  // raised the deferred flag — surface it via the sync badge.
+  if (pendingCorruptionError) {
+    pendingCorruptionError = false;
+    setSyncState({ status: "error", lastSyncSource: "local" });
+  }
   if (itemsEqual(next, pinnedState)) return;
   pinnedState = next;
   notify();
