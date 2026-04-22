@@ -186,11 +186,13 @@ export async function sendNotification(targetUserId: string, title: string) {
   await act(async () => {
     await new Promise((r) => setTimeout(r, 200));
   });
-  await act(async () => {
-    await new Promise((r) => setTimeout(r, 50));
-  });
-  // eslint-disable-next-line no-console
-  console.log("[helper] alert text after send:", document.querySelector('[role="alert"]')?.textContent);
+  // Pump RAF + microtasks até o LiveAnnouncer commitar o setAssertiveMsg.
+  for (let i = 0; i < 10; i++) {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    if (document.querySelector('[role="alert"]')?.textContent) break;
+  }
 }
 
 export async function expectAnnouncement(text: string) {
