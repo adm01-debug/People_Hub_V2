@@ -287,6 +287,7 @@ export default function PinnedSearches() {
               <SyncStatusBadge
                 status={sync.status}
                 lastSyncedAt={sync.lastSyncedAt}
+                lastSyncSource={sync.lastSyncSource}
                 onRetry={sync.retry}
               />
             </div>
