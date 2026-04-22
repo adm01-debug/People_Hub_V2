@@ -810,6 +810,7 @@ export type Database = {
       }
       one_on_ones: {
         Row: {
+          confirmed_at: string | null
           created_at: string
           duration_minutes: number
           id: string
@@ -821,6 +822,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          confirmed_at?: string | null
           created_at?: string
           duration_minutes?: number
           id?: string
@@ -832,6 +834,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          confirmed_at?: string | null
           created_at?: string
           duration_minutes?: number
           id?: string
