@@ -3,11 +3,43 @@ import { createPortal } from "react-dom";
 import { LiveAnnouncerContext, type AnnouncePriority } from "./live-announcer-context";
 
 /**
- * LiveAnnouncer — global aria-live regions for screen reader announcements.
- * Regions are portaled to document.body so they live outside any local
- * status/skeleton trees that could compete for the same live channel.
- * Messages stay in the DOM for ~3s to give slower readers (NVDA/JAWS) time
- * to finish processing before the node is cleared.
+ * LiveAnnouncer — global aria-live regions for screen-reader announcements.
+ *
+ * Renders two portaled live regions on `document.body` so they live outside
+ * any local status/skeleton trees that could compete for the same channel:
+ *
+ *   - <div role="status" aria-live="polite">     ← non-urgent messages
+ *   - <div role="alert"  aria-live="assertive">  ← errors and confirmations
+ *
+ * Messages stay mounted for ~3s to give slower readers (NVDA/JAWS) time to
+ * finish processing before the node is cleared.
+ *
+ * ── Public contract (consumed via hooks in `@/hooks/useAnnounce`) ──────────
+ *
+ *   announce(msg, priority?)        // priority defaults to "polite"
+ *   announceError(msg)              // assertive, NO delay
+ *   announceSuccess(msg, delayMs?)  // assertive, delayMs defaults to 120
+ *
+ * ── Why the 120ms delay on success? ────────────────────────────────────────
+ *
+ * Mutation handlers usually fire a Sonner toast in the same React commit as
+ * the announce call. Some screen readers (NVDA) collapse rapid DOM mutations
+ * into the same node and skip the live-region update. The 120ms gap plus the
+ * internal `requestAnimationFrame` inside `announce()` guarantees the
+ * assistive tech sees a fresh event.
+ *
+ * Pass `delayMs: 0` to opt out (tests, non-mutation flows, or when no toast
+ * follows the success).
+ *
+ * ── Delay rules per event type (project convention) ────────────────────────
+ *
+ *   Error / failed action ............ 0ms   (announceError)
+ *   Mutation success ................. 120ms (announceSuccess default)
+ *   Generic polite info .............. 0ms   (announce, "polite")
+ *   Generic assertive info ........... 0ms   (announce, "assertive")
+ *   Heavy UI commit before announce .. >120ms via `announceSuccess(msg, N)`
+ *
+ * See `docs/a11y-assertive-announces.md` for the full mutation pattern.
  */
 export function LiveAnnouncer({ children }: { children: ReactNode }) {
   const [politeMsg, setPoliteMsg] = useState("");
