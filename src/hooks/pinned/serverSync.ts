@@ -13,6 +13,7 @@
  */
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { logger } from "@/lib/logger";
 import type { RecentItem } from "@/hooks/useRecentSearches";
 import { buildStorageKey } from "@/lib/storage-keys";
 import {
@@ -120,13 +121,10 @@ async function fetchAndApply(source: ServerSyncSource) {
       }, 0);
       if (pendingAt > serverMaxUpdated) {
         const local = callbacks.snapshot();
-        if (import.meta.env.DEV) {
-          // eslint-disable-next-line no-console
-          console.debug(
-            "[pinned] local pending mutation newer than server — pushing local",
-            { pendingAt, serverMaxUpdated },
-          );
-        }
+        logger.debug(
+          "[pinned] local pending mutation newer than server — pushing local",
+          { pendingAt, serverMaxUpdated },
+        );
         await pushNow(local);
         return;
       }
