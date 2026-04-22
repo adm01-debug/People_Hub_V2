@@ -47,6 +47,20 @@ function setupSupabaseMock(opts: { userId?: string | null } = {}) {
   supabaseMock.rpc = vi.fn(() =>
     Promise.resolve({ data: [], error: null }),
   ) as unknown as typeof supabaseMock.rpc;
+
+  // Channel chainable: .on(...).subscribe() — necessário porque ensureChannel
+  // chama supabase.channel(...).on(...).subscribe() após onSignedIn.
+  const chainable = {
+    on: vi.fn(function (this: unknown) {
+      return chainable;
+    }),
+    subscribe: vi.fn(() => ({ unsubscribe: vi.fn() })),
+    unsubscribe: vi.fn(),
+  };
+  supabaseMock.channel = vi.fn(
+    () => chainable,
+  ) as unknown as typeof supabaseMock.channel;
+  supabaseMock.removeChannel = vi.fn() as unknown as typeof supabaseMock.removeChannel;
 }
 
 function fireEvent(name: "pagehide" | "focus") {
@@ -248,7 +262,8 @@ describe("pinned pagehide flush", () => {
 
     expect(sendBeacon).toHaveBeenCalledTimes(1);
     const blob = sendBeacon.mock.calls[0][1] as Blob;
-    const text = await blob.text();
+    // jsdom's Blob may lack .text(); reconstruct via FileReader-less path.
+    const text = await new Response(blob).text();
     const parsed = JSON.parse(text);
     expect(parsed).toEqual({
       _items: [
