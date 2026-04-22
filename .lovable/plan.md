@@ -1,72 +1,54 @@
 
 
-## Fallback por polling para sync de Fixados entre abas
+## Teste de regressão: Radar não emite invariant `angleAxisId`
 
-### Diagnóstico
+### Contexto
 
-O sync atual depende 100% do `storage` event do browser (`src/hooks/usePinnedSearches.ts`). Em cenários raros o evento não dispara:
-- Extensões de browser que interceptam/quebram eventos.
-- Modo privado/strict em alguns Safari/Firefox.
-- Bugs específicos de versão antiga.
-- Service workers que interferem no scope de storage.
+Já existe `src/test/regressions/radar-axes.test.tsx` que monta `PerformanceRadarChart` standalone e falha se `console.error/warn` mencionar `angleAxisId`, `radiusAxisId` ou `Invariant failed`. Falta cobrir o uso real do Radar dentro de `src/pages/Avaliacao.tsx` — se alguém wrappar `PolarAngleAxis`/`PolarRadiusAxis` em `forwardRef` no `recharts-fixes.tsx`, a regressão tem que pegar nos dois caminhos (componente isolado + página completa).
 
-Hoje, se o `storage` event falhar, a aba B só vê a mudança ao remontar um componente (que chama `getSnapshot` → estado em memória desatualizado pois não tem refresh). O `refreshFromStorage()` no primeiro `subscribe` já cobre **mount inicial**, mas não cobre **subscribers já ativos** (Cmd+K aberto continuamente).
+### Mudança
 
-### Solução
+**Modificado: `src/test/regressions/radar-axes.test.tsx`**
 
-Adicionar um **polling leve** como rede de segurança, ativo apenas enquanto há subscribers (Cmd+K aberto OU página `/buscas-fixadas` montada). Quando todos desmontarem, o intervalo para — zero custo em idle.
+Adicionar um segundo `it()` que renderiza `Avaliacao` (com providers via `renderWithProviders` de `src/test/utils/renderWithProviders.tsx`) e aplica o mesmo guard de `console.error/warn`:
 
-### Mudanças
+1. Manter o teste existente (`PerformanceRadarChart` isolado).
+2. Adicionar `it("renders Avaliacao page without axis-identity invariant")`:
+   - Mockar `useAuth` via `src/test/mocks/auth.tsx` (padrão das outras regressões).
+   - Mockar `@/integrations/supabase/client` via `src/test/mocks/supabase.ts` (retornos vazios — Radar usa fallback `FALLBACK` quando não há dados).
+   - Renderizar `<Avaliacao />` com `renderWithProviders`.
+   - `await screen.findBy...` em algum elemento estável da página (ex.: heading "Avaliações" ou similar) para garantir que o Radar foi montado, não só o skeleton.
+   - Concatenar `errorSpy.mock.calls + warnSpy.mock.calls` e assertar `not.toMatch(/angleAxisId/i)`, `/radiusAxisId/i`, `/Invariant failed/i`.
 
-**`src/hooks/usePinnedSearches.ts`**:
+3. Setup compartilhado: mover `errorSpy`/`warnSpy` para o `beforeEach` que já existe (já está). Reaproveitar.
 
-1. Constante `POLL_INTERVAL_MS = 2000` no topo do módulo.
-2. Variável de módulo `pollHandle: ReturnType<typeof setInterval> | null = null`.
-3. Função `startPolling()`:
-   - Se `pollHandle` já existe, retorna.
-   - `pollHandle = setInterval(refreshFromStorage, POLL_INTERVAL_MS)`.
-4. Função `stopPolling()`:
-   - Se `pollHandle` existe, `clearInterval` e set `null`.
-5. Em `subscribe(fn)`:
-   - Quando `subscribers.size === 0` antes de adicionar (primeiro sub): chamar `refreshFromStorage()` (já feito) **e** `startPolling()`.
-   - Adicionar `fn` ao set.
-   - Cleanup: `subscribers.delete(fn)`. Se `subscribers.size === 0` após remoção: `stopPolling()`.
-6. **Otimização — pular polling quando aba está em background**: usar `document.visibilityState`. No `setInterval` callback, se `document.visibilityState === "hidden"`, pular `refreshFromStorage` (a aba não precisa atualizar UI invisível; ao voltar a `visible`, chamar refresh imediato via `visibilitychange` listener).
-7. **Listener `visibilitychange` no escopo do módulo** (mesmo padrão do `storage` listener atual): quando aba volta a `visible`, chamar `refreshFromStorage()` para garantir estado atual ao retornar.
-8. Log dev-only: `console.debug("[pinned] polling started/stopped")` em `import.meta.env.DEV`.
+4. Garantir que mocks não vazem entre testes: `vi.clearAllMocks()` no `afterEach` (já coberto pelo `mockRestore`).
+
+### Decisões técnicas
+
+- **Por que renderizar a página inteira e não só o `EvaluationForm`?** Avaliacao é onde o Radar vive em produção. Se algum dia alguém adicionar provider/wrapper que afete identidade de tipo (improvável mas possível), o teste pega.
+- **Mock de Supabase sem dados**: o `PerformanceRadarChart` aceita `data` opcional e usa `FALLBACK` interno quando vazio — ideal para teste, sem precisar mockar competências reais.
+- **`findBy` com timeout curto**: garantir que o componente que contém o Radar realmente montou. Se a página renderizar só skeletons, a regressão não exercita o Radar.
+- **Não criar arquivo novo**: melhor consolidar no `radar-axes.test.tsx` existente — ambos os testes têm a mesma intenção e setup.
 
 ### Critérios de sucesso
 
-- Polling roda a cada 2s **apenas** enquanto há subscribers (Cmd+K aberto ou página Fixados montada).
-- Polling para automaticamente quando todos desmontam (sem leak de timer).
-- Aba em background **não** consome CPU com polling (visibility check).
-- Ao voltar para a aba (visibilitychange → visible), refresh imediato — usuário não espera 2s.
-- Mesmo se `storage` event for engolido pelo browser, a mudança aparece em ≤2s.
-- `refreshFromStorage` já é idempotente e usa `itemsEqual` → polling sem mudanças não dispara re-render.
-- `storage` event continua sendo o caminho primário (rápido, instantâneo); polling é só fallback.
-- Sem mudança de API pública do hook.
-- Testes existentes continuam passando — mudanças puramente internas.
+- `radar-axes.test.tsx` passa com 2 testes.
+- Se alguém wrappar `PolarAngleAxis`/`PolarRadiusAxis` em `forwardRef` em `recharts-fixes.tsx`, **ambos** os testes falham com mensagem clara mencionando `angleAxisId`.
+- Sem mock de `recharts` — usa a lib real (queremos testar identidade de tipo verdadeira).
+- Workflow `regressions.yml` continua passando (nenhuma config de Vitest muda).
+- Sem mudanças em código de produção (`PerformanceRadarChart`, `Avaliacao`, `recharts-fixes`).
 
-### Detalhes técnicos
-
-- 2s é equilíbrio: rápido o suficiente para parecer "imediato", lento o suficiente para custo desprezível (uma leitura de `localStorage` + comparação de array curto, < 1ms).
-- `localStorage.getItem` é síncrono mas barato para payloads pequenos (Fixados ≤ 10 itens).
-- `visibilitychange` listener é compartilhado por toda a app — único e leve.
-- `pollHandle` em escopo de módulo garante singleton (mesmo padrão de `pinnedState`).
-- Sem `useEffect` adicional no hook — toda lógica fica no `subscribe` callback do `useSyncExternalStore`.
-
-### Mudanças de arquivos
+### Arquivos
 
 **Modificados:**
-- `src/hooks/usePinnedSearches.ts` — adicionar `startPolling`/`stopPolling`, integrar com `subscribe`, listener `visibilitychange`, gating por `document.visibilityState`.
+- `src/test/regressions/radar-axes.test.tsx` — adicionar segundo `it()` cobrindo `Avaliacao.tsx`.
 
-**Sem mudanças em:** `useRecentSearches.ts` (Recents não tem caso de uso cross-tab crítico — escopo desta task é Fixados), `GlobalSearch.tsx`, `PinnedSection.tsx`, RPC, migrações, testes.
+**Sem mudanças em:** componentes de produção, mocks, `vitest.config.ts`, workflows CI.
 
 ### Fora de escopo
 
-- Aplicar polling a `useRecentSearches` (escopo desta task é Fixados).
-- `BroadcastChannel` API como terceiro fallback (overkill; storage + polling cobre 99.9%).
-- Polling adaptativo (intervalo dinâmico baseado em atividade) — complexidade desnecessária.
-- Métrica/telemetria de quantas vezes o polling pegou mudança que o storage event perdeu — adiciona ruído.
-- Testes E2E multi-tab para validar o fallback (Playwright multi-context) — outra iteração.
+- Snapshot test do SVG do Radar (frágil, não agrega ao guard).
+- Cobrir outras páginas que usam Recharts (Dashboard, Clima) — esses não usam Radar; se aparecer regressão de `XAxis`/`YAxis` no futuro, criar teste análogo nesse momento.
+- Refatorar `radar-axes.test.tsx` para `describe.each` — overkill para 2 casos.
 
