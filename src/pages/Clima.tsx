@@ -72,6 +72,12 @@ export default function Clima() {
 
   const totalProfiles = stats.totalAudience || 0;
 
+  const EXPECTED_CHARTS = 2;
+  const [chartsMounted, setChartsMounted] = useState(0);
+  const reportChartMount = useCallback(() => {
+    setChartsMounted((n) => Math.min(EXPECTED_CHARTS, n + 1));
+  }, []);
+
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
@@ -114,7 +120,9 @@ export default function Clima() {
                   <CardDescription>Histórico real das pesquisas realizadas</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ENPSTrendChart data={enpsHistory} />
+                  <ChartMountReporter onMount={reportChartMount}>
+                    <ENPSTrendChart data={enpsHistory} />
+                  </ChartMountReporter>
                 </CardContent>
               </Card>
 
@@ -127,7 +135,9 @@ export default function Clima() {
                   <CardDescription>Promotores, neutros e detratores</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <EngagementPieChart data={pieData} />
+                  <ChartMountReporter onMount={reportChartMount}>
+                    <EngagementPieChart data={pieData} />
+                  </ChartMountReporter>
                 </CardContent>
               </Card>
             </div>
