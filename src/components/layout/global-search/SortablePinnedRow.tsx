@@ -60,6 +60,7 @@ export function SortablePinnedRow({
       <CommandItem
         value={`fixado ${it.label} ${it.sublabel ?? ""}`}
         onSelect={() => onSelect(item)}
+        aria-describedby="pinned-row-instructions"
       >
         <button
           type="button"

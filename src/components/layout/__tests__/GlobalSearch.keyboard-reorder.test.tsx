@@ -120,20 +120,26 @@ describe("GlobalSearch keyboard reorder", () => {
     expect(reorderMock).toHaveBeenCalledWith("p1", "profile", "p3", "profile");
   });
 
-  it("Alt+↑ on the first item is a silent no-op", async () => {
+  it("Alt+↑ on the first item announces no-op without reordering", async () => {
     await openDialogAndFocusFirst();
     selectPinnedAt(0);
     fireEvent.keyDown(window, { key: "ArrowUp", altKey: true });
     expect(reorderMock).not.toHaveBeenCalled();
-    expect(announceMock).not.toHaveBeenCalled();
+    expect(announceMock).toHaveBeenCalledWith(
+      expect.stringMatching(/Ana Costa já está na primeira posição/),
+      "polite",
+    );
   });
 
-  it("Alt+↓ on the last item is a silent no-op", async () => {
+  it("Alt+↓ on the last item announces no-op without reordering", async () => {
     await openDialogAndFocusFirst();
     selectPinnedAt(2);
     fireEvent.keyDown(window, { key: "ArrowDown", altKey: true });
     expect(reorderMock).not.toHaveBeenCalled();
-    expect(announceMock).not.toHaveBeenCalled();
+    expect(announceMock).toHaveBeenCalledWith(
+      expect.stringMatching(/Carla Souza já está na última posição/),
+      "polite",
+    );
   });
 
   it("does not navigate when Alt+arrow fires (preventDefault on cmdk)", async () => {

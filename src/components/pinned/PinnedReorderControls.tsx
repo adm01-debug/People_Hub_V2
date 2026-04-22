@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { announceReorderResult } from "./pinnedReorderAnnounce";
 
 interface PinnedReorderControlsProps {
   item: RecentItem;
@@ -28,32 +29,38 @@ export function PinnedReorderControls({
   const announce = useAnnounce();
   const isFirst = index === 0;
   const isLast = index === total - 1;
+  const positionSuffix = `(atualmente ${index + 1} de ${total})`;
 
   const move = (targetIdx: number) => {
     if (targetIdx < 0 || targetIdx >= total || targetIdx === index) return;
     const target = items[targetIdx];
     if (!target) return;
     onReorder(item.id, item.kind, target.id, target.kind);
-    announce(`${item.label} movido para posição ${targetIdx + 1} de ${total}`);
+    announceReorderResult(announce, item.label, targetIdx, total, index);
   };
 
   const containerClass = srOnly
     ? "sr-only"
     : cn("inline-flex items-center gap-0.5", className);
 
+  // Botões "ao topo / ao fim" só aparecem no modo visível (fallback) para não poluir SR.
+  const showExtremes = !srOnly;
+
   return (
     <div className={containerClass} role="group" aria-label={`Reordenar ${item.label}`}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="h-7 w-7"
-        disabled={isFirst}
-        onClick={() => move(0)}
-        aria-label={`Mover ${item.label} para o topo`}
-      >
-        <ChevronsUp className="h-3.5 w-3.5" />
-      </Button>
+      {showExtremes && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          disabled={isFirst}
+          onClick={() => move(0)}
+          aria-label={`Mover ${item.label} para o topo ${positionSuffix}`}
+        >
+          <ChevronsUp className="h-3.5 w-3.5" />
+        </Button>
+      )}
       <Button
         type="button"
         variant="ghost"
@@ -61,7 +68,7 @@ export function PinnedReorderControls({
         className="h-7 w-7"
         disabled={isFirst}
         onClick={() => move(index - 1)}
-        aria-label={`Mover ${item.label} para cima`}
+        aria-label={`Mover ${item.label} para cima ${positionSuffix}`}
       >
         <ChevronUp className="h-3.5 w-3.5" />
       </Button>
@@ -72,21 +79,23 @@ export function PinnedReorderControls({
         className="h-7 w-7"
         disabled={isLast}
         onClick={() => move(index + 1)}
-        aria-label={`Mover ${item.label} para baixo`}
+        aria-label={`Mover ${item.label} para baixo ${positionSuffix}`}
       >
         <ChevronDown className="h-3.5 w-3.5" />
       </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="h-7 w-7"
-        disabled={isLast}
-        onClick={() => move(total - 1)}
-        aria-label={`Mover ${item.label} para a base`}
-      >
-        <ChevronsDown className="h-3.5 w-3.5" />
-      </Button>
+      {showExtremes && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7"
+          disabled={isLast}
+          onClick={() => move(total - 1)}
+          aria-label={`Mover ${item.label} para a base ${positionSuffix}`}
+        >
+          <ChevronsDown className="h-3.5 w-3.5" />
+        </Button>
+      )}
     </div>
   );
 }
