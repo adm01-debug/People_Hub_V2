@@ -1,116 +1,93 @@
 
 
-## Compatibilidade do localStorage para favoritos (vazio + formato legado)
+## Indicador visual de "já fixado" no Cmd+K
 
 ### Objetivo
 
-Garantir que o singleton de favoritos (`usePinnedSearches`) carregue e restaure a ordem corretamente quando o `localStorage` está vazio, com payload legado (sem envelope), com chave de versão antiga, ou corrompido — sem perder dados recuperáveis e sem travar a UI.
+Mostrar um marcador visual claro nos resultados de busca do Cmd+K quando o item já está fixado, para o usuário não tentar fixar de novo.
 
 ### Estado atual
 
-`src/hooks/usePinnedSearches.ts` + `src/lib/storage-keys.ts` já cobrem parte do problema:
-
-- `unwrapEnvelope` aceita **dois formatos**: novo (`{ v, ts, data }`) e legado (array cru). Ao detectar legado válido, marca `migrated: true`.
-- `readStorage()` chama `writeStorage(result.data)` quando `migrated` é true — auto-upgrade para envelope na primeira leitura. ✓
-- `validatePinnedArray` filtra entradas malformadas mas mantém as válidas (não descarta o array inteiro). ✓
-- Mismatch de versão (`env.v !== STORAGE_KEYS[name].version`) → retorna `null` → estado vazio. ✗ **Perde dados sem tentar migrar.**
-- Chaves antigas (pré-namespace `hr:`, ex.: `pinned-searches`, `pinnedSearches`) **não são lidas** — usuários migrando de versão muito antiga aparecem com lista vazia silenciosamente.
-- JSON inválido (`JSON.parse` lança) → catch silencioso → estado vazio, **sem log nem telemetria**, dificultando QA.
-- `storage` event com `newValue` parseável mas inválido também resulta em silêncio total.
+- `ResultsSection` (`src/components/layout/global-search/ResultsSection.tsx`) renderiza resultados de busca e usa `PinToggleButton` que troca ícone `Pin` ↔ `PinOff` baseado em `isPinned`.
+- O ícone `PinOff` aparece quando já fixado, mas:
+  - É discreto (mesmo tamanho/cor dos não-fixados, só mudando o glyph).
+  - Fica à direita, fora do fluxo de leitura natural do título.
+  - Não tem rótulo textual nem badge — usuários que escaneiam visualmente passam batido.
+- `RecentsSection` filtra fixados (`!isPinned(...)`) então o problema só existe em `ResultsSection`.
+- Não há tooltip nem texto auxiliar indicando "fixado".
 
 ### Solução
 
-**1. Migração tolerante de versão**
+**1. Badge "Fixado" inline ao lado do título**
 
-Em `unwrapEnvelope`, quando `env.v < currentVersion`, **não retornar `null` imediatamente**. Em vez disso, tentar validar `env.data` com o mesmo schema; se passar, devolver `{ data, migrated: true }` para que `readStorage` regrave no formato atual. Apenas versões **maiores** que a atual (downgrade impossível) ou dados que falham a validação retornam `null`.
+No `ResultsSection`, quando `isPinned(item.id, item.kind) === true`:
+- Renderizar um pequeno `<Badge variant="outline">` com ícone `Pin` (3x3) + texto "Fixado", tom primary suave (`bg-primary/10 text-primary border-primary/20`).
+- Posicionar à direita do label do item, antes do separador/sublabel — visível no scan vertical.
 
-**2. Leitura de chaves legadas conhecidas**
+**2. Realce sutil da linha**
 
-Adicionar lista explícita de chaves legadas em `storage-keys.ts`:
-```ts
-export const LEGACY_KEYS = {
-  pinnedSearches: ["pinned-searches", "pinnedSearches", "hr:pinned-searches"],
-} as const;
-```
+Adicionar classe condicional ao `<CommandItem>` quando fixado:
+- `bg-primary/5` (background sutil) + `border-l-2 border-l-primary` (barra lateral) — sinaliza estado "já está nos seus fixados" sem competir com a seleção (`data-selected`).
+- Manter contraste do texto para não prejudicar leitura.
 
-Em `readStorage()`, se a chave atual estiver vazia, varrer `LEGACY_KEYS.pinnedSearches` na ordem, validar com `validatePinnedArray`, e se encontrar dados:
-- Persistir no formato envelope na chave atual.
-- Remover a chave legada (`localStorage.removeItem`) para evitar drift.
-- Logar em DEV (`console.debug("[pinned] migrated from legacy key", key)`).
+**3. Reforço no `PinToggleButton`**
 
-**3. Recovery de JSON corrompido**
+Já existe troca de ícone. Melhorar:
+- Quando `pinned`, manter `PinOff` mas adicionar `title`/`tooltip` "Desafixar do Cmd+K (já fixado)".
+- `aria-label` permanece descritivo (já está). Sem mudança de comportamento.
 
-Em `readStorage()` e no listener `storage`:
-- Catch do `JSON.parse` agora loga warning em DEV com a chave e snippet do payload (truncado a 80 chars).
-- Em vez de só retornar `[]`, **remover a chave corrompida** para impedir loop de leitura/falha em ticks de polling.
-- Notificar via `setSyncState({ status: "error", lastSyncSource: "local" })` para que `SyncStatusBadge` exponha o estado degradado.
+**4. Acessibilidade**
 
-**4. Resiliência de entradas individuais**
+- O badge "Fixado" é decorativo visualmente, mas o screen reader já recebe info via `aria-pressed` do `PinToggleButton`. Para garantir, marcar o badge com `aria-hidden="true"` (info redundante para SR).
+- Sem mudança em anúncios SR — atalho `Cmd/Ctrl+D` continua funcionando e o LiveAnnouncer já informa "fixado/desafixado".
 
-`validatePinnedArray` já filtra inválidos e mantém válidos — **manter**, mas adicionar log em DEV se `data.length !== filtered.length` indicando quantos foram descartados (ajuda QA a detectar payloads parcialmente quebrados).
+**5. Cobertura nas 4 seções de resultados**
 
-**5. Ordem preservada**
-
-Toda a cadeia (envelope, legacy, filtragem) preserva a ordem do array original via `Array.prototype.filter`. Garantir nos testes que a sequência sai exatamente igual à entrada (sem reordenação por timestamp, kind, etc.).
+`ResultsSection` agrupa por: Pessoas, Objetivos, Feedbacks, Treinamentos. Aplicar o badge/realce uniformemente em todas — função helper `renderPinnedDecoration(pinned)` no mesmo arquivo para evitar duplicação.
 
 ### Mudanças
 
 **Modificados:**
-- `src/lib/storage-keys.ts`:
-  - Exportar `LEGACY_KEYS` (mapa nome → string[]).
-  - `unwrapEnvelope`: aceitar `env.v < currentVersion` revalidando `env.data`; rejeitar apenas `env.v > currentVersion` ou dado inválido.
-  - JSDoc atualizado refletindo política de compatibilidade.
 
-- `src/hooks/usePinnedSearches.ts`:
-  - `readStorage()`: 
-    - Após miss na chave atual, varrer `LEGACY_KEYS.pinnedSearches`, migrar e limpar.
-    - No catch do `JSON.parse`, remover chave corrompida + setar `syncState` para `"error"` + log DEV.
-    - Log DEV quando `validatePinnedArray` descarta entradas.
-  - Listener `storage`: aplicar mesma robustez (parse defensivo, fallback para `[]` apenas em payload irrecuperável).
+- `src/components/layout/global-search/ResultsSection.tsx`:
+  - Helper local `pinnedItemClass(pinned)` retornando classes condicionais.
+  - Helper local `<PinnedBadge />` renderizando o badge inline com ícone `Pin` + "Fixado" + `aria-hidden`.
+  - Em cada `<CommandItem>` dos 4 grupos: aplicar classes condicionais e renderizar badge entre label e sublabel quando `isPinned(...)`.
 
-**Sem mudança em:** `serverSync.ts`, componentes consumidores, hooks de undo/history.
+- `src/components/layout/global-search/PinToggleButton.tsx`:
+  - Adicionar `title` no `<button>` que reflete estado (`"Desafixar do Cmd+K"` / `"Fixar no Cmd+K"`).
+  - Sem mudança de comportamento ou aria.
+
+**Sem mudança em:** hooks de favoritos, `PinnedSection` (já é toda fixada), `RecentsSection` (já filtra fixados), `GlobalSearch.tsx`, `dndA11y`.
 
 **Novos:**
-- `src/lib/__tests__/storage-keys.compat.test.ts`:
-  - `unwrapEnvelope` com versão menor + dado válido → retorna `migrated: true`.
-  - Versão maior → `null`.
-  - Dado inválido em qualquer versão → `null`.
-  - Payload legado (array cru) → `migrated: true`.
 
-- `src/test/regressions/pinned-storage-compat.test.ts`:
-  - localStorage vazio → `items === []`, sem erro.
-  - Chave atual com formato legado (array cru) → carrega, migra para envelope, ordem preservada.
-  - Chave legada (`pinned-searches` sem namespace) com 3 itens → migrados para chave atual, chave legada removida.
-  - Envelope com `v: 0` (versão antiga hipotética) + dado válido → migrado e regravado com `v: 1`.
-  - Envelope com `v: 99` (futuro) → ignorado, estado vazio, chave **não** removida (não corromper dados que versão futura entende).
-  - JSON corrompido (`"{not json"`) → estado vazio, chave **removida**, `syncState.status === "error"`.
-  - Array misturado (válidos + inválidos) → mantém apenas válidos, ordem preservada entre os válidos.
-  - Storage event com payload corrompido vindo de outra aba → estado atual preservado, sem crash.
+- `src/components/layout/global-search/__tests__/ResultsSection.pinned-indicator.test.tsx`:
+  - Render `ResultsSection` com `isPinned` mockado para retornar `true` em um dos resultados.
+  - Confirma que o item fixado tem badge "Fixado" visível no DOM.
+  - Confirma classe `border-l-primary` (ou marcador equivalente) presente no item fixado e ausente nos demais.
+  - Confirma que `PinToggleButton` mostra `PinOff` e tem `title` "Desafixar do Cmd+K".
+  - Item não-fixado não recebe badge nem realce.
 
 ### Critérios de sucesso
 
-- `localStorage` vazio: hook inicializa com `[]`, sem warning em produção.
-- Payload legado (array cru, chave atual): carrega na ordem original, regrava como envelope na próxima escrita.
-- Chave legada sem namespace: dados migrados, chave antiga removida.
-- Envelope com versão menor + dado válido: migrado em vez de descartado.
-- Envelope com versão maior: ignorado preservando dados (forward-compat de leitura).
-- JSON corrompido: chave removida, `syncState` reflete erro, UI mostra badge degradado.
-- Entradas inválidas dentro de array válido: filtradas individualmente, válidas preservadas em ordem.
-- Storage event com payload ruim: não derruba o singleton.
-- Sem regressão nos testes existentes (`pinned-cross-tab-storage-sync`, `GlobalSearch.keyboard-reorder`, `pinned-cross-device-sync`, etc.).
+- Resultados já fixados aparecem com badge "Fixado" + barra lateral primária no Cmd+K.
+- Distinção visual clara em < 1 fixação visual ("scan-and-skip").
+- Tooltip do botão de pin reflete o estado atual.
+- Sem regressão nos testes existentes (`GlobalSearch.test.tsx`, `GlobalSearch.keyboard-reorder.test.tsx`, etc.).
+- Novo teste passa.
+- Acessibilidade preservada: SR continua recebendo info via `aria-pressed`; badge é `aria-hidden`.
 
 ### Detalhes técnicos
 
-- **Por que migrar versão menor em vez de descartar**: política de "best-effort recovery" — usuário não deve perder favoritos por bump de versão se o schema continua compatível. Se uma futura versão quebrar o schema, mudamos para `null` na função de validação específica daquela transição.
-- **Por que remover chave legada após migrar**: evita ler duas vezes em boot subsequente e elimina drift se outra aba escrever no formato novo.
-- **Por que **não** remover chave de versão futura**: outra aba em build mais recente pode estar escrevendo; preservar mantém a integridade do dado quando o usuário voltar para a aba mais nova.
-- **Por que remover chave em JSON corrompido**: o polling (2s) lê várias vezes; sem remoção, geramos warning loop e nunca recuperamos. Remoção força fallback limpo.
-- **Por que `syncState: "error"` em corrupção**: `SyncStatusBadge` já consome esse estado e dá feedback ao usuário; reusar canal existente.
+- **Por que badge + barra lateral em vez de só ícone**: badge textual é escaneável; barra lateral cria âncora visual periférica. Combinados, eliminam o risco de o usuário não notar.
+- **Por que `bg-primary/5` em vez de tom mais forte**: precisa ser perceptível sem competir com `data-selected` (que já usa `bg-accent`). Tons baixos preservam hierarquia visual.
+- **Por que `aria-hidden` no badge**: `PinToggleButton` já tem `aria-pressed` que comunica o mesmo estado para SR; duplicar geraria ruído.
+- **Por que não em `RecentsSection`**: ela já filtra fixados (`filteredRecents`); o caso de uso não existe lá.
 
 ### Fora de escopo
 
-- Backup automático antes de remover chave corrompida — overkill; corrupção é raríssima e usuário sempre pode re-fixar.
-- Migração de `recentSearches` ou `pinnedDndFallback` — pedido é específico para favoritos; estender o padrão fica para tarefa separada.
-- Telemetria remota de migrações — projeto não tem canal próprio; logs DEV são suficientes para QA.
-- UI explícita de "dados restaurados de versão antiga" — silencioso é o comportamento esperado para migração transparente.
+- Animação ao mudar estado fixado/não-fixado dentro do Cmd+K — pedido foca em indicação estática.
+- Mudar ordenação para empurrar fixados ao topo dos resultados — alteraria UX de busca; fora do escopo.
+- Atalho dedicado para "ir aos fixados" a partir de um item fixado encontrado na busca — `Cmd+K` já mostra a seção fixada quando query vazia.
 
