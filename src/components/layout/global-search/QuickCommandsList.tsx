@@ -69,6 +69,14 @@ export const QUICK_COMMANDS: QuickCommand[] = [
     path: "/clima?action=new",
     keywords: "clima pesquisa survey enps novo criar",
   },
+  {
+    id: "manage-pinned",
+    label: "Gerenciar fixados",
+    description: "Reordenar, remover ou limpar pesquisas fixadas",
+    icon: Settings2,
+    path: "/configuracoes/favoritos",
+    keywords: "fixados favoritos gerenciar remover reordenar limpar pin",
+  },
 ];
 
 interface QuickCommandsListProps {
