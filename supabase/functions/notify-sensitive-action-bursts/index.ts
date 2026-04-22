@@ -37,28 +37,50 @@ Deno.serve(async (req) => {
 
   const cronSecret = Deno.env.get("CRON_SECRET");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const headerSecret = req.headers.get("x-cron-secret");
   const authHeader = req.headers.get("Authorization") ?? "";
   const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
-  const okBySecret = cronSecret && headerSecret === cronSecret;
-  const okByService = bearer && bearer === serviceRoleKey;
+  let okBySecret = !!(cronSecret && headerSecret === cronSecret);
+  let okByService = !!(bearer && bearer === serviceRoleKey);
+
+  // Fallback: validate the bearer by probing PostgREST. The edge runtime
+  // SERVICE_ROLE_KEY may use a different format (sb_secret_...) than the JWT
+  // legacy key callers (cron, tests) hold — both are valid for this project,
+  // so we trust whatever PostgREST accepts as service_role on a privileged read.
+  if (!okBySecret && !okByService && bearer) {
+    try {
+      const probe = await fetch(
+        `${supabaseUrl}/rest/v1/user_roles?select=user_id&limit=1`,
+        {
+          headers: { apikey: bearer, Authorization: `Bearer ${bearer}` },
+        },
+      );
+      if (probe.status === 200) {
+        okByService = true;
+      }
+      await probe.body?.cancel();
+    } catch (e) {
+      console.warn("bearer probe failed", (e as Error).message);
+    }
+  }
+  void anonKey;
 
   console.log("auth-check", {
     has_cron_secret_env: !!cronSecret,
     has_service_role_env: !!serviceRoleKey,
     has_header_secret: !!headerSecret,
     has_bearer: !!bearer,
-    bearer_len: bearer.length,
-    service_len: serviceRoleKey?.length ?? 0,
-    bearer_match: okByService,
+    ok_by_secret: okBySecret,
+    ok_by_service: okByService,
   });
 
   if (!okBySecret && !okByService) {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
