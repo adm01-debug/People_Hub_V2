@@ -63,6 +63,16 @@ export default tseslint.config(
               message: "recharts-fixes NÃO deve exportar eixos. Importe PolarAngleAxis/PolarRadiusAxis/XAxis/YAxis direto de 'recharts' — wrappers (forwardRef) quebram a identidade de tipo e causam 'Specifying a(n) angleAxisId requires a corresponding angleAxisId on the targeted graphical component Radar'.",
             },
           ],
+          patterns: [
+            {
+              group: [
+                "@/components/layout/global-search/*",
+                "!@/components/layout/global-search/__tests__/*",
+              ],
+              message:
+                "Importe a partir do barrel '@/components/layout/global-search' (index.ts) em vez de arquivos internos. Se algo necessário não está exportado, adicione ao barrel. Imports relativos dentro de global-search/ continuam permitidos.",
+            },
+          ],
         },
       ],
     },
@@ -94,6 +104,14 @@ export default tseslint.config(
     files: ["src/lib/dates.ts"],
     rules: {
       "no-restricted-syntax": "off",
+    },
+  },
+  {
+    // Files INSIDE global-search/ legitimately use relative './X' imports between siblings
+    // and the barrel itself re-exports from './*'. Exempt them from the deep-import ban.
+    files: ["src/components/layout/global-search/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": "off",
     },
   },
 );

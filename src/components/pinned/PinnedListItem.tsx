@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
-import { recentIconFor } from "@/components/layout/global-search/icons";
+import { recentIconFor } from "@/components/layout/global-search";
 import { highlightMatch } from "./highlightMatch";
 import { PinnedReorderControls } from "./PinnedReorderControls";
 
