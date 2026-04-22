@@ -16,6 +16,7 @@ import { renderWithProviders } from "@/test/utils/renderWithProviders";
 import { buildStorageKey } from "@/lib/storage-keys";
 import type { PinnableItem } from "@/components/layout/global-search/types";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
+import { Command } from "@/components/ui/command";
 
 vi.mock("@/hooks/useAnnounce", () => ({
   useAnnounce: () => vi.fn(),
