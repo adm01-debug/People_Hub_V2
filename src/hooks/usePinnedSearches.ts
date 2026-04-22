@@ -84,6 +84,36 @@ function setPinnedState(updater: (prev: RecentItem[]) => RecentItem[]) {
   notify();
 }
 
+// Polling fallback: storage events can be swallowed by extensions, private mode,
+// or service worker scopes. A 2s tick acts as a safety net while at least one
+// component is subscribed; idle tabs pay zero cost (interval cleared on last unsub).
+const POLL_INTERVAL_MS = 2000;
+let pollHandle: ReturnType<typeof setInterval> | null = null;
+
+function startPolling() {
+  if (pollHandle !== null) return;
+  if (typeof window === "undefined") return;
+  pollHandle = setInterval(() => {
+    // Skip work while the tab is hidden — visibilitychange will refresh on return.
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    refreshFromStorage();
+  }, POLL_INTERVAL_MS);
+  if (import.meta.env.DEV) {
+    // eslint-disable-next-line no-console
+    console.debug("[pinned] polling started");
+  }
+}
+
+function stopPolling() {
+  if (pollHandle === null) return;
+  clearInterval(pollHandle);
+  pollHandle = null;
+  if (import.meta.env.DEV) {
+    // eslint-disable-next-line no-console
+    console.debug("[pinned] polling stopped");
+  }
+}
+
 // Attach the cross-tab storage listener once at module load so it stays active
 // even when no components are subscribed (e.g. user on a route without GlobalSearch).
 if (typeof window !== "undefined") {
@@ -92,6 +122,15 @@ if (typeof window !== "undefined") {
     if (e.storageArea && e.storageArea !== window.localStorage) return;
     refreshFromStorage();
   });
+  // When the tab returns to the foreground, refresh immediately so the user
+  // doesn't have to wait for the next poll tick.
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        refreshFromStorage();
+      }
+    });
+  }
 }
 
 function subscribe(fn: () => void) {
@@ -99,10 +138,14 @@ function subscribe(fn: () => void) {
   // (e.g. browser extension interference) before any component mounted.
   if (subscribers.size === 0) {
     refreshFromStorage();
+    startPolling();
   }
   subscribers.add(fn);
   return () => {
     subscribers.delete(fn);
+    if (subscribers.size === 0) {
+      stopPolling();
+    }
   };
 }
 
