@@ -120,6 +120,15 @@ function isValidIsoDate(value: string): boolean {
   return !Number.isNaN(d.getTime());
 }
 
+const VALID_PAGE_SIZES = [25, 50, 100] as const;
+type PageSize = (typeof VALID_PAGE_SIZES)[number];
+const DEFAULT_PAGE_SIZE: PageSize = 25;
+
+const PAGE_SIZE_OPTIONS = VALID_PAGE_SIZES.map((n) => ({
+  value: String(n),
+  label: `${n} por página`,
+}));
+
 export function RateLimitHitsTab() {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -133,6 +142,15 @@ export function RateLimitHitsTab() {
     return s && isValidIsoDate(s) ? s : null;
   })();
 
+  const initialPageSize: PageSize = (() => {
+    const ps = Number(searchParams.get("pageSize"));
+    return (VALID_PAGE_SIZES as readonly number[]).includes(ps) ? (ps as PageSize) : DEFAULT_PAGE_SIZE;
+  })();
+  const initialPage: number = (() => {
+    const p = Number(searchParams.get("page"));
+    return Number.isInteger(p) && p >= 1 ? p : 1;
+  })();
+
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [period, setPeriod] = useState<RateLimitHitsPeriod>(initialPeriod);
@@ -140,6 +158,7 @@ export function RateLimitHitsTab() {
   const [sinceOverride, setSinceOverride] = useState<string | null>(initialSinceOverride);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
   const [sort, setSort] = useState<SortKey>("recent");
+  const [pageSize, setPageSizeState] = useState<PageSize>(initialPageSize);
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
   useEffect(() => {
@@ -148,10 +167,36 @@ export function RateLimitHitsTab() {
   }, [searchInput]);
 
   const { sortBy, sortDir } = sortKeyToParams(sort);
-  const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
-    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type, sinceOverride, sortBy, sortDir });
+  const { entries, loading, error, isAdmin, reload, page, totalCount, totalPages, setPage } =
+    useRateLimitHits({ pageSize, search: debouncedSearch, period, type, sinceOverride, sortBy, sortDir });
   const { types: typeOptions } = useRateLimitHitTypes();
   const announce = useAnnounce();
+
+  // Hydrate initial page from URL once on mount (after the hook is wired up).
+  useEffect(() => {
+    if (initialPage > 1) setPage(initialPage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync page & pageSize to the URL (defaults stay implicit to keep links clean).
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (page > 1) next.set("page", String(page));
+    else next.delete("page");
+    if (pageSize !== DEFAULT_PAGE_SIZE) next.set("pageSize", String(pageSize));
+    else next.delete("pageSize");
+    if (next.toString() !== searchParams.toString()) {
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageSize]);
+
+  const handlePageSizeChange = (value: string) => {
+    const n = Number(value);
+    if (!(VALID_PAGE_SIZES as readonly number[]).includes(n)) return;
+    setPageSizeState(n as PageSize);
+    setPage(1);
+  };
 
   const hasFilters =
     debouncedSearch !== "" || period !== "all" || type !== "all" || sinceOverride !== null;
@@ -435,13 +480,23 @@ export function RateLimitHitsTab() {
               </Table>
             </div>
 
-            {showPagination && (
-              <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="w-40">
+                  <NativeSelect
+                    value={String(pageSize)}
+                    onValueChange={handlePageSizeChange}
+                    aria-label="Itens por página"
+                    options={PAGE_SIZE_OPTIONS}
+                  />
+                </div>
                 <p className="text-sm text-muted-foreground">
                   Mostrando <span className="font-medium text-foreground">{rangeStart}</span>–
                   <span className="font-medium text-foreground">{rangeEnd}</span> de{" "}
                   <span className="font-medium text-foreground">{totalCount}</span>
                 </p>
+              </div>
+              {showPagination && (
                 <Pagination className="mx-0 w-auto justify-end">
                   <PaginationContent>
                     <PaginationItem>
@@ -488,8 +543,8 @@ export function RateLimitHitsTab() {
                     </PaginationItem>
                   </PaginationContent>
                 </Pagination>
-              </div>
-            )}
+              )}
+            </div>
           </TooltipProvider>
         )}
       </CardContent>
