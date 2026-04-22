@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BarChart3, Plus, TrendingUp, Users, ThumbsUp, Smile } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
 import { ENPSTrendChart, EngagementPieChart } from "@/components/charts";
+import { ChartsMountIndicator } from "@/components/charts/ChartsMountIndicator";
 import { useClimateList, useClimateMutations, type Survey } from "@/hooks/useClimate";
 import {
   SurveyForm,
@@ -16,6 +17,24 @@ import {
   SurveysTab,
   DimensionsTab,
 } from "@/components/clima";
+
+/**
+ * Marca a montagem de um chart no contador do indicador. Renderiza apenas
+ * `children` — o efeito roda uma única vez por instância.
+ */
+function ChartMountReporter({
+  onMount,
+  children,
+}: {
+  onMount: () => void;
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    onMount();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <>{children}</>;
+}
 
 export default function Clima() {
   const {
@@ -52,6 +71,12 @@ export default function Clima() {
   ];
 
   const totalProfiles = stats.totalAudience || 0;
+
+  const EXPECTED_CHARTS = 2;
+  const [chartsMounted, setChartsMounted] = useState(0);
+  const reportChartMount = useCallback(() => {
+    setChartsMounted((n) => Math.min(EXPECTED_CHARTS, n + 1));
+  }, []);
 
   return (
     <AppLayout>
@@ -95,7 +120,9 @@ export default function Clima() {
                   <CardDescription>Histórico real das pesquisas realizadas</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <ENPSTrendChart data={enpsHistory} />
+                  <ChartMountReporter onMount={reportChartMount}>
+                    <ENPSTrendChart data={enpsHistory} />
+                  </ChartMountReporter>
                 </CardContent>
               </Card>
 
@@ -108,7 +135,9 @@ export default function Clima() {
                   <CardDescription>Promotores, neutros e detratores</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <EngagementPieChart data={pieData} />
+                  <ChartMountReporter onMount={reportChartMount}>
+                    <EngagementPieChart data={pieData} />
+                  </ChartMountReporter>
                 </CardContent>
               </Card>
             </div>
@@ -138,6 +167,12 @@ export default function Clima() {
             </TabsContent>
           )}
         </Tabs>
+
+        <ChartsMountIndicator
+          expected={EXPECTED_CHARTS}
+          mounted={chartsMounted}
+          scope="clima:overview"
+        />
       </div>
 
       <SurveyForm open={createOpen} onOpenChange={setCreateOpen} onSubmit={createSurvey} />
