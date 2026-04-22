@@ -12,6 +12,7 @@ import {
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { useRecentSearches, type RecentItem } from "@/hooks/useRecentSearches";
 import { usePinnedSearches } from "@/hooks/usePinnedSearches";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import {
   PinnedSection,
   RecentsSection,
