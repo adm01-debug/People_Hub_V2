@@ -13,6 +13,8 @@ interface Props {
   reports: ProfileLite[];
   onSubmit: (input: { report_id: string; scheduled_at: string; duration_minutes: number; notes?: string | null }) => Promise<void> | void;
   defaultReportId?: string;
+  defaultDate?: Date;
+  defaultTime?: string;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (o: boolean) => void;
@@ -20,16 +22,25 @@ interface Props {
 
 const durationOptions = [15, 30, 45, 60].map((d) => ({ value: String(d), label: `${d} min` }));
 
-export function OneOnOneForm({ reports, onSubmit, defaultReportId, trigger, open: controlledOpen, onOpenChange }: Props) {
+export function OneOnOneForm({ reports, onSubmit, defaultReportId, defaultDate, defaultTime, trigger, open: controlledOpen, onOpenChange }: Props) {
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
   const [reportId, setReportId] = useState(defaultReportId ?? "");
-  const [date, setDate] = useState<Date | undefined>(undefined);
-  const [time, setTime] = useState("14:00");
+  const [date, setDate] = useState<Date | undefined>(defaultDate);
+  const [time, setTime] = useState(defaultTime ?? "14:00");
   const [duration, setDuration] = useState(30);
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // Reaplica defaults quando o diálogo abre (criação rápida via grade)
+  useEffect(() => {
+    if (open) {
+      if (defaultDate) setDate(defaultDate);
+      if (defaultTime) setTime(defaultTime);
+      if (defaultReportId) setReportId(defaultReportId);
+    }
+  }, [open, defaultDate, defaultTime, defaultReportId]);
 
   const handleSubmit = async () => {
     if (!reportId || !date || !time) return;
