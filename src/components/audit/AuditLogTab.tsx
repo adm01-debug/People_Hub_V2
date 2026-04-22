@@ -428,8 +428,9 @@ export function AuditLogTab() {
                     <TableHead>Quando</TableHead>
                     <TableHead className="min-w-[200px]">Ator</TableHead>
                     <TableHead>Ação</TableHead>
+                    <TableHead>Tabela</TableHead>
                     <TableHead className="min-w-[200px]">Usuário-alvo</TableHead>
-                    <TableHead>Registro</TableHead>
+                    <TableHead>Alvo (ID)</TableHead>
                     <TableHead className="w-[100px] text-right">Detalhes</TableHead>
                   </TableRow>
                 </TableHeader>
