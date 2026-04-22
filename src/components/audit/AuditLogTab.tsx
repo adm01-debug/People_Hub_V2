@@ -219,6 +219,51 @@ function buildPageList(current: number, total: number): (number | "ellipsis")[] 
   return pages;
 }
 
+const STORAGE_KEY = "audit-log:filters:v1";
+
+type PersistedFilters = {
+  actionFilter: string;
+  actorEmail: string;
+  targetUserId: string;
+  targetTable: string;
+  targetIdSearch: string;
+  dateFrom: string | null; // ISO date string
+  dateTo: string | null;
+};
+
+const DEFAULT_FILTERS: PersistedFilters = {
+  actionFilter: "all",
+  actorEmail: "",
+  targetUserId: "",
+  targetTable: "all",
+  targetIdSearch: "",
+  dateFrom: null,
+  dateTo: null,
+};
+
+const isStr = (v: unknown): v is string => typeof v === "string";
+const isStrOrNull = (v: unknown): v is string | null => v === null || typeof v === "string";
+
+function loadPersistedFilters(): PersistedFilters {
+  if (typeof window === "undefined") return DEFAULT_FILTERS;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_FILTERS;
+    const parsed = JSON.parse(raw) as Partial<PersistedFilters>;
+    return {
+      actionFilter: isStr(parsed.actionFilter) ? parsed.actionFilter : DEFAULT_FILTERS.actionFilter,
+      actorEmail: isStr(parsed.actorEmail) ? parsed.actorEmail : DEFAULT_FILTERS.actorEmail,
+      targetUserId: isStr(parsed.targetUserId) ? parsed.targetUserId : DEFAULT_FILTERS.targetUserId,
+      targetTable: isStr(parsed.targetTable) ? parsed.targetTable : DEFAULT_FILTERS.targetTable,
+      targetIdSearch: isStr(parsed.targetIdSearch) ? parsed.targetIdSearch : DEFAULT_FILTERS.targetIdSearch,
+      dateFrom: isStrOrNull(parsed.dateFrom) ? parsed.dateFrom : DEFAULT_FILTERS.dateFrom,
+      dateTo: isStrOrNull(parsed.dateTo) ? parsed.dateTo : DEFAULT_FILTERS.dateTo,
+    };
+  } catch {
+    return DEFAULT_FILTERS;
+  }
+}
+
 function useDebounced<T>(value: T, delay = 300): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -249,17 +294,20 @@ export function AuditLogTab() {
 
   const fromBurst = !!(urlActor || urlFrom || urlTo || urlHighlight);
 
-  const [actionFilter, setActionFilter] = useState<string>("all");
-  const [actorEmail, setActorEmail] = useState(urlActor ?? "");
+  // Initial filters: URL deep-link (burst) takes priority over localStorage > defaults.
+  const persisted = useMemo(() => (fromBurst ? DEFAULT_FILTERS : loadPersistedFilters()), [fromBurst]);
+
+  const [actionFilter, setActionFilter] = useState<string>(persisted.actionFilter);
+  const [actorEmail, setActorEmail] = useState(urlActor ?? persisted.actorEmail);
   const [dateFrom, setDateFrom] = useState<Date | undefined>(
-    urlFrom ? new Date(urlFrom) : undefined,
+    urlFrom ? new Date(urlFrom) : persisted.dateFrom ? new Date(persisted.dateFrom) : undefined,
   );
   const [dateTo, setDateTo] = useState<Date | undefined>(
-    urlTo ? new Date(urlTo) : undefined,
+    urlTo ? new Date(urlTo) : persisted.dateTo ? new Date(persisted.dateTo) : undefined,
   );
-  const [targetUserId, setTargetUserId] = useState("");
-  const [targetTable, setTargetTable] = useState<string>("all");
-  const [targetIdSearch, setTargetIdSearch] = useState("");
+  const [targetUserId, setTargetUserId] = useState(persisted.targetUserId);
+  const [targetTable, setTargetTable] = useState<string>(persisted.targetTable);
+  const [targetIdSearch, setTargetIdSearch] = useState(persisted.targetIdSearch);
 
   // Debounce text inputs to avoid one RPC per keystroke
   const debouncedActor = useDebounced(actorEmail, 300);
@@ -330,6 +378,26 @@ export function AuditLogTab() {
     (dateTo ? 1 : 0);
   const hasActiveFilters = activeFilterCount > 0;
 
+  // Persist filters to localStorage (skip while a burst deep-link is active).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (fromBurst) return;
+    try {
+      const payload: PersistedFilters = {
+        actionFilter,
+        actorEmail,
+        targetUserId,
+        targetTable,
+        targetIdSearch,
+        dateFrom: dateFrom ? dateFrom.toISOString() : null,
+        dateTo: dateTo ? dateTo.toISOString() : null,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore quota / private mode errors
+    }
+  }, [fromBurst, actionFilter, actorEmail, targetUserId, targetTable, targetIdSearch, dateFrom, dateTo]);
+
   const clearFilters = () => {
     setActionFilter("all");
     setActorEmail("");
@@ -338,6 +406,11 @@ export function AuditLogTab() {
     setTargetUserId("");
     setTargetTable("all");
     setTargetIdSearch("");
+    try {
+      if (typeof window !== "undefined") window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     // Also clear burst-related URL params
     setSearchParams(
       (prev) => {
