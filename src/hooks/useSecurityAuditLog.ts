@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -22,8 +22,27 @@ interface SecurityAuditRow extends SecurityAuditEntry {
   total_count: number | string | null;
 }
 
-export function useSecurityAuditLog(options?: { pageSize?: number }) {
+export interface UseSecurityAuditLogOptions {
+  pageSize?: number;
+  action?: string | null;
+  actorSearch?: string | null;
+  targetTable?: string | null;
+  targetIdSearch?: string | null;
+  targetUserSearch?: string | null;
+  dateFrom?: string | null;
+  dateTo?: string | null;
+}
+
+export function useSecurityAuditLog(options?: UseSecurityAuditLogOptions) {
   const pageSize = options?.pageSize ?? 25;
+  const action = options?.action ?? null;
+  const actorSearch = options?.actorSearch ?? null;
+  const targetTable = options?.targetTable ?? null;
+  const targetIdSearch = options?.targetIdSearch ?? null;
+  const targetUserSearch = options?.targetUserSearch ?? null;
+  const dateFrom = options?.dateFrom ?? null;
+  const dateTo = options?.dateTo ?? null;
+
   const { hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const [entries, setEntries] = useState<SecurityAuditEntry[]>([]);
@@ -33,6 +52,16 @@ export function useSecurityAuditLog(options?: { pageSize?: number }) {
   const [totalCount, setTotalCount] = useState(0);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  // Reset to page 1 whenever any filter changes
+  const isFirstRun = useRef(true);
+  useEffect(() => {
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      return;
+    }
+    setPage(1);
+  }, [action, actorSearch, targetTable, targetIdSearch, targetUserSearch, dateFrom, dateTo, pageSize]);
 
   const load = useCallback(
     async (targetPage: number) => {
@@ -47,6 +76,13 @@ export function useSecurityAuditLog(options?: { pageSize?: number }) {
       const { data, error } = await supabase.rpc("get_security_audit_log", {
         _limit: pageSize,
         _offset: offset,
+        _action: action,
+        _actor_search: actorSearch,
+        _target_table: targetTable,
+        _target_id_search: targetIdSearch,
+        _target_user_search: targetUserSearch,
+        _date_from: dateFrom,
+        _date_to: dateTo,
       });
       if (error) {
         console.warn("useSecurityAuditLog error:", error.message);
@@ -70,7 +106,7 @@ export function useSecurityAuditLog(options?: { pageSize?: number }) {
       setEntries(stripped);
       setLoading(false);
     },
-    [isAdmin, pageSize],
+    [isAdmin, pageSize, action, actorSearch, targetTable, targetIdSearch, targetUserSearch, dateFrom, dateTo],
   );
 
   useEffect(() => {

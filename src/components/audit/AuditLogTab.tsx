@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Shield, RefreshCw, Eye, X } from "lucide-react";
 import { startOfDay, endOfDay, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -35,6 +35,13 @@ const ACTION_META: Record<string, { label: string; variant: "default" | "seconda
 const ACTION_OPTIONS = [
   { value: "all", label: "Todas as ações" },
   ...Object.entries(ACTION_META).map(([value, meta]) => ({ value, label: meta.label })),
+];
+
+const TARGET_TABLE_OPTIONS = [
+  { value: "all", label: "Todas as tabelas" },
+  { value: "user_roles", label: "user_roles — Papéis" },
+  { value: "feedbacks", label: "feedbacks — Feedbacks" },
+  { value: "profiles", label: "profiles — Perfis" },
 ];
 
 function actionBadge(action: string) {
@@ -116,19 +123,55 @@ function buildPageList(current: number, total: number): (number | "ellipsis")[] 
   return pages;
 }
 
-export function AuditLogTab() {
-  const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
-    useSecurityAuditLog({ pageSize: 25 });
-  const [selected, setSelected] = useState<SecurityAuditEntry | null>(null);
+function useDebounced<T>(value: T, delay = 300): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return debounced;
+}
 
+export function AuditLogTab() {
   const [actionFilter, setActionFilter] = useState<string>("all");
   const [actorEmail, setActorEmail] = useState("");
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
   const [targetUserId, setTargetUserId] = useState("");
+  const [targetTable, setTargetTable] = useState<string>("all");
+  const [targetIdSearch, setTargetIdSearch] = useState("");
+
+  // Debounce text inputs to avoid one RPC per keystroke
+  const debouncedActor = useDebounced(actorEmail, 300);
+  const debouncedTargetUser = useDebounced(targetUserId, 300);
+  const debouncedTargetId = useDebounced(targetIdSearch, 300);
+
+  const hookOptions = useMemo(
+    () => ({
+      pageSize: 25,
+      action: actionFilter === "all" ? null : actionFilter,
+      actorSearch: debouncedActor.trim() || null,
+      targetTable: targetTable === "all" ? null : targetTable,
+      targetIdSearch: debouncedTargetId.trim() || null,
+      targetUserSearch: debouncedTargetUser.trim() || null,
+      dateFrom: dateFrom ? startOfDay(dateFrom).toISOString() : null,
+      dateTo: dateTo ? endOfDay(dateTo).toISOString() : null,
+    }),
+    [actionFilter, debouncedActor, targetTable, debouncedTargetId, debouncedTargetUser, dateFrom, dateTo],
+  );
+
+  const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
+    useSecurityAuditLog(hookOptions);
+  const [selected, setSelected] = useState<SecurityAuditEntry | null>(null);
 
   const hasActiveFilters =
-    actionFilter !== "all" || actorEmail !== "" || targetUserId !== "" || !!dateFrom || !!dateTo;
+    actionFilter !== "all" ||
+    actorEmail !== "" ||
+    targetUserId !== "" ||
+    targetTable !== "all" ||
+    targetIdSearch !== "" ||
+    !!dateFrom ||
+    !!dateTo;
 
   const clearFilters = () => {
     setActionFilter("all");
@@ -136,20 +179,9 @@ export function AuditLogTab() {
     setDateFrom(undefined);
     setDateTo(undefined);
     setTargetUserId("");
+    setTargetTable("all");
+    setTargetIdSearch("");
   };
-
-  const filtered = useMemo(() => {
-    return entries.filter((e) => {
-      if (actionFilter !== "all" && e.action !== actionFilter) return false;
-      if (actorEmail && !(e.actor_email ?? "").toLowerCase().includes(actorEmail.toLowerCase())) return false;
-      if (targetUserId && !(e.target_user_id ?? "").toLowerCase().includes(targetUserId.toLowerCase()))
-        return false;
-      const created = new Date(e.created_at);
-      if (dateFrom && created < startOfDay(dateFrom)) return false;
-      if (dateTo && created > endOfDay(dateTo)) return false;
-      return true;
-    });
-  }, [entries, actionFilter, actorEmail, targetUserId, dateFrom, dateTo]);
 
   if (!isAdmin) {
     return (
@@ -202,12 +234,42 @@ export function AuditLogTab() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="audit-actor">Ator (email)</Label>
+              <Label htmlFor="audit-actor">Ator (nome ou email)</Label>
               <Input
                 id="audit-actor"
-                placeholder="Buscar por email do ator…"
+                placeholder="Buscar por ator…"
                 value={actorEmail}
                 onChange={(e) => setActorEmail(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="audit-target-table">Tabela-alvo</Label>
+              <NativeSelect
+                id="audit-target-table"
+                aria-label="Filtrar por tabela-alvo"
+                options={TARGET_TABLE_OPTIONS}
+                value={targetTable}
+                onValueChange={setTargetTable}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="audit-target-id">ID do registro (UUID parcial)</Label>
+              <Input
+                id="audit-target-id"
+                placeholder="Ex.: a1b2c3d4"
+                value={targetIdSearch}
+                onChange={(e) => setTargetIdSearch(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="grid gap-3 md:grid-cols-4">
+            <div className="space-y-1.5 md:col-span-2">
+              <Label htmlFor="audit-target">Usuário-alvo (nome, email ou UUID parcial)</Label>
+              <Input
+                id="audit-target"
+                placeholder="Buscar por usuário-alvo…"
+                value={targetUserId}
+                onChange={(e) => setTargetUserId(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
@@ -231,21 +293,10 @@ export function AuditLogTab() {
               />
             </div>
           </div>
-          <div className="grid gap-3 md:grid-cols-4">
-            <div className="space-y-1.5 md:col-span-2">
-              <Label htmlFor="audit-target">Usuário-alvo (UUID parcial)</Label>
-              <Input
-                id="audit-target"
-                placeholder="Ex.: acf8a83f"
-                value={targetUserId}
-                onChange={(e) => setTargetUserId(e.target.value)}
-              />
-            </div>
-          </div>
           {hasActiveFilters && (
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-muted-foreground">
-                {filtered.length} de {entries.length} registros nesta página
+                {totalCount} {totalCount === 1 ? "resultado filtrado" : "resultados filtrados"}
               </p>
               <Button variant="ghost" size="sm" onClick={clearFilters}>
                 <X className="h-4 w-4 mr-1" />
@@ -266,16 +317,14 @@ export function AuditLogTab() {
         ) : entries.length === 0 ? (
           <EmptyState
             icon={Shield}
-            title="Nenhum evento registrado"
-            description="Ações administrativas sensíveis aparecerão aqui automaticamente."
-          />
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon={Shield}
-            title="Nenhum resultado para os filtros aplicados"
-            description="Ajuste ou limpe os filtros para ver mais registros."
-            cta="Limpar filtros"
-            onAction={clearFilters}
+            title={hasActiveFilters ? "Nenhum resultado para os filtros aplicados" : "Nenhum evento registrado"}
+            description={
+              hasActiveFilters
+                ? "Ajuste ou limpe os filtros para ver mais registros."
+                : "Ações administrativas sensíveis aparecerão aqui automaticamente."
+            }
+            cta={hasActiveFilters ? "Limpar filtros" : undefined}
+            onAction={hasActiveFilters ? clearFilters : undefined}
           />
         ) : (
           <TooltipProvider delayDuration={200}>
@@ -292,7 +341,7 @@ export function AuditLogTab() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filtered.map((e) => (
+                  {entries.map((e) => (
                     <TableRow key={e.id}>
                       <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                         {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
