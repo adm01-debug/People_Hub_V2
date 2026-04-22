@@ -386,8 +386,13 @@ export function PinnedShortcuts() {
         >
           <DndContext
             sensors={sensors}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
-            onDragCancel={() => fallback.recordDragOutcome("cancelled")}
+            onDragCancel={() => {
+              resetDragState();
+              fallback.recordDragOutcome("cancelled");
+            }}
             accessibility={{
               announcements: buildPinnedDndAnnouncements(items, announce),
               screenReaderInstructions: pinnedScreenReaderInstructions,
@@ -398,6 +403,19 @@ export function PinnedShortcuts() {
             </SortableContext>
           </DndContext>
         </DndErrorBoundary>
+        {/* Indicador textual da posição final durante o drag — visível abaixo da grade */}
+        {activeId && previewPosition !== null && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs font-medium text-primary"
+          >
+            <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+              {previewPosition}
+            </span>
+            <span>Solte para mover para a posição {previewPosition} de {items.length}</span>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
