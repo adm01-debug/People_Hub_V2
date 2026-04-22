@@ -44,6 +44,16 @@ Deno.serve(async (req) => {
   const okBySecret = cronSecret && headerSecret === cronSecret;
   const okByService = bearer && bearer === serviceRoleKey;
 
+  console.log("auth-check", {
+    has_cron_secret_env: !!cronSecret,
+    has_service_role_env: !!serviceRoleKey,
+    has_header_secret: !!headerSecret,
+    has_bearer: !!bearer,
+    bearer_len: bearer.length,
+    service_len: serviceRoleKey?.length ?? 0,
+    bearer_match: okByService,
+  });
+
   if (!okBySecret && !okByService) {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
