@@ -60,11 +60,55 @@ function normalize(s: string) {
 
 export default function PinnedSearches() {
   const { items, unpin, reorder, clear } = usePinnedSearches();
+  const sync = usePinnedSearchesSyncStatus();
   const navigate = useNavigate();
   const announce = useAnnounce();
 
   const [filter, setFilter] = useState<FilterKind>("all");
   const [query, setQuery] = useState("");
+
+  // Toast guard: suppress on initial mount (e.g. F5) and throttle to 1/s.
+  const hasMountedRef = useRef(false);
+  const lastToastAtRef = useRef(0);
+  const lastTickRef = useRef(sync.tick);
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      lastTickRef.current = sync.tick;
+      return;
+    }
+    if (sync.tick === lastTickRef.current) return;
+    lastTickRef.current = sync.tick;
+
+    // Local mutations and bare "syncing" transitions don't deserve a toast.
+    if (sync.lastSyncSource === "local") return;
+    if (sync.status === "syncing") return;
+
+    const now = Date.now();
+    if (now - lastToastAtRef.current < 1000) return;
+    lastToastAtRef.current = now;
+
+    if (sync.status === "error") {
+      toast.error("Erro ao salvar favoritos", {
+        description: "Não foi possível persistir localmente.",
+        action: { label: "Tentar novamente", onClick: () => sync.retry() },
+      });
+      announce("Erro ao sincronizar favoritos", "assertive");
+      return;
+    }
+
+    if (sync.status === "synced") {
+      const messages: Record<string, string> = {
+        "storage-event": "Favoritos atualizados em outra aba",
+        visibility: "Favoritos atualizados",
+        poll: "Favoritos sincronizados",
+      };
+      const msg = messages[sync.lastSyncSource ?? ""] ?? "Favoritos atualizados";
+      toast(msg);
+      announce(msg);
+    }
+  }, [sync, announce]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -141,7 +185,11 @@ export default function PinnedSearches() {
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-bold tracking-tight">Buscas Fixadas</h1>
-              <SyncStatusBadge status="local_only" />
+              <SyncStatusBadge
+                status={sync.status}
+                lastSyncedAt={sync.lastSyncedAt}
+                onRetry={sync.retry}
+              />
             </div>
             <p className="text-muted-foreground">
               Gerencie atalhos rápidos para os recursos que você mais acessa. Disponíveis também
