@@ -167,6 +167,12 @@ export default function Clima() {
             </TabsContent>
           )}
         </Tabs>
+
+        <ChartsMountIndicator
+          expected={EXPECTED_CHARTS}
+          mounted={chartsMounted}
+          scope="clima:overview"
+        />
       </div>
 
       <SurveyForm open={createOpen} onOpenChange={setCreateOpen} onSubmit={createSurvey} />
