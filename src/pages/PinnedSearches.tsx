@@ -56,10 +56,11 @@ import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import { RemovalHistoryPanel } from "@/components/pinned/RemovalHistoryPanel";
 import { DndErrorBoundary } from "@/components/pinned/DndErrorBoundary";
 import { DndFallbackBanner } from "@/components/pinned/DndFallbackBanner";
+import { PinnedLimitCard } from "@/components/pinned/PinnedLimitCard";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
 import { normalize } from "@/components/pinned/normalize";
+import { usePinnedLimit } from "@/hooks/usePinnedLimit";
 
-const MAX_PINNED = 10;
 const PAGE_SIZE = 5;
 const FILTER_LABEL: Record<FilterKind, string> = {
   all: "Todos",
@@ -84,6 +85,7 @@ function buildPageNumbers(current: number, total: number): (number | "ellipsis")
 
 export default function PinnedSearches() {
   const { items, unpin, reorder, clear } = usePinnedSearches();
+  const { limit: pinnedLimit } = usePinnedLimit();
   const sync = usePinnedSearchesSyncStatus();
   const { restore, restoreOne } = useRemovalHistory();
   const navigate = useNavigate();
@@ -290,7 +292,7 @@ export default function PinnedSearches() {
     document.dispatchEvent(event);
   };
 
-  const atLimit = items.length >= MAX_PINNED;
+  const atLimit = items.length >= pinnedLimit;
 
   return (
     <AppLayout>
@@ -386,7 +388,7 @@ export default function PinnedSearches() {
                 )}
                 aria-live="polite"
               >
-                {items.length} de {MAX_PINNED} favoritos
+                {items.length} de {pinnedLimit} favoritos
               </div>
             </div>
           </CardHeader>
