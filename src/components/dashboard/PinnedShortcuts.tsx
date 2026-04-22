@@ -17,10 +17,11 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { usePinnedSearches } from "@/hooks/usePinnedSearches";
+import { usePinnedSearches, usePinnedSearchesSyncStatus } from "@/hooks/usePinnedSearches";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
+import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<RecentKind, typeof User> = {
