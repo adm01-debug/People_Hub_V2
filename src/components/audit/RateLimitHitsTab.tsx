@@ -120,6 +120,15 @@ function isValidIsoDate(value: string): boolean {
   return !Number.isNaN(d.getTime());
 }
 
+const VALID_PAGE_SIZES = [25, 50, 100] as const;
+type PageSize = (typeof VALID_PAGE_SIZES)[number];
+const DEFAULT_PAGE_SIZE: PageSize = 25;
+
+const PAGE_SIZE_OPTIONS = VALID_PAGE_SIZES.map((n) => ({
+  value: String(n),
+  label: `${n} por página`,
+}));
+
 export function RateLimitHitsTab() {
   const [searchParams, setSearchParams] = useSearchParams();
 
