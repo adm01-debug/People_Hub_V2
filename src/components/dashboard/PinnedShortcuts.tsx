@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Star, User, Target, MessageSquare, GraduationCap, Zap, GripVertical, Plus } from "lucide-react";
+import { Star, User, Target, MessageSquare, GraduationCap, Zap, GripVertical, Plus, X } from "lucide-react";
 import {
   DndContext,
   type DragEndEvent,
@@ -151,8 +151,8 @@ function SortableShortcutCard({
         <GripVertical className="h-3.5 w-3.5" />
       </button>
 
-      {/* Menu de ações — sempre disponível */}
-      <div className="absolute right-1 top-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+      {/* Menu de ações + botão direto de desafixar — sempre disponíveis */}
+      <div className="absolute right-1 top-1 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
         <PinnedActionsMenu
           item={item}
           index={index}
@@ -161,6 +161,20 @@ function SortableShortcutCard({
           onReorder={onReorder}
           onUnpin={onUnpin}
         />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onUnpin(item.id, item.kind);
+          }}
+          aria-label={`Desafixar ${item.label}`}
+          className="h-6 w-6"
+        >
+          <X className="h-3.5 w-3.5" />
+        </Button>
       </div>
 
       {/* Botões de reordenação visíveis em fallback / sr-only quando DnD ativo */}
