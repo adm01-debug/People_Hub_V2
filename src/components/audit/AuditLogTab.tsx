@@ -540,7 +540,7 @@ export function AuditLogTab() {
           />
         ) : (
           <TooltipProvider delayDuration={200}>
-            <div className={`overflow-x-auto transition-opacity ${loading ? "opacity-60 cursor-wait" : ""}`}>
+            <div className={`overflow-x-auto transition-opacity ${loading ? "opacity-60 cursor-wait pointer-events-none" : ""}`}>
               <Table>
                 <TableHeader>
                   <TableRow>
