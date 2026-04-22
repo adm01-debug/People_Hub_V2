@@ -313,6 +313,63 @@ export function GlobalSearch() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open, pinnedItems, reorder, announce]);
 
+  // Shift+Delete / Shift+Backspace → limpar todos os fixados quando o foco está
+  // dentro da seção "Fixados" (item selecionado tem data-value que começa com "fixado ").
+  // Padrão de confirmação: 1ª pressão pede confirmação (3s); 2ª pressão confirma.
+  const clearConfirmRef = useRef<{ timeout: number | null }>({ timeout: null });
+  const [pinnedClearConfirming, setPinnedClearConfirming] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    if (pinnedItems.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.shiftKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const isDelete = e.key === "Delete" || e.key === "Backspace";
+      if (!isDelete) return;
+      // Só age se o item selecionado pertencer à seção "Fixados".
+      const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
+      const value = selected?.getAttribute("data-value") ?? "";
+      if (!value.startsWith("fixado ")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!pinnedClearConfirming) {
+        setPinnedClearConfirming(true);
+        announce(
+          `Pressione Shift+${e.key === "Backspace" ? "Backspace" : "Delete"} novamente para confirmar a remoção de ${pinnedItems.length} fixados.`,
+          "assertive",
+        );
+        if (clearConfirmRef.current.timeout) {
+          window.clearTimeout(clearConfirmRef.current.timeout);
+        }
+        clearConfirmRef.current.timeout = window.setTimeout(() => {
+          setPinnedClearConfirming(false);
+          clearConfirmRef.current.timeout = null;
+        }, 3000);
+        return;
+      }
+      const n = pinnedItems.length;
+      clearPinned();
+      announce(`${n} favoritos removidos`);
+      setPinnedClearConfirming(false);
+      if (clearConfirmRef.current.timeout) {
+        window.clearTimeout(clearConfirmRef.current.timeout);
+        clearConfirmRef.current.timeout = null;
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, pinnedItems, pinnedClearConfirming, clearPinned, announce]);
+
+  // Reset do estado de confirmação ao fechar o dialog.
+  useEffect(() => {
+    if (open) return;
+    setPinnedClearConfirming(false);
+    if (clearConfirmRef.current.timeout) {
+      window.clearTimeout(clearConfirmRef.current.timeout);
+      clearConfirmRef.current.timeout = null;
+    }
+  }, [open]);
+
   // Cmd/Ctrl+Shift+P → manage pinned (only when limit reached, inside Cmd+K).
   useEffect(() => {
     if (!open) return;
