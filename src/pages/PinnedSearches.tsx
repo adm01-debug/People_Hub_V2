@@ -367,6 +367,8 @@ export default function PinnedSearches() {
           )}
         </div>
 
+        <PinnedLimitCard currentCount={items.length} />
+
         {/* Toolbar + lista */}
         <Card className="shadow-card">
           <CardHeader>
