@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +20,13 @@ import { toast } from "sonner";
  * sem alternar contas, A e B coincidem na mesma sessão.
  */
 export default function DemoFeedbackAnnounce() {
+  useEffect(() => {
+    const prev = document.title;
+    document.title = "Demo · Feedback A→B com aria-live";
+    return () => {
+      document.title = prev;
+    };
+  }, []);
   const { user } = useAuth();
   const { notifications, unreadCount } = useNotifications({ limit: 10 });
   const [title, setTitle] = useState("Feedback de demo");
