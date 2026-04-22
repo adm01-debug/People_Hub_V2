@@ -75,9 +75,18 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  // @ts-expect-error — reset between tests
-  delete window.navigator.sendBeacon;
+  try {
+    Object.defineProperty(window.navigator, "sendBeacon", {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    });
+  } catch {
+    // ignore
+  }
 });
+
+type SendBeaconMock = ReturnType<typeof vi.fn<(url: string | URL, data?: BodyInit | null) => boolean>>;
 
 describe("pinned pagehide flush", () => {
   it("envia via sendBeacon quando há push pendente no pagehide", async () => {
