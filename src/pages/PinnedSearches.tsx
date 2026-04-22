@@ -314,32 +314,54 @@ export default function PinnedSearches() {
           </div>
 
           {items.length > 0 && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <Trash2 className="h-4 w-4" />
-                  Limpar tudo
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Remover todos os favoritos?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Esta ação removerá os {items.length} itens fixados. Você pode adicioná-los
-                    novamente a qualquer momento via Cmd+K.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleClearAll}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  >
-                    Remover tudo
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  fallback.fallbackActive ? fallback.disableFallback() : fallback.enableFallback("manual")
+                }
+                aria-pressed={fallback.fallbackActive}
+                className="gap-2"
+                title={fallback.fallbackActive ? "Voltar para arrastar" : "Usar botões para reordenar"}
+              >
+                {fallback.fallbackActive ? (
+                  <Move className="h-4 w-4" />
+                ) : (
+                  <MousePointer className="h-4 w-4" />
+                )}
+                <span className="hidden sm:inline">
+                  {fallback.fallbackActive ? "Modo arrastar" : "Modo botões"}
+                </span>
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" className="gap-2">
+                    <Trash2 className="h-4 w-4" />
+                    Limpar tudo
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Remover todos os favoritos?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta ação removerá os {items.length} itens fixados. Você pode adicioná-los
+                      novamente a qualquer momento via Cmd+K.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleClearAll}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Remover tudo
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           )}
         </div>
 
