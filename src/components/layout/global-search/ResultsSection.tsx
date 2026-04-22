@@ -8,6 +8,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { SearchIndex } from "@/hooks/useGlobalSearchIndex";
+import { usePinnedLimit } from "@/hooks/usePinnedLimit";
 import { PinToggleButton } from "./PinToggleButton";
 import type { PinnableItem } from "./types";
 
@@ -42,6 +43,7 @@ export function ResultsSection({
   onManagePinned,
   onViewPinned,
 }: ResultsSectionProps) {
+  const { limit: pinnedLimit } = usePinnedLimit();
   if (!data) return null;
 
   const sections: React.ReactNode[] = [];
@@ -190,7 +192,7 @@ export function ResultsSection({
         >
           <PinOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="flex-1 min-w-0">
-            Limite de 10 fixados atingido — desafixe um item para fixar outros.
+            Limite de {pinnedLimit} fixados atingido — desafixe um item para fixar outros.
           </span>
           {onViewPinned && (
             <Button

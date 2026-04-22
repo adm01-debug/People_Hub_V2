@@ -18,7 +18,7 @@ import { CommandGroup } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
-import { MAX_PINNED_ITEMS } from "@/hooks/usePinnedSearches";
+import { usePinnedLimit } from "@/hooks/usePinnedLimit";
 import { SortablePinnedRow } from "./SortablePinnedRow";
 import type { PinnableItem } from "./types";
 import { useAnnounce } from "@/hooks/useAnnounce";
@@ -38,6 +38,7 @@ interface PinnedSectionProps {
 }
 
 export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClearAll }: PinnedSectionProps) {
+  const { limit: pinnedLimit } = usePinnedLimit();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -89,7 +90,7 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
     setConfirming(false);
   };
 
-  const atLimit = items.length >= MAX_PINNED_ITEMS;
+  const atLimit = items.length >= pinnedLimit;
   const fallbackHint = fallback.fallbackActive ? " · Use Alt+↑↓ ou os botões" : "";
 
   const renderRows = () =>
@@ -125,9 +126,9 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
             <Badge
               variant={atLimit ? "destructive" : "secondary"}
               className="h-4 px-1.5 text-[10px] font-normal"
-              aria-label={`${items.length} de ${MAX_PINNED_ITEMS} itens fixados${atLimit ? ", limite atingido" : ""}`}
+              aria-label={`${items.length} de ${pinnedLimit} itens fixados${atLimit ? ", limite atingido" : ""}`}
             >
-              {items.length} / {MAX_PINNED_ITEMS}
+              {items.length} / {pinnedLimit}
             </Badge>
             <button
               type="button"

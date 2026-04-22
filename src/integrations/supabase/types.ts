@@ -1414,6 +1414,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_preferences: {
+        Row: {
+          pinned_limit: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          pinned_limit?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          pinned_limit?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
