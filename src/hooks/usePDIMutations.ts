@@ -88,10 +88,10 @@ export function usePDIMutations() {
       });
       if (error) {
         toast({ title: "Erro ao criar ação", description: error.message, variant: "destructive" });
-        announceError("Erro ao adicionar ação");
+        announceError("Erro ao criar ação do PDI");
         return false;
       }
-      announceSuccess("Ação adicionada ao plano PDI");
+      announceSuccess("Ação do PDI criada");
       return true;
     },
     [announceSuccess, announceError]
@@ -106,7 +106,7 @@ export function usePDIMutations() {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
       return false;
     }
-    if (completed) announceSuccess("Ação concluída");
+    if (completed) announceSuccess("Ação do PDI concluída");
     return true;
   }, [announceSuccess]);
 
@@ -114,10 +114,10 @@ export function usePDIMutations() {
     const { error } = await supabase.from("pdi_actions").delete().eq("id", actionId);
     if (error) {
       toast({ title: "Erro", description: error.message, variant: "destructive" });
-      announceError("Erro ao excluir ação");
+      announceError("Erro ao excluir ação do PDI");
       return false;
     }
-    announceSuccess("Ação excluída");
+    announceSuccess("Ação do PDI excluída");
     return true;
   }, [announceSuccess, announceError]);
 
