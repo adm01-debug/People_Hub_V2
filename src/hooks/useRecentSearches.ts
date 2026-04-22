@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { buildStorageKey, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
+import { logger } from "@/lib/logger";
 
 export type RecentKind = "profile" | "objective" | "feedback" | "training" | "command";
 
@@ -50,10 +51,7 @@ function writeStorage(items: RecentItem[]) {
   try {
     const envelope = wrapEnvelope("recentSearches", items);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
-    if (import.meta.env.DEV) {
-      // eslint-disable-next-line no-console
-      console.debug("[recents] persisted", items.length);
-    }
+    logger.debug("[recents] persisted", items.length);
   } catch {
     // ignore quota / privacy errors
   }

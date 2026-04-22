@@ -8,6 +8,7 @@ import {
   startServerSync,
   type ServerSyncSource,
 } from "@/hooks/pinned/serverSync";
+import { logger } from "@/lib/logger";
 
 const STORAGE_KEY = buildStorageKey("pinnedSearches");
 /**
@@ -138,10 +139,7 @@ function migrateFromLegacyKeys(): RecentItem[] | null {
       }
       continue;
     }
-    if (import.meta.env.DEV) {
-      // eslint-disable-next-line no-console
-      console.debug("[pinned] migrated from legacy key", legacyKey, outcome.items.length);
-    }
+    logger.debug("[pinned] migrated from legacy key", legacyKey, outcome.items.length);
     writeStorage(outcome.items);
     try {
       window.localStorage.removeItem(legacyKey);
@@ -191,10 +189,7 @@ function writeStorage(items: RecentItem[]): boolean {
   try {
     const envelope = wrapEnvelope("pinnedSearches", items);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
-    if (import.meta.env.DEV) {
-      // eslint-disable-next-line no-console
-      console.debug("[pinned] persisted", items.length);
-    }
+    logger.debug("[pinned] persisted", items.length);
     return true;
   } catch (err) {
     if (import.meta.env.DEV) {
