@@ -42,7 +42,7 @@ function timeAgo(ts: number) {
   return `${h}h`;
 }
 
-export function SyncStatusBadge({ status, lastSyncedAt, onRetry }: SyncStatusBadgeProps) {
+export function SyncStatusBadge({ status, lastSyncedAt, lastSyncSource, onRetry }: SyncStatusBadgeProps) {
   // Tick every 30s so the "há Xs" tooltip and the "Atualizado agora" label stay fresh
   // without requiring the parent to re-render. Cleanup on unmount.
   const [, setNow] = useState(() => Date.now());
@@ -54,14 +54,18 @@ export function SyncStatusBadge({ status, lastSyncedAt, onRetry }: SyncStatusBad
   const isRecent = lastSyncedAt !== null && lastSyncedAt !== undefined
     && Date.now() - lastSyncedAt < RECENT_THRESHOLD_MS;
 
+  const sourceSuffix = lastSyncSource && SOURCE_LABELS[lastSyncSource]
+    ? ` · via ${SOURCE_LABELS[lastSyncSource]}`
+    : "";
+
   const config = {
     synced: {
       Icon: Check,
       label: isRecent ? "Atualizado agora" : "Sincronizado",
       classes: "bg-success/10 text-success border-success/20",
       tooltip: lastSyncedAt
-        ? `Sincronizado entre dispositivos · última sync: há ${timeAgo(lastSyncedAt)}`
-        : "Sincronizado entre dispositivos",
+        ? `Sincronizado · última sync: há ${timeAgo(lastSyncedAt)}${sourceSuffix}`
+        : `Sincronizado${sourceSuffix}`,
       pulse: false,
     },
     syncing: {
