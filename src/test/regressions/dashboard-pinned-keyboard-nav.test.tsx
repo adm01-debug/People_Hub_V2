@@ -66,23 +66,27 @@ describe("Dashboard PinnedShortcuts — navegação por teclado", () => {
   it("Enter no botão Desafixar remove o item do estado", async () => {
     const user = userEvent.setup();
     const { container, hookMod } = await setup();
+    const { renderHook } = await import("@testing-library/react");
+    const { result } = renderHook(() => hookMod.usePinnedSearches());
 
     const unpinBtn = within(container).getByRole("button", { name: "Desafixar Alice" });
     unpinBtn.focus();
     await user.keyboard("{Enter}");
 
-    expect(hookMod.getPinnedStateDirect().some((i) => i.id === "a")).toBe(false);
+    expect(result.current.items.some((i) => i.id === "a")).toBe(false);
   });
 
   it("Espaço no botão Desafixar remove o item do estado", async () => {
     const user = userEvent.setup();
     const { container, hookMod } = await setup();
+    const { renderHook } = await import("@testing-library/react");
+    const { result } = renderHook(() => hookMod.usePinnedSearches());
 
     const unpinBtn = within(container).getByRole("button", { name: "Desafixar Bruno" });
     unpinBtn.focus();
     await user.keyboard(" ");
 
-    expect(hookMod.getPinnedStateDirect().some((i) => i.id === "b")).toBe(false);
+    expect(result.current.items.some((i) => i.id === "b")).toBe(false);
   });
 
   it("focar no link aplica group-focus-within e revela os controles", async () => {
