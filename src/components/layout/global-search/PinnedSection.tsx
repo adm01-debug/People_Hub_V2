@@ -51,11 +51,18 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
   const fallback = useDndFallbackDetection();
   const [confirming, setConfirming] = useState(false);
 
+  // Auto-reset após 3s sem confirmação.
   useEffect(() => {
     if (!confirming) return;
     const t = setTimeout(() => setConfirming(false), 3000);
     return () => clearTimeout(t);
   }, [confirming]);
+
+  // Reset se a seção fica vazia (ex.: outro fluxo limpou) ou ao desmontar.
+  useEffect(() => {
+    if (items.length === 0 && confirming) setConfirming(false);
+  }, [items.length, confirming]);
+  useEffect(() => () => setConfirming(false), []);
 
   const pinnedIds = useMemo(() => items.map((it) => `${it.kind}:${it.id}`), [items]);
   const announcements = useMemo(
@@ -81,8 +88,7 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
     fallback.recordDragOutcome("success");
   };
 
-  const handleClear = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const triggerClear = () => {
     if (!confirming) {
       setConfirming(true);
       return;
@@ -91,6 +97,38 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
     onClearAll();
     announce(`${n} favoritos removidos`);
     setConfirming(false);
+  };
+
+  // Isola a interação do botão da máquina de estado do cmdk para que clique/teclas
+  // dentro deste botão NÃO movam a seleção, NÃO ativem itens cmdk e NÃO disparem
+  // o atalho global Shift+Del de limpeza (que escuta em capture).
+  const handleClearMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const handleClearPointerDown = (e: React.PointerEvent) => {
+    e.stopPropagation();
+  };
+  const handleClearClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    triggerClear();
+  };
+  const handleClearKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    // Enter/Space ativam o botão sem propagar para o cmdk.
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerClear();
+      return;
+    }
+    // Escape cancela apenas a confirmação local sem fechar o dialog.
+    if (e.key === "Escape" && confirming) {
+      e.preventDefault();
+      e.stopPropagation();
+      setConfirming(false);
+      return;
+    }
   };
 
   const atLimit = items.length >= pinnedLimit;
