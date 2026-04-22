@@ -46,6 +46,8 @@ vi.mock("@/hooks/usePinnedSearches", () => ({
     reorder: reorderMock,
     clear: vi.fn(),
   }),
+  setPinnedStateDirect: vi.fn(),
+  subscribePinnedDiff: () => () => {},
 }));
 
 vi.mock("@/hooks/useAnnounce", () => ({
