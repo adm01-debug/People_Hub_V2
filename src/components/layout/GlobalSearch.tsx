@@ -252,7 +252,9 @@ export function GlobalSearch() {
           <span>
             {isCommandMode
               ? "↑↓ navegar · ↵ executar · esc fechar"
-              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar`}
+              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
+                  showPinned && pinnedItems.length >= 2 ? " · Alt+↑↓ reordenar fixados" : ""
+                }`}
           </span>
           <span className="hidden sm:inline">Atalho: {shortcut}</span>
         </div>
