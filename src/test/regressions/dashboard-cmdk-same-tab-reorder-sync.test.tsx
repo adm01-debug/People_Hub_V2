@@ -23,6 +23,12 @@ vi.mock("@/hooks/useAnnounce", () => ({
   useAnnounceSuccess: () => vi.fn(),
 }));
 
+// usePinnedLimit depende de useAuth/Supabase; o teste é sobre ordem do
+// singleton, não sobre limites — mock estático mantém o foco e evita providers.
+vi.mock("@/hooks/usePinnedLimit", () => ({
+  usePinnedLimit: () => ({ limit: 10, setLimit: vi.fn(), loading: false }),
+}));
+
 const STORAGE_KEY = buildStorageKey("pinnedSearches");
 
 beforeEach(() => {
