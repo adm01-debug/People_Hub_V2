@@ -175,7 +175,13 @@ export function PinnedShortcuts() {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => window.dispatchEvent(new CustomEvent("hr:open-global-search"))}
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent("hr:open-global-search", {
+                detail: { focusTarget: "first-pin" },
+              }),
+            )
+          }
           aria-label="Abrir busca para fixar novo atalho"
           className="gap-1"
         >
