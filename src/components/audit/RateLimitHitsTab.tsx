@@ -142,6 +142,15 @@ export function RateLimitHitsTab() {
     return s && isValidIsoDate(s) ? s : null;
   })();
 
+  const initialPageSize: PageSize = (() => {
+    const ps = Number(searchParams.get("pageSize"));
+    return (VALID_PAGE_SIZES as readonly number[]).includes(ps) ? (ps as PageSize) : DEFAULT_PAGE_SIZE;
+  })();
+  const initialPage: number = (() => {
+    const p = Number(searchParams.get("page"));
+    return Number.isInteger(p) && p >= 1 ? p : 1;
+  })();
+
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [period, setPeriod] = useState<RateLimitHitsPeriod>(initialPeriod);
@@ -149,6 +158,7 @@ export function RateLimitHitsTab() {
   const [sinceOverride, setSinceOverride] = useState<string | null>(initialSinceOverride);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
   const [sort, setSort] = useState<SortKey>("recent");
+  const [pageSize, setPageSizeState] = useState<PageSize>(initialPageSize);
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
   useEffect(() => {
@@ -157,8 +167,8 @@ export function RateLimitHitsTab() {
   }, [searchInput]);
 
   const { sortBy, sortDir } = sortKeyToParams(sort);
-  const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
-    useRateLimitHits({ pageSize: 25, search: debouncedSearch, period, type, sinceOverride, sortBy, sortDir });
+  const { entries, loading, error, isAdmin, reload, page, totalCount, totalPages, setPage } =
+    useRateLimitHits({ pageSize, search: debouncedSearch, period, type, sinceOverride, sortBy, sortDir });
   const { types: typeOptions } = useRateLimitHitTypes();
   const announce = useAnnounce();
 
