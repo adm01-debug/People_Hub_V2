@@ -17,6 +17,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import { NotificationsBell } from "@/components/notifications/NotificationsBell";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { logger } from "@/lib/logger";
 
 // --- Supabase mock controlável ---------------------------------------------
