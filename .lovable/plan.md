@@ -1,96 +1,127 @@
 
 
-## Toasts e indicadores de sincronização para Buscas Fixadas
+## Histórico de fixações com desfazer/restaurar
 
 ### Diagnóstico
 
-- `usePinnedSearches.ts` é puramente `localStorage` + storage events + polling de 2s. **Não existe backend de sincronização.**
-- `SyncStatusBadge` já suporta 4 estados (`synced`, `syncing`, `local_only`, `error`), mas em `PinnedSearches.tsx` está hardcoded como `status="local_only"`.
-- Hoje, a única "sincronização" é cross-tab via `storage` event + polling. Quando isso acontece, o usuário vê a lista mudar sem feedback nenhum.
+Hoje em `usePinnedSearches.ts`, ao chamar `unpin()` ou `clear()`, o item desaparece sem trace. Não há undo. Se o usuário remove um favorito por engano (ou clica "Limpar tudo" sem querer), precisa abrir Cmd+K, encontrar o recurso e re-fixar — fricção alta.
 
-Como não há backend real, vou tratar **"sincronização" como o canal cross-tab/cross-context existente** — que é a única forma real de "atualizado de fora" hoje. Quando backend de sync chegar, a infraestrutura de toasts/badge fica pronta para reusar.
+Já temos:
+- `usePinnedSearchesSyncStatus` para feedback de sync.
+- Toasts via `sonner` integrados em `PinnedSearches.tsx`.
+- `useAnnounce` para SR.
+- Singleton de estado no module-level com `useSyncExternalStore`.
+
+Falta: buffer de remoções recentes + UI para revisar e restaurar.
 
 ### Solução
 
-Introduzir um **gerenciador de status de sync** dentro de `usePinnedSearches`, expondo:
+**Camada 1 — buffer in-memory de remoções (TTL 5 min):**
 
-- `syncStatus: 'synced' | 'syncing' | 'local_only' | 'error'`
-- `lastSyncedAt: number | null`
-- `lastSyncSource: 'local' | 'storage-event' | 'visibility' | 'poll' | null`
+Adicionar ao singleton de `usePinnedSearches.ts` um `removalHistory: RemovedEntry[]` onde cada entrada tem:
+```
+{ item: RecentItem, removedAt: number, originalIndex: number, batchId: string }
+```
 
-Eventos que disparam transições:
+- `unpin(id, kind)` → empurra 1 entrada com `batchId` único.
+- `clear()` → empurra N entradas com mesmo `batchId` (permite "restaurar tudo" como uma operação).
+- TTL: entradas com `removedAt` > 5min são purgadas via filtro lazy (cada leitura) + timer leve de 60s.
+- Limite de tamanho: máximo 50 entradas (FIFO descarta as mais antigas).
+- Não persiste em localStorage — buffer é session-scoped (intencional: recovery rápido, não histórico permanente).
 
-1. **Mudança detectada via `storage` event** (outra aba) → `syncing` por 400ms → `synced` + `lastSyncedAt = Date.now()` + toast `"Favoritos atualizados em outra aba"`.
-2. **Mudança detectada via `visibilitychange`** (volta de aba oculta com diff) → mesma flow, toast `"Favoritos atualizados"`.
-3. **Mudança detectada via polling** (extensão/private mode) → mesma flow, toast `"Favoritos sincronizados"`.
-4. **Falha em `writeStorage`** (quota, privacy mode) → `error` + toast destrutivo `"Erro ao salvar favoritos"` com ação "Tentar novamente".
-5. **Mutação local própria** (`pin`/`unpin`/`reorder`/`clear`) → não dispara toast (o usuário já viu a ação) mas atualiza `lastSyncedAt`.
+**Camada 2 — API pública nova:**
+
+```
+restore(batchId: string) → re-insere todos os itens daquele batch nas posições originais (clamp a [0, MAX_PINNED]); remove batch do histórico.
+restoreOne(id, kind) → re-insere 1 item na posição original; remove a entrada do histórico.
+clearHistory() → esvazia o buffer.
+useRemovalHistory() → hook separado (useSyncExternalStore) que retorna { entries, restore, restoreOne, clearHistory }.
+```
+
+Hook separado de `usePinnedSearches` para evitar re-render da lista quando só o histórico muda.
+
+**Camada 3 — UX em `PinnedSearches.tsx`:**
+
+1. **Toast com undo imediato** ao remover:
+   - `unpin` → `toast("Favorito removido", { action: { label: "Desfazer", onClick: () => restoreOne(...) }, duration: 5000 })`.
+   - `clear` → `toast("N favoritos removidos", { action: { label: "Desfazer tudo", onClick: () => restore(batchId) }, duration: 8000 })`.
+
+2. **Painel "Removidos recentemente"** (collapsible card abaixo da lista principal):
+   - Aparece só se `entries.length > 0`.
+   - Lista compacta: ícone + label + "removido há Xm" + botão "Restaurar".
+   - Botão no header do painel: "Limpar histórico".
+   - Auto-oculta quando TTL expira tudo.
+   - Limite visual: mostra até 10, com "ver mais" se houver mais.
+
+3. **Acessibilidade:**
+   - `useAnnounce` em cada restauração: `"Favorito X restaurado"` ou `"N favoritos restaurados"`.
+   - Painel com `role="region"` e `aria-label="Favoritos removidos recentemente"`.
+   - Tempo relativo via `Intl.RelativeTimeFormat` com refresh a cada 30s.
 
 ### Mudanças
 
 **Modificado: `src/hooks/usePinnedSearches.ts`**
-
-1. Adicionar estado de sync no module-singleton: `syncState = { status, lastSyncedAt, lastSyncSource }`.
-2. Adicionar `syncSubscribers` set + `getSyncSnapshot` + `subscribeSync` (separado da lista de items para evitar re-renders cascata).
-3. Em `refreshFromStorage(source)`: receber argumento de origem; se houve diff, marcar `syncing` → após próximo tick, marcar `synced` com timestamp e source.
-4. Em `writeStorage`: try/catch já existe; no catch, setar `syncState.status = 'error'` e notificar.
-5. Em mutações locais bem-sucedidas: atualizar `lastSyncedAt` mas **não** mexer em status (continua `local_only` por padrão até backend existir).
-6. Exportar novo hook `usePinnedSearchesSyncStatus()` que usa `useSyncExternalStore` no `syncSubscribers` — retorna `{ status, lastSyncedAt, lastSyncSource, retry }`.
-7. `retry()`: re-tenta `writeStorage(pinnedState)` e, se ok, volta status para `synced`/`local_only`.
+- Novo singleton `removalHistory: RemovedEntry[]` + `historySubscribers: Set<() => void>`.
+- Tipos `RemovedEntry`, exportar `MAX_HISTORY_ENTRIES = 50`, `HISTORY_TTL_MS = 5 * 60_000`.
+- Helper `purgeExpired()` chamado em todo getter/mutator do histórico.
+- Modificar `unpin`: capturar item + index antes de filtrar; empurrar entrada no histórico com `batchId = crypto.randomUUID()`.
+- Modificar `clear`: capturar todos itens + indexes; empurrar N entradas com mesmo `batchId`; **mudança importante:** retornar o `batchId` do clear para `PinnedSearches.tsx` poder usar no toast undo.
+- Novas funções `restore(batchId)`, `restoreOne(id, kind)`, `clearHistory()`.
+- Novo hook `useRemovalHistory()` exportado.
+- `unpin` também muda assinatura: retorna `batchId` (string) para o caller poder vincular ao toast.
 
 **Modificado: `src/pages/PinnedSearches.tsx`**
+- Substituir `handleRemove` para capturar `batchId` retornado e mostrar toast com ação "Desfazer".
+- Substituir `handleClearAll` análogo: toast "Desfazer tudo".
+- Importar e renderizar novo componente `<RemovalHistoryPanel />` abaixo do card principal.
+- Anúncios SR para restaurações.
 
-1. Substituir `<SyncStatusBadge status="local_only" />` por consumo real de `usePinnedSearchesSyncStatus()`.
-2. Adicionar `useEffect` que escuta mudanças de `lastSyncSource` para disparar `toast()` (sonner) com mensagem contextual:
-   - `storage-event` → `toast("Favoritos atualizados em outra aba")` (info, ícone Cloud).
-   - `visibility` → `toast("Favoritos atualizados")` (info).
-   - `poll` → `toast("Favoritos sincronizados")` (info, sutil — só se diff real).
-   - `error` → `toast.error("Erro ao salvar favoritos", { action: { label: "Tentar novamente", onClick: retry } })`.
-3. Guard: pular toast no primeiro mount (evitar toast no F5) — usar ref `hasMountedRef`.
-4. Throttle/debounce: ignorar toasts se último toast foi <1s atrás (evitar spam em polling).
-5. Indicador inline "Atualizado há Xs" abaixo do badge — já suportado pelo `SyncStatusBadge` via `lastSyncedAt` prop.
-6. Anunciar via `useAnnounce` para SR ("Favoritos atualizados em outra aba").
+**Novo: `src/components/pinned/RemovalHistoryPanel.tsx`**
+- Card collapsible que consome `useRemovalHistory()`.
+- Lista de entradas agrupada visualmente: cada item com ícone (via `getIconForKind` reutilizado de `global-search/icons.ts`), label, tempo relativo, botão "Restaurar".
+- Header: título "Removidos recentemente (N)" + botão "Limpar histórico".
+- Vazio: não renderiza nada (retorna `null`).
+- Timer interno de 30s para refrescar tempos relativos.
 
-**Modificado: `src/components/pinned/SyncStatusBadge.tsx`**
-
-- Sem mudança de API; apenas garantir que `lastSyncedAt` é exibido no tooltip (já faz).
-- Pequeno ajuste: para status `synced` recém-disparado, mostrar label `"Atualizado agora"` se `Date.now() - lastSyncedAt < 5000`, senão `"Sincronizado"`. Atualizar a cada 30s via timer interno.
+**Modificado: `src/components/pinned/index.ts`** (se existir, ou criar export inline) — exportar `RemovalHistoryPanel`.
 
 ### Critérios de sucesso
 
-- Abrir 2 abas no `/buscas-fixadas`, fixar item na aba A → aba B mostra toast `"Favoritos atualizados em outra aba"` + badge muda para `syncing` → `synced` + label `"Atualizado agora"`.
-- Tooltip do badge mostra "há Xs" e atualiza com o tempo.
-- Forçar quota error (mock dev) → toast destrutivo com ação "Tentar novamente"; clicar resolve.
-- Refresh (F5) → nenhum toast disparado.
-- Polling detectando diff (extension scenario) → toast disparado uma vez, não em loop.
-- Mutações locais (pin/unpin/reorder) → sem toast, mas `lastSyncedAt` atualiza.
-- Anúncios SR via `useAnnounce` para cada transição.
-- Sem novo deps; sonner já usado no projeto.
-- Sem regressão em `useNotifications` ou outros hooks.
+- Remover 1 favorito → toast com "Desfazer" → clicar restaura na posição original; painel "Removidos recentemente" mostrava o item e some após restauração.
+- Clicar "Limpar tudo" com 5 itens → toast "5 favoritos removidos" + ação "Desfazer tudo" → restaura todos nas posições originais.
+- Esperar 5min sem ação → entradas desaparecem do painel automaticamente; restore() de batchId expirado é no-op silencioso.
+- Refresh (F5) → histórico zera (intencional: in-memory).
+- Cross-tab: remoção em aba A não popula histórico em aba B (intencional: undo é local à sessão que removeu).
+- SR anuncia "Favorito X restaurado".
+- Sem regressão em sync status / toasts de cross-tab.
+- API antiga de `unpin/clear` continua funcional (retorno é aditivo, callers que ignoram batchId continuam ok — TS opcional via `string | undefined`).
 
 ### Detalhes técnicos
 
-- Separar `syncSubscribers` de `subscribers` (lista) evita re-render do componente toda vez que badge muda timestamp.
-- Throttle de 1s: ref `lastToastAtRef.current`; comparar antes de chamar `toast()`.
-- `lastSyncSource` é setado dentro de `refreshFromStorage(source)` — propaga para o hook consumer via `useSyncExternalStore`.
-- `useEffect` do toast deve depender de `[lastSyncedAt, lastSyncSource, status]` — mas só dispara se `lastSyncSource !== null && lastSyncSource !== 'local'`.
-- `setTimeout` de 400ms para transição `syncing → synced` dá feedback visual sem ser invasivo.
-- Timer de 30s no `SyncStatusBadge` para refrescar label "Atualizado agora" → "há Xs" usa `useEffect` + `setInterval`, cleanup no unmount.
+- `crypto.randomUUID()` disponível em todos browsers alvo do projeto (mesmo pattern em outros lugares).
+- `originalIndex` é capturado antes do filter; ao restaurar, fazer `splice(Math.min(originalIndex, prev.length), 0, item)` para tolerar lista que mudou.
+- Se restauração faria `length > MAX_PINNED_ITEMS`, descartar silenciosamente o overflow (último a entrar perde) e anunciar parcial.
+- `purgeExpired` roda em cada `getHistorySnapshot()` — barato (filtro O(n) com n<=50).
+- Timer de 60s para purge ativo só quando há subscribers (mesmo padrão do polling).
+- Toast `sonner` com `duration: 5000` cobre o caso comum; depois disso o painel é o fallback.
 
 ### Arquivos
 
 **Modificados:**
-- `src/hooks/usePinnedSearches.ts` — adicionar sync state singleton, `usePinnedSearchesSyncStatus` hook, propagar `source` em `refreshFromStorage`, capturar erros de write como `error` status.
-- `src/pages/PinnedSearches.tsx` — consumir status real, disparar toasts (sonner) + announce via `useAnnounce`, guard de primeiro mount, throttle de 1s.
-- `src/components/pinned/SyncStatusBadge.tsx` — label dinâmica `"Atualizado agora"` para sync recente, timer interno para refresh.
+- `src/hooks/usePinnedSearches.ts` — singleton de histórico, `unpin/clear` empurram entradas, novos `restore/restoreOne/clearHistory`, hook `useRemovalHistory`.
+- `src/pages/PinnedSearches.tsx` — toasts com ação Desfazer, render de `<RemovalHistoryPanel />`, anúncios SR de restauração.
 
-**Sem mudanças em:** `useRecentSearches`, `storage-keys`, `GlobalSearch`, testes existentes (que continuam válidos pois API pública do hook só ganha export adicional).
+**Novos:**
+- `src/components/pinned/RemovalHistoryPanel.tsx` — UI do painel de removidos recentemente.
+
+**Sem mudanças em:** `SyncStatusBadge`, `PinnedListItem`, `PinnedFilters`, `useRecentSearches`, `storage-keys`, `GlobalSearch`, testes existentes.
 
 ### Fora de escopo
 
-- Implementar backend real de sync (Supabase table + realtime) — requer decisão de produto sobre multi-device e conflito; quando vier, basta plugar em `setPinnedState` para chamar API e usar status `syncing/synced/error` reais.
-- Toasts para mutações locais (pin/unpin) — UI já reflete a mudança imediatamente.
-- Histórico de sync / log persistente — overkill.
-- Configuração de toggle "ativar/desativar toasts de sync" — adicionar se virar ruído.
-- Notificação push quando outra sessão alterar — dependeria do backend real.
+- Persistir histórico em localStorage — intencionalmente in-memory (escopo: recovery imediato; histórico longo polui storage).
+- Sincronizar histórico cross-tab — undo é responsabilidade da sessão que removeu.
+- Configurar TTL/limite via UI — 5min/50 entradas são razoáveis; expor se virar pedido.
+- Histórico de reorder — undo de drag-and-drop é outra feature; reorder não é destrutivo.
+- Telemetria de uso de undo — adicionar quando houver pipeline de analytics.
+- Atalho de teclado global Ctrl+Z para desfazer última remoção — risco de conflito com inputs; toast já é o canal.
 
