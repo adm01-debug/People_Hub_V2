@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { logger } from "@/lib/logger";
 
 export type RealtimePostgresEvent = "INSERT" | "UPDATE" | "DELETE" | "*";
 
@@ -63,7 +64,7 @@ function scheduleReconnect(
   const state = getState(name);
   if (state.disposed) return;
   if (state.attempts >= MAX_ATTEMPTS) {
-    console.warn(`[${name}] realtime: max reconnect attempts (${MAX_ATTEMPTS}) reached, giving up`);
+    logger.warn(`[${name}] realtime: max reconnect attempts (${MAX_ATTEMPTS}) reached, giving up`);
     return;
   }
   const delay = computeDelay(state.attempts);
@@ -72,7 +73,7 @@ function scheduleReconnect(
   if (now - state.lastWarnAt >= WARN_THROTTLE_MS) {
     const suppressedNote =
       state.suppressedWarns > 0 ? ` (${state.suppressedWarns} warns suprimidos)` : "";
-    console.info(
+    logger.info(
       `[${name}] realtime: reconectando em ${delay}ms (tentativa ${state.attempts}/${MAX_ATTEMPTS})${suppressedNote}`,
     );
     state.lastWarnAt = now;
@@ -119,11 +120,11 @@ function connect(
     if (status === "SUBSCRIBED") {
       const s = getState(name);
       if (s.attempts > 0) {
-        console.info(
+        logger.info(
           `[${name}] realtime SUBSCRIBED (após ${s.attempts} tentativa${s.attempts > 1 ? "s" : ""})`,
         );
       } else {
-        console.info(`[${name}] realtime SUBSCRIBED`);
+        logger.info(`[${name}] realtime SUBSCRIBED`);
       }
       s.attempts = 0;
       s.lastWarnAt = 0;
