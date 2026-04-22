@@ -8,9 +8,12 @@
  * recebiam `ref` sem `forwardRef`. Se reaparecer, falha imediatamente com
  * a mensagem completa para acelerar o diagnóstico.
  *
- * Estratégia: spy em console.error durante o ciclo completo de render
- * (incluindo subtrees lazy de tabs e dialogs que possam montar refs após
- * o primeiro paint).
+ * Cobertura:
+ *  1. Caso positivo: monta /clima de verdade e exige que NENHUM warning
+ *     desse tipo seja emitido até `[charts:ready] mounted=2/2`.
+ *  2. Caso negativo (sanity check): injeta artificialmente o warning e
+ *     confirma que o detector o capturaria — protege contra falsos
+ *     positivos do próprio teste (ex.: mudança no formato da mensagem).
  */
 import "../mocks/supabase";
 import "../mocks/auth";
@@ -35,17 +38,24 @@ function isRefWarning(args: unknown[]): boolean {
 
 describe("regressão: /clima sem warning de refs em function components", () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
+  let infoSpy: ReturnType<typeof vi.spyOn>;
   const captured: unknown[][] = [];
+  const infoMessages: string[] = [];
 
   beforeEach(() => {
     captured.length = 0;
+    infoMessages.length = 0;
     errorSpy = vi.spyOn(console, "error").mockImplementation((...args) => {
       captured.push(args);
+    });
+    infoSpy = vi.spyOn(console, "info").mockImplementation((...args) => {
+      infoMessages.push(args.map(String).join(" "));
     });
   });
 
   afterEach(() => {
     errorSpy.mockRestore();
+    infoSpy.mockRestore();
   });
 
   it("não emite 'Function components cannot be given refs' ao montar /clima", async () => {
@@ -56,12 +66,18 @@ describe("regressão: /clima sem warning de refs em function components", () => 
       expect(container.querySelector("h1")).toBeTruthy();
     });
 
-    // Dá uma microtarefa extra para subtrees lazy / efeitos secundários.
-    await new Promise((r) => setTimeout(r, 0));
+    // Aguarda o sinal de que todos os charts esperados terminaram de montar.
+    // Garante que o teste avalia o ciclo de vida completo (incluindo subtrees
+    // lazy de Recharts), não só o primeiro paint.
+    await waitFor(
+      () => {
+        expect(infoMessages.some((m) => m.includes("[charts:ready]"))).toBe(true);
+      },
+      { timeout: 5000 },
+    );
 
     const refWarnings = captured.filter(isRefWarning);
 
-    // Mensagem detalhada para acelerar o diagnóstico se voltar a falhar.
     const formatted = refWarnings
       .map((args, i) => `  [${i + 1}] ${args.map(String).join(" ")}`)
       .join("\n");
@@ -73,4 +89,17 @@ describe("regressão: /clima sem warning de refs em function components", () => 
         `sem React.forwardRef ou por wrappers que repassam ref sem forwardRef.`,
     ).toEqual([]);
   }, 15000);
+
+  it("sanity-check: o detector reconhece o formato real do warning do React", () => {
+    // Simula a chamada exata que o React faria internamente.
+    console.error(
+      "Warning: Function components cannot be given refs. " +
+        "Attempts to access this ref will fail. " +
+        "Did you mean to use React.forwardRef()?\n\nCheck the render method of `%s`.",
+      "MyChart",
+    );
+
+    const refWarnings = captured.filter(isRefWarning);
+    expect(refWarnings).toHaveLength(1);
+  });
 });
