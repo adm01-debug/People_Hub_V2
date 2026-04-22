@@ -368,6 +368,16 @@ if (typeof window !== "undefined") {
   window.addEventListener("storage", (e: StorageEvent) => {
     if (e.key !== STORAGE_KEY) return;
     if (e.storageArea && e.storageArea !== window.localStorage) return;
+    // Defensive peek: if the new value is non-null but unparseable, preserve
+    // current state and only flip the badge to "error" — don't blow away
+    // good local state because another tab wrote garbage.
+    if (e.newValue !== null && e.newValue !== "") {
+      const parsed = parseRawPinned(e.newValue, `${STORAGE_KEY} (storage-event)`);
+      if (!parsed) {
+        setSyncState({ status: "error", lastSyncSource: "storage-event" });
+        return;
+      }
+    }
     refreshFromStorage("storage-event");
   });
   // When the tab returns to the foreground, refresh immediately so the user
