@@ -182,8 +182,14 @@ export async function sendNotification(targetUserId: string, title: string) {
   if (!entry) throw new Error(`Nenhum handler INSERT registrado para ${targetUserId}`);
   await act(async () => {
     entry.cfg.onChange({ new: row });
-    // Aguarda o setTimeout(150) do useNotifications + janela do RAF do LiveAnnouncer.
-    await new Promise((r) => setTimeout(r, 250));
+  });
+  // Aguarda fora do act: setTimeout(150) do useNotifications + RAF do LiveAnnouncer.
+  // Cada `act` adicional flusha pendências de setState que entram pelos timers.
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 200));
+  });
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 50));
   });
 }
 
