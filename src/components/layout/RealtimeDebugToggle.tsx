@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { supabase } from "@/integrations/supabase/client";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { logger } from "@/lib/logger";
 
 /**
  * Dev-only toggle that simulates an offline scenario by disconnecting the
@@ -25,20 +26,20 @@ export function RealtimeDebugToggle() {
       try {
         rt?.disconnect?.();
       } catch (e) {
-        console.warn("[realtime-debug] disconnect failed", e);
+        logger.warn("[realtime-debug] disconnect failed", e);
       }
       setSimulatedOffline(true);
       announce("Realtime desconectado (simulação)");
-      console.info("[realtime-debug] socket disconnected — channels should error and retry");
+      logger.info("[realtime-debug] socket disconnected — channels should error and retry");
     } else {
       try {
         rt?.connect?.();
       } catch (e) {
-        console.warn("[realtime-debug] connect failed", e);
+        logger.warn("[realtime-debug] connect failed", e);
       }
       setSimulatedOffline(false);
       announce("Realtime reconectando");
-      console.info("[realtime-debug] socket reconnect requested");
+      logger.info("[realtime-debug] socket reconnect requested");
     }
   };
 
