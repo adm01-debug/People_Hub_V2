@@ -13,6 +13,7 @@ import {
   type RealtimeStatus,
 } from "@/lib/realtime";
 import { cn } from "@/lib/utils";
+import { RealtimeTestChecklist } from "@/components/status/RealtimeTestChecklist";
 
 interface LogEntry {
   id: number;
@@ -178,6 +179,8 @@ export default function Status() {
             Atualizar agora
           </Button>
         </header>
+
+        <RealtimeTestChecklist />
 
         {/* Summary cards */}
         <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
