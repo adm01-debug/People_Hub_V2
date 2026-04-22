@@ -284,18 +284,42 @@ export function RateLimitHitsTab() {
     [typeOptions],
   );
 
-  const clearFilters = () => {
-    setSearchInput("");
+  const clearFilters = useCallback(() => {
+    setSearchInputState("");
     setDebouncedSearch("");
-    setPeriod("all");
-    setType("all");
-    setSinceOverride(null);
-    // Strip period/since from URL but keep tab/view.
+    setPeriodState("all");
+    setTypeState("all");
+    setSinceOverrideState(null);
+    setRLFilters(RL_DEFAULTS);
     const next = new URLSearchParams(searchParams);
     next.delete("period");
     next.delete("since");
     setSearchParams(next, { replace: true });
-  };
+  }, [searchParams, setSearchParams, setRLFilters]);
+
+  const restoreRL = useCallback(
+    (snapshot: RLFilters) => {
+      setSearchInputState(snapshot.searchInput);
+      setDebouncedSearch(snapshot.searchInput.trim());
+      setPeriodState(snapshot.period);
+      setTypeState(snapshot.type);
+      setSinceOverrideState(snapshot.sinceOverride);
+      restoreRLFilters(snapshot);
+    },
+    [restoreRLFilters],
+  );
+
+  const describeRL = useCallback((v: RLFilters) => {
+    const items: { label: string; value: string }[] = [];
+    if (v.searchInput.trim()) items.push({ label: "Busca", value: v.searchInput.trim() });
+    if (v.period !== "all") {
+      const opt = PERIOD_OPTIONS.find((o) => o.value === v.period);
+      items.push({ label: "Período", value: opt?.label ?? v.period });
+    }
+    if (v.type !== "all") items.push({ label: "Tipo", value: v.type });
+    if (v.sinceOverride) items.push({ label: "Desde (alerta)", value: v.sinceOverride });
+    return items;
+  }, []);
 
   const handlePeriodChange = (value: RateLimitHitsPeriod) => {
     setPeriod(value);
