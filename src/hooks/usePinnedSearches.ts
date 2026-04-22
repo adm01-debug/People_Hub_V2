@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
-import { buildStorageKey, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
+import { buildStorageKey, LEGACY_KEYS, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
 import {
   flushPush,
   schedulePush,
@@ -47,7 +47,7 @@ export interface RemovedEntry {
 
 function validatePinnedArray(data: unknown): RecentItem[] | null {
   if (!Array.isArray(data)) return null;
-  return data.filter(
+  const filtered = data.filter(
     (it): it is RecentItem =>
       it &&
       typeof it.id === "string" &&
@@ -56,24 +56,117 @@ function validatePinnedArray(data: unknown): RecentItem[] | null {
       typeof it.path === "string" &&
       typeof it.ts === "number",
   );
+  if (import.meta.env.DEV && filtered.length !== data.length) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[pinned] discarded ${data.length - filtered.length} invalid entrie(s) of ${data.length}`,
+    );
+  }
+  return filtered;
+}
+
+/**
+ * Deferred flag: when storage is corrupted during module init, we cannot call
+ * `setSyncState` yet (syncState is declared below). The flag is consumed once
+ * the singleton finishes booting to surface the degraded state to the badge.
+ */
+let pendingCorruptionError = false;
+
+/**
+ * Defensively parse a raw localStorage string into a validated pinned array.
+ * Returns:
+ * - `{ items, migrated }` when payload is recoverable (envelope or legacy)
+ * - `null` when payload is unrecoverable (corrupt JSON, schema fail, future version)
+ * Caller decides what to do with corruption (remove key, mark error, etc.).
+ */
+function parseRawPinned(
+  raw: string,
+  contextKey: string,
+): { items: RecentItem[]; migrated: boolean } | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    if (import.meta.env.DEV) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `[pinned] corrupt JSON in ${contextKey}: ${raw.slice(0, 80)}…`,
+        err,
+      );
+    }
+    return null;
+  }
+  const result = unwrapEnvelope("pinnedSearches", parsed, validatePinnedArray);
+  if (!result) return null;
+  return { items: result.data, migrated: result.migrated };
+}
+
+function migrateFromLegacyKeys(): RecentItem[] | null {
+  if (typeof window === "undefined") return null;
+  for (const legacyKey of LEGACY_KEYS.pinnedSearches) {
+    let rawLegacy: string | null = null;
+    try {
+      rawLegacy = window.localStorage.getItem(legacyKey);
+    } catch {
+      continue;
+    }
+    if (!rawLegacy) continue;
+    const parsed = parseRawPinned(rawLegacy, legacyKey);
+    if (!parsed) {
+      // Corrupt legacy payload → drop it so we don't keep retrying.
+      try {
+        window.localStorage.removeItem(legacyKey);
+      } catch {
+        // ignore
+      }
+      continue;
+    }
+    if (import.meta.env.DEV) {
+      // eslint-disable-next-line no-console
+      console.debug("[pinned] migrated from legacy key", legacyKey, parsed.items.length);
+    }
+    // Persist into current key in envelope format and drop legacy.
+    writeStorage(parsed.items);
+    try {
+      window.localStorage.removeItem(legacyKey);
+    } catch {
+      // ignore
+    }
+    return parsed.items;
+  }
+  return null;
 }
 
 function readStorage(): RecentItem[] {
   if (typeof window === "undefined") return [];
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    const result = unwrapEnvelope("pinnedSearches", parsed, validatePinnedArray);
-    if (!result) return [];
-    if (result.migrated) {
-      // Upgrade legacy payload to envelope format on first read.
-      writeStorage(result.data);
-    }
-    return result.data;
+    raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
     return [];
   }
+  if (!raw) {
+    // Empty current key → try legacy fallbacks before giving up.
+    const migrated = migrateFromLegacyKeys();
+    return migrated ?? [];
+  }
+  const parsed = parseRawPinned(raw, STORAGE_KEY);
+  if (!parsed) {
+    // Corrupt or future-version payload that failed validation → remove to break
+    // poll/read loops and signal degraded sync state via deferred flag.
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    pendingCorruptionError = true;
+    return [];
+  }
+  if (parsed.migrated) {
+    // Upgrade legacy / older-version payload to current envelope format.
+    writeStorage(parsed.items);
+  }
+  return parsed.items;
 }
 
 function writeStorage(items: RecentItem[]): boolean {
