@@ -61,6 +61,7 @@ const App = () => (
                 <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
                 <Route path="/configuracoes/favoritos" element={<Protected><PinnedSearches /></Protected>} />
                 <Route path="/status" element={<Protected><Status /></Protected>} />
+                <Route path="/realtime-status" element={<Protected><Status /></Protected>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               </LiveAnnouncer>
