@@ -63,21 +63,7 @@ function removeStorageKeys(keys: string[]): string[] {
   return removed;
 }
 
-function removeStorageKeys(keys: string[]): string[] {
-  if (typeof window === "undefined") return [];
-  const removed: string[] = [];
-  for (const key of keys) {
-    try {
-      if (window.localStorage.getItem(key) !== null) {
-        window.localStorage.removeItem(key);
-        removed.push(key);
-      }
-    } catch {
-      // ignore quota / private mode
-    }
-  }
-  return removed;
-}
+
 
 export function ClearFiltersAction<T>({
   current,
