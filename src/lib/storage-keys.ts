@@ -41,6 +41,7 @@ export function buildStorageKey(name: StorageKeyName): string {
  */
 export const LEGACY_KEYS: Record<StorageKeyName, readonly string[]> = {
   pinnedSearches: ["pinned-searches", "pinnedSearches", "hr:pinned-searches"],
+  pinnedSearchesPending: [],
   recentSearches: ["recent-searches", "recentSearches", "hr:recent-searches"],
   pinnedDndFallback: ["pinned-dnd-fallback", "hr:pinned-dnd-fallback"],
 };
