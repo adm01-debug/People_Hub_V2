@@ -37,6 +37,10 @@ interface ReconnectState {
   disposed: boolean;
   lastWarnAt: number;
   suppressedWarns: number;
+  lastStatus: RealtimeStatus | "PENDING";
+  lastStatusAt: number | null;
+  lastError: string | null;
+  createdAt: number;
 }
 
 const reconnectState = new Map<string, ReconnectState>();
@@ -44,7 +48,17 @@ const reconnectState = new Map<string, ReconnectState>();
 function getState(name: string): ReconnectState {
   let s = reconnectState.get(name);
   if (!s) {
-    s = { attempts: 0, timer: null, disposed: false, lastWarnAt: 0, suppressedWarns: 0 };
+    s = {
+      attempts: 0,
+      timer: null,
+      disposed: false,
+      lastWarnAt: 0,
+      suppressedWarns: 0,
+      lastStatus: "PENDING",
+      lastStatusAt: null,
+      lastError: null,
+      createdAt: Date.now(),
+    };
     reconnectState.set(name, s);
   }
   return s;
