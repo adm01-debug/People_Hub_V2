@@ -1,11 +1,12 @@
 import { Fragment } from "react";
-import { Target, MessageSquare, GraduationCap } from "lucide-react";
+import { Target, MessageSquare, GraduationCap, PinOff } from "lucide-react";
 import {
   CommandGroup,
   CommandItem,
   CommandSeparator,
 } from "@/components/ui/command";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import type { SearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { PinToggleButton } from "./PinToggleButton";
 import type { PinnableItem } from "./types";
