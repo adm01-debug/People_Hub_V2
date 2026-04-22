@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { buildStorageKey, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
+import {
+  flushPush,
+  isServerSyncActive,
+  schedulePush,
+  startServerSync,
+  type ServerSyncSource,
+  type ServerSyncStatus,
+} from "@/hooks/pinned/serverSync";
 
 const STORAGE_KEY = buildStorageKey("pinnedSearches");
 export const MAX_PINNED_ITEMS = 10;
@@ -8,7 +16,13 @@ export const MAX_HISTORY_ENTRIES = 50;
 export const HISTORY_TTL_MS = 5 * 60_000;
 
 export type PinnedSyncStatus = "synced" | "syncing" | "local_only" | "error";
-export type PinnedSyncSource = "local" | "storage-event" | "visibility" | "poll" | null;
+export type PinnedSyncSource =
+  | "local"
+  | "storage-event"
+  | "visibility"
+  | "poll"
+  | ServerSyncSource
+  | null;
 
 interface SyncState {
   status: PinnedSyncStatus;
