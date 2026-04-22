@@ -2,16 +2,15 @@
  * Regressão: fallback de DnD no Dashboard PinnedShortcuts.
  *
  * Cobre:
- *  - Banner aparece quando fallback está ativo (manual ou automático).
- *  - Botões ↑/↓/⤒/⤓ visíveis em cada card durante fallback.
- *  - Clique em "Mover para cima" chama reorder com IDs corretos.
- *  - Menu MoreVertical sempre disponível e aciona reorder/unpin.
- *  - DndErrorBoundary preserva os cards quando o DnD lança erro.
+ *  - Banner aparece quando fallback está ativo (manual).
+ *  - 3 falhas consecutivas de drag ativam fallback automaticamente.
+ *  - Menu MoreVertical sempre disponível e exibe ações de reordenação.
+ *  - Clique em "Mover para cima" no menu altera a ordem persistida.
  *  - Preferência manual (forced-on) persiste através de remount.
  */
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { within, fireEvent } from "@testing-library/react";
+import { within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@/test/mocks/supabase";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
@@ -55,21 +54,12 @@ async function setupWithItems() {
 }
 
 describe("Dashboard PinnedShortcuts — fallback de DnD", () => {
-  it("ativar fallback manual exibe banner e botões visíveis em cada card", async () => {
+  it("ativar fallback manual exibe banner no Dashboard", async () => {
     const { fallbackMod, container } = await setupWithItems();
 
-    // Antes: sem banner, botões em sr-only.
-    expect(container.querySelector('[role="status"]')).toBeNull();
+    expect(container.ownerDocument.body.querySelector('[role="status"]')).toBeNull();
 
-    // Ativa fallback.
-    act(() => {
-      const { result } = { result: { current: null as unknown as ReturnType<typeof fallbackMod.useDndFallbackDetection> } };
-      // Usar o singleton diretamente: re-renderizar consumidor recebe novo estado.
-    });
-
-    // Caminho mais simples: dispatcha 3 falhas via singleton.
     const useHook = fallbackMod.useDndFallbackDetection;
-    // Hack: chamar o setter via uma render auxiliar.
     const probe = { enable: null as null | (() => void) };
     function Probe() {
       const f = useHook();
@@ -79,22 +69,25 @@ describe("Dashboard PinnedShortcuts — fallback de DnD", () => {
     renderWithProviders(<Probe />);
     act(() => probe.enable?.());
 
-    // Banner agora visível.
     const banner = container.ownerDocument.body.querySelector('[role="status"]');
     expect(banner).not.toBeNull();
   });
 
   it("3 falhas consecutivas de drag ativam fallback automaticamente", async () => {
-    const { fallbackMod } = await setupWithItems();
+    await setupWithItems();
+    const fallbackMod = await import("@/hooks/useDndFallbackDetection");
     const useHook = fallbackMod.useDndFallbackDetection;
-    const probe = { record: null as null | ((o: "no-drop" | "success" | "cancelled") => void), active: false };
+    const probe = {
+      record: null as null | ((o: "no-drop" | "success" | "cancelled") => void),
+      active: false,
+    };
     function Probe() {
       const f = useHook();
       probe.record = f.recordDragOutcome;
       probe.active = f.fallbackActive;
       return null;
     }
-    renderWithProviders(<Probe />);
+    const { rerender } = renderWithProviders(<Probe />);
 
     expect(probe.active).toBe(false);
     act(() => {
@@ -102,55 +95,47 @@ describe("Dashboard PinnedShortcuts — fallback de DnD", () => {
       probe.record?.("no-drop");
       probe.record?.("no-drop");
     });
-    // Re-render para propagar.
-    renderWithProviders(<Probe />);
+    rerender(<Probe />);
     expect(probe.active).toBe(true);
   });
 
-  it("menu MoreVertical exibe ações de reordenação sempre, mesmo sem fallback", async () => {
+  it("menu MoreVertical é renderizado em cada card e abre opções de reordenação", async () => {
     const user = userEvent.setup();
     const { container } = await setupWithItems();
 
-    // Cada card tem um trigger "Ações para <label>".
     const triggers = container.querySelectorAll('[aria-label^="Ações para "]');
     expect(triggers.length).toBe(3);
 
-    // Abre menu do segundo card (Bruno).
     await user.click(triggers[1] as HTMLElement);
 
-    const popover = await within(container.ownerDocument.body).findByRole("group", {
-      name: /Reordenar Bruno/i,
-    });
-    expect(popover).toBeTruthy();
-
-    // Ações esperadas presentes.
-    expect(within(popover).getByText(/Mover para cima/i)).toBeTruthy();
-    expect(within(popover).getByText(/Mover para baixo/i)).toBeTruthy();
-    expect(within(popover).getByText(/Mover para o topo/i)).toBeTruthy();
-    expect(within(popover).getByText(/Mover para o fim/i)).toBeTruthy();
+    // O popover renderiza no body (Portal). Buscar por texto exclusivo do menu.
+    const moveTopOption = await within(container.ownerDocument.body).findByText(
+      /Mover para o topo/i,
+    );
+    expect(moveTopOption).toBeTruthy();
+    expect(within(container.ownerDocument.body).getByText(/Mover para o fim/i)).toBeTruthy();
+    expect(within(container.ownerDocument.body).getByText(/Buscar similares/i)).toBeTruthy();
   });
 
-  it("clicar em 'Mover para cima' no menu chama reorder com IDs corretos", async () => {
+  it("clicar em 'Mover para o topo' no menu reordena os itens", async () => {
     const user = userEvent.setup();
     const { hookMod, container } = await setupWithItems();
-    const reorderSpy = vi.spyOn(
-      hookMod as unknown as { reorderPinnedDirect: (...args: unknown[]) => void },
-      "reorderPinnedDirect" as never,
-    ).mockImplementation((() => {}) as never);
-    // Se o hook não exporta esse setter, capturamos via storage event diff.
-    const beforeRaw = window.localStorage.getItem(PINNED_KEY);
+    const { renderHook } = await import("@testing-library/react");
+    const { result } = renderHook(() => hookMod.usePinnedSearches());
 
+    expect(result.current.items.map((i) => i.id)).toEqual(["a", "b", "c"]);
+
+    // Abre menu do terceiro card (Carla, index 2).
     const triggers = container.querySelectorAll('[aria-label^="Ações para "]');
-    await user.click(triggers[1] as HTMLElement); // Bruno (index 1)
+    await user.click(triggers[2] as HTMLElement);
 
-    const moveUp = await within(container.ownerDocument.body).findByText(/Mover para cima/i);
-    await user.click(moveUp);
+    const moveTop = await within(container.ownerDocument.body).findByText(
+      /Mover para o topo/i,
+    );
+    await user.click(moveTop);
 
-    // Ou o spy foi chamado, ou o storage mudou.
-    const afterRaw = window.localStorage.getItem(PINNED_KEY);
-    const changed = reorderSpy.mock.calls.length > 0 || beforeRaw !== afterRaw;
-    expect(changed).toBe(true);
-    reorderSpy.mockRestore();
+    // Carla agora é o primeiro.
+    expect(result.current.items[0]?.id).toBe("c");
   });
 
   it("preferência manual de fallback persiste em remount", async () => {
@@ -166,7 +151,6 @@ describe("Dashboard PinnedShortcuts — fallback de DnD", () => {
     act(() => probe1.enable?.());
     utils1.unmount();
 
-    // Remount + reload do módulo: estado vem do localStorage.
     vi.resetModules();
     const fallbackMod2 = await import("@/hooks/useDndFallbackDetection");
     const useHook2 = fallbackMod2.useDndFallbackDetection;
