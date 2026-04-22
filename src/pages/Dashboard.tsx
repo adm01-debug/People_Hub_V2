@@ -52,8 +52,19 @@ const UPCOMING_ICONS = {
 } as const;
 
 export default function Dashboard() {
-  const { loading, kpis, feedbackTrend, oneOnOneFreq, competencies, objectivesBars, activities, upcoming } =
-    useDashboard();
+  const {
+    loading,
+    kpis,
+    feedbackTrend,
+    oneOnOneFreq,
+    competencies,
+    competenciesError,
+    competenciesLoading,
+    reloadCompetencies,
+    objectivesBars,
+    activities,
+    upcoming,
+  } = useDashboard();
 
   const trendDeltaPositive = kpis.feedbacksMonthDelta >= 0;
 
