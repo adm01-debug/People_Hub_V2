@@ -27,6 +27,9 @@ interface ResultsSectionProps {
   onTogglePin: (item: PinnableItem) => void;
   isPinned: (id: string, kind: PinnableItem["kind"]) => boolean;
   hasPrecedingSection: boolean;
+  atLimit?: boolean;
+  onManagePinned?: () => void;
+  onViewPinned?: () => void;
 }
 
 export function ResultsSection({
