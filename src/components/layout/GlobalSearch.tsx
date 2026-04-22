@@ -82,6 +82,63 @@ export function GlobalSearch() {
     if (!open) setQuery("");
   }, [open]);
 
+  // Toast efêmero ao detectar nova mutação capturada pelo undo stack.
+  // Usa o timestamp da entry como chave para evitar disparar no mesmo toast em re-renders do tick.
+  const lastToastTsRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!open) {
+      lastToastTsRef.current = null;
+      return;
+    }
+    if (!lastEntry) return;
+    if (lastToastTsRef.current === lastEntry.timestamp) return;
+    // Só toasta se a mutação ocorreu nos últimos 2s (evita disparo ao abrir o dialog).
+    if (Date.now() - lastEntry.timestamp > 2000) {
+      lastToastTsRef.current = lastEntry.timestamp;
+      return;
+    }
+    lastToastTsRef.current = lastEntry.timestamp;
+    toast(describeMutation(lastEntry), {
+      duration: 6000,
+      action: {
+        label: "Desfazer",
+        onClick: () => {
+          const undone = undo();
+          if (undone) {
+            const total =
+              undone.kind === "remove"
+                ? undone.snapshot.length
+                : undone.snapshot.length;
+            announce(describeUndo(undone, total));
+          }
+        },
+      },
+    });
+  }, [lastEntry, open, undo, announce]);
+
+  // Cmd/Ctrl+Z dentro do Cmd+K: desfaz se input vazio; caso contrário, deixa o browser tratar.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      if (e.shiftKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "z") return;
+      // Se o usuário está digitando no input, deixa o undo nativo.
+      if (query.trim().length > 0) return;
+      if (!canUndo) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const undone = undo();
+      if (undone) {
+        const total = undone.snapshot.length;
+        announce(describeUndo(undone, total));
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, query, canUndo, undo, announce]);
+
+
   const go = (path: string) => {
     setOpen(false);
     navigate(path);
