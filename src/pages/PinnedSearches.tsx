@@ -363,6 +363,8 @@ export default function PinnedSearches() {
             )}
           </CardContent>
         </Card>
+
+        <RemovalHistoryPanel onRestoreAnnounce={(msg) => announce(msg)} />
       </div>
     </AppLayout>
   );
