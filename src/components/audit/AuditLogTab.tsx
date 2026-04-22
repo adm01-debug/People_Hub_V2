@@ -122,7 +122,7 @@ function ChangeRow({ change }: { change: AuditChange }) {
   if (change.kind === "added") {
     return (
       <li className="flex items-start gap-2">
-        <Badge variant="default" className="shrink-0 bg-emerald-600 hover:bg-emerald-600/90">
+        <Badge variant="default" className="shrink-0">
           +
         </Badge>
         <div className="min-w-0 flex-1">
