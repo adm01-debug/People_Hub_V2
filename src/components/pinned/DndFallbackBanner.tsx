@@ -1,4 +1,4 @@
-import { MousePointerOff, Move } from "lucide-react";
+import { MousePointer, Move } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import type { FallbackSource } from "@/hooks/useDndFallbackDetection";
@@ -12,7 +12,7 @@ export function DndFallbackBanner({ source, onDisable }: DndFallbackBannerProps)
   const isManual = source === "manual";
   return (
     <Alert role="status" aria-live="polite" className="border-info/30 bg-info/5">
-      <MousePointerOff className="h-4 w-4 text-info" />
+      <MousePointer className="h-4 w-4 text-info" />
       <AlertTitle className="text-info-foreground">
         {isManual ? "Modo botões ativo" : "Reordenação por arrastar indisponível"}
       </AlertTitle>
