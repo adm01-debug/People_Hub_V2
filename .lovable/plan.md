@@ -1,72 +1,136 @@
 
 
-## Garantir reflexo imediato dos fixados entre abas via `storage` event
+## Padronizar chave e versão do localStorage dos Fixados
 
 ### Diagnóstico
 
-`src/hooks/usePinnedSearches.ts` já tem um listener de `storage` event, mas há **três bugs sutis** que impedem o sync imediato em alguns cenários:
+Hoje a chave do localStorage dos Fixados está hard-coded em `src/hooks/usePinnedSearches.ts`:
 
-1. **Listener anexado dentro de `subscribe`, mas só uma vez** (`storageListenerAttached` flag): se **todos** os componentes desmontarem (ex.: fechar Cmd+K + sair de `/buscas-fixadas`), o conjunto `subscribers` fica vazio. O listener de `storage` ainda existe e atualiza `pinnedState`, mas quando um novo componente monta e chama `getSnapshot`, ele recebe o estado correto — OK. Porém o listener nunca é removido (vazamento leve) e, mais grave: se a aba B nunca montou nenhum componente que use o hook, o listener nunca foi anexado, então ela perde eventos até o primeiro mount. Como o mount lê via `readStorage()`, isso ainda funciona — mas se a aba B já tem o Cmd+K **aberto** e a aba A escreve depois, e o listener de B só foi anexado **depois** do open do Cmd+K (foi), tudo bem.
+```ts
+const STORAGE_KEY = "hr:pinned-searches:v1";
+export const MAX_PINNED_ITEMS = 10;
+```
 
-   **Cenário real que falha:** se o Cmd+K em B foi aberto **antes** de qualquer pin existir, `subscribe` foi chamado e o listener anexado — OK. Mas se a aba B está em uma rota sem GlobalSearch e sem PinnedSearches (improvável já que GlobalSearch está no header global), nenhum subscribe acontece. **Não é um bug real no app atual** porque `GlobalSearch` está no header global.
+Problemas:
+1. **Sem padrão documentado**: outras chaves do app usam convenções diferentes — `notificacoes:filters:v1` (sem prefixo `hr:`), `audit-log:filters:v1` (kebab + `:`), `hr:recent-searches:v1` (com prefixo `hr:`). Sem um padrão único, futuras chaves vão divergir mais.
+2. **Versão e schema não validados**: `readStorage()` valida shape dos itens, mas não checa versão. Se um dia mudarmos o schema (ex.: adicionar `pinnedAt`), dados antigos podem coexistir e causar bugs sutis.
+3. **Sem confirmação de persistência ao escrever**: `writeStorage` é silencioso. Se quota estourar ou modo privado bloquear, não há sinal nem nas dev tools nem para o desenvolvedor.
+4. **Constantes espalhadas**: `STORAGE_KEY` em `usePinnedSearches.ts` e `STORAGE_KEY` em `useRecentSearches.ts` são chaves correlatas mas não compartilham namespace nem helpers.
 
-2. **Bug real — listener com `addEventListener` sem `removeEventListener`**: o listener de `storage` é anexado uma vez e nunca removido. Tecnicamente um vazamento, mas não quebra funcionalidade.
+### Padrão proposto
 
-3. **Bug real — `storage` event não dispara na própria aba que escreveu**. Isso é especificação do browser, não bug. **Já tratamos** via `notify()` direto após `writeStorage`. ✅
+**Convenção única** (documentada e aplicada):
+- Prefixo: `hr:` (já usado em `hr:pinned-searches`, `hr:recent-searches`).
+- Domínio: kebab-case (`pinned-searches`, `recent-searches`).
+- Versão: `:vN` no final (`v1`, `v2`...).
+- Forma final: `hr:<dominio>:vN`.
 
-4. **Bug real e crítico — `setPinnedState` faz `writeStorage` sempre, inclusive quando o update veio do `storage` event**: quando aba B recebe `storage` event e atualiza `pinnedState = readStorage()` + `notify()`, isso é OK. Mas se algum componente em B reagir e chamar `pin()`/`unpin()`, vai escrever de volta no storage e disparar o evento na aba A — loop potencial. Hoje não há reação automática, só ação do usuário, então não dispara loop. ✅
+Chaves atuais que **já seguem**: `hr:pinned-searches:v1`, `hr:recent-searches:v1`. ✅
+Chaves que **divergem** (fora de escopo desta iteração — só documentar): `notificacoes:filters:v1`, `audit-log:filters:v1`. Migração delas fica para outra task.
 
-5. **Bug REAL que afeta o comportamento percebido**: o handler de `storage` não checa `e.newValue`. Se outra aba **limpou** o storage (`removeItem`), `e.newValue === null` e `readStorage()` retorna `[]` — OK. Mas o handler também não verifica `e.storageArea === window.localStorage` (defensivo contra `sessionStorage` events com mesmo key, raro). 
+### Mudanças
 
-6. **Bug REAL #6 (o que causa "não reflete imediatamente"):** o listener é registrado **dentro de `subscribe`**, ou seja, **só após o primeiro `useSyncExternalStore` montar**. Se a aba B carrega o app mas nenhum componente que usa o hook está montado naquele momento (ex.: usuário em `/configuracoes` com Cmd+K fechado), o listener **não está ativo**. Quando a aba A escreve, B perde o evento. Quando o usuário em B abre o Cmd+K depois, o `useSyncExternalStore` chama `getSnapshot()` que retorna o `pinnedState` em memória **desatualizado** (porque `readStorage()` só foi chamado no module-init, antes da escrita de A).
+**Novo arquivo: `src/lib/storage-keys.ts`**
 
-   **Esse é o bug a corrigir.**
+Centraliza chaves, versões e helpers tipados:
 
-### Correção
+```ts
+export const STORAGE_NAMESPACE = "hr";
 
-**`src/hooks/usePinnedSearches.ts`**:
+export const STORAGE_KEYS = {
+  pinnedSearches: { domain: "pinned-searches", version: 1 },
+  recentSearches: { domain: "recent-searches", version: 1 },
+} as const;
 
-1. **Anexar o listener de `storage` no escopo do módulo**, não dentro de `subscribe`. Assim ele está sempre ativo desde o load do módulo, independente de componentes montados.
+export type StorageKeyName = keyof typeof STORAGE_KEYS;
 
-2. **Remover o flag `storageListenerAttached`** (não mais necessário) e a lógica condicional dentro de `subscribe`.
+export function buildStorageKey(name: StorageKeyName): string {
+  const { domain, version } = STORAGE_KEYS[name];
+  return `${STORAGE_NAMESPACE}:${domain}:v${version}`;
+}
 
-3. **Endurecer o handler**:
-   - Checar `e.storageArea === window.localStorage` (defensivo).
-   - Checar `e.key === STORAGE_KEY` (já feito).
-   - Re-ler com `readStorage()` em vez de `JSON.parse(e.newValue)` — garante validação consistente e trata `e.newValue === null` (clear) corretamente.
-   - Comparar antes de `notify()`: se o novo array é igual ao atual (mesmo length + mesmos `id+kind+ts`), pular `notify` para evitar re-render desnecessário.
+// Envelope versionado para escrita futura-proof.
+export interface StorageEnvelope<T> {
+  v: number;       // version
+  ts: number;      // last write timestamp
+  data: T;
+}
 
-4. **Subscribe limpo**: só adiciona/remove do `subscribers` set.
+export function wrapEnvelope<T>(name: StorageKeyName, data: T): StorageEnvelope<T> {
+  return { v: STORAGE_KEYS[name].version, ts: Date.now(), data };
+}
 
-5. **Garantia adicional — refresh defensivo no mount**: ao montar, chamar uma vez `pinnedState = readStorage()` + `notify()` se diferente. Cobre o caso edge de aba B ter o módulo carregado **antes** de A escrever, mas o listener de storage ter falhado por algum motivo (extensão de browser, etc.). Implementar dentro de `subscribe`: na primeira inscrição (quando `subscribers.size` vai de 0 para 1), re-ler do storage e notificar se mudou.
+// Aceita formato legado (array cru) OU envelope; retorna data + flag de migração.
+export function unwrapEnvelope<T>(
+  name: StorageKeyName,
+  raw: unknown,
+  validate: (data: unknown) => T | null,
+): { data: T; migrated: boolean } | null {
+  // Envelope novo
+  if (raw && typeof raw === "object" && "v" in raw && "data" in raw) {
+    const env = raw as Partial<StorageEnvelope<unknown>>;
+    if (env.v !== STORAGE_KEYS[name].version) return null; // versão incompatível → reset
+    const valid = validate(env.data);
+    return valid !== null ? { data: valid, migrated: false } : null;
+  }
+  // Legado: array cru (formato v1 atual)
+  const valid = validate(raw);
+  return valid !== null ? { data: valid, migrated: true } : null;
+}
+```
+
+**Modificado: `src/hooks/usePinnedSearches.ts`**
+
+1. Remover `STORAGE_KEY = "hr:pinned-searches:v1"` literal.
+2. Importar `buildStorageKey`, `wrapEnvelope`, `unwrapEnvelope` de `@/lib/storage-keys`.
+3. Definir `const STORAGE_KEY = buildStorageKey("pinnedSearches");` (valor idêntico ao atual — zero migração de dados).
+4. `readStorage()`: parsear → chamar `unwrapEnvelope("pinnedSearches", parsed, validatePinnedArray)`. Se `migrated: true`, re-escrever no formato envelope (upgrade silencioso na próxima escrita já cobre isso, mas fazer explicitamente garante migração imediata na primeira leitura).
+5. `writeStorage()`: serializar `wrapEnvelope("pinnedSearches", items)`.
+6. Adicionar log dev-only opcional: em `import.meta.env.DEV`, logar `console.debug("[pinned] persisted", items.length)` para confirmar persistência durante QA.
+
+**Modificado: `src/hooks/useRecentSearches.ts`**
+
+Mesma migração: usar `buildStorageKey("recentSearches")`, envelope no read/write, validador isolado. Mantém compatibilidade com dados legados (array cru) na leitura.
+
+**Compatibilidade backward**:
+- Chave física continua `hr:pinned-searches:v1` e `hr:recent-searches:v1` (idênticas).
+- Dados antigos (array cru) são lidos via `unwrapEnvelope` → caminho legado → `migrated: true` → re-escritos como envelope na próxima ação (pin/unpin/etc.). Nenhuma perda de dados.
+- API pública dos hooks inalterada.
 
 ### Critérios de sucesso
 
-- Aba A fixa item → aba B (com Cmd+K **fechado**) abre Cmd+K depois → item aparece imediatamente.
-- Aba A fixa item → aba B (com Cmd+K **aberto** ou em `/buscas-fixadas`) reflete sem reload (já funcionava, manter).
-- Aba A faz "Limpar tudo" → aba B reflete remoção sem reload.
-- Aba A reordena → aba B reflete nova ordem.
-- Sem loops: escrever em A não causa A reagir ao próprio evento (browser não dispara local; mantemos `notify()` direto).
-- Sem re-renders desnecessários quando o conteúdo é idêntico.
-- Testes existentes (`useNotifications.*`, `GlobalSearch.test`, `buildPinnableMap.test`) continuam passando — hook não muda contrato público.
+- Chave do localStorage continua `hr:pinned-searches:v1` (sem quebrar usuários existentes).
+- Novo formato gravado: `{ v: 1, ts: 1234567890, data: [ ...itens ] }`.
+- Dados antigos (array cru no storage) são lidos sem erro e migrados para envelope na primeira escrita.
+- Versão incompatível (ex.: `v: 2` em código `v: 1`) → reset gracioso (volta a `[]`, sem crash).
+- Em `import.meta.env.DEV`, console mostra `[pinned] persisted N` confirmando escrita.
+- Cross-tab sync (já corrigido na iteração anterior) continua funcionando — listener segue ativo, `refreshFromStorage` continua usando `readStorage`.
+- Testes existentes (`buildPinnableMap.test`, `GlobalSearch.test`) passam — nenhuma mudança de API.
+- TypeScript: chaves e versões são `as const`, autocompletam em `buildStorageKey("...")`.
 
 ### Detalhes técnicos
 
-- O listener no escopo do módulo só é registrado uma vez (módulo é singleton ESM). `if (typeof window !== "undefined")` guarda contra SSR.
-- Comparação de igualdade rasa: mesmo length + mesma sequência de `${kind}:${id}:${ts}`. Suficiente porque ts muda quando reordenamos? Não — reorder não muda ts. Então comparar por `${kind}:${id}` na mesma ordem. Se ordem mudou, não são iguais → notifica. ✅
-- Não muda API pública do hook (`pin`, `unpin`, `isPinned`, `reorder`, `clear`, `items`).
+- Helper `validatePinnedArray(unknown): RecentItem[] | null` movido de `readStorage` para função nomeada (reutilizado pelo `unwrapEnvelope`).
+- Mesma estratégia para `useRecentSearches` (validador local, envelope wrap/unwrap).
+- Sem mudança em `Notificacoes.tsx` (`notificacoes:filters:v1`) e `AuditLogTab.tsx` (`audit-log:filters:v1`) nesta iteração — escopo específico para Fixados + Recents (que compartilham hook próximo).
+- Log dev-only não polui produção (`import.meta.env.DEV` é tree-shaken em build).
 
 ### Mudanças de arquivos
 
-**Modificados:**
-- `src/hooks/usePinnedSearches.ts` — listener de `storage` movido para escopo do módulo, hardening do handler, refresh defensivo no primeiro subscribe.
+**Novos:**
+- `src/lib/storage-keys.ts` — convenção, builder, envelope helpers.
 
-**Sem mudanças em:** `GlobalSearch.tsx`, `PinnedSearches.tsx`, testes, tipos, RPC, migrações.
+**Modificados:**
+- `src/hooks/usePinnedSearches.ts` — usar `buildStorageKey` + envelope read/write + log dev.
+- `src/hooks/useRecentSearches.ts` — mesma migração (mantém Recents alinhado com Fixados).
+
+**Sem mudanças em:** `GlobalSearch.tsx`, `PinnedSection.tsx`, `PinnedSearches.tsx`, RPC, migrações, testes.
 
 ### Fora de escopo
 
-- `BroadcastChannel` API (overkill para um único `localStorage` key; `storage` event basta).
-- Sync entre browsers diferentes ou dispositivos (exigiria backend).
-- Animação de "novo item chegou" no Cmd+K da aba B.
-- Toast notificando "fixados sincronizados" (ruidoso).
+- Migrar `notificacoes:filters:v1` e `audit-log:filters:v1` para o novo padrão (próxima iteração; muda mais arquivos).
+- Mover `STORAGE_KEY` do `AuditLogTab` para `storage-keys.ts` — fica para a iteração de unificação geral.
+- Implementar uma camada de abstração `useVersionedLocalStorage` genérica — overkill agora; envelope helpers bastam.
+- Sincronização entre browsers/dispositivos (exigiria backend).
+- Compressão / criptografia do payload (nada sensível armazenado).
 
