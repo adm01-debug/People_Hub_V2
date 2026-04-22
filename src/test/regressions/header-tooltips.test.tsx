@@ -53,6 +53,15 @@ describe("AppHeader tooltips — tema e notificações", () => {
     notificationsState.notifications = [];
   });
 
+  // Helper: Radix renderiza o conteúdo 2x (visível + role="tooltip" sr-only).
+  // Garantimos que pelo menos uma instância existe.
+  const expectTooltipText = async (text: string | RegExp) => {
+    await waitFor(() => {
+      const matches = screen.getAllByText(text);
+      expect(matches.length).toBeGreaterThan(0);
+    });
+  };
+
   // -----------------------------------------------------------------
   // Tema
   // -----------------------------------------------------------------
@@ -66,10 +75,8 @@ describe("AppHeader tooltips — tema e notificações", () => {
       fireEvent.focus(themeBtn);
     });
 
-    await waitFor(() => {
-      expect(screen.getByText("Alternar modo claro/escuro")).toBeInTheDocument();
-    });
-    expect(screen.getByText(/Tema atual:/i)).toBeInTheDocument();
+    await expectTooltipText("Alternar modo claro/escuro");
+    await expectTooltipText(/Tema atual:/i);
   });
 
   it("tooltip do tema aparece ao receber foco via teclado", async () => {
@@ -81,9 +88,7 @@ describe("AppHeader tooltips — tema e notificações", () => {
       fireEvent.focus(themeBtn);
     });
 
-    await waitFor(() => {
-      expect(screen.getByText("Alternar modo claro/escuro")).toBeInTheDocument();
-    });
+    await expectTooltipText("Alternar modo claro/escuro");
     expect(themeBtn).toHaveFocus();
   });
 
@@ -97,7 +102,7 @@ describe("AppHeader tooltips — tema e notificações", () => {
   });
 
   // -----------------------------------------------------------------
-  // Notificações (sino) — renderizado isoladamente para evitar Popover dentro do AppHeader
+  // Notificações (sino)
   // -----------------------------------------------------------------
   it("tooltip do sino aparece no hover com 'Ver notificações' e estado vazio", async () => {
     notificationsState.unreadCount = 0;
@@ -110,10 +115,8 @@ describe("AppHeader tooltips — tema e notificações", () => {
       fireEvent.focus(bell);
     });
 
-    await waitFor(() => {
-      expect(screen.getByText("Ver notificações")).toBeInTheDocument();
-    });
-    expect(screen.getByText(/Nenhuma pendente/i)).toBeInTheDocument();
+    await expectTooltipText("Ver notificações");
+    await expectTooltipText(/Nenhuma pendente/i);
   });
 
   it("tooltip do sino aparece no foco via teclado e exibe contagem quando há não lidas", async () => {
@@ -126,10 +129,8 @@ describe("AppHeader tooltips — tema e notificações", () => {
       fireEvent.focus(bell);
     });
 
-    await waitFor(() => {
-      expect(screen.getByText("Ver notificações")).toBeInTheDocument();
-    });
-    expect(screen.getByText(/3 não lida\(s\)/i)).toBeInTheDocument();
+    await expectTooltipText("Ver notificações");
+    await expectTooltipText(/3 não lida\(s\)/i);
     expect(bell).toHaveFocus();
   });
 
