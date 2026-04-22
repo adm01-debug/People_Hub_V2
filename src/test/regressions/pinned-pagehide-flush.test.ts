@@ -250,21 +250,41 @@ describe("pinned pagehide flush", () => {
     });
 
     const sync = await freshImport();
-    await vi.advanceTimersByTimeAsync(0);
 
     const items = [
       { id: "a", kind: "objective" as const, label: "A", path: "/a", ts: 1 },
       { id: "b", kind: "training" as const, label: "B", sublabel: "sub", path: "/b", ts: 2 },
       { id: "c", kind: "command" as const, label: "C", path: "/c", ts: 3 },
     ];
+
+    // Captura o body passado ao construtor de Blob — jsdom Blob não preserva
+    // o conteúdo de forma confiável via .text() / Response.
+    const blobBodies: string[] = [];
+    const OriginalBlob = window.Blob;
+    const BlobSpy = vi.fn((parts: BlobPart[], options?: BlobPropertyBag) => {
+      blobBodies.push(
+        parts.map((p) => (typeof p === "string" ? p : "")).join(""),
+      );
+      return new OriginalBlob(parts, options);
+    });
+    Object.defineProperty(window, "Blob", {
+      configurable: true,
+      writable: true,
+      value: BlobSpy,
+    });
+
     sync.schedulePush(items);
     fireEvent("pagehide");
 
+    Object.defineProperty(window, "Blob", {
+      configurable: true,
+      writable: true,
+      value: OriginalBlob,
+    });
+
     expect(sendBeacon).toHaveBeenCalledTimes(1);
-    const blob = sendBeacon.mock.calls[0][1] as Blob;
-    // jsdom's Blob may lack .text(); reconstruct via FileReader-less path.
-    const text = await new Response(blob).text();
-    const parsed = JSON.parse(text);
+    expect(blobBodies).toHaveLength(1);
+    const parsed = JSON.parse(blobBodies[0]);
     expect(parsed).toEqual({
       _items: [
         expect.objectContaining({ kind: "objective", item_id: "a", label: "A", path: "/a", sublabel: "" }),
