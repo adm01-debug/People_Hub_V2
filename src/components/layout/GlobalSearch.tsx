@@ -326,6 +326,10 @@ export function GlobalSearch() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const isDelete = e.key === "Delete" || e.key === "Backspace";
       if (!isDelete) return;
+      // Defesa: se o foco está no botão "Limpar" da seção fixados, deixa ele
+      // tratar localmente (Enter/Espaço/clique) sem ativar o atalho global.
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-pinned-clear-button="true"]')) return;
       // Só age se o item selecionado pertencer à seção "Fixados".
       const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
       const value = selected?.getAttribute("data-value") ?? "";
