@@ -54,11 +54,12 @@ describe("AuditLogTab — reload + reset to page 1 on filter change", () => {
 
     await waitFor(() => {
       const calls2 = supabaseMock.rpc.mock.calls as unknown as Array<[string, Record<string, unknown>]>;
-      const reloadCall = calls2.find(
+      const matching = calls2.filter(
         (c) => c[0] === "get_security_audit_log" && c[1]?._action === "role_granted",
       );
-      expect(reloadCall).toBeTruthy();
-      expect(reloadCall?.[1]?._offset).toBe(0);
+      expect(matching.length).toBeGreaterThan(0);
+      // Last call must have been reset to offset 0 after filter change
+      expect(matching[matching.length - 1]?.[1]?._offset).toBe(0);
     });
   });
 
