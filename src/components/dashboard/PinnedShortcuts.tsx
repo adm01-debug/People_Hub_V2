@@ -99,8 +99,23 @@ function SortableShortcutCard({
     <div
       ref={setNodeRef}
       style={style}
-      className={cn("group relative", isDragging && "ring-2 ring-primary rounded-lg")}
+      className={cn(
+        "group relative rounded-lg transition-all",
+        isDragging && "ring-2 ring-primary shadow-lg scale-[1.02]",
+        isDropTarget && !isDragging && "ring-2 ring-primary/60 ring-offset-2 ring-offset-background bg-primary/5",
+        isAnyDragging && !isDragging && !isDropTarget && "opacity-80",
+      )}
+      data-drop-target={isDropTarget || undefined}
     >
+      {/* Badge mostra a posição final (1-based) onde o card cairia se soltasse agora */}
+      {isDragging && previewPosition !== null && (
+        <div
+          className="pointer-events-none absolute -top-2 -right-2 z-20 inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground shadow-md ring-2 ring-background"
+          aria-hidden="true"
+        >
+          {previewPosition}
+        </div>
+      )}
       <Link
         to={item.path}
         aria-label={`Abrir ${item.label}`}
