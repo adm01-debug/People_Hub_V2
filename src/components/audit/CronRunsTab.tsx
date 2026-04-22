@@ -107,10 +107,16 @@ export function CronRunsTab() {
       ? "secondary"
       : "destructive";
 
-  const clearFilters = () => {
-    setJobFilter("all");
-    setStatusFilter("all");
-  };
+  const clearFilters = useCallback(() => {
+    setFilters(DEFAULTS);
+  }, [setFilters]);
+
+  const describeFilters = useCallback((v: CronFilters) => {
+    const items: { label: string; value: string }[] = [];
+    if (v.jobFilter !== "all") items.push({ label: "Job", value: v.jobFilter });
+    if (v.statusFilter !== "all") items.push({ label: "Status", value: v.statusFilter });
+    return items;
+  }, []);
 
   if (!isAdmin) {
     return (
@@ -189,6 +195,17 @@ export function CronRunsTab() {
             />
           </div>
         </div>
+        {hasFilters && (
+          <div className="flex justify-end">
+            <ClearFiltersAction
+              current={filters}
+              describe={describeFilters}
+              onClear={clearFilters}
+              onRestore={restore}
+              hasActiveFilters={hasFilters}
+            />
+          </div>
+        )}
 
         {/* Tabela */}
         {loading ? (
