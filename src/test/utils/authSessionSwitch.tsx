@@ -197,21 +197,25 @@ export async function expectAnnouncement(text: string) {
 }
 
 /**
- * Renderiza um componente de teste dentro de LiveAnnouncer + MemoryRouter
- * e devolve um `rerender` que força o re-render quando o usuário muda.
+ * Renderiza um componente de teste dentro de LiveAnnouncer + MemoryRouter.
+ * O `rerender` retornado **remonta** o subtree do usuário (via `key`),
+ * forçando hooks como `useNotifications` a reinscreverem o canal realtime
+ * com o novo `user.id` — replicando o que aconteceria após login/logout reais.
  */
+import { useState } from "react";
 export function renderSession(ui: ReactNode) {
   let bumpFn: () => void = () => {};
-  function Wrapper({ children }: { children: ReactNode }) {
-    // pequeno truque para forçar rerender ao alternar usuário
-    const [, setN] = (require("react") as typeof import("react")).useState(0);
-    bumpFn = () => setN((n) => n + 1);
+  function Wrapper() {
+    const [n, setN] = useState(0);
+    bumpFn = () => setN((v) => v + 1);
     return (
       <MemoryRouter>
-        <LiveAnnouncer>{children}</LiveAnnouncer>
+        <LiveAnnouncer>
+          <div key={`session-${sessionState.user?.id ?? "anon"}-${n}`}>{ui}</div>
+        </LiveAnnouncer>
       </MemoryRouter>
     );
   }
-  const utils = render(<Wrapper>{ui}</Wrapper>);
+  const utils = render(<Wrapper />);
   return { ...utils, rerender: () => bumpFn() };
 }
