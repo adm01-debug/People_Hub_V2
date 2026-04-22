@@ -7,9 +7,8 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
 } from "recharts";
-import { Radar as RadarIcon } from "lucide-react";
+import { Info } from "lucide-react";
 import { PolarGrid } from "./recharts-fixes";
-import { EmptyState } from "@/components/ui/empty-state";
 
 export interface CompetencyDatum {
   subject: string;
@@ -82,41 +81,73 @@ export function PerformanceRadarChart({ data }: Props = {}) {
     return () => cancelAnimationFrame(raf);
   }, [safeData, hasEnoughVertices, usingFallback]);
 
-  if (!hasEnoughVertices) {
-    return (
-      <EmptyState
-        icon={RadarIcon}
-        title="Sem dados suficientes"
-        description={`O radar precisa de pelo menos ${MIN_VERTICES} competências para ser exibido.`}
-        className="h-[300px] py-8"
-      />
-    );
-  }
+  // Quando não há avaliações suficientes, renderizamos o radar com eixos
+  // zerados (FALLBACK) e uma mensagem explicativa sobreposta — em vez de
+  // esconder o gráfico atrás de um EmptyState. Isso evita o erro de
+  // axis-identity do Recharts (que precisa de >= 3 vértices) e mantém o
+  // contexto visual do card.
+  const isEmpty = usingFallback || !hasEnoughVertices;
+  const chartData = hasEnoughVertices ? safeData : FALLBACK;
 
   return (
-    <div ref={containerRef}>
+    <div ref={containerRef} className="relative">
       <ResponsiveContainer width="100%" height={300}>
-        <RadarChart data={safeData} cx="50%" cy="50%" outerRadius="80%">
+        <RadarChart data={chartData} cx="50%" cy="50%" outerRadius="80%">
           <PolarGrid stroke="hsl(var(--border))" />
-          <PolarAngleAxis dataKey="subject" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
-          <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} />
+          <PolarAngleAxis
+            dataKey="subject"
+            tick={{
+              fill: isEmpty
+                ? "hsl(var(--muted-foreground) / 0.6)"
+                : "hsl(var(--muted-foreground))",
+              fontSize: 12,
+            }}
+          />
+          <PolarRadiusAxis
+            angle={30}
+            domain={[0, 100]}
+            tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }}
+          />
           <Radar
             name="Desempenho"
             dataKey="score"
-            stroke="hsl(var(--primary))"
-            fill="hsl(var(--primary))"
-            fillOpacity={0.3}
-            strokeWidth={2}
+            stroke={isEmpty ? "hsl(var(--muted-foreground))" : "hsl(var(--primary))"}
+            fill={isEmpty ? "hsl(var(--muted-foreground))" : "hsl(var(--primary))"}
+            fillOpacity={isEmpty ? 0.1 : 0.3}
+            strokeWidth={isEmpty ? 1 : 2}
+            strokeDasharray={isEmpty ? "4 4" : undefined}
+            isAnimationActive={!isEmpty}
           />
-          <Tooltip
-            contentStyle={{
-              backgroundColor: "hsl(var(--card))",
-              border: "1px solid hsl(var(--border))",
-              borderRadius: "8px",
-            }}
-          />
+          {!isEmpty && (
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "hsl(var(--card))",
+                border: "1px solid hsl(var(--border))",
+                borderRadius: "8px",
+              }}
+            />
+          )}
         </RadarChart>
       </ResponsiveContainer>
+      {isEmpty && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center px-4"
+        >
+          <div className="pointer-events-auto max-w-[260px] rounded-lg border border-border bg-background/90 px-4 py-3 text-center shadow-sm backdrop-blur-sm">
+            <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-muted">
+              <Info className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            </div>
+            <p className="text-sm font-medium text-foreground">
+              Ainda não há avaliações
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Quando você receber avaliações de competências, o radar mostrará seus resultados aqui.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
