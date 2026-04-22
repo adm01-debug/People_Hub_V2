@@ -16,10 +16,25 @@ export function PinToggleButton({ item, pinned, onToggle }: PinToggleButtonProps
       onClick={(e) => {
         e.stopPropagation();
         e.preventDefault();
+        // Capture caret/selection BEFORE the toggle, so we can restore it after refocus.
+        const inputBefore = document.querySelector<HTMLInputElement>("[cmdk-input]");
+        const savedStart = inputBefore?.selectionStart ?? null;
+        const savedEnd = inputBefore?.selectionEnd ?? null;
+        const savedDir = (inputBefore?.selectionDirection ?? "none") as "forward" | "backward" | "none";
+        const savedValue = inputBefore?.value ?? null;
         onToggle(item);
         requestAnimationFrame(() => {
           const input = document.querySelector<HTMLInputElement>("[cmdk-input]");
-          input?.focus();
+          if (!input) return;
+          input.focus();
+          // Only restore selection if the value is unchanged (toggle doesn't alter the input).
+          if (savedValue !== null && input.value === savedValue && savedStart !== null && savedEnd !== null) {
+            try {
+              input.setSelectionRange(savedStart, savedEnd, savedDir);
+            } catch {
+              // Some input types don't support setSelectionRange — safe to ignore.
+            }
+          }
         });
       }}
       onMouseDown={(e) => e.preventDefault()}

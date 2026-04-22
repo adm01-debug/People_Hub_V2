@@ -37,6 +37,28 @@ describe("PinToggleButton — refocus cmdk input", () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it("restores caret/selection after refocus", async () => {
+    render(
+      <Command>
+        <CommandInput placeholder="search" />
+        <PinToggleButton item={item} pinned={false} onToggle={vi.fn()} />
+      </Command>,
+    );
+    const input = document.querySelector<HTMLInputElement>("[cmdk-input]")!;
+    // Type a value and place a selection in the middle.
+    fireEvent.change(input, { target: { value: "hello world" } });
+    input.focus();
+    input.setSelectionRange(2, 5, "forward");
+    expect(input.selectionStart).toBe(2);
+    expect(input.selectionEnd).toBe(5);
+    const button = screen.getByLabelText("Fixar no Cmd+K");
+    fireEvent.click(button);
+    await flushRaf();
+    expect(document.activeElement).toBe(input);
+    expect(input.selectionStart).toBe(2);
+    expect(input.selectionEnd).toBe(5);
+  });
+
   it("does not throw when no [cmdk-input] is present", async () => {
     const onToggle = vi.fn();
     render(<PinToggleButton item={item} pinned={false} onToggle={onToggle} />);
