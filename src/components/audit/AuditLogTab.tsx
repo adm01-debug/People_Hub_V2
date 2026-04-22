@@ -299,6 +299,12 @@ export function AuditLogTab() {
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
     useSecurityAuditLog(hookOptions);
   const [selected, setSelected] = useState<SecurityAuditEntry | null>(null);
+  const announce = useAnnounce();
+
+  const handleReload = () => {
+    reload();
+    announce("Auditoria recarregada");
+  };
 
   // Sync page → URL (replace, no history bloat).
   useEffect(() => {
