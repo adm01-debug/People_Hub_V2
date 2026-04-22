@@ -428,8 +428,9 @@ export function AuditLogTab() {
                     <TableHead>Quando</TableHead>
                     <TableHead className="min-w-[200px]">Ator</TableHead>
                     <TableHead>Ação</TableHead>
+                    <TableHead>Tabela</TableHead>
                     <TableHead className="min-w-[200px]">Usuário-alvo</TableHead>
-                    <TableHead>Registro</TableHead>
+                    <TableHead>Alvo (ID)</TableHead>
                     <TableHead className="w-[100px] text-right">Detalhes</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -448,6 +449,9 @@ export function AuditLogTab() {
                         />
                       </TableCell>
                       <TableCell>{actionBadge(e.action)}</TableCell>
+                      <TableCell className="text-xs font-mono text-muted-foreground">
+                        {e.target_table ?? "—"}
+                      </TableCell>
                       <TableCell>
                         <PersonCell
                           uuid={e.target_user_id}
@@ -456,8 +460,11 @@ export function AuditLogTab() {
                         />
                       </TableCell>
                       <TableCell className="text-xs font-mono text-muted-foreground">
-                        {e.target_table ?? "—"}
-                        {e.target_id ? ` · ${e.target_id.slice(0, 8)}` : ""}
+                        {e.target_id ? (
+                          <span title={e.target_id}>{e.target_id.slice(0, 8)}…</span>
+                        ) : (
+                          "—"
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="sm" onClick={() => setSelected(e)}>
