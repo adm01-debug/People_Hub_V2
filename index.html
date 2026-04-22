@@ -17,6 +17,40 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@Lovable" />
     <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <!--
+      Pre-hydration accessibility bootstrap.
+      Applies the persisted high-contrast and theme preferences to <html>
+      BEFORE React mounts, so the very first painted frame already reflects
+      the user's settings on any direct route entry (no FOUC / contrast flash).
+      Mirrors the keys used by ThemeProvider (`rh360-high-contrast`, `rh360-theme`).
+    -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+
+          // High contrast: explicit "true"/"false" wins; otherwise honor
+          // the OS preference via prefers-contrast: more.
+          var hcStored = localStorage.getItem("rh360-high-contrast");
+          var hc;
+          if (hcStored === "true") hc = true;
+          else if (hcStored === "false") hc = false;
+          else hc = window.matchMedia("(prefers-contrast: more)").matches;
+          if (hc) root.classList.add("hc");
+
+          // Dark mode: stored value wins; "system" / missing falls back to OS.
+          var themeStored = localStorage.getItem("rh360-theme");
+          var dark;
+          if (themeStored === "dark") dark = true;
+          else if (themeStored === "light") dark = false;
+          else dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (dark) root.classList.add("dark");
+        } catch (_) {
+          /* localStorage may be unavailable (SSR, sandboxed iframe) — skip silently */
+        }
+      })();
+    </script>
   </head>
 
   <body>
