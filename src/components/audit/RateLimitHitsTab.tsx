@@ -172,6 +172,32 @@ export function RateLimitHitsTab() {
   const { types: typeOptions } = useRateLimitHitTypes();
   const announce = useAnnounce();
 
+  // Hydrate initial page from URL once on mount (after the hook is wired up).
+  useEffect(() => {
+    if (initialPage > 1) setPage(initialPage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync page & pageSize to the URL (defaults stay implicit to keep links clean).
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (page > 1) next.set("page", String(page));
+    else next.delete("page");
+    if (pageSize !== DEFAULT_PAGE_SIZE) next.set("pageSize", String(pageSize));
+    else next.delete("pageSize");
+    if (next.toString() !== searchParams.toString()) {
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, pageSize]);
+
+  const handlePageSizeChange = (value: string) => {
+    const n = Number(value);
+    if (!(VALID_PAGE_SIZES as readonly number[]).includes(n)) return;
+    setPageSizeState(n as PageSize);
+    setPage(1);
+  };
+
   const hasFilters =
     debouncedSearch !== "" || period !== "all" || type !== "all" || sinceOverride !== null;
 
