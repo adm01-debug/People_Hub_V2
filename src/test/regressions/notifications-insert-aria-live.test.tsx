@@ -112,7 +112,10 @@ describe("notifications INSERT → aria-live assertivo", () => {
     });
 
     // Aguarda mais que o delay de 150ms para garantir que nada foi anunciado.
-    await new Promise((r) => setTimeout(r, 300));
+    // Envelopado em act() para absorver qualquer flush tardio do LiveAnnouncer.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 300));
+    });
     expect(alertRegion).not.toHaveTextContent(/Nova notificação/);
   });
 
