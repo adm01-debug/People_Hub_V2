@@ -1,83 +1,56 @@
 
 
-## Ordenação no Rate Limit Hits
+## Persistir página e tamanho de página na URL do Rate Limit Hits
 
-Adicionar controle de ordenação na tabela com 4 opções: **Mais recente / Mais antigo** (por `created_at`) e **Mais hits / Menos hits** (por `hit_count`). Padrão atual (`created_at desc`) preservado.
+Sincronizar `page` e `pageSize` da aba Rate Limit Hits com a query string, para que recarregar ou compartilhar o link reproduza exatamente a mesma visualização.
 
-### Arquitetura
+### Como funciona
 
-```text
-RateLimitHitsTab
-   ├─ NativeSelect novo: "Ordenar por…" (4 opções)
-   └─ passa { sortBy, sortDir } para o hook
+A URL passa a aceitar dois parâmetros novos:
 
-useRateLimitHits
-   └─ envia _order_by e _order_dir para a RPC
+- `page=N` — página atual (inteiro ≥ 1)
+- `pageSize=25|50|100` — itens por página (whitelist)
 
-RPC get_rate_limit_hits (migração)
-   └─ aceita _order_by ('created_at'|'hit_count') e _order_dir ('asc'|'desc')
-       valida com CASE; default = ('created_at','desc')
-```
+Ao abrir o link, o estado é hidratado a partir da URL. Ao trocar de página ou tamanho, a URL é atualizada via `setSearchParams(..., { replace: true })` (sem poluir o histórico do browser). Quando filtros mudam e a página é resetada para 1, `page` é removido da URL para manter o link limpo.
 
 ### Mudanças
 
-**1. Migração SQL — `get_rate_limit_hits`**
+**1. `src/components/audit/RateLimitHitsTab.tsx`**
 
-Adicionar dois parâmetros opcionais ao final da assinatura (mantém compatibilidade):
+- Ler `page` e `pageSize` iniciais de `searchParams` na primeira renderização (validação: `page` ≥ 1; `pageSize` ∈ `{25, 50, 100}`, fallback `25`).
+- Estado novo: `pageSize` (controlado, antes era constante `25`). Adicionar `NativeSelect` "Itens por página" no rodapé da paginação (à esquerda do contador de range), com 3 opções.
+- Passar `pageSize` para `useRateLimitHits` (já aceita via options).
+- `useEffect` que sincroniza URL quando `page` ou `pageSize` mudam:
+  - Se `page === 1`, remove `page` da URL (default implícito).
+  - Se `pageSize === 25`, remove `pageSize` da URL (default implícito).
+  - Caso contrário, escreve o valor.
+  - Usa `replace: true` para não empilhar histórico.
+- Quando o usuário troca `pageSize`, resetar `page` para 1 (a página atual perde sentido no novo tamanho).
+- `clearFilters` permanece sem mexer em `page`/`pageSize` (são preferências de visualização, não filtros).
 
-- `_order_by text default 'created_at'` — aceita `'created_at'` ou `'hit_count'`; outro valor cai no default.
-- `_order_dir text default 'desc'` — aceita `'asc'` ou `'desc'`; outro valor cai no default.
+**2. Sem mudanças no hook**
 
-Implementar via `ORDER BY` com `CASE WHEN`:
-
-```sql
-ORDER BY
-  CASE WHEN _order_by = 'hit_count' AND _order_dir = 'asc'  THEN nrlh.hit_count END ASC NULLS LAST,
-  CASE WHEN _order_by = 'hit_count' AND _order_dir = 'desc' THEN nrlh.hit_count END DESC NULLS LAST,
-  CASE WHEN _order_by = 'created_at' AND _order_dir = 'asc' THEN nrlh.created_at END ASC,
-  CASE WHEN _order_by = 'created_at' AND _order_dir = 'desc' THEN nrlh.created_at END DESC,
-  nrlh.created_at DESC  -- tiebreaker estável
-```
-
-Sem mudança no retorno nem em `total_count`. RLS/`SECURITY DEFINER` mantidos.
-
-**2. Frontend — `src/hooks/useRateLimitHits.ts`**
-
-- Novos tipos: `RateLimitHitsSortBy = 'created_at' | 'hit_count'`, `RateLimitHitsSortDir = 'asc' | 'desc'`.
-- Adicionar `sortBy` e `sortDir` em `UseRateLimitHitsOptions` (defaults `'created_at'` / `'desc'`).
-- Repassar como `_order_by`/`_order_dir` na RPC.
-- Resetar para página 1 quando `sortBy`/`sortDir` mudam (mesmo padrão dos demais filtros).
-
-**3. Frontend — `src/components/audit/RateLimitHitsTab.tsx`**
-
-- Estado único `sort: 'recent' | 'oldest' | 'most_hits' | 'least_hits'` (default `'recent'`), mapeado para `{sortBy, sortDir}` via helper local.
-- Adicionar `NativeSelect` na toolbar de filtros, à direita do filtro de tipo, com `aria-label="Ordenar por"`:
-  - "Mais recentes" (created_at desc) — default
-  - "Mais antigos" (created_at asc)
-  - "Mais hits" (hit_count desc)
-  - "Menos hits" (hit_count asc)
-- Não considerar a ordenação na variável `hasFilters` (não é filtro; não conta para o badge "Limpar filtros" nem para o anúncio de "X resultados encontrados"). `clearFilters` **não** reseta a ordenação — preferência de visualização persiste.
-- Largura `sm:w-44`, mantendo o padrão visual da toolbar.
+`useRateLimitHits` já aceita `pageSize` em `UseRateLimitHitsOptions`. Apenas a tab passa a controlá-lo.
 
 ### Critérios de sucesso
 
-- Selecionar "Mais hits" reordena a tabela do maior para o menor `hit_count`; "Menos hits" inverte.
-- "Mais antigos" mostra os registros mais antigos primeiro.
-- Trocar de ordenação volta para a página 1; paginação continua refletindo `totalCount`.
-- Filtros (busca, período, tipo, `since`) combinam com qualquer ordenação.
-- "Limpar filtros" não muda a ordenação escolhida.
-- Tiebreaker por `created_at desc` garante ordem estável quando há empates em `hit_count`.
+- Abrir `/configuracoes?tab=audit&view=rate-limit-hits&page=3&pageSize=50` mostra a página 3 com 50 itens carregados.
+- Mudar de página atualiza a URL sem recarregar; voltar/avançar no browser não cria entradas extras.
+- Trocar `pageSize` reseta para página 1 e atualiza a URL.
+- Defaults (`page=1`, `pageSize=25`) ficam implícitos: URL fica limpa quando estão nos valores padrão.
+- Compartilhar o link reproduz a visualização exata, incluindo filtros já persistidos (`period`, `since`) combinados com `page` e `pageSize`.
+- Valores inválidos na URL caem para os defaults sem erro.
 
 ### Detalhes técnicos
 
-- Validação dos parâmetros é feita no `CASE WHEN` (valor inválido → cai no default), evitando SQL dinâmico/injection.
-- Sem novos índices: o conjunto após filtros costuma ser pequeno (≤ últimos 30d, paginado em 25). Se virar gargalo, criar `idx_nrlh_hit_count_desc` numa iteração futura.
-- Sem mudança de schema, sem nova RPC, sem dependências novas.
+- Whitelist de `pageSize`: `[25, 50, 100]` — evita valores absurdos via URL.
+- Sincronização unidirecional após mount: estado é a fonte de verdade; URL é espelho. Hidratação só na inicialização (não re-lê a URL a cada render para evitar loops).
+- `setSearchParams` preserva os outros params (`tab`, `view`, `period`, `since`) usando `URLSearchParams` baseado no atual.
+- Sem novos índices, RPC ou migrações.
 
 ### Fora de escopo
 
-- Ordenação clicando no cabeçalho da coluna (toggleable header) — pode vir depois; o select cobre os 4 casos com menos cliques.
-- Ordenação por outros campos (ator, destinatário, tipo).
-- Persistir a ordenação na URL ou em `localStorage`.
-- Multi-coluna (ex.: `hit_count desc, created_at desc` como opção explícita).
+- Persistir `search`, `period`, `type`, `sort` na URL (search é digitação; outros podem virar próxima iteração).
+- Atalho de teclado para navegar páginas.
+- Botão "copiar link desta visualização".
 
