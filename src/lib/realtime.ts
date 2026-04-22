@@ -223,3 +223,69 @@ export function createRealtimeChannel(
   reconnectState.delete(name);
   return connect(name, subscriptions, onStatusChange);
 }
+
+/**
+ * Snapshot público (debug-friendly) do estado interno de um canal realtime.
+ *
+ * Inclui o contador de tentativas atual de reconexão, o último status reportado
+ * pelo Supabase (`SUBSCRIBED` / `CHANNEL_ERROR` / `TIMED_OUT` / `CLOSED` /
+ * `PENDING` quando ainda não houve callback), há quanto tempo o canal foi
+ * criado, se há um reconnect agendado, e a última mensagem de erro recebida.
+ */
+export interface RealtimeChannelStatus {
+  name: string;
+  attempts: number;
+  maxAttempts: number;
+  lastStatus: RealtimeStatus | "PENDING";
+  lastStatusAt: number | null;
+  /** ms desde o último status (null se ainda não houve nenhum). */
+  ageMs: number | null;
+  reconnectScheduled: boolean;
+  disposed: boolean;
+  suppressedWarns: number;
+  lastError: string | null;
+  createdAt: number;
+}
+
+function snapshot(name: string, s: ReconnectState): RealtimeChannelStatus {
+  const now = Date.now();
+  return {
+    name,
+    attempts: s.attempts,
+    maxAttempts: MAX_ATTEMPTS,
+    lastStatus: s.lastStatus,
+    lastStatusAt: s.lastStatusAt,
+    ageMs: s.lastStatusAt === null ? null : now - s.lastStatusAt,
+    reconnectScheduled: s.timer !== null,
+    disposed: s.disposed,
+    suppressedWarns: s.suppressedWarns,
+    lastError: s.lastError,
+    createdAt: s.createdAt,
+  };
+}
+
+/**
+ * Retorna o status atual de um canal específico, ou `null` se o canal não
+ * existir (nunca foi criado, ou já foi descartado).
+ */
+export function getRealtimeChannelStatus(name: string): RealtimeChannelStatus | null {
+  const s = reconnectState.get(name);
+  return s ? snapshot(name, s) : null;
+}
+
+/** Retorna o status de todos os canais ativos (útil para painéis de debug). */
+export function getAllRealtimeChannelStatuses(): RealtimeChannelStatus[] {
+  return Array.from(reconnectState.entries()).map(([name, s]) => snapshot(name, s));
+}
+
+// Expor no window para inspeção rápida via DevTools em produção.
+if (typeof window !== "undefined") {
+  (window as unknown as {
+    __realtimeStatus?: typeof getRealtimeChannelStatus;
+    __realtimeStatusAll?: typeof getAllRealtimeChannelStatuses;
+  }).__realtimeStatus = getRealtimeChannelStatus;
+  (window as unknown as {
+    __realtimeStatus?: typeof getRealtimeChannelStatus;
+    __realtimeStatusAll?: typeof getAllRealtimeChannelStatuses;
+  }).__realtimeStatusAll = getAllRealtimeChannelStatuses;
+}
