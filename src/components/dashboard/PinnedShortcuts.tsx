@@ -249,6 +249,13 @@ export function PinnedShortcuts() {
   const announce = useAnnounce();
   const fallback = useDndFallbackDetection();
 
+  // Estado de feedback visual durante o drag-and-drop:
+  //   activeId  → card sendo arrastado
+  //   overId    → card atualmente sob o cursor (alvo de drop)
+  // Limpos em onDragEnd/onDragCancel para evitar estado preso após erro.
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -256,8 +263,23 @@ export function PinnedShortcuts() {
 
   if (items.length === 0) return null;
 
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(String(event.active.id));
+    setOverId(String(event.active.id));
+  };
+
+  const handleDragOver = (event: DragOverEvent) => {
+    setOverId(event.over ? String(event.over.id) : null);
+  };
+
+  const resetDragState = () => {
+    setActiveId(null);
+    setOverId(null);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    resetDragState();
     if (!over) {
       fallback.recordDragOutcome("no-drop");
       return;
@@ -274,22 +296,39 @@ export function PinnedShortcuts() {
 
   const sortableIds = items.map((it) => `${it.kind}:${it.id}`);
 
+  // Posição final (1-based) onde o card arrastado cairia se soltasse agora.
+  // Calculada a partir do índice atual de `overId` em sortableIds — bate com a
+  // semântica do reorder() (splice na posição do alvo).
+  const previewPosition =
+    activeId && overId
+      ? sortableIds.indexOf(overId) + 1
+      : null;
+
   const renderGrid = () => (
     <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-      {items.map((item, idx) => (
-        <SortableShortcutCard
-          key={`${item.kind}-${item.id}`}
-          item={item}
-          index={idx}
-          total={items.length}
-          items={items}
-          onUnpin={unpin}
-          onReorder={reorder}
-          fallbackActive={fallback.fallbackActive}
-          onHandleActivate={fallback.recordHandleActivation}
-          onHandleRelease={fallback.clearHandleActivation}
-        />
-      ))}
+      {items.map((item, idx) => {
+        const sortableId = `${item.kind}:${item.id}`;
+        const isThisDragging = activeId === sortableId;
+        const isThisDropTarget =
+          activeId !== null && overId === sortableId && activeId !== overId;
+        return (
+          <SortableShortcutCard
+            key={`${item.kind}-${item.id}`}
+            item={item}
+            index={idx}
+            total={items.length}
+            items={items}
+            onUnpin={unpin}
+            onReorder={reorder}
+            fallbackActive={fallback.fallbackActive}
+            onHandleActivate={fallback.recordHandleActivation}
+            onHandleRelease={fallback.clearHandleActivation}
+            previewPosition={isThisDragging ? previewPosition : null}
+            isDropTarget={isThisDropTarget}
+            isAnyDragging={activeId !== null}
+          />
+        );
+      })}
     </div>
   );
 
