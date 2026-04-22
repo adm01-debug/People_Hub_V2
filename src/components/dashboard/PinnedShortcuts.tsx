@@ -111,7 +111,9 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
           e.preventDefault();
           e.stopPropagation();
           window.dispatchEvent(
-            new CustomEvent("hr:open-global-search", { detail: { query: item.label } }),
+            new CustomEvent("hr:open-global-search", {
+              detail: { query: item.label, focusTarget: "first-pin" },
+            }),
           );
         }}
         aria-label={`Buscar itens similares a ${item.label}`}

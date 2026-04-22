@@ -69,10 +69,19 @@ export function GlobalSearch() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Intent capturado quando o evento `hr:open-global-search` é despachado com `focusTarget: "first-pin"`.
+  // Após o dialog abrir e os resultados renderizarem, o foco vai para o botão de pin do primeiro item.
+  // Contrato do evento:
+  //   detail?: { query?: string; focusTarget?: "input" | "first-pin" }
+  const pendingFocusRef = useRef<"first-pin" | null>(null);
+
   useEffect(() => {
     const onOpen = (e: Event) => {
-      const detail = (e as CustomEvent<{ query?: string }>).detail;
+      const detail = (e as CustomEvent<{ query?: string; focusTarget?: "input" | "first-pin" }>).detail;
       if (detail?.query) setQuery(detail.query);
+      if (detail?.focusTarget === "first-pin") {
+        pendingFocusRef.current = "first-pin";
+      }
       setOpen(true);
     };
     window.addEventListener("hr:open-global-search", onOpen);
@@ -80,8 +89,47 @@ export function GlobalSearch() {
   }, []);
 
   useEffect(() => {
-    if (!open) setQuery("");
+    if (!open) {
+      setQuery("");
+      pendingFocusRef.current = null;
+    }
   }, [open]);
+
+  // Foco pós-render no primeiro botão de pin quando aberto via "buscar similar".
+  useEffect(() => {
+    if (!open) return;
+    if (loading) return;
+    if (pendingFocusRef.current !== "first-pin") return;
+    let cancelled = false;
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      if (cancelled) return;
+      raf2 = requestAnimationFrame(() => {
+        if (cancelled) return;
+        const btn = document.querySelector<HTMLButtonElement>(
+          '[cmdk-list] [data-pin-toggle="true"]',
+        );
+        if (btn) {
+          btn.focus();
+          const label = btn.closest<HTMLElement>("[cmdk-item]")?.textContent?.trim() ?? "";
+          announce(
+            label
+              ? `Resultado encontrado. Pressione Enter para fixar ${label}.`
+              : "Resultado encontrado. Pressione Enter para fixar.",
+          );
+          pendingFocusRef.current = null;
+        } else {
+          // Sem resultados → mantém foco no input. Limpa intent para não roubar foco depois.
+          pendingFocusRef.current = null;
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [open, loading, data, announce]);
 
   // Toast efêmero ao detectar nova mutação capturada pelo undo stack.
   // Usa o timestamp da entry como chave para evitar disparar no mesmo toast em re-renders do tick.
