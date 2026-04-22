@@ -25,6 +25,7 @@ import PinnedSearches from "./pages/PinnedSearches";
 import Agenda from "./pages/Agenda";
 import Status from "./pages/Status";
 import AjudaRealtime from "./pages/AjudaRealtime";
+import DemoFeedbackAnnounce from "./pages/DemoFeedbackAnnounce";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -64,6 +65,7 @@ const App = () => (
                 <Route path="/status" element={<Protected><Status /></Protected>} />
                 <Route path="/realtime-status" element={<Protected><Status /></Protected>} />
                 <Route path="/ajuda/realtime" element={<Protected><AjudaRealtime /></Protected>} />
+                <Route path="/demo/feedback-announce" element={<Protected><DemoFeedbackAnnounce /></Protected>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               </LiveAnnouncer>
