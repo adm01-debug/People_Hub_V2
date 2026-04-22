@@ -70,10 +70,17 @@ const BAR_COLORS = [
   "hsl(0 84% 60%)",
 ];
 
+/** Allowed period filters (in days) for the competencies radar. */
+export type CompetenciesPeriodDays = 30 | 90 | 180 | 365 | "all";
+
+const DEFAULT_COMPETENCIES_PERIOD: CompetenciesPeriodDays = "all";
+
 export function useDashboard() {
   const { user } = useAuth();
   const channelId = useId();
   const [loading, setLoading] = useState(true);
+  const [competenciesPeriod, setCompetenciesPeriod] =
+    useState<CompetenciesPeriodDays>(DEFAULT_COMPETENCIES_PERIOD);
   const [kpis, setKpis] = useState<DashboardKPIs>({
     objectivesAvgProgress: 0,
     objectivesCount: 0,
