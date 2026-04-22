@@ -1,18 +1,71 @@
+import { useEffect, useState } from "react";
 import { useRealtimeStatus, type AggregatedStatus } from "@/hooks/useRealtimeStatus";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import {
+  getAllRealtimeChannelStatuses,
+  realtimeStatusEmitter,
+  type RealtimeChannelStatus,
+  type RealtimeStatus,
+} from "@/lib/realtime";
 
-const config: Record<Exclude<AggregatedStatus, "idle">, { color: string; label: string; pulse: boolean }> = {
-  connected: { color: "bg-emerald-500", label: "Conectado", pulse: false },
-  reconnecting: { color: "bg-amber-500", label: "Reconectando…", pulse: true },
-  disconnected: { color: "bg-red-500", label: "Desconectado", pulse: false },
+const config: Record<
+  Exclude<AggregatedStatus, "idle">,
+  { color: string; label: string; pulse: boolean }
+> = {
+  connected: { color: "bg-success", label: "Conectado", pulse: false },
+  reconnecting: { color: "bg-warning", label: "Reconectando…", pulse: true },
+  disconnected: { color: "bg-destructive", label: "Desconectado", pulse: false },
 };
+
+const STATUS_LABEL: Record<RealtimeStatus | "PENDING", string> = {
+  SUBSCRIBED: "conectado",
+  CHANNEL_ERROR: "erro de canal",
+  TIMED_OUT: "timeout",
+  CLOSED: "fechado",
+  PENDING: "aguardando",
+};
+
+function formatChannel(c: RealtimeChannelStatus): string {
+  const reason = STATUS_LABEL[c.lastStatus] ?? c.lastStatus;
+  const attempts =
+    c.attempts > 0 ? ` · tentativa ${c.attempts}/${c.maxAttempts}` : "";
+  const err = c.lastError ? ` · ${c.lastError}` : "";
+  return `${c.name}: ${reason}${attempts}${err}`;
+}
 
 export function RealtimeStatusDot() {
   const status = useRealtimeStatus();
+  const [channels, setChannels] = useState<RealtimeChannelStatus[]>(() =>
+    getAllRealtimeChannelStatuses(),
+  );
+
+  useEffect(() => {
+    const refresh = () => setChannels(getAllRealtimeChannelStatuses());
+    const unsub = realtimeStatusEmitter.on(refresh);
+    const interval = setInterval(refresh, 2000);
+    return () => {
+      unsub();
+      clearInterval(interval);
+    };
+  }, []);
+
   if (status === "idle") return null;
 
   const { color, label, pulse } = config[status];
+
+  // Ordena: erro/timeout primeiro, depois reconectando, depois normal
+  const sorted = [...channels].sort((a, b) => {
+    const score = (s: RealtimeChannelStatus) =>
+      s.lastStatus === "CHANNEL_ERROR" || s.lastStatus === "TIMED_OUT"
+        ? 0
+        : s.attempts > 0
+          ? 1
+          : s.lastStatus === "CLOSED"
+            ? 2
+            : 3;
+    return score(a) - score(b);
+  });
 
   return (
     <Tooltip>
@@ -20,10 +73,32 @@ export function RealtimeStatusDot() {
         <span
           role="status"
           aria-label={`Conexão realtime: ${label}`}
-          className={cn("inline-block h-2 w-2 rounded-full shrink-0", color, pulse && "animate-pulse")}
+          className={cn(
+            "inline-block h-2 w-2 rounded-full shrink-0",
+            color,
+            pulse && "animate-pulse",
+          )}
         />
       </TooltipTrigger>
-      <TooltipContent side="bottom">{label}</TooltipContent>
+      <TooltipContent side="bottom" className="max-w-sm">
+        <p className="font-medium">{label}</p>
+        {sorted.length > 0 ? (
+          <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+            {sorted.slice(0, 6).map((c) => (
+              <li key={c.name} className="truncate">
+                {formatChannel(c)}
+              </li>
+            ))}
+            {sorted.length > 6 && (
+              <li className="text-xs italic">
+                +{sorted.length - 6} canal(is) adicional(is)…
+              </li>
+            )}
+          </ul>
+        ) : (
+          <p className="text-xs text-muted-foreground">Nenhum canal ativo</p>
+        )}
+      </TooltipContent>
     </Tooltip>
   );
 }
