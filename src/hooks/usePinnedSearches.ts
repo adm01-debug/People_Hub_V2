@@ -426,7 +426,6 @@ export function usePinnedSearches() {
     }
     // Flush imediato: clear é uma ação destrutiva, queremos confirmação rápida no servidor.
     flushPush();
-    }
     return { batchId, count };
   }, []);
 
