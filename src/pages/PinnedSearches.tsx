@@ -33,12 +33,17 @@ import {
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
-import { usePinnedSearches, usePinnedSearchesSyncStatus } from "@/hooks/usePinnedSearches";
+import {
+  usePinnedSearches,
+  usePinnedSearchesSyncStatus,
+  useRemovalHistory,
+} from "@/hooks/usePinnedSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import type { RecentKind } from "@/hooks/useRecentSearches";
 import { PinnedListItem } from "@/components/pinned/PinnedListItem";
 import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilters";
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
+import { RemovalHistoryPanel } from "@/components/pinned/RemovalHistoryPanel";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
 
 const MAX_PINNED = 10;
@@ -61,6 +66,7 @@ function normalize(s: string) {
 export default function PinnedSearches() {
   const { items, unpin, reorder, clear } = usePinnedSearches();
   const sync = usePinnedSearchesSyncStatus();
+  const { restore, restoreOne } = useRemovalHistory();
   const navigate = useNavigate();
   const announce = useAnnounce();
 
@@ -154,14 +160,46 @@ export default function PinnedSearches() {
   };
 
   const handleRemove = (id: string, kind: RecentKind, label: string) => {
-    unpin(id, kind);
+    const batchId = unpin(id, kind);
     announce(`Favorito ${label} removido`);
+    if (batchId) {
+      toast("Favorito removido", {
+        description: label,
+        duration: 5000,
+        action: {
+          label: "Desfazer",
+          onClick: () => {
+            const ok = restoreOne(id, kind);
+            if (ok) {
+              announce(`Favorito ${label} restaurado`);
+              toast.success("Favorito restaurado");
+            }
+          },
+        },
+      });
+    }
   };
 
   const handleClearAll = () => {
-    const n = items.length;
-    clear();
-    announce(`${n} favoritos removidos`);
+    const result = clear();
+    if (!result) return;
+    const { batchId, count } = result;
+    announce(`${count} favoritos removidos`);
+    toast(`${count} ${count === 1 ? "favorito removido" : "favoritos removidos"}`, {
+      duration: 8000,
+      action: {
+        label: "Desfazer tudo",
+        onClick: () => {
+          const restored = restore(batchId);
+          if (restored > 0) {
+            announce(`${restored} favoritos restaurados`);
+            toast.success(
+              `${restored} ${restored === 1 ? "favorito restaurado" : "favoritos restaurados"}`,
+            );
+          }
+        },
+      },
+    });
   };
 
   const openCmdK = () => {
@@ -325,6 +363,8 @@ export default function PinnedSearches() {
             )}
           </CardContent>
         </Card>
+
+        <RemovalHistoryPanel onRestoreAnnounce={(msg) => announce(msg)} />
       </div>
     </AppLayout>
   );

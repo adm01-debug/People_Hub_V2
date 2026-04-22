@@ -4,6 +4,8 @@ import { buildStorageKey, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-key
 
 const STORAGE_KEY = buildStorageKey("pinnedSearches");
 export const MAX_PINNED_ITEMS = 10;
+export const MAX_HISTORY_ENTRIES = 50;
+export const HISTORY_TTL_MS = 5 * 60_000;
 
 export type PinnedSyncStatus = "synced" | "syncing" | "local_only" | "error";
 export type PinnedSyncSource = "local" | "storage-event" | "visibility" | "poll" | null;
@@ -14,6 +16,13 @@ interface SyncState {
   lastSyncSource: PinnedSyncSource;
   /** Monotonic counter — bumped on every notify so consumers can react to repeated events of the same source. */
   tick: number;
+}
+
+export interface RemovedEntry {
+  item: RecentItem;
+  removedAt: number;
+  originalIndex: number;
+  batchId: string;
 }
 
 function validatePinnedArray(data: unknown): RecentItem[] | null {
@@ -78,6 +87,11 @@ let syncState: SyncState = {
 };
 const syncSubscribers = new Set<() => void>();
 
+// In-memory removal buffer (session-scoped, not persisted).
+let removalHistory: RemovedEntry[] = [];
+const historySubscribers = new Set<() => void>();
+let lastHistorySnapshot: RemovedEntry[] = [];
+
 function notify() {
   subscribers.forEach((fn) => fn());
 }
@@ -86,9 +100,36 @@ function notifySync() {
   syncSubscribers.forEach((fn) => fn());
 }
 
+function notifyHistory() {
+  historySubscribers.forEach((fn) => fn());
+}
+
 function setSyncState(patch: Partial<Omit<SyncState, "tick">>) {
   syncState = { ...syncState, ...patch, tick: syncState.tick + 1 };
   notifySync();
+}
+
+function purgeExpired(): boolean {
+  const now = Date.now();
+  const next = removalHistory.filter((e) => now - e.removedAt < HISTORY_TTL_MS);
+  if (next.length === removalHistory.length) return false;
+  removalHistory = next;
+  return true;
+}
+
+function pushHistoryEntries(entries: RemovedEntry[]) {
+  // FIFO: drop oldest if exceeding cap.
+  removalHistory = [...removalHistory, ...entries].slice(-MAX_HISTORY_ENTRIES);
+  // Invalidate snapshot cache so subscribers get a fresh array reference.
+  lastHistorySnapshot = [];
+  notifyHistory();
+}
+
+function generateBatchId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `batch-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function itemsEqual(a: RecentItem[], b: RecentItem[]) {
@@ -178,6 +219,27 @@ function stopPolling() {
   }
 }
 
+// Periodic purge of expired history entries while at least one consumer is subscribed.
+const HISTORY_PURGE_INTERVAL_MS = 60_000;
+let historyPurgeHandle: ReturnType<typeof setInterval> | null = null;
+
+function startHistoryPurge() {
+  if (historyPurgeHandle !== null) return;
+  if (typeof window === "undefined") return;
+  historyPurgeHandle = setInterval(() => {
+    if (purgeExpired()) {
+      lastHistorySnapshot = [];
+      notifyHistory();
+    }
+  }, HISTORY_PURGE_INTERVAL_MS);
+}
+
+function stopHistoryPurge() {
+  if (historyPurgeHandle === null) return;
+  clearInterval(historyPurgeHandle);
+  historyPurgeHandle = null;
+}
+
 // Attach the cross-tab storage listener once at module load so it stays active
 // even when no components are subscribed (e.g. user on a route without GlobalSearch).
 if (typeof window !== "undefined") {
@@ -220,8 +282,39 @@ function subscribeSync(fn: () => void) {
   };
 }
 
+function subscribeHistory(fn: () => void) {
+  if (historySubscribers.size === 0) {
+    startHistoryPurge();
+  }
+  historySubscribers.add(fn);
+  return () => {
+    historySubscribers.delete(fn);
+    if (historySubscribers.size === 0) {
+      stopHistoryPurge();
+    }
+  };
+}
+
 const getSnapshot = () => pinnedState;
 const getSyncSnapshot = () => syncState;
+const getHistorySnapshot = () => {
+  const changed = purgeExpired();
+  if (changed || lastHistorySnapshot.length !== removalHistory.length) {
+    lastHistorySnapshot = [...removalHistory];
+  } else if (lastHistorySnapshot !== removalHistory) {
+    // Reuse cached array reference when contents are identical to keep
+    // useSyncExternalStore from triggering false re-renders.
+    let identical = true;
+    for (let i = 0; i < removalHistory.length; i++) {
+      if (removalHistory[i] !== lastHistorySnapshot[i]) {
+        identical = false;
+        break;
+      }
+    }
+    if (!identical) lastHistorySnapshot = [...removalHistory];
+  }
+  return lastHistorySnapshot;
+};
 
 export function usePinnedSearches() {
   const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
@@ -236,8 +329,16 @@ export function usePinnedSearches() {
     });
   }, []);
 
-  const unpin = useCallback((id: string, kind: RecentKind) => {
+  const unpin = useCallback((id: string, kind: RecentKind): string | undefined => {
+    const idx = pinnedState.findIndex((p) => p.id === id && p.kind === kind);
+    if (idx === -1) return undefined;
+    const removed = pinnedState[idx];
+    const batchId = generateBatchId();
     setPinnedState((prev) => prev.filter((p) => !(p.id === id && p.kind === kind)));
+    pushHistoryEntries([
+      { item: removed, removedAt: Date.now(), originalIndex: idx, batchId },
+    ]);
+    return batchId;
   }, []);
 
   const isPinned = useCallback(
@@ -260,8 +361,19 @@ export function usePinnedSearches() {
     [],
   );
 
-  const clear = useCallback(() => {
+  const clear = useCallback((): { batchId: string; count: number } | undefined => {
+    if (pinnedState.length === 0) return undefined;
+    const batchId = generateBatchId();
+    const now = Date.now();
+    const entries: RemovedEntry[] = pinnedState.map((item, originalIndex) => ({
+      item,
+      removedAt: now,
+      originalIndex,
+      batchId,
+    }));
+    const count = pinnedState.length;
     setPinnedState(() => []);
+    pushHistoryEntries(entries);
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem(STORAGE_KEY);
@@ -269,6 +381,7 @@ export function usePinnedSearches() {
         // ignore
       }
     }
+    return { batchId, count };
   }, []);
 
   return { items, pin, unpin, isPinned, reorder, clear };
@@ -289,4 +402,66 @@ export function usePinnedSearchesSyncStatus() {
     tick: state.tick,
     retry,
   };
+}
+
+/**
+ * Subscribe to the in-memory removal history. Separated from `usePinnedSearches`
+ * to avoid re-rendering the main list when only history entries change.
+ */
+export function useRemovalHistory() {
+  const entries = useSyncExternalStore(subscribeHistory, getHistorySnapshot, getHistorySnapshot);
+
+  const restoreOne = useCallback((id: string, kind: RecentKind): boolean => {
+    const entry = removalHistory.find((e) => e.item.id === id && e.item.kind === kind);
+    if (!entry) return false;
+    if (Date.now() - entry.removedAt >= HISTORY_TTL_MS) return false;
+    let inserted = false;
+    setPinnedState((prev) => {
+      if (prev.some((p) => p.id === id && p.kind === kind)) return prev;
+      if (prev.length >= MAX_PINNED_ITEMS) return prev;
+      const next = [...prev];
+      const insertAt = Math.min(entry.originalIndex, next.length);
+      next.splice(insertAt, 0, entry.item);
+      inserted = true;
+      return next;
+    });
+    removalHistory = removalHistory.filter((e) => !(e.item.id === id && e.item.kind === kind));
+    lastHistorySnapshot = [];
+    notifyHistory();
+    return inserted;
+  }, []);
+
+  const restore = useCallback((batchId: string): number => {
+    const batch = removalHistory.filter(
+      (e) => e.batchId === batchId && Date.now() - e.removedAt < HISTORY_TTL_MS,
+    );
+    if (batch.length === 0) return 0;
+    let restoredCount = 0;
+    setPinnedState((prev) => {
+      const next = [...prev];
+      // Sort by originalIndex ascending so insertions land in the expected order.
+      const sorted = [...batch].sort((a, b) => a.originalIndex - b.originalIndex);
+      for (const entry of sorted) {
+        if (next.some((p) => p.id === entry.item.id && p.kind === entry.item.kind)) continue;
+        if (next.length >= MAX_PINNED_ITEMS) break;
+        const insertAt = Math.min(entry.originalIndex, next.length);
+        next.splice(insertAt, 0, entry.item);
+        restoredCount++;
+      }
+      return next;
+    });
+    removalHistory = removalHistory.filter((e) => e.batchId !== batchId);
+    lastHistorySnapshot = [];
+    notifyHistory();
+    return restoredCount;
+  }, []);
+
+  const clearHistory = useCallback(() => {
+    if (removalHistory.length === 0) return;
+    removalHistory = [];
+    lastHistorySnapshot = [];
+    notifyHistory();
+  }, []);
+
+  return { entries, restore, restoreOne, clearHistory };
 }
