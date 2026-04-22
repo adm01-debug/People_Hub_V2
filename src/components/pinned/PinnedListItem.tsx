@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { recentIconFor } from "@/components/layout/global-search/icons";
 import { highlightMatch } from "./highlightMatch";
+import { PinnedReorderControls } from "./PinnedReorderControls";
 
 const KIND_LABEL: Record<RecentKind, string> = {
   profile: "Pessoa",
@@ -30,6 +31,19 @@ interface PinnedListItemProps {
   item: RecentItem;
   onRemove: (id: string, kind: RecentKind, label: string) => void;
   highlightQuery?: string;
+  /** When true, renders inline reorder buttons and dims the drag handle. */
+  fallbackActive?: boolean;
+  /** Position of this item in the visible list (0-indexed). */
+  index?: number;
+  /** Total visible items in the same list. */
+  total?: number;
+  /** All items in the list — used by reorder controls to resolve neighbors. */
+  items?: RecentItem[];
+  /** Reorder callback wired to the same pipeline as DnD. */
+  onReorder?: (fromId: string, fromKind: RecentKind, toId: string, toKind: RecentKind) => void;
+  /** Notified when the user activates the drag handle (used by sensor-timeout watchdog). */
+  onHandleActivate?: (handleId: string) => void;
+  onHandleRelease?: (handleId: string) => void;
 }
 
 export function PinnedListItem({ item, onRemove, highlightQuery }: PinnedListItemProps) {
