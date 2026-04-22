@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Target, MessageSquare, GraduationCap, PinOff } from "lucide-react";
+import { Target, MessageSquare, GraduationCap, PinOff, Pin } from "lucide-react";
 import {
   CommandGroup,
   CommandItem,
@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/command";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { SearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { usePinnedLimit } from "@/hooks/usePinnedLimit";
 import { PinToggleButton } from "./PinToggleButton";
@@ -20,6 +21,23 @@ function initials(name: string) {
     .slice(0, 2)
     .join("")
     .toUpperCase();
+}
+
+function pinnedItemClass(pinned: boolean) {
+  return pinned ? "bg-primary/5 border-l-2 border-l-primary pl-[6px]" : "";
+}
+
+function PinnedBadge() {
+  return (
+    <span
+      aria-hidden="true"
+      data-testid="pinned-badge"
+      className="ml-2 inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary shrink-0"
+    >
+      <Pin className="h-2.5 w-2.5" />
+      Fixado
+    </span>
+  );
 }
 
 interface ResultsSectionProps {
@@ -59,23 +77,28 @@ export function ResultsSection({
             sublabel: p.job_title ?? undefined,
             path: `/feedback?to=${p.id}`,
           };
+          const pinned = isPinned(item.id, item.kind);
           return (
             <CommandItem
               key={`profile-${p.id}`}
               value={`colaborador ${p.full_name} ${p.job_title ?? ""} ${p.department ?? ""}`}
               onSelect={() => onSelect(item)}
+              className={cn(pinnedItemClass(pinned))}
             >
               <Avatar className="h-6 w-6">
                 {p.avatar_url && <AvatarImage src={p.avatar_url} alt={p.full_name} />}
                 <AvatarFallback className="text-[10px]">{initials(p.full_name)}</AvatarFallback>
               </Avatar>
-              <div className="flex flex-col min-w-0">
-                <span className="truncate text-sm">{p.full_name}</span>
+              <div className="flex flex-col min-w-0 flex-1">
+                <span className="flex items-center min-w-0">
+                  <span className="truncate text-sm">{p.full_name}</span>
+                  {pinned && <PinnedBadge />}
+                </span>
                 {p.job_title && (
                   <span className="truncate text-xs text-muted-foreground">{p.job_title}</span>
                 )}
               </div>
-              <PinToggleButton item={item} pinned={isPinned(item.id, item.kind)} onToggle={onTogglePin} />
+              <PinToggleButton item={item} pinned={pinned} onToggle={onTogglePin} />
             </CommandItem>
           );
         })}
@@ -94,20 +117,25 @@ export function ResultsSection({
             sublabel: `${o.period} · ${o.scope}`,
             path: `/metas?highlight=${o.id}`,
           };
+          const pinned = isPinned(item.id, item.kind);
           return (
             <CommandItem
               key={`obj-${o.id}`}
               value={`objetivo ${o.title} ${o.period} ${o.scope}`}
               onSelect={() => onSelect(item)}
+              className={cn(pinnedItemClass(pinned))}
             >
               <Target className="text-muted-foreground" />
-              <div className="flex flex-col min-w-0">
-                <span className="truncate text-sm">{o.title}</span>
+              <div className="flex flex-col min-w-0 flex-1">
+                <span className="flex items-center min-w-0">
+                  <span className="truncate text-sm">{o.title}</span>
+                  {pinned && <PinnedBadge />}
+                </span>
                 <span className="truncate text-xs text-muted-foreground">
                   {o.period} · {o.scope}
                 </span>
               </div>
-              <PinToggleButton item={item} pinned={isPinned(item.id, item.kind)} onToggle={onTogglePin} />
+              <PinToggleButton item={item} pinned={pinned} onToggle={onTogglePin} />
             </CommandItem>
           );
         })}
@@ -126,20 +154,25 @@ export function ResultsSection({
             sublabel: `${f.from_name ?? "?"} → ${f.to_name ?? "?"} · ${f.type}`,
             path: `/feedback?id=${f.id}`,
           };
+          const pinned = isPinned(item.id, item.kind);
           return (
             <CommandItem
               key={`fb-${f.id}`}
               value={`feedback ${f.message} ${f.from_name ?? ""} ${f.to_name ?? ""} ${f.type}`}
               onSelect={() => onSelect(item)}
+              className={cn(pinnedItemClass(pinned))}
             >
               <MessageSquare className="text-muted-foreground" />
-              <div className="flex flex-col min-w-0">
-                <span className="truncate text-sm">{f.message}</span>
+              <div className="flex flex-col min-w-0 flex-1">
+                <span className="flex items-center min-w-0">
+                  <span className="truncate text-sm">{f.message}</span>
+                  {pinned && <PinnedBadge />}
+                </span>
                 <span className="truncate text-xs text-muted-foreground">
                   {f.from_name ?? "?"} → {f.to_name ?? "?"} · {f.type}
                 </span>
               </div>
-              <PinToggleButton item={item} pinned={isPinned(item.id, item.kind)} onToggle={onTogglePin} />
+              <PinToggleButton item={item} pinned={pinned} onToggle={onTogglePin} />
             </CommandItem>
           );
         })}
@@ -158,21 +191,26 @@ export function ResultsSection({
             sublabel: `${t.type}${t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}`,
             path: `/treinamentos?id=${t.id}`,
           };
+          const pinned = isPinned(item.id, item.kind);
           return (
             <CommandItem
               key={`tr-${t.id}`}
               value={`treinamento ${t.title} ${t.type}`}
               onSelect={() => onSelect(item)}
+              className={cn(pinnedItemClass(pinned))}
             >
               <GraduationCap className="text-muted-foreground" />
-              <div className="flex flex-col min-w-0">
-                <span className="truncate text-sm">{t.title}</span>
+              <div className="flex flex-col min-w-0 flex-1">
+                <span className="flex items-center min-w-0">
+                  <span className="truncate text-sm">{t.title}</span>
+                  {pinned && <PinnedBadge />}
+                </span>
                 <span className="truncate text-xs text-muted-foreground">
                   {t.type}
                   {t.duration_minutes ? ` · ${t.duration_minutes}min` : ""}
                 </span>
               </div>
-              <PinToggleButton item={item} pinned={isPinned(item.id, item.kind)} onToggle={onTogglePin} />
+              <PinToggleButton item={item} pinned={pinned} onToggle={onTogglePin} />
             </CommandItem>
           );
         })}
