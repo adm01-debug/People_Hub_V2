@@ -78,7 +78,17 @@ function scheduleReconnect(
   const state = getState(name);
   if (state.disposed) return;
   if (state.attempts >= MAX_ATTEMPTS) {
-    logger.warn(`[${name}] realtime: max reconnect attempts (${MAX_ATTEMPTS}) reached, giving up`);
+    logger.warn(
+      `[realtime:${name}] max reconnect attempts (${MAX_ATTEMPTS}) reached, giving up`,
+      {
+        channel: name,
+        attempts: state.attempts,
+        maxAttempts: MAX_ATTEMPTS,
+        lastStatus: state.lastStatus,
+        lastError: state.lastError,
+        ageMs: Date.now() - state.createdAt,
+      },
+    );
     return;
   }
   const delay = computeDelay(state.attempts);
@@ -88,7 +98,16 @@ function scheduleReconnect(
     const suppressedNote =
       state.suppressedWarns > 0 ? ` (${state.suppressedWarns} warns suprimidos)` : "";
     logger.info(
-      `[${name}] realtime: reconectando em ${delay}ms (tentativa ${state.attempts}/${MAX_ATTEMPTS})${suppressedNote}`,
+      `[realtime:${name}] reconectando em ${delay}ms (tentativa ${state.attempts}/${MAX_ATTEMPTS})${suppressedNote}`,
+      {
+        channel: name,
+        attempt: state.attempts,
+        maxAttempts: MAX_ATTEMPTS,
+        delayMs: delay,
+        lastStatus: state.lastStatus,
+        lastError: state.lastError,
+        suppressedWarns: state.suppressedWarns,
+      },
     );
     state.lastWarnAt = now;
     state.suppressedWarns = 0;
@@ -139,10 +158,15 @@ function connect(
       const s = getState(name);
       if (s.attempts > 0) {
         logger.info(
-          `[${name}] realtime SUBSCRIBED (após ${s.attempts} tentativa${s.attempts > 1 ? "s" : ""})`,
+          `[realtime:${name}] SUBSCRIBED (após ${s.attempts} tentativa${s.attempts > 1 ? "s" : ""})`,
+          {
+            channel: name,
+            attempts: s.attempts,
+            recoveredAfterMs: s.lastStatusAt ? Date.now() - s.createdAt : null,
+          },
         );
       } else {
-        logger.info(`[${name}] realtime SUBSCRIBED`);
+        logger.info(`[realtime:${name}] SUBSCRIBED`, { channel: name });
       }
       s.attempts = 0;
       s.lastWarnAt = 0;
@@ -155,9 +179,21 @@ function connect(
       if (now - s.lastWarnAt >= WARN_THROTTLE_MS) {
         const suppressedNote =
           s.suppressedWarns > 0 ? ` (${s.suppressedWarns} warns suprimidos)` : "";
+        const errMessage = err?.message ?? (err ? String(err) : null);
+        const errStack = err?.stack ?? new Error("realtime reconnect trace").stack;
         logger.warn(
-          `[${name}] realtime ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})${suppressedNote}`,
-          err,
+          `[realtime:${name}] ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})${suppressedNote}`,
+          {
+            channel: name,
+            status,
+            attempt: nextAttempt,
+            maxAttempts: MAX_ATTEMPTS,
+            errorMessage: errMessage,
+            error: err ?? null,
+            stack: errStack,
+            tables: subscriptions.map((sub) => sub.table),
+            suppressedWarns: s.suppressedWarns,
+          },
         );
         s.lastWarnAt = now;
         s.suppressedWarns = 0;
@@ -172,7 +208,11 @@ function connect(
       }
       scheduleReconnect(name, subscriptions, onStatusChange);
     } else if (status === "CLOSED" && !onStatusChange) {
-      logger.warn(`[${name}] realtime subscribe status:`, status);
+      logger.warn(`[realtime:${name}] subscribe status: CLOSED`, {
+        channel: name,
+        status,
+        attempts: getState(name).attempts,
+      });
     }
 
     if (onStatusChange) {
