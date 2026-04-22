@@ -5,6 +5,7 @@ import {
   Sparkles,
   BookPlus,
   ClipboardList,
+  Settings2,
   type LucideIcon,
 } from "lucide-react";
 import { CommandGroup, CommandItem } from "@/components/ui/command";
