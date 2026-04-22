@@ -49,7 +49,7 @@ export function useSecurityAuditLog(options?: UseSecurityAuditLogOptions) {
   const [entries, setEntries] = useState<SecurityAuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(() => Math.max(1, options?.initialPage ?? 1));
   const [totalCount, setTotalCount] = useState(0);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
