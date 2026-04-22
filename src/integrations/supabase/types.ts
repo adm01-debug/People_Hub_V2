@@ -1019,6 +1019,51 @@ export type Database = {
           },
         ]
       }
+      security_alert_last_fired: {
+        Row: {
+          actor_id: string
+          alert_type: string
+          fired_at: string
+        }
+        Insert: {
+          actor_id: string
+          alert_type: string
+          fired_at?: string
+        }
+        Update: {
+          actor_id?: string
+          alert_type?: string
+          fired_at?: string
+        }
+        Relationships: []
+      }
+      security_alert_settings: {
+        Row: {
+          alert_type: string
+          cooldown_minutes: number
+          threshold: number
+          updated_at: string
+          updated_by: string | null
+          window_minutes: number
+        }
+        Insert: {
+          alert_type: string
+          cooldown_minutes?: number
+          threshold: number
+          updated_at?: string
+          updated_by?: string | null
+          window_minutes: number
+        }
+        Update: {
+          alert_type?: string
+          cooldown_minutes?: number
+          threshold?: number
+          updated_at?: string
+          updated_by?: string | null
+          window_minutes?: number
+        }
+        Relationships: []
+      }
       security_audit_log: {
         Row: {
           action: string
@@ -1747,6 +1792,28 @@ export type Database = {
           out_duration_ms: number
           out_table_name: string
         }[]
+      }
+      update_security_alert_settings: {
+        Args: {
+          _alert_type: string
+          _cooldown_minutes: number
+          _threshold: number
+          _window_minutes: number
+        }
+        Returns: {
+          alert_type: string
+          cooldown_minutes: number
+          threshold: number
+          updated_at: string
+          updated_by: string | null
+          window_minutes: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "security_alert_settings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
