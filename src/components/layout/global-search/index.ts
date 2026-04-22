@@ -4,6 +4,7 @@ export { ResultsSection } from "./ResultsSection";
 export { SortablePinnedRow } from "./SortablePinnedRow";
 export { PinToggleButton } from "./PinToggleButton";
 export { RecentsSection } from "./RecentsSection";
+export { UndoBanner } from "./UndoBanner";
 export { recentIconFor } from "./icons";
 export { buildPinnableMap, normalizeValue, commandValues } from "./buildPinnableMap";
 export type { PinnableItem } from "./types";

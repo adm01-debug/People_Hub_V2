@@ -18,10 +18,13 @@ import {
   RecentsSection,
   QuickCommandsList,
   ResultsSection,
+  UndoBanner,
   buildPinnableMap,
   normalizeValue,
   type PinnableItem,
 } from "./global-search";
+import { usePinnedUndoStack, describeUndo, describeMutation } from "@/hooks/usePinnedUndoStack";
+import { toast } from "sonner";
 
 function getShortcutLabel() {
   if (typeof navigator === "undefined") return "Ctrl K";
