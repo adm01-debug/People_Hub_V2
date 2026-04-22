@@ -434,6 +434,17 @@ if (typeof window !== "undefined") {
         setSyncState({ status: "local_only", lastSyncedAt: null, lastSyncSource: null });
       }
     },
+    onPersistentFailure: () => {
+      // 5 retries esgotados — comunica ao usuário sem perder dados locais.
+      toast.error(
+        "Não foi possível sincronizar seus favoritos com o servidor.",
+        {
+          description:
+            "Tentaremos novamente quando você fizer outra ação ou reabrir a página.",
+          duration: 8000,
+        },
+      );
+    },
   });
 }
 
