@@ -118,7 +118,7 @@ function SortableShortcutCard({
       )}
       <Link
         to={item.path}
-        aria-label={`Abrir ${item.label} (favorito ${index + 1} de ${total}). Use Alt+Seta para cima ou para baixo para reordenar, Alt+Home para mover ao topo, Alt+End para o final.`}
+        aria-label={`Abrir ${item.label}`}
         aria-describedby="dashboard-pinned-instructions"
         aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Home Alt+End"
         onKeyDown={(e) => {
