@@ -93,10 +93,11 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
         }}
         onMouseDown={(e) => e.stopPropagation()}
         aria-label={`Reordenar ${item.label}`}
+        title={`Reordenar ${item.label}`}
         className={cn(
           "absolute left-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground/70",
           "cursor-grab active:cursor-grabbing hover:bg-muted hover:text-foreground",
-          "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity",
+          "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         )}
       >
