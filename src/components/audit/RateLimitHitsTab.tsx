@@ -153,14 +153,72 @@ export function RateLimitHitsTab() {
     return Number.isInteger(p) && p >= 1 ? p : 1;
   })();
 
-  const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [period, setPeriod] = useState<RateLimitHitsPeriod>(initialPeriod);
-  const [type, setType] = useState<string>("all");
-  const [sinceOverride, setSinceOverride] = useState<string | null>(initialSinceOverride);
+  type RLFilters = {
+    searchInput: string;
+    period: RateLimitHitsPeriod;
+    type: string;
+    sinceOverride: string | null;
+  };
+  const RL_DEFAULTS: RLFilters = { searchInput: "", period: "all", type: "all", sinceOverride: null };
+  const validateRL = useCallback((raw: unknown): RLFilters | null => {
+    if (!raw || typeof raw !== "object") return null;
+    const r = raw as Record<string, unknown>;
+    const periodOk = (VALID_PERIODS as string[]).includes(r.period as string)
+      ? (r.period as RateLimitHitsPeriod)
+      : "all";
+    return {
+      searchInput: typeof r.searchInput === "string" ? r.searchInput : "",
+      period: periodOk,
+      type: typeof r.type === "string" ? r.type : "all",
+      sinceOverride: typeof r.sinceOverride === "string" ? r.sinceOverride : null,
+    };
+  }, []);
+
+  const {
+    values: rlFilters,
+    setValues: setRLFilters,
+    restore: restoreRLFilters,
+  } = useViewPreferences<RLFilters>("rate-limit-hits:filters", RL_DEFAULTS, validateRL);
+
+  // URL alert deep-links take precedence on first mount.
+  const initialEffectivePeriod = (initialSinceOverride || searchParams.get("period")) ? initialPeriod : rlFilters.period;
+  const initialEffectiveSince = initialSinceOverride ?? rlFilters.sinceOverride;
+
+  const [searchInput, setSearchInputState] = useState(rlFilters.searchInput);
+  const [debouncedSearch, setDebouncedSearch] = useState(rlFilters.searchInput.trim());
+  const [period, setPeriodState] = useState<RateLimitHitsPeriod>(initialEffectivePeriod);
+  const [type, setTypeState] = useState<string>(rlFilters.type);
+  const [sinceOverride, setSinceOverrideState] = useState<string | null>(initialEffectiveSince);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
   const [sort, setSort] = useState<SortKey>("recent");
   const [pageSize, setPageSizeState] = useState<PageSize>(initialPageSize);
+
+  const setSearchInput = (v: string) => {
+    setSearchInputState(v);
+    setRLFilters((p) => ({ ...p, searchInput: v }));
+  };
+  const setPeriod = (v: RateLimitHitsPeriod) => {
+    setPeriodState(v);
+    setRLFilters((p) => ({ ...p, period: v }));
+  };
+  const setType = (v: string) => {
+    setTypeState(v);
+    setRLFilters((p) => ({ ...p, type: v }));
+  };
+  const setSinceOverride = (v: string | null) => {
+    setSinceOverrideState(v);
+    setRLFilters((p) => ({ ...p, sinceOverride: v }));
+  };
+
+  // Pull cross-device changes back into local component state.
+  useEffect(() => {
+    setSearchInputState(rlFilters.searchInput);
+    setPeriodState(rlFilters.period);
+    setTypeState(rlFilters.type);
+    setSinceOverrideState(rlFilters.sinceOverride);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rlFilters]);
+
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
   useEffect(() => {
