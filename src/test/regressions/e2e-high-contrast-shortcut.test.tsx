@@ -125,9 +125,15 @@ describe.each(ROUTES)("E2E: Alt+Shift+H em $name", ({ path, Page }) => {
     expect(document.documentElement.classList.contains("hc")).toBe(false);
     document.body.removeChild(textarea);
 
-    // Caso 2: contentEditable.
+    // Caso 2: contentEditable. JSDOM não computa `isContentEditable` a partir
+    // do atributo, então definimos a propriedade diretamente para refletir o
+    // que o navegador real faria com `contenteditable="true"`.
     const div = document.createElement("div");
     div.setAttribute("contenteditable", "true");
+    Object.defineProperty(div, "isContentEditable", {
+      configurable: true,
+      get: () => true,
+    });
     div.tabIndex = 0;
     document.body.appendChild(div);
     div.focus();
