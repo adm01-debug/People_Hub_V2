@@ -1,86 +1,96 @@
 
 
-## Repro documentado do erro Recharts Radar no Dashboard
+## Toasts e indicadores de sincronização para Buscas Fixadas
 
 ### Diagnóstico
 
-O Radar do Dashboard é renderizado em `src/pages/Dashboard.tsx` (seção "Competências") e consome `competencies` de `useDashboard()`. O erro histórico do Recharts (`Invariant failed: Specifying a(n) angleAxisId requires a corresponding angleAxisId on the targeted graphical component Radar`) acontece quando a identidade de tipo de `PolarAngleAxis`/`PolarRadiusAxis` é quebrada (ex.: wrapping em `forwardRef`).
+- `usePinnedSearches.ts` é puramente `localStorage` + storage events + polling de 2s. **Não existe backend de sincronização.**
+- `SyncStatusBadge` já suporta 4 estados (`synced`, `syncing`, `local_only`, `error`), mas em `PinnedSearches.tsx` está hardcoded como `status="local_only"`.
+- Hoje, a única "sincronização" é cross-tab via `storage` event + polling. Quando isso acontece, o usuário vê a lista mudar sem feedback nenhum.
 
-Estado atual:
-- `PerformanceRadarChart` importa eixos direto de `recharts` ✅
-- `recharts-fixes.tsx` só wrappa `CartesianGrid`/`PolarGrid` ✅
-- ESLint bloqueia wrappers de eixos ✅
-- Diagnóstico dev-only emite warn + trace se eixos sumirem ✅
-- Teste `radar-axes.test.tsx` cobre `PerformanceRadarChart` standalone + `Avaliacao.tsx`
-
-**Lacuna identificada:** não existe repro reproduzível e documentado da rota Dashboard. Se o bug reaparecer (ex.: mudança no `recharts-fixes` que escapa do ESLint via path relativo, ou regressão em minor version do Recharts), não há roteiro para validar a correção rapidamente.
+Como não há backend real, vou tratar **"sincronização" como o canal cross-tab/cross-context existente** — que é a única forma real de "atualizado de fora" hoje. Quando backend de sync chegar, a infraestrutura de toasts/badge fica pronta para reusar.
 
 ### Solução
 
-Adicionar repro em duas camadas:
+Introduzir um **gerenciador de status de sync** dentro de `usePinnedSearches`, expondo:
 
-**1. Documentação operacional** (`docs/repro-radar-axes.md`): roteiro passo-a-passo do repro manual via UI do Dashboard, incluindo:
-- Rota exata: `/` (Dashboard) e `/avaliacao`
-- Seção: card "Competências" no Dashboard, gráfico radar em Avaliacao
-- Como forçar o bug em dev (instruções para temporariamente wrappear `PolarAngleAxis` em `forwardRef` no `recharts-fixes.tsx` e observar o invariant)
-- Como confirmar a correção: ESLint deve bloquear, teste `radar-axes.test.tsx` deve falhar, console dev deve emitir o warn `[PerformanceRadarChart] Radar montado sem eixos esperados`
-- Sinais visuais esperados: `EmptyState` "Sem dados suficientes" se `competencies.length < 3`, radar normal caso contrário
+- `syncStatus: 'synced' | 'syncing' | 'local_only' | 'error'`
+- `lastSyncedAt: number | null`
+- `lastSyncSource: 'local' | 'storage-event' | 'visibility' | 'poll' | null`
 
-**2. Teste de regressão da rota Dashboard** (`src/test/regressions/dashboard-radar-axes.test.tsx`): novo teste que renderiza `Dashboard` completo via `renderWithProviders`, mocka `useDashboard` para retornar `competencies` válidas (≥3 itens) e falha se `console.error/warn` mencionar `angleAxisId`, `radiusAxisId` ou `Invariant failed`. Complementa o `radar-axes.test.tsx` existente (que cobre `PerformanceRadarChart` standalone e `Avaliacao.tsx`) cobrindo agora especificamente o caminho do Dashboard.
+Eventos que disparam transições:
+
+1. **Mudança detectada via `storage` event** (outra aba) → `syncing` por 400ms → `synced` + `lastSyncedAt = Date.now()` + toast `"Favoritos atualizados em outra aba"`.
+2. **Mudança detectada via `visibilitychange`** (volta de aba oculta com diff) → mesma flow, toast `"Favoritos atualizados"`.
+3. **Mudança detectada via polling** (extensão/private mode) → mesma flow, toast `"Favoritos sincronizados"`.
+4. **Falha em `writeStorage`** (quota, privacy mode) → `error` + toast destrutivo `"Erro ao salvar favoritos"` com ação "Tentar novamente".
+5. **Mutação local própria** (`pin`/`unpin`/`reorder`/`clear`) → não dispara toast (o usuário já viu a ação) mas atualiza `lastSyncedAt`.
 
 ### Mudanças
 
-**Novo: `docs/repro-radar-axes.md`**
+**Modificado: `src/hooks/usePinnedSearches.ts`**
 
-Conteúdo:
-- Histórico do bug (1 parágrafo: `forwardRef` em axis quebra identidade de tipo).
-- Repro passo-a-passo (como forçar localmente, como reverter).
-- Como confirmar correção (3 sinais: ESLint, teste, console dev).
-- Onde os guards estão (links para `eslint.config.js`, `recharts-fixes.tsx`, `PerformanceRadarChart.tsx`, `radar-axes.test.tsx`).
-- Critérios de "verde": todos os 4 guards ativos.
+1. Adicionar estado de sync no module-singleton: `syncState = { status, lastSyncedAt, lastSyncSource }`.
+2. Adicionar `syncSubscribers` set + `getSyncSnapshot` + `subscribeSync` (separado da lista de items para evitar re-renders cascata).
+3. Em `refreshFromStorage(source)`: receber argumento de origem; se houve diff, marcar `syncing` → após próximo tick, marcar `synced` com timestamp e source.
+4. Em `writeStorage`: try/catch já existe; no catch, setar `syncState.status = 'error'` e notificar.
+5. Em mutações locais bem-sucedidas: atualizar `lastSyncedAt` mas **não** mexer em status (continua `local_only` por padrão até backend existir).
+6. Exportar novo hook `usePinnedSearchesSyncStatus()` que usa `useSyncExternalStore` no `syncSubscribers` — retorna `{ status, lastSyncedAt, lastSyncSource, retry }`.
+7. `retry()`: re-tenta `writeStorage(pinnedState)` e, se ok, volta status para `synced`/`local_only`.
 
-**Novo: `src/test/regressions/dashboard-radar-axes.test.tsx`**
+**Modificado: `src/pages/PinnedSearches.tsx`**
 
-Estrutura:
-- Mock de `useDashboard` retornando shape mínimo válido com `competencies` de 3+ itens (subjects: Liderança, Comunicação, Técnico).
-- Mock de `useAuth` (via `src/test/mocks/auth.tsx`).
-- Mock de `supabase` (via `src/test/mocks/supabase.ts`) — necessário porque outros componentes do Dashboard (PinnedShortcuts) podem chamar.
-- Espia `console.error` e `console.warn` antes do render.
-- Renderiza `<Dashboard />` via `renderWithProviders`.
-- Aguarda render do radar (`findByRole('article')` ou seletor SVG).
-- Asserção: nenhuma chamada de `console.error/warn` contém `angleAxisId`, `radiusAxisId` ou `Invariant failed`.
-- Cleanup dos spies.
+1. Substituir `<SyncStatusBadge status="local_only" />` por consumo real de `usePinnedSearchesSyncStatus()`.
+2. Adicionar `useEffect` que escuta mudanças de `lastSyncSource` para disparar `toast()` (sonner) com mensagem contextual:
+   - `storage-event` → `toast("Favoritos atualizados em outra aba")` (info, ícone Cloud).
+   - `visibility` → `toast("Favoritos atualizados")` (info).
+   - `poll` → `toast("Favoritos sincronizados")` (info, sutil — só se diff real).
+   - `error` → `toast.error("Erro ao salvar favoritos", { action: { label: "Tentar novamente", onClick: retry } })`.
+3. Guard: pular toast no primeiro mount (evitar toast no F5) — usar ref `hasMountedRef`.
+4. Throttle/debounce: ignorar toasts se último toast foi <1s atrás (evitar spam em polling).
+5. Indicador inline "Atualizado há Xs" abaixo do badge — já suportado pelo `SyncStatusBadge` via `lastSyncedAt` prop.
+6. Anunciar via `useAnnounce` para SR ("Favoritos atualizados em outra aba").
+
+**Modificado: `src/components/pinned/SyncStatusBadge.tsx`**
+
+- Sem mudança de API; apenas garantir que `lastSyncedAt` é exibido no tooltip (já faz).
+- Pequeno ajuste: para status `synced` recém-disparado, mostrar label `"Atualizado agora"` se `Date.now() - lastSyncedAt < 5000`, senão `"Sincronizado"`. Atualizar a cada 30s via timer interno.
 
 ### Critérios de sucesso
 
-- `docs/repro-radar-axes.md` existe e é referenciado por `radar-axes.test.tsx` (comentário no topo) e por `recharts-fixes.tsx` (comentário existente que já fala do invariant pode linkar).
-- `src/test/regressions/dashboard-radar-axes.test.tsx` passa no estado atual (sem warn/error de axis).
-- Workflow `regressions.yml` continua verde.
-- Teste novo aparece no output de `npm test` e cobre o caminho `Dashboard → PerformanceRadarChart`.
-- Sem mudanças em código de produção; sem novo deps.
-- Se alguém wrappear `PolarAngleAxis` futuramente burlando ESLint, o teste novo (Dashboard) E o teste existente (Avaliacao + standalone) falham — defesa em profundidade.
+- Abrir 2 abas no `/buscas-fixadas`, fixar item na aba A → aba B mostra toast `"Favoritos atualizados em outra aba"` + badge muda para `syncing` → `synced` + label `"Atualizado agora"`.
+- Tooltip do badge mostra "há Xs" e atualiza com o tempo.
+- Forçar quota error (mock dev) → toast destrutivo com ação "Tentar novamente"; clicar resolve.
+- Refresh (F5) → nenhum toast disparado.
+- Polling detectando diff (extension scenario) → toast disparado uma vez, não em loop.
+- Mutações locais (pin/unpin/reorder) → sem toast, mas `lastSyncedAt` atualiza.
+- Anúncios SR via `useAnnounce` para cada transição.
+- Sem novo deps; sonner já usado no projeto.
+- Sem regressão em `useNotifications` ou outros hooks.
 
 ### Detalhes técnicos
 
-- Usar `vi.mock` para `@/hooks/useDashboard` retornando shape estável (KPIs zerados, arrays vazios exceto `competencies`).
-- Usar `renderWithProviders` (já existe em `src/test/utils/renderWithProviders.tsx`) para Router + Auth + QueryClient.
-- Asserção segue padrão de `radar-axes.test.tsx`: regex `/(angleAxisId|radiusAxisId|Invariant failed)/i` aplicado ao primeiro arg de cada call do spy.
-- `findByRole` com timeout default da RTL é suficiente — Recharts monta sincronamente em jsdom para esse caso.
-- Não importa o conteúdo visual do SVG (jsdom não calcula layout) — o que importa é que o `<RadarChart>` foi montado sem invariant.
+- Separar `syncSubscribers` de `subscribers` (lista) evita re-render do componente toda vez que badge muda timestamp.
+- Throttle de 1s: ref `lastToastAtRef.current`; comparar antes de chamar `toast()`.
+- `lastSyncSource` é setado dentro de `refreshFromStorage(source)` — propaga para o hook consumer via `useSyncExternalStore`.
+- `useEffect` do toast deve depender de `[lastSyncedAt, lastSyncSource, status]` — mas só dispara se `lastSyncSource !== null && lastSyncSource !== 'local'`.
+- `setTimeout` de 400ms para transição `syncing → synced` dá feedback visual sem ser invasivo.
+- Timer de 30s no `SyncStatusBadge` para refrescar label "Atualizado agora" → "há Xs" usa `useEffect` + `setInterval`, cleanup no unmount.
 
 ### Arquivos
 
-**Novos:**
-- `docs/repro-radar-axes.md` — roteiro de repro + critérios de "verde".
-- `src/test/regressions/dashboard-radar-axes.test.tsx` — teste de regressão da rota Dashboard.
+**Modificados:**
+- `src/hooks/usePinnedSearches.ts` — adicionar sync state singleton, `usePinnedSearchesSyncStatus` hook, propagar `source` em `refreshFromStorage`, capturar erros de write como `error` status.
+- `src/pages/PinnedSearches.tsx` — consumir status real, disparar toasts (sonner) + announce via `useAnnounce`, guard de primeiro mount, throttle de 1s.
+- `src/components/pinned/SyncStatusBadge.tsx` — label dinâmica `"Atualizado agora"` para sync recente, timer interno para refresh.
 
-**Sem mudanças em:** `Dashboard.tsx`, `PerformanceRadarChart.tsx`, `useDashboard.ts`, `recharts-fixes.tsx`, `eslint.config.js`, `radar-axes.test.tsx` existente, `vitest.config.ts`, workflows CI.
+**Sem mudanças em:** `useRecentSearches`, `storage-keys`, `GlobalSearch`, testes existentes (que continuam válidos pois API pública do hook só ganha export adicional).
 
 ### Fora de escopo
 
-- Cobrir `Avaliacao.tsx` no teste novo — já coberto por `radar-axes.test.tsx`.
-- Mock E2E (Playwright) abrindo o Dashboard real no browser — desnecessário; jsdom + spy de console é suficiente para detectar invariant.
-- Documentação genérica de "como debugar Recharts" — escopo é o bug específico do Radar.
-- Adicionar screenshot do bug em `docs/` — texto + steps são auto-contidos.
-- Centralizar a regex `/(angleAxisId|radiusAxisId|Invariant failed)/i` em util compartilhado entre os 2 testes — duplicação trivial; refatorar quando aparecer 3º caso.
+- Implementar backend real de sync (Supabase table + realtime) — requer decisão de produto sobre multi-device e conflito; quando vier, basta plugar em `setPinnedState` para chamar API e usar status `syncing/synced/error` reais.
+- Toasts para mutações locais (pin/unpin) — UI já reflete a mudança imediatamente.
+- Histórico de sync / log persistente — overkill.
+- Configuração de toggle "ativar/desativar toasts de sync" — adicionar se virar ruído.
+- Notificação push quando outra sessão alterar — dependeria do backend real.
 
