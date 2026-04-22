@@ -543,8 +543,8 @@ export function RateLimitHitsTab() {
                     </PaginationItem>
                   </PaginationContent>
                 </Pagination>
-              </div>
-            )}
+              )}
+            </div>
           </TooltipProvider>
         )}
       </CardContent>
