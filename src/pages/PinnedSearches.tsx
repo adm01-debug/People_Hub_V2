@@ -88,6 +88,8 @@ export default function PinnedSearches() {
 
   const [filter, setFilter] = useState<FilterKind>("all");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Toast guard: suppress on initial mount (e.g. F5) and throttle to 1/s.
   const hasMountedRef = useRef(false);
@@ -160,10 +162,53 @@ export default function PinnedSearches() {
     });
   }, [items, filter, query]);
 
-  const filteredIds = useMemo(() => filtered.map((it) => `${it.kind}:${it.id}`), [filtered]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+
+  // Reset para página 1 quando filtro/busca muda.
+  useEffect(() => {
+    setPage(1);
+  }, [filter, query]);
+
+  // Clamp se a lista encolheu (ex.: remoção da última página).
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  // Atalho `/` para focar a busca.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== "/") return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const tag = target.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
+  const paginated = useMemo(
+    () => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [filtered, page],
+  );
+  const paginatedIds = useMemo(
+    () => paginated.map((it) => `${it.kind}:${it.id}`),
+    [paginated],
+  );
+  const rangeStart = filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * PAGE_SIZE, filtered.length);
   const announcements = useMemo(
-    () => buildPinnedDndAnnouncements(filtered, announce),
-    [filtered, announce],
+    () => buildPinnedDndAnnouncements(paginated, announce),
+    [paginated, announce],
   );
 
   const handleDragEnd = (event: DragEndEvent) => {
