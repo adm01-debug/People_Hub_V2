@@ -1,183 +1,160 @@
 
 
-## Persistência confiável de favoritos (pin/unpin/reorder) entre reloads
+## Reordenação por teclado dos fixados no Cmd+K com anúncios LiveAnnouncer
 
 ### Objetivo
 
-Garantir que toda mutação de favoritos — pin, unpin e reorder via drag-and-drop ou botões de teclado — seja persistida de forma resiliente em **localStorage** (offline-first) e **backend** (`user_pinned_searches` via RPC `replace_user_pinned`), sem perda em reload, sem condições de corrida entre tabs/devices, e com diagnóstico claro quando algo falhar.
+Permitir reordenar itens fixados no Cmd+K usando apenas teclado, com atalhos intuitivos (Alt+setas/Home/End) e anúncios completos via LiveAnnouncer para usuários de leitor de tela. Endurecer o suporte existente, fechando lacunas e cobrindo todos os modos de interação.
 
 ### Estado atual (auditoria)
 
-Já existe boa parte da infraestrutura — este plano endurece pontos frágeis identificados:
-
 **O que já funciona:**
-- `usePinnedSearches.ts`: singleton em memória + escrita em `localStorage[hr:pinned-searches:v1]` com envelope versionado (`wrapEnvelope`/`unwrapEnvelope`).
-- `serverSync.ts`: push debounced (500ms) via RPC `replace_user_pinned`, fetch inicial ao login, canal Realtime por user para cross-device, echo guard de 1500ms.
-- Sync cross-tab via `storage` event (testado em `pinned-cross-tab-storage-sync.test.ts`).
-- Migração inicial localStorage → server (one-shot por user com flag).
-- Dedup defensivo (idempotência do `pin()`).
+- `GlobalSearch.tsx` já tem handler global para `Alt+↑/↓/Home/End` que detecta o item pinned selecionado pela cmdk e chama `reorder(...)`. Coberto por `GlobalSearch.keyboard-reorder.test.tsx`.
+- `dndA11y.ts` define announcements DnD (drag start/over/end/cancel) integrados ao LiveAnnouncer global via `useAnnounce`.
+- `PinnedSection.tsx` instancia `KeyboardSensor` do `@dnd-kit/core` com `sortableKeyboardCoordinates`, permitindo modo "DnD por teclado" no handle (Tab→Space→setas→Space).
+- `PinnedReorderControls.tsx` (componente botões "↑/↓") existe e é renderizado em modo `srOnly` quando DnD está disponível, e visível quando `fallbackActive`.
+- `pinnedScreenReaderInstructions` em PT-BR já documenta o fluxo do KeyboardSensor.
 
-**Pontos frágeis a endurecer:**
+**Lacunas identificadas:**
 
-1. **Reorder via DnD não chama `schedulePush` explicitamente em todos os caminhos**. `setPinnedState` (usado por `reorder`) escreve no localStorage mas o push ao servidor depende do effect que observa o singleton. Verificar: se a aba fechar/recarregar dentro dos 500ms de debounce, o push é perdido — reload mostra ordem antiga via fetch inicial do servidor.
-
-2. **Sem flush no `beforeunload`/`pagehide`**. Mutação rápida + reload imediato → push pendente é descartado.
-
-3. **Sem retry em falha de RPC**. Se `replace_user_pinned` falha (rede, 5xx), o status vai para `error` e fica lá. Próxima mutação tenta de novo, mas se o usuário sair antes, a mutação é perdida no servidor (local fica correto, mas próxima sessão em outro device não vê).
-
-4. **Sem indicador visual claro de "salvando"/"salvo"/"erro"**. `SyncStatusBadge` existe mas pode não estar visível em todos os contextos (Cmd+K, Dashboard `PinnedShortcuts`, página `/configuracoes/favoritos`).
-
-5. **Reload durante DnD ativo**: se o usuário recarrega no meio de um drag (raro mas possível), o `onDragEnd` nunca dispara — sem perda de dados (estado original mantido), mas vale documentar.
-
-6. **Server fetch inicial sobrescreve mutações locais não-pushed**. Cenário: aba A mutou e fechou antes do debounce; aba B abre e faz fetch — vê estado antigo do servidor — sobrescreve localStorage de A. Este é o **bug crítico** a corrigir.
+1. **Handler `Alt+seta` no GlobalSearch usa apenas `announce()` direto**, mas a mensagem não inclui posição "de N" no `Alt+Home`/`Alt+End` (só posição final, sem origem). Inconsistente com `dndA11y` (que diz "movido para posição X de N").
+2. **Sem anúncio de "no-op" para `Alt+↑` no topo / `Alt+↓` no fim**. Usuário SR pressiona e nada é anunciado — silêncio confuso. Hoje os testes garantem que é silencioso, mas isso degrada UX. Plano: anunciar `"<label> já está na primeira posição"` / `"...última posição"` em modo polite.
+3. **Sem atalho dedicado para "iniciar modo de reordenação por teclado" sem usar mouse no handle**. Hoje o KeyboardSensor exige Tab até o handle (button com aria-label) e Space — funciona, mas o anúncio inicial só dispara quando o drag começa de fato. Não há instrução proativa quando o foco entra no item pinned. Plano: instrução curta no `aria-describedby` da row pinned.
+4. **`PinnedReorderControls` em modo srOnly**: os botões ↑/↓ existem, mas o `aria-label` não inclui posição atual ("Mover Bruno Lima para cima" sem dizer "de posição 2"). Anúncio após click usa `announce` mas sem indicar nova posição.
+5. **`Alt+Shift+↑/↓` para mover múltiplos passos** (ex.: 5 posições) — não pedido explicitamente, mas natural. Deixar fora de escopo; manter implementação só com 1 passo + Home/End.
+6. **Falta atalho documentado em `KeyboardShortcutsDialog`**: o diálogo de atalhos não menciona `Alt+↑/↓/Home/End` para reordenação no Cmd+K. Usuários não descobrem a feature.
+7. **Quando reordenação ocorre via KeyboardSensor (DnD interno)**, `dndA11y.onDragEnd` anuncia. Mas se ocorrer via handler `Alt+seta` direto, mensagens podem se confundir (não há DnD ativo). Garantir que mensagens são consistentes em PT-BR e contém label + nova posição + total.
 
 ### Solução
 
-**1. Flush imediato no `beforeunload`/`pagehide`**
+**1. Endurecer handler `Alt+setas` em `GlobalSearch.tsx`**
 
-Em `src/hooks/pinned/serverSync.ts`, adicionar listener global registrado em `startServerSync`:
+- Manter detecção do item pinned selecionado via `[cmdk-item][data-value^="fixado "][data-selected="true"]`.
+- Para `Alt+↑/↓`:
+  - Se já está no topo/fim (no-op): `announce(`<label> já está na ${posição} posição.`, "polite")` em vez de silêncio absoluto.
+  - Se mutação ocorre: já chama `reorder()`; após, anunciar mensagem unificada `"<label> movido para posição N de M."` (já está; manter formato).
+- Para `Alt+Home/End`:
+  - Anúncio incluir "movido da posição X para a posição Y de M".
+- Garantir `event.preventDefault()` em todos os ramos para não navegar lista cmdk.
 
-```ts
-window.addEventListener("pagehide", () => {
-  if (pushTimer && pendingItems) {
-    // Cancela debounce e usa sendBeacon para push síncrono
-    clearTimeout(pushTimer);
-    flushPushSync(pendingItems);
-  }
-});
-```
+**2. Melhorar `PinnedReorderControls.tsx`**
 
-`flushPushSync`: usa `navigator.sendBeacon` para POST ao endpoint REST do PostgREST do RPC (`/rest/v1/rpc/replace_user_pinned`) com `apikey` + `Authorization: Bearer ${token}` headers. Beacon é fire-and-forget e sobrevive ao unload.
+- `aria-label` dos botões ↑/↓ passar a incluir posição atual e total: `"Mover Bruno Lima para cima (atualmente 2 de 5)"`.
+- Após click, anunciar via `useAnnounce`: `"Bruno Lima movido para posição 1 de 5."` (consistente com handler de teclado e DnD).
+- Adicionar `Home`/`End` virtuais como botões "Mover para o topo" / "Mover para o fim" quando o item não estiver na ponta correspondente — apenas em modo `fallbackActive` (visível). No modo `srOnly` (DnD ativo), manter apenas ↑/↓ para não poluir SR.
 
-Fallback para browsers sem `sendBeacon`: `fetch` com `keepalive: true`.
+**3. Instrução proativa no foco do item pinned**
 
-**2. Detectar mutações pendentes vs. servidor no fetch inicial**
+- Em `SortablePinnedRow.tsx`: adicionar `aria-describedby` referenciando um `<span id="pinned-row-instructions" className="sr-only">` montado uma vez no `PinnedSection` com texto: `"Pressione Alt+seta para cima ou para baixo para reordenar. Alt+Home para mover ao topo, Alt+End para o fim."`.
+- O elemento de instruções é único por seção (não duplicado por linha) e referenciado por todas as rows via mesmo `id`.
 
-Adicionar marcador `pendingMutationAt` em localStorage ao agendar push:
-- Chave: `hr:pinned-searches:pending:v1` (timestamp).
-- Limpa ao receber `synced` do servidor.
+**4. Anúncio consistente: helper centralizado**
 
-No `fetchAndApply("server")` inicial:
-- Se `pendingMutationAt` existe e é mais novo que o `updated_at` máximo do servidor: **NÃO** aplicar dados do servidor; em vez disso, fazer push imediato dos dados locais.
-- Caso contrário: aplicar normal.
+- Criar `src/components/pinned/pinnedReorderAnnounce.ts` com:
+  ```ts
+  export function announceReorderResult(
+    announce: AnnounceFn,
+    label: string,
+    newIndex: number,
+    total: number,
+    oldIndex?: number,
+  ): void
+  ```
+- Mensagem: `"<label> movido${oldIndex != null ? ` da posição ${oldIndex+1}` : ""} para posição ${newIndex+1} de ${total}."`
+- Usado por: handler `Alt+setas` no GlobalSearch, `PinnedReorderControls` (botões), e `dndA11y.onDragEnd` (substitui texto inline).
+- Mensagem de no-op: `announceReorderNoOp(announce, label, position, total, edge: "first" | "last")` → `"<label> já está na primeira posição."` / `"...última posição."`.
 
-Isso resolve o cenário "aba A mutou e fechou, aba B abre e sobrescreveria".
+**5. Documentar atalhos em `KeyboardShortcutsDialog`**
 
-**3. Retry com backoff exponencial em falhas de push**
+- Adicionar nova seção "Reordenar fixados (Cmd+K)" com:
+  - `Alt+↑` / `Alt+↓` — mover item selecionado uma posição.
+  - `Alt+Home` / `Alt+End` — mover para o topo / fim.
+  - `Tab → Espaço → setas → Espaço` — modo arrastar via teclado (drag-and-drop).
+  - `Esc` — cancelar arraste em andamento.
 
-Em `pushNow`: ao receber `error`:
-- Agendar retry com backoff: 1s, 2s, 4s, 8s, 16s (max 5 tentativas).
-- Status vira `syncing` durante tentativas, `error` apenas após esgotar.
-- Manter `pendingItems` até sucesso.
-- Limpar retry agendado se uma nova mutação chegar (debounce reinicia o ciclo).
+**6. Endurecer `dndA11y.ts`**
 
-**4. Indicador de status visível**
-
-- Garantir `SyncStatusBadge` renderizado no header do `CommandDialog` (Cmd+K) quando há pin context — já existe componente, conferir se está montado.
-- Adicionar mesmo badge no `PinnedShortcuts.tsx` (Dashboard) próximo ao título "Meus favoritos".
-- Estados: `idle` (sem badge), `syncing` (spinner + "Salvando…"), `synced` (check verde por 1.5s, depois some), `error` (alerta vermelho + tooltip "Falha ao sincronizar. Suas mudanças estão salvas localmente; tentaremos de novo em breve.").
-
-**5. Garantir push em todos os caminhos de mutação**
-
-Auditar `usePinnedSearches.ts` e confirmar que `schedulePush(snapshot)` é chamado após:
-- `pin(item)`
-- `unpin(id, kind)`
-- `reorder(fromIndex, toIndex)` (DnD)
-- `clear()` (já chama `flushPush()`)
-- `restore(snapshot)` (do undo stack)
-
-Centralizar via wrapper `setPinnedState(updater, options?: { skipPush?: boolean })` que:
-1. Aplica updater.
-2. Persiste em localStorage (envelope).
-3. Atualiza `pendingMutationAt`.
-4. Chama `schedulePush(newState)` (a menos que `skipPush`, usado por `applyRemote` para evitar eco).
-
-**6. Recuperação após falha persistente**
-
-Se após 5 retries o push continua falhando:
-- Status `error` permanece.
-- Toast informativo: `"Não foi possível sincronizar seus favoritos com o servidor. Tentaremos novamente quando você fizer outra ação ou reabrir a página."`
-- Próxima mutação OU próximo `onAuthStateChange`/foco da janela tenta de novo.
-- Adicionar listener `window.addEventListener("focus", ...)` que chama `flushPush()` se houver `pendingItems`.
-
-**7. DnD: garantir snapshot final no `onDragEnd`**
-
-Em componentes que usam DnD (`PinnedSection.tsx`, `PinnedShortcuts.tsx` se aplicável):
-- `onDragEnd` chama `reorder(...)` que via `setPinnedState` agenda push.
-- Já está correto via fluxo atual; teste de regressão garante.
+- Refatorar `onDragEnd` para usar `announceReorderResult` (não duplicar string).
+- `onDragOver`: manter formato atual ("movido para posição X de N") — também via helper.
+- `onDragCancel`: já usa "assertive"; manter.
 
 ### Mudanças
 
 **Modificados:**
 
-- `src/hooks/pinned/serverSync.ts`:
-  - Adicionar `pendingMutationAt` em localStorage ao `schedulePush`; limpar ao `synced`.
-  - `fetchAndApply("server")` inicial: comparar `pendingMutationAt` com `updated_at` máximo do servidor; se local é mais novo, push em vez de pull.
-  - Retry com backoff exponencial em `pushNow` (max 5 tentativas).
-  - Listener `pagehide` que dispara `flushPushSync` via `navigator.sendBeacon`.
-  - Listener `focus` na window para retomar push pendente.
-  - Nova função `flushPushSync(items)` usando sendBeacon/keepalive.
+- `src/components/layout/GlobalSearch.tsx`:
+  - No handler `Alt+setas`: incluir `oldIndex` na mensagem; tratar no-op com anúncio polite (não mais silencioso).
+  - Importar e usar `announceReorderResult` / `announceReorderNoOp`.
+  - **Atenção**: ajustar testes existentes em `GlobalSearch.keyboard-reorder.test.tsx` que esperam `expect(announceMock).not.toHaveBeenCalled()` no caso de no-op — agora deve esperar a mensagem nova. Atualizar assertions.
 
-- `src/hooks/usePinnedSearches.ts`:
-  - Centralizar mutações via `setPinnedState` wrapper que sempre persiste + agenda push.
-  - Escrever marker `pendingMutationAt` em localStorage junto com a lista.
-  - Garantir `schedulePush` chamado em `pin`, `unpin`, `reorder`, `restore`.
+- `src/components/pinned/PinnedReorderControls.tsx`:
+  - `aria-label` mais descritivo (inclui posição atual / total).
+  - Adicionar botões "Mover ao topo" / "Mover ao fim" no modo `fallbackActive` (visível).
+  - Usar `announceReorderResult` após click.
 
-- `src/components/pinned/SyncStatusBadge.tsx`:
-  - Adicionar variante para erro persistente (após retries esgotarem) com tooltip explicativo.
-  - Estados `syncing` / `synced` / `error` claramente diferenciados.
+- `src/components/pinned/dndA11y.ts`:
+  - Usar `announceReorderResult` no `onDragEnd` para mensagem unificada.
+  - Manter `onDragStart`/`onDragOver`/`onDragCancel` mas centralizar formatação via helpers.
 
-- `src/components/dashboard/PinnedShortcuts.tsx`:
-  - Renderizar `SyncStatusBadge` no header da seção "Meus favoritos".
+- `src/components/layout/global-search/SortablePinnedRow.tsx`:
+  - Adicionar `aria-describedby="pinned-row-instructions"` no CommandItem.
 
 - `src/components/layout/global-search/PinnedSection.tsx`:
-  - Renderizar `SyncStatusBadge` no header da seção pinned no Cmd+K (se ainda não estiver).
+  - Renderizar `<span id="pinned-row-instructions" className="sr-only">…</span>` uma vez (após o `CommandGroup heading`, antes da lista).
+
+- `src/components/layout/KeyboardShortcutsDialog.tsx`:
+  - Adicionar seção "Reordenar fixados (Cmd+K)" com os atalhos listados.
 
 **Novos:**
 
-- `src/lib/pendingMutationMarker.ts`:
-  - Helpers `setPendingMarker()`, `clearPendingMarker()`, `getPendingMarker()`.
-  - Chave: `hr:pinned-searches:pending:v1`.
-  - Adicionar entrada no `STORAGE_KEYS` em `src/lib/storage-keys.ts`.
+- `src/components/pinned/pinnedReorderAnnounce.ts`:
+  - Helpers `announceReorderResult` e `announceReorderNoOp`.
+  - Mensagens em PT-BR; cobertos por testes unitários.
 
-- `src/test/regressions/pinned-persistence-survives-reload.test.tsx`:
-  - Cenário 1: mutação local + simular `pagehide` antes do debounce → `sendBeacon` chamado com payload correto.
-  - Cenário 2: mutação local pendente + outra aba faz fetch inicial → fetch detecta `pendingMutationAt` mais novo, push local prevalece.
-  - Cenário 3: push falha 3x → 3 retries com backoff (1s, 2s, 4s) — verificar via `vi.useFakeTimers`.
-  - Cenário 4: push falha 5x → status `error`, toast disparado, `pendingItems` mantido.
-  - Cenário 5: window `focus` event → se `pendingItems` existe, dispara push.
-  - Cenário 6: reorder via API simulada (`reorder(0, 2)`) → localStorage atualizado E `schedulePush` chamado.
-  - Cenário 7: reload (re-import do módulo) com localStorage populado e flag `pendingMutationAt` recente → singleton inicializa com dados locais, NÃO sobrescreve com fetch.
+- `src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts`:
+  - Cenário 1: `announceReorderResult(announce, "Ana", 0, 3)` → `"Ana movido para posição 1 de 3."`.
+  - Cenário 2: idem com `oldIndex=2` → `"Ana movido da posição 3 para posição 1 de 3."`.
+  - Cenário 3: `announceReorderNoOp(..., "first")` → `"Ana já está na primeira posição."`.
+  - Cenário 4: idem com `"last"` → `"Ana já está na última posição."`.
 
-- `src/test/regressions/pinned-dnd-reorder-persists.test.tsx`:
-  - Simular `onDragEnd` em `PinnedSection` → estado atualizado, localStorage refletido, `schedulePush` chamado.
-  - Re-importar módulo (simulando reload) → ordem nova preservada.
+- `src/test/regressions/cmdk-keyboard-reorder-announce.test.tsx`:
+  - Cenário 1: `Alt+↑` no topo → anúncio "já está na primeira posição" (polite).
+  - Cenário 2: `Alt+↓` no fim → anúncio "já está na última posição".
+  - Cenário 3: `Alt+Home` no item 3 (de 3) → anúncio "movido da posição 3 para posição 1 de 3".
+  - Cenário 4: click no botão `↑` em `PinnedReorderControls` → `reorder` chamado + anúncio com nova posição.
+  - Cenário 5: aria-describedby presente em row pinned aponta para `pinned-row-instructions` montado.
+  - Cenário 6: `KeyboardShortcutsDialog` exibe a seção "Reordenar fixados".
+
+**Testes a atualizar:**
+
+- `src/components/layout/__tests__/GlobalSearch.keyboard-reorder.test.tsx`:
+  - Cenários "Alt+↑ no primeiro" / "Alt+↓ no último" passam de `expect(announceMock).not.toHaveBeenCalled()` para `expect(announceMock).toHaveBeenCalledWith(/já está na (primeira|última) posição/)`.
+  - Reorder ainda **não** é chamado (mantém `expect(reorderMock).not.toHaveBeenCalled()`).
 
 ### Critérios de sucesso
 
-- Pin/unpin/reorder sempre persistem em localStorage **e** agendam push ao servidor.
-- Reload imediato após mutação rápida não perde a mutação (graças ao `pagehide` + sendBeacon).
-- Aba A muta e fecha; aba B abre — vê o estado correto (push imediato no `pagehide` OU detecção de `pendingMutationAt` na aba B).
-- Falhas transientes de rede são retryadas automaticamente com backoff.
-- Usuário tem feedback visual do estado da sincronização.
-- Falha persistente é comunicada sem perder dados locais.
-- Sem regressão em: `pinned-cross-tab-storage-sync`, `pinned-cross-device-sync`, `pinned-undo`, `dashboard-pinned-order-sync`, `dashboard-pinned-keyboard-nav`, `pinned-no-duplicate`.
+- `Alt+↑/↓/Home/End` reordena fixados no Cmd+K com anúncio claro contendo label, nova posição e total.
+- No-op (já está no topo/fim) gera anúncio explicativo em vez de silêncio.
+- Botões inline (`PinnedReorderControls`) têm `aria-label` informativo e anunciam após click.
+- Foco em row pinned anuncia instrução de reordenação via `aria-describedby`.
+- `KeyboardShortcutsDialog` documenta os atalhos.
+- DnD via mouse, KeyboardSensor (Space+setas) e Alt+setas usam o **mesmo** formato de mensagem.
+- Sem regressão em: `GlobalSearch.test`, `GlobalSearch.first-pin-focus`, `pinned-undo`, `pinned-cross-tab-storage-sync`, `dashboard-pinned-keyboard-nav`.
+- Novos testes passam.
 
 ### Detalhes técnicos
 
-- **Por que `sendBeacon` no `pagehide`**: único mecanismo confiável durante unload; `fetch` síncrono está descontinuado e `fetch keepalive` tem suporte parcial.
-- **Por que `pagehide` em vez de `beforeunload`**: `pagehide` cobre BFCache (back/forward) e funciona em mobile (iOS Safari não dispara `beforeunload` confiavelmente).
-- **Por que `pendingMutationAt` separado do envelope**: evita reescrever a lista inteira só para marcar pendente; também sobrevive a `unwrapEnvelope` falhar (defesa em profundidade).
-- **Por que comparar com `updated_at` máximo do servidor**: se servidor foi mais novo (outro device pushed depois), é o autoritativo. Se local é mais novo, local ganha. Política "last-write-wins por timestamp" — apropriada para preferências pessoais.
-- **Por que backoff exponencial 1-2-4-8-16s**: padrão de indústria; equilibra recuperação rápida (1s) com não-saturar servidor em outage (16s no fim).
-- **Por que limitar a 5 retries**: 1+2+4+8+16 = 31s. Após isso, problema provavelmente persistente; melhor dar feedback ao usuário e esperar próxima ação.
-- **Por que listener de `focus`**: usuário voltando à aba é boa hora pra retomar push (provavelmente rede voltou se estava offline).
+- **Por que centralizar mensagens em um helper**: três caminhos (Alt+seta, botões inline, dnd-kit) precisam falar a mesma língua para SR. Divergência confunde usuários.
+- **Por que anunciar no-op em vez de silenciar**: silêncio é interpretado como "tecla não funcionou" pelo SR; anúncio explica o porquê.
+- **Por que `aria-describedby` único por seção (não por row)**: instruções são idênticas para todos os itens; duplicar IDs é inválido. Compartilhar via mesmo `id` é padrão WAI-ARIA.
+- **Por que não Alt+Shift+setas multi-step**: aumenta superfície de bug; `Home`/`End` cobre o uso de "ir para extremo" que é o caso principal.
+- **Por que adicionar botões "ao topo"/"ao fim" só no modo fallback visível**: no modo srOnly, esses controles inflariam a leitura. Para SR avançado, `Alt+Home/End` resolve.
+- **Por que ajustar testes existentes em vez de criar novos para os mesmos cenários**: o comportamento muda intencionalmente (silêncio → anúncio); manter os testes atualizados evita falsos positivos.
 
 ### Fora de escopo
 
-- Migrar para CRDT/OT para merge real entre devices simultâneos — overkill para favoritos pessoais; LWW é suficiente.
-- Histórico de versões dos favoritos no servidor — não pedido.
-- Sync de outras preferências (`pinnedLimit`, ordem de colunas etc.) — escopo deste pedido é favoritos.
-- Constraint UNIQUE em `(user_id, kind, item_id)` no banco — útil mas independente; já há dedup no cliente.
-- Indicador de "última sincronização há X minutos" — over-design para o caso comum.
+- Reordenação por teclado fora do Cmd+K (página `/configuracoes/favoritos` e `PinnedShortcuts` no Dashboard) — pode ser próximo plano se houver demanda.
+- `Alt+Shift+setas` para multi-step.
+- Animação de "deslocamento visual" durante reordenação por teclado — DnD-kit já dá feedback visual via `transform`; replicar para `Alt+seta` seria custoso.
+- Configuração de modificador (Alt vs Ctrl) por preferência — Alt já é convenção (Trello, Notion).
 
