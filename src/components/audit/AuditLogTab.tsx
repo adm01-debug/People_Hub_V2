@@ -282,14 +282,15 @@ export function AuditLogTab() {
     );
   }, [page, setSearchParams]);
 
-  const hasActiveFilters =
-    actionFilter !== "all" ||
-    actorEmail !== "" ||
-    targetUserId !== "" ||
-    targetTable !== "all" ||
-    targetIdSearch !== "" ||
-    !!dateFrom ||
-    !!dateTo;
+  const activeFilterCount =
+    (actionFilter !== "all" ? 1 : 0) +
+    (actorEmail !== "" ? 1 : 0) +
+    (targetUserId !== "" ? 1 : 0) +
+    (targetTable !== "all" ? 1 : 0) +
+    (targetIdSearch !== "" ? 1 : 0) +
+    (dateFrom ? 1 : 0) +
+    (dateTo ? 1 : 0);
+  const hasActiveFilters = activeFilterCount > 0;
 
   const clearFilters = () => {
     setActionFilter("all");
