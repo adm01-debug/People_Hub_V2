@@ -164,16 +164,15 @@ export function GlobalSearch() {
       unpin(item.id, item.kind);
     } else {
       if (pinnedItems.length >= pinnedLimit) {
-        toast.warning(
-          `Limite de ${pinnedLimit} fixados atingido. Desafixe um item para liberar espaço.`,
-          {
-            duration: 5000,
-            action: {
-              label: "Gerenciar",
-              onClick: goManagePinned,
-            },
+        const message = `Limite de ${pinnedLimit} fixados atingido. Desafixe um item para liberar espaço.`;
+        announce(message, "assertive");
+        toast.warning(message, {
+          duration: 5000,
+          action: {
+            label: "Gerenciar",
+            onClick: goManagePinned,
           },
-        );
+        });
         return;
       }
       pin(item);
