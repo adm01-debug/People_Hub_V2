@@ -45,8 +45,13 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
   );
 
   const announceSuccess = useCallback(
-    (message: string) => {
-      setTimeout(() => announce(message, "assertive"), 120);
+    (message: string, delayMs: number = 120) => {
+      const ms = Math.max(0, delayMs);
+      if (ms === 0) {
+        announce(message, "assertive");
+        return;
+      }
+      setTimeout(() => announce(message, "assertive"), ms);
     },
     [announce],
   );
