@@ -25,6 +25,7 @@ export function PinToggleButton({ item, pinned, onToggle }: PinToggleButtonProps
         pinned && "text-primary",
       )}
       aria-label={pinned ? "Desafixar do Cmd+K" : "Fixar no Cmd+K"}
+      title={pinned ? "Desafixar do Cmd+K" : "Fixar no Cmd+K"}
       aria-pressed={pinned}
     >
       <Icon className="h-3.5 w-3.5" />
