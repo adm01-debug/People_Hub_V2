@@ -330,7 +330,30 @@ export function AuditLogTab() {
     setTargetUserId("");
     setTargetTable("all");
     setTargetIdSearch("");
+    // Also clear burst-related URL params
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("actor");
+        next.delete("from");
+        next.delete("to");
+        next.delete("highlight");
+        return next;
+      },
+      { replace: true },
+    );
   };
+
+  // Scroll to first highlighted row on mount
+  const firstHighlightRef = useRef<HTMLTableRowElement | null>(null);
+  const didScrollRef = useRef(false);
+  useEffect(() => {
+    if (didScrollRef.current) return;
+    if (highlightIds.size === 0) return;
+    if (!firstHighlightRef.current) return;
+    firstHighlightRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    didScrollRef.current = true;
+  }, [highlightIds, entries]);
 
   if (!isAdmin) {
     return (
