@@ -475,6 +475,9 @@ export function AuditLogTab() {
                   <p className="font-mono break-all">{selected.target_id ?? "—"}</p>
                 </div>
               </div>
+
+              <ChangeSummary oldData={selected.old_data} newData={selected.new_data} />
+
               <div className="grid gap-3 md:grid-cols-2">
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-1">Antes</p>
