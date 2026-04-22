@@ -137,7 +137,7 @@ function connect(
       if (now - s.lastWarnAt >= WARN_THROTTLE_MS) {
         const suppressedNote =
           s.suppressedWarns > 0 ? ` (${s.suppressedWarns} warns suprimidos)` : "";
-        console.warn(
+        logger.warn(
           `[${name}] realtime ${status}, reconectando (tentativa ${nextAttempt}/${MAX_ATTEMPTS})${suppressedNote}`,
           err,
         );
@@ -154,7 +154,7 @@ function connect(
       }
       scheduleReconnect(name, subscriptions, onStatusChange);
     } else if (status === "CLOSED" && !onStatusChange) {
-      console.warn(`[${name}] realtime subscribe status:`, status);
+      logger.warn(`[${name}] realtime subscribe status:`, status);
     }
 
     if (onStatusChange) {
