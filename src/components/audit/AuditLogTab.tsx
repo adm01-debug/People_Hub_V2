@@ -227,10 +227,34 @@ function useDebounced<T>(value: T, delay = 300): T {
 }
 
 export function AuditLogTab() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Read URL params (deep link from burst alerts)
+  const urlActor = searchParams.get("actor");
+  const urlFrom = searchParams.get("from");
+  const urlTo = searchParams.get("to");
+  const urlHighlight = searchParams.get("highlight");
+
+  const highlightIds = useMemo(() => {
+    if (!urlHighlight) return new Set<string>();
+    return new Set(
+      urlHighlight
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    );
+  }, [urlHighlight]);
+
+  const fromBurst = !!(urlActor || urlFrom || urlTo || urlHighlight);
+
   const [actionFilter, setActionFilter] = useState<string>("all");
-  const [actorEmail, setActorEmail] = useState("");
-  const [dateFrom, setDateFrom] = useState<Date | undefined>();
-  const [dateTo, setDateTo] = useState<Date | undefined>();
+  const [actorEmail, setActorEmail] = useState(urlActor ?? "");
+  const [dateFrom, setDateFrom] = useState<Date | undefined>(
+    urlFrom ? new Date(urlFrom) : undefined,
+  );
+  const [dateTo, setDateTo] = useState<Date | undefined>(
+    urlTo ? new Date(urlTo) : undefined,
+  );
   const [targetUserId, setTargetUserId] = useState("");
   const [targetTable, setTargetTable] = useState<string>("all");
   const [targetIdSearch, setTargetIdSearch] = useState("");
@@ -240,8 +264,6 @@ export function AuditLogTab() {
   const debouncedTargetUser = useDebounced(targetUserId, 300);
   const debouncedTargetId = useDebounced(targetIdSearch, 300);
 
-  const [searchParams, setSearchParams] = useSearchParams();
-
   // Hydrate initial page from URL once on mount.
   const initialPage = useMemo(() => {
     const raw = searchParams.get("auditPage");
@@ -249,6 +271,14 @@ export function AuditLogTab() {
     return Number.isFinite(n) && n >= 1 ? n : 1;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // For burst deep links, use raw ISO strings (don't snap to start/endOfDay)
+  const dateFromIso = fromBurst && urlFrom
+    ? urlFrom
+    : dateFrom ? startOfDay(dateFrom).toISOString() : null;
+  const dateToIso = fromBurst && urlTo
+    ? urlTo
+    : dateTo ? endOfDay(dateTo).toISOString() : null;
 
   const hookOptions = useMemo(
     () => ({
@@ -258,11 +288,11 @@ export function AuditLogTab() {
       targetTable: targetTable === "all" ? null : targetTable,
       targetIdSearch: debouncedTargetId.trim() || null,
       targetUserSearch: debouncedTargetUser.trim() || null,
-      dateFrom: dateFrom ? startOfDay(dateFrom).toISOString() : null,
-      dateTo: dateTo ? endOfDay(dateTo).toISOString() : null,
+      dateFrom: dateFromIso,
+      dateTo: dateToIso,
       initialPage,
     }),
-    [actionFilter, debouncedActor, targetTable, debouncedTargetId, debouncedTargetUser, dateFrom, dateTo, initialPage],
+    [actionFilter, debouncedActor, targetTable, debouncedTargetId, debouncedTargetUser, dateFromIso, dateToIso, initialPage],
   );
 
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
