@@ -29,7 +29,9 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
 
   const handleToggleHighContrast = () => {
     toggleHighContrast();
-    announce(`Alto contraste ${!highContrast ? "ativado" : "desativado"}`);
+    // Use assertive so the state change is announced immediately, matching
+    // the keyboard shortcut and FAB fallback for consistent SR behavior.
+    announce(`Alto contraste ${!highContrast ? "ativado" : "desativado"}`, "assertive");
   };
 
   const themeLabel =
