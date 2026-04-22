@@ -455,29 +455,66 @@ export default function PinnedSearches() {
               </div>
             ) : (
               <>
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={handleDragEnd}
-                  accessibility={{
-                    announcements,
-                    screenReaderInstructions: pinnedScreenReaderInstructions,
-                  }}
-                >
-                  <SortableContext items={paginatedIds} strategy={verticalListSortingStrategy}>
-                    <ul className="space-y-2" aria-label="Lista de buscas fixadas">
-                      {paginated.map((item) => (
+                {fallback.fallbackActive && (
+                  <DndFallbackBanner source={fallback.source} onDisable={fallback.disableFallback} />
+                )}
+                <DndErrorBoundary
+                  onError={() => fallback.enableFallback("error")}
+                  fallback={(reset) => (
+                    <ul className="space-y-2" aria-label="Lista de buscas fixadas (modo botões)">
+                      {paginated.map((item, idx) => (
                         <li key={`${item.kind}:${item.id}`}>
                           <PinnedListItem
                             item={item}
                             onRemove={handleRemove}
                             highlightQuery={query}
+                            fallbackActive
+                            index={idx}
+                            total={paginated.length}
+                            items={paginated}
+                            onReorder={(fromId, fromKind, toId, toKind) => {
+                              reorder(fromId, fromKind, toId, toKind);
+                              // Allow user to retry DnD on next render once they explicitly dismiss.
+                              void reset;
+                            }}
                           />
                         </li>
                       ))}
                     </ul>
-                  </SortableContext>
-                </DndContext>
+                  )}
+                >
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                    onDragCancel={handleDragCancel}
+                    accessibility={{
+                      announcements,
+                      screenReaderInstructions: pinnedScreenReaderInstructions,
+                    }}
+                  >
+                    <SortableContext items={paginatedIds} strategy={verticalListSortingStrategy}>
+                      <ul className="space-y-2" aria-label="Lista de buscas fixadas">
+                        {paginated.map((item, idx) => (
+                          <li key={`${item.kind}:${item.id}`}>
+                            <PinnedListItem
+                              item={item}
+                              onRemove={handleRemove}
+                              highlightQuery={query}
+                              fallbackActive={fallback.fallbackActive}
+                              index={idx}
+                              total={paginated.length}
+                              items={paginated}
+                              onReorder={reorder}
+                              onHandleActivate={fallback.recordHandleActivation}
+                              onHandleRelease={fallback.clearHandleActivation}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </SortableContext>
+                  </DndContext>
+                </DndErrorBoundary>
 
                 {totalPages > 1 && (
                   <Pagination className="pt-2">
