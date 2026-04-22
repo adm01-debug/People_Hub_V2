@@ -366,14 +366,67 @@ export function getRealtimeDebugMetrics(): Record<string, RealtimeDebugMetric> {
   return out;
 }
 
+/**
+ * Força a reconexão imediata de um canal: cancela o backoff pendente, derruba
+ * o canal atual e cria um novo com as mesmas subscrições. Retorna `true` se
+ * conseguiu reconectar, `false` se o canal não está registrado.
+ *
+ * Útil para botão "Tentar reconectar" em toast/UI sem reload.
+ */
+export function forceReconnectChannel(name: string): boolean {
+  const state = reconnectState.get(name);
+  if (!state || !state.subscriptions) return false;
+
+  // Cancela timer pendente
+  if (state.timer) {
+    clearTimeout(state.timer);
+    state.timer = null;
+  }
+  state.attempts = 0;
+  state.lastWarnAt = 0;
+  state.suppressedWarns = 0;
+
+  // Derruba canal atual sem disparar dispose interceptor
+  if (state.channel) {
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (state.channel as any).unsubscribe?.();
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const subs = state.subscriptions;
+  const cb = state.onStatusChange ?? undefined;
+  logger.info(`[realtime:${name}] reconexão forçada via API`, { channel: name });
+  connect(name, subs, cb);
+  return true;
+}
+
+/**
+ * Reconecta todos os canais ativos. Retorna o número de canais que foram
+ * efetivamente reconectados.
+ */
+export function forceReconnectAll(): number {
+  let count = 0;
+  for (const name of Array.from(reconnectState.keys())) {
+    if (forceReconnectChannel(name)) count++;
+  }
+  return count;
+}
+
 // Expor no window para inspeção rápida via DevTools em produção.
 if (typeof window !== "undefined") {
   const w = window as unknown as {
     __realtimeStatus?: typeof getRealtimeChannelStatus;
     __realtimeStatusAll?: typeof getAllRealtimeChannelStatuses;
     __realtimeDebug?: typeof getRealtimeDebugMetrics;
+    __realtimeReconnect?: typeof forceReconnectAll;
+    __realtimeReconnectChannel?: typeof forceReconnectChannel;
   };
   w.__realtimeStatus = getRealtimeChannelStatus;
   w.__realtimeStatusAll = getAllRealtimeChannelStatuses;
   w.__realtimeDebug = getRealtimeDebugMetrics;
+  w.__realtimeReconnect = forceReconnectAll;
+  w.__realtimeReconnectChannel = forceReconnectChannel;
 }
