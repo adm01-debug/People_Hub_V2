@@ -1,96 +1,124 @@
 
 
-## Alerta de burst de ações sensíveis (5+ em <10min pelo mesmo ator) + testes automatizados
+## Configuração do alerta burst (limiar, janela, cooldown) via painel admin
 
-### Diagnóstico
+### Visão geral
 
-Não existe hoje nenhum alerta no sistema disparado por volume de ações sensíveis do mesmo ator. O `security_audit_log` já registra os eventos sensíveis (`role_granted`, `role_revoked`, `feedback_deleted`, `profile_updated_by_other`) via triggers `SECURITY DEFINER`, mas ninguém olha esse stream em tempo real.
+Hoje os parâmetros do alerta de burst (`threshold=5`, `window_minutes=10`, dedupe interno de 60s na `notify_user`) estão hardcoded em 3 lugares: edge function `notify-sensitive-action-bursts`, RPC `get_recent_sensitive_action_bursts`, e RPC `notify_sensitive_action_burst`. Esta entrega substitui os valores fixos por uma configuração persistida e editável por admin, incluindo um **cooldown explícito** (intervalo mínimo entre dois alertas para o mesmo ator).
 
-Esta entrega adiciona o alerta E os testes que validam exatamente o gatilho "5+ ações sensíveis do mesmo ator em <10 minutos".
+### Arquitetura
 
-### Implementação em 3 camadas
+1. **Tabela `security_alert_settings`** (singleton: 1 linha por `alert_type`) com `threshold`, `window_minutes`, `cooldown_minutes`.
+2. **RPCs leem da tabela** se parâmetros não forem passados (mantém compat com testes que passam valores explícitos).
+3. **Edge function lê os settings** antes de chamar a detecção, em vez de constantes hardcoded.
+4. **UI nova** em `/configuracoes?tab=audit` permite admin editar os 3 valores.
 
-#### 1. Migração SQL — função de detecção e disparo
+### 1. Migração SQL
 
-**`get_recent_sensitive_action_bursts(_window_minutes int default 10, _threshold int default 5)`** — SECURITY DEFINER, admin-only. Retorna `actor_id, actor_email, actor_name, action_count, distinct_actions, first_at, last_at` para cada ator que tenha ≥ `_threshold` linhas em `security_audit_log` cuja `action IN ('role_granted','role_revoked','feedback_deleted','profile_updated_by_other')` nos últimos `_window_minutes`. Usado pela edge function E pelos testes.
+**Tabela `public.security_alert_settings`**:
+- `alert_type text primary key` (default `'sensitive_action_burst'`)
+- `threshold int not null check (threshold >= 2 and threshold <= 100)`
+- `window_minutes int not null check (window_minutes >= 1 and window_minutes <= 1440)`
+- `cooldown_minutes int not null default 30 check (cooldown_minutes >= 0 and cooldown_minutes <= 1440)`
+- `updated_at timestamptz not null default now()`
+- `updated_by uuid` (snapshot do admin que mudou)
+- Trigger `set_updated_at` para refrescar `updated_at`.
+- Seed: `INSERT (alert_type, threshold, window_minutes, cooldown_minutes) VALUES ('sensitive_action_burst', 5, 10, 30)`.
 
-**`SENSITIVE_ACTIONS` constante** — array fixo dentro da função, documentado em comentário; mudanças passam por migração.
+**RLS**:
+- SELECT: `has_role(auth.uid(), 'admin')`.
+- UPDATE: `has_role(auth.uid(), 'admin')` com `with check` igual.
+- Sem INSERT/DELETE direto (linha vem do seed; novos tipos via migração).
 
-**Índice composto `idx_sec_audit_actor_action_created` em `(actor_id, action, created_at DESC)`** — torna o GROUP BY por ator dentro da janela barato em volumes grandes.
+**Atualiza RPCs existentes**:
 
-**`notify_sensitive_action_burst(_actor_id uuid, _count int, _window_minutes int)`** — SECURITY DEFINER. Notifica todos os admins via `notify_user(... type='system', title='⚠ Atividade sensível anômala detectada', message=...)`. Dedupe natural pelos 60s da própria `notify_user`.
+- `get_recent_sensitive_action_bursts(_window_minutes int default null, _threshold int default null)`:
+  - Se `_window_minutes IS NULL` → lê de `security_alert_settings WHERE alert_type='sensitive_action_burst'`.
+  - Mesmo para `_threshold`.
+  - Mantém assinatura compatível com testes Deno (que passam 10/5 explícitos).
 
-#### 2. Edge function `notify-sensitive-action-bursts`
+- `notify_sensitive_action_burst(_actor_id uuid, _count int, _window_minutes int)`:
+  - Lê `cooldown_minutes` da tabela.
+  - **Antes** de inserir em `security_alerts` e notificar admins, verifica: existe `security_alerts` para `(actor_id=_actor_id, alert_type='sensitive_action_burst')` com `created_at >= now() - interval '<cooldown> minutes'`?
+  - Se sim → retorna `0` (sem inserir, sem notificar). Se não → procede normalmente.
+  - Substitui o dedupe implícito de 60s da `notify_user` por um cooldown explícito e configurável.
 
-Cron-protegida (`x-cron-secret` ou Bearer SERVICE_ROLE_KEY). Roda a cada 5 minutos:
-1. Chama `get_recent_sensitive_action_bursts(10, 5)`.
-2. Para cada ator retornado, chama `notify_sensitive_action_burst(actor_id, count, 10)`.
-3. Retorna `{ bursts_detected, admins_notified, errors }`.
+**RPC nova `update_security_alert_settings(_alert_type, _threshold, _window_minutes, _cooldown_minutes)`** SECURITY DEFINER admin-only:
+- Validações redundantes às `CHECK` constraints (mensagens amigáveis em PT-BR).
+- `UPDATE … SET updated_by = auth.uid(), updated_at = now() …`.
+- Registra em `security_audit_log` (`action='alert_settings_updated'`, `old_data`, `new_data`) — útil para a aba Auditoria.
+- Retorna a linha atualizada.
 
-Cron schedule via migração: `*/5 * * * *`.
+### 2. Edge function `notify-sensitive-action-bursts`
 
-#### 3. Testes automatizados (a entrega central do pedido)
+Mudança mínima: chama `get_recent_sensitive_action_bursts()` **sem argumentos** para usar os settings. Para o `_window_minutes` passado a `notify_sensitive_action_burst`, lê a tabela uma vez no início da execução e propaga o valor (consistente para todos os atores no mesmo run).
 
-**`supabase/functions/notify-sensitive-action-bursts/index.test.ts`** (Deno, com `dotenv/load.ts`):
+Logs incluem `{ threshold, window_minutes, cooldown_minutes }` para diagnóstico.
 
-Cada teste cria seu próprio ator-fixture (UUID gerado), insere linhas direto em `security_audit_log` via service role com `created_at` controlado, executa a edge function, e verifica notificações criadas. Cleanup ao final por `actor_id`.
+Os 10 testes Deno continuam passando porque ainda passam `_window_minutes`/`_threshold` explícitos via `seedAuditEvents`. Adicionamos T11 verificando: alterar settings para `threshold=3` faz a função disparar com 3 ações; T12 verifica que cooldown=30min bloqueia segunda execução em <30min.
 
-Casos cobertos (cobertura 100% do critério):
+### 3. Front-end
 
-| # | Cenário | Setup | Esperado |
-|---|---|---|---|
-| T1 | Boundary inferior — 4 ações em 5 min | 4 inserts `role_granted` em `now()-5min..now()` | **Não dispara** (count < 5) |
-| T2 | Limite exato — 5 ações em 5 min | 5 inserts variados em janela de 5 min | **Dispara** uma notificação por admin |
-| T3 | Acima do limite — 7 ações em 8 min | 7 inserts em 8 min | **Dispara** com `count=7` na mensagem |
-| T4 | Fora da janela — 5 ações em 15 min | 3 em `now()-12min` + 2 em `now()-2min` | **Não dispara** (só 2 dentro de 10min) |
-| T5 | Atores diferentes — 3+3 em 5 min | 3 do ator A + 3 do ator B | **Não dispara** (nenhum atinge 5 isoladamente) |
-| T6 | Ações não-sensíveis ignoradas | 5 linhas com `action='something_else'` | **Não dispara** (filtro por whitelist) |
-| T7 | Boundary superior da janela — 5 ações em exatamente 10min | 5 em `now()-9min59s..now()` | **Dispara** (inclusivo) |
-| T8 | Borda da janela exclui — 5 ações entre `now()-11min..now()-10min1s` | tudo fora | **Não dispara** |
-| T9 | Auth — chamada sem secret | sem header | **401** |
-| T10 | Idempotência — 2 execuções consecutivas com mesmo burst | rodar 2x em <60s | Apenas 1 notificação criada (dedupe da `notify_user`) |
+**Hook novo `src/hooks/useSecurityAlertSettings.ts`**:
+- `settings`, `loading`, `error`, `save({threshold, windowMinutes, cooldownMinutes})`, `reload`.
+- `save` chama `update_security_alert_settings` RPC + announce de sucesso/erro via `useAnnounce`.
 
-Cada teste usa `assertEquals` + `assertExists`, consome o body com `await response.text()` (regra Deno), e roda em paralelo seguro porque cada um tem `actor_id` único.
+**Componente novo `src/components/audit/SecurityAlertSettingsCard.tsx`**:
+- Card `shadow-card` com título "Configuração do alerta de burst" e descrição curta explicando o que cada parâmetro faz.
+- 3 inputs numéricos (`<Input type="number">` com `min`/`max`):
+  - **Limiar de ações** (2–100, default 5): "Número mínimo de ações sensíveis para disparar o alerta."
+  - **Janela de tempo (minutos)** (1–1440, default 10): "Período em que as ações são contadas."
+  - **Cooldown entre alertas (minutos)** (0–1440, default 30): "Tempo mínimo antes de disparar um novo alerta para o mesmo ator."
+- Footer com `updated_at` formatado (`dd/MM/yyyy HH:mm`) + email do admin (`updated_by` resolvido via `profiles`).
+- Botões "Salvar" (disabled se inválido ou sem mudanças) + "Restaurar padrões" (preenche 5/10/30 sem salvar).
+- Validação client-side mostra mensagem inline se valor fora de range.
+- `loading` skeleton enquanto carrega; `error` em `<Alert variant="destructive">`.
 
-**Helper `seedAuditEvents(actorId, events: Array<{action, minutesAgo}>)`** — função utilitária no topo do test file que insere via PostgREST com `service_role` setando `created_at` explicitamente (a tabela permite porque o INSERT vem do service role, contornando RLS).
+**Integração em `src/pages/Configuracoes.tsx`**:
+- Renderiza `<SecurityAlertSettingsCard />` na aba `audit`, **acima** de `<AuditLogTab />` e da futura `<SecurityAlertsTab />` (mas independente — esta entrega não depende daquela).
 
 ### Mudanças de arquivos
 
 **Novos:**
-- `supabase/functions/notify-sensitive-action-bursts/index.ts`
-- `supabase/functions/notify-sensitive-action-bursts/index.test.ts`
+- `src/hooks/useSecurityAlertSettings.ts`
+- `src/components/audit/SecurityAlertSettingsCard.tsx`
+
+**Modificados:**
+- `src/pages/Configuracoes.tsx` — render do novo card no bloco `audit`.
+- `supabase/functions/notify-sensitive-action-bursts/index.ts` — lê settings antes de chamar RPCs.
+- `supabase/functions/notify-sensitive-action-bursts/index.test.ts` — adiciona T11 (threshold custom) e T12 (cooldown).
 
 **Migração SQL única:**
-- Cria `get_recent_sensitive_action_bursts(int, int)` e `notify_sensitive_action_burst(uuid, int, int)`.
-- Cria índice `idx_sec_audit_actor_action_created`.
-- Agenda cron `notify-sensitive-action-bursts-5min` (`*/5 * * * *`).
-- Permite INSERT em `security_audit_log` com `created_at` explícito por service_role (já permitido — RLS só bloqueia authenticated).
-
-**Sem mudanças em:** front-end, hooks existentes, types gerados (RPCs novas aparecerão automaticamente).
+- Cria tabela `security_alert_settings` + RLS + seed.
+- `CREATE OR REPLACE` em `get_recent_sensitive_action_bursts` (parâmetros nullable + fallback).
+- `CREATE OR REPLACE` em `notify_sensitive_action_burst` (cooldown check).
+- Cria `update_security_alert_settings` RPC.
 
 ### Critérios de sucesso
 
-- Os 10 testes Deno passam ao rodar `supabase--test_edge_functions` na função `notify-sensitive-action-bursts`.
-- T1, T4, T5, T6, T8 confirmam que **não há falso-positivo**: sem 5+ ações sensíveis do mesmo ator em <10min → zero notificações.
-- T2, T3, T7 confirmam que **o gatilho dispara** exatamente nas condições corretas (count e janela).
-- T10 confirma que duas execuções consecutivas não criam notificação duplicada (dedupe).
-- Cleanup em `afterAll` remove todos os `security_audit_log` e `notifications` criados pelos fixtures (filtro por `actor_id IN (...)` dos UUIDs gerados).
-- Edge function logs (`supabase--edge_function_logs`) mostram execução limpa sem erros.
+- Admin acessa `/configuracoes?tab=audit` e vê o card "Configuração do alerta de burst" com valores 5/10/30.
+- Editar para `threshold=3` + Salvar → dispara o alerta com 3 ações (validado por curl na edge function).
+- Editar `cooldown_minutes=30` → segunda execução em <30min com mesmo ator não cria nova linha em `security_alerts` nem notificação.
+- Valores fora de range são rejeitados client-side e server-side (CHECK + RPC valida).
+- Mudança aparece em `security_audit_log` como `action='alert_settings_updated'`.
+- Testes Deno passam (10 antigos + 2 novos = 12 totais).
+- Não-admins não veem o card (ou veem 403 se forçarem a request).
+- Sem regressão na detecção de bursts com valores default.
 
 ### Detalhes técnicos
 
-- Janela é **inclusiva nos dois lados** (`created_at >= now() - interval '10 minutes' AND created_at <= now()`) — coerente com T7/T8.
-- `SENSITIVE_ACTIONS` whitelist hardcoded na função SQL: `('role_granted','role_revoked','feedback_deleted','profile_updated_by_other')`. Adicionar nova ação sensível = nova migração.
-- Mensagem da notificação: `"O usuário {actor_name} executou {count} ações sensíveis nos últimos {window} minutos. Revise a Auditoria."` com `link='/configuracoes?tab=audit'`.
-- Testes usam `crypto.randomUUID()` para `actor_id` fictício — não precisa existir em `auth.users` porque o INSERT em `security_audit_log` é feito por service role e a coluna `actor_id` não tem FK forte (verificar — se tiver, seedar profile mínimo no setup).
-- Tempo de execução estimado dos 10 testes: < 8s (cada teste = 1 INSERT batch + 1 fetch HTTP + 1 SELECT em `notifications`).
+- **Por que cooldown explícito em vez do dedupe de 60s?** O dedupe da `notify_user` é de 60s e dependente do título exato. Cooldown explícito é por `(actor_id, alert_type)`, configurável, sobrevive a re-execuções da edge function a cada 5min, e se torna a fonte única de verdade.
+- **Por que tabela em vez de `app_settings` genérica?** Deixa pronto para múltiplos `alert_type` futuros (login_burst, failed_auth, etc.) com schemas próprios; tabela genérica `key/value` perderia tipagem/validação.
+- **Compat de testes**: a assinatura das RPCs com defaults `null` mantém testes existentes que passam valores explícitos. T11/T12 cobrem o novo caminho.
+- **Auditoria**: a mudança de settings é uma ação sensível em si — registrada em `security_audit_log`, mas **não** está na whitelist de ações que disparam o alerta de burst (evita loop).
+- **Snapshot de `updated_by`**: não é FK porque admin pode ser deletado; UI faz join client-side em `profiles` para mostrar email.
 
 ### Fora de escopo
 
-- UI dedicada para visualizar bursts (a info já fica visível via Auditoria + notificações dos admins).
-- Configuração por admin do threshold (5) ou janela (10min) — fica hardcoded nesta iteração.
-- Email/SMS além do in-app — só `notify_user`.
-- Backfill histórico — alerta só vale daqui pra frente.
-- Whitelist de IPs/atores confiáveis (ex.: jobs automáticos) — todos os atores são tratados igual.
-- Severidade variável por tipo de ação (ex.: `role_granted` peso 2x).
+- Configuração por tipo de ação sensível (ex.: `role_granted` peso 2x) — todos contam igual.
+- Whitelist de atores confiáveis (jobs automáticos) — fica para outra iteração.
+- Histórico versionado de mudanças de settings (audit log já cobre o essencial).
+- Escalation tiers (ex.: 5 ações → in-app, 10 ações → email) — só in-app e um único nível.
+- Email/SMS além de notificações in-app.
+- Configuração de quais ações entram na whitelist via UI — continua em migração.
 
