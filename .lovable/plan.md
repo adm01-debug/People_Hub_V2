@@ -1,93 +1,77 @@
 
 
-## Indicador visual de "já fixado" no Cmd+K
+## Refocar input do Cmd+K após clicar em "Fixar"
 
 ### Objetivo
 
-Mostrar um marcador visual claro nos resultados de busca do Cmd+K quando o item já está fixado, para o usuário não tentar fixar de novo.
+Após clicar no botão de fixar/desafixar (PinToggleButton) dentro do Cmd+K, o input de busca deve recuperar o foco automaticamente, permitindo continuar digitando sem clique extra.
 
 ### Estado atual
 
-- `ResultsSection` (`src/components/layout/global-search/ResultsSection.tsx`) renderiza resultados de busca e usa `PinToggleButton` que troca ícone `Pin` ↔ `PinOff` baseado em `isPinned`.
-- O ícone `PinOff` aparece quando já fixado, mas:
-  - É discreto (mesmo tamanho/cor dos não-fixados, só mudando o glyph).
-  - Fica à direita, fora do fluxo de leitura natural do título.
-  - Não tem rótulo textual nem badge — usuários que escaneiam visualmente passam batido.
-- `RecentsSection` filtra fixados (`!isPinned(...)`) então o problema só existe em `ResultsSection`.
-- Não há tooltip nem texto auxiliar indicando "fixado".
+- `PinToggleButton` (`src/components/layout/global-search/PinToggleButton.tsx`) chama `e.preventDefault()` no `onMouseDown` para evitar perda de foco — mas isso só funciona parcialmente: o `<button>` ainda recebe foco no `onClick`, e o `CommandInput` perde o cursor de digitação.
+- Reproduzido na sessão: usuário clica em "Fixar", caret some do input, precisa clicar de volta.
+- O `CommandInput` (`src/components/ui/command.tsx`) é um `CommandPrimitive.Input` (cmdk) que já tem auto-focus ao abrir o dialog, mas não há mecanismo para refocá-lo após interação com filhos.
+- Botões de pin existem em 3 contextos dentro do dialog: `ResultsSection`, `RecentsSection`, `PinnedSection` (via `SortablePinnedRow`).
 
 ### Solução
 
-**1. Badge "Fixado" inline ao lado do título**
+**1. Refocar via querySelector após o click**
 
-No `ResultsSection`, quando `isPinned(item.id, item.kind) === true`:
-- Renderizar um pequeno `<Badge variant="outline">` com ícone `Pin` (3x3) + texto "Fixado", tom primary suave (`bg-primary/10 text-primary border-primary/20`).
-- Posicionar à direita do label do item, antes do separador/sublabel — visível no scan vertical.
+No `PinToggleButton.onClick`:
+- Após chamar `onToggle(item)`, agendar `requestAnimationFrame(() => { ... })` que busca `document.querySelector<HTMLInputElement>('[cmdk-input]')` (atributo padrão da cmdk) e chama `.focus()`.
+- `requestAnimationFrame` garante que aconteça depois do re-render do toggle/lista, mas antes do próximo paint — sem flicker.
+- Preserva a posição do cursor: como o input mantém seu valor controlado (`query` state), o caret volta ao fim naturalmente; se o usuário tinha selection, não recuperamos (caso raro, aceitável).
 
-**2. Realce sutil da linha**
+**2. Não interferir em outros fluxos**
 
-Adicionar classe condicional ao `<CommandItem>` quando fixado:
-- `bg-primary/5` (background sutil) + `border-l-2 border-l-primary` (barra lateral) — sinaliza estado "já está nos seus fixados" sem competir com a seleção (`data-selected`).
-- Manter contraste do texto para não prejudicar leitura.
+- Quando o botão é acionado por teclado (atalho `Cmd+D` global): o foco já está no input ou no item selecionado — o `togglePinItem` é chamado direto pelo `GlobalSearch`, sem passar por `PinToggleButton.onClick`. Sem mudança necessária.
+- Quando acionado via `Enter`/`Space` no próprio botão: navegador dispara `click` → mesma lógica re-foca o input (comportamento desejado: usuário tabou até o pin, pinou, e provavelmente quer voltar a digitar).
 
-**3. Reforço no `PinToggleButton`**
+**3. Escopo restrito ao dialog**
 
-Já existe troca de ícone. Melhorar:
-- Quando `pinned`, manter `PinOff` mas adicionar `title`/`tooltip` "Desafixar do Cmd+K (já fixado)".
-- `aria-label` permanece descritivo (já está). Sem mudança de comportamento.
-
-**4. Acessibilidade**
-
-- O badge "Fixado" é decorativo visualmente, mas o screen reader já recebe info via `aria-pressed` do `PinToggleButton`. Para garantir, marcar o badge com `aria-hidden="true"` (info redundante para SR).
-- Sem mudança em anúncios SR — atalho `Cmd/Ctrl+D` continua funcionando e o LiveAnnouncer já informa "fixado/desafixado".
-
-**5. Cobertura nas 4 seções de resultados**
-
-`ResultsSection` agrupa por: Pessoas, Objetivos, Feedbacks, Treinamentos. Aplicar o badge/realce uniformemente em todas — função helper `renderPinnedDecoration(pinned)` no mesmo arquivo para evitar duplicação.
+- A query `[cmdk-input]` é única dentro do `CommandDialog` aberto. Fora dele, o seletor não acha nada e o `.focus()` é no-op. Seguro.
 
 ### Mudanças
 
 **Modificados:**
 
-- `src/components/layout/global-search/ResultsSection.tsx`:
-  - Helper local `pinnedItemClass(pinned)` retornando classes condicionais.
-  - Helper local `<PinnedBadge />` renderizando o badge inline com ícone `Pin` + "Fixado" + `aria-hidden`.
-  - Em cada `<CommandItem>` dos 4 grupos: aplicar classes condicionais e renderizar badge entre label e sublabel quando `isPinned(...)`.
-
 - `src/components/layout/global-search/PinToggleButton.tsx`:
-  - Adicionar `title` no `<button>` que reflete estado (`"Desafixar do Cmd+K"` / `"Fixar no Cmd+K"`).
-  - Sem mudança de comportamento ou aria.
+  - No `onClick`, após `onToggle(item)`, adicionar:
+    ```ts
+    requestAnimationFrame(() => {
+      const input = document.querySelector<HTMLInputElement>('[cmdk-input]');
+      input?.focus();
+    });
+    ```
 
-**Sem mudança em:** hooks de favoritos, `PinnedSection` (já é toda fixada), `RecentsSection` (já filtra fixados), `GlobalSearch.tsx`, `dndA11y`.
+**Sem mudança em:** `GlobalSearch.tsx`, `ResultsSection`, `PinnedSection`, `RecentsSection`, `command.tsx`, hooks de favoritos.
 
 **Novos:**
 
-- `src/components/layout/global-search/__tests__/ResultsSection.pinned-indicator.test.tsx`:
-  - Render `ResultsSection` com `isPinned` mockado para retornar `true` em um dos resultados.
-  - Confirma que o item fixado tem badge "Fixado" visível no DOM.
-  - Confirma classe `border-l-primary` (ou marcador equivalente) presente no item fixado e ausente nos demais.
-  - Confirma que `PinToggleButton` mostra `PinOff` e tem `title` "Desafixar do Cmd+K".
-  - Item não-fixado não recebe badge nem realce.
+- `src/components/layout/global-search/__tests__/PinToggleButton.refocus.test.tsx`:
+  - Render `<Command>` com `<CommandInput />` + `<PinToggleButton />`.
+  - Tira foco do input (foca em outro elemento).
+  - Click no `PinToggleButton`.
+  - `await` próximo frame; assert `document.activeElement === input`.
+  - Caso secundário: sem `[cmdk-input]` no DOM, click não lança erro.
 
 ### Critérios de sucesso
 
-- Resultados já fixados aparecem com badge "Fixado" + barra lateral primária no Cmd+K.
-- Distinção visual clara em < 1 fixação visual ("scan-and-skip").
-- Tooltip do botão de pin reflete o estado atual.
-- Sem regressão nos testes existentes (`GlobalSearch.test.tsx`, `GlobalSearch.keyboard-reorder.test.tsx`, etc.).
-- Novo teste passa.
-- Acessibilidade preservada: SR continua recebendo info via `aria-pressed`; badge é `aria-hidden`.
+- Após clicar em "Fixar"/"Desafixar" no Cmd+K, o input volta a ter foco no mesmo frame visual.
+- Usuário pode digitar imediatamente sem clique extra.
+- Sem regressão em testes existentes (`ResultsSection.pinned-indicator`, `GlobalSearch.test.tsx`, `GlobalSearch.keyboard-reorder.test.tsx`).
+- Atalho `Cmd+D` continua funcionando (não passa por esse caminho).
+- Click fora do dialog (cenários de reuso futuro do componente) não causa erro.
 
 ### Detalhes técnicos
 
-- **Por que badge + barra lateral em vez de só ícone**: badge textual é escaneável; barra lateral cria âncora visual periférica. Combinados, eliminam o risco de o usuário não notar.
-- **Por que `bg-primary/5` em vez de tom mais forte**: precisa ser perceptível sem competir com `data-selected` (que já usa `bg-accent`). Tons baixos preservam hierarquia visual.
-- **Por que `aria-hidden` no badge**: `PinToggleButton` já tem `aria-pressed` que comunica o mesmo estado para SR; duplicar geraria ruído.
-- **Por que não em `RecentsSection`**: ela já filtra fixados (`filteredRecents`); o caso de uso não existe lá.
+- **Por que `requestAnimationFrame`**: o re-render do botão (mudança de `Pin` → `PinOff`) e da lista (item entra na seção fixada) acontece depois do `onClick`. RAF garante foco após o React commit, evitando que o re-render roube o foco de volta.
+- **Por que `[cmdk-input]` em vez de ref**: o input pertence a um componente UI compartilhado (`CommandInput`); evitar prop drilling de ref através de 3 níveis de seções. O atributo é estável (parte do contrato cmdk).
+- **Por que não usar `e.target.blur()`**: tirar foco do botão não garante que vai para o input — pode ir para `body`. Foco explícito é mais previsível.
 
 ### Fora de escopo
 
-- Animação ao mudar estado fixado/não-fixado dentro do Cmd+K — pedido foca em indicação estática.
-- Mudar ordenação para empurrar fixados ao topo dos resultados — alteraria UX de busca; fora do escopo.
-- Atalho dedicado para "ir aos fixados" a partir de um item fixado encontrado na busca — `Cmd+K` já mostra a seção fixada quando query vazia.
+- Recuperar selection range do input — caso raro; o caret vai ao final, suficiente para continuar digitando.
+- Refocar input após click em itens (selecionar resultado) — esse fluxo navega e fecha o dialog; não há para onde focar.
+- Refatorar `CommandInput` para expor ref — overkill para um único caso de uso.
 
