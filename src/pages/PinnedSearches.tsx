@@ -14,7 +14,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Star, Trash2, Search, X } from "lucide-react";
+import { Star, Trash2, Search, X, Move, MousePointer } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,11 +48,14 @@ import {
   useRemovalHistory,
 } from "@/hooks/usePinnedSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
 import type { RecentKind } from "@/hooks/useRecentSearches";
 import { PinnedListItem } from "@/components/pinned/PinnedListItem";
 import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilters";
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import { RemovalHistoryPanel } from "@/components/pinned/RemovalHistoryPanel";
+import { DndErrorBoundary } from "@/components/pinned/DndErrorBoundary";
+import { DndFallbackBanner } from "@/components/pinned/DndFallbackBanner";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
 import { normalize } from "@/components/pinned/normalize";
 
