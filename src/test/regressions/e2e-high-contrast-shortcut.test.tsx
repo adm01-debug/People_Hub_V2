@@ -30,7 +30,7 @@ const ROUTES: Array<{ name: string; path: string; Page: React.ComponentType }> =
   { name: "PDI (/pdi)", path: "/pdi", Page: PDI },
 ];
 
-function pressAltShiftH(target: EventTarget = window) {
+function pressAltShiftH(target: Window | Element = window) {
   fireEvent.keyDown(target, {
     code: "KeyH",
     key: "H",
