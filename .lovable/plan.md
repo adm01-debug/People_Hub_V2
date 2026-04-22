@@ -1,138 +1,181 @@
 
 
-## Fallback de reordenação para favoritos no Dashboard quando DnD não funciona
+## Limpar filtros: toast detalhado, persistência na conta, undo e confirmação
 
 ### Objetivo
 
-Estender o sistema de fallback de DnD (já presente no Cmd+K via `useDndFallbackDetection`) para o `PinnedShortcuts` do Dashboard, garantindo que usuários em ambientes onde drag-and-drop falha (automação, navegadores antigos, modo touch problemático, leitores de tela) consigam reordenar favoritos via botões "subir/descer" visíveis e acessíveis. Adicionar também um menu inline no card do pin para acessar essas ações sem depender de hover/foco.
+Tornar a ação "Limpar filtros" reversível, transparente e sincronizada entre dispositivos em todos os 4 locais que a oferecem hoje (Auditoria, Rate Limit, Cron Runs, Notificações). Adicionar:
 
-### Estado atual (auditoria)
+1. **Toast detalhando** o que foi limpo (lista os filtros que estavam ativos).
+2. **Persistência na conta** (cloud) além do localStorage — preferências viajam entre navegadores.
+3. **Undo** por 8s no próprio toast, restaurando exatamente o snapshot anterior.
+4. **Modal de confirmação** antes de limpar, para evitar perda acidental.
 
-**O que existe:**
-- `useDndFallbackDetection` (`src/hooks/useDndFallbackDetection.ts`): singleton compartilhado entre instâncias com modo `auto | forced-on | forced-off`. Detecta falhas via `recordDragOutcome("no-drop" | "success" | "cancelled")` e `recordHandleActivation`/`clearHandleActivation` (watchdog 800ms). Persiste preferência manual em localStorage com sync cross-tab. Já testado.
-- `DndErrorBoundary` (`src/components/pinned/DndErrorBoundary.tsx`): captura erros do `DndContext` e ativa fallback.
-- `DndFallbackBanner` (`src/components/pinned/DndFallbackBanner.tsx`): banner de status com botão para alternar modo.
-- `PinnedReorderControls` (`src/components/pinned/PinnedReorderControls.tsx`): botões ↑/↓/Topo/Fim com `aria-label` posicional; modo `srOnly` quando DnD ativo, visível em fallback.
-- `PinnedSection` no Cmd+K já consome todo esse aparato.
-- **`PinnedShortcuts` no Dashboard**: usa `DndContext` direto, **sem** detecção de fallback, **sem** ErrorBoundary, **sem** botões alternativos. É o gap.
+### Estado atual
 
-**Cenários problemáticos hoje no Dashboard:**
-1. Automação (Playwright/Cypress) com `dispatchEvent` simples não dispara PointerSensor → reorder impossível, sem alternativa.
-2. Touch em alguns Android com gesture conflicting → drag não inicia, sem alternativa.
-3. Erro inesperado do dnd-kit (raríssimo, mas possível) → card inteiro quebra sem ErrorBoundary.
-4. Usuário sem mouse fino (trackpad ruim, mobilidade reduzida) → grip handle pequeno difícil de ativar.
-5. Usuário SR avançado: KeyboardSensor exige Tab→Space→setas; muitos preferem botões diretos.
+- `AuditLogTab` — 7 filtros persistidos em `localStorage["audit-log:filters:v1"]`.
+- `RateLimitHitsTab` — 4 filtros (search, period, type, sinceOverride) sem persistência.
+- `CronRunsTab` — 2 filtros (jobFilter, statusFilter) sem persistência.
+- `Notificacoes` — 5 filtros persistidos em `localStorage["notificacoes:filters:v1"]`. Botão "Limpar filtros" global ainda não existe (só existe "Limpar" para o range custom).
 
-### Solução
+Nenhum dos 4 tem: toast com diff, undo, confirmação, ou cloud sync.
 
-**1. Integrar `useDndFallbackDetection` em `PinnedShortcuts`**
+### Solução — arquitetura
 
-- Importar e consumir o hook singleton (mesma instância compartilhada com Cmd+K — modo manual já se propaga).
-- No `handleDragEnd`: chamar `recordDragOutcome("success" | "no-drop")`.
-- No `onDragCancel`: chamar `recordDragOutcome("cancelled")`.
-- No grip handle: `onPointerDown` chama `recordHandleActivation(sortableId)`, `onPointerUp/Cancel` chama `clearHandleActivation`.
+#### 1. Backend: nova tabela `user_view_preferences`
 
-**2. Renderizar `DndFallbackBanner` quando ativo**
+Genérica, key/value por escopo de view, escopada a cada usuário. Permite expansão futura (ordenação, colunas visíveis, paginação).
 
-- Acima do grid de cards no `PinnedShortcuts`, mostrar `DndFallbackBanner` quando `fallback.fallbackActive`.
-- Botão "Voltar para arrastar" / "Tentar arrastar novamente" reusa `fallback.disableFallback` / `fallback.resetToAuto`.
+```sql
+CREATE TABLE public.user_view_preferences (
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  view_key text NOT NULL,           -- 'audit-log:filters', 'notificacoes:filters', etc.
+  data jsonb NOT NULL DEFAULT '{}'::jsonb,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, view_key)
+);
+ALTER TABLE public.user_view_preferences ENABLE ROW LEVEL SECURITY;
 
-**3. Wrap em `DndErrorBoundary`**
+CREATE POLICY "Users view own view prefs" ON public.user_view_preferences
+  FOR SELECT TO authenticated USING (user_id = auth.uid());
+CREATE POLICY "Users insert own view prefs" ON public.user_view_preferences
+  FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Users update own view prefs" ON public.user_view_preferences
+  FOR UPDATE TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+CREATE POLICY "Users delete own view prefs" ON public.user_view_preferences
+  FOR DELETE TO authenticated USING (user_id = auth.uid());
 
-- Envolver `<DndContext>...</DndContext>` no Dashboard com `DndErrorBoundary`, chamando `fallback.enableFallback("error")` no `onError`.
-- Fallback do boundary renderiza os cards sem DnD (mesmo grid, mas sem `useSortable`).
+CREATE TRIGGER trg_uvp_updated_at BEFORE UPDATE ON public.user_view_preferences
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+```
 
-**4. Adicionar `PinnedReorderControls` em cada card**
+`view_key` enumerados: `audit-log:filters`, `rate-limit-hits:filters`, `cron-runs:filters`, `notificacoes:filters`.
 
-- Em `SortableShortcutCard`: aceitar props `index`, `total`, `items`, `onReorder`, `fallbackActive`.
-- Quando `fallbackActive`: renderizar `PinnedReorderControls` visível no canto inferior do card (logo acima do botão X) com layout horizontal compacto: `↑ ↓ ⤒ ⤓`.
-- Quando DnD ativo: renderizar `PinnedReorderControls srOnly` para SR avançado (mesmo padrão do Cmd+K).
-- Grip handle continua visível mas vira `disabled` + `aria-disabled` + tooltip "Use os botões para reordenar" quando fallback ativo (idêntico ao padrão do Cmd+K).
+Validação leve por trigger: `data` deve ser objeto JSON e `view_key` deve estar numa whitelist (defesa em profundidade contra escrita arbitrária).
 
-**5. Menu de ações no card (popover) — opção sempre disponível**
+#### 2. Hook compartilhado: `useViewPreferences<T>(viewKey, defaults, validate)`
 
-- Adicionar pequeno botão `MoreVertical` (3 pontinhos) no canto superior do card que abre `Popover` com:
-  - "Mover para cima" (disabled se index 0)
-  - "Mover para baixo" (disabled se último)
-  - "Mover para o topo"
-  - "Mover para o fim"
-  - separador
-  - "Buscar similares" (reusa fluxo `+ Fixar`)
-  - "Desafixar"
-- Esse menu é **sempre acessível** (não depende de fallback ativo). Cobre o caso do usuário que prefere clique-direito-like.
-- Implementação: `Popover` do shadcn já existe; trigger `Button variant="ghost" size="icon"` com `MoreVertical`.
-- `aria-label` do trigger: `"Ações para ${item.label}"`.
-- Anúncios após cada ação reusam `announceReorderResult` / mensagens existentes.
+`src/hooks/useViewPreferences.ts` — fonte única para os 4 casos.
 
-**6. Persistência da preferência manual**
+Comportamento:
+- **Hidratação inicial**: lê localStorage primeiro (instantâneo, sem flash) → dispara fetch da nuvem → se cloud é mais recente (compara `updated_at`), reaplica e sobrescreve local.
+- **Persistência**: debounce 500ms para escrever em ambos (local + cloud upsert via `supabase.from("user_view_preferences").upsert(...)`).
+- **Sync cross-device**: assina `postgres_changes` em `user_view_preferences` filtrando por `user_id`. Atualizações em outro dispositivo entram instantaneamente.
+- **Sync cross-tab**: ouve `storage` event para sincronizar abas no mesmo navegador.
+- **Fallback offline**: se cloud falhar, mantém local; tenta reenviar no próximo `online` event.
+- **Validação**: cada caller passa um `validate(unknown) => T | null` para sanitizar payloads vindos de versões antigas / outro dispositivo.
 
-- Já existe via `useDndFallbackDetection` (modo `forced-on`/`forced-off` em localStorage).
-- Toggle do banner no Dashboard afeta também o Cmd+K (singleton). Documentar via tooltip do botão: "Aplica-se a todos os locais onde você reordena favoritos."
+API:
+```ts
+const { values, setValues, clear, restore } = useViewPreferences<AuditFilters>(
+  "audit-log:filters",
+  DEFAULT_AUDIT_FILTERS,
+  validateAuditFilters,
+);
+// `restore(snapshot)` reaplica integralmente sem disparar diff de toast (usado pelo undo).
+```
 
-**7. Anúncios consistentes**
+#### 3. Componente compartilhado: `ClearFiltersAction`
 
-- Reorder via botão visível ou via menu popover usa `announceReorderResult(announce, label, newIndex, total, oldIndex)` do helper centralizado.
-- No-op (já está no topo/fim) usa `announceReorderNoOp`.
-- `PinnedReorderControls` já faz isso via `announceReorderResult` interno; menu popover idem.
+`src/components/filters/ClearFiltersAction.tsx`. Reúne os 4 comportamentos novos num único trigger.
+
+Props:
+```ts
+interface ClearFiltersActionProps<T> {
+  current: T;
+  defaults: T;
+  describe: (values: T) => Array<{ label: string; value: string }>; // diff legível
+  onClear: () => void;       // limpa state + persistência
+  onRestore: (snapshot: T) => void; // restaura snapshot
+  hasActiveFilters: boolean;
+  triggerLabel?: string;     // default "Limpar filtros"
+  triggerVariant?: "ghost" | "outline";
+}
+```
+
+Fluxo:
+1. Clique no trigger → abre `AlertDialog` de confirmação ("Limpar todos os filtros?" + lista do que será limpo).
+2. Confirmação → snapshot do `current` → executa `onClear()` → mostra toast detalhado com botão **Desfazer** (8s).
+3. **Toast**: `sonner` com `description` listando filtros limpos (ex.: "Ação: Papel concedido · Período: últimos 7 dias · Email: ana@..."). Limita a 5 itens com "+N mais".
+4. **Undo**: clique em "Desfazer" → `onRestore(snapshot)` → toast confirmando "Filtros restaurados".
+5. **Skip confirm via Shift+Click**: power-users que seguram Shift pulam o modal (anunciado via tooltip do trigger).
+6. **Anúncio LiveAnnouncer**: cada etapa anuncia via `useAnnounce` para SR.
+
+#### 4. Integrações
+
+**`AuditLogTab`** (caso completo):
+- Substituir `clearFilters` direto pelo `ClearFiltersAction`.
+- Migrar `loadPersistedFilters`/`useEffect` de persistência para `useViewPreferences("audit-log:filters", DEFAULT_FILTERS, validateAuditFilters)`.
+- `describe()` mapeia: `actionFilter` (label do ACTION_META), `actorEmail`, `targetUserId`, `targetTable`, `targetIdSearch`, `dateFrom`/`dateTo` formatados em pt-BR.
+- Migração one-shot: na primeira leitura, se cloud está vazia mas localStorage tem dados, faz upsert para subir.
+
+**`RateLimitHitsTab`**:
+- Adicionar persistência via `useViewPreferences("rate-limit-hits:filters", { search, period, type, sinceOverride })`.
+- `describe()` mapeia para labels do `PERIOD_OPTIONS`/`typeOptions`.
+- `ClearFiltersAction` substitui o botão atual.
+
+**`CronRunsTab`**:
+- Adicionar persistência via `useViewPreferences("cron-runs:filters", { jobFilter, statusFilter })`.
+- `describe()` simples (Job + Status). Botão `cta="Limpar filtros"` do EmptyState passa a abrir o mesmo modal.
+
+**`Notificacoes`**:
+- Migrar `loadFilters`/`useEffect` para `useViewPreferences("notificacoes:filters", DEFAULT_FILTERS, validateNotifFilters)`. URL params continuam tendo precedência sobre cloud (regra existente preservada).
+- Adicionar botão "Limpar filtros" global (próximo ao Switch "Apenas não lidas") que usa `ClearFiltersAction`.
+- `describe()` lista categoria, status (lidas/não lidas), range, e datas custom.
+
+#### 5. Coexistência localStorage ↔ cloud
+
+- LocalStorage continua sendo escrito (fonte rápida pré-fetch).
+- Cloud é fonte de verdade quando disponível e mais recente.
+- Logout limpa apenas localStorage; cloud permanece para o próximo login.
+- Tests verificam que: (a) cloud vence local em conflito, (b) hidratação não causa flash, (c) sync cross-device funciona, (d) limpar local não afeta cloud sem reconfirmar.
 
 ### Mudanças
 
+**Migração SQL:**
+- Criar tabela `user_view_preferences` + RLS + trigger updated_at + trigger de validação de `view_key` (whitelist).
+
+**Novos arquivos:**
+- `src/hooks/useViewPreferences.ts` — hook genérico cloud+local+realtime.
+- `src/components/filters/ClearFiltersAction.tsx` — trigger + AlertDialog + toast com undo.
+- `src/components/filters/__tests__/ClearFiltersAction.test.tsx` — render, confirma, cancela, undo, skip via Shift.
+- `src/hooks/__tests__/useViewPreferences.test.ts` — hidratação local→cloud, conflito, realtime, fallback offline.
+- `src/test/regressions/clear-filters-flow.test.tsx` — fluxo end-to-end nos 4 locais.
+
 **Modificados:**
-
-- `src/components/dashboard/PinnedShortcuts.tsx`:
-  - Consumir `useDndFallbackDetection`.
-  - Wrap `DndContext` em `DndErrorBoundary`.
-  - Renderizar `DndFallbackBanner` quando `fallbackActive`.
-  - Passar `fallbackActive` + `index`/`total`/`items`/`onReorder` para `SortableShortcutCard`.
-  - Hooks `recordDragOutcome` em `onDragEnd`/`onDragCancel`.
-  - `recordHandleActivation`/`clearHandleActivation` no grip handle (via prop).
-
-- `src/components/dashboard/PinnedShortcuts.tsx` (interna `SortableShortcutCard`):
-  - Receber novas props.
-  - Grip handle aceita callbacks de activation/release e estado `disabled` quando fallback ativo.
-  - Renderizar `PinnedReorderControls` (visível ou srOnly conforme fallback).
-  - Adicionar trigger `MoreVertical` + `Popover` com menu de ações de reordenação + buscar similares + desafixar.
-
-**Novos:**
-
-- `src/components/pinned/PinnedActionsMenu.tsx`:
-  - Componente reutilizável que recebe `item`, `index`, `total`, `items`, `onReorder`, `onUnpin`, opcional `onSearchSimilar`.
-  - Renderiza `Popover` com botão trigger `MoreVertical` e itens de menu acessíveis.
-  - Anuncia ações via `useAnnounce` + helpers de reorder.
-  - Pode ser reusado futuramente em `/configuracoes/favoritos`.
-
-- `src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx`:
-  - Cenário 1: `fallback.enableFallback("manual")` → banner visível no Dashboard, botões ↑/↓ visíveis em cada card, grip disabled.
-  - Cenário 2: clique em botão ↑ no segundo card → `reorder` chamado com IDs corretos, anúncio com nova posição.
-  - Cenário 3: clique em botão "Mover para o topo" no último card → reorder ao index 0, anúncio inclui origem.
-  - Cenário 4: 3 falhas seguidas de DnD (`recordDragOutcome("no-drop")`) → banner aparece automaticamente.
-  - Cenário 5: erro lançado dentro do `DndContext` → `DndErrorBoundary` ativa fallback, cards continuam renderizados.
-  - Cenário 6: menu `MoreVertical` aberto → mostra opções com estados disabled corretos no primeiro/último card.
-  - Cenário 7: `disableFallback` via banner → grip volta a funcionar, botões somem.
-  - Cenário 8: preferência manual persistida → reload (re-import) mantém fallback ativo.
+- `src/components/audit/AuditLogTab.tsx` — substitui `loadPersistedFilters` + `clearFilters` pelo hook + componente.
+- `src/components/audit/RateLimitHitsTab.tsx` — adiciona persistência + ClearFiltersAction.
+- `src/components/audit/CronRunsTab.tsx` — adiciona persistência + ClearFiltersAction.
+- `src/pages/Notificacoes.tsx` — migra para hook + adiciona botão global "Limpar filtros".
+- `src/integrations/supabase/types.ts` — auto-regenerado.
 
 ### Critérios de sucesso
 
-- `PinnedShortcuts` no Dashboard tem fallback completo: banner + botões visíveis + ErrorBoundary.
-- Detecção automática de falhas funciona (mesma lógica do Cmd+K via singleton).
-- Menu de ações `MoreVertical` sempre disponível em cada card, independente do fallback.
-- Reordenação via botões/menu dispara `reorder()` corretamente e anuncia via LiveAnnouncer.
-- Preferência manual de fallback é compartilhada Dashboard ↔ Cmd+K.
-- Sem regressão em: `dashboard-pinned-keyboard-nav`, `dashboard-pinned-order-sync`, `pinned-dnd-fallback`, `pinned-cross-tab-storage-sync`.
+- Tabela `user_view_preferences` criada com RLS por usuário e validação de `view_key`.
+- Os 4 locais usam `ClearFiltersAction`: toast detalhado, modal de confirmação, undo de 8s funcionando.
+- Filtros persistem em cloud e sincronizam entre navegadores (mesmo usuário).
+- Sync cross-tab e cross-device via `postgres_changes` sem flash visual.
+- Migração one-shot de localStorage → cloud na primeira leitura por usuário.
+- Logout não apaga preferências cloud; novo login restaura.
+- Testes regressão: nenhum dos testes existentes (`notificacoes-url-precedence`, `notificacoes-date-range-autoswap`, `audit-log-reload-and-reset`) quebra.
+- Anúncios pt-BR via LiveAnnouncer em cada etapa (abrir confirmação, limpar, desfazer).
+- Tempo total de execução dos novos testes < 6s.
 
 ### Detalhes técnicos
 
-- **Por que reusar o singleton do hook**: estado de fallback é da preferência do usuário, não do componente; consistência entre Cmd+K e Dashboard é esperada.
-- **Por que adicionar menu `MoreVertical` mesmo sem fallback**: cobre usuários que querem ação direta (clique único) sem precisar arrastar nem ativar modo manual; padrão consagrado (Notion, Linear).
-- **Por que `Popover` do shadcn em vez de `DropdownMenu`**: mais flexível para ações com ícones e divisores; já usado em outros pontos do projeto.
-- **Por que grip continua visível em fallback (disabled) em vez de ocultar**: previne layout shift e mantém affordance visual ("aqui é zona de reordenação"); padrão idêntico ao Cmd+K.
-- **Por que componente `PinnedActionsMenu` separado**: reutilização futura em `/configuracoes/favoritos`; testabilidade isolada.
+- **Por que tabela genérica `user_view_preferences` e não 4 colunas em `user_preferences`**: extensibilidade (ordenação de colunas, page size, sort futuros) sem migrações novas; um único hook serve para todos.
+- **Por que `AlertDialog` e não `Dialog`**: ações destrutivas devem usar `AlertDialog` (semântica + foco automático no Cancel).
+- **Por que undo de 8s**: equilíbrio entre tempo suficiente para reagir e não poluir UI; mesmo padrão do toast de unpin existente.
+- **Por que Shift+Click bypass**: power-users no fluxo Auditoria limpam filtros frequentemente; modal vira fricção. Sem prejudicar acessibilidade (operação principal segue confirmando).
+- **Por que descrição compacta com cap "+N mais"**: toast tem espaço limitado; resumo legível > listagem completa truncada brutalmente.
+- **Por que realtime via `postgres_changes`**: mesmo padrão já usado no projeto (`useNotifications`, `usePinnedSearches`), zero infra extra.
+- **Por que validação no trigger SQL**: defesa em profundidade — cliente pode ser comprometido, banco protege whitelist de `view_key`.
 
 ### Fora de escopo
 
-- Aplicar fallback em `/configuracoes/favoritos` — pode ser próximo plano (componente reutilizável já fica preparado).
-- Drag-and-drop touch melhorado — investir em fallback robusto é melhor ROI que perseguir bugs de touch.
-- Configuração granular "apenas Dashboard / apenas Cmd+K" — overengineering; preferência única é mais simples.
-- Animação de transição ao reordenar via botão — `dnd-kit` cuida quando ativo; replicar manualmente em fallback exigiria FLIP technique custosa.
-- Atalhos de teclado dedicados no Dashboard (Alt+setas) — Cmd+K já cobre o caso; cards do Dashboard são clicáveis para navegar, não foco principal de reorder.
+- Reordenação/colunas customizadas via mesma tabela — possível, fica para próximo plano se houver demanda.
+- "Salvar conjunto de filtros nomeado" (presets tipo Linear views) — feature adjacente mas distinta.
+- Sync para usuários anônimos — sem login, fica em localStorage apenas (esperado).
+- Histórico de N undos — apenas o último snapshot; mais que isso vira UX confuso e overhead.
+- Aplicar `ClearFiltersAction` em outros lugares com filtros (ex.: `JobDetailsSheet`) — esse "Limpar filtros" interno é local ao sheet e não persiste; pode ser próxima iteração.
 
