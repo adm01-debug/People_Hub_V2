@@ -98,11 +98,13 @@ export function useViewPreferences<T>(
         // Cloud empty: if we have local data, push it as one-shot migration.
         const local = readLocal<unknown>(viewKey);
         if (local && validate(local.data) !== null) {
-          await supabase.from("user_view_preferences").upsert({
-            user_id: userId,
-            view_key: viewKey,
-            data: local.data as Record<string, unknown>,
-          });
+          await supabase.from("user_view_preferences").upsert([
+            {
+              user_id: userId,
+              view_key: viewKey,
+              data: local.data as never,
+            },
+          ]);
         }
         return;
       }
@@ -183,11 +185,13 @@ export function useViewPreferences<T>(
         const { data, error } = await supabase
           .from("user_view_preferences")
           .upsert(
-            {
-              user_id: userId,
-              view_key: viewKey,
-              data: next as unknown as Record<string, unknown>,
-            },
+            [
+              {
+                user_id: userId,
+                view_key: viewKey,
+                data: next as never,
+              },
+            ],
             { onConflict: "user_id,view_key" },
           )
           .select("updated_at")
