@@ -294,17 +294,20 @@ export function AuditLogTab() {
 
   const fromBurst = !!(urlActor || urlFrom || urlTo || urlHighlight);
 
-  const [actionFilter, setActionFilter] = useState<string>("all");
-  const [actorEmail, setActorEmail] = useState(urlActor ?? "");
+  // Initial filters: URL deep-link (burst) takes priority over localStorage > defaults.
+  const persisted = useMemo(() => (fromBurst ? DEFAULT_FILTERS : loadPersistedFilters()), [fromBurst]);
+
+  const [actionFilter, setActionFilter] = useState<string>(persisted.actionFilter);
+  const [actorEmail, setActorEmail] = useState(urlActor ?? persisted.actorEmail);
   const [dateFrom, setDateFrom] = useState<Date | undefined>(
-    urlFrom ? new Date(urlFrom) : undefined,
+    urlFrom ? new Date(urlFrom) : persisted.dateFrom ? new Date(persisted.dateFrom) : undefined,
   );
   const [dateTo, setDateTo] = useState<Date | undefined>(
-    urlTo ? new Date(urlTo) : undefined,
+    urlTo ? new Date(urlTo) : persisted.dateTo ? new Date(persisted.dateTo) : undefined,
   );
-  const [targetUserId, setTargetUserId] = useState("");
-  const [targetTable, setTargetTable] = useState<string>("all");
-  const [targetIdSearch, setTargetIdSearch] = useState("");
+  const [targetUserId, setTargetUserId] = useState(persisted.targetUserId);
+  const [targetTable, setTargetTable] = useState<string>(persisted.targetTable);
+  const [targetIdSearch, setTargetIdSearch] = useState(persisted.targetIdSearch);
 
   // Debounce text inputs to avoid one RPC per keystroke
   const debouncedActor = useDebounced(actorEmail, 300);
