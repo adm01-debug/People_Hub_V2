@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/command";
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { useRecentSearches, type RecentItem } from "@/hooks/useRecentSearches";
-import { usePinnedSearches, MAX_PINNED_ITEMS } from "@/hooks/usePinnedSearches";
+import { usePinnedSearches } from "@/hooks/usePinnedSearches";
+import { usePinnedLimit } from "@/hooks/usePinnedLimit";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import {
   PinnedSection,
@@ -149,7 +150,8 @@ export function GlobalSearch() {
     go(item.path);
   };
 
-  const atLimit = pinnedItems.length >= MAX_PINNED_ITEMS;
+  const { limit: pinnedLimit } = usePinnedLimit();
+  const atLimit = pinnedItems.length >= pinnedLimit;
 
   const goManagePinned = () => {
     setOpen(false);
@@ -161,9 +163,9 @@ export function GlobalSearch() {
     if (isPinned(item.id, item.kind)) {
       unpin(item.id, item.kind);
     } else {
-      if (pinnedItems.length >= MAX_PINNED_ITEMS) {
+      if (pinnedItems.length >= pinnedLimit) {
         toast.warning(
-          `Limite de ${MAX_PINNED_ITEMS} fixados atingido. Desafixe um item para liberar espaço.`,
+          `Limite de ${pinnedLimit} fixados atingido. Desafixe um item para liberar espaço.`,
           {
             duration: 5000,
             action: {
