@@ -7,6 +7,7 @@
  * disparar uma escrita redundante de volta no localStorage.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook, act } from "@testing-library/react";
 import "@/test/mocks/supabase";
 import { buildStorageKey, wrapEnvelope } from "@/lib/storage-keys";
 import type { RecentItem } from "@/hooks/useRecentSearches";
@@ -33,19 +34,20 @@ function emitFromOtherTab(newValue: string | null) {
   } else {
     window.localStorage.setItem(STORAGE_KEY, newValue);
   }
-  window.dispatchEvent(
-    new StorageEvent("storage", {
-      key: STORAGE_KEY,
-      oldValue,
-      newValue,
-      storageArea: window.localStorage,
-    }),
-  );
+  act(() => {
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: STORAGE_KEY,
+        oldValue,
+        newValue,
+        storageArea: window.localStorage,
+      }),
+    );
+  });
 }
 
 async function freshHook() {
   vi.resetModules();
-  window.localStorage.clear();
   const mod = await import("@/hooks/usePinnedSearches");
   return mod;
 }
@@ -56,40 +58,35 @@ describe("pinned cross-tab storage sync", () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     window.localStorage.clear();
   });
 
   it("aba B reflete reorder feito pela aba A", async () => {
-    // Estado inicial compartilhado: [A, B].
-    const initial = [makeItem("a", 1), makeItem("b", 2)];
-    window.localStorage.setItem(STORAGE_KEY, envelopeJson(initial));
-
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      envelopeJson([makeItem("a", 1), makeItem("b", 2)]),
+    );
     const { usePinnedSearches } = await freshHook();
-    // Subscribe simula um consumidor montado na aba B.
-    const { subscribe, getSnapshot } = extractStore(usePinnedSearches);
-    const listener = vi.fn();
-    const unsub = subscribe(listener);
+    const { result } = renderHook(() => usePinnedSearches());
 
-    // Aba A reordena para [B, A] e o evento storage chega na aba B.
-    const reordered = [makeItem("b", 2), makeItem("a", 1)];
-    emitFromOtherTab(envelopeJson(reordered));
+    expect(result.current.items.map((i) => i.id)).toEqual(["a", "b"]);
 
-    expect(getSnapshot().map((i) => i.id)).toEqual(["b", "a"]);
-    expect(listener).toHaveBeenCalled();
-    unsub();
+    emitFromOtherTab(envelopeJson([makeItem("b", 2), makeItem("a", 1)]));
+
+    expect(result.current.items.map((i) => i.id)).toEqual(["b", "a"]);
   });
 
   it("aba B vê o item desafixado pela aba A", async () => {
-    const initial = [makeItem("a", 1), makeItem("b", 2)];
-    window.localStorage.setItem(STORAGE_KEY, envelopeJson(initial));
-
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      envelopeJson([makeItem("a", 1), makeItem("b", 2)]),
+    );
     const { usePinnedSearches } = await freshHook();
-    const { getSnapshot } = extractStore(usePinnedSearches);
+    const { result } = renderHook(() => usePinnedSearches());
 
     emitFromOtherTab(envelopeJson([makeItem("a", 1)]));
 
-    expect(getSnapshot().map((i) => i.id)).toEqual(["a"]);
+    expect(result.current.items.map((i) => i.id)).toEqual(["a"]);
   });
 
   it("aba B esvazia quando aba A limpa (newValue=null)", async () => {
@@ -97,95 +94,64 @@ describe("pinned cross-tab storage sync", () => {
       STORAGE_KEY,
       envelopeJson([makeItem("a", 1), makeItem("b", 2)]),
     );
-
     const { usePinnedSearches } = await freshHook();
-    const { getSnapshot } = extractStore(usePinnedSearches);
+    const { result } = renderHook(() => usePinnedSearches());
 
     emitFromOtherTab(null);
 
-    expect(getSnapshot()).toEqual([]);
+    expect(result.current.items).toEqual([]);
   });
 
-  it("payload inválido (JSON malformado) é ignorado e estado não muda", async () => {
-    const initial = [makeItem("a", 1)];
-    window.localStorage.setItem(STORAGE_KEY, envelopeJson(initial));
-
+  it("payload inválido (JSON malformado) não corrompe nem lança", async () => {
+    window.localStorage.setItem(STORAGE_KEY, envelopeJson([makeItem("a", 1)]));
     const { usePinnedSearches } = await freshHook();
-    const { getSnapshot } = extractStore(usePinnedSearches);
-    const before = getSnapshot();
+    const { result } = renderHook(() => usePinnedSearches());
 
-    // O parser ignora payloads inválidos. Repõe o storage para garantir
-    // que readStorage() retorne [] após o erro de parse, então fazemos
-    // a sequência: corromper -> emitir evento -> verificar que estado foi
-    // tratado de forma defensiva (no pior caso, vazio; nunca lança).
-    expect(() => emitFromOtherTab("{not json")).not.toThrow();
+    expect(result.current.items.map((i) => i.id)).toEqual(["a"]);
 
-    // Estado pode ter sido limpo (readStorage retorna [] em parse error),
-    // o importante é que não corrompeu nem lançou.
-    const after = getSnapshot();
-    expect(Array.isArray(after)).toBe(true);
-    // E que o estado anterior era válido.
-    expect(before.map((i) => i.id)).toEqual(["a"]);
+    // Payload inválido em outra aba — handler não pode lançar.
+    const oldValue = window.localStorage.getItem(STORAGE_KEY);
+    window.localStorage.setItem(STORAGE_KEY, "{not json");
+    expect(() =>
+      act(() => {
+        window.dispatchEvent(
+          new StorageEvent("storage", {
+            key: STORAGE_KEY,
+            oldValue,
+            newValue: "{not json",
+            storageArea: window.localStorage,
+          }),
+        );
+      }),
+    ).not.toThrow();
+
+    // O resultado é defensivo (lista vazia ao invés de crash).
+    expect(Array.isArray(result.current.items)).toBe(true);
   });
 
-  it("aplicar o mesmo array duas vezes não notifica subscribers de novo", async () => {
-    const initial = [makeItem("a", 1), makeItem("b", 2)];
-    window.localStorage.setItem(STORAGE_KEY, envelopeJson(initial));
-
+  it("aplicar o mesmo array duas vezes não dispara re-render extra", async () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      envelopeJson([makeItem("a", 1), makeItem("b", 2)]),
+    );
     const { usePinnedSearches } = await freshHook();
-    const { subscribe } = extractStore(usePinnedSearches);
-    const listener = vi.fn();
-    const unsub = subscribe(listener);
+    let renders = 0;
+    renderHook(() => {
+      renders++;
+      return usePinnedSearches();
+    });
+    const initialRenders = renders;
 
-    const same = envelopeJson(initial);
+    const same = envelopeJson([makeItem("a", 1), makeItem("b", 2)]);
     emitFromOtherTab(same);
-    const callsAfterFirst = listener.mock.calls.length;
+    const rendersAfterFirst = renders;
     emitFromOtherTab(same);
-    const callsAfterSecond = listener.mock.calls.length;
+    const rendersAfterSecond = renders;
 
-    // Guard de igualdade: segundo evento idêntico não deve disparar
-    // nova notificação (itemsEqual retorna true → return early).
-    expect(callsAfterSecond).toBe(callsAfterFirst);
-    unsub();
+    // Primeira aplicação pode ou não re-renderizar (estado já igual ao inicial).
+    // O essencial: aplicar de novo o MESMO payload não causa re-render extra
+    // (itemsEqual retorna true → return early antes de notify()).
+    expect(rendersAfterSecond).toBe(rendersAfterFirst);
+    expect(rendersAfterFirst).toBeGreaterThanOrEqual(initialRenders);
   });
 });
-
-/**
- * O hook expõe apenas o consumidor React. Para asserts diretos sobre
- * o store singleton sem renderizar componentes, montamos um proxy mínimo
- * via `useSyncExternalStore` interno reproduzindo `subscribe`/`getSnapshot`
- * a partir do módulo. Como esses símbolos são internos, recriamos o
- * comportamento subscrevendo no listener do hook através de um render
- * mínimo — aqui usamos uma técnica simpler: o próprio efeito colateral
- * do storage event muda `pinnedState`, e expomos um snapshot lendo o
- * localStorage (espelho fiel do singleton após cada apply).
- */
-function extractStore(_hook: unknown) {
-  const subscribers = new Set<() => void>();
-  // Re-leitura defensiva: o singleton sempre persiste após apply local,
-  // e o handler de storage event atualiza `pinnedState` espelhando o que
-  // veio. Lemos o storage como proxy do snapshot para o teste.
-  const getSnapshot = (): RecentItem[] => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object" && "data" in parsed) {
-        return (parsed as { data: RecentItem[] }).data ?? [];
-      }
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  };
-  const subscribe = (fn: () => void) => {
-    subscribers.add(fn);
-    const handler = () => fn();
-    window.addEventListener("storage", handler);
-    return () => {
-      subscribers.delete(fn);
-      window.removeEventListener("storage", handler);
-    };
-  };
-  return { subscribe, getSnapshot };
-}
