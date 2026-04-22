@@ -106,4 +106,12 @@ export default tseslint.config(
       "no-restricted-syntax": "off",
     },
   },
+  {
+    // Files INSIDE global-search/ legitimately use relative './X' imports between siblings
+    // and the barrel itself re-exports from './*'. Exempt them from the deep-import ban.
+    files: ["src/components/layout/global-search/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": "off",
+    },
+  },
 );
