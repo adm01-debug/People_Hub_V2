@@ -31,6 +31,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import {
@@ -45,8 +54,10 @@ import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilter
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import { RemovalHistoryPanel } from "@/components/pinned/RemovalHistoryPanel";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
+import { normalize } from "@/components/pinned/normalize";
 
 const MAX_PINNED = 10;
+const PAGE_SIZE = 5;
 const FILTER_LABEL: Record<FilterKind, string> = {
   all: "Todos",
   profile: "Pessoas",
@@ -56,11 +67,16 @@ const FILTER_LABEL: Record<FilterKind, string> = {
   command: "Comandos",
 };
 
-function normalize(s: string) {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+function buildPageNumbers(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("ellipsis");
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
 }
 
 export default function PinnedSearches() {
