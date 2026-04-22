@@ -313,6 +313,63 @@ export function GlobalSearch() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open, pinnedItems, reorder, announce]);
 
+  // Shift+Delete / Shift+Backspace → limpar todos os fixados quando o foco está
+  // dentro da seção "Fixados" (item selecionado tem data-value que começa com "fixado ").
+  // Padrão de confirmação: 1ª pressão pede confirmação (3s); 2ª pressão confirma.
+  const clearConfirmRef = useRef<{ timeout: number | null }>({ timeout: null });
+  const [pinnedClearConfirming, setPinnedClearConfirming] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    if (pinnedItems.length === 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.shiftKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const isDelete = e.key === "Delete" || e.key === "Backspace";
+      if (!isDelete) return;
+      // Só age se o item selecionado pertencer à seção "Fixados".
+      const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
+      const value = selected?.getAttribute("data-value") ?? "";
+      if (!value.startsWith("fixado ")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!pinnedClearConfirming) {
+        setPinnedClearConfirming(true);
+        announce(
+          `Pressione Shift+${e.key === "Backspace" ? "Backspace" : "Delete"} novamente para confirmar a remoção de ${pinnedItems.length} fixados.`,
+          "assertive",
+        );
+        if (clearConfirmRef.current.timeout) {
+          window.clearTimeout(clearConfirmRef.current.timeout);
+        }
+        clearConfirmRef.current.timeout = window.setTimeout(() => {
+          setPinnedClearConfirming(false);
+          clearConfirmRef.current.timeout = null;
+        }, 3000);
+        return;
+      }
+      const n = pinnedItems.length;
+      clearPinned();
+      announce(`${n} favoritos removidos`);
+      setPinnedClearConfirming(false);
+      if (clearConfirmRef.current.timeout) {
+        window.clearTimeout(clearConfirmRef.current.timeout);
+        clearConfirmRef.current.timeout = null;
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, pinnedItems, pinnedClearConfirming, clearPinned, announce]);
+
+  // Reset do estado de confirmação ao fechar o dialog.
+  useEffect(() => {
+    if (open) return;
+    setPinnedClearConfirming(false);
+    if (clearConfirmRef.current.timeout) {
+      window.clearTimeout(clearConfirmRef.current.timeout);
+      clearConfirmRef.current.timeout = null;
+    }
+  }, [open]);
+
   // Cmd/Ctrl+Shift+P → manage pinned (only when limit reached, inside Cmd+K).
   useEffect(() => {
     if (!open) return;
@@ -364,6 +421,24 @@ export function GlobalSearch() {
               : "Buscar colaboradores, objetivos, feedbacks, treinamentos..."
           }
         />
+        {!isCommandMode && pinnedClearConfirming && (
+          <div
+            role="status"
+            aria-live="assertive"
+            className="flex items-center justify-between gap-2 border-b border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs text-destructive"
+          >
+            <span>
+              Pressione <kbd className="rounded border border-destructive/40 bg-background/40 px-1 font-mono text-[10px]">Shift+Del</kbd> novamente para limpar {pinnedItems.length} fixados
+            </span>
+            <button
+              type="button"
+              onClick={() => setPinnedClearConfirming(false)}
+              className="rounded px-2 py-0.5 text-[10px] font-medium hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+            >
+              Cancelar
+            </button>
+          </div>
+        )}
         {!isCommandMode && canUndo && lastEntry && (
           <UndoBanner
             entry={lastEntry}
@@ -435,7 +510,7 @@ export function GlobalSearch() {
               <>
                 {`Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
                   showPinned && pinnedItems.length >= 2 ? " · Alt+↑↓ reordenar fixados" : ""
-                }`}
+                }${showPinned ? " · Shift+Del limpar fixados" : ""}`}
                 {atLimit && (
                   <span className="ml-1 text-amber-600 dark:text-amber-400">
                     {` · ${shortcut.includes("⌘") ? "⌘" : "Ctrl"}+Shift+P gerenciar fixados`}
