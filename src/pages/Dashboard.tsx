@@ -14,6 +14,8 @@ import {
   BookOpen,
   Users,
   CalendarClock,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { AppLayout } from "@/components/layout";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
 import { KPISkeleton } from "@/components/ui/skeletons";
 import {
@@ -49,8 +52,19 @@ const UPCOMING_ICONS = {
 } as const;
 
 export default function Dashboard() {
-  const { loading, kpis, feedbackTrend, oneOnOneFreq, competencies, objectivesBars, activities, upcoming } =
-    useDashboard();
+  const {
+    loading,
+    kpis,
+    feedbackTrend,
+    oneOnOneFreq,
+    competencies,
+    competenciesError,
+    competenciesLoading,
+    reloadCompetencies,
+    objectivesBars,
+    activities,
+    upcoming,
+  } = useDashboard();
 
   const trendDeltaPositive = kpis.feedbacksMonthDelta >= 0;
 
@@ -276,8 +290,40 @@ export default function Dashboard() {
               <CardDescription>Média das suas avaliações recebidas</CardDescription>
             </CardHeader>
             <CardContent>
-              {loading ? (
+              {loading || competenciesLoading ? (
                 <Skeleton className="h-[300px] w-full" />
+              ) : competenciesError ? (
+                <Alert
+                  variant="destructive"
+                  role="alert"
+                  aria-live="polite"
+                  className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+                >
+                  <div className="flex gap-3">
+                    <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <div className="space-y-1">
+                      <AlertTitle>Não conseguimos carregar suas competências</AlertTitle>
+                      <AlertDescription>
+                        Tivemos um problema ao buscar as avaliações que alimentam o radar. Verifique sua conexão e tente novamente.
+                      </AlertDescription>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => reloadCompetencies()}
+                    disabled={competenciesLoading}
+                    className="self-start gap-2 sm:self-center"
+                    aria-label="Tentar carregar o radar de competências novamente"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${competenciesLoading ? "animate-spin" : ""}`}
+                      aria-hidden="true"
+                    />
+                    Tentar novamente
+                  </Button>
+                </Alert>
               ) : competencies.length === 0 ? (
                 <EmptyState icon={Users} message="Sem avaliações submetidas ainda" cta="Ir para avaliações" link="/avaliacao" />
               ) : (

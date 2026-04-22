@@ -93,6 +93,46 @@ export function useDashboard() {
   const [objectivesBars, setObjectivesBars] = useState<ObjectiveProgressBar[]>([]);
   const [activities, setActivities] = useState<RecentActivity[]>([]);
   const [upcoming, setUpcoming] = useState<UpcomingItem[]>([]);
+  // Erro específico do radar de competências (ratingsRes). Permite mostrar
+  // aviso e botão "Tentar novamente" sem afetar o resto do Dashboard.
+  const [competenciesError, setCompetenciesError] = useState<string | null>(null);
+  const [competenciesLoading, setCompetenciesLoading] = useState(false);
+
+  // Recarrega APENAS a query de competências (radar). Usado pelo botão de
+  // retry no card "Competências" do Dashboard.
+  const reloadCompetencies = useCallback(async () => {
+    if (!user) return;
+    setCompetenciesLoading(true);
+    setCompetenciesError(null);
+    const { data, error } = await supabase
+      .from("evaluation_ratings")
+      .select(
+        "rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status)",
+      )
+      .eq("evaluation.evaluee_id", user.id)
+      .eq("evaluation.status", "submitted");
+    if (error) {
+      setCompetenciesError(error.message || "Falha ao carregar competências");
+      setCompetenciesLoading(false);
+      return;
+    }
+    const compMap: Record<string, { sum: number; count: number }> = {};
+    (data ?? []).forEach((r: any) => {
+      const name = r.competency?.name;
+      if (!name) return;
+      if (!compMap[name]) compMap[name] = { sum: 0, count: 0 };
+      compMap[name].sum += Number(r.rating);
+      compMap[name].count += 1;
+    });
+    setCompetencies(
+      Object.entries(compMap).map(([subject, v]) => ({
+        subject,
+        score: Math.round((v.sum / v.count) * 20),
+        fullMark: 100,
+      })),
+    );
+    setCompetenciesLoading(false);
+  }, [user]);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -237,22 +277,30 @@ export function useDashboard() {
         ? submittedEvals.reduce((s, e) => s + Number(e.overall_score || 0), 0) / submittedEvals.length
         : null;
 
-    // Competency radar
-    const compMap: Record<string, { sum: number; count: number }> = {};
-    (ratingsRes.data ?? []).forEach((r: any) => {
-      const name = r.competency?.name;
-      if (!name) return;
-      if (!compMap[name]) compMap[name] = { sum: 0, count: 0 };
-      compMap[name].sum += Number(r.rating);
-      compMap[name].count += 1;
-    });
-    setCompetencies(
-      Object.entries(compMap).map(([subject, v]) => ({
-        subject,
-        score: Math.round((v.sum / v.count) * 20),
-        fullMark: 100,
-      }))
-    );
+    // Competency radar — captura erro para exibir aviso amigável no card.
+    if (ratingsRes.error) {
+      setCompetenciesError(
+        ratingsRes.error.message || "Falha ao carregar competências",
+      );
+      setCompetencies([]);
+    } else {
+      setCompetenciesError(null);
+      const compMap: Record<string, { sum: number; count: number }> = {};
+      (ratingsRes.data ?? []).forEach((r: any) => {
+        const name = r.competency?.name;
+        if (!name) return;
+        if (!compMap[name]) compMap[name] = { sum: 0, count: 0 };
+        compMap[name].sum += Number(r.rating);
+        compMap[name].count += 1;
+      });
+      setCompetencies(
+        Object.entries(compMap).map(([subject, v]) => ({
+          subject,
+          score: Math.round((v.sum / v.count) * 20),
+          fullMark: 100,
+        })),
+      );
+    }
 
     // eNPS from active survey
     let enps: number | null = null;
@@ -388,5 +436,18 @@ export function useDashboard() {
     };
   }, [user, load, channelId]);
 
-  return { loading, kpis, feedbackTrend, oneOnOneFreq, competencies, objectivesBars, activities, upcoming, reload: load };
+  return {
+    loading,
+    kpis,
+    feedbackTrend,
+    oneOnOneFreq,
+    competencies,
+    competenciesError,
+    competenciesLoading,
+    reloadCompetencies,
+    objectivesBars,
+    activities,
+    upcoming,
+    reload: load,
+  };
 }
