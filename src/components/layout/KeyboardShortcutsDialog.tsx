@@ -111,6 +111,7 @@ export function KeyboardShortcutsDialog({ open, onOpenChange }: KeyboardShortcut
         { action: "Fixar / desafixar resultado", keys: [mod, "D"], hint: `ou ${alt}+P` },
         { action: "Reordenar fixado selecionado", keys: [alt, "↑/↓"] },
         { action: "Mover fixado para topo / base", keys: [alt, "Home/End"] },
+        { action: "Desfazer última alteração nos fixados", keys: [mod, "Z"], hint: "Funciona com a busca aberta e o campo de texto vazio" },
         { action: "Fechar busca", keys: ["Esc"] },
       ],
     },

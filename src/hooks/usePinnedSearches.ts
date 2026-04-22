@@ -431,6 +431,35 @@ export function usePinnedSearches() {
 }
 
 /**
+ * Aplica um snapshot inteiro do estado fixado, ignorando mutações individuais.
+ * **Uso restrito ao undo stack** — restaura uma cópia anterior sem disparar
+ * múltiplos `pin/unpin/reorder`. Dispara `schedulePush` normalmente para sync.
+ */
+export function setPinnedStateDirect(snapshot: RecentItem[]) {
+  // Clona para evitar aliasing externo do array singleton.
+  setPinnedState(() => snapshot.slice(0, MAX_PINNED_ITEMS).map((it) => ({ ...it })));
+}
+
+/**
+ * Subscribe diff: notifica com (prev, next) sempre que o estado mudar.
+ * Usado pelo undo stack para classificar a mutação automaticamente.
+ */
+export function subscribePinnedDiff(fn: (prev: RecentItem[], next: RecentItem[]) => void) {
+  let prev = pinnedState;
+  const handler = () => {
+    const next = pinnedState;
+    if (prev === next) return;
+    const before = prev;
+    prev = next;
+    fn(before, next);
+  };
+  subscribers.add(handler);
+  return () => {
+    subscribers.delete(handler);
+  };
+}
+
+/**
  * Subscribe to sync status transitions for the pinned searches store.
  * Separated from `usePinnedSearches` so the badge/toast layer doesn't
  * re-render the list when only the sync metadata changes.

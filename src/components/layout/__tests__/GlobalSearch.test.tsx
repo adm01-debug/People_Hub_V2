@@ -76,6 +76,8 @@ vi.mock("@/hooks/usePinnedSearches", () => ({
     isPinned: (id: string, kind: string) => isPinnedMock(id, kind),
     clear: vi.fn(),
   }),
+  setPinnedStateDirect: vi.fn(),
+  subscribePinnedDiff: () => () => {},
 }));
 
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
