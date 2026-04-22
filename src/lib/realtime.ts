@@ -130,6 +130,10 @@ function connect(
   const origUnsub = channel.unsubscribe.bind(channel);
 
   channel.subscribe((status: RealtimeStatus, err?: Error) => {
+    const tracked = getState(name);
+    tracked.lastStatus = status;
+    tracked.lastStatusAt = Date.now();
+    if (err) tracked.lastError = err.message ?? String(err);
     realtimeStatusEmitter.emit(name, status);
     if (status === "SUBSCRIBED") {
       const s = getState(name);
