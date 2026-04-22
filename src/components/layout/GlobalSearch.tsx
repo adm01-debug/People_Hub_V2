@@ -421,6 +421,24 @@ export function GlobalSearch() {
               : "Buscar colaboradores, objetivos, feedbacks, treinamentos..."
           }
         />
+        {!isCommandMode && pinnedClearConfirming && (
+          <div
+            role="status"
+            aria-live="assertive"
+            className="flex items-center justify-between gap-2 border-b border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs text-destructive"
+          >
+            <span>
+              Pressione <kbd className="rounded border border-destructive/40 bg-background/40 px-1 font-mono text-[10px]">Shift+Del</kbd> novamente para limpar {pinnedItems.length} fixados
+            </span>
+            <button
+              type="button"
+              onClick={() => setPinnedClearConfirming(false)}
+              className="rounded px-2 py-0.5 text-[10px] font-medium hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+            >
+              Cancelar
+            </button>
+          </div>
+        )}
         {!isCommandMode && canUndo && lastEntry && (
           <UndoBanner
             entry={lastEntry}
