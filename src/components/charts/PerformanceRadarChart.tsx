@@ -65,7 +65,6 @@ export function PerformanceRadarChart({ data }: Props = {}) {
         <Radar
           name="Desempenho"
           dataKey="score"
-          data={safeData}
           stroke="hsl(var(--primary))"
           fill="hsl(var(--primary))"
           fillOpacity={0.3}
