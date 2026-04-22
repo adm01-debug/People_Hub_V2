@@ -22,6 +22,7 @@ import Treinamentos from "./pages/Treinamentos";
 import Configuracoes from "./pages/Configuracoes";
 import Notificacoes from "./pages/Notificacoes";
 import PinnedSearches from "./pages/PinnedSearches";
+import Agenda from "./pages/Agenda";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -54,6 +55,7 @@ const App = () => (
                 <Route path="/feedback/*" element={<Protected><Feedback /></Protected>} />
                 <Route path="/clima/*" element={<Protected><Clima /></Protected>} />
                 <Route path="/treinamentos/*" element={<Protected><Treinamentos /></Protected>} />
+                <Route path="/agenda" element={<Protected><Agenda /></Protected>} />
                 <Route path="/configuracoes/*" element={<Protected><Configuracoes /></Protected>} />
                 <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
                 <Route path="/configuracoes/favoritos" element={<Protected><PinnedSearches /></Protected>} />

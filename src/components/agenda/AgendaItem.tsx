@@ -1,0 +1,70 @@
+import { Link } from "react-router-dom";
+import { GraduationCap, CalendarClock, ArrowRight, AlertTriangle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
+import type { AgendaItem as AgendaItemType } from "@/hooks/useAgenda";
+
+interface AgendaItemProps {
+  item: AgendaItemType;
+}
+
+export function AgendaItem({ item }: AgendaItemProps) {
+  const Icon = item.kind === "training" ? GraduationCap : CalendarClock;
+
+  return (
+    <Link
+      to={item.link}
+      className={cn(
+        "flex items-center gap-4 px-4 py-3 rounded-lg border transition-colors group",
+        "hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        item.isOverdue
+          ? "border-destructive/30 bg-destructive/5"
+          : "border-border bg-card",
+      )}
+    >
+      <div
+        className={cn(
+          "flex-shrink-0 h-10 w-10 rounded-lg flex items-center justify-center",
+          item.isOverdue
+            ? "bg-destructive/10 text-destructive"
+            : item.kind === "training"
+            ? "bg-primary/10 text-primary"
+            : "bg-secondary text-secondary-foreground",
+        )}
+      >
+        {item.isOverdue ? (
+          <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+        ) : (
+          <Icon className="h-5 w-5" aria-hidden="true" />
+        )}
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 flex-wrap">
+          <p className="font-medium text-foreground truncate">{item.title}</p>
+          {item.isOverdue && (
+            <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
+              Atrasado
+            </Badge>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground truncate">
+          {item.description}
+        </p>
+        {item.kind === "training" && typeof item.progress === "number" && (
+          <Progress
+            value={item.progress}
+            className="h-1 mt-2 max-w-xs"
+            aria-label={`Progresso: ${item.progress}%`}
+          />
+        )}
+      </div>
+
+      <ArrowRight
+        className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
+        aria-hidden="true"
+      />
+    </Link>
+  );
+}

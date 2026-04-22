@@ -14,7 +14,8 @@ import {
   Bell,
   Search,
   Star,
-  User
+  User,
+  CalendarClock
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -75,6 +76,12 @@ const menuItems = [
     url: "/treinamentos", 
     icon: GraduationCap,
     description: "Cursos e trilhas"
+  },
+  {
+    title: "Agenda",
+    url: "/agenda",
+    icon: CalendarClock,
+    description: "Treinamentos + 1:1"
   },
 ];
 
