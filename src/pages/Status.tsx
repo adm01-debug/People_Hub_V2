@@ -97,11 +97,26 @@ export default function Status() {
     getAllRealtimeChannelStatuses(),
   );
   const [tick, setTick] = useState(0);
+  const [logs, setLogs] = useState<LogEntry[]>([]);
+  const logIdRef = useRef(0);
 
-  // Refresh on every realtime status emission + every 2s para atualizar `ageMs`.
+  // Refresh on every realtime status emission + every 2s para atualizar `ageMs`,
+  // e captura cada evento como linha de log.
   useEffect(() => {
     const refresh = () => setChannels(getAllRealtimeChannelStatuses());
-    const off = realtimeStatusEmitter.on(refresh);
+    const off = realtimeStatusEmitter.on((channel, status) => {
+      refresh();
+      setLogs((prev) => {
+        const entry: LogEntry = {
+          id: ++logIdRef.current,
+          ts: Date.now(),
+          channel,
+          status,
+        };
+        const next = [entry, ...prev];
+        return next.length > MAX_LOGS ? next.slice(0, MAX_LOGS) : next;
+      });
+    });
     const interval = setInterval(() => {
       refresh();
       setTick((t) => t + 1);
