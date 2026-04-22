@@ -283,6 +283,56 @@ export default function Status() {
           </CardContent>
         </Card>
 
+        {/* Live event log */}
+        <Card>
+          <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+            <div>
+              <CardTitle>Log de eventos ao vivo</CardTitle>
+              <CardDescription>
+                Cada mudança de status reportada pelos canais aparece aqui (mais
+                recente no topo, máx. {MAX_LOGS}).
+              </CardDescription>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLogs([])}
+              disabled={logs.length === 0}
+            >
+              <Trash2 className="h-4 w-4 mr-1.5" />
+              Limpar
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {logs.length === 0 ? (
+              <p className="text-sm text-muted-foreground italic">
+                Aguardando eventos… interaja com o sistema ou simule offline para gerar logs.
+              </p>
+            ) : (
+              <ScrollArea className="h-72 rounded border bg-muted/30">
+                <ul className="divide-y divide-border font-mono text-xs">
+                  {logs.map((entry) => (
+                    <li key={entry.id} className="flex items-center gap-3 px-3 py-1.5">
+                      <span className="text-muted-foreground tabular-nums shrink-0">
+                        {new Date(entry.ts).toLocaleTimeString("pt-BR", { hour12: false })}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-semibold shrink-0 w-32",
+                          STATUS_TONE[entry.status],
+                        )}
+                      >
+                        {entry.status}
+                      </span>
+                      <span className="truncate text-foreground">{entry.channel}</span>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollArea>
+            )}
+          </CardContent>
+        </Card>
+
         <p className="text-xs text-muted-foreground">
           Dica: você também pode inspecionar via DevTools com{" "}
           <code className="font-mono px-1 py-0.5 rounded bg-muted">__realtimeStatusAll()</code>.
