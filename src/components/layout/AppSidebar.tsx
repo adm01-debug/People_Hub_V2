@@ -15,7 +15,8 @@ import {
   Search,
   Star,
   User,
-  CalendarClock
+  CalendarClock,
+  Activity
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -87,6 +88,7 @@ const menuItems = [
 
 const bottomMenuItems = [
   { title: "Favoritos", url: "/configuracoes/favoritos", icon: Star },
+  { title: "Status", url: "/status", icon: Activity },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
 

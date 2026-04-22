@@ -23,6 +23,7 @@ import Configuracoes from "./pages/Configuracoes";
 import Notificacoes from "./pages/Notificacoes";
 import PinnedSearches from "./pages/PinnedSearches";
 import Agenda from "./pages/Agenda";
+import Status from "./pages/Status";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -59,6 +60,7 @@ const App = () => (
                 <Route path="/configuracoes/*" element={<Protected><Configuracoes /></Protected>} />
                 <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
                 <Route path="/configuracoes/favoritos" element={<Protected><PinnedSearches /></Protected>} />
+                <Route path="/status" element={<Protected><Status /></Protected>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
               </LiveAnnouncer>
