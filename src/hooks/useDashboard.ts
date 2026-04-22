@@ -446,7 +446,7 @@ export function useDashboard() {
     setUpcoming(up);
 
     setLoading(false);
-  }, [user]);
+  }, [user, competenciesPeriod]);
 
   useEffect(() => {
     load();
@@ -475,6 +475,8 @@ export function useDashboard() {
     competencies,
     competenciesError,
     competenciesLoading,
+    competenciesPeriod,
+    setCompetenciesPeriod,
     reloadCompetencies,
     objectivesBars,
     activities,
