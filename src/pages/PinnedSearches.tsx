@@ -455,9 +455,7 @@ export default function PinnedSearches() {
                             e.preventDefault();
                             if (page > 1) setPage(page - 1);
                           }}
-                        >
-                          <span>Anterior</span>
-                        </PaginationPrevious>
+                        />
                       </PaginationItem>
 
                       {buildPageNumbers(page, totalPages).map((p, idx) =>
@@ -494,9 +492,7 @@ export default function PinnedSearches() {
                             e.preventDefault();
                             if (page < totalPages) setPage(page + 1);
                           }}
-                        >
-                          <span>Próxima</span>
-                        </PaginationNext>
+                        />
                       </PaginationItem>
                     </PaginationContent>
                   </Pagination>
