@@ -193,11 +193,12 @@ let pinnedState: RecentItem[] = readStorage();
 const subscribers = new Set<() => void>();
 
 let syncState: SyncState = {
-  status: "local_only",
+  status: pendingCorruptionError ? "error" : "local_only",
   lastSyncedAt: null,
-  lastSyncSource: null,
+  lastSyncSource: pendingCorruptionError ? "local" : null,
   tick: 0,
 };
+pendingCorruptionError = false;
 const syncSubscribers = new Set<() => void>();
 
 // In-memory removal buffer (session-scoped, not persisted).
