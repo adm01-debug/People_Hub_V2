@@ -174,11 +174,11 @@ export function ClearFiltersAction<T>({
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Limpar todos os filtros?</AlertDialogTitle>
+            <AlertDialogTitle>{triggerLabel}?</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-2">
                 <p>
-                  Esta ação removerá os filtros aplicados nesta visualização. Você poderá desfazer
+                  Esta ação removerá os filtros aplicados nesta página. Você poderá desfazer
                   por alguns segundos depois.
                 </p>
                 {previewItems.length > 0 && (
@@ -225,7 +225,7 @@ export function ClearFiltersAction<T>({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirm}>Limpar filtros</AlertDialogAction>
+            <AlertDialogAction onClick={handleConfirm}>{triggerLabel}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

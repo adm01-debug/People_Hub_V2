@@ -386,12 +386,12 @@ export function AuditLogTab() {
     if (v.actionFilter !== "all") {
       items.push({ label: "Ação", value: ACTION_META[v.actionFilter]?.label ?? v.actionFilter });
     }
-    if (v.actorEmail) items.push({ label: "Ator", value: v.actorEmail });
-    if (v.targetUserId) items.push({ label: "Usuário-alvo", value: v.targetUserId });
-    if (v.targetTable !== "all") items.push({ label: "Tabela", value: v.targetTable });
-    if (v.targetIdSearch) items.push({ label: "ID alvo", value: v.targetIdSearch });
-    if (v.dateFrom) items.push({ label: "De", value: new Date(v.dateFrom).toLocaleDateString("pt-BR") });
-    if (v.dateTo) items.push({ label: "Até", value: new Date(v.dateTo).toLocaleDateString("pt-BR") });
+    if (v.actorEmail) items.push({ label: "Email do ator", value: v.actorEmail });
+    if (v.targetUserId) items.push({ label: "Usuário alvo", value: v.targetUserId });
+    if (v.targetTable !== "all") items.push({ label: "Tabela alvo", value: v.targetTable });
+    if (v.targetIdSearch) items.push({ label: "ID do alvo", value: v.targetIdSearch });
+    if (v.dateFrom) items.push({ label: "Data inicial", value: new Date(v.dateFrom).toLocaleDateString("pt-BR") });
+    if (v.dateTo) items.push({ label: "Data final", value: new Date(v.dateTo).toLocaleDateString("pt-BR") });
     return items;
   };
 

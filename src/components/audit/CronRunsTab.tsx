@@ -113,8 +113,11 @@ export function CronRunsTab() {
 
   const describeFilters = useCallback((v: CronFilters) => {
     const items: { label: string; value: string }[] = [];
-    if (v.jobFilter !== "all") items.push({ label: "Job", value: v.jobFilter });
-    if (v.statusFilter !== "all") items.push({ label: "Status", value: v.statusFilter });
+    if (v.jobFilter !== "all") items.push({ label: "Job agendado", value: v.jobFilter });
+    if (v.statusFilter !== "all") {
+      const opt = STATUS_OPTIONS.find((o) => o.value === v.statusFilter);
+      items.push({ label: "Status", value: opt?.label ?? v.statusFilter });
+    }
     return items;
   }, []);
 
