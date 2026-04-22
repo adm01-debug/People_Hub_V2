@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/command";
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { useRecentSearches, type RecentItem } from "@/hooks/useRecentSearches";
-import { usePinnedSearches } from "@/hooks/usePinnedSearches";
+import { usePinnedSearches, MAX_PINNED_ITEMS } from "@/hooks/usePinnedSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import {
   PinnedSection,
