@@ -1,53 +1,76 @@
 
 
-## Tornar a linha inteira do Audit Log clicável para abrir o modal de detalhes
+## Persistência dos filtros da Auditoria no localStorage
 
 ### Diagnóstico
 
-O modal de detalhes do evento já existe em `AuditLogTab.tsx` (linhas 668-726) com payloads "Antes/Depois", resumo de mudanças e dados do ator/alvo. Hoje só abre via botão `<Eye />` na última coluna — o usuário precisa mirar num alvo de 32px à direita.
+Hoje os filtros da Auditoria (`actionFilter`, `actorSearch`, `targetTable`, `targetIdSearch`, `targetUserSearch`, `dateFrom`, `dateTo`) vivem só em estado local de `AuditLogTab.tsx`. Ao recarregar a página (F5), tudo zera. Já existe precedente desse padrão em `Notificacoes.tsx` (`STORAGE_KEY = "notificacoes:filters:v1"` com `loadFilters()` + `useEffect` para salvar). Vou replicar a mesma estratégia.
 
-A melhoria pedida é tornar **qualquer parte da linha** o gatilho, mantendo acessibilidade (teclado, screen reader) e sem regressão (highlight de burst, paginação, tooltips do `PersonCell`).
+A página `?tab=audit&actor=...&from=...&to=...&highlight=...` (deep link de burst) **deve ter prioridade** sobre o localStorage — senão o link da notificação é sobrescrito pelos filtros antigos do usuário.
 
 ### Mudanças
 
 **`src/components/audit/AuditLogTab.tsx`**:
 
-1. **`<TableRow>` clicável** (linha 562):
-   - `role="button"`, `tabIndex={0}`, `aria-label="Ver detalhes do evento de {action} em {data}"`.
-   - `onClick={() => setSelected(e)}`.
-   - `onKeyDown` — Enter ou Space abrem o modal (`preventDefault` no Space para não rolar).
-   - Classes adicionais: `cursor-pointer hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset`.
-   - Mantém `bg-warning/10 border-l-warning` quando highlighted (via `cn()` para combinar).
+1. **Constantes no topo do arquivo**:
+   ```ts
+   const STORAGE_KEY = "audit-log:filters:v1";
+   type PersistedFilters = {
+     actionFilter: string;
+     actorSearch: string;
+     targetTable: string;
+     targetIdSearch: string;
+     targetUserSearch: string;
+     dateFrom: string | null;
+     dateTo: string | null;
+   };
+   const DEFAULT_FILTERS: PersistedFilters = {
+     actionFilter: "",
+     actorSearch: "",
+     targetTable: "",
+     targetIdSearch: "",
+     targetUserSearch: "",
+     dateFrom: null,
+     dateTo: null,
+   };
+   ```
 
-2. **Botão `<Eye />` na última coluna**: mantido como **affordance visual** ("clique para detalhes") mas com `tabIndex={-1}` (já é alcançável pelo row) e `onClick` com `e.stopPropagation()` redundante (mesmo handler).
-   - Alternativa: trocar o botão por um ícone decorativo (`<Eye className="text-muted-foreground" aria-hidden />`) — mais limpo. Vou por essa: remove duplicidade no tab order.
+2. **`loadFilters()`**: lê `localStorage`, valida tipos (string/null), retorna `DEFAULT_FILTERS` em erro/quota/SSR.
 
-3. **Tooltips do `PersonCell`**: o `TooltipTrigger` usa `<span>` que não conflita com o click do row. Verificar que o hover do tooltip não dispara o modal (não dispara — só click). OK sem mudança.
+3. **Inicialização do estado** com prioridade URL > localStorage > default:
+   - Se há params de deep link (`actor`, `from`, `to`, `highlight`) na URL → usa URL e **não** carrega do storage.
+   - Senão → `loadFilters()`.
 
-4. **Cursor wait quando `loading`**: a `<div>` wrapper já tem `cursor-wait`. Adicionar `pointer-events-none` na div também garante que cliques não disparem durante reload.
+4. **`useEffect` para persistir**: salva em `localStorage` sempre que qualquer filtro muda (com `try/catch` para quota/private mode). Não persiste enquanto há params de deep link ativos (para não "congelar" o estado do burst como filtro padrão).
+
+5. **Botão "Limpar filtros"**: já existe — adicionar `localStorage.removeItem(STORAGE_KEY)` para também limpar o storage.
 
 ### Critérios de sucesso
 
-- Clicar em qualquer célula da linha abre o modal com os detalhes daquele evento.
-- Tab navega de linha em linha; Enter/Space abre o modal da linha focada.
-- `aria-label` descritivo é lido por leitores de tela.
-- Estado de hover visível (background sutil) indica que a linha é clicável.
-- Highlight de burst (`bg-warning/10`) continua funcionando junto com o hover.
-- Tooltips de `PersonCell` (UUIDs completos) continuam funcionando ao passar o mouse sem disparar o modal.
-- Durante `loading`, cliques são bloqueados.
-- Nenhuma quebra nos testes existentes (`audit-log-reload-and-reset.test.tsx` não toca em rows, só filtros e botão Recarregar).
+- Aplicar filtros (ex.: `action=role_granted` + `dateFrom=2026-01-01`) → recarregar página → filtros voltam exatamente como estavam.
+- Abrir deep link de burst (`?tab=audit&actor=X&from=...&to=...&highlight=...`) → filtros da URL têm prioridade, ignoram localStorage.
+- Clicar "Limpar filtros" → estado e localStorage zerados; recarregar mostra tela limpa.
+- Modo privado/quota cheia → não quebra (try/catch silencioso).
+- Sem regressão em `audit-log-reload-and-reset.test.tsx` (testa reset de página, não persistência).
 
 ### Detalhes técnicos
 
-- Usar `cn()` de `@/lib/utils` para compor classes (highlight + hover + focus).
-- `role="button"` em `<tr>` é aceito pelo ARIA — semanticamente o row vira um botão composto.
-- Ícone `<Eye />` permanece visível como dica de "abre modal", mas vira decorativo (`aria-hidden`).
-- Não muda o hook `useSecurityAuditLog`, RPC, migração nem tipos.
+- Versionamento da chave (`v1`) permite migrar schema no futuro sem quebrar usuários antigos.
+- Validação defensiva no `loadFilters` (tipos errados → default).
+- Persistência cobre os 7 filtros; não persiste paginação (`page` continua vindo só de URL via `auditPage` — comportamento atual mantido).
+- Sem persistir o estado do modal `selected` nem do `highlightIds` (são contextuais a uma sessão de investigação).
+
+### Mudanças de arquivos
+
+**Modificados:**
+- `src/components/audit/AuditLogTab.tsx` — `STORAGE_KEY`, `loadFilters()`, init com prioridade URL, `useEffect` para salvar, "Limpar filtros" também limpa storage.
+
+**Sem mudanças em:** hook `useSecurityAuditLog`, RPC, migrações, testes existentes.
 
 ### Fora de escopo
 
-- Atalho de teclado para abrir o último evento.
-- Navegação prev/next entre eventos dentro do modal.
-- Compartilhar link direto para um evento específico (`?audit=<id>`).
-- Tornar o modal um drawer no mobile.
+- Persistir paginação (já vem de URL via `auditPage`).
+- Sincronizar filtros entre abas via `storage` event.
+- Migrar de `localStorage` para `IndexedDB` (overkill).
+- Persistir filtros de outras abas (Cron Jobs, Rate Limits) — fica para outra iteração.
 
