@@ -27,8 +27,15 @@ export function useHighContrastShortcut() {
         toggleHighContrast();
         const next = !highContrast;
         const msg = `Alto contraste ${next ? "ativado" : "desativado"}`;
+        // Announce via aria-live (single source of truth for screen readers).
+        // The toast is a visual confirmation only — its own aria-live is
+        // disabled below to prevent duplicate announcements.
         announce(msg, "assertive");
-        toast.success(msg, { description: "Atalho: Alt+Shift+H" });
+        toast.success(msg, {
+          description: "Atalho: Alt+Shift+H",
+          // Silence the toast for assistive tech — LiveAnnouncer already spoke.
+          ariaProps: { role: "status", "aria-live": "off" },
+        });
       }
     };
     window.addEventListener("keydown", handler);
