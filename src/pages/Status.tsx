@@ -1,16 +1,34 @@
-import { useEffect, useMemo, useState } from "react";
-import { Activity, RefreshCw, Wifi, WifiOff, AlertTriangle, Clock } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Activity, RefreshCw, Wifi, WifiOff, AlertTriangle, Clock, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   getAllRealtimeChannelStatuses,
   realtimeStatusEmitter,
   type RealtimeChannelStatus,
+  type RealtimeStatus,
 } from "@/lib/realtime";
 import { cn } from "@/lib/utils";
+
+interface LogEntry {
+  id: number;
+  ts: number;
+  channel: string;
+  status: RealtimeStatus;
+}
+
+const MAX_LOGS = 200;
+
+const STATUS_TONE: Record<RealtimeStatus, string> = {
+  SUBSCRIBED: "text-success",
+  CHANNEL_ERROR: "text-destructive",
+  TIMED_OUT: "text-destructive",
+  CLOSED: "text-muted-foreground",
+};
 
 type StatusKind = "subscribed" | "reconnecting" | "error" | "closed" | "pending";
 
