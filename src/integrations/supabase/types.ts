@@ -1375,6 +1375,45 @@ export type Database = {
         }
         Relationships: []
       }
+      user_pinned_searches: {
+        Row: {
+          id: string
+          item_id: string
+          kind: string
+          label: string
+          path: string
+          pinned_at: string
+          position: number
+          sublabel: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          item_id: string
+          kind: string
+          label: string
+          path: string
+          pinned_at?: string
+          position: number
+          sublabel?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          item_id?: string
+          kind?: string
+          label?: string
+          path?: string
+          pinned_at?: string
+          position?: number
+          sublabel?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1783,6 +1822,27 @@ export type Database = {
           _user_id: string
         }
         Returns: string
+      }
+      replace_user_pinned: {
+        Args: { _items: Json }
+        Returns: {
+          id: string
+          item_id: string
+          kind: string
+          label: string
+          path: string
+          pinned_at: string
+          position: number
+          sublabel: string | null
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "user_pinned_searches"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       run_cleanup_rate_limits_logged: {
         Args: never

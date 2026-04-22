@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { buildStorageKey, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
+import {
+  flushPush,
+  schedulePush,
+  startServerSync,
+  type ServerSyncSource,
+} from "@/hooks/pinned/serverSync";
 
 const STORAGE_KEY = buildStorageKey("pinnedSearches");
 export const MAX_PINNED_ITEMS = 10;
@@ -8,7 +14,13 @@ export const MAX_HISTORY_ENTRIES = 50;
 export const HISTORY_TTL_MS = 5 * 60_000;
 
 export type PinnedSyncStatus = "synced" | "syncing" | "local_only" | "error";
-export type PinnedSyncSource = "local" | "storage-event" | "visibility" | "poll" | null;
+export type PinnedSyncSource =
+  | "local"
+  | "storage-event"
+  | "visibility"
+  | "poll"
+  | ServerSyncSource
+  | null;
 
 interface SyncState {
   status: PinnedSyncStatus;
@@ -170,6 +182,8 @@ function setPinnedState(updater: (prev: RecentItem[]) => RecentItem[]) {
     // Local mutations don't change the sync status (no real backend yet),
     // but we refresh lastSyncedAt so the badge tooltip is accurate.
     setSyncState({ lastSyncedAt: Date.now(), lastSyncSource: "local" });
+    // Espelha no servidor (debounced) quando há sessão; no-op offline.
+    schedulePush(pinnedState);
   } else {
     setSyncState({ status: "error", lastSyncSource: "local" });
   }
@@ -257,6 +271,33 @@ if (typeof window !== "undefined") {
       }
     });
   }
+
+  // Inicializa sincronização server-side (idempotente). Aplica payload remoto
+  // ao state singleton e propaga status/source para o badge.
+  startServerSync({
+    applyRemote: (items, source) => {
+      if (itemsEqual(items, pinnedState)) return;
+      pinnedState = items;
+      writeStorage(pinnedState);
+      notify();
+      setSyncState({ lastSyncedAt: Date.now(), lastSyncSource: source });
+    },
+    snapshot: () => pinnedState,
+    onStatus: (status, source) => {
+      if (status === "syncing") {
+        setSyncState({ status: "syncing", lastSyncSource: source });
+      } else if (status === "synced") {
+        setSyncState({ status: "synced", lastSyncedAt: Date.now(), lastSyncSource: source });
+      } else if (status === "error") {
+        setSyncState({ status: "error", lastSyncSource: source });
+      } else if (status === "idle") {
+        // Logout: limpa state visível.
+        pinnedState = [];
+        notify();
+        setSyncState({ status: "local_only", lastSyncedAt: null, lastSyncSource: null });
+      }
+    },
+  });
 }
 
 function subscribe(fn: () => void) {
@@ -381,6 +422,8 @@ export function usePinnedSearches() {
         // ignore
       }
     }
+    // Flush imediato: clear é uma ação destrutiva, queremos confirmação rápida no servidor.
+    flushPush();
     return { batchId, count };
   }, []);
 
