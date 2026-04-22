@@ -449,6 +449,9 @@ export function AuditLogTab() {
                         />
                       </TableCell>
                       <TableCell>{actionBadge(e.action)}</TableCell>
+                      <TableCell className="text-xs font-mono text-muted-foreground">
+                        {e.target_table ?? "—"}
+                      </TableCell>
                       <TableCell>
                         <PersonCell
                           uuid={e.target_user_id}
@@ -457,8 +460,11 @@ export function AuditLogTab() {
                         />
                       </TableCell>
                       <TableCell className="text-xs font-mono text-muted-foreground">
-                        {e.target_table ?? "—"}
-                        {e.target_id ? ` · ${e.target_id.slice(0, 8)}` : ""}
+                        {e.target_id ? (
+                          <span title={e.target_id}>{e.target_id.slice(0, 8)}…</span>
+                        ) : (
+                          "—"
+                        )}
                       </TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="sm" onClick={() => setSelected(e)}>
