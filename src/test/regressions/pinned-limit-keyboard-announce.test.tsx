@@ -123,9 +123,10 @@ describe("Limite de fixados — feedback por teclado no Cmd+K", () => {
     await user.type(input, "Novo");
     await screen.findByText("Novo Candidato");
     const pinButtons = await screen.findAllByRole("button", { name: /Fixar no Cmd\+K/i });
-    pinButtons[0].focus();
-    expect(document.activeElement).toBe(pinButtons[0]);
-    return { user };
+    const pinButton = pinButtons[0];
+    pinButton.focus();
+    expect(document.activeElement).toBe(pinButton);
+    return { user, pinButton };
   }
 
   it("Enter no botão de fixar quando o limite está cheio anuncia 'limite atingido' e NÃO fixa", async () => {
