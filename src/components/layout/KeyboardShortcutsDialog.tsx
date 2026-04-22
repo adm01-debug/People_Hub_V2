@@ -114,6 +114,16 @@ export function KeyboardShortcutsDialog({ open, onOpenChange }: KeyboardShortcut
         { action: "Fechar busca", keys: ["Esc"] },
       ],
     },
+    {
+      title: "Favoritos (modo fallback)",
+      rows: [
+        {
+          action: "Reordenar com botões ↑/↓ por linha",
+          keys: ["Tab", "↵"],
+          hint: "Ativado automaticamente se o arrastar falhar, ou manualmente em Configurações > Favoritos",
+        },
+      ],
+    },
   ];
 
   return (

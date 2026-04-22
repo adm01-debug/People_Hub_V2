@@ -22,6 +22,8 @@ import { MAX_PINNED_ITEMS } from "@/hooks/usePinnedSearches";
 import { SortablePinnedRow } from "./SortablePinnedRow";
 import type { PinnableItem } from "./types";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
+import { DndErrorBoundary } from "@/components/pinned/DndErrorBoundary";
 import {
   buildPinnedDndAnnouncements,
   pinnedScreenReaderInstructions,
@@ -42,6 +44,7 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
   );
 
   const announce = useAnnounce();
+  const fallback = useDndFallbackDetection();
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
@@ -60,10 +63,18 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
+    if (!over) {
+      fallback.recordDragOutcome("no-drop");
+      return;
+    }
+    if (active.id === over.id) {
+      fallback.recordDragOutcome("success");
+      return;
+    }
     const [fromKind, ...fromRest] = String(active.id).split(":");
     const [toKind, ...toRest] = String(over.id).split(":");
     onReorder(fromRest.join(":"), fromKind as RecentKind, toRest.join(":"), toKind as RecentKind);
+    fallback.recordDragOutcome("success");
   };
 
   const handleClear = (e: React.MouseEvent) => {
@@ -79,6 +90,24 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
   };
 
   const atLimit = items.length >= MAX_PINNED_ITEMS;
+  const fallbackHint = fallback.fallbackActive ? " · Use Alt+↑↓ ou os botões" : "";
+
+  const renderRows = () =>
+    items.map((it, idx) => (
+      <SortablePinnedRow
+        key={`pinned-${it.kind}-${it.id}`}
+        it={it}
+        onSelect={onSelect}
+        onTogglePin={onTogglePin}
+        fallbackActive={fallback.fallbackActive}
+        index={idx}
+        total={items.length}
+        items={items}
+        onReorder={onReorder}
+        onHandleActivate={fallback.recordHandleActivation}
+        onHandleRelease={fallback.clearHandleActivation}
+      />
+    ));
 
   return (
     <CommandGroup
@@ -87,7 +116,9 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
           <span className="flex items-center gap-2">
             <span>Fixados</span>
             {items.length >= 2 && (
-              <span className="text-[10px] font-normal opacity-60">· Alt+↑↓ reordenar</span>
+              <span className="text-[10px] font-normal opacity-60">
+                · Alt+↑↓ reordenar{fallbackHint}
+              </span>
             )}
           </span>
           <span className="flex items-center gap-2">
@@ -119,26 +150,25 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
         </span>
       }
     >
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-        accessibility={{
-          announcements,
-          screenReaderInstructions: pinnedScreenReaderInstructions,
-        }}
+      <DndErrorBoundary
+        onError={() => fallback.enableFallback("error")}
+        fallback={() => <>{renderRows()}</>}
       >
-        <SortableContext items={pinnedIds} strategy={verticalListSortingStrategy}>
-          {items.map((it) => (
-            <SortablePinnedRow
-              key={`pinned-${it.kind}-${it.id}`}
-              it={it}
-              onSelect={onSelect}
-              onTogglePin={onTogglePin}
-            />
-          ))}
-        </SortableContext>
-      </DndContext>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+          onDragCancel={() => fallback.recordDragOutcome("cancelled")}
+          accessibility={{
+            announcements,
+            screenReaderInstructions: pinnedScreenReaderInstructions,
+          }}
+        >
+          <SortableContext items={pinnedIds} strategy={verticalListSortingStrategy}>
+            {renderRows()}
+          </SortableContext>
+        </DndContext>
+      </DndErrorBoundary>
     </CommandGroup>
   );
 }
