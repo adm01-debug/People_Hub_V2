@@ -41,6 +41,12 @@ interface ReconnectState {
   lastStatusAt: number | null;
   lastError: string | null;
   createdAt: number;
+  /** Subscrições registradas — necessárias para forçar reconexão. */
+  subscriptions: TableSubscription[] | null;
+  /** Callback opcional original — preservado para reconexões forçadas. */
+  onStatusChange: ((status: RealtimeStatus, err?: Error) => void) | null;
+  /** Referência para o canal vivo, usado por forceReconnect. */
+  channel: RealtimeChannel | null;
 }
 
 const reconnectState = new Map<string, ReconnectState>();
@@ -58,6 +64,9 @@ function getState(name: string): ReconnectState {
       lastStatusAt: null,
       lastError: null,
       createdAt: Date.now(),
+      subscriptions: null,
+      onStatusChange: null,
+      channel: null,
     };
     reconnectState.set(name, s);
   }
