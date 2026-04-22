@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { recentIconFor } from "@/components/layout/global-search/icons";
 import { highlightMatch } from "./highlightMatch";
+import { PinnedReorderControls } from "./PinnedReorderControls";
 
 const KIND_LABEL: Record<RecentKind, string> = {
   profile: "Pessoa",
@@ -30,9 +31,33 @@ interface PinnedListItemProps {
   item: RecentItem;
   onRemove: (id: string, kind: RecentKind, label: string) => void;
   highlightQuery?: string;
+  /** When true, renders inline reorder buttons and dims the drag handle. */
+  fallbackActive?: boolean;
+  /** Position of this item in the visible list (0-indexed). */
+  index?: number;
+  /** Total visible items in the same list. */
+  total?: number;
+  /** All items in the list — used by reorder controls to resolve neighbors. */
+  items?: RecentItem[];
+  /** Reorder callback wired to the same pipeline as DnD. */
+  onReorder?: (fromId: string, fromKind: RecentKind, toId: string, toKind: RecentKind) => void;
+  /** Notified when the user activates the drag handle (used by sensor-timeout watchdog). */
+  onHandleActivate?: (handleId: string) => void;
+  onHandleRelease?: (handleId: string) => void;
 }
 
-export function PinnedListItem({ item, onRemove, highlightQuery }: PinnedListItemProps) {
+export function PinnedListItem({
+  item,
+  onRemove,
+  highlightQuery,
+  fallbackActive = false,
+  index,
+  total,
+  items,
+  onReorder,
+  onHandleActivate,
+  onHandleRelease,
+}: PinnedListItemProps) {
   const navigate = useNavigate();
   const sortableId = `${item.kind}:${item.id}`;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -65,6 +90,9 @@ export function PinnedListItem({ item, onRemove, highlightQuery }: PinnedListIte
     timer.current = setTimeout(() => setConfirming(false), 3000);
   };
 
+  const showInlineControls = fallbackActive && onReorder && items && typeof index === "number" && typeof total === "number";
+  const hasSrControls = !fallbackActive && onReorder && items && typeof index === "number" && typeof total === "number";
+
   return (
     <div
       ref={setNodeRef}
@@ -78,8 +106,16 @@ export function PinnedListItem({ item, onRemove, highlightQuery }: PinnedListIte
         type="button"
         {...attributes}
         {...listeners}
-        className="inline-flex h-8 w-6 cursor-grab items-center justify-center rounded text-muted-foreground/60 hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
-        aria-label={`Reordenar ${item.label}`}
+        onPointerDown={() => onHandleActivate?.(sortableId)}
+        onPointerUp={() => onHandleRelease?.(sortableId)}
+        onPointerCancel={() => onHandleRelease?.(sortableId)}
+        aria-disabled={fallbackActive || undefined}
+        disabled={fallbackActive}
+        className={cn(
+          "inline-flex h-8 w-6 cursor-grab items-center justify-center rounded text-muted-foreground/60 hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing",
+          fallbackActive && "opacity-40 cursor-not-allowed hover:bg-transparent",
+        )}
+        aria-label={fallbackActive ? `Arrastar desativado, use os botões de seta para reordenar ${item.label}` : `Reordenar ${item.label}`}
       >
         <GripVertical className="h-4 w-4" />
       </button>
@@ -110,6 +146,25 @@ export function PinnedListItem({ item, onRemove, highlightQuery }: PinnedListIte
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-1">
+        {showInlineControls && (
+          <PinnedReorderControls
+            item={item}
+            index={index!}
+            total={total!}
+            items={items!}
+            onReorder={onReorder!}
+          />
+        )}
+        {hasSrControls && (
+          <PinnedReorderControls
+            item={item}
+            index={index!}
+            total={total!}
+            items={items!}
+            onReorder={onReorder!}
+            srOnly
+          />
+        )}
         <Button
           type="button"
           variant="ghost"

@@ -14,6 +14,7 @@ export const STORAGE_NAMESPACE = "hr";
 export const STORAGE_KEYS = {
   pinnedSearches: { domain: "pinned-searches", version: 1 },
   recentSearches: { domain: "recent-searches", version: 1 },
+  pinnedDndFallback: { domain: "pinned-dnd-fallback", version: 1 },
 } as const;
 
 export type StorageKeyName = keyof typeof STORAGE_KEYS;

@@ -14,7 +14,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Star, Trash2, Search, X } from "lucide-react";
+import { Star, Trash2, Search, X, Move, MousePointer } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,11 +48,14 @@ import {
   useRemovalHistory,
 } from "@/hooks/usePinnedSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
 import type { RecentKind } from "@/hooks/useRecentSearches";
 import { PinnedListItem } from "@/components/pinned/PinnedListItem";
 import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilters";
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import { RemovalHistoryPanel } from "@/components/pinned/RemovalHistoryPanel";
+import { DndErrorBoundary } from "@/components/pinned/DndErrorBoundary";
+import { DndFallbackBanner } from "@/components/pinned/DndFallbackBanner";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
 import { normalize } from "@/components/pinned/normalize";
 
@@ -85,6 +88,7 @@ export default function PinnedSearches() {
   const { restore, restoreOne } = useRemovalHistory();
   const navigate = useNavigate();
   const announce = useAnnounce();
+  const fallback = useDndFallbackDetection();
 
   const [filter, setFilter] = useState<FilterKind>("all");
   const [query, setQuery] = useState("");
@@ -213,11 +217,23 @@ export default function PinnedSearches() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
+    if (!over) {
+      fallback.recordDragOutcome("no-drop");
+      return;
+    }
+    if (active.id === over.id) {
+      fallback.recordDragOutcome("success");
+      return;
+    }
     const [fromKind, ...fromRest] = String(active.id).split(":");
     const [toKind, ...toRest] = String(over.id).split(":");
     reorder(fromRest.join(":"), fromKind as RecentKind, toRest.join(":"), toKind as RecentKind);
     announce("Favoritos reordenados");
+    fallback.recordDragOutcome("success");
+  };
+
+  const handleDragCancel = () => {
+    fallback.recordDragOutcome("cancelled");
   };
 
   const handleRemove = (id: string, kind: RecentKind, label: string) => {
@@ -298,32 +314,54 @@ export default function PinnedSearches() {
           </div>
 
           {items.length > 0 && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <Trash2 className="h-4 w-4" />
-                  Limpar tudo
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Remover todos os favoritos?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Esta ação removerá os {items.length} itens fixados. Você pode adicioná-los
-                    novamente a qualquer momento via Cmd+K.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleClearAll}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  >
-                    Remover tudo
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  fallback.fallbackActive ? fallback.disableFallback() : fallback.enableFallback("manual")
+                }
+                aria-pressed={fallback.fallbackActive}
+                className="gap-2"
+                title={fallback.fallbackActive ? "Voltar para arrastar" : "Usar botões para reordenar"}
+              >
+                {fallback.fallbackActive ? (
+                  <Move className="h-4 w-4" />
+                ) : (
+                  <MousePointer className="h-4 w-4" />
+                )}
+                <span className="hidden sm:inline">
+                  {fallback.fallbackActive ? "Modo arrastar" : "Modo botões"}
+                </span>
+              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" className="gap-2">
+                    <Trash2 className="h-4 w-4" />
+                    Limpar tudo
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Remover todos os favoritos?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta ação removerá os {items.length} itens fixados. Você pode adicioná-los
+                      novamente a qualquer momento via Cmd+K.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleClearAll}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Remover tudo
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           )}
         </div>
 
@@ -417,29 +455,66 @@ export default function PinnedSearches() {
               </div>
             ) : (
               <>
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={handleDragEnd}
-                  accessibility={{
-                    announcements,
-                    screenReaderInstructions: pinnedScreenReaderInstructions,
-                  }}
-                >
-                  <SortableContext items={paginatedIds} strategy={verticalListSortingStrategy}>
-                    <ul className="space-y-2" aria-label="Lista de buscas fixadas">
-                      {paginated.map((item) => (
+                {fallback.fallbackActive && (
+                  <DndFallbackBanner source={fallback.source} onDisable={fallback.disableFallback} />
+                )}
+                <DndErrorBoundary
+                  onError={() => fallback.enableFallback("error")}
+                  fallback={(reset) => (
+                    <ul className="space-y-2" aria-label="Lista de buscas fixadas (modo botões)">
+                      {paginated.map((item, idx) => (
                         <li key={`${item.kind}:${item.id}`}>
                           <PinnedListItem
                             item={item}
                             onRemove={handleRemove}
                             highlightQuery={query}
+                            fallbackActive
+                            index={idx}
+                            total={paginated.length}
+                            items={paginated}
+                            onReorder={(fromId, fromKind, toId, toKind) => {
+                              reorder(fromId, fromKind, toId, toKind);
+                              // Allow user to retry DnD on next render once they explicitly dismiss.
+                              void reset;
+                            }}
                           />
                         </li>
                       ))}
                     </ul>
-                  </SortableContext>
-                </DndContext>
+                  )}
+                >
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                    onDragCancel={handleDragCancel}
+                    accessibility={{
+                      announcements,
+                      screenReaderInstructions: pinnedScreenReaderInstructions,
+                    }}
+                  >
+                    <SortableContext items={paginatedIds} strategy={verticalListSortingStrategy}>
+                      <ul className="space-y-2" aria-label="Lista de buscas fixadas">
+                        {paginated.map((item, idx) => (
+                          <li key={`${item.kind}:${item.id}`}>
+                            <PinnedListItem
+                              item={item}
+                              onRemove={handleRemove}
+                              highlightQuery={query}
+                              fallbackActive={fallback.fallbackActive}
+                              index={idx}
+                              total={paginated.length}
+                              items={paginated}
+                              onReorder={reorder}
+                              onHandleActivate={fallback.recordHandleActivation}
+                              onHandleRelease={fallback.clearHandleActivation}
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                    </SortableContext>
+                  </DndContext>
+                </DndErrorBoundary>
 
                 {totalPages > 1 && (
                   <Pagination className="pt-2">
