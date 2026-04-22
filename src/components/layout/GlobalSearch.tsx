@@ -137,22 +137,26 @@ export function GlobalSearch() {
 
   // Toast efêmero ao detectar nova mutação capturada pelo undo stack.
   // Usa o timestamp da entry como chave para evitar disparar no mesmo toast em re-renders do tick.
+  // Para mutações `clear` (limpar tudo), dispara o toast mesmo com o dialog fechado e usa
+  // duração estendida (10s) para dar mais tempo de desfazer.
   const lastToastTsRef = useRef<number | null>(null);
   useEffect(() => {
-    if (!open) {
-      lastToastTsRef.current = null;
-      return;
-    }
     if (!lastEntry) return;
     if (lastToastTsRef.current === lastEntry.timestamp) return;
-    // Só toasta se a mutação ocorreu nos últimos 2s (evita disparo ao abrir o dialog).
+    const isClear = lastEntry.kind === "clear";
+    // Mutações que não são clear só toastam com o dialog aberto.
+    if (!isClear && !open) {
+      lastToastTsRef.current = lastEntry.timestamp;
+      return;
+    }
+    // Só toasta se a mutação ocorreu nos últimos 2s (evita disparo ao montar).
     if (Date.now() - lastEntry.timestamp > 2000) {
       lastToastTsRef.current = lastEntry.timestamp;
       return;
     }
     lastToastTsRef.current = lastEntry.timestamp;
     toast(describeMutation(lastEntry), {
-      duration: 6000,
+      duration: isClear ? 10000 : 6000,
       action: {
         label: "Desfazer",
         onClick: () => {
