@@ -1,59 +1,53 @@
 
 
-## Botão "Recarregar" + auto-reset de página ao mudar filtros na Auditoria
+## Tornar a linha inteira do Audit Log clicável para abrir o modal de detalhes
 
 ### Diagnóstico
 
-`useSecurityAuditLog` já reseta para a página 1 quando filtros mudam (efeito com `isFirstRun.current` que pula a primeira execução e depois faz `setPage(1)` em qualquer mudança de filtro). Também já expõe `reload()` que recarrega a página atual.
+O modal de detalhes do evento já existe em `AuditLogTab.tsx` (linhas 668-726) com payloads "Antes/Depois", resumo de mudanças e dados do ator/alvo. Hoje só abre via botão `<Eye />` na última coluna — o usuário precisa mirar num alvo de 32px à direita.
 
-Faltam duas coisas em `AuditLogTab.tsx`:
-
-1. **Botão "Recarregar"** visível ao lado dos filtros, que chama `reload()` e dá feedback (spinner enquanto `loading=true` + announce de acessibilidade).
-2. **Garantia de auto-reset**: o reset já funciona via hook, mas hoje o `initialPage` vem da URL (`?auditPage=N`) e na primeira mudança de filtro o reset funciona. Vou adicionar um teste de regressão simples para travar esse comportamento.
+A melhoria pedida é tornar **qualquer parte da linha** o gatilho, mantendo acessibilidade (teclado, screen reader) e sem regressão (highlight de burst, paginação, tooltips do `PersonCell`).
 
 ### Mudanças
 
 **`src/components/audit/AuditLogTab.tsx`**:
-- Importar ícone `RefreshCw` (já está importado).
-- Desestruturar `reload` do hook `useSecurityAuditLog` (já é retornado, só precisa expor).
-- Adicionar `<Button variant="outline" size="sm">` ao lado do botão "Limpar filtros" (ou abaixo do bloco de filtros, alinhado à direita) com:
-  - Ícone `RefreshCw` com `animate-spin` quando `loading=true`.
-  - `onClick` chama `reload()` + `announce("Auditoria recarregada")` via `useAnnounce`.
-  - `aria-label="Recarregar auditoria"`.
-  - `disabled={loading}`.
 
-**`src/test/regressions/audit-log-reload-and-reset.test.tsx`** (novo):
-- Renderiza `AuditLogTab` com mock de `supabase.rpc`.
-- Cenário 1: navega para página 3 → muda `actionFilter` → assert que próxima chamada de `get_security_audit_log` usa `_offset: 0`.
-- Cenário 2: clica no botão "Recarregar" → assert que `supabase.rpc` é chamado novamente com os mesmos params.
+1. **`<TableRow>` clicável** (linha 562):
+   - `role="button"`, `tabIndex={0}`, `aria-label="Ver detalhes do evento de {action} em {data}"`.
+   - `onClick={() => setSelected(e)}`.
+   - `onKeyDown` — Enter ou Space abrem o modal (`preventDefault` no Space para não rolar).
+   - Classes adicionais: `cursor-pointer hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset`.
+   - Mantém `bg-warning/10 border-l-warning` quando highlighted (via `cn()` para combinar).
 
-### Mudanças de arquivos
+2. **Botão `<Eye />` na última coluna**: mantido como **affordance visual** ("clique para detalhes") mas com `tabIndex={-1}` (já é alcançável pelo row) e `onClick` com `e.stopPropagation()` redundante (mesmo handler).
+   - Alternativa: trocar o botão por um ícone decorativo (`<Eye className="text-muted-foreground" aria-hidden />`) — mais limpo. Vou por essa: remove duplicidade no tab order.
 
-**Modificados:**
-- `src/components/audit/AuditLogTab.tsx` — botão "Recarregar" + announce.
+3. **Tooltips do `PersonCell`**: o `TooltipTrigger` usa `<span>` que não conflita com o click do row. Verificar que o hover do tooltip não dispara o modal (não dispara — só click). OK sem mudança.
 
-**Novos:**
-- `src/test/regressions/audit-log-reload-and-reset.test.tsx` — regressão.
-
-**Sem mudanças em:** hook `useSecurityAuditLog` (já tem `reload` e auto-reset), RPC, edge function, migrações.
+4. **Cursor wait quando `loading`**: a `<div>` wrapper já tem `cursor-wait`. Adicionar `pointer-events-none` na div também garante que cliques não disparem durante reload.
 
 ### Critérios de sucesso
 
-- Aba Auditoria mostra botão "Recarregar" com ícone girando enquanto carrega.
-- Clicar no botão refaz a query e anuncia "Auditoria recarregada" via live region.
-- Mudar qualquer filtro (ação, ator, target, período, tabela) volta para página 1 automaticamente, mesmo estando em página 5.
-- Botão fica desabilitado enquanto `loading=true` para evitar duplo clique.
-- Teste de regressão garante reset + reload.
+- Clicar em qualquer célula da linha abre o modal com os detalhes daquele evento.
+- Tab navega de linha em linha; Enter/Space abre o modal da linha focada.
+- `aria-label` descritivo é lido por leitores de tela.
+- Estado de hover visível (background sutil) indica que a linha é clicável.
+- Highlight de burst (`bg-warning/10`) continua funcionando junto com o hover.
+- Tooltips de `PersonCell` (UUIDs completos) continuam funcionando ao passar o mouse sem disparar o modal.
+- Durante `loading`, cliques são bloqueados.
+- Nenhuma quebra nos testes existentes (`audit-log-reload-and-reset.test.tsx` não toca em rows, só filtros e botão Recarregar).
 
 ### Detalhes técnicos
 
-- Reuso do `useAnnounce` para acessibilidade — segue padrão de outras mutações.
-- O reset para página 1 já existe em `useSecurityAuditLog.ts` (linhas 60-67) — não precisa tocar; só validar com teste.
-- Botão posicionado logo após "Limpar filtros" na barra de ações dos filtros.
+- Usar `cn()` de `@/lib/utils` para compor classes (highlight + hover + focus).
+- `role="button"` em `<tr>` é aceito pelo ARIA — semanticamente o row vira um botão composto.
+- Ícone `<Eye />` permanece visível como dica de "abre modal", mas vira decorativo (`aria-hidden`).
+- Não muda o hook `useSecurityAuditLog`, RPC, migração nem tipos.
 
 ### Fora de escopo
 
-- Auto-refresh periódico (polling).
-- Realtime via Supabase channel para `security_audit_log` (volume alto, custo desnecessário).
-- Atalho de teclado para recarregar.
+- Atalho de teclado para abrir o último evento.
+- Navegação prev/next entre eventos dentro do modal.
+- Compartilhar link direto para um evento específico (`?audit=<id>`).
+- Tornar o modal um drawer no mobile.
 
