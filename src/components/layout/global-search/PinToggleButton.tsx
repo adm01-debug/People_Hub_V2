@@ -17,6 +17,10 @@ export function PinToggleButton({ item, pinned, onToggle }: PinToggleButtonProps
         e.stopPropagation();
         e.preventDefault();
         onToggle(item);
+        requestAnimationFrame(() => {
+          const input = document.querySelector<HTMLInputElement>("[cmdk-input]");
+          input?.focus();
+        });
       }}
       onMouseDown={(e) => e.preventDefault()}
       className={cn(
