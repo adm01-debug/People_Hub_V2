@@ -481,16 +481,14 @@ export function RateLimitHitsTab() {
             />
           </div>
           {hasFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearFilters}
-              aria-label="Limpar filtros"
+            <ClearFiltersAction
+              current={rlFilters}
+              describe={describeRL}
+              onClear={clearFilters}
+              onRestore={restoreRL}
+              hasActiveFilters={hasFilters}
               className="shrink-0"
-            >
-              <X className="h-4 w-4 mr-1" />
-              Limpar filtros
-            </Button>
+            />
           )}
         </div>
 
