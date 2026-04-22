@@ -169,6 +169,12 @@ export function PinnedShortcuts() {
           <CardTitle className="flex items-center gap-2 text-lg">
             <Star className="h-5 w-5 text-warning" />
             Meus favoritos
+            <SyncStatusBadge
+              status={sync.status === "local_only" ? "local_only" : sync.status}
+              lastSyncedAt={sync.lastSyncedAt}
+              lastSyncSource={sync.lastSyncSource}
+              onRetry={sync.retry}
+            />
           </CardTitle>
           <CardDescription>
             Itens favoritos fixados via Cmd+K — arraste para reordenar
