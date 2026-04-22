@@ -109,6 +109,8 @@ export function KeyboardShortcutsDialog({ open, onOpenChange }: KeyboardShortcut
         { action: "Navegar resultados", keys: ["↑", "↓"] },
         { action: "Abrir resultado selecionado", keys: ["↵"] },
         { action: "Fixar / desafixar resultado", keys: [mod, "D"], hint: `ou ${alt}+P` },
+        { action: "Reordenar fixado selecionado", keys: [alt, "↑/↓"] },
+        { action: "Mover fixado para topo / base", keys: [alt, "Home/End"] },
         { action: "Fechar busca", keys: ["Esc"] },
       ],
     },

@@ -84,7 +84,12 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
     <CommandGroup
       heading={
         <span className="flex items-center justify-between gap-2">
-          <span>Fixados</span>
+          <span className="flex items-center gap-2">
+            <span>Fixados</span>
+            {items.length >= 2 && (
+              <span className="text-[10px] font-normal opacity-60">· Alt+↑↓ reordenar</span>
+            )}
+          </span>
           <span className="flex items-center gap-2">
             <Badge
               variant={atLimit ? "destructive" : "secondary"}

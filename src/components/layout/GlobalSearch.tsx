@@ -12,6 +12,7 @@ import {
 import { useGlobalSearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { useRecentSearches, type RecentItem } from "@/hooks/useRecentSearches";
 import { usePinnedSearches } from "@/hooks/usePinnedSearches";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import {
   PinnedSection,
   RecentsSection,
@@ -47,6 +48,7 @@ export function GlobalSearch() {
   const { data, loading } = useGlobalSearchIndex(open);
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
   const { items: pinnedItems, pin, unpin, isPinned, reorder, clear: clearPinned } = usePinnedSearches();
+  const announce = useAnnounce();
   const shortcut = useMemo(getShortcutLabel, []);
   const shortcutD = useMemo(getShortcutDLabel, []);
   const shortcutP = useMemo(getShortcutPLabel, []);
@@ -119,6 +121,53 @@ export function GlobalSearch() {
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, pinnableMap]);
+
+  // Alt+↑/↓/Home/End reorders the currently selected pinned item within the cmdk dialog.
+  useEffect(() => {
+    if (!open) return;
+    if (pinnedItems.length < 2) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey) return;
+      const key = e.key;
+      const isUp = key === "ArrowUp";
+      const isDown = key === "ArrowDown";
+      const isHome = key === "Home";
+      const isEnd = key === "End";
+      if (!isUp && !isDown && !isHome && !isEnd) return;
+      const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
+      if (!selected) return;
+      const value = selected.getAttribute("data-value") ?? "";
+      // Pinned items use value="fixado <label> <sublabel>" (lowercased by cmdk).
+      if (!value.startsWith("fixado ")) return;
+      const all = Array.from(
+        document.querySelectorAll<HTMLElement>('[cmdk-item][data-value^="fixado "]'),
+      );
+      const fromIdx = all.indexOf(selected);
+      if (fromIdx < 0 || fromIdx >= pinnedItems.length) return;
+      const total = pinnedItems.length;
+      let toIdx = fromIdx;
+      if (isUp) toIdx = fromIdx - 1;
+      else if (isDown) toIdx = fromIdx + 1;
+      else if (isHome) toIdx = 0;
+      else if (isEnd) toIdx = total - 1;
+      toIdx = Math.max(0, Math.min(total - 1, toIdx));
+      e.preventDefault();
+      e.stopPropagation();
+      if (toIdx === fromIdx) return;
+      const from = pinnedItems[fromIdx];
+      const to = pinnedItems[toIdx];
+      reorder(from.id, from.kind, to.id, to.kind);
+      announce(`${from.label} movido para posição ${toIdx + 1} de ${total}`);
+      requestAnimationFrame(() => {
+        const next = document.querySelectorAll<HTMLElement>(
+          '[cmdk-item][data-value^="fixado "]',
+        )[toIdx];
+        next?.scrollIntoView({ block: "nearest" });
+      });
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, pinnedItems, reorder, announce]);
 
   const trimmed = query.trimStart();
   const isCommandMode = trimmed.startsWith(">");
@@ -203,7 +252,9 @@ export function GlobalSearch() {
           <span>
             {isCommandMode
               ? "↑↓ navegar · ↵ executar · esc fechar"
-              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar`}
+              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
+                  showPinned && pinnedItems.length >= 2 ? " · Alt+↑↓ reordenar fixados" : ""
+                }`}
           </span>
           <span className="hidden sm:inline">Atalho: {shortcut}</span>
         </div>
