@@ -1,8 +1,22 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
+import { buildStorageKey, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
 
-const STORAGE_KEY = "hr:pinned-searches:v1";
+const STORAGE_KEY = buildStorageKey("pinnedSearches");
 export const MAX_PINNED_ITEMS = 10;
+
+function validatePinnedArray(data: unknown): RecentItem[] | null {
+  if (!Array.isArray(data)) return null;
+  return data.filter(
+    (it): it is RecentItem =>
+      it &&
+      typeof it.id === "string" &&
+      typeof it.kind === "string" &&
+      typeof it.label === "string" &&
+      typeof it.path === "string" &&
+      typeof it.ts === "number",
+  );
+}
 
 function readStorage(): RecentItem[] {
   if (typeof window === "undefined") return [];
@@ -10,16 +24,13 @@ function readStorage(): RecentItem[] {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (it): it is RecentItem =>
-        it &&
-        typeof it.id === "string" &&
-        typeof it.kind === "string" &&
-        typeof it.label === "string" &&
-        typeof it.path === "string" &&
-        typeof it.ts === "number",
-    );
+    const result = unwrapEnvelope("pinnedSearches", parsed, validatePinnedArray);
+    if (!result) return [];
+    if (result.migrated) {
+      // Upgrade legacy payload to envelope format on first read.
+      writeStorage(result.data);
+    }
+    return result.data;
   } catch {
     return [];
   }
@@ -28,9 +39,14 @@ function readStorage(): RecentItem[] {
 function writeStorage(items: RecentItem[]) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    const envelope = wrapEnvelope("pinnedSearches", items);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+    if (import.meta.env.DEV) {
+      // eslint-disable-next-line no-console
+      console.debug("[pinned] persisted", items.length);
+    }
   } catch {
-    // ignore
+    // ignore quota / privacy errors
   }
 }
 
