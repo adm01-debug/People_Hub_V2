@@ -56,7 +56,20 @@ function fireEvent(name: "pagehide" | "focus") {
 async function freshImport() {
   vi.resetModules();
   authStateCb = null;
-  return await import("@/hooks/pinned/serverSync");
+  const mod = await import("@/hooks/pinned/serverSync");
+  // O módulo `usePinnedSearches` é quem chama startServerSync na carga; aqui
+  // importamos diretamente o serverSync, então precisamos iniciar manualmente
+  // com callbacks no-op para o teste.
+  mod.startServerSync({
+    applyRemote: () => {},
+    snapshot: () => [],
+    onStatus: () => {},
+  });
+  // Permite que getSession() resolva e onSignedIn() defina currentUserId.
+  await vi.runAllTimersAsync();
+  await Promise.resolve();
+  await Promise.resolve();
+  return mod;
 }
 
 const SAMPLE_ITEM = {
