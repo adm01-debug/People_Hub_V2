@@ -1,160 +1,138 @@
 
 
-## Reordenação por teclado dos fixados no Cmd+K com anúncios LiveAnnouncer
+## Fallback de reordenação para favoritos no Dashboard quando DnD não funciona
 
 ### Objetivo
 
-Permitir reordenar itens fixados no Cmd+K usando apenas teclado, com atalhos intuitivos (Alt+setas/Home/End) e anúncios completos via LiveAnnouncer para usuários de leitor de tela. Endurecer o suporte existente, fechando lacunas e cobrindo todos os modos de interação.
+Estender o sistema de fallback de DnD (já presente no Cmd+K via `useDndFallbackDetection`) para o `PinnedShortcuts` do Dashboard, garantindo que usuários em ambientes onde drag-and-drop falha (automação, navegadores antigos, modo touch problemático, leitores de tela) consigam reordenar favoritos via botões "subir/descer" visíveis e acessíveis. Adicionar também um menu inline no card do pin para acessar essas ações sem depender de hover/foco.
 
 ### Estado atual (auditoria)
 
-**O que já funciona:**
-- `GlobalSearch.tsx` já tem handler global para `Alt+↑/↓/Home/End` que detecta o item pinned selecionado pela cmdk e chama `reorder(...)`. Coberto por `GlobalSearch.keyboard-reorder.test.tsx`.
-- `dndA11y.ts` define announcements DnD (drag start/over/end/cancel) integrados ao LiveAnnouncer global via `useAnnounce`.
-- `PinnedSection.tsx` instancia `KeyboardSensor` do `@dnd-kit/core` com `sortableKeyboardCoordinates`, permitindo modo "DnD por teclado" no handle (Tab→Space→setas→Space).
-- `PinnedReorderControls.tsx` (componente botões "↑/↓") existe e é renderizado em modo `srOnly` quando DnD está disponível, e visível quando `fallbackActive`.
-- `pinnedScreenReaderInstructions` em PT-BR já documenta o fluxo do KeyboardSensor.
+**O que existe:**
+- `useDndFallbackDetection` (`src/hooks/useDndFallbackDetection.ts`): singleton compartilhado entre instâncias com modo `auto | forced-on | forced-off`. Detecta falhas via `recordDragOutcome("no-drop" | "success" | "cancelled")` e `recordHandleActivation`/`clearHandleActivation` (watchdog 800ms). Persiste preferência manual em localStorage com sync cross-tab. Já testado.
+- `DndErrorBoundary` (`src/components/pinned/DndErrorBoundary.tsx`): captura erros do `DndContext` e ativa fallback.
+- `DndFallbackBanner` (`src/components/pinned/DndFallbackBanner.tsx`): banner de status com botão para alternar modo.
+- `PinnedReorderControls` (`src/components/pinned/PinnedReorderControls.tsx`): botões ↑/↓/Topo/Fim com `aria-label` posicional; modo `srOnly` quando DnD ativo, visível em fallback.
+- `PinnedSection` no Cmd+K já consome todo esse aparato.
+- **`PinnedShortcuts` no Dashboard**: usa `DndContext` direto, **sem** detecção de fallback, **sem** ErrorBoundary, **sem** botões alternativos. É o gap.
 
-**Lacunas identificadas:**
-
-1. **Handler `Alt+seta` no GlobalSearch usa apenas `announce()` direto**, mas a mensagem não inclui posição "de N" no `Alt+Home`/`Alt+End` (só posição final, sem origem). Inconsistente com `dndA11y` (que diz "movido para posição X de N").
-2. **Sem anúncio de "no-op" para `Alt+↑` no topo / `Alt+↓` no fim**. Usuário SR pressiona e nada é anunciado — silêncio confuso. Hoje os testes garantem que é silencioso, mas isso degrada UX. Plano: anunciar `"<label> já está na primeira posição"` / `"...última posição"` em modo polite.
-3. **Sem atalho dedicado para "iniciar modo de reordenação por teclado" sem usar mouse no handle**. Hoje o KeyboardSensor exige Tab até o handle (button com aria-label) e Space — funciona, mas o anúncio inicial só dispara quando o drag começa de fato. Não há instrução proativa quando o foco entra no item pinned. Plano: instrução curta no `aria-describedby` da row pinned.
-4. **`PinnedReorderControls` em modo srOnly**: os botões ↑/↓ existem, mas o `aria-label` não inclui posição atual ("Mover Bruno Lima para cima" sem dizer "de posição 2"). Anúncio após click usa `announce` mas sem indicar nova posição.
-5. **`Alt+Shift+↑/↓` para mover múltiplos passos** (ex.: 5 posições) — não pedido explicitamente, mas natural. Deixar fora de escopo; manter implementação só com 1 passo + Home/End.
-6. **Falta atalho documentado em `KeyboardShortcutsDialog`**: o diálogo de atalhos não menciona `Alt+↑/↓/Home/End` para reordenação no Cmd+K. Usuários não descobrem a feature.
-7. **Quando reordenação ocorre via KeyboardSensor (DnD interno)**, `dndA11y.onDragEnd` anuncia. Mas se ocorrer via handler `Alt+seta` direto, mensagens podem se confundir (não há DnD ativo). Garantir que mensagens são consistentes em PT-BR e contém label + nova posição + total.
+**Cenários problemáticos hoje no Dashboard:**
+1. Automação (Playwright/Cypress) com `dispatchEvent` simples não dispara PointerSensor → reorder impossível, sem alternativa.
+2. Touch em alguns Android com gesture conflicting → drag não inicia, sem alternativa.
+3. Erro inesperado do dnd-kit (raríssimo, mas possível) → card inteiro quebra sem ErrorBoundary.
+4. Usuário sem mouse fino (trackpad ruim, mobilidade reduzida) → grip handle pequeno difícil de ativar.
+5. Usuário SR avançado: KeyboardSensor exige Tab→Space→setas; muitos preferem botões diretos.
 
 ### Solução
 
-**1. Endurecer handler `Alt+setas` em `GlobalSearch.tsx`**
+**1. Integrar `useDndFallbackDetection` em `PinnedShortcuts`**
 
-- Manter detecção do item pinned selecionado via `[cmdk-item][data-value^="fixado "][data-selected="true"]`.
-- Para `Alt+↑/↓`:
-  - Se já está no topo/fim (no-op): `announce(`<label> já está na ${posição} posição.`, "polite")` em vez de silêncio absoluto.
-  - Se mutação ocorre: já chama `reorder()`; após, anunciar mensagem unificada `"<label> movido para posição N de M."` (já está; manter formato).
-- Para `Alt+Home/End`:
-  - Anúncio incluir "movido da posição X para a posição Y de M".
-- Garantir `event.preventDefault()` em todos os ramos para não navegar lista cmdk.
+- Importar e consumir o hook singleton (mesma instância compartilhada com Cmd+K — modo manual já se propaga).
+- No `handleDragEnd`: chamar `recordDragOutcome("success" | "no-drop")`.
+- No `onDragCancel`: chamar `recordDragOutcome("cancelled")`.
+- No grip handle: `onPointerDown` chama `recordHandleActivation(sortableId)`, `onPointerUp/Cancel` chama `clearHandleActivation`.
 
-**2. Melhorar `PinnedReorderControls.tsx`**
+**2. Renderizar `DndFallbackBanner` quando ativo**
 
-- `aria-label` dos botões ↑/↓ passar a incluir posição atual e total: `"Mover Bruno Lima para cima (atualmente 2 de 5)"`.
-- Após click, anunciar via `useAnnounce`: `"Bruno Lima movido para posição 1 de 5."` (consistente com handler de teclado e DnD).
-- Adicionar `Home`/`End` virtuais como botões "Mover para o topo" / "Mover para o fim" quando o item não estiver na ponta correspondente — apenas em modo `fallbackActive` (visível). No modo `srOnly` (DnD ativo), manter apenas ↑/↓ para não poluir SR.
+- Acima do grid de cards no `PinnedShortcuts`, mostrar `DndFallbackBanner` quando `fallback.fallbackActive`.
+- Botão "Voltar para arrastar" / "Tentar arrastar novamente" reusa `fallback.disableFallback` / `fallback.resetToAuto`.
 
-**3. Instrução proativa no foco do item pinned**
+**3. Wrap em `DndErrorBoundary`**
 
-- Em `SortablePinnedRow.tsx`: adicionar `aria-describedby` referenciando um `<span id="pinned-row-instructions" className="sr-only">` montado uma vez no `PinnedSection` com texto: `"Pressione Alt+seta para cima ou para baixo para reordenar. Alt+Home para mover ao topo, Alt+End para o fim."`.
-- O elemento de instruções é único por seção (não duplicado por linha) e referenciado por todas as rows via mesmo `id`.
+- Envolver `<DndContext>...</DndContext>` no Dashboard com `DndErrorBoundary`, chamando `fallback.enableFallback("error")` no `onError`.
+- Fallback do boundary renderiza os cards sem DnD (mesmo grid, mas sem `useSortable`).
 
-**4. Anúncio consistente: helper centralizado**
+**4. Adicionar `PinnedReorderControls` em cada card**
 
-- Criar `src/components/pinned/pinnedReorderAnnounce.ts` com:
-  ```ts
-  export function announceReorderResult(
-    announce: AnnounceFn,
-    label: string,
-    newIndex: number,
-    total: number,
-    oldIndex?: number,
-  ): void
-  ```
-- Mensagem: `"<label> movido${oldIndex != null ? ` da posição ${oldIndex+1}` : ""} para posição ${newIndex+1} de ${total}."`
-- Usado por: handler `Alt+setas` no GlobalSearch, `PinnedReorderControls` (botões), e `dndA11y.onDragEnd` (substitui texto inline).
-- Mensagem de no-op: `announceReorderNoOp(announce, label, position, total, edge: "first" | "last")` → `"<label> já está na primeira posição."` / `"...última posição."`.
+- Em `SortableShortcutCard`: aceitar props `index`, `total`, `items`, `onReorder`, `fallbackActive`.
+- Quando `fallbackActive`: renderizar `PinnedReorderControls` visível no canto inferior do card (logo acima do botão X) com layout horizontal compacto: `↑ ↓ ⤒ ⤓`.
+- Quando DnD ativo: renderizar `PinnedReorderControls srOnly` para SR avançado (mesmo padrão do Cmd+K).
+- Grip handle continua visível mas vira `disabled` + `aria-disabled` + tooltip "Use os botões para reordenar" quando fallback ativo (idêntico ao padrão do Cmd+K).
 
-**5. Documentar atalhos em `KeyboardShortcutsDialog`**
+**5. Menu de ações no card (popover) — opção sempre disponível**
 
-- Adicionar nova seção "Reordenar fixados (Cmd+K)" com:
-  - `Alt+↑` / `Alt+↓` — mover item selecionado uma posição.
-  - `Alt+Home` / `Alt+End` — mover para o topo / fim.
-  - `Tab → Espaço → setas → Espaço` — modo arrastar via teclado (drag-and-drop).
-  - `Esc` — cancelar arraste em andamento.
+- Adicionar pequeno botão `MoreVertical` (3 pontinhos) no canto superior do card que abre `Popover` com:
+  - "Mover para cima" (disabled se index 0)
+  - "Mover para baixo" (disabled se último)
+  - "Mover para o topo"
+  - "Mover para o fim"
+  - separador
+  - "Buscar similares" (reusa fluxo `+ Fixar`)
+  - "Desafixar"
+- Esse menu é **sempre acessível** (não depende de fallback ativo). Cobre o caso do usuário que prefere clique-direito-like.
+- Implementação: `Popover` do shadcn já existe; trigger `Button variant="ghost" size="icon"` com `MoreVertical`.
+- `aria-label` do trigger: `"Ações para ${item.label}"`.
+- Anúncios após cada ação reusam `announceReorderResult` / mensagens existentes.
 
-**6. Endurecer `dndA11y.ts`**
+**6. Persistência da preferência manual**
 
-- Refatorar `onDragEnd` para usar `announceReorderResult` (não duplicar string).
-- `onDragOver`: manter formato atual ("movido para posição X de N") — também via helper.
-- `onDragCancel`: já usa "assertive"; manter.
+- Já existe via `useDndFallbackDetection` (modo `forced-on`/`forced-off` em localStorage).
+- Toggle do banner no Dashboard afeta também o Cmd+K (singleton). Documentar via tooltip do botão: "Aplica-se a todos os locais onde você reordena favoritos."
+
+**7. Anúncios consistentes**
+
+- Reorder via botão visível ou via menu popover usa `announceReorderResult(announce, label, newIndex, total, oldIndex)` do helper centralizado.
+- No-op (já está no topo/fim) usa `announceReorderNoOp`.
+- `PinnedReorderControls` já faz isso via `announceReorderResult` interno; menu popover idem.
 
 ### Mudanças
 
 **Modificados:**
 
-- `src/components/layout/GlobalSearch.tsx`:
-  - No handler `Alt+setas`: incluir `oldIndex` na mensagem; tratar no-op com anúncio polite (não mais silencioso).
-  - Importar e usar `announceReorderResult` / `announceReorderNoOp`.
-  - **Atenção**: ajustar testes existentes em `GlobalSearch.keyboard-reorder.test.tsx` que esperam `expect(announceMock).not.toHaveBeenCalled()` no caso de no-op — agora deve esperar a mensagem nova. Atualizar assertions.
+- `src/components/dashboard/PinnedShortcuts.tsx`:
+  - Consumir `useDndFallbackDetection`.
+  - Wrap `DndContext` em `DndErrorBoundary`.
+  - Renderizar `DndFallbackBanner` quando `fallbackActive`.
+  - Passar `fallbackActive` + `index`/`total`/`items`/`onReorder` para `SortableShortcutCard`.
+  - Hooks `recordDragOutcome` em `onDragEnd`/`onDragCancel`.
+  - `recordHandleActivation`/`clearHandleActivation` no grip handle (via prop).
 
-- `src/components/pinned/PinnedReorderControls.tsx`:
-  - `aria-label` mais descritivo (inclui posição atual / total).
-  - Adicionar botões "Mover ao topo" / "Mover ao fim" no modo `fallbackActive` (visível).
-  - Usar `announceReorderResult` após click.
-
-- `src/components/pinned/dndA11y.ts`:
-  - Usar `announceReorderResult` no `onDragEnd` para mensagem unificada.
-  - Manter `onDragStart`/`onDragOver`/`onDragCancel` mas centralizar formatação via helpers.
-
-- `src/components/layout/global-search/SortablePinnedRow.tsx`:
-  - Adicionar `aria-describedby="pinned-row-instructions"` no CommandItem.
-
-- `src/components/layout/global-search/PinnedSection.tsx`:
-  - Renderizar `<span id="pinned-row-instructions" className="sr-only">…</span>` uma vez (após o `CommandGroup heading`, antes da lista).
-
-- `src/components/layout/KeyboardShortcutsDialog.tsx`:
-  - Adicionar seção "Reordenar fixados (Cmd+K)" com os atalhos listados.
+- `src/components/dashboard/PinnedShortcuts.tsx` (interna `SortableShortcutCard`):
+  - Receber novas props.
+  - Grip handle aceita callbacks de activation/release e estado `disabled` quando fallback ativo.
+  - Renderizar `PinnedReorderControls` (visível ou srOnly conforme fallback).
+  - Adicionar trigger `MoreVertical` + `Popover` com menu de ações de reordenação + buscar similares + desafixar.
 
 **Novos:**
 
-- `src/components/pinned/pinnedReorderAnnounce.ts`:
-  - Helpers `announceReorderResult` e `announceReorderNoOp`.
-  - Mensagens em PT-BR; cobertos por testes unitários.
+- `src/components/pinned/PinnedActionsMenu.tsx`:
+  - Componente reutilizável que recebe `item`, `index`, `total`, `items`, `onReorder`, `onUnpin`, opcional `onSearchSimilar`.
+  - Renderiza `Popover` com botão trigger `MoreVertical` e itens de menu acessíveis.
+  - Anuncia ações via `useAnnounce` + helpers de reorder.
+  - Pode ser reusado futuramente em `/configuracoes/favoritos`.
 
-- `src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts`:
-  - Cenário 1: `announceReorderResult(announce, "Ana", 0, 3)` → `"Ana movido para posição 1 de 3."`.
-  - Cenário 2: idem com `oldIndex=2` → `"Ana movido da posição 3 para posição 1 de 3."`.
-  - Cenário 3: `announceReorderNoOp(..., "first")` → `"Ana já está na primeira posição."`.
-  - Cenário 4: idem com `"last"` → `"Ana já está na última posição."`.
-
-- `src/test/regressions/cmdk-keyboard-reorder-announce.test.tsx`:
-  - Cenário 1: `Alt+↑` no topo → anúncio "já está na primeira posição" (polite).
-  - Cenário 2: `Alt+↓` no fim → anúncio "já está na última posição".
-  - Cenário 3: `Alt+Home` no item 3 (de 3) → anúncio "movido da posição 3 para posição 1 de 3".
-  - Cenário 4: click no botão `↑` em `PinnedReorderControls` → `reorder` chamado + anúncio com nova posição.
-  - Cenário 5: aria-describedby presente em row pinned aponta para `pinned-row-instructions` montado.
-  - Cenário 6: `KeyboardShortcutsDialog` exibe a seção "Reordenar fixados".
-
-**Testes a atualizar:**
-
-- `src/components/layout/__tests__/GlobalSearch.keyboard-reorder.test.tsx`:
-  - Cenários "Alt+↑ no primeiro" / "Alt+↓ no último" passam de `expect(announceMock).not.toHaveBeenCalled()` para `expect(announceMock).toHaveBeenCalledWith(/já está na (primeira|última) posição/)`.
-  - Reorder ainda **não** é chamado (mantém `expect(reorderMock).not.toHaveBeenCalled()`).
+- `src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx`:
+  - Cenário 1: `fallback.enableFallback("manual")` → banner visível no Dashboard, botões ↑/↓ visíveis em cada card, grip disabled.
+  - Cenário 2: clique em botão ↑ no segundo card → `reorder` chamado com IDs corretos, anúncio com nova posição.
+  - Cenário 3: clique em botão "Mover para o topo" no último card → reorder ao index 0, anúncio inclui origem.
+  - Cenário 4: 3 falhas seguidas de DnD (`recordDragOutcome("no-drop")`) → banner aparece automaticamente.
+  - Cenário 5: erro lançado dentro do `DndContext` → `DndErrorBoundary` ativa fallback, cards continuam renderizados.
+  - Cenário 6: menu `MoreVertical` aberto → mostra opções com estados disabled corretos no primeiro/último card.
+  - Cenário 7: `disableFallback` via banner → grip volta a funcionar, botões somem.
+  - Cenário 8: preferência manual persistida → reload (re-import) mantém fallback ativo.
 
 ### Critérios de sucesso
 
-- `Alt+↑/↓/Home/End` reordena fixados no Cmd+K com anúncio claro contendo label, nova posição e total.
-- No-op (já está no topo/fim) gera anúncio explicativo em vez de silêncio.
-- Botões inline (`PinnedReorderControls`) têm `aria-label` informativo e anunciam após click.
-- Foco em row pinned anuncia instrução de reordenação via `aria-describedby`.
-- `KeyboardShortcutsDialog` documenta os atalhos.
-- DnD via mouse, KeyboardSensor (Space+setas) e Alt+setas usam o **mesmo** formato de mensagem.
-- Sem regressão em: `GlobalSearch.test`, `GlobalSearch.first-pin-focus`, `pinned-undo`, `pinned-cross-tab-storage-sync`, `dashboard-pinned-keyboard-nav`.
-- Novos testes passam.
+- `PinnedShortcuts` no Dashboard tem fallback completo: banner + botões visíveis + ErrorBoundary.
+- Detecção automática de falhas funciona (mesma lógica do Cmd+K via singleton).
+- Menu de ações `MoreVertical` sempre disponível em cada card, independente do fallback.
+- Reordenação via botões/menu dispara `reorder()` corretamente e anuncia via LiveAnnouncer.
+- Preferência manual de fallback é compartilhada Dashboard ↔ Cmd+K.
+- Sem regressão em: `dashboard-pinned-keyboard-nav`, `dashboard-pinned-order-sync`, `pinned-dnd-fallback`, `pinned-cross-tab-storage-sync`.
 
 ### Detalhes técnicos
 
-- **Por que centralizar mensagens em um helper**: três caminhos (Alt+seta, botões inline, dnd-kit) precisam falar a mesma língua para SR. Divergência confunde usuários.
-- **Por que anunciar no-op em vez de silenciar**: silêncio é interpretado como "tecla não funcionou" pelo SR; anúncio explica o porquê.
-- **Por que `aria-describedby` único por seção (não por row)**: instruções são idênticas para todos os itens; duplicar IDs é inválido. Compartilhar via mesmo `id` é padrão WAI-ARIA.
-- **Por que não Alt+Shift+setas multi-step**: aumenta superfície de bug; `Home`/`End` cobre o uso de "ir para extremo" que é o caso principal.
-- **Por que adicionar botões "ao topo"/"ao fim" só no modo fallback visível**: no modo srOnly, esses controles inflariam a leitura. Para SR avançado, `Alt+Home/End` resolve.
-- **Por que ajustar testes existentes em vez de criar novos para os mesmos cenários**: o comportamento muda intencionalmente (silêncio → anúncio); manter os testes atualizados evita falsos positivos.
+- **Por que reusar o singleton do hook**: estado de fallback é da preferência do usuário, não do componente; consistência entre Cmd+K e Dashboard é esperada.
+- **Por que adicionar menu `MoreVertical` mesmo sem fallback**: cobre usuários que querem ação direta (clique único) sem precisar arrastar nem ativar modo manual; padrão consagrado (Notion, Linear).
+- **Por que `Popover` do shadcn em vez de `DropdownMenu`**: mais flexível para ações com ícones e divisores; já usado em outros pontos do projeto.
+- **Por que grip continua visível em fallback (disabled) em vez de ocultar**: previne layout shift e mantém affordance visual ("aqui é zona de reordenação"); padrão idêntico ao Cmd+K.
+- **Por que componente `PinnedActionsMenu` separado**: reutilização futura em `/configuracoes/favoritos`; testabilidade isolada.
 
 ### Fora de escopo
 
-- Reordenação por teclado fora do Cmd+K (página `/configuracoes/favoritos` e `PinnedShortcuts` no Dashboard) — pode ser próximo plano se houver demanda.
-- `Alt+Shift+setas` para multi-step.
-- Animação de "deslocamento visual" durante reordenação por teclado — DnD-kit já dá feedback visual via `transform`; replicar para `Alt+seta` seria custoso.
-- Configuração de modificador (Alt vs Ctrl) por preferência — Alt já é convenção (Trello, Notion).
+- Aplicar fallback em `/configuracoes/favoritos` — pode ser próximo plano (componente reutilizável já fica preparado).
+- Drag-and-drop touch melhorado — investir em fallback robusto é melhor ROI que perseguir bugs de touch.
+- Configuração granular "apenas Dashboard / apenas Cmd+K" — overengineering; preferência única é mais simples.
+- Animação de transição ao reordenar via botão — `dnd-kit` cuida quando ativo; replicar manualmente em fallback exigiria FLIP technique custosa.
+- Atalhos de teclado dedicados no Dashboard (Alt+setas) — Cmd+K já cobre o caso; cards do Dashboard são clicáveis para navegar, não foco principal de reorder.
 
