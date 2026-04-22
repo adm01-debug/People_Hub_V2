@@ -480,13 +480,23 @@ export function RateLimitHitsTab() {
               </Table>
             </div>
 
-            {showPagination && (
-              <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="w-40">
+                  <NativeSelect
+                    value={String(pageSize)}
+                    onValueChange={handlePageSizeChange}
+                    aria-label="Itens por página"
+                    options={PAGE_SIZE_OPTIONS}
+                  />
+                </div>
                 <p className="text-sm text-muted-foreground">
                   Mostrando <span className="font-medium text-foreground">{rangeStart}</span>–
                   <span className="font-medium text-foreground">{rangeEnd}</span> de{" "}
                   <span className="font-medium text-foreground">{totalCount}</span>
                 </p>
+              </div>
+              {showPagination && (
                 <Pagination className="mx-0 w-auto justify-end">
                   <PaginationContent>
                     <PaginationItem>
