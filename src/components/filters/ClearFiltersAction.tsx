@@ -153,6 +153,16 @@ export function ClearFiltersAction<T>({
   if (!hasActiveFilters) return null;
 
   const previewItems = describe(current);
+  const presentStorageKeys =
+    clearedStorageKeys && typeof window !== "undefined"
+      ? clearedStorageKeys.filter((k) => {
+          try {
+            return window.localStorage.getItem(k) !== null;
+          } catch {
+            return false;
+          }
+        })
+      : [];
 
   return (
     <>
@@ -202,6 +212,25 @@ export function ClearFiltersAction<T>({
                       {previewItems.length > 6 && (
                         <li className="text-xs text-muted-foreground">
                           +{previewItems.length - 6} mais
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                )}
+                {presentStorageKeys.length > 0 && (
+                  <div className="rounded-md border bg-muted/50 p-3">
+                    <p className="text-xs font-medium text-muted-foreground mb-1.5">
+                      Chaves do navegador que serão removidas ({presentStorageKeys.length})
+                    </p>
+                    <ul className="space-y-1">
+                      {presentStorageKeys.slice(0, 4).map((key) => (
+                        <li key={key} className="text-xs font-mono text-muted-foreground break-all">
+                          {key}
+                        </li>
+                      ))}
+                      {presentStorageKeys.length > 4 && (
+                        <li className="text-xs text-muted-foreground">
+                          +{presentStorageKeys.length - 4} mais
                         </li>
                       )}
                     </ul>
