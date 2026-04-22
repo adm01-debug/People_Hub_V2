@@ -133,6 +133,12 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
             >
               {items.length} / {pinnedLimit}
             </Badge>
+            <SyncStatusBadge
+              status={sync.status === "local_only" ? "local_only" : sync.status}
+              lastSyncedAt={sync.lastSyncedAt}
+              lastSyncSource={sync.lastSyncSource}
+              onRetry={sync.retry}
+            />
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
