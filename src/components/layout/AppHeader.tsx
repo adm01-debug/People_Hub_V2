@@ -73,44 +73,48 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         <RealtimeDebugToggle />
         <NotificationsBell />
 
-        <Tooltip>
+        <Tooltip delayDuration={200}>
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setShortcutsOpen(true)}
-              aria-label="Abrir atalhos de teclado (?)"
+              aria-label="Abrir atalhos de teclado (atalho: tecla ?)"
+              aria-keyshortcuts="?"
             >
-              <Keyboard className="h-5 w-5" />
-              <span className="sr-only">Atalhos de teclado</span>
+              <Keyboard className="h-5 w-5" aria-hidden="true" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="bottom">
+          {/* aria-hidden no conteúdo evita que Radix anuncie o tooltip via aria-describedby
+              duplicando o que já está no aria-label do Button. SR usa aria-label; tooltip é apenas visual. */}
+          <TooltipContent side="bottom" aria-hidden="true">
             <p className="font-medium">Atalhos de teclado</p>
             <p className="text-xs text-muted-foreground">Atalho: ?</p>
           </TooltipContent>
         </Tooltip>
 
-        <Tooltip>
+        <Tooltip delayDuration={200}>
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
               size="icon"
               onClick={handleToggleHighContrast}
               aria-pressed={highContrast}
+              aria-keyshortcuts="Alt+Shift+H"
               aria-label={
                 highContrast
-                  ? "Alto contraste: ativado. Desativar (Alt+Shift+H)"
-                  : "Alto contraste: desativado. Ativar (Alt+Shift+H)"
+                  ? "Alto contraste ativado. Pressione para desativar (atalho: Alt+Shift+H)"
+                  : "Alto contraste desativado. Pressione para ativar (atalho: Alt+Shift+H)"
               }
             >
-              {highContrast ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-              <span className="sr-only">
-                Alto contraste {highContrast ? "ativado" : "desativado"}
-              </span>
+              {highContrast ? (
+                <EyeOff className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <Eye className="h-5 w-5" aria-hidden="true" />
+              )}
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="bottom">
+          <TooltipContent side="bottom" aria-hidden="true">
             <p className="font-medium">
               {highContrast ? "Desativar alto contraste" : "Ativar alto contraste"}
             </p>
@@ -121,17 +125,25 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         </Tooltip>
 
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Tema: ${themeLabel}. Alternar tema`}
-            >
-              <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-              <span className="sr-only">Alternar tema (atual: {themeLabel})</span>
-            </Button>
-          </DropdownMenuTrigger>
+          <Tooltip delayDuration={200}>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Tema atual: ${themeLabel}. Abrir seletor de tema`}
+                  aria-haspopup="menu"
+                >
+                  <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" aria-hidden="true" />
+                  <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" aria-hidden="true">
+              <p className="font-medium">Alternar tema</p>
+              <p className="text-xs text-muted-foreground">Atual: {themeLabel}</p>
+            </TooltipContent>
+          </Tooltip>
           <DropdownMenuContent align="end" className="w-40">
             {items.map(({ value, label, Icon }) => {
               const active = theme === value;
@@ -153,7 +165,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         </DropdownMenu>
 
         {/* keep isDark referenced for potential future use */}
-        <span className="sr-only">{isDark ? "Modo escuro ativo" : "Modo claro ativo"}</span>
+        <span className="sr-only" aria-hidden="true">{isDark ? "Modo escuro ativo" : "Modo claro ativo"}</span>
       </div>
     </header>
   );
