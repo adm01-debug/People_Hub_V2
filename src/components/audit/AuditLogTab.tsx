@@ -412,13 +412,19 @@ export function AuditLogTab() {
             </div>
           </div>
           {hasActiveFilters && (
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">
-                {totalCount} {totalCount === 1 ? "resultado filtrado" : "resultados filtrados"}
-              </p>
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant="secondary">
+                  {activeFilterCount} {activeFilterCount === 1 ? "filtro ativo" : "filtros ativos"}
+                </Badge>
+                <p className="text-xs text-muted-foreground">
+                  Buscando em todo o histórico — {totalCount.toLocaleString("pt-BR")}{" "}
+                  {totalCount === 1 ? "evento corresponde" : "eventos correspondem"}
+                </p>
+              </div>
               <Button variant="ghost" size="sm" onClick={clearFilters}>
                 <X className="h-4 w-4 mr-1" />
-                Limpar filtros
+                Limpar todos
               </Button>
             </div>
           )}
