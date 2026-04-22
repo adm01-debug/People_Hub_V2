@@ -158,12 +158,8 @@ export default function Status() {
                       {meta.label}
                     </span>
                     <meta.Icon
-                      className={cn(
-                        "h-4 w-4",
-                        kind === "subscribed" && "text-emerald-500",
-                        kind === "reconnecting" && "text-amber-500 animate-spin",
-                        kind === "error" && "text-destructive",
-                      )}
+                      className={cn("h-4 w-4", meta.iconClass)}
+                      aria-hidden
                     />
                   </div>
                   <p className="text-3xl font-bold mt-2 tabular-nums">{summary[kind]}</p>
