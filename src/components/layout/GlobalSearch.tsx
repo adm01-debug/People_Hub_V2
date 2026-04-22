@@ -407,8 +407,8 @@ export function GlobalSearch() {
             size="sm"
             onClick={() => setOpen(true)}
             className="h-9 w-9 sm:w-64 md:w-80 justify-start gap-2 px-2 sm:px-3 text-muted-foreground"
-            aria-label={`Abrir busca global (atalho: ${shortcut})`}
-            aria-keyshortcuts={shortcut.replace("⌘", "Meta+").replace(" ", "+")}
+            aria-label={searchCopy.ariaLabel}
+            aria-keyshortcuts={searchCopy.keyShortcut}
             aria-haspopup="dialog"
           >
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -423,10 +423,8 @@ export function GlobalSearch() {
         </TooltipTrigger>
         {/* aria-hidden: tooltip é decorativo; SR já lê o aria-label do botão. */}
         <TooltipContent side="bottom" aria-hidden="true">
-          <p className="font-medium">Buscar globalmente</p>
-          <p className="text-xs text-muted-foreground">
-            Colaboradores, objetivos, feedbacks · Atalho: {shortcut}
-          </p>
+          <p className="font-medium">{searchCopy.title}</p>
+          <p className="text-xs text-muted-foreground">{searchCopy.description}</p>
         </TooltipContent>
       </Tooltip>
 
