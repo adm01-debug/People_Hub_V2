@@ -77,19 +77,44 @@ function DeleteTester() {
   const { deleteAction } = usePDIMutations();
   return <button onClick={() => deleteAction("a1")}>go</button>;
 }
+function CreatePlanTester() {
+  const { createPlan } = usePDIMutations();
+  return (
+    <button
+      onClick={() =>
+        createPlan({
+          title: "Plano",
+          start_date: "2025-01-01",
+          end_date: "2025-12-31",
+        })
+      }
+    >
+      go
+    </button>
+  );
+}
+function CompletePlanTester() {
+  const { updatePlan } = usePDIMutations();
+  return <button onClick={() => updatePlan("p1", { status: "completed" })}>go</button>;
+}
+function CancelPlanTester() {
+  const { updatePlan } = usePDIMutations();
+  return <button onClick={() => updatePlan("p1", { status: "cancelled" })}>go</button>;
+}
+function DeletePlanTester() {
+  const { deletePlan } = usePDIMutations();
+  return <button onClick={() => deletePlan("p1")}>go</button>;
+}
 
 /**
- * announceSuccess agenda a chamada via setTimeout(..., 120) e depois o
- * LiveAnnouncer agenda o próximo paint via requestAnimationFrame antes de
- * setar o state. Validamos que:
- *  - antes dos 120ms, role="alert" está vazio;
- *  - após 120ms + flush de rAF/microtasks, contém a mensagem esperada.
+ * Helper: confirma que role="alert" está vazio em ~80ms (antes do delay
+ * padrão de 120ms) e recebe a mensagem esperada após o delay + flush de rAF.
  */
-async function flushPaint() {
-  await act(async () => {
-    // dispara rAF callbacks pendentes
-    await new Promise<void>((r) => requestAnimationFrame(() => r()));
-  });
+async function expectDelayedAlert(message: string) {
+  const alert = screen.getByRole("alert");
+  await new Promise((r) => setTimeout(r, 80));
+  expect(alert.textContent ?? "").not.toContain(message);
+  await waitFor(() => expect(alert).toHaveTextContent(message), { timeout: 1000 });
 }
 
 describe("PDI announces — delay de 120ms (sucesso)", () => {
@@ -98,45 +123,38 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
   });
 
   it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
-    render(
-      <Wrapper>
-        <CreateTester />
-      </Wrapper>,
-    );
-    await act(async () => {
-      screen.getByText("go").click();
-    });
-
-    const alert = screen.getByRole("alert");
-
-    // Antes de 120ms o anúncio ainda não foi setado
-    await new Promise((r) => setTimeout(r, 80));
-    expect(alert.textContent ?? "").not.toContain("Ação do PDI criada");
-
-    // Após o delay + rAF, a mensagem aparece
-    await waitFor(
-      () => expect(alert).toHaveTextContent("Ação do PDI criada"),
-      { timeout: 1000 },
-    );
+    render(<Wrapper><CreateTester /></Wrapper>);
+    await act(async () => { screen.getByText("go").click(); });
+    await expectDelayedAlert("Ação do PDI criada");
   });
 
   it("deleteAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
-    render(
-      <Wrapper>
-        <DeleteTester />
-      </Wrapper>,
-    );
-    await act(async () => {
-      screen.getByText("go").click();
-    });
+    render(<Wrapper><DeleteTester /></Wrapper>);
+    await act(async () => { screen.getByText("go").click(); });
+    await expectDelayedAlert("Ação do PDI excluída");
+  });
 
-    const alert = screen.getByRole("alert");
+  it("createPlan: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
+    render(<Wrapper><CreatePlanTester /></Wrapper>);
+    await act(async () => { screen.getByText("go").click(); });
+    await expectDelayedAlert("Plano PDI criado");
+  });
 
-    await new Promise((r) => setTimeout(r, 80));
-    expect(alert.textContent ?? "").not.toContain("Ação do PDI excluída");
+  it("updatePlan(status=completed): role='alert' preenchido após o delay", async () => {
+    render(<Wrapper><CompletePlanTester /></Wrapper>);
+    await act(async () => { screen.getByText("go").click(); });
+    await expectDelayedAlert("Plano PDI concluído");
+  });
 
-    await waitFor(() => expect(alert).toHaveTextContent("Ação do PDI excluída"), {
-      timeout: 1000,
-    });
+  it("updatePlan(status=cancelled): role='alert' preenchido após o delay", async () => {
+    render(<Wrapper><CancelPlanTester /></Wrapper>);
+    await act(async () => { screen.getByText("go").click(); });
+    await expectDelayedAlert("Plano PDI cancelado");
+  });
+
+  it("deletePlan: role='alert' preenchido após o delay", async () => {
+    render(<Wrapper><DeletePlanTester /></Wrapper>);
+    await act(async () => { screen.getByText("go").click(); });
+    await expectDelayedAlert("Plano PDI excluído");
   });
 });
