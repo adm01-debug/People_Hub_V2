@@ -203,7 +203,7 @@ describe("mutations announce — regression", () => {
     );
   });
 
-  it("announces 'Ação adicionada ao plano PDI' on PDI createAction (assertive)", async () => {
+  it("announces 'Ação do PDI criada' on PDI createAction (assertive)", async () => {
     render(
       <Wrapper>
         <PDICreateActionTester />
@@ -213,12 +213,12 @@ describe("mutations announce — regression", () => {
       screen.getByText("go").click();
     });
     await waitFor(
-      () => expect(screen.getByRole("alert")).toHaveTextContent("Ação adicionada ao plano PDI"),
+      () => expect(screen.getByRole("alert")).toHaveTextContent("Ação do PDI criada"),
       { timeout: 1000 },
     );
   });
 
-  it("announces 'Ação excluída' on PDI deleteAction (assertive)", async () => {
+  it("announces 'Ação do PDI excluída' on PDI deleteAction (assertive)", async () => {
     render(
       <Wrapper>
         <PDIDeleteActionTester />
@@ -228,7 +228,7 @@ describe("mutations announce — regression", () => {
       screen.getByText("go").click();
     });
     await waitFor(
-      () => expect(screen.getByRole("alert")).toHaveTextContent("Ação excluída"),
+      () => expect(screen.getByRole("alert")).toHaveTextContent("Ação do PDI excluída"),
       { timeout: 1000 },
     );
   });

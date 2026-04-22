@@ -111,11 +111,11 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
 
     // Antes de 120ms o anúncio ainda não foi setado
     await new Promise((r) => setTimeout(r, 80));
-    expect(alert.textContent ?? "").not.toContain("Ação adicionada ao plano PDI");
+    expect(alert.textContent ?? "").not.toContain("Ação do PDI criada");
 
     // Após o delay + rAF, a mensagem aparece
     await waitFor(
-      () => expect(alert).toHaveTextContent("Ação adicionada ao plano PDI"),
+      () => expect(alert).toHaveTextContent("Ação do PDI criada"),
       { timeout: 1000 },
     );
   });
@@ -133,9 +133,9 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
     const alert = screen.getByRole("alert");
 
     await new Promise((r) => setTimeout(r, 80));
-    expect(alert.textContent ?? "").not.toContain("Ação excluída");
+    expect(alert.textContent ?? "").not.toContain("Ação do PDI excluída");
 
-    await waitFor(() => expect(alert).toHaveTextContent("Ação excluída"), {
+    await waitFor(() => expect(alert).toHaveTextContent("Ação do PDI excluída"), {
       timeout: 1000,
     });
   });

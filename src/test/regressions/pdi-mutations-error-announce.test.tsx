@@ -116,7 +116,7 @@ describe("PDI mutations error announces — regression", () => {
     vi.clearAllMocks();
   });
 
-  it("announces 'Erro ao adicionar ação' (assertive) when createAction fails", async () => {
+  it("announces 'Erro ao criar ação do PDI' (assertive) when createAction fails", async () => {
     const result = vi.fn();
     render(
       <Wrapper>
@@ -130,13 +130,13 @@ describe("PDI mutations error announces — regression", () => {
 
     await waitFor(
       () =>
-        expect(screen.getByRole("alert")).toHaveTextContent("Erro ao adicionar ação"),
+        expect(screen.getByRole("alert")).toHaveTextContent("Erro ao criar ação do PDI"),
       { timeout: 1000 },
     );
     await waitFor(() => expect(result).toHaveBeenCalledWith(false));
   });
 
-  it("announces 'Erro ao excluir ação' (assertive) when deleteAction fails", async () => {
+  it("announces 'Erro ao excluir ação do PDI' (assertive) when deleteAction fails", async () => {
     const result = vi.fn();
     render(
       <Wrapper>
@@ -150,7 +150,7 @@ describe("PDI mutations error announces — regression", () => {
 
     await waitFor(
       () =>
-        expect(screen.getByRole("alert")).toHaveTextContent("Erro ao excluir ação"),
+        expect(screen.getByRole("alert")).toHaveTextContent("Erro ao excluir ação do PDI"),
       { timeout: 1000 },
     );
     await waitFor(() => expect(result).toHaveBeenCalledWith(false));
