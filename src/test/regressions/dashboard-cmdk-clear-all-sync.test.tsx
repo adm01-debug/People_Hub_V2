@@ -225,8 +225,10 @@ describe("Dashboard ↔ Cmd+K — limpar tudo via 'Limpar' duas vezes (E2E mesma
         />,
       );
 
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-      await user.click(getClearButton(container));
+      const { fireEvent } = await import("@testing-library/react");
+      act(() => {
+        fireEvent.click(getClearButton(container));
+      });
       expect(getClearButton(container).textContent).toMatch(/Confirmar\?/);
 
       // Avança além da janela de 3s sem clicar de novo.
