@@ -12,6 +12,7 @@ import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { HEADER_TOOLTIPS } from "@/components/layout/header-tooltips";
 
 const iconForType = (type: string) => {
   switch (type) {
@@ -31,25 +32,28 @@ const iconForType = (type: string) => {
 };
 
 const BellTrigger = forwardRef<HTMLButtonElement, { unreadCount: number } & React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  ({ unreadCount, ...props }, ref) => (
-    <Button
-      ref={ref}
-      variant="ghost"
-      size="icon"
-      className="relative"
-      aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} não lidas` : "Notificações"}
-      {...props}
-    >
-      <Bell className="h-5 w-5" aria-hidden="true" />
-      {unreadCount > 0 && (
-        <Badge
-          className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-destructive"
-        >
-          {unreadCount > 9 ? "9+" : unreadCount}
-        </Badge>
-      )}
-    </Button>
-  ),
+  ({ unreadCount, ...props }, ref) => {
+    const copy = HEADER_TOOLTIPS.notifications(unreadCount);
+    return (
+      <Button
+        ref={ref}
+        variant="ghost"
+        size="icon"
+        className="relative"
+        aria-label={copy.ariaLabel}
+        {...props}
+      >
+        <Bell className="h-5 w-5" aria-hidden="true" />
+        {unreadCount > 0 && (
+          <Badge
+            className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-destructive"
+          >
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </Badge>
+        )}
+      </Button>
+    );
+  },
 );
 BellTrigger.displayName = "BellTrigger";
 
@@ -74,6 +78,8 @@ export function NotificationsBell() {
     }
   };
 
+  const bellCopy = HEADER_TOOLTIPS.notifications(unreadCount);
+
   return (
     <Popover>
       <Tooltip delayDuration={200}>
@@ -84,10 +90,8 @@ export function NotificationsBell() {
         </TooltipTrigger>
         {/* aria-hidden: tooltip é decorativo; SR já lê o aria-label do botão. */}
         <TooltipContent side="bottom" aria-hidden="true">
-          <p className="font-medium">Ver notificações</p>
-          <p className="text-xs text-muted-foreground">
-            {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Nenhuma pendente"}
-          </p>
+          <p className="font-medium">{bellCopy.title}</p>
+          <p className="text-xs text-muted-foreground">{bellCopy.description}</p>
         </TooltipContent>
       </Tooltip>
       <PopoverContent align="end" className="w-96 p-0">
