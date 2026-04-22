@@ -482,6 +482,26 @@ export function AuditLogTab() {
               </Button>
             </div>
           )}
+          {fromBurst && (
+            <div
+              role="status"
+              className="flex items-center justify-between gap-3 flex-wrap rounded-md border border-warning/40 bg-warning/10 px-3 py-2"
+            >
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-warning" />
+                <p className="text-sm">
+                  Filtrando por alerta de burst —{" "}
+                  <span className="font-medium">
+                    {highlightIds.size} {highlightIds.size === 1 ? "evento destacado" : "eventos destacados"}
+                  </span>
+                </p>
+              </div>
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <X className="h-4 w-4 mr-1" />
+                Limpar filtros
+              </Button>
+            </div>
+          )}
         </div>
 
         {loading ? (
