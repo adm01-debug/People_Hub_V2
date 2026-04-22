@@ -251,6 +251,24 @@ export function GlobalSearch() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open, pinnedItems, reorder, announce]);
 
+  // Cmd/Ctrl+Shift+P → manage pinned (only when limit reached, inside Cmd+K).
+  useEffect(() => {
+    if (!open) return;
+    if (!atLimit) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      if (!e.shiftKey) return;
+      if (e.altKey) return;
+      if (e.key.toLowerCase() !== "p") return;
+      e.preventDefault();
+      e.stopPropagation();
+      goManagePinned();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, atLimit]);
+
   const trimmed = query.trimStart();
   const isCommandMode = trimmed.startsWith(">");
   const isEmptyQuery = query.trim() === "";
