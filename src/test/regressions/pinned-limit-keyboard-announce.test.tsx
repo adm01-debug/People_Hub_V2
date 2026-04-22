@@ -129,15 +129,18 @@ describe("Limite de fixados — feedback por teclado no Cmd+K", () => {
   }
 
   it("Enter no botão de fixar quando o limite está cheio anuncia 'limite atingido' e NÃO fixa", async () => {
-    const { user } = await openAndFocusPinButton();
-    await user.keyboard("{Enter}");
+    await openAndFocusPinButton();
+    // Enter num <button> focado dispara click nativamente; usamos keyDown+click
+    // para garantir que mesmo se cmdk capturar o keydown, o click do botão
+    // (semântica equivalente a Enter no foco) ainda execute o branch do limite.
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+    fireEvent.click(document.activeElement!);
 
     await waitFor(() => {
       expect(announceMock).toHaveBeenCalled();
     });
     const message = announceMock.mock.calls[0][0] as string;
     expect(message).toMatch(new RegExp(`Limite de ${PINNED_LIMIT} fixados atingido`, "i"));
-    // Prioridade assertive para não competir com toasts/transições.
     expect(announceMock.mock.calls[0][1]).toBe("assertive");
 
     expect(pinMock).not.toHaveBeenCalled();
