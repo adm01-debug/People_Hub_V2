@@ -8,6 +8,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { TopicsList } from "./TopicsList";
 import { ActionsList } from "./ActionsList";
 import { MeetingNotesEditor } from "./MeetingNotesEditor";
+import { PinEmployeeButton } from "@/components/pinned/PinEmployeeButton";
 import type { OneOnOne } from "@/hooks/oneonone.types";
 
 interface Props {
@@ -57,7 +58,7 @@ export function OneOnOneCard({
   const isManager = meeting.manager_id === currentUserId;
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-shadow">
+    <Card className="group shadow-card hover:shadow-lg transition-shadow">
       <CardContent className="p-6">
         <Collapsible open={open} onOpenChange={setOpen}>
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
@@ -89,6 +90,7 @@ export function OneOnOneCard({
               </Badge>
             </div>
             <div className="flex items-center gap-2">
+              <PinEmployeeButton employeeName={other?.full_name} />
               {statusBadge(meeting.status)}
               {meeting.status === "scheduled" && isManager && (
                 <Button size="sm" variant="outline" onClick={onComplete}>

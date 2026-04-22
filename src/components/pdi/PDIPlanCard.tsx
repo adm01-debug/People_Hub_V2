@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PDIActionForm } from "./PDIActionForm";
 import { PDITimeline } from "./PDITimeline";
+import { PinEmployeeButton } from "@/components/pinned/PinEmployeeButton";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 import type { PDIPlan } from "@/hooks/pdi.types";
 import { formatLocalDateBR, parseLocalDate } from "@/lib/dates";
@@ -45,7 +46,7 @@ export function PDIPlanCard({ plan }: Props) {
   }).length;
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-shadow">
+    <Card className="group shadow-card hover:shadow-lg transition-shadow">
       <CardContent className="p-6 space-y-4">
         <div className="flex flex-col lg:flex-row gap-6">
           <div className="flex items-start gap-4 lg:w-64 flex-shrink-0">
@@ -91,7 +92,8 @@ export function PDIPlanCard({ plan }: Props) {
             </div>
           </div>
 
-          <div className="flex lg:flex-col gap-2">
+          <div className="flex lg:flex-col gap-2 items-center">
+            <PinEmployeeButton employeeName={plan.employee?.full_name} />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Ações do plano">
