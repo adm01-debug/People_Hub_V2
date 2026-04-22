@@ -27,15 +27,14 @@ export function useHighContrastShortcut() {
         toggleHighContrast();
         const next = !highContrast;
         const msg = `Alto contraste ${next ? "ativado" : "desativado"}`;
-        // Announce via aria-live (single source of truth for screen readers).
-        // The toast is a visual confirmation only — its own aria-live is
-        // disabled below to prevent duplicate announcements.
+        // LiveAnnouncer is the single source of truth for screen readers
+        // (assertive). The toast is a *visual* confirmation only — we delay
+        // it slightly so SR finishes the live-region announcement first and
+        // does not read the toast text on top of it.
         announce(msg, "assertive");
-        toast.success(msg, {
-          description: "Atalho: Alt+Shift+H",
-          // Silence the toast for assistive tech — LiveAnnouncer already spoke.
-          ariaProps: { role: "status", "aria-live": "off" },
-        });
+        setTimeout(() => {
+          toast.success(msg, { description: "Atalho: Alt+Shift+H" });
+        }, 250);
       }
     };
     window.addEventListener("keydown", handler);
