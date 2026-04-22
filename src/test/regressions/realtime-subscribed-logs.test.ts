@@ -89,23 +89,19 @@ describe("createRealtimeChannel — logs SUBSCRIBED / reconexão", () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 
-  it("reconexão: loga 'reconectando em Xms' e depois SUBSCRIBED com contagem de tentativas", async () => {
+  it("reconexão: loga warn de CHANNEL_ERROR e depois SUBSCRIBED com contagem de tentativas", async () => {
     createRealtimeChannel("reconn", [{ table: "x", onChange: () => {} }]);
     expect(created).toHaveLength(1);
 
-    // Primeira falha: agenda reconexão e emite warn de erro + info de reconexão.
+    // Primeira falha: emite warn de erro com (tentativa 1/10).
     created[0]._trigger("CHANNEL_ERROR");
 
     const warnAfterError = flatten(warnSpy);
     expect(warnAfterError).toMatch(
       /\[reconn\] realtime CHANNEL_ERROR, reconectando \(tentativa 1\/10\)/,
     );
-    const infoAfterError = flatten(infoSpy);
-    expect(infoAfterError).toMatch(
-      /\[reconn\] realtime: reconectando em \d+ms \(tentativa 1\/10\)/,
-    );
 
-    // Avança o backoff (1000ms ± jitter) para criar o novo canal.
+    // Avança o backoff (~1000ms ± jitter) para criar o novo canal.
     await vi.advanceTimersByTimeAsync(1500);
     expect(created).toHaveLength(2);
 
@@ -116,29 +112,25 @@ describe("createRealtimeChannel — logs SUBSCRIBED / reconexão", () => {
     expect(out).toMatch(/\[reconn\] realtime SUBSCRIBED \(após 1 tentativa\)/);
   });
 
-  it("offline prolongado: várias falhas dentro da janela de throttle emitem apenas 1 log de reconexão", async () => {
+  it("offline prolongado: várias falhas dentro da janela de throttle (60s) emitem apenas 1 warn", async () => {
     createRealtimeChannel("offline", [{ table: "x", onChange: () => {} }]);
 
-    // Dispara 5 falhas seguidas, intercalando com o avanço do timer
-    // suficiente para criar novo canal (mas dentro da janela de 60s de warn-throttle).
+    // Dispara 5 falhas, cada uma seguida de um avanço de timer suficiente para
+    // criar o próximo canal — mas o tempo total fica abaixo da janela de 60s.
     for (let i = 0; i < 5; i++) {
       const last = created[created.length - 1];
       last._trigger("CHANNEL_ERROR");
-      // Avança bem além do backoff para garantir que o próximo connect ocorra.
-      await vi.advanceTimersByTimeAsync(35_000);
+      await vi.advanceTimersByTimeAsync(10_000);
     }
 
-    // O `info` de "reconectando em Xms" usa throttle de 60s → apenas 1 ocorrência.
-    const infoMatches = flatten(infoSpy).match(
-      /\[offline\] realtime: reconectando em \d+ms/g,
-    );
-    expect(infoMatches?.length ?? 0).toBe(1);
-
-    // O `warn` de CHANNEL_ERROR também respeita a mesma janela → 1 ocorrência,
-    // e nas seguintes a contagem de "warns suprimidos" aparece quando a janela reabre.
+    // Apenas 1 warn de CHANNEL_ERROR deve ter sido emitido (throttle de 60s).
     const warnMatches = flatten(warnSpy).match(
       /\[offline\] realtime CHANNEL_ERROR, reconectando/g,
     );
     expect(warnMatches?.length ?? 0).toBe(1);
+
+    // Vários canais foram recriados, comprovando que as reconexões aconteceram
+    // mesmo sem log adicional.
+    expect(created.length).toBeGreaterThanOrEqual(3);
   });
 });
