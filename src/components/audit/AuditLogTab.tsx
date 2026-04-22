@@ -296,8 +296,30 @@ export function AuditLogTab() {
 
   const fromBurst = !!(urlActor || urlFrom || urlTo || urlHighlight);
 
-  // Initial filters: URL deep-link (burst) takes priority over localStorage > defaults.
   const persisted = useMemo(() => (fromBurst ? DEFAULT_FILTERS : loadPersistedFilters()), [fromBurst]);
+
+  const validateAuditFilters = useMemo(
+    () => (raw: unknown): PersistedFilters | null => {
+      if (!raw || typeof raw !== "object") return null;
+      const r = raw as Partial<PersistedFilters>;
+      return {
+        actionFilter: isStr(r.actionFilter) ? r.actionFilter : DEFAULT_FILTERS.actionFilter,
+        actorEmail: isStr(r.actorEmail) ? r.actorEmail : DEFAULT_FILTERS.actorEmail,
+        targetUserId: isStr(r.targetUserId) ? r.targetUserId : DEFAULT_FILTERS.targetUserId,
+        targetTable: isStr(r.targetTable) ? r.targetTable : DEFAULT_FILTERS.targetTable,
+        targetIdSearch: isStr(r.targetIdSearch) ? r.targetIdSearch : DEFAULT_FILTERS.targetIdSearch,
+        dateFrom: isStrOrNull(r.dateFrom) ? r.dateFrom : DEFAULT_FILTERS.dateFrom,
+        dateTo: isStrOrNull(r.dateTo) ? r.dateTo : DEFAULT_FILTERS.dateTo,
+      };
+    },
+    [],
+  );
+
+  const { values: cloudFilters, setValues: setCloudFilters } = useViewPreferences<PersistedFilters>(
+    "audit-log:filters",
+    DEFAULT_FILTERS,
+    validateAuditFilters,
+  );
 
   const [actionFilter, setActionFilter] = useState<string>(persisted.actionFilter);
   const [actorEmail, setActorEmail] = useState(urlActor ?? persisted.actorEmail);
@@ -310,6 +332,69 @@ export function AuditLogTab() {
   const [targetUserId, setTargetUserId] = useState(persisted.targetUserId);
   const [targetTable, setTargetTable] = useState<string>(persisted.targetTable);
   const [targetIdSearch, setTargetIdSearch] = useState(persisted.targetIdSearch);
+
+  // Pull cross-device changes back (skip during burst deep-link).
+  useEffect(() => {
+    if (fromBurst) return;
+    setActionFilter(cloudFilters.actionFilter);
+    setActorEmail(cloudFilters.actorEmail);
+    setTargetUserId(cloudFilters.targetUserId);
+    setTargetTable(cloudFilters.targetTable);
+    setTargetIdSearch(cloudFilters.targetIdSearch);
+    setDateFrom(cloudFilters.dateFrom ? new Date(cloudFilters.dateFrom) : undefined);
+    setDateTo(cloudFilters.dateTo ? new Date(cloudFilters.dateTo) : undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cloudFilters]);
+
+  // Push local → cloud.
+  useEffect(() => {
+    if (fromBurst) return;
+    setCloudFilters({
+      actionFilter,
+      actorEmail,
+      targetUserId,
+      targetTable,
+      targetIdSearch,
+      dateFrom: dateFrom ? dateFrom.toISOString() : null,
+      dateTo: dateTo ? dateTo.toISOString() : null,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionFilter, actorEmail, targetUserId, targetTable, targetIdSearch, dateFrom, dateTo]);
+
+  const currentAuditFilters: PersistedFilters = {
+    actionFilter,
+    actorEmail,
+    targetUserId,
+    targetTable,
+    targetIdSearch,
+    dateFrom: dateFrom ? dateFrom.toISOString() : null,
+    dateTo: dateTo ? dateTo.toISOString() : null,
+  };
+
+  const restoreAudit = (snap: PersistedFilters) => {
+    setActionFilter(snap.actionFilter);
+    setActorEmail(snap.actorEmail);
+    setTargetUserId(snap.targetUserId);
+    setTargetTable(snap.targetTable);
+    setTargetIdSearch(snap.targetIdSearch);
+    setDateFrom(snap.dateFrom ? new Date(snap.dateFrom) : undefined);
+    setDateTo(snap.dateTo ? new Date(snap.dateTo) : undefined);
+  };
+
+  const describeAudit = (v: PersistedFilters) => {
+    const items: { label: string; value: string }[] = [];
+    if (v.actionFilter !== "all") {
+      items.push({ label: "Ação", value: ACTION_META[v.actionFilter]?.label ?? v.actionFilter });
+    }
+    if (v.actorEmail) items.push({ label: "Ator", value: v.actorEmail });
+    if (v.targetUserId) items.push({ label: "Usuário-alvo", value: v.targetUserId });
+    if (v.targetTable !== "all") items.push({ label: "Tabela", value: v.targetTable });
+    if (v.targetIdSearch) items.push({ label: "ID alvo", value: v.targetIdSearch });
+    if (v.dateFrom) items.push({ label: "De", value: new Date(v.dateFrom).toLocaleDateString("pt-BR") });
+    if (v.dateTo) items.push({ label: "Até", value: new Date(v.dateTo).toLocaleDateString("pt-BR") });
+    return items;
+  };
+
 
   // Debounce text inputs to avoid one RPC per keystroke
   const debouncedActor = useDebounced(actorEmail, 300);
