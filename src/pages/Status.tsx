@@ -13,6 +13,7 @@ import {
   type RealtimeStatus,
 } from "@/lib/realtime";
 import { cn } from "@/lib/utils";
+import { RealtimeTestChecklist } from "@/components/status/RealtimeTestChecklist";
 
 interface LogEntry {
   id: number;
