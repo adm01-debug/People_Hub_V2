@@ -217,11 +217,23 @@ export default function PinnedSearches() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
+    if (!over) {
+      fallback.recordDragOutcome("no-drop");
+      return;
+    }
+    if (active.id === over.id) {
+      fallback.recordDragOutcome("success");
+      return;
+    }
     const [fromKind, ...fromRest] = String(active.id).split(":");
     const [toKind, ...toRest] = String(over.id).split(":");
     reorder(fromRest.join(":"), fromKind as RecentKind, toRest.join(":"), toKind as RecentKind);
     announce("Favoritos reordenados");
+    fallback.recordDragOutcome("success");
+  };
+
+  const handleDragCancel = () => {
+    fallback.recordDragOutcome("cancelled");
   };
 
   const handleRemove = (id: string, kind: RecentKind, label: string) => {
