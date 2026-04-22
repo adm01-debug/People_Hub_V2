@@ -273,6 +273,33 @@ if (typeof window !== "undefined") {
       }
     });
   }
+
+  // Inicializa sincronização server-side (idempotente). Aplica payload remoto
+  // ao state singleton e propaga status/source para o badge.
+  startServerSync({
+    applyRemote: (items, source) => {
+      if (itemsEqual(items, pinnedState)) return;
+      pinnedState = items;
+      writeStorage(pinnedState);
+      notify();
+      setSyncState({ lastSyncedAt: Date.now(), lastSyncSource: source });
+    },
+    snapshot: () => pinnedState,
+    onStatus: (status, source) => {
+      if (status === "syncing") {
+        setSyncState({ status: "syncing", lastSyncSource: source });
+      } else if (status === "synced") {
+        setSyncState({ status: "synced", lastSyncedAt: Date.now(), lastSyncSource: source });
+      } else if (status === "error") {
+        setSyncState({ status: "error", lastSyncSource: source });
+      } else if (status === "idle") {
+        // Logout: limpa state visível.
+        pinnedState = [];
+        notify();
+        setSyncState({ status: "local_only", lastSyncedAt: null, lastSyncSource: null });
+      }
+    },
+  });
 }
 
 function subscribe(fn: () => void) {
