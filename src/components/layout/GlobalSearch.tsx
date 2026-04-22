@@ -355,17 +355,32 @@ export function GlobalSearch() {
                 onTogglePin={togglePinItem}
                 isPinned={isPinned}
                 hasPrecedingSection={showPinned || showRecents}
+                atLimit={atLimit}
+                onManagePinned={goManagePinned}
+                onViewPinned={() => {
+                  setQuery("");
+                  announce("Mostrando itens fixados");
+                }}
               />
             </>
           )}
         </CommandList>
         <div className="flex items-center justify-between border-t px-3 py-2 text-[11px] text-muted-foreground">
           <span>
-            {isCommandMode
-              ? "↑↓ navegar · ↵ executar · esc fechar"
-              : `Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
+            {isCommandMode ? (
+              "↑↓ navegar · ↵ executar · esc fechar"
+            ) : (
+              <>
+                {`Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
                   showPinned && pinnedItems.length >= 2 ? " · Alt+↑↓ reordenar fixados" : ""
                 }`}
+                {atLimit && (
+                  <span className="ml-1 text-amber-600 dark:text-amber-400">
+                    {` · ${shortcut.includes("⌘") ? "⌘" : "Ctrl"}+Shift+P gerenciar fixados`}
+                  </span>
+                )}
+              </>
+            )}
           </span>
           <span className="hidden sm:inline">Atalho: {shortcut}</span>
         </div>
