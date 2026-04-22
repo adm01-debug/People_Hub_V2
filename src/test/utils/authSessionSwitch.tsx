@@ -183,14 +183,14 @@ export async function sendNotification(targetUserId: string, title: string) {
   await act(async () => {
     entry.cfg.onChange({ new: row });
   });
-  // Aguarda fora do act: setTimeout(150) do useNotifications + RAF do LiveAnnouncer.
-  // Cada `act` adicional flusha pendências de setState que entram pelos timers.
   await act(async () => {
     await new Promise((r) => setTimeout(r, 200));
   });
   await act(async () => {
     await new Promise((r) => setTimeout(r, 50));
   });
+  // eslint-disable-next-line no-console
+  console.log("[helper] alert text after send:", document.querySelector('[role="alert"]')?.textContent);
 }
 
 export async function expectAnnouncement(text: string) {
