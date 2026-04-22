@@ -46,8 +46,18 @@ export function useRealtimeInstabilityToast() {
         id: TOAST_ID,
         description:
           `Após ${attempt} tentativas de reconexão (limite p/ alerta: ${THRESHOLD}), ` +
-          `o canal "${channel}" continua falhando — último motivo: ${status}.${suppressedNote}`,
+          `o canal "${channel}" continua falhando — último motivo: ${status}.${suppressedNote} ` +
+          `Como resolver: /ajuda/realtime`,
         duration: Infinity,
+        cancel: {
+          label: "Ajuda",
+          onClick: () => {
+            toast.dismiss(TOAST_ID);
+            toastShownRef.current = false;
+            // Navegação simples sem acoplar react-router ao hook.
+            window.location.assign("/ajuda/realtime");
+          },
+        },
         action: {
           label: "Reconectar agora",
           onClick: () => {
