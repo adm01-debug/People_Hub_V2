@@ -9,7 +9,15 @@ import {
 } from "@/hooks/pinned/serverSync";
 
 const STORAGE_KEY = buildStorageKey("pinnedSearches");
-export const MAX_PINNED_ITEMS = 10;
+/**
+ * Hard storage cap (absolute maximum). The user-facing soft limit is configurable
+ * per user via `usePinnedLimit` (5–50). UI consumers gate `pin()` against the soft
+ * limit; this constant only protects storage from runaway growth.
+ *
+ * Kept exported as `MAX_PINNED_ITEMS` for backward compatibility with existing
+ * tests/imports. New consumers should use `usePinnedLimit().limit` instead.
+ */
+export const MAX_PINNED_ITEMS = 50;
 export const MAX_HISTORY_ENTRIES = 50;
 export const HISTORY_TTL_MS = 5 * 60_000;
 
