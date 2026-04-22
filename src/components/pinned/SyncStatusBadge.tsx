@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Cloud, CloudOff, Check, AlertTriangle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -10,6 +11,8 @@ interface SyncStatusBadgeProps {
   onRetry?: () => void;
 }
 
+const RECENT_THRESHOLD_MS = 5000;
+
 function timeAgo(ts: number) {
   const diff = Math.max(0, Date.now() - ts);
   const s = Math.floor(diff / 1000);
@@ -21,10 +24,21 @@ function timeAgo(ts: number) {
 }
 
 export function SyncStatusBadge({ status, lastSyncedAt, onRetry }: SyncStatusBadgeProps) {
+  // Tick every 30s so the "há Xs" tooltip and the "Atualizado agora" label stay fresh
+  // without requiring the parent to re-render. Cleanup on unmount.
+  const [, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const isRecent = lastSyncedAt !== null && lastSyncedAt !== undefined
+    && Date.now() - lastSyncedAt < RECENT_THRESHOLD_MS;
+
   const config = {
     synced: {
       Icon: Check,
-      label: "Sincronizado",
+      label: isRecent ? "Atualizado agora" : "Sincronizado",
       classes: "bg-success/10 text-success border-success/20",
       tooltip: lastSyncedAt
         ? `Sincronizado entre dispositivos · última sync: há ${timeAgo(lastSyncedAt)}`
