@@ -106,18 +106,25 @@ export function useDashboard() {
   const [competenciesLoading, setCompetenciesLoading] = useState(false);
 
   // Recarrega APENAS a query de competências (radar). Usado pelo botão de
-  // retry no card "Competências" do Dashboard.
+  // retry e quando o filtro de período do radar muda.
   const reloadCompetencies = useCallback(async () => {
     if (!user) return;
     setCompetenciesLoading(true);
     setCompetenciesError(null);
-    const { data, error } = await supabase
+    let query = supabase
       .from("evaluation_ratings")
       .select(
-        "rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status)",
+        "rating, competency:competencies(name), evaluation:evaluations!inner(evaluee_id, status, submitted_at)",
       )
       .eq("evaluation.evaluee_id", user.id)
       .eq("evaluation.status", "submitted");
+    if (competenciesPeriod !== "all") {
+      const cutoff = new Date(
+        Date.now() - competenciesPeriod * 24 * 3600 * 1000,
+      ).toISOString();
+      query = query.gte("evaluation.submitted_at", cutoff);
+    }
+    const { data, error } = await query;
     if (error) {
       setCompetenciesError(error.message || "Falha ao carregar competências");
       setCompetenciesLoading(false);
@@ -139,7 +146,13 @@ export function useDashboard() {
       })),
     );
     setCompetenciesLoading(false);
-  }, [user]);
+  }, [user, competenciesPeriod]);
+
+  // Recarrega o radar sempre que o filtro de período mudar (após o load inicial).
+  useEffect(() => {
+    if (!user) return;
+    reloadCompetencies();
+  }, [competenciesPeriod, reloadCompetencies, user]);
 
   const load = useCallback(async () => {
     if (!user) return;
