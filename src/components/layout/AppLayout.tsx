@@ -6,6 +6,7 @@ import { KeyboardShortcutsProvider } from "./KeyboardShortcutsDialog";
 import { cn } from "@/lib/utils";
 import { useHighContrastShortcut } from "@/hooks/useHighContrastShortcut";
 import { useRealtimeInstabilityToast } from "@/hooks/useRealtimeInstabilityToast";
+import { HighContrastFab } from "@/components/a11y/HighContrastFab";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -70,6 +71,9 @@ export function AppLayout({ children }: AppLayoutProps) {
         />
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 md:p-6 overflow-auto focus:outline-none">{children}</main>
       </div>
+      {/* Accessibility fallback: always-visible high contrast toggle for users
+          who cannot use the Alt+Shift+H keyboard shortcut. */}
+      <HighContrastFab />
     </div>
     </KeyboardShortcutsProvider>
   );
