@@ -203,7 +203,11 @@ export async function sendNotification(targetUserId: string, title: string) {
     (c) =>
       c.userId === targetUserId && c.cfg.table === "notifications" && c.cfg.event === "INSERT",
   );
-  if (!entry) throw new Error(`Nenhum handler INSERT registrado para ${targetUserId}`);
+  if (!entry) {
+    // eslint-disable-next-line no-console
+    console.log("[helper] registry contents:", JSON.stringify(state.realtimeRegistry.configs.map((c) => ({ uid: c.userId, t: c.cfg.table, e: c.cfg.event, f: c.cfg.filter }))));
+    throw new Error(`Nenhum handler INSERT registrado para ${targetUserId}`);
+  }
   await act(async () => {
     entry.cfg.onChange({ new: row });
   });
