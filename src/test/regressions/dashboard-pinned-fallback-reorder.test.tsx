@@ -57,7 +57,15 @@ describe("Dashboard PinnedShortcuts — fallback de DnD", () => {
   it("ativar fallback manual exibe banner no Dashboard", async () => {
     const { fallbackMod, container } = await setupWithItems();
 
-    expect(container.ownerDocument.body.querySelector('[role="status"]')).toBeNull();
+    // O DndContext cria seu próprio role=status (DndLiveRegion). Ignoramos esse e
+    // procuramos o banner pela classe / texto característico.
+    function bannerVisible(): boolean {
+      const statuses = container.ownerDocument.body.querySelectorAll('[role="status"]');
+      return Array.from(statuses).some((el) =>
+        /(Modo botões|arrastar indisponível)/i.test(el.textContent ?? ""),
+      );
+    }
+    expect(bannerVisible()).toBe(false);
 
     const useHook = fallbackMod.useDndFallbackDetection;
     const probe = { enable: null as null | (() => void) };
@@ -69,8 +77,7 @@ describe("Dashboard PinnedShortcuts — fallback de DnD", () => {
     renderWithProviders(<Probe />);
     act(() => probe.enable?.());
 
-    const banner = container.ownerDocument.body.querySelector('[role="status"]');
-    expect(banner).not.toBeNull();
+    expect(bannerVisible()).toBe(true);
   });
 
   it("3 falhas consecutivas de drag ativam fallback automaticamente", async () => {

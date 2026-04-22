@@ -68,9 +68,9 @@ export function PinnedActionsMenu({
           aria-label={`Ações para ${item.label}`}
           className={cn("h-6 w-6", triggerClassName)}
           onClick={(e) => {
-            e.preventDefault();
             e.stopPropagation();
           }}
+          onMouseDown={(e) => e.stopPropagation()}
         >
           <MoreVertical className="h-3.5 w-3.5" />
         </Button>
