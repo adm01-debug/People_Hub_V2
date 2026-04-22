@@ -178,8 +178,46 @@ export function ResultsSection({
     );
   }
 
+  const hasResults = sections.length > 0;
+
   return (
     <>
+      {atLimit && hasResults && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400"
+        >
+          <PinOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="flex-1 min-w-0">
+            Limite de 10 fixados atingido — desafixe um item para fixar outros.
+          </span>
+          {onViewPinned && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-6 px-2 text-xs text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
+              onClick={onViewPinned}
+              aria-label="Ver itens fixados na busca"
+            >
+              Ver fixados
+            </Button>
+          )}
+          {onManagePinned && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-6 px-2 text-xs border-amber-500/40 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
+              onClick={onManagePinned}
+              aria-label="Abrir página de favoritos para gerenciar fixados"
+            >
+              Gerenciar
+            </Button>
+          )}
+        </div>
+      )}
       {sections.map((section, idx) => (
         <Fragment key={idx}>
           {(idx > 0 || hasPrecedingSection) && <CommandSeparator />}
