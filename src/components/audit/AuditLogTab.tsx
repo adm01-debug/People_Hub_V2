@@ -564,7 +564,20 @@ export function AuditLogTab() {
                         key={e.id}
                         ref={isFirstHighlighted ? firstHighlightRef : undefined}
                         data-highlighted={isHighlighted ? "true" : undefined}
-                        className={isHighlighted ? "bg-warning/10 border-l-2 border-l-warning" : undefined}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Ver detalhes do evento ${e.action} em ${new Date(e.created_at).toLocaleString("pt-BR")}`}
+                        onClick={() => setSelected(e)}
+                        onKeyDown={(ev) => {
+                          if (ev.key === "Enter" || ev.key === " ") {
+                            ev.preventDefault();
+                            setSelected(e);
+                          }
+                        }}
+                        className={cn(
+                          "cursor-pointer transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                          isHighlighted && "bg-warning/10 border-l-2 border-l-warning",
+                        )}
                       >
                       <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                         {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
@@ -596,9 +609,7 @@ export function AuditLogTab() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm" onClick={() => setSelected(e)}>
-                          <Eye className="h-4 w-4" />
-                        </Button>
+                        <Eye className="inline-block h-4 w-4 text-muted-foreground" aria-hidden="true" />
                       </TableCell>
                     </TableRow>
                     );
