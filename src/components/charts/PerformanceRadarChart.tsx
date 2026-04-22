@@ -7,9 +7,8 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
 } from "recharts";
-import { Radar as RadarIcon } from "lucide-react";
+import { Info } from "lucide-react";
 import { PolarGrid } from "./recharts-fixes";
-import { EmptyState } from "@/components/ui/empty-state";
 
 export interface CompetencyDatum {
   subject: string;
