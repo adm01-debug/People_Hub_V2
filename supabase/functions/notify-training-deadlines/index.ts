@@ -1,0 +1,286 @@
+// Edge Function: notify-training-deadlines
+// Sends training deadline notifications at D-7, D-3, D-1, D+0, D+7.
+// Recipients:
+//   - student (always)
+//   - direct manager (D-1, D+0, D+7)
+//   - all admins (D+0, D+7)
+// Auth: x-cron-secret OR Authorization Bearer with SERVICE_ROLE_KEY.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-cron-secret",
+};
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function formatDateBR(yyyyMmDd: string): string {
+  const [y, m, d] = yyyyMmDd.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function isoDayOffset(offsetDays: number): string {
+  const today = new Date();
+  const target = new Date(
+    Date.UTC(
+      today.getUTCFullYear(),
+      today.getUTCMonth(),
+      today.getUTCDate() + offsetDays,
+    ),
+  );
+  return target.toISOString().slice(0, 10);
+}
+
+type Marker = "D-7" | "D-3" | "D-1" | "D+0" | "D+7";
+
+const MARKER_BY_OFFSET: Record<number, Marker> = {
+  7: "D-7",
+  3: "D-3",
+  1: "D-1",
+  0: "D+0",
+  [-7]: "D+7",
+};
+
+function titleFor(marker: Marker): string {
+  switch (marker) {
+    case "D-7":
+      return "Seu treinamento vence em 7 dias";
+    case "D-3":
+      return "Seu treinamento vence em 3 dias";
+    case "D-1":
+      return "⚠ Seu treinamento vence amanhã";
+    case "D+0":
+      return "🚨 Seu treinamento vence hoje";
+    case "D+7":
+      return "Treinamento vencido há 7 dias";
+  }
+}
+
+function studentMessage(marker: Marker, title: string, dueIso: string): string {
+  const due = formatDateBR(dueIso);
+  switch (marker) {
+    case "D-7":
+      return `O curso "${title}" tem prazo em ${due} (em 7 dias).`;
+    case "D-3":
+      return `O curso "${title}" tem prazo em ${due} (em 3 dias).`;
+    case "D-1":
+      return `O curso "${title}" tem prazo amanhã (${due}).`;
+    case "D+0":
+      return `O curso "${title}" vence hoje (${due}). Conclua antes do fim do dia.`;
+    case "D+7":
+      return `O curso "${title}" venceu há 7 dias (${due}) e ainda não foi concluído.`;
+  }
+}
+
+function managerMessage(
+  marker: Marker,
+  studentName: string,
+  trainingTitle: string,
+  dueIso: string,
+): string {
+  const due = formatDateBR(dueIso);
+  switch (marker) {
+    case "D-1":
+      return `${studentName} tem o treinamento "${trainingTitle}" vencendo amanhã (${due}).`;
+    case "D+0":
+      return `${studentName} tem o treinamento "${trainingTitle}" vencendo hoje (${due}).`;
+    case "D+7":
+      return `${studentName} está com o treinamento "${trainingTitle}" vencido há 7 dias (${due}).`;
+    default:
+      return `${studentName} — ${trainingTitle} (${due}).`;
+  }
+}
+
+function adminMessage(
+  marker: Marker,
+  studentName: string,
+  trainingTitle: string,
+  dueIso: string,
+): string {
+  const due = formatDateBR(dueIso);
+  if (marker === "D+0") {
+    return `Treinamento "${trainingTitle}" de ${studentName} vence hoje (${due}).`;
+  }
+  return `Treinamento "${trainingTitle}" de ${studentName} venceu há 7 dias (${due}) sem conclusão.`;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const headerSecret = req.headers.get("x-cron-secret");
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+
+  const okBySecret = cronSecret && headerSecret === cronSecret;
+  const okByService = bearer && bearer === serviceRoleKey;
+  if (!okBySecret && !okByService) {
+    return jsonResponse({ error: "Unauthorized" }, 401);
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const admin = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false },
+  });
+
+  const offsets = [7, 3, 1, 0, -7];
+  const targetDates = offsets.map((o) => isoDayOffset(o));
+  const offsetByDate = new Map<string, number>();
+  offsets.forEach((o, i) => offsetByDate.set(targetDates[i], o));
+
+  const { data: trainings, error: tErr } = await admin
+    .from("trainings")
+    .select("id, title, due_date")
+    .in("due_date", targetDates);
+
+  if (tErr) {
+    console.error("trainings query error", tErr);
+    return jsonResponse({ error: tErr.message }, 500);
+  }
+
+  if (!trainings || trainings.length === 0) {
+    return jsonResponse({
+      processed: 0,
+      notified: 0,
+      target_dates: targetDates,
+    });
+  }
+
+  const trainingIds = trainings.map((t) => t.id);
+
+  const { data: enrollments, error: eErr } = await admin
+    .from("training_enrollments")
+    .select("user_id, training_id, status")
+    .in("training_id", trainingIds)
+    .in("status", ["not_started", "in_progress"]);
+
+  if (eErr) {
+    console.error("enrollments query error", eErr);
+    return jsonResponse({ error: eErr.message }, 500);
+  }
+
+  // Preload student profiles (for manager_id + name)
+  const studentIds = Array.from(
+    new Set((enrollments ?? []).map((e) => e.user_id)),
+  );
+  const profilesById = new Map<
+    string,
+    { id: string; full_name: string; manager_id: string | null }
+  >();
+  if (studentIds.length > 0) {
+    const { data: profs } = await admin
+      .from("profiles")
+      .select("id, full_name, manager_id")
+      .in("id", studentIds);
+    (profs ?? []).forEach((p) => profilesById.set(p.id, p));
+  }
+
+  // Preload admin user_ids
+  const { data: adminRows } = await admin
+    .from("user_roles")
+    .select("user_id")
+    .eq("role", "admin");
+  const adminIds = Array.from(
+    new Set((adminRows ?? []).map((r) => r.user_id)),
+  );
+
+  const trainingsById = new Map(trainings.map((t) => [t.id, t]));
+  let notified = 0;
+  let errors = 0;
+
+  const sendNotification = async (
+    userId: string,
+    title: string,
+    message: string,
+  ) => {
+    const { error } = await admin.rpc("notify_user", {
+      _user_id: userId,
+      _type: "training",
+      _title: title,
+      _message: message,
+      _link: "/agenda",
+    });
+    if (error) {
+      console.error("notify_user error", { userId, err: error.message });
+      errors++;
+    } else {
+      notified++;
+    }
+  };
+
+  for (const enr of enrollments ?? []) {
+    const t = trainingsById.get(enr.training_id);
+    if (!t) continue;
+    const offset = offsetByDate.get(t.due_date as string);
+    if (offset === undefined) continue;
+    const marker = MARKER_BY_OFFSET[offset];
+    const title = titleFor(marker);
+    const profile = profilesById.get(enr.user_id);
+    const studentName = profile?.full_name ?? "Colaborador";
+
+    // 1) student — always
+    await sendNotification(
+      enr.user_id,
+      title,
+      studentMessage(marker, t.title as string, t.due_date as string),
+    );
+
+    // 2) direct manager — D-1, D+0, D+7
+    if (
+      profile?.manager_id &&
+      (marker === "D-1" || marker === "D+0" || marker === "D+7")
+    ) {
+      const mgrTitle =
+        marker === "D+7"
+          ? `Treinamento vencido: ${studentName}`
+          : marker === "D+0"
+          ? `Treinamento vence hoje: ${studentName}`
+          : `Treinamento de ${studentName} vence amanhã`;
+      await sendNotification(
+        profile.manager_id,
+        mgrTitle,
+        managerMessage(
+          marker,
+          studentName,
+          t.title as string,
+          t.due_date as string,
+        ),
+      );
+    }
+
+    // 3) admins — D+0 and D+7 only
+    if (marker === "D+0" || marker === "D+7") {
+      const admTitle =
+        marker === "D+0"
+          ? `Treinamento vence hoje: ${studentName}`
+          : `Treinamento vencido há 7d: ${studentName}`;
+      const admMsg = adminMessage(
+        marker,
+        studentName,
+        t.title as string,
+        t.due_date as string,
+      );
+      for (const adminId of adminIds) {
+        if (adminId === enr.user_id) continue; // student is also admin → skip dup
+        await sendNotification(adminId, admTitle, admMsg);
+      }
+    }
+  }
+
+  return jsonResponse({
+    processed: enrollments?.length ?? 0,
+    notified,
+    errors,
+    target_dates: targetDates,
+  });
+});
