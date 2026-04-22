@@ -94,42 +94,33 @@ export function useAgenda(opts: UseAgendaOptions = {}): AgendaState {
     future.setDate(future.getDate() + windowDays);
 
     try {
-      const promises: Promise<unknown>[] = [];
+      const enrPromise =
+        filterKind === "one_on_one"
+          ? Promise.resolve({ data: [] as unknown[], error: null as null })
+          : supabase
+              .from("training_enrollments")
+              .select(
+                "id, status, progress, training:trainings(id, title, due_date)",
+              )
+              .eq("user_id", user.id)
+              .in("status", ["not_started", "in_progress"])
+              .then((r) => ({ data: r.data as unknown[], error: r.error }));
 
-      if (filterKind !== "one_on_one") {
-        promises.push(
-          supabase
-            .from("training_enrollments")
-            .select(
-              "id, status, progress, training:trainings(id, title, due_date)",
-            )
-            .eq("user_id", user.id)
-            .in("status", ["not_started", "in_progress"]),
-        );
-      } else {
-        promises.push(Promise.resolve({ data: [] }));
-      }
+      const ooPromise =
+        filterKind === "training"
+          ? Promise.resolve({ data: [] as unknown[], error: null as null })
+          : supabase
+              .from("one_on_ones")
+              .select(
+                "id, scheduled_at, duration_minutes, status, manager_id, report_id, manager:profiles!one_on_ones_manager_id_fkey(id, full_name), report:profiles!one_on_ones_report_id_fkey(id, full_name)",
+              )
+              .or(`manager_id.eq.${user.id},report_id.eq.${user.id}`)
+              .eq("status", "scheduled")
+              .gte("scheduled_at", past.toISOString())
+              .lte("scheduled_at", future.toISOString())
+              .then((r) => ({ data: r.data as unknown[], error: r.error }));
 
-      if (filterKind !== "training") {
-        promises.push(
-          supabase
-            .from("one_on_ones")
-            .select(
-              "id, scheduled_at, duration_minutes, status, manager_id, report_id, manager:profiles!one_on_ones_manager_id_fkey(id, full_name), report:profiles!one_on_ones_report_id_fkey(id, full_name)",
-            )
-            .or(`manager_id.eq.${user.id},report_id.eq.${user.id}`)
-            .eq("status", "scheduled")
-            .gte("scheduled_at", past.toISOString())
-            .lte("scheduled_at", future.toISOString()),
-        );
-      } else {
-        promises.push(Promise.resolve({ data: [] }));
-      }
-
-      const [enrRes, ooRes] = (await Promise.all(promises)) as Array<{
-        data: unknown;
-        error?: { message: string };
-      }>;
+      const [enrRes, ooRes] = await Promise.all([enrPromise, ooPromise]);
 
       if (enrRes.error) throw new Error(enrRes.error.message);
       if (ooRes.error) throw new Error(ooRes.error.message);
