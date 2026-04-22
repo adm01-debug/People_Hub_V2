@@ -68,14 +68,6 @@ export default function DemoFeedbackAnnounce() {
 
   return (
     <>
-      <Helmet>
-        <title>Demo · Feedback A→B com aria-live</title>
-        <meta
-          name="description"
-          content="Página de demonstração para validar anúncios aria-live ao enviar feedback entre usuários."
-        />
-        <link rel="canonical" href="/demo/feedback-announce" />
-      </Helmet>
 
       <main className="container mx-auto max-w-6xl px-4 py-8">
         <header className="mb-6">
