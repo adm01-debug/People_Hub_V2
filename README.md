@@ -60,6 +60,57 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
+## Accessibility — LiveAnnouncer contract
+
+All screen-reader announcements go through the global `<LiveAnnouncer/>`
+provider mounted at the app root. It renders two portaled aria-live regions on
+`document.body`:
+
+- `role="status"` `aria-live="polite"` — non-urgent updates
+- `role="alert"`  `aria-live="assertive"` — errors and mutation confirmations
+
+Consume it via the typed hooks in `src/hooks/useAnnounce.ts`. All hooks are
+**no-op outside the provider** (safe in unit tests / storybook).
+
+| Hook | Channel | Default delay | Use for |
+|---|---|---|---|
+| `useAnnounce()` | caller chooses | 0 ms | Generic / non-mutation (filters, navigation, milestones). Default priority `"polite"`. |
+| `useAnnounceError()` | assertive | 0 ms | Any failed mutation or validation error. Errors interrupt SR speech. |
+| `useAnnounceSuccess()` | assertive | **120 ms** (opt.) | Successful mutations (CRUD on backend). The 120 ms gap lets the toast commit first so NVDA/JAWS perceive the live-region update as a fresh event. |
+
+`announceSuccess(message, delayMs?)` accepts an optional delay:
+
+- `delayMs` defaults to `120`
+- pass `0` to fire immediately (tests, or when no toast follows)
+- pass a larger value when the UI needs more time to settle (large list re-renders, dialog close animations)
+
+### Mutation pattern (canonical reference)
+
+The reference implementation is [`src/hooks/usePDIMutations.ts`](src/hooks/usePDIMutations.ts).
+Every mutation handler follows the same structure:
+
+```ts
+const { error } = await supabase.from("table").insert({ ... });
+if (error) {
+  toast({ title: "Erro ao criar X", description: error.message, variant: "destructive" });
+  announceError("Erro ao criar X");
+  return false;
+}
+toast({ title: "X criado!" });
+announceSuccess("X criado");
+return true;
+```
+
+Message convention: **"Entidade qualificada + particípio passado"** (e.g.
+`"Plano PDI concluído"`, `"Treinamento concluído com sucesso"`). Avoid
+generic strings like `"Item criado"` — they are ambiguous when several
+mutations run in parallel.
+
+See [`docs/a11y-assertive-announces.md`](docs/a11y-assertive-announces.md) for
+the full contract: when to announce, message format, required regression
+tests (success + error + delay), and code-review checklist.
+
+
 ## How can I deploy this project?
 
 Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
