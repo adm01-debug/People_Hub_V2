@@ -45,7 +45,7 @@ async function setup() {
 }
 
 describe("Dashboard PinnedShortcuts — navegação por teclado", () => {
-  it("Tab percorre link e controles do card e Enter ativa o link", async () => {
+  it("Tab percorre link, alça de reordenar e demais controles do card", async () => {
     const user = userEvent.setup();
     const { container } = await setup();
 
@@ -53,8 +53,14 @@ describe("Dashboard PinnedShortcuts — navegação por teclado", () => {
     aliceLink.focus();
     expect(document.activeElement).toBe(aliceLink);
 
+    // Próximo focável: alça de reordenar (Tab-acessível para suportar drag por teclado).
     await user.tab();
-    // Próximo focável dentro do mesmo card: botão "Buscar itens similares".
+    expect(document.activeElement?.getAttribute("aria-label")).toMatch(
+      /^Reordenar Alice/,
+    );
+
+    // Em seguida: botão "Buscar itens similares".
+    await user.tab();
     expect(document.activeElement?.getAttribute("aria-label")).toMatch(
       /Buscar itens similares a Alice/,
     );

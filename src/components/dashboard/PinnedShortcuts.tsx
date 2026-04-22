@@ -120,6 +120,26 @@ function SortableShortcutCard({
         to={item.path}
         aria-label={`Abrir ${item.label}`}
         aria-describedby="dashboard-pinned-instructions"
+        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+Home Alt+End"
+        onKeyDown={(e) => {
+          // Atalhos de reordenação por teclado a partir do link do card.
+          // Alt+Setas evita conflito com navegação normal por Tab/setas no grid.
+          if (!e.altKey) return;
+          let targetIdx: number | null = null;
+          if (e.key === "ArrowUp" || e.key === "ArrowLeft") targetIdx = index - 1;
+          else if (e.key === "ArrowDown" || e.key === "ArrowRight") targetIdx = index + 1;
+          else if (e.key === "Home") targetIdx = 0;
+          else if (e.key === "End") targetIdx = total - 1;
+          if (targetIdx === null) return;
+          if (targetIdx < 0 || targetIdx >= total || targetIdx === index) {
+            e.preventDefault();
+            return;
+          }
+          const target = items[targetIdx];
+          if (!target) return;
+          e.preventDefault();
+          onReorder(item.id, item.kind, target.id, target.kind);
+        }}
         className={cn(
           "flex h-full flex-col gap-2 rounded-lg border bg-card p-3",
           "hover:border-primary/40 hover:bg-muted/40 hover:shadow-md hover:-translate-y-0.5",
@@ -137,7 +157,7 @@ function SortableShortcutCard({
         </div>
       </Link>
 
-      {/* Grip handle — disabled em fallback */}
+      {/* Grip handle — Tab-reachable; ativa drag por teclado via dnd-kit (Espaço/Enter + Setas + Espaço para confirmar). */}
       <button
         type="button"
         {...(fallbackActive ? {} : attributes)}
@@ -151,28 +171,30 @@ function SortableShortcutCard({
         onPointerUp={() => onHandleRelease(sortableId)}
         onPointerCancel={() => onHandleRelease(sortableId)}
         onClick={(e) => {
+          // Click puro (sem drag) não navega — apenas evita propagar para o Link.
           e.preventDefault();
           e.stopPropagation();
         }}
         onMouseDown={(e) => e.stopPropagation()}
         disabled={fallbackActive}
         aria-disabled={fallbackActive}
-        tabIndex={-1}
         aria-label={
           fallbackActive
             ? `Arrastar desabilitado — use os botões para reordenar ${item.label}`
-            : `Reordenar ${item.label}`
+            : `Reordenar ${item.label} (posição ${index + 1} de ${total}). Pressione Espaço ou Enter para iniciar, Setas para mover, Espaço para confirmar, Escape para cancelar.`
         }
+        aria-keyshortcuts={fallbackActive ? undefined : "Space Enter ArrowUp ArrowDown Escape"}
         title={
           fallbackActive
             ? "Arrastar desabilitado — use os botões"
-            : `Reordenar ${item.label}`
+            : `Reordenar ${item.label} — Espaço para iniciar, Setas para mover`
         }
         className={cn(
           "absolute left-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground/70",
           !fallbackActive && "cursor-grab active:cursor-grabbing hover:bg-muted hover:text-foreground",
           fallbackActive && "cursor-not-allowed opacity-40",
-          "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity",
+          // Visível ao receber foco por teclado (group-focus-within já cobre o caso do Link, mas o handle agora é Tab-reachable).
+          "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity",
           fallbackActive && "group-hover:opacity-40 group-focus-within:opacity-40",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         )}
@@ -377,7 +399,10 @@ export function PinnedShortcuts() {
           />
         )}
         <span id="dashboard-pinned-instructions" className="sr-only">
-          Use o menu de ações ou os botões de seta para reordenar este favorito.
+          Para reordenar pelo teclado: com o card focado, use Alt+Seta para cima ou para baixo
+          para mover uma posição, Alt+Home para o topo e Alt+End para o final. Alternativamente,
+          pressione Tab até o ícone de arrasto e use Espaço ou Enter para iniciar, Setas para mover
+          e Espaço novamente para confirmar. O menu de ações também oferece os mesmos comandos.
           O modo de reordenação é compartilhado com a busca rápida (Cmd+K).
         </span>
         <DndErrorBoundary
