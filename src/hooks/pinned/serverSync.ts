@@ -3,11 +3,23 @@
  * Local-first: o singleton em memória + localStorage continuam sendo a fonte
  * visual; este módulo apenas espelha as mudanças no servidor (RPC atômica
  * `replace_user_pinned`) e escuta Realtime para propagação cross-device.
+ *
+ * Resiliência:
+ *  - Push debounced (500ms) + flush síncrono via `sendBeacon` no `pagehide`.
+ *  - Retry com backoff exponencial (1s, 2s, 4s, 8s, 16s — máx 5 tentativas).
+ *  - Marker `pendingMutationAt` em localStorage para detectar mutações locais
+ *    pendentes e evitar que o fetch inicial sobrescreva mudanças não-pushed.
+ *  - Listener `focus` para retomar push pendente quando o usuário volta à aba.
  */
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { RecentItem } from "@/hooks/useRecentSearches";
 import { buildStorageKey } from "@/lib/storage-keys";
+import {
+  clearPendingMarker,
+  getPendingMarker,
+  setPendingMarker,
+} from "@/lib/pendingMutationMarker";
 
 export type ServerSyncSource = "server" | "realtime";
 export type ServerSyncStatus = "idle" | "syncing" | "synced" | "error";
@@ -15,6 +27,9 @@ export type ServerSyncStatus = "idle" | "syncing" | "synced" | "error";
 const MIGRATED_FLAG_KEY = buildStorageKey("pinnedSearches").replace(":v1", ":migrated:v1");
 const ECHO_WINDOW_MS = 1500;
 const PUSH_DEBOUNCE_MS = 500;
+
+/** Atrasos do backoff exponencial entre tentativas de retry de push. */
+const RETRY_BACKOFF_MS = [1_000, 2_000, 4_000, 8_000, 16_000];
 
 export interface ServerRow {
   kind: string;
@@ -34,6 +49,8 @@ interface ServerSyncCallbacks {
   snapshot(): RecentItem[];
   /** Reportar mudanças de status de sync server-side. */
   onStatus(status: ServerSyncStatus, source: ServerSyncSource | null, error?: unknown): void;
+  /** Disparado quando o push falha após esgotar todos os retries. */
+  onPersistentFailure?(error: unknown): void;
 }
 
 function rowsToItems(rows: ServerRow[]): RecentItem[] {
@@ -63,10 +80,20 @@ function itemsToPayload(items: RecentItem[]) {
 let currentUserId: string | null = null;
 let channel: RealtimeChannel | null = null;
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let retryAttempt = 0;
 let lastPushAt = 0;
 let callbacks: ServerSyncCallbacks | null = null;
 let pendingItems: RecentItem[] | null = null;
 let started = false;
+
+function clearRetry() {
+  if (retryTimer) {
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+  retryAttempt = 0;
+}
 
 async function fetchAndApply(source: ServerSyncSource) {
   if (!currentUserId || !callbacks) return;
@@ -79,7 +106,34 @@ async function fetchAndApply(source: ServerSyncSource) {
     callbacks.onStatus("error", source, error);
     return;
   }
-  callbacks.applyRemote(rowsToItems((data ?? []) as ServerRow[]), source);
+  const rows = (data ?? []) as ServerRow[];
+
+  // Defesa cross-device/cross-tab: se há marker de mutação local mais novo que
+  // a maior `updated_at` do servidor, NÃO sobrescrever local — em vez disso,
+  // empurrar local para o servidor (LWW por timestamp).
+  if (source === "server") {
+    const pendingAt = getPendingMarker();
+    if (pendingAt !== null && callbacks) {
+      const serverMaxUpdated = rows.reduce((acc, r) => {
+        const t = new Date(r.updated_at).getTime();
+        return t > acc ? t : acc;
+      }, 0);
+      if (pendingAt > serverMaxUpdated) {
+        const local = callbacks.snapshot();
+        if (import.meta.env.DEV) {
+          // eslint-disable-next-line no-console
+          console.debug(
+            "[pinned] local pending mutation newer than server — pushing local",
+            { pendingAt, serverMaxUpdated },
+          );
+        }
+        await pushNow(local);
+        return;
+      }
+    }
+  }
+
+  callbacks.applyRemote(rowsToItems(rows), source);
   callbacks.onStatus("synced", source);
 }
 
@@ -91,10 +145,85 @@ async function pushNow(items: RecentItem[]) {
     _items: itemsToPayload(items),
   });
   if (error) {
-    callbacks.onStatus("error", "server", error);
+    scheduleRetry(items, error);
     return;
   }
+  // Sucesso: limpa pendência e qualquer retry agendado.
+  clearRetry();
+  clearPendingMarker();
   callbacks.onStatus("synced", "server");
+}
+
+function scheduleRetry(items: RecentItem[], error: unknown) {
+  if (!callbacks) return;
+  if (retryAttempt >= RETRY_BACKOFF_MS.length) {
+    // Esgotou retries — reporta erro persistente e mantém pendingItems para
+    // próxima oportunidade (nova mutação, focus, próximo login).
+    pendingItems = items;
+    callbacks.onStatus("error", "server", error);
+    callbacks.onPersistentFailure?.(error);
+    clearRetry();
+    return;
+  }
+  const delay = RETRY_BACKOFF_MS[retryAttempt];
+  retryAttempt++;
+  pendingItems = items;
+  // Mantém status "syncing" durante o retry para indicar trabalho em andamento.
+  callbacks.onStatus("syncing", "server");
+  if (import.meta.env.DEV) {
+    // eslint-disable-next-line no-console
+    console.warn(`[pinned] push failed, retry #${retryAttempt} in ${delay}ms`, error);
+  }
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    const snap = pendingItems ?? items;
+    void pushNow(snap);
+  }, delay);
+}
+
+/**
+ * Push síncrono via `sendBeacon` (com fallback para `fetch keepalive`).
+ * Usado no `pagehide` para garantir entrega antes do unload da aba.
+ */
+function flushPushSync(items: RecentItem[]): boolean {
+  if (!currentUserId) return false;
+  if (typeof window === "undefined") return false;
+
+  try {
+    const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/replace_user_pinned`;
+    const apikey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    const body = JSON.stringify({ _items: itemsToPayload(items) });
+
+    // sendBeacon não permite headers customizados, mas o anon key precisa
+    // viajar como query string OR usamos fetch keepalive (mais confiável aqui).
+    // Estratégia: tentamos sendBeacon com Blob; se falhar, fetch keepalive.
+    const blob = new Blob([body], { type: "application/json" });
+    const beaconUrl = `${url}?apikey=${encodeURIComponent(apikey)}`;
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const ok = navigator.sendBeacon(beaconUrl, blob);
+      if (ok) {
+        lastPushAt = Date.now();
+        return true;
+      }
+    }
+
+    // Fallback: fetch com keepalive (Chrome, Edge, Safari recentes).
+    void fetch(url, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        apikey,
+        Authorization: `Bearer ${apikey}`,
+      },
+      body,
+    }).catch(() => undefined);
+    lastPushAt = Date.now();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function ensureChannel() {
@@ -160,7 +289,9 @@ function onSignedOut() {
     clearTimeout(pushTimer);
     pushTimer = null;
   }
+  clearRetry();
   pendingItems = null;
+  clearPendingMarker();
   if (typeof window !== "undefined") {
     try {
       window.localStorage.removeItem(buildStorageKey("pinnedSearches"));
@@ -174,6 +305,36 @@ function onSignedOut() {
   }
 }
 
+function attachLifecycleListeners() {
+  if (typeof window === "undefined") return;
+
+  // Flush no `pagehide` (cobre BFCache, mobile, e fechamento normal).
+  window.addEventListener("pagehide", () => {
+    if (!currentUserId) return;
+    if (pushTimer && pendingItems) {
+      clearTimeout(pushTimer);
+      pushTimer = null;
+      flushPushSync(pendingItems);
+      pendingItems = null;
+    } else if (pendingItems) {
+      // Já há retry agendado mas vamos tentar entregar agora também.
+      flushPushSync(pendingItems);
+    }
+  });
+
+  // Quando a aba volta ao foco, retomar push pendente (provavelmente rede voltou).
+  window.addEventListener("focus", () => {
+    if (!currentUserId) return;
+    if (pendingItems && !pushTimer) {
+      // Reseta backoff: foco do usuário é boa hora para tentar de novo do zero.
+      clearRetry();
+      const snap = pendingItems;
+      pendingItems = null;
+      void pushNow(snap);
+    }
+  });
+}
+
 /**
  * Inicializa o sync server-side. Idempotente — chamadas extras são no-op.
  */
@@ -182,6 +343,8 @@ export function startServerSync(cb: ServerSyncCallbacks) {
   started = true;
   callbacks = cb;
   if (typeof window === "undefined") return;
+
+  attachLifecycleListeners();
 
   supabase.auth.getSession().then(({ data }) => {
     const uid = data.session?.user?.id;
@@ -199,11 +362,16 @@ export function startServerSync(cb: ServerSyncCallbacks) {
 }
 
 /**
- * Agenda um push para o servidor (debounced). Ignora se não houver sessão.
+ * Agenda um push para o servidor (debounced). Sempre marca pendência local
+ * em localStorage — mesmo sem sessão — para que outra aba/reload veja a
+ * mutação como mais nova que o servidor.
  */
 export function schedulePush(items: RecentItem[]) {
+  setPendingMarker();
   if (!currentUserId) return;
   pendingItems = items;
+  // Nova mutação cancela retry em andamento — recomeça do debounce normal.
+  clearRetry();
   if (pushTimer) clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
     pushTimer = null;

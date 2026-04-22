@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { toast } from "sonner";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { buildStorageKey, LEGACY_KEYS, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
 import {
@@ -432,6 +433,17 @@ if (typeof window !== "undefined") {
         notify();
         setSyncState({ status: "local_only", lastSyncedAt: null, lastSyncSource: null });
       }
+    },
+    onPersistentFailure: () => {
+      // 5 retries esgotados — comunica ao usuário sem perder dados locais.
+      toast.error(
+        "Não foi possível sincronizar seus favoritos com o servidor.",
+        {
+          description:
+            "Tentaremos novamente quando você fizer outra ação ou reabrir a página.",
+          duration: 8000,
+        },
+      );
     },
   });
 }

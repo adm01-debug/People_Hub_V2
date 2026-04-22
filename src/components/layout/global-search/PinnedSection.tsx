@@ -19,11 +19,13 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { usePinnedLimit } from "@/hooks/usePinnedLimit";
+import { usePinnedSearchesSyncStatus } from "@/hooks/usePinnedSearches";
 import { SortablePinnedRow } from "./SortablePinnedRow";
 import type { PinnableItem } from "./types";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
 import { DndErrorBoundary } from "@/components/pinned/DndErrorBoundary";
+import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import {
   buildPinnedDndAnnouncements,
   pinnedScreenReaderInstructions,
@@ -39,6 +41,7 @@ interface PinnedSectionProps {
 
 export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClearAll }: PinnedSectionProps) {
   const { limit: pinnedLimit } = usePinnedLimit();
+  const sync = usePinnedSearchesSyncStatus();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -130,6 +133,12 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
             >
               {items.length} / {pinnedLimit}
             </Badge>
+            <SyncStatusBadge
+              status={sync.status === "local_only" ? "local_only" : sync.status}
+              lastSyncedAt={sync.lastSyncedAt}
+              lastSyncSource={sync.lastSyncSource}
+              onRetry={sync.retry}
+            />
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}

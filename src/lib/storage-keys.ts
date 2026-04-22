@@ -22,6 +22,7 @@ export const STORAGE_NAMESPACE = "hr";
 
 export const STORAGE_KEYS = {
   pinnedSearches: { domain: "pinned-searches", version: 1 },
+  pinnedSearchesPending: { domain: "pinned-searches:pending", version: 1 },
   recentSearches: { domain: "recent-searches", version: 1 },
   pinnedDndFallback: { domain: "pinned-dnd-fallback", version: 1 },
 } as const;
@@ -40,6 +41,7 @@ export function buildStorageKey(name: StorageKeyName): string {
  */
 export const LEGACY_KEYS: Record<StorageKeyName, readonly string[]> = {
   pinnedSearches: ["pinned-searches", "pinnedSearches", "hr:pinned-searches"],
+  pinnedSearchesPending: [],
   recentSearches: ["recent-searches", "recentSearches", "hr:recent-searches"],
   pinnedDndFallback: ["pinned-dnd-fallback", "hr:pinned-dnd-fallback"],
 };

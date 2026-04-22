@@ -17,10 +17,11 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { usePinnedSearches } from "@/hooks/usePinnedSearches";
+import { usePinnedSearches, usePinnedSearchesSyncStatus } from "@/hooks/usePinnedSearches";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
+import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<RecentKind, typeof User> = {
@@ -141,6 +142,7 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
 
 export function PinnedShortcuts() {
   const { items, unpin, reorder } = usePinnedSearches();
+  const sync = usePinnedSearchesSyncStatus();
   const announce = useAnnounce();
 
   const sensors = useSensors(
@@ -167,6 +169,12 @@ export function PinnedShortcuts() {
           <CardTitle className="flex items-center gap-2 text-lg">
             <Star className="h-5 w-5 text-warning" />
             Meus favoritos
+            <SyncStatusBadge
+              status={sync.status === "local_only" ? "local_only" : sync.status}
+              lastSyncedAt={sync.lastSyncedAt}
+              lastSyncSource={sync.lastSyncSource}
+              onRetry={sync.retry}
+            />
           </CardTitle>
           <CardDescription>
             Itens favoritos fixados via Cmd+K — arraste para reordenar
