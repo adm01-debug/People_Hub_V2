@@ -48,6 +48,7 @@ export function GlobalSearch() {
   const { data, loading } = useGlobalSearchIndex(open);
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
   const { items: pinnedItems, pin, unpin, isPinned, reorder, clear: clearPinned } = usePinnedSearches();
+  const announce = useAnnounce();
   const shortcut = useMemo(getShortcutLabel, []);
   const shortcutD = useMemo(getShortcutDLabel, []);
   const shortcutP = useMemo(getShortcutPLabel, []);
