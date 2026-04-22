@@ -136,6 +136,7 @@ export function useOneOnOneMutations() {
     updateMeeting,
     completeMeeting,
     deleteMeeting,
+    confirmAttendance,
     addTopic,
     toggleTopicDiscussed,
     deleteTopic,
