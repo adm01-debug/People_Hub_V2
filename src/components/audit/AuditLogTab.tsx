@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/pagination";
 import { useSecurityAuditLog, type SecurityAuditEntry } from "@/hooks/useSecurityAuditLog";
 import { diffAuditPayload, formatAuditValue, isKnownLabel, type AuditChange } from "@/lib/auditDiff";
+import { useAnnounce } from "@/hooks/useAnnounce";
 
 const ACTION_META: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
   role_granted: { label: "Papel concedido", variant: "default" },
@@ -298,6 +299,12 @@ export function AuditLogTab() {
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
     useSecurityAuditLog(hookOptions);
   const [selected, setSelected] = useState<SecurityAuditEntry | null>(null);
+  const announce = useAnnounce();
+
+  const handleReload = () => {
+    reload();
+    announce("Auditoria recarregada");
+  };
 
   // Sync page → URL (replace, no history bloat).
   useEffect(() => {
@@ -386,9 +393,15 @@ export function AuditLogTab() {
             Ações administrativas sensíveis. Registro append-only e à prova de adulteração.
           </CardDescription>
         </div>
-        <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleReload}
+          disabled={loading}
+          aria-label="Recarregar auditoria"
+        >
           <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-          Atualizar
+          Recarregar
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
