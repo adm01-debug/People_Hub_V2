@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { toast } from "sonner";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { buildStorageKey, LEGACY_KEYS, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
 import {
