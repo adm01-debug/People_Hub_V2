@@ -149,7 +149,7 @@ describe("Dashboard ↔ Cmd+K — sincronização imediata da ordem na mesma aba
     expect(getCmdKOrder(container)).toEqual(["Bruno", "Alice", "Carla"]);
   });
 
-  it("'Mover para o topo' no Dashboard atualiza Cmd+K imediatamente", async () => {
+  it("dois cliques de 'Mover para cima' no Dashboard sobem item até o topo no Cmd+K", async () => {
     const { hookMod, PinnedShortcuts, PinnedSection } = await loadModules();
 
     act(() => {
@@ -171,14 +171,22 @@ describe("Dashboard ↔ Cmd+K — sincronização imediata da ordem na mesma aba
     expect(getCmdKOrder(container)).toEqual(["Alice", "Bruno", "Carla"]);
 
     const dashRegion = within(container).getByTestId("dashboard-region");
-    const moveTop = within(dashRegion).getAllByRole("button", {
-      name: /^Mover Carla para o topo/i,
-    })[0];
     const user = userEvent.setup();
-    await user.click(moveTop);
 
-    expect(getDashboardOrder(container)).toEqual(["Carla", "Alice", "Bruno"]);
+    // Carla (idx 2) → cima → idx 1: ordem A, C, B.
+    const moveCarlaUp = within(dashRegion).getAllByRole("button", {
+      name: /^Mover Carla para cima/i,
+    })[0];
+    await user.click(moveCarlaUp);
+    expect(getCmdKOrder(container)).toEqual(["Alice", "Carla", "Bruno"]);
+
+    // Carla (idx 1) → cima → idx 0: ordem C, A, B.
+    const moveCarlaUp2 = within(dashRegion).getAllByRole("button", {
+      name: /^Mover Carla para cima/i,
+    })[0];
+    await user.click(moveCarlaUp2);
     expect(getCmdKOrder(container)).toEqual(["Carla", "Alice", "Bruno"]);
+    expect(getDashboardOrder(container)).toEqual(["Carla", "Alice", "Bruno"]);
   });
 
   it("reorder programático via API do hook propaga para Dashboard e Cmd+K simultaneamente", async () => {
