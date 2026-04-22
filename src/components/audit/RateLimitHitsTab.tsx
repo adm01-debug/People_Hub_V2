@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { AlertTriangle, RefreshCw, Activity, Search, X } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
@@ -23,6 +23,8 @@ import {
 import { useRateLimitHits, type RateLimitHitEntry, type RateLimitHitsPeriod, type RateLimitHitsSortBy, type RateLimitHitsSortDir } from "@/hooks/useRateLimitHits";
 import { useRateLimitHitTypes } from "@/hooks/useRateLimitHitTypes";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { useViewPreferences } from "@/hooks/useViewPreferences";
+import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
 import { RateLimitHitsSummaryCard } from "@/components/audit/RateLimitHitsSummaryCard";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
