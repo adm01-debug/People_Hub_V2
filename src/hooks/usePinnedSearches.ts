@@ -184,6 +184,8 @@ function setPinnedState(updater: (prev: RecentItem[]) => RecentItem[]) {
     // Local mutations don't change the sync status (no real backend yet),
     // but we refresh lastSyncedAt so the badge tooltip is accurate.
     setSyncState({ lastSyncedAt: Date.now(), lastSyncSource: "local" });
+    // Espelha no servidor (debounced) quando há sessão; no-op offline.
+    schedulePush(pinnedState);
   } else {
     setSyncState({ status: "error", lastSyncSource: "local" });
   }
