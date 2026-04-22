@@ -75,6 +75,7 @@ async function callFunction(headers: Record<string, string> = {}): Promise<{
   const res = await fetch(FUNCTION_URL, {
     method: "POST",
     headers: {
+      apikey: SERVICE_ROLE_KEY,
       Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
       "Content-Type": "application/json",
       ...headers,
