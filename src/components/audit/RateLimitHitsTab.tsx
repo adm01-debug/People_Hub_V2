@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { format } from "date-fns";
 import { AlertTriangle, RefreshCw, Activity, Search, X } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
@@ -23,6 +23,8 @@ import {
 import { useRateLimitHits, type RateLimitHitEntry, type RateLimitHitsPeriod, type RateLimitHitsSortBy, type RateLimitHitsSortDir } from "@/hooks/useRateLimitHits";
 import { useRateLimitHitTypes } from "@/hooks/useRateLimitHitTypes";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { useViewPreferences } from "@/hooks/useViewPreferences";
+import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
 import { RateLimitHitsSummaryCard } from "@/components/audit/RateLimitHitsSummaryCard";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -151,14 +153,72 @@ export function RateLimitHitsTab() {
     return Number.isInteger(p) && p >= 1 ? p : 1;
   })();
 
-  const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [period, setPeriod] = useState<RateLimitHitsPeriod>(initialPeriod);
-  const [type, setType] = useState<string>("all");
-  const [sinceOverride, setSinceOverride] = useState<string | null>(initialSinceOverride);
+  type RLFilters = {
+    searchInput: string;
+    period: RateLimitHitsPeriod;
+    type: string;
+    sinceOverride: string | null;
+  };
+  const RL_DEFAULTS: RLFilters = { searchInput: "", period: "all", type: "all", sinceOverride: null };
+  const validateRL = useCallback((raw: unknown): RLFilters | null => {
+    if (!raw || typeof raw !== "object") return null;
+    const r = raw as Record<string, unknown>;
+    const periodOk = (VALID_PERIODS as string[]).includes(r.period as string)
+      ? (r.period as RateLimitHitsPeriod)
+      : "all";
+    return {
+      searchInput: typeof r.searchInput === "string" ? r.searchInput : "",
+      period: periodOk,
+      type: typeof r.type === "string" ? r.type : "all",
+      sinceOverride: typeof r.sinceOverride === "string" ? r.sinceOverride : null,
+    };
+  }, []);
+
+  const {
+    values: rlFilters,
+    setValues: setRLFilters,
+    restore: restoreRLFilters,
+  } = useViewPreferences<RLFilters>("rate-limit-hits:filters", RL_DEFAULTS, validateRL);
+
+  // URL alert deep-links take precedence on first mount.
+  const initialEffectivePeriod = (initialSinceOverride || searchParams.get("period")) ? initialPeriod : rlFilters.period;
+  const initialEffectiveSince = initialSinceOverride ?? rlFilters.sinceOverride;
+
+  const [searchInput, setSearchInputState] = useState(rlFilters.searchInput);
+  const [debouncedSearch, setDebouncedSearch] = useState(rlFilters.searchInput.trim());
+  const [period, setPeriodState] = useState<RateLimitHitsPeriod>(initialEffectivePeriod);
+  const [type, setTypeState] = useState<string>(rlFilters.type);
+  const [sinceOverride, setSinceOverrideState] = useState<string | null>(initialEffectiveSince);
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
   const [sort, setSort] = useState<SortKey>("recent");
   const [pageSize, setPageSizeState] = useState<PageSize>(initialPageSize);
+
+  const setSearchInput = (v: string) => {
+    setSearchInputState(v);
+    setRLFilters((p) => ({ ...p, searchInput: v }));
+  };
+  const setPeriod = (v: RateLimitHitsPeriod) => {
+    setPeriodState(v);
+    setRLFilters((p) => ({ ...p, period: v }));
+  };
+  const setType = (v: string) => {
+    setTypeState(v);
+    setRLFilters((p) => ({ ...p, type: v }));
+  };
+  const setSinceOverride = (v: string | null) => {
+    setSinceOverrideState(v);
+    setRLFilters((p) => ({ ...p, sinceOverride: v }));
+  };
+
+  // Pull cross-device changes back into local component state.
+  useEffect(() => {
+    setSearchInputState(rlFilters.searchInput);
+    setPeriodState(rlFilters.period);
+    setTypeState(rlFilters.type);
+    setSinceOverrideState(rlFilters.sinceOverride);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rlFilters]);
+
 
   // Debounce the search input (300ms) so we don't fire RPC on every keystroke.
   useEffect(() => {
@@ -224,18 +284,42 @@ export function RateLimitHitsTab() {
     [typeOptions],
   );
 
-  const clearFilters = () => {
-    setSearchInput("");
+  const clearFilters = useCallback(() => {
+    setSearchInputState("");
     setDebouncedSearch("");
-    setPeriod("all");
-    setType("all");
-    setSinceOverride(null);
-    // Strip period/since from URL but keep tab/view.
+    setPeriodState("all");
+    setTypeState("all");
+    setSinceOverrideState(null);
+    setRLFilters(RL_DEFAULTS);
     const next = new URLSearchParams(searchParams);
     next.delete("period");
     next.delete("since");
     setSearchParams(next, { replace: true });
-  };
+  }, [searchParams, setSearchParams, setRLFilters]);
+
+  const restoreRL = useCallback(
+    (snapshot: RLFilters) => {
+      setSearchInputState(snapshot.searchInput);
+      setDebouncedSearch(snapshot.searchInput.trim());
+      setPeriodState(snapshot.period);
+      setTypeState(snapshot.type);
+      setSinceOverrideState(snapshot.sinceOverride);
+      restoreRLFilters(snapshot);
+    },
+    [restoreRLFilters],
+  );
+
+  const describeRL = useCallback((v: RLFilters) => {
+    const items: { label: string; value: string }[] = [];
+    if (v.searchInput.trim()) items.push({ label: "Busca", value: v.searchInput.trim() });
+    if (v.period !== "all") {
+      const opt = PERIOD_OPTIONS.find((o) => o.value === v.period);
+      items.push({ label: "Período", value: opt?.label ?? v.period });
+    }
+    if (v.type !== "all") items.push({ label: "Tipo", value: v.type });
+    if (v.sinceOverride) items.push({ label: "Desde (alerta)", value: v.sinceOverride });
+    return items;
+  }, []);
 
   const handlePeriodChange = (value: RateLimitHitsPeriod) => {
     setPeriod(value);
@@ -397,16 +481,14 @@ export function RateLimitHitsTab() {
             />
           </div>
           {hasFilters && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearFilters}
-              aria-label="Limpar filtros"
+            <ClearFiltersAction
+              current={rlFilters}
+              describe={describeRL}
+              onClear={clearFilters}
+              onRestore={restoreRL}
+              hasActiveFilters={hasFilters}
               className="shrink-0"
-            >
-              <X className="h-4 w-4 mr-1" />
-              Limpar filtros
-            </Button>
+            />
           )}
         </div>
 

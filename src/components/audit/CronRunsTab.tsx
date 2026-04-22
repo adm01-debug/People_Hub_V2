@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Clock, History, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useCronRuns } from "@/hooks/useCronRuns";
+import { useViewPreferences } from "@/hooks/useViewPreferences";
+import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -47,8 +49,25 @@ export function CronRunsTab() {
     setSearchParams(next, { replace: true });
   };
   const highlightedRowRef = useRef<HTMLTableRowElement | null>(null);
-  const [jobFilter, setJobFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  type CronFilters = { jobFilter: string; statusFilter: string };
+  const DEFAULTS: CronFilters = { jobFilter: "all", statusFilter: "all" };
+  const validate = useCallback((raw: unknown): CronFilters | null => {
+    if (!raw || typeof raw !== "object") return null;
+    const r = raw as Record<string, unknown>;
+    return {
+      jobFilter: typeof r.jobFilter === "string" ? r.jobFilter : DEFAULTS.jobFilter,
+      statusFilter: typeof r.statusFilter === "string" ? r.statusFilter : DEFAULTS.statusFilter,
+    };
+  }, []);
+  const { values: filters, setValues: setFilters, restore } = useViewPreferences<CronFilters>(
+    "cron-runs:filters",
+    DEFAULTS,
+    validate,
+  );
+  const { jobFilter, statusFilter } = filters;
+  const setJobFilter = (v: string) => setFilters((p) => ({ ...p, jobFilter: v }));
+  const setStatusFilter = (v: string) => setFilters((p) => ({ ...p, statusFilter: v }));
 
   useEffect(() => {
     if (highlightRunId && highlightedRowRef.current) {
@@ -88,10 +107,16 @@ export function CronRunsTab() {
       ? "secondary"
       : "destructive";
 
-  const clearFilters = () => {
-    setJobFilter("all");
-    setStatusFilter("all");
-  };
+  const clearFilters = useCallback(() => {
+    setFilters(DEFAULTS);
+  }, [setFilters]);
+
+  const describeFilters = useCallback((v: CronFilters) => {
+    const items: { label: string; value: string }[] = [];
+    if (v.jobFilter !== "all") items.push({ label: "Job", value: v.jobFilter });
+    if (v.statusFilter !== "all") items.push({ label: "Status", value: v.statusFilter });
+    return items;
+  }, []);
 
   if (!isAdmin) {
     return (
@@ -170,6 +195,17 @@ export function CronRunsTab() {
             />
           </div>
         </div>
+        {hasFilters && (
+          <div className="flex justify-end">
+            <ClearFiltersAction
+              current={filters}
+              describe={describeFilters}
+              onClear={clearFilters}
+              onRestore={restore}
+              hasActiveFilters={hasFilters}
+            />
+          </div>
+        )}
 
         {/* Tabela */}
         {loading ? (

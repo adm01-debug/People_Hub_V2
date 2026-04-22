@@ -1453,6 +1453,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_view_preferences: {
+        Row: {
+          data: Json
+          updated_at: string
+          user_id: string
+          view_key: string
+        }
+        Insert: {
+          data?: Json
+          updated_at?: string
+          user_id: string
+          view_key: string
+        }
+        Update: {
+          data?: Json
+          updated_at?: string
+          user_id?: string
+          view_key?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       public_profiles: {
