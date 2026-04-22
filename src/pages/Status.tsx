@@ -1,16 +1,34 @@
-import { useEffect, useMemo, useState } from "react";
-import { Activity, RefreshCw, Wifi, WifiOff, AlertTriangle, Clock } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Activity, RefreshCw, Wifi, WifiOff, AlertTriangle, Clock, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   getAllRealtimeChannelStatuses,
   realtimeStatusEmitter,
   type RealtimeChannelStatus,
+  type RealtimeStatus,
 } from "@/lib/realtime";
 import { cn } from "@/lib/utils";
+
+interface LogEntry {
+  id: number;
+  ts: number;
+  channel: string;
+  status: RealtimeStatus;
+}
+
+const MAX_LOGS = 200;
+
+const STATUS_TONE: Record<RealtimeStatus, string> = {
+  SUBSCRIBED: "text-success",
+  CHANNEL_ERROR: "text-destructive",
+  TIMED_OUT: "text-destructive",
+  CLOSED: "text-muted-foreground",
+};
 
 type StatusKind = "subscribed" | "reconnecting" | "error" | "closed" | "pending";
 
@@ -79,11 +97,26 @@ export default function Status() {
     getAllRealtimeChannelStatuses(),
   );
   const [tick, setTick] = useState(0);
+  const [logs, setLogs] = useState<LogEntry[]>([]);
+  const logIdRef = useRef(0);
 
-  // Refresh on every realtime status emission + every 2s para atualizar `ageMs`.
+  // Refresh on every realtime status emission + every 2s para atualizar `ageMs`,
+  // e captura cada evento como linha de log.
   useEffect(() => {
     const refresh = () => setChannels(getAllRealtimeChannelStatuses());
-    const off = realtimeStatusEmitter.on(refresh);
+    const off = realtimeStatusEmitter.on((channel, status) => {
+      refresh();
+      setLogs((prev) => {
+        const entry: LogEntry = {
+          id: ++logIdRef.current,
+          ts: Date.now(),
+          channel,
+          status,
+        };
+        const next = [entry, ...prev];
+        return next.length > MAX_LOGS ? next.slice(0, MAX_LOGS) : next;
+      });
+    });
     const interval = setInterval(() => {
       refresh();
       setTick((t) => t + 1);
@@ -246,6 +279,56 @@ export default function Status() {
                   );
                 })}
               </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Live event log */}
+        <Card>
+          <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+            <div>
+              <CardTitle>Log de eventos ao vivo</CardTitle>
+              <CardDescription>
+                Cada mudança de status reportada pelos canais aparece aqui (mais
+                recente no topo, máx. {MAX_LOGS}).
+              </CardDescription>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setLogs([])}
+              disabled={logs.length === 0}
+            >
+              <Trash2 className="h-4 w-4 mr-1.5" />
+              Limpar
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {logs.length === 0 ? (
+              <p className="text-sm text-muted-foreground italic">
+                Aguardando eventos… interaja com o sistema ou simule offline para gerar logs.
+              </p>
+            ) : (
+              <ScrollArea className="h-72 rounded border bg-muted/30">
+                <ul className="divide-y divide-border font-mono text-xs">
+                  {logs.map((entry) => (
+                    <li key={entry.id} className="flex items-center gap-3 px-3 py-1.5">
+                      <span className="text-muted-foreground tabular-nums shrink-0">
+                        {new Date(entry.ts).toLocaleTimeString("pt-BR", { hour12: false })}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-semibold shrink-0 w-32",
+                          STATUS_TONE[entry.status],
+                        )}
+                      >
+                        {entry.status}
+                      </span>
+                      <span className="truncate text-foreground">{entry.channel}</span>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollArea>
             )}
           </CardContent>
         </Card>
