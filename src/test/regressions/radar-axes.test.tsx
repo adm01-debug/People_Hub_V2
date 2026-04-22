@@ -5,12 +5,17 @@
  *   "Invariant failed: Specifying a(n) angleAxisId requires a corresponding
  *    angleAxisId on the targeted graphical component Radar"
  *
- * This test mounts PerformanceRadarChart and fails if any console.error
+ * These tests mount both the standalone PerformanceRadarChart AND the full
+ * Avaliacao page (which uses Radar inline) and fail if any console.error/warn
  * mentions angleAxisId/radiusAxisId or the invariant string.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import "@/test/mocks/auth";
+import "@/test/mocks/supabase";
 import { PerformanceRadarChart } from "@/components/charts/PerformanceRadarChart";
+import Avaliacao from "@/pages/Avaliacao";
+import { renderWithProviders } from "@/test/utils/renderWithProviders";
 
 describe("Radar axes regression", () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
@@ -26,6 +31,20 @@ describe("Radar axes regression", () => {
     warnSpy.mockRestore();
   });
 
+  function assertNoAxisInvariant(
+    err: ReturnType<typeof vi.spyOn>,
+    warn: ReturnType<typeof vi.spyOn>,
+  ) {
+    const allCalls = [...err.mock.calls, ...warn.mock.calls]
+      .flat()
+      .map((c) => (typeof c === "string" ? c : String(c)))
+      .join("\n");
+
+    expect(allCalls).not.toMatch(/angleAxisId/i);
+    expect(allCalls).not.toMatch(/radiusAxisId/i);
+    expect(allCalls).not.toMatch(/Invariant failed/i);
+  }
+
   it("renders PerformanceRadarChart without axis-identity invariant", () => {
     render(
       <div style={{ width: 400, height: 300 }}>
@@ -39,13 +58,19 @@ describe("Radar axes regression", () => {
       </div>,
     );
 
-    const allCalls = [...errorSpy.mock.calls, ...warnSpy.mock.calls]
-      .flat()
-      .map((c) => (typeof c === "string" ? c : String(c)))
-      .join("\n");
+    assertNoAxisInvariant(errorSpy, warnSpy);
+  });
 
-    expect(allCalls).not.toMatch(/angleAxisId/i);
-    expect(allCalls).not.toMatch(/radiusAxisId/i);
-    expect(allCalls).not.toMatch(/Invariant failed/i);
+  it("renders Avaliacao page without axis-identity invariant", async () => {
+    renderWithProviders(<Avaliacao />);
+
+    // Wait for the page heading to ensure the page (and any Radar inside) has mounted
+    await screen.findByRole(
+      "heading",
+      { name: /Avaliação de Desempenho/i, level: 1 },
+      { timeout: 3000 },
+    );
+
+    assertNoAxisInvariant(errorSpy, warnSpy);
   });
 });
