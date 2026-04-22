@@ -78,13 +78,15 @@ function DashboardPlusCmdK({
         <PinnedShortcuts />
       </section>
       <section data-testid="cmdk-region">
-        <PinnedSection
-          items={items}
-          onSelect={() => undefined}
-          onTogglePin={(it) => unpin(it.id, it.kind as RecentKind)}
-          onReorder={reorder}
-          onClearAll={() => clear()}
-        />
+        <Command>
+          <PinnedSection
+            items={items}
+            onSelect={() => undefined}
+            onTogglePin={(it) => unpin(it.id, it.kind as RecentKind)}
+            onReorder={reorder}
+            onClearAll={() => clear()}
+          />
+        </Command>
       </section>
     </div>
   );
