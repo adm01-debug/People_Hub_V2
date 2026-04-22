@@ -1619,6 +1619,18 @@ export type Database = {
         }[]
       }
       get_rate_limit_hits_summary: { Args: never; Returns: Json }
+      get_recent_sensitive_action_bursts: {
+        Args: { _threshold?: number; _window_minutes?: number }
+        Returns: {
+          action_count: number
+          actor_email: string
+          actor_id: string
+          actor_name: string
+          distinct_actions: number
+          first_at: string
+          last_at: string
+        }[]
+      }
       get_security_audit_log:
         | {
             Args: { _limit?: number; _offset?: number }
@@ -1712,6 +1724,10 @@ export type Database = {
           _target_user_id: string
         }
         Returns: undefined
+      }
+      notify_sensitive_action_burst: {
+        Args: { _actor_id: string; _count: number; _window_minutes?: number }
+        Returns: number
       }
       notify_user: {
         Args: {
