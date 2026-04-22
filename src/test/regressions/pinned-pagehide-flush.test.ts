@@ -91,7 +91,7 @@ type SendBeaconMock = ReturnType<typeof vi.fn<(url: string | URL, data?: BodyIni
 describe("pinned pagehide flush", () => {
   it("envia via sendBeacon quando há push pendente no pagehide", async () => {
     setupSupabaseMock();
-    const sendBeacon = vi.fn(() => true);
+    const sendBeacon: SendBeaconMock = vi.fn(() => true);
     Object.defineProperty(window.navigator, "sendBeacon", {
       configurable: true,
       writable: true,
@@ -125,7 +125,7 @@ describe("pinned pagehide flush", () => {
 
   it("usa fetch keepalive como fallback quando sendBeacon retorna false", async () => {
     setupSupabaseMock();
-    const sendBeacon = vi.fn(() => false);
+    const sendBeacon: SendBeaconMock = vi.fn(() => false);
     Object.defineProperty(window.navigator, "sendBeacon", {
       configurable: true,
       writable: true,
@@ -153,9 +153,12 @@ describe("pinned pagehide flush", () => {
 
   it("usa fetch keepalive direto quando navigator.sendBeacon não existe", async () => {
     setupSupabaseMock();
-    // Garante ausência de sendBeacon.
-    // @ts-expect-error — simular browser legado
-    delete window.navigator.sendBeacon;
+    // Garante ausência de sendBeacon (simula browser legado).
+    Object.defineProperty(window.navigator, "sendBeacon", {
+      configurable: true,
+      writable: true,
+      value: undefined,
+    });
     const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(new Response(""));
 
     const sync = await freshImport();
@@ -172,7 +175,7 @@ describe("pinned pagehide flush", () => {
 
   it("é no-op quando não há sessão ativa", async () => {
     setupSupabaseMock({ userId: null });
-    const sendBeacon = vi.fn(() => true);
+    const sendBeacon: SendBeaconMock = vi.fn(() => true);
     Object.defineProperty(window.navigator, "sendBeacon", {
       configurable: true,
       writable: true,
@@ -193,7 +196,7 @@ describe("pinned pagehide flush", () => {
 
   it("é no-op quando não há mutação pendente", async () => {
     setupSupabaseMock();
-    const sendBeacon = vi.fn(() => true);
+    const sendBeacon: SendBeaconMock = vi.fn(() => true);
     Object.defineProperty(window.navigator, "sendBeacon", {
       configurable: true,
       writable: true,
@@ -212,7 +215,7 @@ describe("pinned pagehide flush", () => {
 
   it("payload do beacon contém _items com shape correto e ordem preservada", async () => {
     setupSupabaseMock();
-    const sendBeacon = vi.fn(() => true);
+    const sendBeacon: SendBeaconMock = vi.fn(() => true);
     Object.defineProperty(window.navigator, "sendBeacon", {
       configurable: true,
       writable: true,
