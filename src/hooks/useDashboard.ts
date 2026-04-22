@@ -436,5 +436,18 @@ export function useDashboard() {
     };
   }, [user, load, channelId]);
 
-  return { loading, kpis, feedbackTrend, oneOnOneFreq, competencies, objectivesBars, activities, upcoming, reload: load };
+  return {
+    loading,
+    kpis,
+    feedbackTrend,
+    oneOnOneFreq,
+    competencies,
+    competenciesError,
+    competenciesLoading,
+    reloadCompetencies,
+    objectivesBars,
+    activities,
+    upcoming,
+    reload: load,
+  };
 }
