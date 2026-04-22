@@ -84,7 +84,7 @@ describe("createRealtimeChannel — logs SUBSCRIBED / reconexão", () => {
     created[0]._trigger("SUBSCRIBED");
 
     const out = flatten(infoSpy);
-    expect(out).toMatch(/\[first-conn\] realtime SUBSCRIBED/);
+    expect(out).toMatch(/\[realtime:first-conn\] SUBSCRIBED/);
     expect(out).not.toMatch(/após \d+ tentativa/);
     expect(warnSpy).not.toHaveBeenCalled();
   });
@@ -98,7 +98,7 @@ describe("createRealtimeChannel — logs SUBSCRIBED / reconexão", () => {
 
     const warnAfterError = flatten(warnSpy);
     expect(warnAfterError).toMatch(
-      /\[reconn\] realtime CHANNEL_ERROR, reconectando \(tentativa 1\/10\)/,
+      /\[realtime:reconn\] CHANNEL_ERROR, reconectando \(tentativa 1\/10\)/,
     );
 
     // Avança o backoff (~1000ms ± jitter) para criar o novo canal.
@@ -109,7 +109,7 @@ describe("createRealtimeChannel — logs SUBSCRIBED / reconexão", () => {
     infoSpy.mockClear();
     created[1]._trigger("SUBSCRIBED");
     const out = flatten(infoSpy);
-    expect(out).toMatch(/\[reconn\] realtime SUBSCRIBED \(após 1 tentativa\)/);
+    expect(out).toMatch(/\[realtime:reconn\] SUBSCRIBED \(após 1 tentativa\)/);
   });
 
   it("offline prolongado: várias falhas dentro da janela de throttle (60s) emitem apenas 1 warn", async () => {
@@ -125,7 +125,7 @@ describe("createRealtimeChannel — logs SUBSCRIBED / reconexão", () => {
 
     // Apenas 1 warn de CHANNEL_ERROR deve ter sido emitido (throttle de 60s).
     const warnMatches = flatten(warnSpy).match(
-      /\[offline\] realtime CHANNEL_ERROR, reconectando/g,
+      /\[realtime:offline\] CHANNEL_ERROR, reconectando/g,
     );
     expect(warnMatches?.length ?? 0).toBe(1);
 
