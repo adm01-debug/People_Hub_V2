@@ -337,8 +337,13 @@ export default function Status() {
         </Card>
 
         <p className="text-xs text-muted-foreground">
-          Dica: você também pode inspecionar via DevTools com{" "}
-          <code className="font-mono px-1 py-0.5 rounded bg-muted">__realtimeStatusAll()</code>.
+          Dica: inspecione via DevTools com{" "}
+          <code className="font-mono px-1 py-0.5 rounded bg-muted">__realtimeStatusAll()</code>{" "}
+          ou{" "}
+          <code className="font-mono px-1 py-0.5 rounded bg-muted">
+            console.table(__realtimeDebug())
+          </code>{" "}
+          para ver attempts e warns suprimidos por canal.
         </p>
       </div>
     </AppLayout>
