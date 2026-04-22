@@ -146,6 +146,25 @@ export function PinnedListItem({
       </div>
 
       <div className="flex flex-shrink-0 items-center gap-1">
+        {showInlineControls && (
+          <PinnedReorderControls
+            item={item}
+            index={index!}
+            total={total!}
+            items={items!}
+            onReorder={onReorder!}
+          />
+        )}
+        {hasSrControls && (
+          <PinnedReorderControls
+            item={item}
+            index={index!}
+            total={total!}
+            items={items!}
+            onReorder={onReorder!}
+            srOnly
+          />
+        )}
         <Button
           type="button"
           variant="ghost"
