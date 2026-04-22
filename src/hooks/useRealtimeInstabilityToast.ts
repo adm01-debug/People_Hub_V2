@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { realtimeStatusEmitter, type RealtimeStatus } from "@/lib/realtime";
+import { realtimeStatusEmitter, forceReconnectAll, type RealtimeStatus } from "@/lib/realtime";
 
 const TOAST_ID = "realtime-instability";
 const THRESHOLD = 3;
@@ -10,14 +10,38 @@ const THRESHOLD = 3;
  * consecutivos (modo reconexão "amarelo"), e um toast de sucesso quando todos
  * os canais voltam ao estado conectado.
  *
- * O toast de alerta inclui o nome do canal, a tentativa atual e o motivo
- * (CHANNEL_ERROR ou TIMED_OUT).
+ * O toast de alerta inclui o nome do canal, a tentativa atual, o motivo
+ * (CHANNEL_ERROR ou TIMED_OUT) e um botão "Reconectar agora" que força a
+ * reconexão imediata sem reload.
  */
 export function useRealtimeInstabilityToast() {
   const errorCounts = useRef<Map<string, number>>(new Map());
   const toastShownRef = useRef<boolean>(false);
 
   useEffect(() => {
+    const showToast = (channel: string, attempt: number, status: RealtimeStatus) => {
+      toast.warning("Conexão instável", {
+        id: TOAST_ID,
+        description: `Reconectando ao canal "${channel}" (tentativa ${attempt}, motivo: ${status}).`,
+        duration: Infinity,
+        action: {
+          label: "Reconectar agora",
+          onClick: () => {
+            const n = forceReconnectAll();
+            toast.dismiss(TOAST_ID);
+            toastShownRef.current = false;
+            errorCounts.current.clear();
+            toast.info(
+              n > 0
+                ? `Reconexão forçada em ${n} canal${n > 1 ? "is" : ""}…`
+                : "Nenhum canal ativo para reconectar.",
+              { duration: 3000 },
+            );
+          },
+        },
+      });
+    };
+
     const unsub = realtimeStatusEmitter.on((name: string, status: RealtimeStatus) => {
       const counts = errorCounts.current;
 
@@ -25,20 +49,9 @@ export function useRealtimeInstabilityToast() {
         const next = (counts.get(name) ?? 0) + 1;
         counts.set(name, next);
 
-        if (next > THRESHOLD && !toastShownRef.current) {
+        if (next > THRESHOLD) {
           toastShownRef.current = true;
-          toast.warning("Conexão instável", {
-            id: TOAST_ID,
-            description: `Reconectando ao canal "${name}" (tentativa ${next}, motivo: ${status}).`,
-            duration: Infinity,
-          });
-        } else if (next > THRESHOLD && toastShownRef.current) {
-          // Atualiza descrição com a tentativa mais recente
-          toast.warning("Conexão instável", {
-            id: TOAST_ID,
-            description: `Reconectando ao canal "${name}" (tentativa ${next}, motivo: ${status}).`,
-            duration: Infinity,
-          });
+          showToast(name, next, status);
         }
       } else if (status === "SUBSCRIBED") {
         counts.set(name, 0);
