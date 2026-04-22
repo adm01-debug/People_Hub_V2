@@ -43,20 +43,18 @@ describe("AuditLogTab — reload + reset to page 1 on filter change", () => {
       expect(supabaseMock.rpc).toHaveBeenCalled();
     });
 
-    // First call should reflect page 3 (offset = (3-1)*25 = 50)
-    const firstCall = supabaseMock.rpc.mock.calls.find(
-      (c) => c[0] === "get_security_audit_log",
-    );
+    const calls1 = supabaseMock.rpc.mock.calls as unknown as Array<[string, Record<string, unknown>]>;
+    const firstCall = calls1.find((c) => c[0] === "get_security_audit_log");
     expect(firstCall?.[1]?._offset).toBe(50);
 
     supabaseMock.rpc.mockClear();
 
-    // Change action filter
     const select = screen.getByLabelText("Filtrar por ação") as HTMLSelectElement;
     fireEvent.change(select, { target: { value: "role_granted" } });
 
     await waitFor(() => {
-      const reloadCall = supabaseMock.rpc.mock.calls.find(
+      const calls2 = supabaseMock.rpc.mock.calls as unknown as Array<[string, Record<string, unknown>]>;
+      const reloadCall = calls2.find(
         (c) => c[0] === "get_security_audit_log" && c[1]?._action === "role_granted",
       );
       expect(reloadCall).toBeTruthy();
@@ -77,11 +75,11 @@ describe("AuditLogTab — reload + reset to page 1 on filter change", () => {
     fireEvent.click(btn);
 
     await waitFor(() => {
-      const calls = supabaseMock.rpc.mock.calls.filter(
+      const calls = (supabaseMock.rpc.mock.calls as unknown as Array<[string, Record<string, unknown>]>).filter(
         (c) => c[0] === "get_security_audit_log",
       );
       expect(calls.length).toBeGreaterThanOrEqual(1);
-      expect(calls[0][1]?._offset).toBe(0);
+      expect(calls[0]?.[1]?._offset).toBe(0);
     });
   });
 });
