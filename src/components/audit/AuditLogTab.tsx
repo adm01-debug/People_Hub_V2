@@ -378,6 +378,26 @@ export function AuditLogTab() {
     (dateTo ? 1 : 0);
   const hasActiveFilters = activeFilterCount > 0;
 
+  // Persist filters to localStorage (skip while a burst deep-link is active).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (fromBurst) return;
+    try {
+      const payload: PersistedFilters = {
+        actionFilter,
+        actorEmail,
+        targetUserId,
+        targetTable,
+        targetIdSearch,
+        dateFrom: dateFrom ? dateFrom.toISOString() : null,
+        dateTo: dateTo ? dateTo.toISOString() : null,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore quota / private mode errors
+    }
+  }, [fromBurst, actionFilter, actorEmail, targetUserId, targetTable, targetIdSearch, dateFrom, dateTo]);
+
   const clearFilters = () => {
     setActionFilter("all");
     setActorEmail("");
@@ -386,6 +406,11 @@ export function AuditLogTab() {
     setTargetUserId("");
     setTargetTable("all");
     setTargetIdSearch("");
+    try {
+      if (typeof window !== "undefined") window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     // Also clear burst-related URL params
     setSearchParams(
       (prev) => {
