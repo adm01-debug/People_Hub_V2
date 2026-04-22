@@ -8,10 +8,12 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 
-const announceMock = vi.fn();
-const pinMock = vi.fn();
-const unpinMock = vi.fn();
-const toastWarningMock = vi.fn();
+const { announceMock, pinMock, unpinMock, toastWarningMock } = vi.hoisted(() => ({
+  announceMock: vi.fn(),
+  pinMock: vi.fn(),
+  unpinMock: vi.fn(),
+  toastWarningMock: vi.fn(),
+}));
 
 const PINNED_LIMIT = 3;
 const pinnedItemsMock = Array.from({ length: PINNED_LIMIT }, (_, i) => ({
