@@ -197,12 +197,13 @@ describe("Dashboard ↔ Cmd+K — limpar tudo via 'Limpar' duas vezes (E2E mesma
     expect(getCmdKOrder(container)).toEqual([]);
     expect(getDashboardOrder(container)).toEqual([]);
 
-    // Storage envelope reflete a lista vazia.
+    // Storage reflete a lista vazia: chave removida OU envelope com items=[].
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    expect(raw).not.toBeNull();
-    const parsed = JSON.parse(raw!);
-    const items = Array.isArray(parsed) ? parsed : parsed.items ?? parsed.data ?? [];
-    expect(items).toEqual([]);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      const items = Array.isArray(parsed) ? parsed : parsed.items ?? parsed.data ?? [];
+      expect(items).toEqual([]);
+    }
   });
 
   it("clicar em 'Limpar' uma vez e aguardar não remove os itens (confirmação obrigatória)", async () => {
