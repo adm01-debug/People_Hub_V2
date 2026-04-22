@@ -133,13 +133,14 @@ describe("usePinnedUndoStack", () => {
     __resetPinnedUndoStackForTests();
 
     // Gera UNDO_STACK_CAPACITY + 2 remoções para exceder a capacidade.
-    act(() => {
-      for (let i = 0; i < UNDO_STACK_CAPACITY + 2; i++) {
-        const items = pinned.result.current.items;
-        if (items.length === 0) break;
+    // Cada act() separado garante que o subscribe diff capture cada mutação isoladamente.
+    for (let i = 0; i < UNDO_STACK_CAPACITY + 2; i++) {
+      const items = pinned.result.current.items;
+      if (items.length === 0) break;
+      act(() => {
         pinned.result.current.unpin(items[0].id, "profile");
-      }
-    });
+      });
+    }
     expect(undoHook.result.current.entries.length).toBe(UNDO_STACK_CAPACITY);
   });
 
