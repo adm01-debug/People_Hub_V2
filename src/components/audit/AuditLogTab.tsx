@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Shield, RefreshCw, Eye, X } from "lucide-react";
+import { Shield, RefreshCw, Eye, X, AlertTriangle } from "lucide-react";
 import { startOfDay, endOfDay, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -227,10 +227,34 @@ function useDebounced<T>(value: T, delay = 300): T {
 }
 
 export function AuditLogTab() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Read URL params (deep link from burst alerts)
+  const urlActor = searchParams.get("actor");
+  const urlFrom = searchParams.get("from");
+  const urlTo = searchParams.get("to");
+  const urlHighlight = searchParams.get("highlight");
+
+  const highlightIds = useMemo(() => {
+    if (!urlHighlight) return new Set<string>();
+    return new Set(
+      urlHighlight
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    );
+  }, [urlHighlight]);
+
+  const fromBurst = !!(urlActor || urlFrom || urlTo || urlHighlight);
+
   const [actionFilter, setActionFilter] = useState<string>("all");
-  const [actorEmail, setActorEmail] = useState("");
-  const [dateFrom, setDateFrom] = useState<Date | undefined>();
-  const [dateTo, setDateTo] = useState<Date | undefined>();
+  const [actorEmail, setActorEmail] = useState(urlActor ?? "");
+  const [dateFrom, setDateFrom] = useState<Date | undefined>(
+    urlFrom ? new Date(urlFrom) : undefined,
+  );
+  const [dateTo, setDateTo] = useState<Date | undefined>(
+    urlTo ? new Date(urlTo) : undefined,
+  );
   const [targetUserId, setTargetUserId] = useState("");
   const [targetTable, setTargetTable] = useState<string>("all");
   const [targetIdSearch, setTargetIdSearch] = useState("");
@@ -240,8 +264,6 @@ export function AuditLogTab() {
   const debouncedTargetUser = useDebounced(targetUserId, 300);
   const debouncedTargetId = useDebounced(targetIdSearch, 300);
 
-  const [searchParams, setSearchParams] = useSearchParams();
-
   // Hydrate initial page from URL once on mount.
   const initialPage = useMemo(() => {
     const raw = searchParams.get("auditPage");
@@ -249,6 +271,14 @@ export function AuditLogTab() {
     return Number.isFinite(n) && n >= 1 ? n : 1;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // For burst deep links, use raw ISO strings (don't snap to start/endOfDay)
+  const dateFromIso = fromBurst && urlFrom
+    ? urlFrom
+    : dateFrom ? startOfDay(dateFrom).toISOString() : null;
+  const dateToIso = fromBurst && urlTo
+    ? urlTo
+    : dateTo ? endOfDay(dateTo).toISOString() : null;
 
   const hookOptions = useMemo(
     () => ({
@@ -258,11 +288,11 @@ export function AuditLogTab() {
       targetTable: targetTable === "all" ? null : targetTable,
       targetIdSearch: debouncedTargetId.trim() || null,
       targetUserSearch: debouncedTargetUser.trim() || null,
-      dateFrom: dateFrom ? startOfDay(dateFrom).toISOString() : null,
-      dateTo: dateTo ? endOfDay(dateTo).toISOString() : null,
+      dateFrom: dateFromIso,
+      dateTo: dateToIso,
       initialPage,
     }),
-    [actionFilter, debouncedActor, targetTable, debouncedTargetId, debouncedTargetUser, dateFrom, dateTo, initialPage],
+    [actionFilter, debouncedActor, targetTable, debouncedTargetId, debouncedTargetUser, dateFromIso, dateToIso, initialPage],
   );
 
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
@@ -300,7 +330,30 @@ export function AuditLogTab() {
     setTargetUserId("");
     setTargetTable("all");
     setTargetIdSearch("");
+    // Also clear burst-related URL params
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("actor");
+        next.delete("from");
+        next.delete("to");
+        next.delete("highlight");
+        return next;
+      },
+      { replace: true },
+    );
   };
+
+  // Scroll to first highlighted row on mount
+  const firstHighlightRef = useRef<HTMLTableRowElement | null>(null);
+  const didScrollRef = useRef(false);
+  useEffect(() => {
+    if (didScrollRef.current) return;
+    if (highlightIds.size === 0) return;
+    if (!firstHighlightRef.current) return;
+    firstHighlightRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    didScrollRef.current = true;
+  }, [highlightIds, entries]);
 
   if (!isAdmin) {
     return (
@@ -429,6 +482,26 @@ export function AuditLogTab() {
               </Button>
             </div>
           )}
+          {fromBurst && (
+            <div
+              role="status"
+              className="flex items-center justify-between gap-3 flex-wrap rounded-md border border-warning/40 bg-warning/10 px-3 py-2"
+            >
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-warning" />
+                <p className="text-sm">
+                  Filtrando por alerta de burst —{" "}
+                  <span className="font-medium">
+                    {highlightIds.size} {highlightIds.size === 1 ? "evento destacado" : "eventos destacados"}
+                  </span>
+                </p>
+              </div>
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <X className="h-4 w-4 mr-1" />
+                Limpar filtros
+              </Button>
+            </div>
+          )}
         </div>
 
         {loading ? (
@@ -467,8 +540,18 @@ export function AuditLogTab() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {entries.map((e) => (
-                    <TableRow key={e.id}>
+                  {entries.map((e, idx) => {
+                    const isHighlighted = highlightIds.has(e.id);
+                    const isFirstHighlighted =
+                      isHighlighted &&
+                      entries.findIndex((x) => highlightIds.has(x.id)) === idx;
+                    return (
+                      <TableRow
+                        key={e.id}
+                        ref={isFirstHighlighted ? firstHighlightRef : undefined}
+                        data-highlighted={isHighlighted ? "true" : undefined}
+                        className={isHighlighted ? "bg-warning/10 border-l-2 border-l-warning" : undefined}
+                      >
                       <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                         {formatDistanceToNow(new Date(e.created_at), { addSuffix: true, locale: ptBR })}
                       </TableCell>
@@ -504,7 +587,8 @@ export function AuditLogTab() {
                         </Button>
                       </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>

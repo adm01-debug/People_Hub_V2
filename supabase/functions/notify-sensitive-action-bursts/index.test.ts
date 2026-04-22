@@ -136,7 +136,7 @@ Deno.test("T1: 4 ações em 5min — não dispara (count < 5)", async () => {
   await cleanupActor(actor);
 });
 
-Deno.test("T2: 5 ações variadas em 5min — dispara", async () => {
+Deno.test("T2: 5 ações variadas em 5min — dispara com link enriquecido", async () => {
   const actor = crypto.randomUUID();
   await seedAuditEvents(actor, [
     { action: "role_granted", minutesAgo: 5 },
@@ -147,8 +147,16 @@ Deno.test("T2: 5 ações variadas em 5min — dispara", async () => {
   ]);
   const { status } = await callFunction();
   assertEquals(status, 200);
-  const notifs = await countNotificationsForActor(actor);
-  assert(notifs >= 1, `esperado ≥1 notificação, recebi ${notifs}`);
+  const res = await pgRest(
+    `notifications?type=eq.system&message=ilike.*${actor}*&select=link,message`,
+  );
+  const rows = (await res.json()) as { link: string; message: string }[];
+  assert(rows.length >= 1, `esperado ≥1 notificação, recebi ${rows.length}`);
+  const r = rows[0];
+  assert(r.link.includes(`actor=${actor}`), `link deve conter actor=${actor}: ${r.link}`);
+  assert(r.link.includes("highlight="), `link deve conter highlight=: ${r.link}`);
+  assert(r.link.includes("from=") && r.link.includes("to="), `link deve conter from/to: ${r.link}`);
+  assert(r.message.includes("Eventos:"), `mensagem deve conter "Eventos:": ${r.message}`);
   await cleanupActor(actor);
 });
 
@@ -359,6 +367,66 @@ Deno.test("T12: cooldown=30min bloqueia segunda execução", async () => {
 
   await cleanupActor(actor);
   await clearCooldown(actor);
+});
+
+Deno.test("T13: 7 ações — preview ≤10 IDs e highlight contém todos", async () => {
+  await setSettings(5, 10, 30);
+  const actor = crypto.randomUUID();
+  await clearCooldown(actor);
+  await seedAuditEvents(
+    actor,
+    Array.from({ length: 7 }, (_, i) => ({
+      action: SENSITIVE[i % SENSITIVE.length],
+      minutesAgo: 8 - i,
+    })),
+  );
+  const { status } = await callFunction();
+  assertEquals(status, 200);
+  const res = await pgRest(
+    `notifications?type=eq.system&message=ilike.*${actor}*&select=link,message&order=created_at.desc&limit=1`,
+  );
+  const rows = (await res.json()) as { link: string; message: string }[];
+  assert(rows.length >= 1, "esperava notificação");
+  const r = rows[0];
+  assert(!r.message.includes("mais)"), `não deve ter sufixo (+N mais) com 7 IDs: ${r.message}`);
+  const m = r.link.match(/highlight=([^&]+)/);
+  assert(m, `link deve conter highlight=: ${r.link}`);
+  const highlightIds = m![1].split(",");
+  assertEquals(highlightIds.length, 7, `highlight deve ter 7 IDs, recebi ${highlightIds.length}`);
+  await cleanupActor(actor);
+  await clearCooldown(actor);
+});
+
+Deno.test("T14: 60 ações — highlight cap em 50, preview com (+50 mais)", async () => {
+  await setSettings(5, 60, 30);
+  const actor = crypto.randomUUID();
+  await clearCooldown(actor);
+  await seedAuditEvents(
+    actor,
+    Array.from({ length: 60 }, (_, i) => ({
+      action: SENSITIVE[i % SENSITIVE.length],
+      minutesAgo: 0,
+      secondsAgo: 60 - i,
+    })),
+  );
+  const { status } = await callFunction();
+  assertEquals(status, 200);
+  const res = await pgRest(
+    `notifications?type=eq.system&message=ilike.*${actor}*&select=link,message&order=created_at.desc&limit=1`,
+  );
+  const rows = (await res.json()) as { link: string; message: string }[];
+  assert(rows.length >= 1, "esperava notificação");
+  const r = rows[0];
+  assert(r.message.includes("(+50 mais)"), `mensagem deve conter "(+50 mais)": ${r.message}`);
+  const m = r.link.match(/highlight=([^&]+)/);
+  assert(m, `link deve conter highlight=: ${r.link}`);
+  const highlightIds = m![1].split(",");
+  assertEquals(highlightIds.length, 50, `highlight deve ter 50 IDs, recebi ${highlightIds.length}`);
+  assert(r.link.includes(`actor=${actor}`));
+  assert(r.link.includes("from=") && r.link.includes("to="));
+  await cleanupActor(actor);
+  await clearCooldown(actor);
+  await setSettings(5, 10, 30);
 });
 
 // Final cleanup garantia (caso algum teste falhe)
