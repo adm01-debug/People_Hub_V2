@@ -1,6 +1,7 @@
 // Edge Function: notify-sensitive-action-bursts
-// Detecta atores com 5+ ações sensíveis em <10min e notifica admins.
-// Cron-protegida: x-cron-secret OU Authorization Bearer SERVICE_ROLE_KEY.
+// Detecta atores com N+ ações sensíveis em <Xmin (configurável via
+// public.security_alert_settings) e notifica admins respeitando o cooldown
+// configurado. Cron-protegida: x-cron-secret OU Authorization Bearer SERVICE_ROLE_KEY.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
@@ -27,8 +28,17 @@ interface Burst {
   last_at: string;
 }
 
-const WINDOW_MINUTES = 10;
-const THRESHOLD = 5;
+interface AlertSettings {
+  threshold: number;
+  window_minutes: number;
+  cooldown_minutes: number;
+}
+
+const DEFAULT_SETTINGS: AlertSettings = {
+  threshold: 5,
+  window_minutes: 10,
+  cooldown_minutes: 30,
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -46,10 +56,6 @@ Deno.serve(async (req) => {
   let okBySecret = !!(cronSecret && headerSecret === cronSecret);
   let okByService = !!(bearer && bearer === serviceRoleKey);
 
-  // Fallback: validate the bearer by probing PostgREST. The edge runtime
-  // SERVICE_ROLE_KEY may use a different format (sb_secret_...) than the JWT
-  // legacy key callers (cron, tests) hold — both are valid for this project,
-  // so we trust whatever PostgREST accepts as service_role on a privileged read.
   if (!okBySecret && !okByService && bearer) {
     try {
       const probe = await fetch(
@@ -68,15 +74,6 @@ Deno.serve(async (req) => {
   }
   void anonKey;
 
-  console.log("auth-check", {
-    has_cron_secret_env: !!cronSecret,
-    has_service_role_env: !!serviceRoleKey,
-    has_header_secret: !!headerSecret,
-    has_bearer: !!bearer,
-    ok_by_secret: okBySecret,
-    ok_by_service: okByService,
-  });
-
   if (!okBySecret && !okByService) {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
@@ -85,9 +82,32 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
+  // Load settings (fallback to defaults if anything goes wrong)
+  let settings: AlertSettings = { ...DEFAULT_SETTINGS };
+  const { data: settingsRow, error: sErr } = await admin
+    .from("security_alert_settings")
+    .select("threshold, window_minutes, cooldown_minutes")
+    .eq("alert_type", "sensitive_action_burst")
+    .maybeSingle();
+
+  if (sErr) {
+    console.warn("settings load failed, using defaults", sErr.message);
+  } else if (settingsRow) {
+    settings = {
+      threshold: Number(settingsRow.threshold),
+      window_minutes: Number(settingsRow.window_minutes),
+      cooldown_minutes: Number(settingsRow.cooldown_minutes),
+    };
+  }
+
+  console.log("burst-detection-config", settings);
+
   const { data: bursts, error: bErr } = await admin.rpc(
     "get_recent_sensitive_action_bursts",
-    { _window_minutes: WINDOW_MINUTES, _threshold: THRESHOLD },
+    {
+      _window_minutes: settings.window_minutes,
+      _threshold: settings.threshold,
+    },
   );
 
   if (bErr) {
@@ -106,7 +126,7 @@ Deno.serve(async (req) => {
       {
         _actor_id: b.actor_id,
         _count: Number(b.action_count),
-        _window_minutes: WINDOW_MINUTES,
+        _window_minutes: settings.window_minutes,
       },
     );
     if (nErr) {
@@ -124,7 +144,8 @@ Deno.serve(async (req) => {
     bursts_detected: burstList.length,
     admins_notified: adminsNotified,
     errors,
-    window_minutes: WINDOW_MINUTES,
-    threshold: THRESHOLD,
+    threshold: settings.threshold,
+    window_minutes: settings.window_minutes,
+    cooldown_minutes: settings.cooldown_minutes,
   });
 });
