@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   RadarChart,
   Radar,
@@ -33,6 +33,8 @@ interface Props {
 }
 
 export function PerformanceRadarChart({ data }: Props = {}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
   const safeData = useMemo<CompetencyDatum[]>(() => {
     if (!Array.isArray(data)) return FALLBACK;
     const filtered = data.filter(
@@ -45,7 +47,42 @@ export function PerformanceRadarChart({ data }: Props = {}) {
     return filtered.length > 0 ? filtered : FALLBACK;
   }, [data]);
 
-  if (safeData.length < MIN_VERTICES) {
+  const usingFallback = safeData === FALLBACK;
+  const hasEnoughVertices = safeData.length >= MIN_VERTICES;
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    if (!hasEnoughVertices) return;
+
+    const raf = requestAnimationFrame(() => {
+      const node = containerRef.current;
+      // jsdom / unmounted: silencia para evitar falso positivo em testes.
+      if (!node || node.children.length === 0) return;
+
+      const hasAngleAxis = !!node.querySelector(".recharts-polar-angle-axis");
+      const hasRadiusAxis = !!node.querySelector(".recharts-polar-radius-axis");
+
+      if (!hasAngleAxis || !hasRadiusAxis) {
+        console.warn(
+          "[PerformanceRadarChart] Radar montado sem eixos esperados:",
+          {
+            hasAngleAxis,
+            hasRadiusAxis,
+            dataLength: safeData.length,
+            usingFallback,
+            sample: safeData.slice(0, 2),
+          },
+        );
+        console.trace(
+          "[PerformanceRadarChart] Stack do componente que renderizou o Radar:",
+        );
+      }
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, [safeData, hasEnoughVertices, usingFallback]);
+
+  if (!hasEnoughVertices) {
     return (
       <EmptyState
         icon={RadarIcon}
@@ -57,27 +94,29 @@ export function PerformanceRadarChart({ data }: Props = {}) {
   }
 
   return (
-    <ResponsiveContainer width="100%" height={300}>
-      <RadarChart data={safeData} cx="50%" cy="50%" outerRadius="80%">
-        <PolarGrid stroke="hsl(var(--border))" />
-        <PolarAngleAxis dataKey="subject" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
-        <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} />
-        <Radar
-          name="Desempenho"
-          dataKey="score"
-          stroke="hsl(var(--primary))"
-          fill="hsl(var(--primary))"
-          fillOpacity={0.3}
-          strokeWidth={2}
-        />
-        <Tooltip
-          contentStyle={{
-            backgroundColor: "hsl(var(--card))",
-            border: "1px solid hsl(var(--border))",
-            borderRadius: "8px",
-          }}
-        />
-      </RadarChart>
-    </ResponsiveContainer>
+    <div ref={containerRef}>
+      <ResponsiveContainer width="100%" height={300}>
+        <RadarChart data={safeData} cx="50%" cy="50%" outerRadius="80%">
+          <PolarGrid stroke="hsl(var(--border))" />
+          <PolarAngleAxis dataKey="subject" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
+          <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 10 }} />
+          <Radar
+            name="Desempenho"
+            dataKey="score"
+            stroke="hsl(var(--primary))"
+            fill="hsl(var(--primary))"
+            fillOpacity={0.3}
+            strokeWidth={2}
+          />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "hsl(var(--card))",
+              border: "1px solid hsl(var(--border))",
+              borderRadius: "8px",
+            }}
+          />
+        </RadarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
