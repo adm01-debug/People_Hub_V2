@@ -31,6 +31,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
 import {
@@ -45,8 +54,10 @@ import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilter
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";
 import { RemovalHistoryPanel } from "@/components/pinned/RemovalHistoryPanel";
 import { buildPinnedDndAnnouncements, pinnedScreenReaderInstructions } from "@/components/pinned/dndA11y";
+import { normalize } from "@/components/pinned/normalize";
 
 const MAX_PINNED = 10;
+const PAGE_SIZE = 5;
 const FILTER_LABEL: Record<FilterKind, string> = {
   all: "Todos",
   profile: "Pessoas",
@@ -56,11 +67,16 @@ const FILTER_LABEL: Record<FilterKind, string> = {
   command: "Comandos",
 };
 
-function normalize(s: string) {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+function buildPageNumbers(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("ellipsis");
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
 }
 
 export default function PinnedSearches() {
@@ -72,6 +88,8 @@ export default function PinnedSearches() {
 
   const [filter, setFilter] = useState<FilterKind>("all");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Toast guard: suppress on initial mount (e.g. F5) and throttle to 1/s.
   const hasMountedRef = useRef(false);
@@ -144,10 +162,53 @@ export default function PinnedSearches() {
     });
   }, [items, filter, query]);
 
-  const filteredIds = useMemo(() => filtered.map((it) => `${it.kind}:${it.id}`), [filtered]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+
+  // Reset para página 1 quando filtro/busca muda.
+  useEffect(() => {
+    setPage(1);
+  }, [filter, query]);
+
+  // Clamp se a lista encolheu (ex.: remoção da última página).
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  // Atalho `/` para focar a busca.
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== "/") return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const tag = target.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
+  const paginated = useMemo(
+    () => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [filtered, page],
+  );
+  const paginatedIds = useMemo(
+    () => paginated.map((it) => `${it.kind}:${it.id}`),
+    [paginated],
+  );
+  const rangeStart = filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * PAGE_SIZE, filtered.length);
   const announcements = useMemo(
-    () => buildPinnedDndAnnouncements(filtered, announce),
-    [filtered, announce],
+    () => buildPinnedDndAnnouncements(paginated, announce),
+    [paginated, announce],
   );
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -299,14 +360,27 @@ export default function PinnedSearches() {
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
+                    ref={searchInputRef}
                     type="search"
-                    placeholder="Buscar em favoritos…"
+                    placeholder="Buscar em favoritos… (pressione /)"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     className="pl-9"
                     aria-label="Buscar nos favoritos"
                   />
                 </div>
+
+                {(filtered.length !== items.length || totalPages > 1) && (
+                  <p
+                    className="text-xs text-muted-foreground"
+                    aria-live="polite"
+                  >
+                    Mostrando {rangeStart}
+                    {rangeEnd > rangeStart ? `–${rangeEnd}` : ""} de {filtered.length}{" "}
+                    {filtered.length === 1 ? "favorito" : "favoritos"}
+                    {filtered.length !== items.length && ` (${items.length} no total)`}
+                  </p>
+                )}
               </>
             )}
 
@@ -341,25 +415,89 @@ export default function PinnedSearches() {
                 </Button>
               </div>
             ) : (
-              <DndContext
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragEnd={handleDragEnd}
-                accessibility={{
-                  announcements,
-                  screenReaderInstructions: pinnedScreenReaderInstructions,
-                }}
-              >
-                <SortableContext items={filteredIds} strategy={verticalListSortingStrategy}>
-                  <ul className="space-y-2" aria-label="Lista de buscas fixadas">
-                    {filtered.map((item) => (
-                      <li key={`${item.kind}:${item.id}`}>
-                        <PinnedListItem item={item} onRemove={handleRemove} />
-                      </li>
-                    ))}
-                  </ul>
-                </SortableContext>
-              </DndContext>
+              <>
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleDragEnd}
+                  accessibility={{
+                    announcements,
+                    screenReaderInstructions: pinnedScreenReaderInstructions,
+                  }}
+                >
+                  <SortableContext items={paginatedIds} strategy={verticalListSortingStrategy}>
+                    <ul className="space-y-2" aria-label="Lista de buscas fixadas">
+                      {paginated.map((item) => (
+                        <li key={`${item.kind}:${item.id}`}>
+                          <PinnedListItem
+                            item={item}
+                            onRemove={handleRemove}
+                            highlightQuery={query}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </SortableContext>
+                </DndContext>
+
+                {totalPages > 1 && (
+                  <Pagination className="pt-2">
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          href="#"
+                          aria-label="Página anterior"
+                          aria-disabled={page === 1}
+                          className={cn(
+                            page === 1 && "pointer-events-none opacity-50",
+                          )}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (page > 1) setPage(page - 1);
+                          }}
+                        />
+                      </PaginationItem>
+
+                      {buildPageNumbers(page, totalPages).map((p, idx) =>
+                        p === "ellipsis" ? (
+                          <PaginationItem key={`e-${idx}`}>
+                            <PaginationEllipsis />
+                          </PaginationItem>
+                        ) : (
+                          <PaginationItem key={p}>
+                            <PaginationLink
+                              href="#"
+                              isActive={p === page}
+                              aria-label={`Ir para página ${p}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                setPage(p);
+                              }}
+                            >
+                              {p}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ),
+                      )}
+
+                      <PaginationItem>
+                        <PaginationNext
+                          href="#"
+                          aria-label="Próxima página"
+                          aria-disabled={page === totalPages}
+                          className={cn(
+                            page === totalPages && "pointer-events-none opacity-50",
+                          )}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (page < totalPages) setPage(page + 1);
+                          }}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                )}
+              </>
             )}
           </CardContent>
         </Card>

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { recentIconFor } from "@/components/layout/global-search/icons";
+import { highlightMatch } from "./highlightMatch";
 
 const KIND_LABEL: Record<RecentKind, string> = {
   profile: "Pessoa",
@@ -28,9 +29,10 @@ const KIND_TONE: Record<RecentKind, string> = {
 interface PinnedListItemProps {
   item: RecentItem;
   onRemove: (id: string, kind: RecentKind, label: string) => void;
+  highlightQuery?: string;
 }
 
-export function PinnedListItem({ item, onRemove }: PinnedListItemProps) {
+export function PinnedListItem({ item, onRemove, highlightQuery }: PinnedListItemProps) {
   const navigate = useNavigate();
   const sortableId = `${item.kind}:${item.id}`;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -93,13 +95,17 @@ export function PinnedListItem({ item, onRemove }: PinnedListItemProps) {
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate text-sm font-medium text-foreground">{item.label}</p>
+          <p className="truncate text-sm font-medium text-foreground">
+            {highlightMatch(item.label, highlightQuery)}
+          </p>
           <Badge variant="outline" className={cn("h-5 px-1.5 text-[10px]", KIND_TONE[item.kind])}>
             {KIND_LABEL[item.kind]}
           </Badge>
         </div>
         {item.sublabel && (
-          <p className="truncate text-xs text-muted-foreground">{item.sublabel}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {highlightMatch(item.sublabel, highlightQuery)}
+          </p>
         )}
       </div>
 
