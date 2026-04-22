@@ -47,22 +47,20 @@ function formatDescription(items: ActiveFilterDescription[]): string {
   return overflow > 0 ? `${text} (+${overflow} mais)` : text;
 }
 
-function formatStorageKeysLine(keys: string[]): string | null {
-  const present =
-    typeof window === "undefined"
-      ? keys
-      : keys.filter((k) => {
-          try {
-            return window.localStorage.getItem(k) !== null;
-          } catch {
-            return false;
-          }
-        });
-  if (present.length === 0) return null;
-  const visible = present.slice(0, 3);
-  const overflow = present.length - visible.length;
-  const text = visible.join(", ");
-  return overflow > 0 ? `${text} (+${overflow} mais)` : text;
+function removeStorageKeys(keys: string[]): string[] {
+  if (typeof window === "undefined") return [];
+  const removed: string[] = [];
+  for (const key of keys) {
+    try {
+      if (window.localStorage.getItem(key) !== null) {
+        window.localStorage.removeItem(key);
+        removed.push(key);
+      }
+    } catch {
+      // ignore quota / private mode
+    }
+  }
+  return removed;
 }
 
 function removeStorageKeys(keys: string[]): string[] {
