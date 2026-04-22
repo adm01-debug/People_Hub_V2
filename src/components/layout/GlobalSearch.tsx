@@ -402,23 +402,29 @@ export function GlobalSearch() {
 
   return (
     <>
-      <Tooltip>
+      <Tooltip delayDuration={200}>
         <TooltipTrigger asChild>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setOpen(true)}
             className="h-9 w-9 sm:w-64 md:w-80 justify-start gap-2 px-2 sm:px-3 text-muted-foreground"
-            aria-label={`Abrir busca global (${shortcut})`}
+            aria-label={`Abrir busca global (atalho: ${shortcut})`}
+            aria-keyshortcuts={shortcut.replace("⌘", "Meta+").replace(" ", "+")}
+            aria-haspopup="dialog"
           >
-            <Search className="h-4 w-4 shrink-0" />
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline truncate text-sm">Buscar...</span>
-            <kbd className="ml-auto hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+            <kbd
+              aria-hidden="true"
+              className="ml-auto hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground"
+            >
               {shortcut}
             </kbd>
           </Button>
         </TooltipTrigger>
-        <TooltipContent side="bottom">
+        {/* aria-hidden: tooltip é decorativo; SR já lê o aria-label do botão. */}
+        <TooltipContent side="bottom" aria-hidden="true">
           <p className="font-medium">Buscar globalmente</p>
           <p className="text-xs text-muted-foreground">
             Colaboradores, objetivos, feedbacks · Atalho: {shortcut}

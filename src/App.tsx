@@ -41,7 +41,7 @@ const App = () => (
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
           <AuthProvider>
-            <TooltipProvider>
+            <TooltipProvider delayDuration={200} skipDelayDuration={300}>
               <LiveAnnouncer>
               <Toaster />
               <Sonner />
