@@ -25,6 +25,10 @@ import {
   type PinnableItem,
 } from "./global-search";
 import { usePinnedUndoStack, describeUndo, describeMutation } from "@/hooks/usePinnedUndoStack";
+import {
+  announceReorderResult,
+  announceReorderNoOp,
+} from "@/components/pinned/pinnedReorderAnnounce";
 import { toast } from "sonner";
 
 function getShortcutLabel() {
@@ -284,11 +288,16 @@ export function GlobalSearch() {
       toIdx = Math.max(0, Math.min(total - 1, toIdx));
       e.preventDefault();
       e.stopPropagation();
-      if (toIdx === fromIdx) return;
       const from = pinnedItems[fromIdx];
+      if (toIdx === fromIdx) {
+        // No-op explícito: usuário pressionou Alt+↑ no topo ou Alt+↓ no fim.
+        if (isUp || isHome) announceReorderNoOp(announce, from.label, "first");
+        else if (isDown || isEnd) announceReorderNoOp(announce, from.label, "last");
+        return;
+      }
       const to = pinnedItems[toIdx];
       reorder(from.id, from.kind, to.id, to.kind);
-      announce(`${from.label} movido para posição ${toIdx + 1} de ${total}`);
+      announceReorderResult(announce, from.label, toIdx, total, fromIdx);
       requestAnimationFrame(() => {
         const next = document.querySelectorAll<HTMLElement>(
           '[cmdk-item][data-value^="fixado "]',

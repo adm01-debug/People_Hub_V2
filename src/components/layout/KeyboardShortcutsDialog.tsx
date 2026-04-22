@@ -117,6 +117,19 @@ export function KeyboardShortcutsDialog({ open, onOpenChange }: KeyboardShortcut
       ],
     },
     {
+      title: "Reordenar fixados (Cmd+K)",
+      rows: [
+        { action: "Mover fixado selecionado uma posição", keys: [alt, "↑/↓"] },
+        { action: "Mover fixado para o topo / base", keys: [alt, "Home/End"] },
+        {
+          action: "Modo arrastar via teclado (handle)",
+          keys: ["Tab", "Espaço", "↑/↓", "Espaço"],
+          hint: "Tab até o handle, Espaço para pegar, setas para mover, Espaço para soltar",
+        },
+        { action: "Cancelar arraste em andamento", keys: ["Esc"] },
+      ],
+    },
+    {
       title: "Favoritos (modo fallback)",
       rows: [
         {

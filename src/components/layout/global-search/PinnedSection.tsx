@@ -160,6 +160,9 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
         </span>
       }
     >
+      <span id="pinned-row-instructions" className="sr-only">
+        Pressione Alt mais seta para cima ou para baixo para reordenar este item fixado. Alt mais Home move para o topo, Alt mais End move para o fim. Use Cmd+D ou Alt+P para desafixar.
+      </span>
       <DndErrorBoundary
         onError={() => fallback.enableFallback("error")}
         fallback={() => <>{renderRows()}</>}
