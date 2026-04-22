@@ -14,7 +14,7 @@ import type { RecentItem } from "@/hooks/useRecentSearches";
 const STORAGE_KEY = buildStorageKey("pinnedSearches");
 
 function makeItem(id: string, ts = 1000): RecentItem {
-  return { id, kind: "page", label: `Item ${id}`, path: `/${id}`, ts };
+  return { id, kind: "command", label: `Item ${id}`, path: `/${id}`, ts };
 }
 
 function envelopeJson(items: RecentItem[]): string {
