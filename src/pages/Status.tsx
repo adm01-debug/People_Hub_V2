@@ -1,0 +1,256 @@
+import { useEffect, useMemo, useState } from "react";
+import { Activity, RefreshCw, Wifi, WifiOff, AlertTriangle, Clock } from "lucide-react";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  getAllRealtimeChannelStatuses,
+  realtimeStatusEmitter,
+  type RealtimeChannelStatus,
+} from "@/lib/realtime";
+import { cn } from "@/lib/utils";
+
+type StatusKind = "subscribed" | "reconnecting" | "error" | "closed" | "pending";
+
+function classifyStatus(s: RealtimeChannelStatus): StatusKind {
+  if (s.disposed || s.lastStatus === "CLOSED") return "closed";
+  if (s.lastStatus === "SUBSCRIBED") return "subscribed";
+  if (s.reconnectScheduled || s.attempts > 0) return "reconnecting";
+  if (s.lastStatus === "CHANNEL_ERROR" || s.lastStatus === "TIMED_OUT") return "error";
+  return "pending";
+}
+
+const KIND_META: Record<StatusKind, { label: string; tone: string; Icon: typeof Wifi }> = {
+  subscribed: {
+    label: "Conectado",
+    tone: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+    Icon: Wifi,
+  },
+  reconnecting: {
+    label: "Reconectando",
+    tone: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+    Icon: RefreshCw,
+  },
+  error: {
+    label: "Erro",
+    tone: "bg-destructive/15 text-destructive border-destructive/30",
+    Icon: AlertTriangle,
+  },
+  closed: {
+    label: "Fechado",
+    tone: "bg-muted text-muted-foreground border-border",
+    Icon: WifiOff,
+  },
+  pending: {
+    label: "Aguardando",
+    tone: "bg-muted text-muted-foreground border-border",
+    Icon: Clock,
+  },
+};
+
+function formatAge(ms: number | null): string {
+  if (ms === null) return "—";
+  if (ms < 1000) return `${ms} ms`;
+  const s = Math.floor(ms / 1000);
+  if (s < 60) return `${s} s atrás`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min atrás`;
+  const h = Math.floor(m / 60);
+  return `${h} h atrás`;
+}
+
+function formatTimestamp(ts: number | null): string {
+  if (ts === null) return "—";
+  return new Date(ts).toLocaleTimeString("pt-BR");
+}
+
+export default function Status() {
+  const [channels, setChannels] = useState<RealtimeChannelStatus[]>(() =>
+    getAllRealtimeChannelStatuses(),
+  );
+  const [tick, setTick] = useState(0);
+
+  // Refresh on every realtime status emission + every 2s para atualizar `ageMs`.
+  useEffect(() => {
+    const refresh = () => setChannels(getAllRealtimeChannelStatuses());
+    const off = realtimeStatusEmitter.on(refresh);
+    const interval = setInterval(() => {
+      refresh();
+      setTick((t) => t + 1);
+    }, 2000);
+    refresh();
+    return () => {
+      off();
+      clearInterval(interval);
+    };
+  }, []);
+
+  const summary = useMemo(() => {
+    const counts: Record<StatusKind, number> = {
+      subscribed: 0,
+      reconnecting: 0,
+      error: 0,
+      closed: 0,
+      pending: 0,
+    };
+    for (const c of channels) counts[classifyStatus(c)]++;
+    return counts;
+  }, [channels]);
+
+  const sorted = useMemo(() => {
+    const order: Record<StatusKind, number> = {
+      error: 0,
+      reconnecting: 1,
+      pending: 2,
+      subscribed: 3,
+      closed: 4,
+    };
+    return [...channels].sort((a, b) => {
+      const da = order[classifyStatus(a)];
+      const db = order[classifyStatus(b)];
+      if (da !== db) return da - db;
+      return a.name.localeCompare(b.name);
+    });
+  }, [channels]);
+
+  return (
+    <AppLayout>
+      <div className="space-y-6">
+        <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+              <Activity className="h-7 w-7 text-primary" />
+              Status de conectividade
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Monitora os canais realtime do sistema em tempo real. Atualiza automaticamente.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setChannels(getAllRealtimeChannelStatuses())}
+          >
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Atualizar agora
+          </Button>
+        </header>
+
+        {/* Summary cards */}
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+          {(Object.keys(KIND_META) as StatusKind[]).map((kind) => {
+            const meta = KIND_META[kind];
+            return (
+              <Card key={kind} className="transition-colors">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {meta.label}
+                    </span>
+                    <meta.Icon
+                      className={cn(
+                        "h-4 w-4",
+                        kind === "subscribed" && "text-emerald-500",
+                        kind === "reconnecting" && "text-amber-500 animate-spin",
+                        kind === "error" && "text-destructive",
+                      )}
+                    />
+                  </div>
+                  <p className="text-3xl font-bold mt-2 tabular-nums">{summary[kind]}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* Channels list */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Canais ativos</CardTitle>
+            <CardDescription>
+              {channels.length === 0
+                ? "Nenhum canal registrado neste momento."
+                : `${channels.length} canal${channels.length > 1 ? "is" : ""} sendo monitorado${channels.length > 1 ? "s" : ""}.`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {channels.length === 0 ? (
+              <EmptyState
+                icon={WifiOff}
+                title="Sem canais ativos"
+                description="Abra outras páginas do sistema para que os canais realtime sejam abertos e apareçam aqui."
+              />
+            ) : (
+              <ul className="space-y-2" data-tick={tick}>
+                {sorted.map((ch) => {
+                  const kind = classifyStatus(ch);
+                  const meta = KIND_META[kind];
+                  return (
+                    <li
+                      key={ch.name}
+                      className={cn(
+                        "flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between",
+                        meta.tone,
+                      )}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <meta.Icon
+                          className={cn(
+                            "h-5 w-5 shrink-0",
+                            kind === "reconnecting" && "animate-spin",
+                          )}
+                          aria-hidden
+                        />
+                        <div className="min-w-0">
+                          <p className="font-mono text-sm font-medium truncate">
+                            {ch.name}
+                          </p>
+                          <p className="text-xs opacity-80">
+                            Último status: <span className="font-medium">{ch.lastStatus}</span>{" "}
+                            · {formatAge(ch.ageMs)}{" "}
+                            {ch.lastStatusAt !== null && (
+                              <span className="opacity-70">
+                                ({formatTimestamp(ch.lastStatusAt)})
+                              </span>
+                            )}
+                          </p>
+                          {ch.lastError && (
+                            <p className="text-xs mt-1 font-mono opacity-90">
+                              ⚠ {ch.lastError}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Badge variant="outline" className="bg-background/60">
+                          {meta.label}
+                        </Badge>
+                        {ch.attempts > 0 && (
+                          <Badge variant="outline" className="bg-background/60">
+                            tentativa {ch.attempts}/{ch.maxAttempts}
+                          </Badge>
+                        )}
+                        {ch.suppressedWarns > 0 && (
+                          <Badge variant="outline" className="bg-background/60">
+                            +{ch.suppressedWarns} avisos suprimidos
+                          </Badge>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <p className="text-xs text-muted-foreground">
+          Dica: você também pode inspecionar via DevTools com{" "}
+          <code className="font-mono px-1 py-0.5 rounded bg-muted">__realtimeStatusAll()</code>.
+        </p>
+      </div>
+    </AppLayout>
+  );
+}
