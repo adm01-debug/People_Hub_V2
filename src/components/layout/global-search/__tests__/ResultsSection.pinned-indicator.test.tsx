@@ -62,9 +62,8 @@ describe("ResultsSection — pinned indicator", () => {
       "title",
       "Desafixar do Cmd+K",
     );
-    expect(screen.getByLabelText("Fixar no Cmd+K")).toHaveAttribute(
-      "title",
-      "Fixar no Cmd+K",
-    );
+    const fixarButtons = screen.getAllByLabelText("Fixar no Cmd+K");
+    expect(fixarButtons.length).toBeGreaterThan(0);
+    fixarButtons.forEach((btn) => expect(btn).toHaveAttribute("title", "Fixar no Cmd+K"));
   });
 });
