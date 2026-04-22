@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
-import { buildStorageKey, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
+import { buildStorageKey, LEGACY_KEYS, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
 import {
   flushPush,
   schedulePush,
@@ -47,7 +47,7 @@ export interface RemovedEntry {
 
 function validatePinnedArray(data: unknown): RecentItem[] | null {
   if (!Array.isArray(data)) return null;
-  return data.filter(
+  const filtered = data.filter(
     (it): it is RecentItem =>
       it &&
       typeof it.id === "string" &&
@@ -56,24 +56,133 @@ function validatePinnedArray(data: unknown): RecentItem[] | null {
       typeof it.path === "string" &&
       typeof it.ts === "number",
   );
+  if (import.meta.env.DEV && filtered.length !== data.length) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      `[pinned] discarded ${data.length - filtered.length} invalid entrie(s) of ${data.length}`,
+    );
+  }
+  return filtered;
+}
+
+/**
+ * Deferred flag: when storage is corrupted during module init, we cannot call
+ * `setSyncState` yet (syncState is declared below). The flag is consumed once
+ * the singleton finishes booting to surface the degraded state to the badge.
+ */
+let pendingCorruptionError = false;
+
+type ParseOutcome =
+  | { kind: "ok"; items: RecentItem[]; migrated: boolean }
+  | { kind: "corrupt" } // unparseable JSON or schema fail → safe to remove
+  | { kind: "future" }; // newer envelope version → preserve untouched
+
+/**
+ * Defensively parse a raw localStorage string into a validated pinned array.
+ * Distinguishes "corrupt" (remove the key) from "future" (preserve so a newer
+ * tab/build can still own the data).
+ */
+function parseRawPinned(raw: string, contextKey: string): ParseOutcome {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    if (import.meta.env.DEV) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `[pinned] corrupt JSON in ${contextKey}: ${raw.slice(0, 80)}…`,
+        err,
+      );
+    }
+    return { kind: "corrupt" };
+  }
+  // Detect future-version envelope explicitly so we don't delete it.
+  if (
+    parsed &&
+    typeof parsed === "object" &&
+    !Array.isArray(parsed) &&
+    "v" in parsed &&
+    "data" in parsed
+  ) {
+    const env = parsed as { v?: unknown };
+    if (typeof env.v === "number" && env.v > 1) {
+      return { kind: "future" };
+    }
+  }
+  const result = unwrapEnvelope("pinnedSearches", parsed, validatePinnedArray);
+  if (!result) return { kind: "corrupt" };
+  return { kind: "ok", items: result.data, migrated: result.migrated };
+}
+
+function migrateFromLegacyKeys(): RecentItem[] | null {
+  if (typeof window === "undefined") return null;
+  for (const legacyKey of LEGACY_KEYS.pinnedSearches) {
+    let rawLegacy: string | null = null;
+    try {
+      rawLegacy = window.localStorage.getItem(legacyKey);
+    } catch {
+      continue;
+    }
+    if (!rawLegacy) continue;
+    const outcome = parseRawPinned(rawLegacy, legacyKey);
+    if (outcome.kind === "future") {
+      // Don't touch — let the newer build keep ownership.
+      continue;
+    }
+    if (outcome.kind === "corrupt") {
+      try {
+        window.localStorage.removeItem(legacyKey);
+      } catch {
+        // ignore
+      }
+      continue;
+    }
+    if (import.meta.env.DEV) {
+      // eslint-disable-next-line no-console
+      console.debug("[pinned] migrated from legacy key", legacyKey, outcome.items.length);
+    }
+    writeStorage(outcome.items);
+    try {
+      window.localStorage.removeItem(legacyKey);
+    } catch {
+      // ignore
+    }
+    return outcome.items;
+  }
+  return null;
 }
 
 function readStorage(): RecentItem[] {
   if (typeof window === "undefined") return [];
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    const result = unwrapEnvelope("pinnedSearches", parsed, validatePinnedArray);
-    if (!result) return [];
-    if (result.migrated) {
-      // Upgrade legacy payload to envelope format on first read.
-      writeStorage(result.data);
-    }
-    return result.data;
+    raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
     return [];
   }
+  if (!raw) {
+    const migrated = migrateFromLegacyKeys();
+    return migrated ?? [];
+  }
+  const outcome = parseRawPinned(raw, STORAGE_KEY);
+  if (outcome.kind === "future") {
+    // Forward-compat: another tab/build owns this payload — leave it alone and
+    // surface an empty list locally without raising an error.
+    return [];
+  }
+  if (outcome.kind === "corrupt") {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    pendingCorruptionError = true;
+    return [];
+  }
+  if (outcome.migrated) {
+    writeStorage(outcome.items);
+  }
+  return outcome.items;
 }
 
 function writeStorage(items: RecentItem[]): boolean {
@@ -100,11 +209,12 @@ let pinnedState: RecentItem[] = readStorage();
 const subscribers = new Set<() => void>();
 
 let syncState: SyncState = {
-  status: "local_only",
+  status: pendingCorruptionError ? "error" : "local_only",
   lastSyncedAt: null,
-  lastSyncSource: null,
+  lastSyncSource: pendingCorruptionError ? "local" : null,
   tick: 0,
 };
+pendingCorruptionError = false;
 const syncSubscribers = new Set<() => void>();
 
 // In-memory removal buffer (session-scoped, not persisted).
@@ -165,6 +275,12 @@ function itemsEqual(a: RecentItem[], b: RecentItem[]) {
 
 function refreshFromStorage(source: Exclude<PinnedSyncSource, "local" | null> = "poll") {
   const next = readStorage();
+  // If readStorage encountered corrupt data it already cleared the key and
+  // raised the deferred flag — surface it via the sync badge.
+  if (pendingCorruptionError) {
+    pendingCorruptionError = false;
+    setSyncState({ status: "error", lastSyncSource: "local" });
+  }
   if (itemsEqual(next, pinnedState)) return;
   pinnedState = next;
   notify();
@@ -268,6 +384,18 @@ if (typeof window !== "undefined") {
   window.addEventListener("storage", (e: StorageEvent) => {
     if (e.key !== STORAGE_KEY) return;
     if (e.storageArea && e.storageArea !== window.localStorage) return;
+    // Defensive peek: if the new value is non-null but unparseable, preserve
+    // current state and only flip the badge to "error" — don't blow away
+    // good local state because another tab wrote garbage.
+    if (e.newValue !== null && e.newValue !== "") {
+      const outcome = parseRawPinned(e.newValue, `${STORAGE_KEY} (storage-event)`);
+      if (outcome.kind === "corrupt") {
+        setSyncState({ status: "error", lastSyncSource: "storage-event" });
+        return;
+      }
+      // "future" or "ok" → fall through to refreshFromStorage which re-reads
+      // and will treat future as empty without removing the key.
+    }
     refreshFromStorage("storage-event");
   });
   // When the tab returns to the foreground, refresh immediately so the user
