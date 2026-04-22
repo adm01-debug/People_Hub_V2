@@ -67,18 +67,46 @@ export function RealtimeStatusDot() {
     return score(a) - score(b);
   });
 
+  // Maior contagem de tentativas entre os canais (para badge no header)
+  const maxAttempts = channels.reduce(
+    (acc, c) => (c.attempts > acc ? c.attempts : acc),
+    0,
+  );
+  const maxAttemptsCap = channels.reduce(
+    (acc, c) => (c.maxAttempts > acc ? c.maxAttempts : acc),
+    10,
+  );
+  const showAttempts = status === "reconnecting" && maxAttempts > 0;
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span
+          className="inline-flex items-center gap-1.5 shrink-0"
+          aria-label={
+            showAttempts
+              ? `Conexão realtime: ${label} (tentativa ${maxAttempts}/${maxAttemptsCap})`
+              : `Conexão realtime: ${label}`
+          }
           role="status"
-          aria-label={`Conexão realtime: ${label}`}
-          className={cn(
-            "inline-block h-2 w-2 rounded-full shrink-0",
-            color,
-            pulse && "animate-pulse",
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "inline-block h-2 w-2 rounded-full",
+              color,
+              pulse && "animate-pulse",
+            )}
+          />
+          {showAttempts && (
+            <span
+              aria-hidden="true"
+              className="text-[10px] font-mono font-medium tabular-nums text-warning leading-none"
+            >
+              {maxAttempts}/{maxAttemptsCap}
+            </span>
           )}
-        />
+        </span>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="max-w-sm">
         <p className="font-medium">{label}</p>
