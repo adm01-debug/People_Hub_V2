@@ -27,6 +27,8 @@ import {
 import { useSecurityAuditLog, type SecurityAuditEntry } from "@/hooks/useSecurityAuditLog";
 import { diffAuditPayload, formatAuditValue, isKnownLabel, type AuditChange } from "@/lib/auditDiff";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { useViewPreferences } from "@/hooks/useViewPreferences";
+import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
 import { cn } from "@/lib/utils";
 
 const ACTION_META: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
