@@ -142,6 +142,7 @@ function SortableShortcutCard({ item, onUnpin }: SortableShortcutCardProps) {
 
 export function PinnedShortcuts() {
   const { items, unpin, reorder } = usePinnedSearches();
+  const sync = usePinnedSearchesSyncStatus();
   const announce = useAnnounce();
 
   const sensors = useSensors(
