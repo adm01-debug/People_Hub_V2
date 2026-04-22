@@ -20,7 +20,7 @@ export function useSecurityAlertSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { announce } = useAnnounce();
+  const announce = useAnnounce();
 
   const load = useCallback(async () => {
     setLoading(true);
