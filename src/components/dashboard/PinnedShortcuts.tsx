@@ -58,6 +58,12 @@ interface SortableShortcutCardProps {
   fallbackActive: boolean;
   onHandleActivate: (handleId: string) => void;
   onHandleRelease: (handleId: string) => void;
+  /** Posição final (1-based) onde o card cairia se o usuário soltasse agora. null quando não está sendo arrastado. */
+  previewPosition: number | null;
+  /** True se este card é o alvo atual de drop (irá receber o card arrastado). */
+  isDropTarget: boolean;
+  /** True se algum drag está ativo (qualquer card). */
+  isAnyDragging: boolean;
 }
 
 function SortableShortcutCard({
@@ -70,6 +76,9 @@ function SortableShortcutCard({
   fallbackActive,
   onHandleActivate,
   onHandleRelease,
+  previewPosition,
+  isDropTarget,
+  isAnyDragging,
 }: SortableShortcutCardProps) {
   const sortableId = `${item.kind}:${item.id}`;
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -82,7 +91,8 @@ function SortableShortcutCard({
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
+    opacity: isDragging ? 0.4 : 1,
+    zIndex: isDragging ? 10 : undefined,
   };
 
   return (
