@@ -134,10 +134,15 @@ const matchesDateRange = (
   if (range === "custom") {
     const from = parseLocalDate(customFrom);
     const to = parseLocalDate(customTo);
-    if (from && ts < from.getTime()) return false;
+    // Recorte inclusivo no fuso LOCAL: `from` cobre a partir das 00:00:00.000
+    // e `to` cobre até 23:59:59.999, evitando excluir itens do mesmo dia que
+    // foram criados após a meia-noite ou perto da virada do dia seguinte.
+    if (from) {
+      const start = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 0, 0, 0, 0).getTime();
+      if (ts < start) return false;
+    }
     if (to) {
-      // include the entire "to" day
-      const end = to.getTime() + 24 * 60 * 60 * 1000 - 1;
+      const end = new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23, 59, 59, 999).getTime();
       if (ts > end) return false;
     }
     return true;
