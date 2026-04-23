@@ -272,8 +272,17 @@ export default function Notificacoes() {
     }
   };
 
-  const renderCountBadge = (count: number) =>
-    count > 0 ? (
+  const renderCountBadge = (count: number) => {
+    if (loading) {
+      return (
+        <Skeleton
+          className="ml-1.5 h-5 w-6 rounded-full"
+          aria-hidden="true"
+          data-testid="unread-badge-skeleton"
+        />
+      );
+    }
+    return count > 0 ? (
       <Badge
         variant="secondary"
         className="ml-1.5 h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
@@ -282,13 +291,16 @@ export default function Notificacoes() {
         {count}
       </Badge>
     ) : null;
+  };
 
   const unreadOnlyDescId = "unread-only-description";
-  const unreadOnlyCountText = unreadOnly
-    ? unreadCountInScope === 0
-      ? "Nenhuma notificação não lida no escopo atual"
-      : `${unreadCountInScope} ${unreadCountInScope === 1 ? "notificação não lida" : "notificações não lidas"} no escopo atual`
-    : "Filtro desativado — mostrando todas as notificações";
+  const unreadOnlyCountText = loading
+    ? "Carregando notificações…"
+    : unreadOnly
+      ? unreadCountInScope === 0
+        ? "Nenhuma notificação não lida no escopo atual"
+        : `${unreadCountInScope} ${unreadCountInScope === 1 ? "notificação não lida" : "notificações não lidas"} no escopo atual`
+      : "Filtro desativado — mostrando todas as notificações";
 
   return (
     <AppLayout>
