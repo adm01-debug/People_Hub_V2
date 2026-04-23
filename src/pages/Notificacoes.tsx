@@ -273,6 +273,21 @@ export default function Notificacoes() {
     }
   };
 
+  const visibleUnread = useMemo(() => filtered.filter((n) => !n.read), [filtered]);
+  const hasFiltersActive =
+    category !== "all" || unreadOnly || dateRange !== "all" || normalizedQuery.length > 0;
+
+  const handleMarkVisibleAsRead = async () => {
+    if (visibleUnread.length === 0) return;
+    const ids = visibleUnread.map((n) => n.id);
+    await Promise.all(ids.map((id) => markAsRead(id)));
+    announce(
+      visibleUnread.length === 1
+        ? "1 notificação marcada como lida"
+        : `${visibleUnread.length} notificações marcadas como lidas`,
+    );
+  };
+
   const renderCountBadge = (count: number) => {
     if (loading) {
       return (
