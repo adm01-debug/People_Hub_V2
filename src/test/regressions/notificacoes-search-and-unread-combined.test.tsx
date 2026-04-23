@@ -108,11 +108,6 @@ describe("Notificacoes — busca e Switch 'Apenas não lidas' aplicados em conju
     const search = screen.getByLabelText(/Buscar notificações/i);
     await user.type(search, "alpha");
 
-    // eslint-disable-next-line no-console
-    console.log("DEBUG tab text:", screen.getByRole("tab", { name: /^Todas/ }).textContent, "aria:", screen.getByRole("tab", { name: /^Todas/ }).getAttribute("aria-label"));
-    // eslint-disable-next-line no-console
-    console.log("DEBUG input value:", (screen.getByLabelText(/Buscar notificações/i) as HTMLInputElement).value);
-
     expect(tabCount(/^Todas/)).toBe(3);
     expect(tabCount(/^Feedback/)).toBe(2);
     expect(tabCount(/^1:1/)).toBe(0); // n3 não tem "alpha"
