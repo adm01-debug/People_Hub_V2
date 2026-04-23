@@ -2,7 +2,9 @@ import "../mocks/supabase";
 import "../mocks/auth";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { waitFor } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
+import { MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
 
 import { renderWithProviders } from "../utils/renderWithProviders";
 
