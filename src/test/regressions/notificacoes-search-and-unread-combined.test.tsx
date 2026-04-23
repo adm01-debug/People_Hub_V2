@@ -87,9 +87,9 @@ function renderPage() {
 
 function tabCount(tabName: RegExp): number {
   const tab = screen.getByRole("tab", { name: tabName });
-  // O badge é aria-hidden, mas o número visível faz parte do conteúdo do tab
-  const text = tab.textContent ?? "";
-  const match = text.match(/(\d+)/);
+  // Conta a partir do aria-label que tem o padrão "... — N notificações"
+  const aria = tab.getAttribute("aria-label") ?? "";
+  const match = aria.match(/(\d+)\s+notifica/);
   return match ? Number(match[1]) : 0;
 }
 
