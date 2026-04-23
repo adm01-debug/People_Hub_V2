@@ -197,11 +197,12 @@ describe.each(SPLAT_MODULES)(
         );
       });
 
-      // "../detail" sobe um nível a partir do match (.../abc-123/edit) e
-      // navega para /<module>/abc-123/detail.
+      // ".." em rota com `path=":id/edit"` sobe na hierarquia DE ROTAS
+      // (não por segmento de URL): com v7_relativeSplatPath o "up" pousa
+      // no match do pai (/<module>) — comportamento estável e previsível.
       expect(
         getByTestId(`resolved-${moduleName}-edit-up`).dataset.resolved,
-      ).toBe(`/${moduleName}/abc-123/detail`);
+      ).toBe(`/${moduleName}/detail`);
       expect(
         getByTestId(`resolved-${moduleName}-edit-rel`).dataset.resolved,
       ).toBe(`/${moduleName}/abc-123/edit/extra`);
