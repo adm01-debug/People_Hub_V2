@@ -179,6 +179,14 @@ export default function Clima() {
 
       <SurveyForm open={createOpen} onOpenChange={setCreateOpen} onSubmit={createSurvey} />
 
+      <SurveyForm
+        open={!!editingSurveyMeta}
+        onOpenChange={(o) => !o && setEditingSurveyMeta(null)}
+        survey={editingSurveyMeta}
+        onSubmit={createSurvey}
+        onUpdate={updateSurvey}
+      />
+
       {editingSurvey && (
         <QuestionEditor
           open={!!editingSurvey}
