@@ -490,6 +490,16 @@ export default function Notificacoes() {
                   </Badge>
                 )}
               </div>
+              <NativeSelect
+                value={sort}
+                onValueChange={(v) => setSort(v as SortOrder)}
+                aria-label="Ordenar notificações"
+                triggerClassName="h-9 w-[160px]"
+                options={[
+                  { value: "newest", label: "Mais recentes" },
+                  { value: "oldest", label: "Mais antigas" },
+                ]}
+              />
               {dateRange === "custom" && (
                 <div className="flex items-center gap-2 flex-wrap">
                   <DatePicker
