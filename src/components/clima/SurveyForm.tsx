@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { toLocalDateString } from "@/lib/dates";
+import { useEffect, useState } from "react";
+import { parseLocalDate, toLocalDateString } from "@/lib/dates";
+import { compareSurveyDates } from "@/lib/surveyDates";
+import { logger } from "@/lib/logger";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,19 +10,48 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { DatePicker } from "@/components/ui/date-picker";
 
+interface SurveySeed {
+  id: string;
+  name: string;
+  description: string | null;
+  start_date: string;
+  end_date: string;
+  is_anonymous: boolean;
+}
+
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  /**
+   * Quando presente, o formulário entra em modo "edição": prefilla os
+   * campos com a pesquisa salva e roda `compareSurveyDates` no abrir
+   * pra detectar drift de fuso entre o que está no banco e o que o
+   * `parseLocalDate`/`toLocalDateString` recalculam. Drift é logado via
+   * `logger.warn` (sem bloquear o usuário) e fica visível no console
+   * pra investigação.
+   */
+  survey?: SurveySeed | null;
   onSubmit: (data: {
     name: string;
     description?: string;
     start_date: string;
     end_date: string;
     is_anonymous: boolean;
-  }) => Promise<any>;
+  }) => Promise<unknown>;
+  onUpdate?: (
+    id: string,
+    data: {
+      name: string;
+      description?: string;
+      start_date: string;
+      end_date: string;
+      is_anonymous: boolean;
+    },
+  ) => Promise<unknown>;
 }
 
-export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
+export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: Props) {
+  const isEdit = !!survey;
   const today = new Date();
   const in30 = new Date(Date.now() + 30 * 86400000);
   const [name, setName] = useState("");
@@ -30,22 +61,67 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
   const [isAnon, setIsAnon] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  // Carrega o seed quando abrir em modo edição. Roda a checagem de drift
+  // de datas (silenciosa: só logger.warn) imediatamente após o parse —
+  // antes do usuário interagir — pra capturar regressões em
+  // parseLocalDate/toLocalDateString sem assustar o usuário.
+  useEffect(() => {
+    if (!open) return;
+    if (survey) {
+      setName(survey.name ?? "");
+      setDescription(survey.description ?? "");
+      const parsedStart = parseLocalDate(survey.start_date) ?? undefined;
+      const parsedEnd = parseLocalDate(survey.end_date) ?? undefined;
+      setStartDate(parsedStart);
+      setEndDate(parsedEnd);
+      setIsAnon(!!survey.is_anonymous);
+
+      const validation = compareSurveyDates(
+        { start_date: survey.start_date, end_date: survey.end_date },
+        { startDate: parsedStart, endDate: parsedEnd },
+      );
+      if (!validation.ok) {
+        logger.warn(
+          "[clima] survey date drift on edit open — round-trip não bateu",
+          {
+            surveyId: survey.id,
+            diffs: validation.diffs,
+          },
+        );
+      }
+    } else {
+      // Modo criação: zera o estado.
+      setName("");
+      setDescription("");
+      setStartDate(today);
+      setEndDate(in30);
+      setIsAnon(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, survey?.id]);
+
   const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !startDate || !endDate || dateRangeInvalid) return;
     setSaving(true);
-    const res = await onSubmit({
+    const payload = {
       name: name.trim(),
       description: description.trim() || undefined,
       start_date: toLocalDateString(startDate),
       end_date: toLocalDateString(endDate),
       is_anonymous: isAnon,
-    });
+    };
+    const res = isEdit && survey && onUpdate
+      ? await onUpdate(survey.id, payload)
+      : await onSubmit(payload);
     setSaving(false);
     if (res) {
-      setName(""); setDescription("");
+      if (!isEdit) {
+        setName("");
+        setDescription("");
+      }
       onOpenChange(false);
     }
   };
@@ -54,8 +130,12 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Nova pesquisa de clima</DialogTitle>
-          <DialogDescription>Crie um rascunho. Adicione perguntas e ative quando estiver pronto.</DialogDescription>
+          <DialogTitle>{isEdit ? "Editar pesquisa" : "Nova pesquisa de clima"}</DialogTitle>
+          <DialogDescription>
+            {isEdit
+              ? "Ajuste os dados da pesquisa. As datas são preservadas no fuso local."
+              : "Crie um rascunho. Adicione perguntas e ative quando estiver pronto."}
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -98,7 +178,9 @@ export function SurveyForm({ open, onOpenChange, onSubmit }: Props) {
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={saving || dateRangeInvalid}>{saving ? "Criando..." : "Criar rascunho"}</Button>
+            <Button type="submit" disabled={saving || dateRangeInvalid}>
+              {saving ? (isEdit ? "Salvando..." : "Criando...") : isEdit ? "Salvar alterações" : "Criar rascunho"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
