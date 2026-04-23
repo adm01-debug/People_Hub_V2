@@ -283,6 +283,13 @@ export default function Notificacoes() {
       </Badge>
     ) : null;
 
+  const unreadOnlyDescId = "unread-only-description";
+  const unreadOnlyCountText = unreadOnly
+    ? unreadCountInScope === 0
+      ? "Nenhuma notificação não lida no escopo atual"
+      : `${unreadCountInScope} ${unreadCountInScope === 1 ? "notificação não lida" : "notificações não lidas"} no escopo atual`
+    : "Filtro desativado — mostrando todas as notificações";
+
   return (
     <AppLayout>
       <div className="space-y-6">
