@@ -206,7 +206,7 @@ export default function Notificacoes() {
     const from = parseLocalDate(customFrom);
     const to = parseLocalDate(customTo);
     return !!(from && to && from.getTime() > to.getTime());
-  }, [dateRange, effectiveFrom, effectiveTo]);
+  }, [dateRange, customFrom, customTo]);
 
   // Persistência local: quando o intervalo custom está inválido (De > Até),
   // gravamos `null` em from/to para evitar restaurar um estado quebrado num
