@@ -71,6 +71,12 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
     }
   }, [open, training]);
 
+  // Compara dia LOCAL (00:00) — alinhado com TrainingCard.isOverdue, garantindo
+  // que o aviso aparece exatamente quando o badge vermelho vai aparecer no card.
+  const todayLocal = new Date();
+  todayLocal.setHours(0, 0, 0, 0);
+  const dueIsOverdue = !!dueDate && dueDate.getTime() < todayLocal.getTime();
+
   const submit = async () => {
     if (!title.trim()) return;
     setSubmitting(true);
