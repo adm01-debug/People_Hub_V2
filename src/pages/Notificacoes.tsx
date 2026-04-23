@@ -362,6 +362,31 @@ export default function Notificacoes() {
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            {hasFiltersActive && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setCategory(DEFAULT_FILTERS.category);
+                  setUnreadOnly(DEFAULT_FILTERS.unreadOnly);
+                  setDateRange(DEFAULT_FILTERS.dateRange);
+                  setCustomFrom(DEFAULT_FILTERS.customFrom);
+                  setCustomTo(DEFAULT_FILTERS.customTo);
+                  setQuery(DEFAULT_FILTERS.query);
+                  // Atualiza localStorage imediatamente para refletir o reset,
+                  // sem aguardar o efeito de persistência rodar no próximo tick.
+                  try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_FILTERS));
+                  } catch {
+                    // ignore
+                  }
+                  announce("Filtros limpos");
+                }}
+                aria-label="Limpar todos os filtros"
+              >
+                Limpar filtros
+              </Button>
+            )}
             {hasFiltersActive && visibleUnread.length > 0 && (
               <Button
                 variant="outline"
