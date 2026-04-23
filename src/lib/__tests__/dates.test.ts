@@ -201,3 +201,94 @@ describe("formatLocalDateBR — casos canônicos", () => {
     expect(formatLocalDateBR("xyz", undefined, "N/A")).toBe("N/A");
   });
 });
+
+/**
+ * Cobertura ampliada: comportamento de `formatLocalDateBR` em entradas que
+ * produzem internamente `Date` inválida (`new Date(NaN)` equivalente) ou
+ * strings "vazias" em variações sutis (espaços, tab, newline).
+ *
+ * Contrato esperado: NUNCA lançar, sempre devolver o `fallback` (default "—"
+ * ou o customizado), nunca devolver "Invalid Date" nem string vazia.
+ */
+describe("formatLocalDateBR — string vazia e Date inválida", () => {
+  describe("variações de string vazia", () => {
+    it.each([
+      ["string vazia pura", ""],
+      ["único espaço", " "],
+      ["múltiplos espaços", "     "],
+      ["tab", "\t"],
+      ["newline", "\n"],
+      ["mistura de whitespace", " \t\n "],
+    ])("retorna fallback '—' para %s", (_label, input) => {
+      expect(formatLocalDateBR(input)).toBe("—");
+    });
+
+    it("respeita fallback custom para string vazia", () => {
+      expect(formatLocalDateBR("", undefined, "—sem data—")).toBe("—sem data—");
+    });
+
+    it("respeita fallback custom para whitespace-only", () => {
+      expect(formatLocalDateBR("   ", undefined, "N/D")).toBe("N/D");
+    });
+
+    it("fallback vazio explícito é respeitado (string vazia retorna string vazia)", () => {
+      // Caso de borda: o consumidor pode QUERER string vazia como fallback
+      // (ex.: pra concatenar sem placeholder). O helper não deve forçar "—".
+      expect(formatLocalDateBR("", undefined, "")).toBe("");
+    });
+  });
+
+  describe("strings que produzem Date inválida (NaN)", () => {
+    it.each([
+      ["letras puras", "not-a-date"],
+      ["alfanumérico misturado", "abcd-ef-gh"],
+      ["mês 13 com sufixo T (rejeitado pelo construtor)", "2026-13-22"],
+      ["mês 00 com sufixo T (rejeitado pelo construtor)", "2026-00-22"],
+      ["formato BR cru (não-ISO)", "22-04-2026"],
+      ["data com lixo no fim", "2026-04-22-foobar"],
+      ["string aleatória", "🚀💥"],
+      ["número como string longa", "999999999999999999"],
+    ])("retorna fallback '—' para %s", (_label, input) => {
+      expect(formatLocalDateBR(input)).toBe("—");
+    });
+
+    it("respeita fallback custom para entrada inválida", () => {
+      expect(formatLocalDateBR("not-a-date", undefined, "Inválido")).toBe(
+        "Inválido"
+      );
+    });
+
+    it("não lança ao receber options + entrada inválida", () => {
+      expect(() =>
+        formatLocalDateBR("not-a-date", { day: "2-digit", month: "long" })
+      ).not.toThrow();
+      expect(
+        formatLocalDateBR("not-a-date", { day: "2-digit", month: "long" })
+      ).toBe("—");
+    });
+
+    it("nunca devolve a string literal 'Invalid Date'", () => {
+      const inputs = ["not-a-date", "2026-13-22", "🚀", "", " "];
+      for (const input of inputs) {
+        const out = formatLocalDateBR(input);
+        expect(out).not.toBe("Invalid Date");
+        expect(out.toLowerCase()).not.toContain("invalid");
+      }
+    });
+  });
+
+  describe("simulação direta de Date inválida no caminho interno", () => {
+    it("documenta que `new Date(NaN)` é o estado que parseLocalDate detecta e neutraliza", () => {
+      // O helper não recebe `Date` direto, mas internamente usa `new Date(value)`.
+      // Confirmamos o invariante: `Number.isNaN(new Date(NaN).getTime())` é true,
+      // e é exatamente isso que `parseLocalDate` checa antes de retornar null.
+      const invalid = new Date(NaN);
+      expect(Number.isNaN(invalid.getTime())).toBe(true);
+
+      // Strings que internamente viram `new Date(NaN)` caem no fallback.
+      // Ex.: "not-a-date" não casa o regex date-only, vai pro construtor,
+      // vira NaN, e `parseLocalDate` retorna null → fallback "—".
+      expect(formatLocalDateBR("not-a-date")).toBe("—");
+    });
+  });
+});
