@@ -420,15 +420,28 @@ export default function Notificacoes() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <EmptyState
-              icon={Bell}
-              title={notifications.length === 0 ? "Tudo em dia ✨" : "Nenhuma notificação encontrada"}
-              description={
-                notifications.length === 0
-                  ? "Você verá aqui novos feedbacks, avaliações e atualizações."
-                  : "Tente ajustar os filtros ou a busca."
-              }
-            />
+            unreadOnly && notifications.some((n) => !n.read === false || true) && notifications.length > 0 ? (
+              <EmptyState
+                icon={MailOpen}
+                title="Nenhuma notificação não lida"
+                description="Você está em dia com as não lidas no escopo atual. Limpe o filtro para ver todas."
+                cta="Limpar filtro 'Apenas não lidas'"
+                onAction={() => {
+                  setUnreadOnly(false);
+                  announce("Filtro 'Apenas não lidas' removido");
+                }}
+              />
+            ) : (
+              <EmptyState
+                icon={Bell}
+                title={notifications.length === 0 ? "Tudo em dia ✨" : "Nenhuma notificação encontrada"}
+                description={
+                  notifications.length === 0
+                    ? "Você verá aqui novos feedbacks, avaliações e atualizações."
+                    : "Tente ajustar os filtros ou a busca."
+                }
+              />
+            )
           ) : (
             <ul className="divide-y">
               {filtered.map((n) => {
