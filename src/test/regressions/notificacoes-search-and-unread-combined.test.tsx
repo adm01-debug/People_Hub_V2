@@ -39,7 +39,7 @@ const FIXTURE: AppNotification[] = [
     user_id: "u1",
     type: "one_on_one",
     title: "Reunião agendada",
-    message: "Sem alpha aqui",
+    message: "Sem palavra aqui",
     link: null,
     read: false,
     created_at: new Date().toISOString(),
