@@ -2,11 +2,11 @@ import "../mocks/supabase";
 import "../mocks/auth";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, waitFor } from "@testing-library/react";
-import { MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
+import { waitFor } from "@testing-library/react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { renderWithProviders } from "../utils/renderWithProviders";
+import { renderWithTestRouter } from "../utils/testRouter";
 
 import Dashboard from "@/pages/Dashboard";
 import Metas from "@/pages/Metas";
