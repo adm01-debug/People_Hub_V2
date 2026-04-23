@@ -273,6 +273,21 @@ export default function Notificacoes() {
     }
   };
 
+  const visibleUnread = useMemo(() => filtered.filter((n) => !n.read), [filtered]);
+  const hasFiltersActive =
+    category !== "all" || unreadOnly || dateRange !== "all" || normalizedQuery.length > 0;
+
+  const handleMarkVisibleAsRead = async () => {
+    if (visibleUnread.length === 0) return;
+    const ids = visibleUnread.map((n) => n.id);
+    await Promise.all(ids.map((id) => markAsRead(id)));
+    announce(
+      visibleUnread.length === 1
+        ? "1 notificação marcada como lida"
+        : `${visibleUnread.length} notificações marcadas como lidas`,
+    );
+  };
+
   const renderCountBadge = (count: number) => {
     if (loading) {
       return (
@@ -320,11 +335,35 @@ export default function Notificacoes() {
               </p>
             )}
           </div>
-          {unreadCount > 0 && (
-            <Button variant="outline" size="sm" onClick={() => markAllAsRead()}>
-              <CheckCheck className="h-4 w-4 mr-2" /> Marcar todas como lidas
-            </Button>
-          )}
+          <div className="flex items-center gap-2 flex-wrap">
+            {hasFiltersActive && visibleUnread.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleMarkVisibleAsRead}
+                aria-label={`Marcar ${visibleUnread.length} ${visibleUnread.length === 1 ? "notificação visível" : "notificações visíveis"} como lida(s)`}
+              >
+                <CheckCheck className="h-4 w-4 mr-2" />
+                Marcar visíveis ({visibleUnread.length})
+              </Button>
+            )}
+            {unreadCount > 0 && (
+              <Button
+                variant={hasFiltersActive ? "ghost" : "outline"}
+                size="sm"
+                onClick={async () => {
+                  await markAllAsRead();
+                  announce(
+                    unreadCount === 1
+                      ? "1 notificação marcada como lida"
+                      : `${unreadCount} notificações marcadas como lidas`,
+                  );
+                }}
+              >
+                <CheckCheck className="h-4 w-4 mr-2" /> Marcar todas como lidas
+              </Button>
+            )}
+          </div>
         </div>
 
         <Card className="p-4 space-y-4">
@@ -520,7 +559,7 @@ export default function Notificacoes() {
                     <button
                       type="button"
                       onClick={(event) => handleToggleRead(event, n)}
-                      className="flex w-14 shrink-0 items-start justify-center px-3 py-4 text-muted-foreground transition-opacity hover:bg-muted/60 hover:text-foreground focus:bg-muted/60 focus:text-foreground md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
+                      className="flex w-14 shrink-0 items-start justify-center px-3 py-4 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus:bg-muted/60 focus:text-foreground"
                       aria-label={n.read ? "Marcar como não lida" : "Marcar como lida"}
                     >
                       {n.read ? <Mail className="h-4 w-4" aria-hidden="true" /> : <MailOpen className="h-4 w-4" aria-hidden="true" />}
