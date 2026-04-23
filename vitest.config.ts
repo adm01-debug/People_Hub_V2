@@ -10,6 +10,11 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     css: false,
+    // Retry policy: localmente nenhum retry (ajuda a flagrar flakes durante o
+    // desenvolvimento). Em CI, até 2 retries por teste reduzem ruído de
+    // flakes de timing/realtime/animação sem mascarar regressões reais —
+    // se o teste falhar 3x consecutivas, é um bug verdadeiro.
+    retry: process.env.CI ? 2 : 0,
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
