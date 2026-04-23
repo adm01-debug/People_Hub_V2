@@ -12,9 +12,11 @@ interface Props {
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (o: boolean) => void;
+  /** Pre-fill the plan owner; defaults to the current user inside `createPlan`. */
+  defaultEmployeeId?: string;
 }
 
-export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange }: Props) {
+export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange, defaultEmployeeId }: Props) {
   const { createPlan } = usePDIMutations();
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
@@ -36,6 +38,7 @@ export function PDIPlanForm({ trigger, open: controlledOpen, onOpenChange }: Pro
       focus_area: focus,
       start_date: toLocalDateString(start),
       end_date: toLocalDateString(end),
+      employee_id: defaultEmployeeId,
     });
     setSaving(false);
     if (ok) {
