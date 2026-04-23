@@ -442,19 +442,36 @@ export default function Notificacoes() {
               />
             </div>
             <div className="flex items-center gap-3 shrink-0 flex-wrap">
-              <NativeSelect
-                value={dateRange}
-                onValueChange={(v) => setDateRange(v as DateRange)}
-                aria-label="Filtrar por período"
-                triggerClassName="h-9 w-[180px]"
-                options={[
-                  { value: "all", label: "Todo período" },
-                  { value: "7d", label: "Últimos 7 dias" },
-                  { value: "30d", label: "Últimos 30 dias" },
-                  { value: "90d", label: "Últimos 90 dias" },
-                  { value: "custom", label: "Personalizado" },
-                ]}
-              />
+              <div className="flex items-center gap-2">
+                <NativeSelect
+                  value={dateRange}
+                  onValueChange={(v) => setDateRange(v as DateRange)}
+                  aria-label="Filtrar por período"
+                  triggerClassName="h-9 w-[180px]"
+                  options={[
+                    { value: "all", label: "Todo período" },
+                    { value: "7d", label: "Últimos 7 dias" },
+                    { value: "30d", label: "Últimos 30 dias" },
+                    { value: "90d", label: "Últimos 90 dias" },
+                    { value: "custom", label: "Personalizado" },
+                  ]}
+                />
+                {loading ? (
+                  <Skeleton className="h-5 w-8 rounded-full" aria-hidden="true" />
+                ) : (
+                  <Badge
+                    variant="secondary"
+                    className="h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
+                    aria-label={
+                      unreadOnly
+                        ? `${rangeCount} ${rangeCount === 1 ? "notificação não lida" : "notificações não lidas"} no período`
+                        : `${rangeCount} ${rangeCount === 1 ? "notificação" : "notificações"} no período`
+                    }
+                  >
+                    {rangeCount}
+                  </Badge>
+                )}
+              </div>
               {dateRange === "custom" && (
                 <div className="flex items-center gap-2 flex-wrap">
                   <DatePicker
