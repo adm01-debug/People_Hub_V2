@@ -482,35 +482,71 @@ export default function Notificacoes() {
               />
             </div>
             <div className="flex items-center gap-3 shrink-0 flex-wrap">
-              <div className="flex items-center gap-2">
-                <NativeSelect
-                  value={dateRange}
-                  onValueChange={(v) => setDateRange(v as DateRange)}
-                  aria-label="Filtrar por período"
-                  triggerClassName="h-9 w-[180px]"
-                  options={[
-                    { value: "all", label: "Todo período" },
-                    { value: "7d", label: "Últimos 7 dias" },
-                    { value: "30d", label: "Últimos 30 dias" },
-                    { value: "90d", label: "Últimos 90 dias" },
-                    { value: "custom", label: "Personalizado" },
-                  ]}
-                />
-                {loading ? (
-                  <Skeleton className="h-5 w-8 rounded-full" aria-hidden="true" />
-                ) : (
-                  <Badge
-                    variant="secondary"
-                    className="h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
-                    aria-label={
-                      unreadOnly
-                        ? `${rangeCount} ${rangeCount === 1 ? "notificação não lida" : "notificações não lidas"} no período`
-                        : `${rangeCount} ${rangeCount === 1 ? "notificação" : "notificações"} no período`
-                    }
-                  >
-                    {rangeCount}
-                  </Badge>
-                )}
+              {/* Período + status agrupados para se manterem alinhados juntos
+                  mesmo em larguras menores (sm/md). */}
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="flex items-center gap-2 shrink-0">
+                  <NativeSelect
+                    value={dateRange}
+                    onValueChange={(v) => setDateRange(v as DateRange)}
+                    aria-label="Filtrar por período"
+                    triggerClassName="h-9 w-[180px]"
+                    options={[
+                      { value: "all", label: "Todo período" },
+                      { value: "7d", label: "Últimos 7 dias" },
+                      { value: "30d", label: "Últimos 30 dias" },
+                      { value: "90d", label: "Últimos 90 dias" },
+                      { value: "custom", label: "Personalizado" },
+                    ]}
+                  />
+                  {loading ? (
+                    <Skeleton className="h-5 w-8 rounded-full" aria-hidden="true" />
+                  ) : (
+                    <Badge
+                      variant="secondary"
+                      className="h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
+                      aria-label={
+                        unreadOnly
+                          ? `${rangeCount} ${rangeCount === 1 ? "notificação não lida" : "notificações não lidas"} no período`
+                          : `${rangeCount} ${rangeCount === 1 ? "notificação" : "notificações"} no período`
+                      }
+                    >
+                      {rangeCount}
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Switch
+                    id="unread-only"
+                    checked={unreadOnly}
+                    onCheckedChange={setUnreadOnly}
+                    aria-label="Apenas não lidas"
+                    aria-describedby={unreadOnlyDescId}
+                  />
+                  <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
+                    Apenas não lidas
+                    {unreadOnly && renderCountBadge(unreadCountInScope)}
+                  </Label>
+                  {unreadOnly && !loading && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          type="button"
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+                          aria-label="Sobre a contagem"
+                        >
+                          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-xs text-xs">
+                        A contagem considera os filtros atuais (busca, categoria e período).
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                  <span id={unreadOnlyDescId} className="sr-only" aria-live="polite">
+                    {unreadOnlyCountText}
+                  </span>
+                </div>
               </div>
               <NativeSelect
                 value={sort}
@@ -555,38 +591,6 @@ export default function Notificacoes() {
                   )}
                 </div>
               )}
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="unread-only"
-                  checked={unreadOnly}
-                  onCheckedChange={setUnreadOnly}
-                  aria-label="Apenas não lidas"
-                  aria-describedby={unreadOnlyDescId}
-                />
-                <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
-                  Apenas não lidas
-                  {unreadOnly && renderCountBadge(unreadCountInScope)}
-                </Label>
-                {unreadOnly && !loading && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
-                        aria-label="Sobre a contagem"
-                      >
-                        <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-xs text-xs">
-                      A contagem considera os filtros atuais (busca, categoria e período).
-                    </TooltipContent>
-                  </Tooltip>
-                )}
-                <span id={unreadOnlyDescId} className="sr-only" aria-live="polite">
-                  {unreadOnlyCountText}
-                </span>
-              </div>
             </div>
           </div>
 
