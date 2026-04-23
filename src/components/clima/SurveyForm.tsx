@@ -60,6 +60,13 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
   const [endDate, setEndDate] = useState<Date | undefined>(in30);
   const [isAnon, setIsAnon] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Marca quando o seed do banco trouxe data calendarialmente inválida
+  // (ex.: corrupção/migração). parseLocalDate retorna null nesses casos;
+  // a UI bloqueia o submit até o usuário escolher uma data válida.
+  const [seedInvalid, setSeedInvalid] = useState<{ start: boolean; end: boolean }>({
+    start: false,
+    end: false,
+  });
 
   // Carrega o seed quando abrir em modo edição. Roda a checagem de drift
   // de datas (silenciosa: só logger.warn) imediatamente após o parse —
