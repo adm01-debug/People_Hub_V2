@@ -402,6 +402,7 @@ export default function Notificacoes() {
                   setCustomFrom(DEFAULT_FILTERS.customFrom);
                   setCustomTo(DEFAULT_FILTERS.customTo);
                   setQuery(DEFAULT_FILTERS.query);
+                  setSort(DEFAULT_FILTERS.sort);
                   // Atualiza localStorage imediatamente para refletir o reset,
                   // sem aguardar o efeito de persistência rodar no próximo tick.
                   try {
