@@ -283,6 +283,13 @@ export default function Notificacoes() {
       </Badge>
     ) : null;
 
+  const unreadOnlyDescId = "unread-only-description";
+  const unreadOnlyCountText = unreadOnly
+    ? unreadCountInScope === 0
+      ? "Nenhuma notificação não lida no escopo atual"
+      : `${unreadCountInScope} ${unreadCountInScope === 1 ? "notificação não lida" : "notificações não lidas"} no escopo atual`
+    : "Filtro desativado — mostrando todas as notificações";
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -360,11 +367,20 @@ export default function Notificacoes() {
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
+                <Switch
+                  id="unread-only"
+                  checked={unreadOnly}
+                  onCheckedChange={setUnreadOnly}
+                  aria-label="Apenas não lidas"
+                  aria-describedby={unreadOnlyDescId}
+                />
                 <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
                   Apenas não lidas
                   {unreadOnly && renderCountBadge(unreadCountInScope)}
                 </Label>
+                <span id={unreadOnlyDescId} className="sr-only" aria-live="polite">
+                  {unreadOnlyCountText}
+                </span>
               </div>
             </div>
           </div>
