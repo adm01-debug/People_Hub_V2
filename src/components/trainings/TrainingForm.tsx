@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Plus, Pencil } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { AlertTriangle, Plus, Pencil } from "lucide-react";
 import type { Training, TrainingType } from "@/hooks/useTrainings";
 import { toLocalDateString, parseLocalDate } from "@/lib/dates";
 
