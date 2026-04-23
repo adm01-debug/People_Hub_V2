@@ -23,10 +23,12 @@ import { parseLocalDate, toLocalDateString } from "@/lib/dates";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
 type DateRange = "7d" | "30d" | "90d" | "custom" | "all";
+type SortOrder = "newest" | "oldest";
 
 const STORAGE_KEY = "notificacoes:filters:v1";
 const VALID_CATEGORIES: Category[] = ["all", "feedback", "oneonone", "evaluation", "other"];
 const VALID_RANGES: DateRange[] = ["7d", "30d", "90d", "custom", "all"];
+const VALID_SORTS: SortOrder[] = ["newest", "oldest"];
 
 type PersistedFilters = {
   category: Category;
@@ -35,6 +37,7 @@ type PersistedFilters = {
   customFrom: string | null;
   customTo: string | null;
   query: string;
+  sort: SortOrder;
 };
 
 const DEFAULT_FILTERS: PersistedFilters = {
@@ -44,6 +47,7 @@ const DEFAULT_FILTERS: PersistedFilters = {
   customFrom: null,
   customTo: null,
   query: "",
+  sort: "newest",
 };
 
 const MAX_QUERY_LENGTH = 200;
@@ -70,6 +74,9 @@ const loadFilters = (): PersistedFilters => {
       customFrom: isValidDateString(parsed.customFrom) ? parsed.customFrom : null,
       customTo: isValidDateString(parsed.customTo) ? parsed.customTo : null,
       query: sanitizeQuery(parsed.query),
+      sort: VALID_SORTS.includes(parsed.sort as SortOrder)
+        ? (parsed.sort as SortOrder)
+        : DEFAULT_FILTERS.sort,
     };
   } catch {
     return DEFAULT_FILTERS;
@@ -86,6 +93,7 @@ const readFiltersFromParams = (
   const fromParam = params.get("from");
   const toParam = params.get("to");
   const queryParam = params.get("q");
+  const sortParam = params.get("sort");
 
   const category = VALID_CATEGORIES.includes(catParam as Category)
     ? (catParam as Category)
@@ -103,8 +111,11 @@ const readFiltersFromParams = (
       ? (isValidDateString(toParam) ? toParam : fallback.customTo)
       : fallback.customTo;
   const query = queryParam !== null ? sanitizeQuery(queryParam) : fallback.query;
+  const sort = VALID_SORTS.includes(sortParam as SortOrder)
+    ? (sortParam as SortOrder)
+    : fallback.sort;
 
-  return { category, unreadOnly, dateRange, customFrom, customTo, query };
+  return { category, unreadOnly, dateRange, customFrom, customTo, query, sort };
 };
 
 const matchesDateRange = (
@@ -169,18 +180,19 @@ export default function Notificacoes() {
   const [dateRange, setDateRange] = useState<DateRange>(initial.dateRange);
   const [customFrom, setCustomFrom] = useState<string | null>(initial.customFrom);
   const [customTo, setCustomTo] = useState<string | null>(initial.customTo);
+  const [sort, setSort] = useState<SortOrder>(initial.sort);
 
   const lastSyncedQueryRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query };
+      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query, sort };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage errors (quota, private mode)
     }
-  }, [category, unreadOnly, dateRange, customFrom, customTo, query]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo, query, sort]);
 
   // Debounce ligeiro do termo de busca para refletir na URL sem poluir histórico
   // a cada tecla; o estado em memória continua reagindo imediatamente.
@@ -192,8 +204,8 @@ export default function Notificacoes() {
 
   // Sync state → URL. Use push for "meaningful" filter changes (categoria,
   // unreadOnly, dateRange) para que voltar/avançar do navegador restaure o
-  // estado anterior. Mudanças na busca (debounced) e nas datas customizadas
-  // continuam usando replace para não poluir o histórico a cada tecla/clique.
+  // estado anterior. Mudanças na busca (debounced), datas customizadas e
+  // ordenação continuam usando replace para não poluir o histórico.
   const prevPushKeyRef = useRef<string | null>(null);
   useEffect(() => {
     const next = new URLSearchParams(searchParams);
@@ -204,6 +216,7 @@ export default function Notificacoes() {
     if (dateRange === "custom" && customTo) next.set("to", customTo); else next.delete("to");
     const trimmedQuery = debouncedQuery.trim();
     if (trimmedQuery) next.set("q", trimmedQuery); else next.delete("q");
+    if (sort !== DEFAULT_FILTERS.sort) next.set("sort", sort); else next.delete("sort");
     const nextStr = next.toString();
     if (nextStr === searchParams.toString()) return;
     if (nextStr === lastSyncedQueryRef.current) return;
@@ -212,7 +225,7 @@ export default function Notificacoes() {
     const isMeaningfulChange = prevPushKeyRef.current !== null && prevPushKeyRef.current !== pushKey;
     prevPushKeyRef.current = pushKey;
     setSearchParams(next, { replace: !isMeaningfulChange });
-  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, searchParams, setSearchParams]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, sort, searchParams, setSearchParams]);
 
   // Sync URL → state (back/forward do navegador). Quando o usuário navega no
   // histórico, `searchParams` muda mas não veio das nossas escritas (o ref
@@ -221,7 +234,7 @@ export default function Notificacoes() {
     const currentStr = searchParams.toString();
     if (currentStr === lastSyncedQueryRef.current) return;
     const fromUrl = readFiltersFromParams(searchParams, {
-      category, unreadOnly, dateRange, customFrom, customTo, query,
+      category, unreadOnly, dateRange, customFrom, customTo, query, sort,
     });
     if (fromUrl.category !== category) setCategory(fromUrl.category);
     if (fromUrl.unreadOnly !== unreadOnly) setUnreadOnly(fromUrl.unreadOnly);
@@ -229,6 +242,7 @@ export default function Notificacoes() {
     if (fromUrl.customFrom !== customFrom) setCustomFrom(fromUrl.customFrom);
     if (fromUrl.customTo !== customTo) setCustomTo(fromUrl.customTo);
     if (fromUrl.query !== query) setQuery(fromUrl.query);
+    if (fromUrl.sort !== sort) setSort(fromUrl.sort);
     lastSyncedQueryRef.current = currentStr;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -286,14 +300,17 @@ export default function Notificacoes() {
   );
 
   const filtered = useMemo(() => {
-    return notifications.filter((n) => {
+    const list = notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
       if (unreadOnly && n.read) return false;
       if (!matchesDateRange(n, dateRange, customFrom, customTo)) return false;
       if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
-  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, customFrom, customTo]);
+    // Ordenação aplicada após o filtro; backend já retorna por created_at desc,
+    // então `newest` é a ordem natural; `oldest` apenas inverte.
+    return sort === "oldest" ? [...list].reverse() : list;
+  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, customFrom, customTo, sort]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
@@ -385,6 +402,7 @@ export default function Notificacoes() {
                   setCustomFrom(DEFAULT_FILTERS.customFrom);
                   setCustomTo(DEFAULT_FILTERS.customTo);
                   setQuery(DEFAULT_FILTERS.query);
+                  setSort(DEFAULT_FILTERS.sort);
                   // Atualiza localStorage imediatamente para refletir o reset,
                   // sem aguardar o efeito de persistência rodar no próximo tick.
                   try {
@@ -472,6 +490,16 @@ export default function Notificacoes() {
                   </Badge>
                 )}
               </div>
+              <NativeSelect
+                value={sort}
+                onValueChange={(v) => setSort(v as SortOrder)}
+                aria-label="Ordenar notificações"
+                triggerClassName="h-9 w-[160px]"
+                options={[
+                  { value: "newest", label: "Mais recentes" },
+                  { value: "oldest", label: "Mais antigas" },
+                ]}
+              />
               {dateRange === "custom" && (
                 <div className="flex items-center gap-2 flex-wrap">
                   <DatePicker
