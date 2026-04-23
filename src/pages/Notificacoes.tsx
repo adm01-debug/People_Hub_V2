@@ -120,7 +120,7 @@ const readFiltersFromParams = (
     : fallback.sort;
   const audit = auditParam === "1" ? true : auditParam === "0" ? false : fallback.audit;
 
-  return { category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit };
+  return { category, unreadOnly, dateRange, effectiveFrom, effectiveTo, query, sort, audit };
 };
 
 export const matchesDateRange = (
@@ -206,7 +206,7 @@ export default function Notificacoes() {
     const from = parseLocalDate(customFrom);
     const to = parseLocalDate(customTo);
     return !!(from && to && from.getTime() > to.getTime());
-  }, [dateRange, customFrom, customTo]);
+  }, [dateRange, effectiveFrom, effectiveTo]);
 
   // Persistência local: quando o intervalo custom está inválido (De > Até),
   // gravamos `null` em from/to para evitar restaurar um estado quebrado num
@@ -269,7 +269,7 @@ export default function Notificacoes() {
     const currentStr = searchParams.toString();
     if (currentStr === lastSyncedQueryRef.current) return;
     const fromUrl = readFiltersFromParams(searchParams, {
-      category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit,
+      category, unreadOnly, dateRange, effectiveFrom, effectiveTo, query, sort, audit,
     });
     if (fromUrl.category !== category) setCategory(fromUrl.category);
     if (fromUrl.unreadOnly !== unreadOnly) setUnreadOnly(fromUrl.unreadOnly);
@@ -315,7 +315,7 @@ export default function Notificacoes() {
       evaluation: base.filter((n) => categoryOf(n.type) === "evaluation").length,
       other: base.filter((n) => categoryOf(n.type) === "other").length,
     };
-  }, [notifications, unreadOnly, normalizedQuery, dateRange, customFrom, customTo]);
+  }, [notifications, unreadOnly, normalizedQuery, dateRange, effectiveFrom, effectiveTo]);
 
   // Contagem dentro do período (e demais filtros exceto categoria), respeitando
   // busca e "Apenas não lidas". Mostrada ao lado do seletor de período.
@@ -326,7 +326,7 @@ export default function Notificacoes() {
         && matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)
         && matchesQuery(n, normalizedQuery),
     ).length,
-    [notifications, unreadOnly, dateRange, customFrom, customTo, normalizedQuery],
+    [notifications, unreadOnly, dateRange, effectiveFrom, effectiveTo, normalizedQuery],
   );
 
   const unreadCountInScope = useMemo(
@@ -336,7 +336,7 @@ export default function Notificacoes() {
         && matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)
         && matchesQuery(n, normalizedQuery),
     ).length,
-    [notifications, category, normalizedQuery, dateRange, customFrom, customTo],
+    [notifications, category, normalizedQuery, dateRange, effectiveFrom, effectiveTo],
   );
 
   const filtered = useMemo(() => {
@@ -350,7 +350,7 @@ export default function Notificacoes() {
     // Ordenação aplicada após o filtro; backend já retorna por created_at desc,
     // então `newest` é a ordem natural; `oldest` apenas inverte.
     return sort === "oldest" ? [...list].reverse() : list;
-  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, customFrom, customTo, sort]);
+  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, effectiveFrom, effectiveTo, sort]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
@@ -396,7 +396,7 @@ export default function Notificacoes() {
     }
     if (normalizedQuery.length > 0) parts.push(`busca: "${query.trim()}"`);
     return parts.join(" + ");
-  }, [unreadOnly, category, dateRange, customFrom, customTo, normalizedQuery, query]);
+  }, [unreadOnly, category, dateRange, effectiveFrom, effectiveTo, normalizedQuery, query]);
 
   const handleMarkVisibleAsRead = async () => {
     if (visibleUnread.length === 0) return;
