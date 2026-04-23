@@ -246,8 +246,8 @@ export default function Notificacoes() {
     if (category !== "all") next.set("cat", category); else next.delete("cat");
     if (unreadOnly) next.set("status", "unread"); else next.delete("status");
     if (dateRange !== "all") next.set("range", dateRange); else next.delete("range");
-    if (dateRange === "custom" && customFrom) next.set("from", customFrom); else next.delete("from");
-    if (dateRange === "custom" && customTo) next.set("to", customTo); else next.delete("to");
+    if (dateRange === "custom" && persistedFrom) next.set("from", persistedFrom); else next.delete("from");
+    if (dateRange === "custom" && persistedTo) next.set("to", persistedTo); else next.delete("to");
     const trimmedQuery = debouncedQuery.trim();
     if (trimmedQuery) next.set("q", trimmedQuery); else next.delete("q");
     if (sort !== DEFAULT_FILTERS.sort) next.set("sort", sort); else next.delete("sort");
@@ -260,7 +260,7 @@ export default function Notificacoes() {
     const isMeaningfulChange = prevPushKeyRef.current !== null && prevPushKeyRef.current !== pushKey;
     prevPushKeyRef.current = pushKey;
     setSearchParams(next, { replace: !isMeaningfulChange });
-  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, sort, audit, searchParams, setSearchParams]);
+  }, [category, unreadOnly, dateRange, persistedFrom, persistedTo, debouncedQuery, sort, audit, searchParams, setSearchParams]);
 
   // Sync URL → state (back/forward do navegador). Quando o usuário navega no
   // histórico, `searchParams` muda mas não veio das nossas escritas (o ref
