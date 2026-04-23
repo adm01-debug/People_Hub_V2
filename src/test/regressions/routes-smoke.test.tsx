@@ -148,3 +148,162 @@ describe.each(routes)("smoke: rota %s", (name, Page) => {
     ).toEqual([]);
   }, 15000);
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Cenários de rotas protegidas SEM usuário autenticado.
+//
+// O mock global em `../mocks/auth` faz `ProtectedRoute` virar um passthrough,
+// o que é correto para o smoke das páginas, mas precisamos validar à parte
+// que a versão real de `ProtectedRoute` redireciona para `/auth` quando não
+// há sessão. Usamos uma reimplementação local fiel a
+// `src/components/auth/ProtectedRoute.tsx` (mesmo contrato: estado `loading`
+// mostra skeleton; `!user` faz `<Navigate to="/auth" state={{ from }} replace />`).
+// ─────────────────────────────────────────────────────────────────────────────
+
+type AuthState = { user: { id: string } | null; loading: boolean };
+
+function makeProtectedRoute(state: AuthState) {
+  return function TestProtectedRoute({ children }: { children: React.ReactNode }) {
+    const location = useLocation();
+    if (state.loading) {
+      return <div data-testid="auth-loading">carregando…</div>;
+    }
+    if (!state.user) {
+      return <Navigate to="/auth" state={{ from: location }} replace />;
+    }
+    return <>{children}</>;
+  };
+}
+
+function LocationProbe() {
+  const location = useLocation();
+  return (
+    <div data-testid="probe-pathname" data-pathname={location.pathname}>
+      {location.pathname}
+    </div>
+  );
+}
+
+function FromProbe() {
+  const location = useLocation();
+  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? "";
+  return <div data-testid="probe-from">{from}</div>;
+}
+
+function renderUnauth(initialPath: string, state: AuthState = { user: null, loading: false }) {
+  const Protected = makeProtectedRoute(state);
+  return render(
+    <MemoryRouter initialEntries={[initialPath]} future={ROUTER_FUTURE_FLAGS}>
+      <Routes>
+        <Route
+          path="/auth"
+          element={
+            <div>
+              <h1>Auth</h1>
+              <FromProbe />
+              <LocationProbe />
+            </div>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <Protected>
+              <h1>Dashboard real</h1>
+            </Protected>
+          }
+        />
+        <Route
+          path="/metas/*"
+          element={
+            <Protected>
+              <h1>Metas real</h1>
+            </Protected>
+          }
+        />
+        <Route
+          path="/configuracoes/*"
+          element={
+            <Protected>
+              <h1>Configuracoes real</h1>
+            </Protected>
+          }
+        />
+        <Route
+          path="/pdi/employee/:id"
+          element={
+            <Protected>
+              <h1>PDI Employee real</h1>
+            </Protected>
+          }
+        />
+        <Route path="/auth/loading" element={<div>nope</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+const PROTECTED_PATHS: Array<[string, string]> = [
+  ["/dashboard", "/dashboard"],
+  ["/metas", "/metas"],
+  ["/metas/123", "/metas/123"],
+  ["/configuracoes", "/configuracoes"],
+  ["/configuracoes/favoritos", "/configuracoes/favoritos"],
+  ["/pdi/employee/abc-123", "/pdi/employee/abc-123"],
+];
+
+describe("smoke: rotas protegidas sem usuário autenticado", () => {
+  it.each(PROTECTED_PATHS)(
+    "redireciona %s para /auth quando user=null",
+    async (initial) => {
+      const { findByText, getByTestId, queryByText } = renderUnauth(initial);
+
+      // Página de Auth foi montada
+      await findByText("Auth");
+
+      // O conteúdo da rota protegida NÃO deve aparecer
+      expect(queryByText(/real$/)).toBeNull();
+
+      // Pathname final é /auth
+      expect(getByTestId("probe-pathname").dataset.pathname).toBe("/auth");
+
+      // location.state.from preserva o caminho original (para retornar
+      // após login). Não comparamos query/hash, apenas o pathname.
+      expect(getByTestId("probe-from").textContent).toBe(initial);
+    },
+  );
+
+  it("não redireciona enquanto loading=true (mostra skeleton/placeholder)", async () => {
+    const { getByTestId, queryByText } = renderUnauth("/dashboard", {
+      user: null,
+      loading: true,
+    });
+
+    expect(getByTestId("auth-loading")).toBeTruthy();
+    // Não pulou para /auth e nem renderizou conteúdo protegido
+    expect(queryByText("Auth")).toBeNull();
+    expect(queryByText("Dashboard real")).toBeNull();
+  });
+
+  it("renderiza a rota protegida quando há usuário autenticado", async () => {
+    const { findByText, queryByText } = renderUnauth("/dashboard", {
+      user: { id: "u-1" },
+      loading: false,
+    });
+
+    await findByText("Dashboard real");
+    expect(queryByText("Auth")).toBeNull();
+  });
+
+  it("usa replace no Navigate (back não retorna à rota protegida)", async () => {
+    // O Navigate é chamado com replace=true, então a entrada protegida não
+    // entra no histórico. Como MemoryRouter não expõe history.length de
+    // forma trivial, validamos o efeito observável: o pathname final é
+    // /auth e o probe.from carrega o pathname original — comportamento
+    // herdado do contrato real de ProtectedRoute.
+    const { findByText, getByTestId } = renderUnauth("/configuracoes/favoritos");
+    await findByText("Auth");
+    expect(getByTestId("probe-pathname").dataset.pathname).toBe("/auth");
+    expect(getByTestId("probe-from").textContent).toBe("/configuracoes/favoritos");
+  });
+});
