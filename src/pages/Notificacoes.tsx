@@ -19,7 +19,7 @@ import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { parseLocalDate, toLocalDateString } from "@/lib/dates";
+import { parseLocalDate, toLocalDateString, formatLocalDateBR } from "@/lib/dates";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
 type DateRange = "7d" | "30d" | "90d" | "custom" | "all";
@@ -681,6 +681,19 @@ export default function Notificacoes() {
                     >
                       Limpar
                     </Button>
+                  )}
+                  {(customFrom || customTo) && (
+                    <span
+                      className="text-sm text-muted-foreground basis-full sm:basis-auto"
+                      aria-live="polite"
+                      data-testid="custom-range-summary"
+                    >
+                      {customFrom && customTo
+                        ? `De ${formatLocalDateBR(customFrom)} até ${formatLocalDateBR(customTo)}`
+                        : customFrom
+                          ? `A partir de ${formatLocalDateBR(customFrom)}`
+                          : `Até ${formatLocalDateBR(customTo)}`}
+                    </span>
                   )}
                 </div>
               )}
