@@ -559,7 +559,7 @@ export default function Notificacoes() {
                     <button
                       type="button"
                       onClick={(event) => handleToggleRead(event, n)}
-                      className="flex w-14 shrink-0 items-start justify-center px-3 py-4 text-muted-foreground transition-opacity hover:bg-muted/60 hover:text-foreground focus:bg-muted/60 focus:text-foreground md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100"
+                      className="flex w-14 shrink-0 items-start justify-center px-3 py-4 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus:bg-muted/60 focus:text-foreground"
                       aria-label={n.read ? "Marcar como não lida" : "Marcar como lida"}
                     >
                       {n.read ? <Mail className="h-4 w-4" aria-hidden="true" /> : <MailOpen className="h-4 w-4" aria-hidden="true" />}
