@@ -68,10 +68,19 @@ export default function Treinamentos() {
     }),
     [trainings],
   );
-  const filteredCatalog = useMemo(
-    () => filterByDue(trainings, catalogFilter),
-    [trainings, catalogFilter],
-  );
+  const filteredCatalog = useMemo(() => {
+    const list = filterByDue(trainings, catalogFilter);
+    if (catalogFilter === "all" || catalogFilter === "no_due") return list;
+    // Ordena por due_date ascendente: vencidos mais antigos primeiro quando
+    // filtro="overdue"; prazos mais próximos primeiro quando filtro="soon".
+    // Cursos sem due_date vão para o final (não devem aparecer nesses filtros,
+    // mas o fallback mantém a UI estável caso o filtro mude).
+    return [...list].sort((a, b) => {
+      const da = parseLocalDate(a.due_date)?.getTime() ?? Number.POSITIVE_INFINITY;
+      const db = parseLocalDate(b.due_date)?.getTime() ?? Number.POSITIVE_INFINITY;
+      return da - db;
+    });
+  }, [trainings, catalogFilter]);
   const catalogEmptyMsg: Record<CatalogFilter, string> = {
     all: "Nenhum curso disponível ainda.",
     overdue: "Nenhum curso vencido. 🎉",
