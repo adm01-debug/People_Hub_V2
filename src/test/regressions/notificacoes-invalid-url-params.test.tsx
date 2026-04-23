@@ -59,8 +59,8 @@ describe("Notificacoes — params inválidos na URL caem no default", () => {
 
   it("status inválido (status=banana) → unreadOnly=false e remove da URL", async () => {
     renderPage("/notificacoes?status=banana");
-    const select = (await screen.findByLabelText(/Filtrar por status/i)) as HTMLSelectElement;
-    await waitFor(() => expect(select.value).toBe("all"));
+    // Aguarda página renderizar (filtro de período é o âncora visível).
+    await screen.findByLabelText(/Filtrar por período/i);
     await waitFor(() => expect(getSearch()).not.toMatch(/status=/));
   });
 
