@@ -1,6 +1,6 @@
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen, Info } from "lucide-react";
+import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen, Info, ScanSearch } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,7 @@ type PersistedFilters = {
   customTo: string | null;
   query: string;
   sort: SortOrder;
+  audit: boolean;
 };
 
 const DEFAULT_FILTERS: PersistedFilters = {
@@ -48,6 +49,7 @@ const DEFAULT_FILTERS: PersistedFilters = {
   customTo: null,
   query: "",
   sort: "newest",
+  audit: false,
 };
 
 const MAX_QUERY_LENGTH = 200;
@@ -77,6 +79,7 @@ const loadFilters = (): PersistedFilters => {
       sort: VALID_SORTS.includes(parsed.sort as SortOrder)
         ? (parsed.sort as SortOrder)
         : DEFAULT_FILTERS.sort,
+      audit: typeof parsed.audit === "boolean" ? parsed.audit : DEFAULT_FILTERS.audit,
     };
   } catch {
     return DEFAULT_FILTERS;
@@ -94,6 +97,7 @@ const readFiltersFromParams = (
   const toParam = params.get("to");
   const queryParam = params.get("q");
   const sortParam = params.get("sort");
+  const auditParam = params.get("audit");
 
   const category = VALID_CATEGORIES.includes(catParam as Category)
     ? (catParam as Category)
@@ -114,8 +118,9 @@ const readFiltersFromParams = (
   const sort = VALID_SORTS.includes(sortParam as SortOrder)
     ? (sortParam as SortOrder)
     : fallback.sort;
+  const audit = auditParam === "1" ? true : auditParam === "0" ? false : fallback.audit;
 
-  return { category, unreadOnly, dateRange, customFrom, customTo, query, sort };
+  return { category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit };
 };
 
 const matchesDateRange = (
@@ -181,18 +186,19 @@ export default function Notificacoes() {
   const [customFrom, setCustomFrom] = useState<string | null>(initial.customFrom);
   const [customTo, setCustomTo] = useState<string | null>(initial.customTo);
   const [sort, setSort] = useState<SortOrder>(initial.sort);
+  const [audit, setAudit] = useState<boolean>(initial.audit);
 
   const lastSyncedQueryRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query, sort };
+      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage errors (quota, private mode)
     }
-  }, [category, unreadOnly, dateRange, customFrom, customTo, query, sort]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit]);
 
   // Debounce ligeiro do termo de busca para refletir na URL sem poluir histórico
   // a cada tecla; o estado em memória continua reagindo imediatamente.
@@ -217,6 +223,7 @@ export default function Notificacoes() {
     const trimmedQuery = debouncedQuery.trim();
     if (trimmedQuery) next.set("q", trimmedQuery); else next.delete("q");
     if (sort !== DEFAULT_FILTERS.sort) next.set("sort", sort); else next.delete("sort");
+    if (audit) next.set("audit", "1"); else next.delete("audit");
     const nextStr = next.toString();
     if (nextStr === searchParams.toString()) return;
     if (nextStr === lastSyncedQueryRef.current) return;
@@ -225,7 +232,7 @@ export default function Notificacoes() {
     const isMeaningfulChange = prevPushKeyRef.current !== null && prevPushKeyRef.current !== pushKey;
     prevPushKeyRef.current = pushKey;
     setSearchParams(next, { replace: !isMeaningfulChange });
-  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, sort, searchParams, setSearchParams]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, sort, audit, searchParams, setSearchParams]);
 
   // Sync URL → state (back/forward do navegador). Quando o usuário navega no
   // histórico, `searchParams` muda mas não veio das nossas escritas (o ref
@@ -234,7 +241,7 @@ export default function Notificacoes() {
     const currentStr = searchParams.toString();
     if (currentStr === lastSyncedQueryRef.current) return;
     const fromUrl = readFiltersFromParams(searchParams, {
-      category, unreadOnly, dateRange, customFrom, customTo, query, sort,
+      category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit,
     });
     if (fromUrl.category !== category) setCategory(fromUrl.category);
     if (fromUrl.unreadOnly !== unreadOnly) setUnreadOnly(fromUrl.unreadOnly);
@@ -243,6 +250,7 @@ export default function Notificacoes() {
     if (fromUrl.customTo !== customTo) setCustomTo(fromUrl.customTo);
     if (fromUrl.query !== query) setQuery(fromUrl.query);
     if (fromUrl.sort !== sort) setSort(fromUrl.sort);
+    if (fromUrl.audit !== audit) setAudit(fromUrl.audit);
     lastSyncedQueryRef.current = currentStr;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -391,6 +399,20 @@ export default function Notificacoes() {
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              variant={audit ? "secondary" : "ghost"}
+              size="sm"
+              onClick={() => {
+                const next = !audit;
+                setAudit(next);
+                announce(next ? "Modo de auditoria ativado" : "Modo de auditoria desativado");
+              }}
+              aria-pressed={audit}
+              aria-label="Alternar modo de auditoria de filtros"
+            >
+              <ScanSearch className="h-4 w-4 mr-2" aria-hidden="true" />
+              Auditoria
+            </Button>
             {hasFiltersActive && (
               <Button
                 variant="ghost"
@@ -587,6 +609,79 @@ export default function Notificacoes() {
               </TabsTrigger>
             </TabsList>
           </Tabs>
+
+          {audit && (
+            <div
+              className="rounded-md border border-dashed border-border bg-muted/40 p-3 text-xs"
+              role="region"
+              aria-label="Modo de auditoria — critérios ativos"
+              data-testid="audit-panel"
+            >
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <ScanSearch className="h-3.5 w-3.5" aria-hidden="true" />
+                  Critérios ativos
+                </span>
+                <span className="tabular-nums text-muted-foreground">
+                  {filtered.length} de {notifications.length} {notifications.length === 1 ? "item" : "itens"}
+                  {" · "}
+                  {rangeCount} no período
+                  {" · "}
+                  {unreadCountInScope} não lidas no escopo
+                </span>
+              </div>
+              <ul className="flex flex-wrap gap-1.5" aria-label="Lista de critérios">
+                <li>
+                  <Badge variant="outline" className="font-normal">
+                    <span className="text-muted-foreground mr-1">busca:</span>
+                    <span className="text-foreground">{normalizedQuery ? `"${query.trim()}"` : "—"}</span>
+                  </Badge>
+                </li>
+                <li>
+                  <Badge variant="outline" className="font-normal">
+                    <span className="text-muted-foreground mr-1">categoria:</span>
+                    <span className="text-foreground">
+                      {category === "all"
+                        ? "todas"
+                        : category === "oneonone"
+                          ? "1:1"
+                          : category}
+                    </span>
+                  </Badge>
+                </li>
+                <li>
+                  <Badge variant="outline" className="font-normal">
+                    <span className="text-muted-foreground mr-1">apenas não lidas:</span>
+                    <span className="text-foreground">{unreadOnly ? "sim" : "não"}</span>
+                  </Badge>
+                </li>
+                <li>
+                  <Badge variant="outline" className="font-normal">
+                    <span className="text-muted-foreground mr-1">intervalo:</span>
+                    <span className="text-foreground">
+                      {dateRange === "all"
+                        ? "todo período"
+                        : dateRange === "custom"
+                          ? `${customFrom ?? "—"} → ${customTo ?? "—"}`
+                          : dateRange === "7d"
+                            ? "últimos 7 dias"
+                            : dateRange === "30d"
+                              ? "últimos 30 dias"
+                              : "últimos 90 dias"}
+                    </span>
+                  </Badge>
+                </li>
+                <li>
+                  <Badge variant="outline" className="font-normal">
+                    <span className="text-muted-foreground mr-1">ordenação:</span>
+                    <span className="text-foreground">
+                      {sort === "newest" ? "mais recentes" : "mais antigas"}
+                    </span>
+                  </Badge>
+                </li>
+              </ul>
+            </div>
+          )}
         </Card>
 
         <Card className="overflow-hidden">
