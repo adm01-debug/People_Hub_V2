@@ -398,6 +398,22 @@ export default function Notificacoes() {
                   Apenas não lidas
                   {unreadOnly && renderCountBadge(unreadCountInScope)}
                 </Label>
+                {unreadOnly && !loading && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+                        aria-label="Sobre a contagem"
+                      >
+                        <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" className="max-w-xs text-xs">
+                      A contagem considera os filtros atuais (busca, categoria e período).
+                    </TooltipContent>
+                  </Tooltip>
+                )}
                 <span id={unreadOnlyDescId} className="sr-only" aria-live="polite">
                   {unreadOnlyCountText}
                 </span>
