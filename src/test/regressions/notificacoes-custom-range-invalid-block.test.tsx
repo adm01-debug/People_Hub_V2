@@ -2,6 +2,7 @@ import "../mocks/auth";
 import "../mocks/supabase";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,13 +12,13 @@ import Notificacoes from "@/pages/Notificacoes";
 
 const STORAGE_KEY = "notificacoes:filters:v1";
 
-function renderPage() {
+function renderPage(initialEntry = "/notificacoes") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
     <QueryClientProvider client={qc}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter>
+          <MemoryRouter initialEntries={[initialEntry]}>
             <LiveAnnouncer>
               <Notificacoes />
             </LiveAnnouncer>
@@ -29,59 +30,54 @@ function renderPage() {
 }
 
 /**
- * Comportamento atual: ao detectar intervalo inválido (De > Até), NÃO invertemos
- * automaticamente. Em vez disso:
- *  - exibimos uma mensagem de erro persistente ao lado dos seletores;
- *  - bloqueamos a propagação de from/to para a URL e localStorage;
- *  - anunciamos o erro para leitores de tela uma vez por transição.
+ * Quando o intervalo personalizado fica inválido em runtime (De > Até via URL
+ * ou pickers), o filtro NÃO é aplicado: exibimos uma mensagem de erro
+ * persistente, marcamos `aria-invalid` nos campos e bloqueamos a propagação
+ * para URL/storage. O caso de localStorage corrompido na carga é coberto em
+ * notificacoes-corrupted-storage.test.tsx — a sanitização ocorre antes do
+ * mount, então não chega a este caminho.
  */
-describe("Notificacoes — intervalo personalizado inválido bloqueia atualização do filtro", () => {
-  beforeEach(() => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        category: "all",
-        unreadOnly: false,
-        dateRange: "custom",
-        customFrom: "2025-12-31",
-        customTo: "2025-01-01",
-      }),
-    );
-  });
+describe("Notificacoes — intervalo personalizado inválido em runtime", () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => window.localStorage.clear());
 
-  afterEach(() => {
-    window.localStorage.removeItem(STORAGE_KEY);
-  });
-
-  it("anuncia o erro para leitores de tela", async () => {
-    renderPage();
-    const politeRegion = await screen.findByRole("status");
-    await waitFor(
-      () => {
-        expect(politeRegion).toHaveTextContent(
-          /intervalo de datas inválido/i,
-        );
-      },
-      { timeout: 1500 },
-    );
-  });
-
-  it("exibe mensagem de erro persistente ao lado dos seletores", async () => {
-    renderPage();
+  it("exibe mensagem de erro persistente quando a URL traz De > Até", async () => {
+    renderPage("/notificacoes?range=custom&from=2025-12-31&to=2025-01-01");
     const error = await screen.findByTestId("custom-range-error");
     expect(error.textContent).toMatch(/intervalo inválido/i);
-    // O erro permanece (não é auto-removido).
     await new Promise((r) => setTimeout(r, 400));
     expect(screen.getByTestId("custom-range-error")).toBeInTheDocument();
   });
 
+  it("anuncia o erro para leitores de tela", async () => {
+    renderPage("/notificacoes?range=custom&from=2025-12-31&to=2025-01-01");
+    const politeRegion = await screen.findByRole("status");
+    await waitFor(
+      () => expect(politeRegion).toHaveTextContent(/intervalo de datas inválido/i),
+      { timeout: 1500 },
+    );
+  });
+
   it("não persiste from/to inválidos no localStorage (gravados como null)", async () => {
-    renderPage();
+    renderPage("/notificacoes?range=custom&from=2025-12-31&to=2025-01-01");
     await screen.findByTestId("custom-range-error");
     await waitFor(() => {
       const persisted = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
       expect(persisted.customFrom).toBeNull();
       expect(persisted.customTo).toBeNull();
     });
+  });
+
+  it("limpar as datas remove a mensagem de erro", async () => {
+    const user = userEvent.setup();
+    renderPage("/notificacoes?range=custom&from=2025-12-31&to=2025-01-01");
+    await screen.findByTestId("custom-range-error");
+    // Há um "Limpar filtros" global e um "Limpar" inline do range; pegamos
+    // o segundo (inline) para resetar apenas as datas custom.
+    const limparBtns = screen.getAllByRole("button", { name: /^Limpar$/i });
+    await user.click(limparBtns[limparBtns.length - 1]);
+    await waitFor(() =>
+      expect(screen.queryByTestId("custom-range-error")).not.toBeInTheDocument(),
+    );
   });
 });
