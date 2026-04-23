@@ -777,6 +777,12 @@ export default function Notificacoes() {
                       onClick={() => {
                         setCustomFrom(null);
                         setCustomTo(null);
+                        // Reseta o guard do anúncio de "intervalo inválido"
+                        // para que, se o usuário voltar a configurar um par
+                        // inválido depois, a mensagem seja anunciada novamente
+                        // (e não fique "presa" pela transição anterior).
+                        wasInvalidRef.current = false;
+                        announce("Datas do intervalo personalizado limpas");
                       }}
                     >
                       Limpar
