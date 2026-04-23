@@ -97,6 +97,12 @@ export function SurveyCard({
 
           {survey.status === "draft" && isAdmin && (
             <>
+              {onEditSurvey && (
+                <Button size="sm" variant="ghost" onClick={onEditSurvey} className="gap-1" aria-label="Editar pesquisa">
+                  <Pencil className="h-4 w-4" />
+                  Editar
+                </Button>
+              )}
               <Button size="sm" variant="outline" onClick={onEditQuestions} className="gap-1">
                 <ListChecks className="h-4 w-4" />
                 Perguntas
