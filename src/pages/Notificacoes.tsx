@@ -74,6 +74,9 @@ const loadFilters = (): PersistedFilters => {
       customFrom: isValidDateString(parsed.customFrom) ? parsed.customFrom : null,
       customTo: isValidDateString(parsed.customTo) ? parsed.customTo : null,
       query: sanitizeQuery(parsed.query),
+      sort: VALID_SORTS.includes(parsed.sort as SortOrder)
+        ? (parsed.sort as SortOrder)
+        : DEFAULT_FILTERS.sort,
     };
   } catch {
     return DEFAULT_FILTERS;
