@@ -47,11 +47,12 @@ export default function Clima() {
     enpsHistory,
     hasAnswered,
   } = useClimateList();
-  const { createSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses } =
+  const { createSurvey, updateSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses } =
     useClimateMutations();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editingSurvey, setEditingSurvey] = useState<Survey | null>(null);
+  const [editingSurveyMeta, setEditingSurveyMeta] = useState<Survey | null>(null);
   const [respondingSurvey, setRespondingSurvey] = useState<Survey | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
