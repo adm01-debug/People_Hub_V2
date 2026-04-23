@@ -161,6 +161,113 @@ describe.each(routes)("smoke: rota %s", (name, Page) => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Smoke de rotas de RH com parâmetros de URL.
+//
+// Componentes que usam `useParams()` precisam de uma árvore <Routes> real para
+// resolver o parâmetro — não basta montar o componente solto. Mantemos a mesma
+// checagem do smoke principal (mount + sem console.error + sem warning de
+// roteamento) e reutilizamos `renderWithProviders` apenas como fonte do
+// MemoryRouter com as future flags.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const paramRoutes: Array<{
+  name: string;
+  routePath: string;
+  initial: string;
+  element: React.ReactElement;
+}> = [
+  {
+    name: "PDIEmployee",
+    routePath: "/pdi/employee/:employeeId",
+    initial: "/pdi/employee/test-user-id",
+    element: <PDIEmployee />,
+  },
+];
+
+describe.each(paramRoutes)(
+  "smoke: rota com params $name",
+  ({ name, routePath, initial, element }) => {
+    let errorSpy: ReturnType<typeof vi.spyOn>;
+    let warnSpy: ReturnType<typeof vi.spyOn>;
+    const capturedErrors: unknown[][] = [];
+    const capturedWarns: unknown[][] = [];
+
+    beforeEach(() => {
+      capturedErrors.length = 0;
+      capturedWarns.length = 0;
+      errorSpy = vi.spyOn(console, "error").mockImplementation((...args) => {
+        capturedErrors.push(args);
+      });
+      warnSpy = vi.spyOn(console, "warn").mockImplementation((...args) => {
+        capturedWarns.push(args);
+      });
+    });
+
+    afterEach(() => {
+      errorSpy.mockRestore();
+      warnSpy.mockRestore();
+    });
+
+    function renderRoute() {
+      return renderWithProviders(
+        <Routes>
+          <Route path={routePath} element={element} />
+        </Routes>,
+        { route: initial },
+      );
+    }
+
+    it("monta sem lançar e renderiza um <h1>", async () => {
+      let renderError: unknown = null;
+      try {
+        const { container } = renderRoute();
+        await waitFor(() => {
+          expect(container.querySelector("h1")).toBeTruthy();
+        });
+      } catch (err) {
+        renderError = err;
+      }
+      expect(renderError, `Rota ${name} lançou durante render`).toBeNull();
+    }, 15000);
+
+    it("não emite console.error crítico durante render", async () => {
+      const { container } = renderRoute();
+      await waitFor(() => {
+        expect(container.querySelector("h1")).toBeTruthy();
+      });
+      const critical = capturedErrors.filter((args) => {
+        const msg = String(args[0] ?? "");
+        if (msg.includes("not wrapped in act")) return false;
+        if (msg.includes("ResizeObserver")) return false;
+        return true;
+      });
+      expect(
+        critical,
+        `Rota ${name} emitiu console.error:\n${critical
+          .map((a) => a.map(String).join(" "))
+          .join("\n")}`,
+      ).toEqual([]);
+    }, 15000);
+
+    it("não emite warnings/erros críticos relacionados a rotas durante render", async () => {
+      const { container } = renderRoute();
+      await waitFor(() => {
+        expect(container.querySelector("h1")).toBeTruthy();
+      });
+      const routingWarnings = [...capturedWarns, ...capturedErrors].filter(
+        isRoutingMessage,
+      );
+      expect(
+        routingWarnings,
+        `Rota ${name} emitiu warning/erro relacionado a rotas:\n${routingWarnings
+          .map((a) => a.map(String).join(" "))
+          .join("\n")}`,
+      ).toEqual([]);
+    }, 15000);
+  },
+);
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Cenários de rotas protegidas SEM usuário autenticado.
 //
 // O mock global em `../mocks/auth` faz `ProtectedRoute` virar um passthrough,
