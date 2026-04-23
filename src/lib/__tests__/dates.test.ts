@@ -14,16 +14,42 @@ import { parseLocalDate, formatLocalDateBR } from "@/lib/dates";
  *    documentamos esse comportamento explicitamente para evitar regressões silenciosas.
  */
 describe("parseLocalDate — entradas problemáticas", () => {
-  describe("strings com espaços", () => {
-    it("retorna null para string com espaços em volta (não casa com regex date-only)", () => {
-      // " 2099-06-22 " não bate o regex estrito; cai no `new Date(...)` que aceita,
-      // mas para garantir comportamento previsível esperamos que o trim NÃO ocorra
-      // implicitamente. Hoje `new Date(" 2099-06-22 ")` retorna data válida em alguns
-      // engines — validamos o que de fato acontece para travar o contrato.
+  describe("strings com espaços (trim aplicado antes do regex)", () => {
+    it("string com espaços em volta de date-only válida é tratada como date-only (trim)", () => {
       const result = parseLocalDate(" 2099-06-22 ");
-      // Aceita: ou parseou como Date válida, ou retornou null. O importante é não crashar.
-      expect(result === null || result instanceof Date).toBe(true);
-      if (result) expect(Number.isNaN(result.getTime())).toBe(false);
+      expect(result).not.toBeNull();
+      expect(result!.getFullYear()).toBe(2099);
+      expect(result!.getMonth()).toBe(5);
+      expect(result!.getDate()).toBe(22);
+      // Hora local zerada — confirma que entrou no caminho date-only LOCAL,
+      // não no construtor permissivo (que poderia interpretar como UTC).
+      expect(result!.getHours()).toBe(0);
+      expect(result!.getMinutes()).toBe(0);
+    });
+
+    it("apenas espaço à esquerda preserva o dia 22 sem shift de fuso", () => {
+      const result = parseLocalDate("   2099-06-22");
+      expect(result).not.toBeNull();
+      expect(result!.getDate()).toBe(22);
+      expect(result!.getHours()).toBe(0);
+    });
+
+    it("apenas espaço à direita preserva o dia 22 sem shift de fuso", () => {
+      const result = parseLocalDate("2099-06-22   ");
+      expect(result).not.toBeNull();
+      expect(result!.getDate()).toBe(22);
+      expect(result!.getHours()).toBe(0);
+    });
+
+    it("tab e newline em volta também são removidos", () => {
+      const result = parseLocalDate("\t\n2099-06-22\n\t");
+      expect(result).not.toBeNull();
+      expect(result!.getDate()).toBe(22);
+    });
+
+    it("data inválida com espaços continua sendo rejeitada (trim não burla validação)", () => {
+      // Após trim, vira "2099-02-30" → validação calendarial rejeita.
+      expect(parseLocalDate(" 2099-02-30 ")).toBeNull();
     });
 
     it("retorna null para string vazia", () => {
@@ -31,8 +57,11 @@ describe("parseLocalDate — entradas problemáticas", () => {
     });
 
     it("retorna null para string só com espaços", () => {
-      const result = parseLocalDate("   ");
-      expect(result).toBeNull();
+      expect(parseLocalDate("   ")).toBeNull();
+    });
+
+    it("retorna null para string só com whitespace misto (tab, newline)", () => {
+      expect(parseLocalDate(" \t\n ")).toBeNull();
     });
   });
 
