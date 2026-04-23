@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-04-23T11:56:37.868Z",
+  "summary": {
+    "totalRoutes": 19,
+    "covered": 11,
+    "ok": 11,
+    "mountFailed": 0,
+    "withWarnings": 0,
+    "notCovered": 8,
+    "vitestJsonFound": true
+  },
+  "routes": [
+    {
+      "path": "/",
+      "component": "Dashboard",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/dashboard",
+      "component": "Dashboard",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/avaliacao/*",
+      "component": "Avaliacao",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/metas/*",
+      "component": "Metas",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/pdi",
+      "component": "PDI",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/pdi/employee/:employeeId",
+      "component": "PDIEmployee",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
+      "path": "/one-on-one/*",
+      "component": "OneOnOne",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/feedback/*",
+      "component": "Feedback",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/clima/*",
+      "component": "Clima",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/treinamentos/*",
+      "component": "Treinamentos",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/agenda",
+      "component": "Agenda",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
+      "path": "/relatorios/desenvolvimento",
+      "component": "RelatorioDesenvolvimento",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
+      "path": "/configuracoes/*",
+      "component": "Configuracoes",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/notificacoes",
+      "component": "Notificacoes",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/configuracoes/favoritos",
+      "component": "PinnedSearches",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
+      "path": "/status",
+      "component": "Status",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
+      "path": "/realtime-status",
+      "component": "Status",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
+      "path": "/ajuda/realtime",
+      "component": "AjudaRealtime",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
+      "path": "/demo/feedback-announce",
+      "component": "DemoFeedbackAnnounce",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    }
+  ]
+}
