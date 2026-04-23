@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play, List, GitBranch, AlertTriangle } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play, List, GitBranch, AlertTriangle, User } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -101,6 +102,11 @@ export function PDIPlanCard({ plan }: Props) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link to={`/pdi/employee/${plan.employee_id}`}>
+                    <User className="h-4 w-4 mr-2" /> Ver perfil PDI
+                  </Link>
+                </DropdownMenuItem>
                 {plan.status === "active" ? (
                   <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "completed" })}>
                     <CheckCircle2 className="h-4 w-4 mr-2" /> Marcar concluído
