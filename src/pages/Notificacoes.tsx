@@ -305,7 +305,7 @@ export default function Notificacoes() {
   const categoryCounts = useMemo(() => {
     const base = notifications.filter((n) => {
       if (unreadOnly && n.read) return false;
-      if (!matchesDateRange(n, dateRange, customFrom, customTo)) return false;
+      if (!matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)) return false;
       return matchesQuery(n, normalizedQuery);
     });
     return {
@@ -323,7 +323,7 @@ export default function Notificacoes() {
     () => notifications.filter(
       (n) =>
         (!unreadOnly || !n.read)
-        && matchesDateRange(n, dateRange, customFrom, customTo)
+        && matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)
         && matchesQuery(n, normalizedQuery),
     ).length,
     [notifications, unreadOnly, dateRange, customFrom, customTo, normalizedQuery],
@@ -333,7 +333,7 @@ export default function Notificacoes() {
     () => notifications.filter(
       (n) => !n.read
         && (category === "all" || categoryOf(n.type) === category)
-        && matchesDateRange(n, dateRange, customFrom, customTo)
+        && matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)
         && matchesQuery(n, normalizedQuery),
     ).length,
     [notifications, category, normalizedQuery, dateRange, customFrom, customTo],
@@ -343,7 +343,7 @@ export default function Notificacoes() {
     const list = notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
       if (unreadOnly && n.read) return false;
-      if (!matchesDateRange(n, dateRange, customFrom, customTo)) return false;
+      if (!matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)) return false;
       if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
