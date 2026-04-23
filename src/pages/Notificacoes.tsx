@@ -340,6 +340,32 @@ export default function Notificacoes() {
   const hasFiltersActive =
     category !== "all" || unreadOnly || dateRange !== "all" || normalizedQuery.length > 0;
 
+  // Resumo curto e legível dos filtros ativos para mostrar no topo da página.
+  // Reflete categoria, "Apenas não lidas", intervalo (incluindo datas custom)
+  // e termo de busca — itens default são omitidos para reduzir ruído.
+  const activeFiltersSummary = useMemo(() => {
+    const parts: string[] = [];
+    if (unreadOnly) parts.push("Não lidas");
+    if (category !== "all") {
+      const label =
+        category === "feedback" ? "Feedback"
+        : category === "oneonone" ? "1:1"
+        : category === "evaluation" ? "Avaliação"
+        : "Outras";
+      parts.push(label);
+    }
+    if (dateRange !== "all") {
+      const rangeLabel =
+        dateRange === "7d" ? "últimos 7 dias"
+        : dateRange === "30d" ? "últimos 30 dias"
+        : dateRange === "90d" ? "últimos 90 dias"
+        : `${customFrom ?? "—"} → ${customTo ?? "—"}`;
+      parts.push(rangeLabel);
+    }
+    if (normalizedQuery.length > 0) parts.push(`busca: "${query.trim()}"`);
+    return parts.join(" + ");
+  }, [unreadOnly, category, dateRange, customFrom, customTo, normalizedQuery, query]);
+
   const handleMarkVisibleAsRead = async () => {
     if (visibleUnread.length === 0) return;
     const ids = visibleUnread.map((n) => n.id);
@@ -395,6 +421,16 @@ export default function Notificacoes() {
             ) : (
               <p className="text-sm text-muted-foreground">
                 {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Tudo em dia"}
+              </p>
+            )}
+            {!loading && hasFiltersActive && (
+              <p
+                className="mt-1 text-xs text-muted-foreground"
+                aria-live="polite"
+                data-testid="active-filters-summary"
+              >
+                <span className="font-medium text-foreground">Escopo ativo:</span>{" "}
+                {activeFiltersSummary}
               </p>
             )}
           </div>
