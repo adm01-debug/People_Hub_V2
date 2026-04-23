@@ -180,18 +180,19 @@ export default function Notificacoes() {
   const [dateRange, setDateRange] = useState<DateRange>(initial.dateRange);
   const [customFrom, setCustomFrom] = useState<string | null>(initial.customFrom);
   const [customTo, setCustomTo] = useState<string | null>(initial.customTo);
+  const [sort, setSort] = useState<SortOrder>(initial.sort);
 
   const lastSyncedQueryRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query };
+      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query, sort };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage errors (quota, private mode)
     }
-  }, [category, unreadOnly, dateRange, customFrom, customTo, query]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo, query, sort]);
 
   // Debounce ligeiro do termo de busca para refletir na URL sem poluir histórico
   // a cada tecla; o estado em memória continua reagindo imediatamente.
@@ -203,8 +204,8 @@ export default function Notificacoes() {
 
   // Sync state → URL. Use push for "meaningful" filter changes (categoria,
   // unreadOnly, dateRange) para que voltar/avançar do navegador restaure o
-  // estado anterior. Mudanças na busca (debounced) e nas datas customizadas
-  // continuam usando replace para não poluir o histórico a cada tecla/clique.
+  // estado anterior. Mudanças na busca (debounced), datas customizadas e
+  // ordenação continuam usando replace para não poluir o histórico.
   const prevPushKeyRef = useRef<string | null>(null);
   useEffect(() => {
     const next = new URLSearchParams(searchParams);
@@ -215,6 +216,7 @@ export default function Notificacoes() {
     if (dateRange === "custom" && customTo) next.set("to", customTo); else next.delete("to");
     const trimmedQuery = debouncedQuery.trim();
     if (trimmedQuery) next.set("q", trimmedQuery); else next.delete("q");
+    if (sort !== DEFAULT_FILTERS.sort) next.set("sort", sort); else next.delete("sort");
     const nextStr = next.toString();
     if (nextStr === searchParams.toString()) return;
     if (nextStr === lastSyncedQueryRef.current) return;
@@ -223,7 +225,7 @@ export default function Notificacoes() {
     const isMeaningfulChange = prevPushKeyRef.current !== null && prevPushKeyRef.current !== pushKey;
     prevPushKeyRef.current = pushKey;
     setSearchParams(next, { replace: !isMeaningfulChange });
-  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, searchParams, setSearchParams]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, sort, searchParams, setSearchParams]);
 
   // Sync URL → state (back/forward do navegador). Quando o usuário navega no
   // histórico, `searchParams` muda mas não veio das nossas escritas (o ref
@@ -232,7 +234,7 @@ export default function Notificacoes() {
     const currentStr = searchParams.toString();
     if (currentStr === lastSyncedQueryRef.current) return;
     const fromUrl = readFiltersFromParams(searchParams, {
-      category, unreadOnly, dateRange, customFrom, customTo, query,
+      category, unreadOnly, dateRange, customFrom, customTo, query, sort,
     });
     if (fromUrl.category !== category) setCategory(fromUrl.category);
     if (fromUrl.unreadOnly !== unreadOnly) setUnreadOnly(fromUrl.unreadOnly);
@@ -240,6 +242,7 @@ export default function Notificacoes() {
     if (fromUrl.customFrom !== customFrom) setCustomFrom(fromUrl.customFrom);
     if (fromUrl.customTo !== customTo) setCustomTo(fromUrl.customTo);
     if (fromUrl.query !== query) setQuery(fromUrl.query);
+    if (fromUrl.sort !== sort) setSort(fromUrl.sort);
     lastSyncedQueryRef.current = currentStr;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
