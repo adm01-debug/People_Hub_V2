@@ -195,15 +195,38 @@ export default function Notificacoes() {
 
   const lastSyncedQueryRef = useRef<string | null>(null);
 
+  // Validação do intervalo personalizado: quando ambas as datas estão definidas
+  // e De > Até, marcamos como inválido. Nesse estado:
+  //   - bloqueamos a propagação de from/to para URL e localStorage;
+  //   - ignoramos o recorte de data ao filtrar a lista (UI estável);
+  //   - exibimos uma mensagem de erro PERSISTENTE ao lado dos seletores.
+  // Não invertemos automaticamente — o usuário deve corrigir explicitamente.
+  const isCustomRangeInvalid = useMemo(() => {
+    if (dateRange !== "custom") return false;
+    const from = parseLocalDate(customFrom);
+    const to = parseLocalDate(customTo);
+    return !!(from && to && from.getTime() > to.getTime());
+  }, [dateRange, customFrom, customTo]);
+
+  // Persistência local: quando o intervalo custom está inválido (De > Até),
+  // gravamos `null` em from/to para evitar restaurar um estado quebrado num
+  // recarregamento. O componente volta a aceitar novas datas válidas após
+  // a correção do usuário.
+  const persistedFrom = isCustomRangeInvalid ? null : customFrom;
+  const persistedTo = isCustomRangeInvalid ? null : customTo;
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit };
+      const payload: PersistedFilters = {
+        category, unreadOnly, dateRange,
+        customFrom: persistedFrom, customTo: persistedTo,
+        query, sort, audit,
+      };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage errors (quota, private mode)
     }
-  }, [category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit]);
+  }, [category, unreadOnly, dateRange, persistedFrom, persistedTo, query, sort, audit]);
 
   // Debounce ligeiro do termo de busca para refletir na URL sem poluir histórico
   // a cada tecla; o estado em memória continua reagindo imediatamente.
@@ -223,8 +246,8 @@ export default function Notificacoes() {
     if (category !== "all") next.set("cat", category); else next.delete("cat");
     if (unreadOnly) next.set("status", "unread"); else next.delete("status");
     if (dateRange !== "all") next.set("range", dateRange); else next.delete("range");
-    if (dateRange === "custom" && customFrom) next.set("from", customFrom); else next.delete("from");
-    if (dateRange === "custom" && customTo) next.set("to", customTo); else next.delete("to");
+    if (dateRange === "custom" && persistedFrom) next.set("from", persistedFrom); else next.delete("from");
+    if (dateRange === "custom" && persistedTo) next.set("to", persistedTo); else next.delete("to");
     const trimmedQuery = debouncedQuery.trim();
     if (trimmedQuery) next.set("q", trimmedQuery); else next.delete("q");
     if (sort !== DEFAULT_FILTERS.sort) next.set("sort", sort); else next.delete("sort");
@@ -237,7 +260,7 @@ export default function Notificacoes() {
     const isMeaningfulChange = prevPushKeyRef.current !== null && prevPushKeyRef.current !== pushKey;
     prevPushKeyRef.current = pushKey;
     setSearchParams(next, { replace: !isMeaningfulChange });
-  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, sort, audit, searchParams, setSearchParams]);
+  }, [category, unreadOnly, dateRange, persistedFrom, persistedTo, debouncedQuery, sort, audit, searchParams, setSearchParams]);
 
   // Sync URL → state (back/forward do navegador). Quando o usuário navega no
   // histórico, `searchParams` muda mas não veio das nossas escritas (o ref
@@ -262,23 +285,27 @@ export default function Notificacoes() {
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  // Auto-corrige intervalo inválido (De > Até) invertendo as datas.
+  // Anuncia o erro de intervalo inválido uma única vez por transição
+  // válido → inválido (a mensagem visível persiste até a correção).
+  const wasInvalidRef = useRef(false);
   useEffect(() => {
-    if (dateRange !== "custom") return;
-    const from = parseLocalDate(customFrom);
-    const to = parseLocalDate(customTo);
-    if (from && to && from.getTime() > to.getTime()) {
-      setCustomFrom(toLocalDateString(to));
-      setCustomTo(toLocalDateString(from));
-      announce("Intervalo de datas inválido — datas invertidas automaticamente");
+    if (isCustomRangeInvalid && !wasInvalidRef.current) {
+      announce("Intervalo de datas inválido: a data inicial é posterior à final");
     }
-  }, [dateRange, customFrom, customTo, announce]);
+    wasInvalidRef.current = isCustomRangeInvalid;
+  }, [isCustomRangeInvalid, announce]);
+
+  // Quando o intervalo está inválido, ignoramos o recorte de data ao filtrar:
+  // tratamos como `all` para `from`/`to`, mantendo a lista estável até o usuário
+  // corrigir as datas.
+  const effectiveFrom = isCustomRangeInvalid ? null : customFrom;
+  const effectiveTo = isCustomRangeInvalid ? null : customTo;
 
   // Category counts: apply unreadOnly + search + dateRange, ignore category
   const categoryCounts = useMemo(() => {
     const base = notifications.filter((n) => {
       if (unreadOnly && n.read) return false;
-      if (!matchesDateRange(n, dateRange, customFrom, customTo)) return false;
+      if (!matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)) return false;
       return matchesQuery(n, normalizedQuery);
     });
     return {
@@ -288,7 +315,7 @@ export default function Notificacoes() {
       evaluation: base.filter((n) => categoryOf(n.type) === "evaluation").length,
       other: base.filter((n) => categoryOf(n.type) === "other").length,
     };
-  }, [notifications, unreadOnly, normalizedQuery, dateRange, customFrom, customTo]);
+  }, [notifications, unreadOnly, normalizedQuery, dateRange, effectiveFrom, effectiveTo]);
 
   // Contagem dentro do período (e demais filtros exceto categoria), respeitando
   // busca e "Apenas não lidas". Mostrada ao lado do seletor de período.
@@ -296,34 +323,34 @@ export default function Notificacoes() {
     () => notifications.filter(
       (n) =>
         (!unreadOnly || !n.read)
-        && matchesDateRange(n, dateRange, customFrom, customTo)
+        && matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)
         && matchesQuery(n, normalizedQuery),
     ).length,
-    [notifications, unreadOnly, dateRange, customFrom, customTo, normalizedQuery],
+    [notifications, unreadOnly, dateRange, effectiveFrom, effectiveTo, normalizedQuery],
   );
 
   const unreadCountInScope = useMemo(
     () => notifications.filter(
       (n) => !n.read
         && (category === "all" || categoryOf(n.type) === category)
-        && matchesDateRange(n, dateRange, customFrom, customTo)
+        && matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)
         && matchesQuery(n, normalizedQuery),
     ).length,
-    [notifications, category, normalizedQuery, dateRange, customFrom, customTo],
+    [notifications, category, normalizedQuery, dateRange, effectiveFrom, effectiveTo],
   );
 
   const filtered = useMemo(() => {
     const list = notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
       if (unreadOnly && n.read) return false;
-      if (!matchesDateRange(n, dateRange, customFrom, customTo)) return false;
+      if (!matchesDateRange(n, dateRange, effectiveFrom, effectiveTo)) return false;
       if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
     // Ordenação aplicada após o filtro; backend já retorna por created_at desc,
     // então `newest` é a ordem natural; `oldest` apenas inverte.
     return sort === "oldest" ? [...list].reverse() : list;
-  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, customFrom, customTo, sort]);
+  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, effectiveFrom, effectiveTo, sort]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
@@ -369,7 +396,7 @@ export default function Notificacoes() {
     }
     if (normalizedQuery.length > 0) parts.push(`busca: "${query.trim()}"`);
     return parts.join(" + ");
-  }, [unreadOnly, category, dateRange, customFrom, customTo, normalizedQuery, query]);
+  }, [unreadOnly, category, dateRange, effectiveFrom, effectiveTo, normalizedQuery, query]);
 
   const handleMarkVisibleAsRead = async () => {
     if (visibleUnread.length === 0) return;
@@ -658,6 +685,8 @@ export default function Notificacoes() {
                     onChange={(d) => setCustomFrom(d ? toLocalDateString(d) : null)}
                     placeholder="De"
                     aria-label="Data inicial"
+                    aria-invalid={isCustomRangeInvalid || undefined}
+                    aria-describedby={isCustomRangeInvalid ? "custom-range-error" : undefined}
                     className="h-9 w-[170px]"
                   />
                   <span className="text-sm text-muted-foreground" aria-hidden="true">→</span>
@@ -666,6 +695,8 @@ export default function Notificacoes() {
                     onChange={(d) => setCustomTo(d ? toLocalDateString(d) : null)}
                     placeholder="Até"
                     aria-label="Data final"
+                    aria-invalid={isCustomRangeInvalid || undefined}
+                    aria-describedby={isCustomRangeInvalid ? "custom-range-error" : undefined}
                     className="h-9 w-[170px]"
                   />
                   {(customFrom || customTo) && (
@@ -682,7 +713,7 @@ export default function Notificacoes() {
                       Limpar
                     </Button>
                   )}
-                  {(customFrom || customTo) && (
+                  {(customFrom || customTo) && !isCustomRangeInvalid && (
                     <span
                       className="text-sm text-muted-foreground basis-full sm:basis-auto"
                       aria-live="polite"
@@ -694,6 +725,16 @@ export default function Notificacoes() {
                           ? `A partir de ${formatLocalDateBR(customFrom)}`
                           : `Até ${formatLocalDateBR(customTo)}`}
                     </span>
+                  )}
+                  {isCustomRangeInvalid && (
+                    <p
+                      id="custom-range-error"
+                      role="alert"
+                      data-testid="custom-range-error"
+                      className="text-sm font-medium text-destructive basis-full sm:basis-auto"
+                    >
+                      Intervalo inválido: a data inicial ({formatLocalDateBR(customFrom)}) é posterior à final ({formatLocalDateBR(customTo)}). Ajuste para aplicar o filtro.
+                    </p>
                   )}
                 </div>
               )}

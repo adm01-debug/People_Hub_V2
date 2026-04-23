@@ -28,9 +28,15 @@ function renderPage() {
   );
 }
 
-describe("Notificacoes — auto-swap de intervalo de datas inválido", () => {
+/**
+ * Comportamento atual: ao detectar intervalo inválido (De > Até), NÃO invertemos
+ * automaticamente. Em vez disso:
+ *  - exibimos uma mensagem de erro persistente ao lado dos seletores;
+ *  - bloqueamos a propagação de from/to para a URL e localStorage;
+ *  - anunciamos o erro para leitores de tela uma vez por transição.
+ */
+describe("Notificacoes — intervalo personalizado inválido bloqueia atualização do filtro", () => {
   beforeEach(() => {
-    // Pré-popula filtros persistidos com intervalo inválido (De > Até)
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -47,25 +53,35 @@ describe("Notificacoes — auto-swap de intervalo de datas inválido", () => {
     window.localStorage.removeItem(STORAGE_KEY);
   });
 
-  it("anuncia para leitores de tela quando inverte De/Até automaticamente", async () => {
+  it("anuncia o erro para leitores de tela", async () => {
     renderPage();
-
     const politeRegion = await screen.findByRole("status");
-
     await waitFor(
       () => {
         expect(politeRegion).toHaveTextContent(
-          "Intervalo de datas inválido — datas invertidas automaticamente",
+          /intervalo de datas inválido/i,
         );
       },
       { timeout: 1500 },
     );
+  });
 
-    // E os filtros persistidos devem ter sido corrigidos
+  it("exibe mensagem de erro persistente ao lado dos seletores", async () => {
+    renderPage();
+    const error = await screen.findByTestId("custom-range-error");
+    expect(error.textContent).toMatch(/intervalo inválido/i);
+    // O erro permanece (não é auto-removido).
+    await new Promise((r) => setTimeout(r, 400));
+    expect(screen.getByTestId("custom-range-error")).toBeInTheDocument();
+  });
+
+  it("não persiste from/to inválidos no localStorage (gravados como null)", async () => {
+    renderPage();
+    await screen.findByTestId("custom-range-error");
     await waitFor(() => {
       const persisted = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
-      expect(persisted.customFrom).toBe("2025-01-01");
-      expect(persisted.customTo).toBe("2025-12-31");
+      expect(persisted.customFrom).toBeNull();
+      expect(persisted.customTo).toBeNull();
     });
   });
 });
