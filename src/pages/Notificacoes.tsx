@@ -285,22 +285,8 @@ export default function Notificacoes() {
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  // Validação do intervalo personalizado: quando ambas as datas estão definidas
-  // e De > Até, marcamos como inválido. Nesse estado:
-  //   - bloqueamos a propagação de from/to para URL e localStorage (efeitos
-  //     abaixo cuidam disso lendo `isCustomRangeInvalid`);
-  //   - ignoramos o recorte de data ao filtrar a lista, mantendo a UI estável
-  //     até o usuário corrigir as datas;
-  //   - exibimos uma mensagem de erro PERSISTENTE ao lado dos seletores.
-  // Não invertemos automaticamente — o usuário deve corrigir explicitamente.
-  const isCustomRangeInvalid = useMemo(() => {
-    if (dateRange !== "custom") return false;
-    const from = parseLocalDate(customFrom);
-    const to = parseLocalDate(customTo);
-    return !!(from && to && from.getTime() > to.getTime());
-  }, [dateRange, customFrom, customTo]);
-
-  // Anuncia o erro uma única vez por transição válido → inválido.
+  // Anuncia o erro de intervalo inválido uma única vez por transição
+  // válido → inválido (a mensagem visível persiste até a correção).
   const wasInvalidRef = useRef(false);
   useEffect(() => {
     if (isCustomRangeInvalid && !wasInvalidRef.current) {
@@ -308,6 +294,12 @@ export default function Notificacoes() {
     }
     wasInvalidRef.current = isCustomRangeInvalid;
   }, [isCustomRangeInvalid, announce]);
+
+  // Quando o intervalo está inválido, ignoramos o recorte de data ao filtrar:
+  // tratamos como `all` para `from`/`to`, mantendo a lista estável até o usuário
+  // corrigir as datas.
+  const effectiveFrom = isCustomRangeInvalid ? null : customFrom;
+  const effectiveTo = isCustomRangeInvalid ? null : customTo;
 
   // Category counts: apply unreadOnly + search + dateRange, ignore category
   const categoryCounts = useMemo(() => {
