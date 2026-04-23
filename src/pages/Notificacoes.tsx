@@ -73,7 +73,7 @@ const isValidDateString = (v: unknown): v is string =>
  * Retorna `true` se algum valor foi corrigido — usado para reescrever o
  * payload sanitizado no storage e evitar reincidência do estado corrompido.
  */
-const sanitizeCustomRange = (
+export const sanitizeCustomRange = (
   dateRange: DateRange,
   customFrom: string | null,
   customTo: string | null,
