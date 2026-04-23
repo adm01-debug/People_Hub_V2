@@ -796,13 +796,32 @@ export default function Notificacoes() {
                     </span>
                   )}
                   {isCustomRangeInvalid && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9"
+                      onClick={() => {
+                        const prevFrom = customFrom;
+                        const prevTo = customTo;
+                        setCustomFrom(prevTo);
+                        setCustomTo(prevFrom);
+                        announce("Datas invertidas: De e Até foram trocados");
+                      }}
+                      aria-label="Inverter datas: trocar De e Até"
+                      data-testid="custom-range-swap"
+                    >
+                      Inverter datas
+                    </Button>
+                  )}
+                  {isCustomRangeInvalid && (
                     <p
                       id="custom-range-error"
                       role="alert"
                       data-testid="custom-range-error"
                       className="text-sm font-medium text-destructive basis-full sm:basis-auto"
                     >
-                      Intervalo inválido: a data inicial ({formatLocalDateBR(customFrom)}) é posterior à final ({formatLocalDateBR(customTo)}). Ajuste para aplicar o filtro.
+                      Intervalo inválido: a data inicial ({formatLocalDateBR(customFrom)}) é posterior à final ({formatLocalDateBR(customTo)}). Ajuste para aplicar o filtro ou use “Inverter datas”.
                     </p>
                   )}
                 </div>
