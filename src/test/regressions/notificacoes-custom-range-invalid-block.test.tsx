@@ -72,7 +72,10 @@ describe("Notificacoes — intervalo personalizado inválido em runtime", () => 
     const user = userEvent.setup();
     renderPage("/notificacoes?range=custom&from=2025-12-31&to=2025-01-01");
     await screen.findByTestId("custom-range-error");
-    await user.click(screen.getByRole("button", { name: /Limpar/i }));
+    // Há um "Limpar filtros" global e um "Limpar" inline do range; pegamos
+    // o segundo (inline) para resetar apenas as datas custom.
+    const limparBtns = screen.getAllByRole("button", { name: /^Limpar$/i });
+    await user.click(limparBtns[limparBtns.length - 1]);
     await waitFor(() =>
       expect(screen.queryByTestId("custom-range-error")).not.toBeInTheDocument(),
     );
