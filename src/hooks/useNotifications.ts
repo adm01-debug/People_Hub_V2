@@ -174,23 +174,38 @@ export function useNotifications(options?: { limit?: number }) {
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
   const markAsRead = async (id: string) => {
+    // Optimistic update — contador e UI refletem imediatamente sem esperar o realtime.
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
     const { error } = await supabase.from("notifications").update({ read: true }).eq("id", id);
-    if (error) console.warn("useNotifications.markAsRead error:", error.message);
+    if (error) {
+      console.warn("useNotifications.markAsRead error:", error.message);
+      // Rollback em caso de falha de rede/permissão.
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)));
+    }
   };
 
   const markAsUnread = async (id: string) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)));
     const { error } = await supabase.from("notifications").update({ read: false }).eq("id", id);
-    if (error) console.warn("useNotifications.markAsUnread error:", error.message);
+    if (error) {
+      console.warn("useNotifications.markAsUnread error:", error.message);
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    }
   };
 
   const markAllAsRead = async () => {
     if (!user) return;
+    const previous = notifications;
+    setNotifications((prev) => prev.map((n) => (n.read ? n : { ...n, read: true })));
     const { error } = await supabase
       .from("notifications")
       .update({ read: true })
       .eq("user_id", user.id)
       .eq("read", false);
-    if (error) console.warn("useNotifications.markAllAsRead error:", error.message);
+    if (error) {
+      console.warn("useNotifications.markAllAsRead error:", error.message);
+      setNotifications(previous);
+    }
   };
 
   return { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead, reload: load };
