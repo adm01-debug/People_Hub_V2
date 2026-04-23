@@ -36,10 +36,10 @@ import { renderWithTestRouter } from "../utils/testRouter";
  */
 
 // ─── helpers ──────────────────────────────────────────────────────────────
-function PathProbe() {
+function PathProbe({ scope }: { scope: string }) {
   const location = useLocation();
   return (
-    <span data-testid="probe-pathname" data-path={location.pathname}>
+    <span data-testid={`probe-pathname-${scope}`} data-path={location.pathname}>
       {location.pathname}
     </span>
   );
@@ -59,15 +59,13 @@ function ModuleShell({ moduleName }: { moduleName: string }) {
   return (
     <div>
       <h1>{moduleName} root</h1>
-      {/* Link relativo: com v7_relativeSplatPath, "detail" resolve a partir
-          do caminho casado, não do padrão "/x/*". */}
       <Link to="detail" data-testid={`${moduleName}-link-rel`}>
         ir para detalhe
       </Link>
       <ResolvedProbe to="detail" id={`${moduleName}-rel`} />
       <ResolvedProbe to="./settings" id={`${moduleName}-dotrel`} />
       <ResolvedProbe to="../sibling" id={`${moduleName}-up`} />
-      <PathProbe />
+      <PathProbe scope="shell" />
     </div>
   );
 }
@@ -77,7 +75,7 @@ function NestedDetail({ moduleName }: { moduleName: string }) {
     <div>
       <h2>{moduleName} detail</h2>
       <ResolvedProbe to="edit" id={`${moduleName}-detail-rel`} />
-      <PathProbe />
+      <PathProbe scope="detail" />
     </div>
   );
 }
