@@ -2,14 +2,13 @@ import "../mocks/supabase";
 import "../mocks/auth";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { render, waitFor } from "@testing-library/react";
-import { MemoryRouter, Routes, Route, useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { Routes, Route, useNavigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
-import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
+import { TestMemoryRouter } from "../utils/testRouter";
 
 import Dashboard from "@/pages/Dashboard";
 import Metas from "@/pages/Metas";
@@ -27,7 +26,8 @@ import Notificacoes from "@/pages/Notificacoes";
  * warning de "React Router Future Flag" seja emitido durante as transições.
  *
  * Esse teste protege contra regressões caso alguém remova as future flags
- * do MemoryRouter de testes ou do BrowserRouter em produção.
+ * do `TestMemoryRouter` (testes) ou do `AppRouter` (produção) — ambos
+ * compartilham `ROUTER_FUTURE_FLAGS` via `@/lib/routerFutureFlags`.
  */
 const routes = [
   "/dashboard",
@@ -68,9 +68,7 @@ function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter initialEntries={["/dashboard"]} future={ROUTER_FUTURE_FLAGS}>
-            {children}
-          </MemoryRouter>
+          <TestMemoryRouter initialEntries={["/dashboard"]}>{children}</TestMemoryRouter>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
