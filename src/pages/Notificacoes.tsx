@@ -190,7 +190,11 @@ export default function Notificacoes() {
     return () => clearTimeout(t);
   }, [query]);
 
-  // Sync state → URL (replace, no history pollution). Defaults are omitted.
+  // Sync state → URL. Use push for "meaningful" filter changes (categoria,
+  // unreadOnly, dateRange) para que voltar/avançar do navegador restaure o
+  // estado anterior. Mudanças na busca (debounced) e nas datas customizadas
+  // continuam usando replace para não poluir o histórico a cada tecla/clique.
+  const prevPushKeyRef = useRef<string | null>(null);
   useEffect(() => {
     const next = new URLSearchParams(searchParams);
     if (category !== "all") next.set("cat", category); else next.delete("cat");
@@ -204,8 +208,30 @@ export default function Notificacoes() {
     if (nextStr === searchParams.toString()) return;
     if (nextStr === lastSyncedQueryRef.current) return;
     lastSyncedQueryRef.current = nextStr;
-    setSearchParams(next, { replace: true });
+    const pushKey = `${category}|${unreadOnly ? 1 : 0}|${dateRange}`;
+    const isMeaningfulChange = prevPushKeyRef.current !== null && prevPushKeyRef.current !== pushKey;
+    prevPushKeyRef.current = pushKey;
+    setSearchParams(next, { replace: !isMeaningfulChange });
   }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, searchParams, setSearchParams]);
+
+  // Sync URL → state (back/forward do navegador). Quando o usuário navega no
+  // histórico, `searchParams` muda mas não veio das nossas escritas (o ref
+  // guarda o último valor escrito). Re-hidratamos os filtros a partir da URL.
+  useEffect(() => {
+    const currentStr = searchParams.toString();
+    if (currentStr === lastSyncedQueryRef.current) return;
+    const fromUrl = readFiltersFromParams(searchParams, {
+      category, unreadOnly, dateRange, customFrom, customTo, query,
+    });
+    if (fromUrl.category !== category) setCategory(fromUrl.category);
+    if (fromUrl.unreadOnly !== unreadOnly) setUnreadOnly(fromUrl.unreadOnly);
+    if (fromUrl.dateRange !== dateRange) setDateRange(fromUrl.dateRange);
+    if (fromUrl.customFrom !== customFrom) setCustomFrom(fromUrl.customFrom);
+    if (fromUrl.customTo !== customTo) setCustomTo(fromUrl.customTo);
+    if (fromUrl.query !== query) setQuery(fromUrl.query);
+    lastSyncedQueryRef.current = currentStr;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
