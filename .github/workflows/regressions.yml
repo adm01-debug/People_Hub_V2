@@ -42,8 +42,21 @@ jobs:
           echo "OK — no violations of raw date parsing guard."
       - name: Install coverage provider (@vitest/coverage-v8)
         run: npm install --no-save @vitest/coverage-v8
-      - name: Run route + smoke regression suite (with coverage)
-        run: npx vitest run src/test/regressions --coverage --coverage.reporter=text --coverage.reporter=html --coverage.reporter=lcov --coverage.reportsDirectory=coverage
+      - name: Run route + smoke regression suite (with coverage + stderr capture)
+        run: |
+          mkdir -p reports
+          # Captura stdout+stderr completos do Vitest pra alimentar o
+          # relatório de warnings (scripts/stderr-warnings-report.mjs).
+          # `tee` mantém a saída visível no log do GitHub Actions; pipefail
+          # garante que a etapa falhe se o vitest falhar.
+          set -o pipefail
+          npx vitest run src/test/regressions \
+            --coverage \
+            --coverage.reporter=text \
+            --coverage.reporter=html \
+            --coverage.reporter=lcov \
+            --coverage.reportsDirectory=coverage \
+            2>&1 | tee reports/vitest-stderr.log
       - name: Run smoke test alone (JSON reporter for protected-routes report)
         if: always()
         run: |
@@ -54,6 +67,9 @@ jobs:
       - name: Generate protected-routes report (Markdown + JSON)
         if: always()
         run: node scripts/protected-routes-report.mjs
+      - name: Generate stderr warnings report (Router v7 audit)
+        if: always()
+        run: node scripts/stderr-warnings-report.mjs reports/vitest-stderr.log
       - name: Upload regression coverage report
         # Apenas a versão "primária" sobe o artifact para evitar conflito de
         # nomes entre jobs do matrix (mesmo nome de artifact = erro no upload).
@@ -63,10 +79,10 @@ jobs:
           name: route-smoke-regressions-coverage
           path: coverage/
           retention-days: 30
-      - name: Upload protected-routes report
+      - name: Upload regression reports (protected routes + stderr warnings)
         if: always() && matrix.node-version == '20'
         uses: actions/upload-artifact@v4
         with:
-          name: protected-routes-report
+          name: regression-reports
           path: reports/
           retention-days: 30
