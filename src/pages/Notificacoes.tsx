@@ -420,7 +420,7 @@ export default function Notificacoes() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            unreadOnly && notifications.some((n) => !n.read === false || true) && notifications.length > 0 ? (
+            unreadOnly && notifications.length > 0 ? (
               <EmptyState
                 icon={MailOpen}
                 title="Nenhuma notificação não lida"
