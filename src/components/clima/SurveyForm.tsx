@@ -60,6 +60,13 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
   const [endDate, setEndDate] = useState<Date | undefined>(in30);
   const [isAnon, setIsAnon] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Marca quando o seed do banco trouxe data calendarialmente inválida
+  // (ex.: corrupção/migração). parseLocalDate retorna null nesses casos;
+  // a UI bloqueia o submit até o usuário escolher uma data válida.
+  const [seedInvalid, setSeedInvalid] = useState<{ start: boolean; end: boolean }>({
+    start: false,
+    end: false,
+  });
 
   // Carrega o seed quando abrir em modo edição. Roda a checagem de drift
   // de datas (silenciosa: só logger.warn) imediatamente após o parse —
@@ -72,11 +79,17 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       setDescription(survey.description ?? "");
       // Carga única via dateFromDb — garante que a string YYYY-MM-DD do
       // Postgres vire um Date local à meia-noite, sem shift de fuso.
+      // dateFromDb retorna undefined quando parseLocalDate rejeita a
+      // string (ex.: "2099-02-30", "2024-02-29" não-bissexto).
       const parsedStart = dateFromDb(survey.start_date);
       const parsedEnd = dateFromDb(survey.end_date);
       setStartDate(parsedStart);
       setEndDate(parsedEnd);
       setIsAnon(!!survey.is_anonymous);
+      setSeedInvalid({
+        start: !!survey.start_date && !parsedStart,
+        end: !!survey.end_date && !parsedEnd,
+      });
 
       const validation = compareSurveyDates(
         { start_date: survey.start_date, end_date: survey.end_date },
@@ -98,15 +111,22 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       setStartDate(today);
       setEndDate(in30);
       setIsAnon(true);
+      setSeedInvalid({ start: false, end: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, survey?.id]);
 
   const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
+  // Qualquer data ausente OU seed corrompido bloqueia o submit. Mantemos
+  // os dois sinais separados pra UI poder mostrar mensagens distintas
+  // (range inválido vs. data corrompida vinda do banco).
+  const startInvalid = seedInvalid.start || !startDate;
+  const endInvalid = seedInvalid.end || !endDate;
+  const formInvalid = startInvalid || endInvalid || dateRangeInvalid;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !startDate || !endDate || dateRangeInvalid) return;
+    if (!name.trim() || formInvalid) return;
     setSaving(true);
     // Save via dateToDb — única conversão Date → string YYYY-MM-DD,
     // ancorada no dia LOCAL do usuário (mesmo helper usado em todo o app).
@@ -153,24 +173,46 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="start">Início</Label>
-              <DatePicker id="start" value={startDate} onChange={setStartDate} placeholder="Data de início" />
+              <DatePicker
+                id="start"
+                value={startDate}
+                onChange={(d) => {
+                  setStartDate(d);
+                  if (seedInvalid.start) setSeedInvalid((s) => ({ ...s, start: false }));
+                }}
+                placeholder="Data de início"
+                aria-invalid={seedInvalid.start}
+                aria-describedby={seedInvalid.start ? "survey-start-error" : undefined}
+              />
+              {seedInvalid.start && (
+                <p id="survey-start-error" role="alert" className="text-xs text-destructive">
+                  Data de início inválida no banco. Selecione uma nova data para continuar.
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="end">Término</Label>
               <DatePicker
                 id="end"
                 value={endDate}
-                onChange={setEndDate}
+                onChange={(d) => {
+                  setEndDate(d);
+                  if (seedInvalid.end) setSeedInvalid((s) => ({ ...s, end: false }));
+                }}
                 placeholder="Data de término"
                 disabledDates={startDate ? (d) => d < startDate : undefined}
-                aria-invalid={dateRangeInvalid}
-                aria-describedby={dateRangeInvalid ? "survey-end-error" : undefined}
+                aria-invalid={dateRangeInvalid || seedInvalid.end}
+                aria-describedby={(seedInvalid.end || dateRangeInvalid) ? "survey-end-error" : undefined}
               />
-              {dateRangeInvalid && (
+              {seedInvalid.end ? (
+                <p id="survey-end-error" role="alert" className="text-xs text-destructive">
+                  Data de término inválida no banco. Selecione uma nova data para continuar.
+                </p>
+              ) : dateRangeInvalid ? (
                 <p id="survey-end-error" role="alert" className="text-xs text-destructive">
                   A data de término deve ser igual ou posterior ao início.
                 </p>
-              )}
+              ) : null}
             </div>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">
@@ -182,7 +224,7 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={saving || dateRangeInvalid}>
+            <Button type="submit" disabled={saving || formInvalid}>
               {saving ? (isEdit ? "Salvando..." : "Criando...") : isEdit ? "Salvar alterações" : "Criar rascunho"}
             </Button>
           </DialogFooter>
