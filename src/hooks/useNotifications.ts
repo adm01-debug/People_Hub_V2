@@ -195,12 +195,17 @@ export function useNotifications(options?: { limit?: number }) {
 
   const markAllAsRead = async () => {
     if (!user) return;
+    const previous = notifications;
+    setNotifications((prev) => prev.map((n) => (n.read ? n : { ...n, read: true })));
     const { error } = await supabase
       .from("notifications")
       .update({ read: true })
       .eq("user_id", user.id)
       .eq("read", false);
-    if (error) console.warn("useNotifications.markAllAsRead error:", error.message);
+    if (error) {
+      console.warn("useNotifications.markAllAsRead error:", error.message);
+      setNotifications(previous);
+    }
   };
 
   return { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead, reload: load };
