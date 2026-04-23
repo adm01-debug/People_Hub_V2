@@ -335,11 +335,35 @@ export default function Notificacoes() {
               </p>
             )}
           </div>
-          {unreadCount > 0 && (
-            <Button variant="outline" size="sm" onClick={() => markAllAsRead()}>
-              <CheckCheck className="h-4 w-4 mr-2" /> Marcar todas como lidas
-            </Button>
-          )}
+          <div className="flex items-center gap-2 flex-wrap">
+            {hasFiltersActive && visibleUnread.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleMarkVisibleAsRead}
+                aria-label={`Marcar ${visibleUnread.length} ${visibleUnread.length === 1 ? "notificação visível" : "notificações visíveis"} como lida(s)`}
+              >
+                <CheckCheck className="h-4 w-4 mr-2" />
+                Marcar visíveis ({visibleUnread.length})
+              </Button>
+            )}
+            {unreadCount > 0 && (
+              <Button
+                variant={hasFiltersActive ? "ghost" : "outline"}
+                size="sm"
+                onClick={async () => {
+                  await markAllAsRead();
+                  announce(
+                    unreadCount === 1
+                      ? "1 notificação marcada como lida"
+                      : `${unreadCount} notificações marcadas como lidas`,
+                  );
+                }}
+              >
+                <CheckCheck className="h-4 w-4 mr-2" /> Marcar todas como lidas
+              </Button>
+            )}
+          </div>
         </div>
 
         <Card className="p-4 space-y-4">
