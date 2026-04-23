@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, FileText, Play, Lock, ListChecks } from "lucide-react";
+import { CheckCircle2, FileText, Play, Lock, ListChecks, Pencil } from "lucide-react";
 import type { Survey } from "@/hooks/useClimate";
 import { formatLocalDateBR } from "@/lib/dates";
 
@@ -13,6 +13,7 @@ interface Props {
   alreadyAnswered: boolean;
   onRespond: () => void;
   onEditQuestions: () => void;
+  onEditSurvey?: () => void;
   onActivate: () => void;
   onClose: () => void;
 }
