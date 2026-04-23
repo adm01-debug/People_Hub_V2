@@ -1,12 +1,6 @@
 /**
- * React Router v7 future flags used em todos os testes que montam um
- * `MemoryRouter` (ou `BrowserRouter`) diretamente.
- *
- * Garantir que esses flags estejam ligados nos testes evita divergência
- * entre o comportamento de testes e o de produção (App.tsx já habilita as
- * mesmas flags), além de silenciar os warnings do Router em CI.
+ * Re-export compatível: as future flags vivem em `@/lib/routerFutureFlags`
+ * para serem reutilizadas tanto em produção (AppRouter) quanto em testes.
+ * Mantemos esse módulo apenas para não quebrar imports antigos dos testes.
  */
-export const ROUTER_FUTURE_FLAGS = {
-  v7_startTransition: true,
-  v7_relativeSplatPath: true,
-} as const;
+export { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
