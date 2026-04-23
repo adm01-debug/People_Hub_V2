@@ -21,6 +21,7 @@ import { CronRunsTab } from "@/components/audit/CronRunsTab";
 import { CronJobsTab } from "@/components/audit/CronJobsTab";
 import { JobHistoryView } from "@/components/audit/JobHistoryView";
 import { CleanupDiagnosticsView } from "@/components/audit/CleanupDiagnosticsView";
+import { SurveyDateDiagnosticsView } from "@/components/audit/SurveyDateDiagnosticsView";
 
 const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit"]);
 
@@ -187,9 +188,33 @@ export default function Configuracoes() {
                 <JobHistoryView />
               ) : auditView === "cleanup-diagnostics" ? (
                 <CleanupDiagnosticsView />
+              ) : auditView === "survey-dates" ? (
+                <SurveyDateDiagnosticsView />
               ) : (
                 <>
                   <SecurityAlertSettingsCard />
+                  <Card className="shadow-card">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Shield className="h-5 w-5" />
+                        Diagnósticos
+                      </CardTitle>
+                      <CardDescription>Inspeções de integridade de dados.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          const next = new URLSearchParams(searchParams);
+                          next.set("tab", "audit");
+                          next.set("view", "survey-dates");
+                          setSearchParams(next, { replace: true });
+                        }}
+                      >
+                        Datas de Pesquisas de Clima
+                      </Button>
+                    </CardContent>
+                  </Card>
                   <AuditLogTab />
                   <RateLimitHitsTab />
                   <CronJobsTab />
