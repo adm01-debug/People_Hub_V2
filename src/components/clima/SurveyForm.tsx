@@ -79,11 +79,17 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       setDescription(survey.description ?? "");
       // Carga única via dateFromDb — garante que a string YYYY-MM-DD do
       // Postgres vire um Date local à meia-noite, sem shift de fuso.
+      // dateFromDb retorna undefined quando parseLocalDate rejeita a
+      // string (ex.: "2099-02-30", "2024-02-29" não-bissexto).
       const parsedStart = dateFromDb(survey.start_date);
       const parsedEnd = dateFromDb(survey.end_date);
       setStartDate(parsedStart);
       setEndDate(parsedEnd);
       setIsAnon(!!survey.is_anonymous);
+      setSeedInvalid({
+        start: !!survey.start_date && !parsedStart,
+        end: !!survey.end_date && !parsedEnd,
+      });
 
       const validation = compareSurveyDates(
         { start_date: survey.start_date, end_date: survey.end_date },
@@ -105,11 +111,18 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       setStartDate(today);
       setEndDate(in30);
       setIsAnon(true);
+      setSeedInvalid({ start: false, end: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, survey?.id]);
 
   const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
+  // Qualquer data ausente OU seed corrompido bloqueia o submit. Mantemos
+  // os dois sinais separados pra UI poder mostrar mensagens distintas
+  // (range inválido vs. data corrompida vinda do banco).
+  const startInvalid = seedInvalid.start || !startDate;
+  const endInvalid = seedInvalid.end || !endDate;
+  const formInvalid = startInvalid || endInvalid || dateRangeInvalid;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
