@@ -195,12 +195,25 @@ export default function Notificacoes() {
 
   const lastSyncedQueryRef = useRef<string | null>(null);
 
+  // Validação do intervalo personalizado: quando ambas as datas estão definidas
+  // e De > Até, marcamos como inválido. Nesse estado:
+  //   - bloqueamos a propagação de from/to para URL e localStorage;
+  //   - ignoramos o recorte de data ao filtrar a lista (UI estável);
+  //   - exibimos uma mensagem de erro PERSISTENTE ao lado dos seletores.
+  // Não invertemos automaticamente — o usuário deve corrigir explicitamente.
+  const isCustomRangeInvalid = useMemo(() => {
+    if (dateRange !== "custom") return false;
+    const from = parseLocalDate(customFrom);
+    const to = parseLocalDate(customTo);
+    return !!(from && to && from.getTime() > to.getTime());
+  }, [dateRange, customFrom, customTo]);
+
   // Persistência local: quando o intervalo custom está inválido (De > Até),
   // gravamos `null` em from/to para evitar restaurar um estado quebrado num
   // recarregamento. O componente volta a aceitar novas datas válidas após
   // a correção do usuário.
-  const persistedFrom = isCustomRangeInvalidRef.current ? null : customFrom;
-  const persistedTo = isCustomRangeInvalidRef.current ? null : customTo;
+  const persistedFrom = isCustomRangeInvalid ? null : customFrom;
+  const persistedTo = isCustomRangeInvalid ? null : customTo;
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
