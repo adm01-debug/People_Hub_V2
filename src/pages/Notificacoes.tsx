@@ -732,6 +732,22 @@ export default function Notificacoes() {
                     >
                       Este mês
                     </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9"
+                      onClick={() => {
+                        const now = new Date();
+                        const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                        const end = new Date(now.getFullYear(), now.getMonth(), 0);
+                        setCustomFrom(toLocalDateString(start));
+                        setCustomTo(toLocalDateString(end));
+                        announce("Intervalo definido para o mês passado");
+                      }}
+                    >
+                      Mês passado
+                    </Button>
                   </div>
                   <DatePicker
                     value={parseLocalDate(customFrom) ?? undefined}
