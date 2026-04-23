@@ -153,6 +153,7 @@ export default function Clima() {
               hasAnswered={hasAnswered}
               onRespond={setRespondingSurvey}
               onEditQuestions={setEditingSurvey}
+              onEditSurvey={isAdmin ? setEditingSurveyMeta : undefined}
               onActivate={(id) => setSurveyStatus(id, "active")}
               onClose={(id) => setSurveyStatus(id, "closed")}
             />
