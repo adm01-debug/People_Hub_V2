@@ -596,6 +596,58 @@ export default function Notificacoes() {
               />
               {dateRange === "custom" && (
                 <div className="flex items-center gap-2 flex-wrap">
+                  <div
+                    className="flex items-center gap-1 flex-wrap"
+                    role="group"
+                    aria-label="Atalhos de intervalo"
+                  >
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9"
+                      onClick={() => {
+                        const today = toLocalDateString(new Date());
+                        setCustomFrom(today);
+                        setCustomTo(today);
+                        announce("Intervalo definido para hoje");
+                      }}
+                    >
+                      Hoje
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9"
+                      onClick={() => {
+                        const end = new Date();
+                        const start = new Date();
+                        start.setDate(start.getDate() - 29); // inclui hoje = 30 dias
+                        setCustomFrom(toLocalDateString(start));
+                        setCustomTo(toLocalDateString(end));
+                        announce("Intervalo definido para os últimos 30 dias");
+                      }}
+                    >
+                      Últimos 30 dias
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9"
+                      onClick={() => {
+                        const now = new Date();
+                        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+                        const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                        setCustomFrom(toLocalDateString(start));
+                        setCustomTo(toLocalDateString(end));
+                        announce("Intervalo definido para este mês");
+                      }}
+                    >
+                      Este mês
+                    </Button>
+                  </div>
                   <DatePicker
                     value={parseLocalDate(customFrom) ?? undefined}
                     onChange={(d) => setCustomFrom(d ? toLocalDateString(d) : null)}
