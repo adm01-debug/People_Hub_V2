@@ -209,6 +209,106 @@ describe("parseLocalDate — entradas problemáticas", () => {
   });
 });
 
+/**
+ * Suite parametrizada (table-driven) consolidando o contrato de
+ * `parseLocalDate` em uma matriz única. Cobre formatos válidos, inválidos
+ * e casos de borda com mínima duplicação. Os blocos descritivos acima
+ * permanecem como documentação detalhada de cada categoria.
+ *
+ * Convenção da tabela:
+ *  - `expect: "valid"` → resultado deve ser Date com componentes em
+ *    `year/month (1-indexed)/day/hours`.
+ *  - `expect: "null"` → `parseLocalDate(input)` deve retornar `null`.
+ *  - `category` agrupa visualmente no relatório.
+ */
+type ValidCase = {
+  category: string;
+  label: string;
+  input: string | null | undefined;
+  expect: "valid";
+  year: number;
+  month: number; // 1-indexed pra legibilidade
+  day: number;
+  hours?: number; // só checa quando definido (date-only força 0)
+};
+
+type InvalidCase = {
+  category: string;
+  label: string;
+  input: string | null | undefined;
+  expect: "null";
+};
+
+type Case = ValidCase | InvalidCase;
+
+const PARSE_LOCAL_DATE_CASES: Case[] = [
+  // ── Formato date-only canônico ─────────────────────────────────────────
+  { category: "date-only canônico", label: "'2099-06-22' → dia 22 local meia-noite", input: "2099-06-22", expect: "valid", year: 2099, month: 6, day: 22, hours: 0 },
+  { category: "date-only canônico", label: "'2024-01-01' → 1º de janeiro", input: "2024-01-01", expect: "valid", year: 2024, month: 1, day: 1, hours: 0 },
+  { category: "date-only canônico", label: "'2024-12-31' → último dia do ano", input: "2024-12-31", expect: "valid", year: 2024, month: 12, day: 31, hours: 0 },
+
+  // ── Trim de whitespace ─────────────────────────────────────────────────
+  { category: "trim", label: "espaços em volta de date-only válida", input: " 2099-06-22 ", expect: "valid", year: 2099, month: 6, day: 22, hours: 0 },
+  { category: "trim", label: "tab+newline em volta", input: "\t\n2099-06-22\n\t", expect: "valid", year: 2099, month: 6, day: 22, hours: 0 },
+
+  // ── Anos bissextos (regra dos 400) ─────────────────────────────────────
+  { category: "bissexto", label: "'2024-02-29' (bissexto comum)", input: "2024-02-29", expect: "valid", year: 2024, month: 2, day: 29 },
+  { category: "bissexto", label: "'2000-02-29' (divisível por 400)", input: "2000-02-29", expect: "valid", year: 2000, month: 2, day: 29 },
+  { category: "bissexto", label: "'2025-02-29' não-bissexto → null", input: "2025-02-29", expect: "null" },
+  { category: "bissexto", label: "'2100-02-29' div. por 100 mas não 400 → null", input: "2100-02-29", expect: "null" },
+
+  // ── Datas calendarialmente inválidas ───────────────────────────────────
+  { category: "inválida", label: "'2099-02-30' (fev tem 28)", input: "2099-02-30", expect: "null" },
+  { category: "inválida", label: "'2024-04-31' (abril tem 30)", input: "2024-04-31", expect: "null" },
+  { category: "inválida", label: "'2024-06-31' (junho tem 30)", input: "2024-06-31", expect: "null" },
+  { category: "inválida", label: "'2024-09-31' (setembro tem 30)", input: "2024-09-31", expect: "null" },
+  { category: "inválida", label: "'2024-11-31' (novembro tem 30)", input: "2024-11-31", expect: "null" },
+  { category: "inválida", label: "'2024-12-32' (dia > 31)", input: "2024-12-32", expect: "null" },
+  { category: "inválida", label: "'2024-01-00' (dia 0)", input: "2024-01-00", expect: "null" },
+  { category: "inválida", label: "'2099-13-01' (mês 13)", input: "2099-13-01", expect: "null" },
+  { category: "inválida", label: "'2099-00-15' (mês 0)", input: "2099-00-15", expect: "null" },
+
+  // ── Strings malformadas ────────────────────────────────────────────────
+  { category: "malformada", label: "vazia", input: "", expect: "null" },
+  { category: "malformada", label: "só espaços", input: "   ", expect: "null" },
+  { category: "malformada", label: "tab+newline", input: " \t\n ", expect: "null" },
+  { category: "malformada", label: "letras puras", input: "not-a-date", expect: "null" },
+  { category: "malformada", label: "alfanumérico", input: "abcd-ef-gh", expect: "null" },
+  { category: "malformada", label: "formato BR", input: "22-06-2099", expect: "null" },
+  { category: "malformada", label: "lixo no fim", input: "2026-04-22-foobar", expect: "null" },
+
+  // ── Construtor permissivo (cai fora do regex date-only) ────────────────
+  { category: "construtor permissivo", label: "'2099/06/22' (separador '/')", input: "2099/06/22", expect: "valid", year: 2099, month: 6, day: 22 },
+  { category: "construtor permissivo", label: "apenas ano '2099'", input: "2099", expect: "valid", year: 2099, month: 1, day: 1 },
+  { category: "construtor permissivo", label: "ano-mês '2099-06'", input: "2099-06", expect: "valid", year: 2099, month: 6, day: 1 },
+
+  // ── Timestamptz (passa direto pro construtor) ──────────────────────────
+  // Não checamos `day` aqui: a conversão UTC→local pode shiftar em fusos
+  // extremos. O contrato relevante é "não retorna null".
+  { category: "timestamptz", label: "ISO Z é parseado sem null", input: "2099-06-22T15:30:00Z", expect: "valid", year: 2099, month: 6, day: 22 },
+
+  // ── Null/undefined ─────────────────────────────────────────────────────
+  { category: "nullish", label: "null", input: null, expect: "null" },
+  { category: "nullish", label: "undefined", input: undefined, expect: "null" },
+];
+
+describe("parseLocalDate — table-driven (matriz consolidada)", () => {
+  it.each(PARSE_LOCAL_DATE_CASES)("[$category] $label", (c) => {
+    const result = parseLocalDate(c.input);
+    if (c.expect === "null") {
+      expect(result).toBeNull();
+      return;
+    }
+    expect(result).not.toBeNull();
+    expect(result!.getFullYear()).toBe(c.year);
+    expect(result!.getMonth()).toBe(c.month - 1);
+    expect(result!.getDate()).toBe(c.day);
+    if (c.hours !== undefined) {
+      expect(result!.getHours()).toBe(c.hours);
+    }
+  });
+});
+
 describe("parseLocalDate — casos canônicos", () => {
   it("date-only 'YYYY-MM-DD' é interpretada como horário LOCAL (sem shift de fuso)", () => {
     const d = parseLocalDate("2099-06-22")!;
