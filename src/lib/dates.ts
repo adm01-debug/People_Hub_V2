@@ -34,11 +34,35 @@ export function toLocalDateString(date: Date): string {
  * Converte string "YYYY-MM-DD" (coluna `date` do Postgres) para Date local,
  * evitando shift de fuso causado por parsing UTC de ISO date-only.
  * Strings com horário (timestamptz) passam direto.
+ *
+ * VALIDAÇÃO ESTRITA (date-only): rejeita datas calendarialmente inválidas
+ * como "2099-02-30", "2024-04-31", "2025-02-29" (não-bissexto). O JS
+ * normalizaria silenciosamente esses valores (30/fev → 02/mar), mascarando
+ * bugs de digitação ou corrupção de dados. Aqui retornamos `null` para
+ * forçar o caller a tratar a entrada inválida explicitamente.
+ *
+ * Strings com horário (timestamptz) seguem o parsing nativo do construtor.
  */
 export function parseLocalDate(value: string | null | undefined): Date | null {
   if (!value) return null;
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
-  const d = new Date(dateOnly ? `${value}T00:00:00` : value);
+  if (dateOnly) {
+    const [yStr, mStr, dStr] = value.split("-");
+    const y = Number(yStr);
+    const m = Number(mStr);
+    const day = Number(dStr);
+    // Constrói via componentes locais e checa se o JS normalizou (= inválida).
+    const candidate = new Date(y, m - 1, day, 0, 0, 0, 0);
+    if (
+      candidate.getFullYear() !== y ||
+      candidate.getMonth() !== m - 1 ||
+      candidate.getDate() !== day
+    ) {
+      return null;
+    }
+    return candidate;
+  }
+  const d = new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
