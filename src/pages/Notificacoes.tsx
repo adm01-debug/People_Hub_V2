@@ -84,6 +84,7 @@ const readFiltersFromParams = (
   const rangeParam = params.get("range");
   const fromParam = params.get("from");
   const toParam = params.get("to");
+  const queryParam = params.get("q");
 
   const category = VALID_CATEGORIES.includes(catParam as Category)
     ? (catParam as Category)
@@ -100,8 +101,9 @@ const readFiltersFromParams = (
     dateRange === "custom"
       ? (isValidDateString(toParam) ? toParam : fallback.customTo)
       : fallback.customTo;
+  const query = queryParam !== null ? sanitizeQuery(queryParam) : fallback.query;
 
-  return { category, unreadOnly, dateRange, customFrom, customTo };
+  return { category, unreadOnly, dateRange, customFrom, customTo, query };
 };
 
 const matchesDateRange = (
