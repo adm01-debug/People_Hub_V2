@@ -15,6 +15,7 @@ import Dashboard from "./pages/Dashboard";
 import Avaliacao from "./pages/Avaliacao";
 import Metas from "./pages/Metas";
 import PDI from "./pages/PDI";
+import PDIEmployee from "./pages/PDIEmployee";
 import OneOnOne from "./pages/OneOnOne";
 import Feedback from "./pages/Feedback";
 import Clima from "./pages/Clima";
@@ -53,7 +54,8 @@ const App = () => (
                 <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
                 <Route path="/avaliacao/*" element={<Protected><Avaliacao /></Protected>} />
                 <Route path="/metas/*" element={<Protected><Metas /></Protected>} />
-                <Route path="/pdi/*" element={<Protected><PDI /></Protected>} />
+                <Route path="/pdi" element={<Protected><PDI /></Protected>} />
+                <Route path="/pdi/employee/:employeeId" element={<Protected><PDIEmployee /></Protected>} />
                 <Route path="/one-on-one/*" element={<Protected><OneOnOne /></Protected>} />
                 <Route path="/feedback/*" element={<Protected><Feedback /></Protected>} />
                 <Route path="/clima/*" element={<Protected><Clima /></Protected>} />
