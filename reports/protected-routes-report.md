@@ -1,15 +1,15 @@
 # Protected Routes — Smoke Test Report
 
-_Gerado em 2026-04-23T11:56:37.870Z_
+_Gerado em 2026-04-23T11:59:08.684Z_
 
 ## Summary
 
 - Total de rotas protegidas declaradas em `src/App.tsx`: **19**
-- Cobertas pelo smoke (`routes-smoke.test.tsx`): **11**
-- ✅ ok: **11**
+- Cobertas pelo smoke (`routes-smoke.test.tsx`): **13**
+- ✅ ok: **13**
 - ❌ mount-failed: **0**
 - ⚠️ com warnings (console.error/router): **0**
-- ⏭️ não cobertas pelo smoke: **8**
+- ⏭️ não cobertas pelo smoke: **6**
 
 ## Routes
 
@@ -25,8 +25,8 @@ _Gerado em 2026-04-23T11:56:37.870Z_
 | `/feedback/*` | `Feedback` | ✅ | ✅ | ✅ | ✅ | ✅ ok |
 | `/clima/*` | `Clima` | ✅ | ✅ | ✅ | ✅ | ✅ ok |
 | `/treinamentos/*` | `Treinamentos` | ✅ | ✅ | ✅ | ✅ | ✅ ok |
-| `/agenda` | `Agenda` | ❌ | — | — | — | ⏭️ not-covered |
-| `/relatorios/desenvolvimento` | `RelatorioDesenvolvimento` | ❌ | — | — | — | ⏭️ not-covered |
+| `/agenda` | `Agenda` | ✅ | ✅ | ✅ | ✅ | ✅ ok |
+| `/relatorios/desenvolvimento` | `RelatorioDesenvolvimento` | ✅ | ✅ | ✅ | ✅ | ✅ ok |
 | `/configuracoes/*` | `Configuracoes` | ✅ | ✅ | ✅ | ✅ | ✅ ok |
 | `/notificacoes` | `Notificacoes` | ✅ | ✅ | ✅ | ✅ | ✅ ok |
 | `/configuracoes/favoritos` | `PinnedSearches` | ❌ | — | — | — | ⏭️ not-covered |
