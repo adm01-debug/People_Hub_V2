@@ -68,6 +68,7 @@ const loadFilters = (): PersistedFilters => {
         : DEFAULT_FILTERS.dateRange,
       customFrom: isValidDateString(parsed.customFrom) ? parsed.customFrom : null,
       customTo: isValidDateString(parsed.customTo) ? parsed.customTo : null,
+      query: sanitizeQuery(parsed.query),
     };
   } catch {
     return DEFAULT_FILTERS;
