@@ -62,7 +62,7 @@ describe("Notificacoes — detecção de De > Até no intervalo personalizado", 
     });
 
     it("não corrige quando dateRange != 'custom' mesmo com De > Até", () => {
-      const r = sanitizeCustomRange("last-90", "2025-12-31", "2025-01-01");
+      const r = sanitizeCustomRange("90d", "2025-12-31", "2025-01-01");
       expect(r).toEqual({ customFrom: "2025-12-31", customTo: "2025-01-01", corrected: false });
     });
 
