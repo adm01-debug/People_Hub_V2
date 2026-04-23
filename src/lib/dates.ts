@@ -45,9 +45,11 @@ export function toLocalDateString(date: Date): string {
  */
 export function parseLocalDate(value: string | null | undefined): Date | null {
   if (!value) return null;
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(trimmed);
   if (dateOnly) {
-    const [yStr, mStr, dStr] = value.split("-");
+    const [yStr, mStr, dStr] = trimmed.split("-");
     const y = Number(yStr);
     const m = Number(mStr);
     const day = Number(dStr);
@@ -62,7 +64,7 @@ export function parseLocalDate(value: string | null | undefined): Date | null {
     }
     return candidate;
   }
-  const d = new Date(value);
+  const d = new Date(trimmed);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
