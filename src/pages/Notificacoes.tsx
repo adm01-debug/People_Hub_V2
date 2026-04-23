@@ -272,8 +272,17 @@ export default function Notificacoes() {
     }
   };
 
-  const renderCountBadge = (count: number) =>
-    count > 0 ? (
+  const renderCountBadge = (count: number) => {
+    if (loading) {
+      return (
+        <Skeleton
+          className="ml-1.5 h-5 w-6 rounded-full"
+          aria-hidden="true"
+          data-testid="unread-badge-skeleton"
+        />
+      );
+    }
+    return count > 0 ? (
       <Badge
         variant="secondary"
         className="ml-1.5 h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
@@ -282,13 +291,16 @@ export default function Notificacoes() {
         {count}
       </Badge>
     ) : null;
+  };
 
   const unreadOnlyDescId = "unread-only-description";
-  const unreadOnlyCountText = unreadOnly
-    ? unreadCountInScope === 0
-      ? "Nenhuma notificação não lida no escopo atual"
-      : `${unreadCountInScope} ${unreadCountInScope === 1 ? "notificação não lida" : "notificações não lidas"} no escopo atual`
-    : "Filtro desativado — mostrando todas as notificações";
+  const unreadOnlyCountText = loading
+    ? "Carregando notificações…"
+    : unreadOnly
+      ? unreadCountInScope === 0
+        ? "Nenhuma notificação não lida no escopo atual"
+        : `${unreadCountInScope} ${unreadCountInScope === 1 ? "notificação não lida" : "notificações não lidas"} no escopo atual`
+      : "Filtro desativado — mostrando todas as notificações";
 
   return (
     <AppLayout>
@@ -296,9 +308,16 @@ export default function Notificacoes() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Notificações</h1>
-            <p className="text-sm text-muted-foreground">
-              {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Tudo em dia"}
-            </p>
+            {loading ? (
+              <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                <Skeleton className="h-4 w-24" aria-hidden="true" />
+                <span className="sr-only">Carregando notificações…</span>
+              </span>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Tudo em dia"}
+              </p>
+            )}
           </div>
           {unreadCount > 0 && (
             <Button variant="outline" size="sm" onClick={() => markAllAsRead()}>
