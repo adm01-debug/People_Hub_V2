@@ -316,6 +316,33 @@ export function useClimateMutations() {
     [user]
   );
 
+  const updateSurvey = useCallback(
+    async (
+      id: string,
+      input: {
+        name: string;
+        description?: string;
+        start_date: string;
+        end_date: string;
+        is_anonymous: boolean;
+      },
+    ) => {
+      const { data, error } = await supabase
+        .from("climate_surveys")
+        .update(input)
+        .eq("id", id)
+        .select()
+        .single();
+      if (error) {
+        toast.error("Erro ao atualizar pesquisa: " + error.message);
+        return null;
+      }
+      toast.success("Pesquisa atualizada");
+      return data;
+    },
+    [],
+  );
+
   const addQuestion = useCallback(
     async (input: {
       survey_id: string;
@@ -382,7 +409,7 @@ export function useClimateMutations() {
     [user, announce]
   );
 
-  return { createSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses };
+  return { createSurvey, updateSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses };
 }
 
 export interface ClimateComment {

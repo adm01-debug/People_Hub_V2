@@ -47,11 +47,12 @@ export default function Clima() {
     enpsHistory,
     hasAnswered,
   } = useClimateList();
-  const { createSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses } =
+  const { createSurvey, updateSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses } =
     useClimateMutations();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editingSurvey, setEditingSurvey] = useState<Survey | null>(null);
+  const [editingSurveyMeta, setEditingSurveyMeta] = useState<Survey | null>(null);
   const [respondingSurvey, setRespondingSurvey] = useState<Survey | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -152,6 +153,7 @@ export default function Clima() {
               hasAnswered={hasAnswered}
               onRespond={setRespondingSurvey}
               onEditQuestions={setEditingSurvey}
+              onEditSurvey={isAdmin ? setEditingSurveyMeta : undefined}
               onActivate={(id) => setSurveyStatus(id, "active")}
               onClose={(id) => setSurveyStatus(id, "closed")}
             />
@@ -176,6 +178,14 @@ export default function Clima() {
       </div>
 
       <SurveyForm open={createOpen} onOpenChange={setCreateOpen} onSubmit={createSurvey} />
+
+      <SurveyForm
+        open={!!editingSurveyMeta}
+        onOpenChange={(o) => !o && setEditingSurveyMeta(null)}
+        survey={editingSurveyMeta}
+        onSubmit={createSurvey}
+        onUpdate={updateSurvey}
+      />
 
       {editingSurvey && (
         <QuestionEditor

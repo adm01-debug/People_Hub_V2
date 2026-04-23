@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, FileText, Play, Lock, ListChecks } from "lucide-react";
+import { CheckCircle2, FileText, Play, Lock, ListChecks, Pencil } from "lucide-react";
 import type { Survey } from "@/hooks/useClimate";
 import { formatLocalDateBR } from "@/lib/dates";
 
@@ -13,6 +13,7 @@ interface Props {
   alreadyAnswered: boolean;
   onRespond: () => void;
   onEditQuestions: () => void;
+  onEditSurvey?: () => void;
   onActivate: () => void;
   onClose: () => void;
 }
@@ -30,6 +31,7 @@ export function SurveyCard({
   alreadyAnswered,
   onRespond,
   onEditQuestions,
+  onEditSurvey,
   onActivate,
   onClose,
 }: Props) {
@@ -95,6 +97,12 @@ export function SurveyCard({
 
           {survey.status === "draft" && isAdmin && (
             <>
+              {onEditSurvey && (
+                <Button size="sm" variant="ghost" onClick={onEditSurvey} className="gap-1" aria-label="Editar pesquisa">
+                  <Pencil className="h-4 w-4" />
+                  Editar
+                </Button>
+              )}
               <Button size="sm" variant="outline" onClick={onEditQuestions} className="gap-1">
                 <ListChecks className="h-4 w-4" />
                 Perguntas

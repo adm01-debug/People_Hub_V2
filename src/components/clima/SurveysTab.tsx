@@ -13,6 +13,7 @@ interface SurveysTabProps {
   hasAnswered: (id: string) => boolean;
   onRespond: (s: Survey) => void;
   onEditQuestions: (s: Survey) => void;
+  onEditSurvey?: (s: Survey) => void;
   onActivate: (id: string) => void;
   onClose: (id: string) => void;
 }
@@ -25,6 +26,7 @@ export function SurveysTab({
   hasAnswered,
   onRespond,
   onEditQuestions,
+  onEditSurvey,
   onActivate,
   onClose,
 }: SurveysTabProps) {
@@ -71,6 +73,7 @@ export function SurveysTab({
               alreadyAnswered={hasAnswered(s.id)}
               onRespond={() => onRespond(s)}
               onEditQuestions={() => onEditQuestions(s)}
+              onEditSurvey={onEditSurvey ? () => onEditSurvey(s) : undefined}
               onActivate={() => onActivate(s.id)}
               onClose={() => onClose(s.id)}
             />
