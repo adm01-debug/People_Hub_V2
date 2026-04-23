@@ -399,6 +399,20 @@ export default function Notificacoes() {
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            <Button
+              variant={audit ? "secondary" : "ghost"}
+              size="sm"
+              onClick={() => {
+                const next = !audit;
+                setAudit(next);
+                announce(next ? "Modo de auditoria ativado" : "Modo de auditoria desativado");
+              }}
+              aria-pressed={audit}
+              aria-label="Alternar modo de auditoria de filtros"
+            >
+              <ScanSearch className="h-4 w-4 mr-2" aria-hidden="true" />
+              Auditoria
+            </Button>
             {hasFiltersActive && (
               <Button
                 variant="ghost"
