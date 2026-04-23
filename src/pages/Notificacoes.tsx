@@ -33,6 +33,7 @@ type PersistedFilters = {
   dateRange: DateRange;
   customFrom: string | null;
   customTo: string | null;
+  query: string;
 };
 
 const DEFAULT_FILTERS: PersistedFilters = {
@@ -41,7 +42,12 @@ const DEFAULT_FILTERS: PersistedFilters = {
   dateRange: "all",
   customFrom: null,
   customTo: null,
+  query: "",
 };
+
+const MAX_QUERY_LENGTH = 200;
+const sanitizeQuery = (v: unknown): string =>
+  typeof v === "string" ? v.slice(0, MAX_QUERY_LENGTH) : "";
 
 const isValidDateString = (v: unknown): v is string =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseLocalDate(v) !== null;
@@ -62,6 +68,7 @@ const loadFilters = (): PersistedFilters => {
         : DEFAULT_FILTERS.dateRange,
       customFrom: isValidDateString(parsed.customFrom) ? parsed.customFrom : null,
       customTo: isValidDateString(parsed.customTo) ? parsed.customTo : null,
+      query: sanitizeQuery(parsed.query),
     };
   } catch {
     return DEFAULT_FILTERS;
@@ -77,6 +84,7 @@ const readFiltersFromParams = (
   const rangeParam = params.get("range");
   const fromParam = params.get("from");
   const toParam = params.get("to");
+  const queryParam = params.get("q");
 
   const category = VALID_CATEGORIES.includes(catParam as Category)
     ? (catParam as Category)
@@ -93,8 +101,9 @@ const readFiltersFromParams = (
     dateRange === "custom"
       ? (isValidDateString(toParam) ? toParam : fallback.customTo)
       : fallback.customTo;
+  const query = queryParam !== null ? sanitizeQuery(queryParam) : fallback.query;
 
-  return { category, unreadOnly, dateRange, customFrom, customTo };
+  return { category, unreadOnly, dateRange, customFrom, customTo, query };
 };
 
 const matchesDateRange = (
@@ -154,7 +163,7 @@ export default function Notificacoes() {
     [],
   );
   const [category, setCategory] = useState<Category>(initial.category);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initial.query);
   const [unreadOnly, setUnreadOnly] = useState(initial.unreadOnly);
   const [dateRange, setDateRange] = useState<DateRange>(initial.dateRange);
   const [customFrom, setCustomFrom] = useState<string | null>(initial.customFrom);
@@ -165,12 +174,20 @@ export default function Notificacoes() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo };
+      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage errors (quota, private mode)
     }
-  }, [category, unreadOnly, dateRange, customFrom, customTo]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo, query]);
+
+  // Debounce ligeiro do termo de busca para refletir na URL sem poluir histórico
+  // a cada tecla; o estado em memória continua reagindo imediatamente.
+  const [debouncedQuery, setDebouncedQuery] = useState(query);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query), 250);
+    return () => clearTimeout(t);
+  }, [query]);
 
   // Sync state → URL (replace, no history pollution). Defaults are omitted.
   useEffect(() => {
@@ -180,12 +197,14 @@ export default function Notificacoes() {
     if (dateRange !== "all") next.set("range", dateRange); else next.delete("range");
     if (dateRange === "custom" && customFrom) next.set("from", customFrom); else next.delete("from");
     if (dateRange === "custom" && customTo) next.set("to", customTo); else next.delete("to");
+    const trimmedQuery = debouncedQuery.trim();
+    if (trimmedQuery) next.set("q", trimmedQuery); else next.delete("q");
     const nextStr = next.toString();
     if (nextStr === searchParams.toString()) return;
     if (nextStr === lastSyncedQueryRef.current) return;
     lastSyncedQueryRef.current = nextStr;
     setSearchParams(next, { replace: true });
-  }, [category, unreadOnly, dateRange, customFrom, customTo, searchParams, setSearchParams]);
+  }, [category, unreadOnly, dateRange, customFrom, customTo, debouncedQuery, searchParams, setSearchParams]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
