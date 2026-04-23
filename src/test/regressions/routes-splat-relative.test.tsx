@@ -136,7 +136,7 @@ describe.each(SPLAT_MODULES)(
                   <h2>{moduleName} edit</h2>
                   <ResolvedProbe to="../detail" id={`${moduleName}-edit-up`} />
                   <ResolvedProbe to="./extra" id={`${moduleName}-edit-rel`} />
-                  <PathProbe />
+                  <PathProbe scope="edit" />
                 </div>
               }
             />
@@ -150,7 +150,7 @@ describe.each(SPLAT_MODULES)(
       const { getByTestId } = renderTree(`/${moduleName}`);
 
       await waitFor(() => {
-        expect(getByTestId("probe-pathname").dataset.path).toBe(`/${moduleName}`);
+        expect(getByTestId("probe-pathname-shell").dataset.path).toBe(`/${moduleName}`);
       });
 
       // Com v7_relativeSplatPath, "detail" resolve para /<module>/detail.
@@ -169,15 +169,16 @@ describe.each(SPLAT_MODULES)(
     });
 
     it("renderiza filho aninhado em /<module>/detail e resolve relativos ao detail", async () => {
-      const { getByTestId, getByRole } = renderTree(`/${moduleName}/detail`);
+      const { getByTestId } = renderTree(`/${moduleName}/detail`);
 
       await waitFor(() => {
-        expect(getByRole("heading", { level: 2 })).toHaveTextContent(
-          `${moduleName} detail`,
+        expect(getByTestId("probe-pathname-detail").dataset.path).toBe(
+          `/${moduleName}/detail`,
         );
       });
 
-      expect(getByTestId("probe-pathname").dataset.path).toBe(
+      // Shell (pai) e detail (filho) coexistem via <Outlet>.
+      expect(getByTestId("probe-pathname-shell").dataset.path).toBe(
         `/${moduleName}/detail`,
       );
       // "edit" relativo dentro do filho resolve a partir do match efetivo
@@ -188,17 +189,14 @@ describe.each(SPLAT_MODULES)(
     });
 
     it("resolve relativos corretamente em rota com param dinâmico", async () => {
-      const { getByTestId, getByRole } = renderTree(`/${moduleName}/abc-123/edit`);
+      const { getByTestId } = renderTree(`/${moduleName}/abc-123/edit`);
 
       await waitFor(() => {
-        expect(getByRole("heading", { level: 2 })).toHaveTextContent(
-          `${moduleName} edit`,
+        expect(getByTestId("probe-pathname-edit").dataset.path).toBe(
+          `/${moduleName}/abc-123/edit`,
         );
       });
 
-      expect(getByTestId("probe-pathname").dataset.path).toBe(
-        `/${moduleName}/abc-123/edit`,
-      );
       // "../detail" sobe um nível a partir do match (.../abc-123/edit) e
       // navega para /<module>/abc-123/detail.
       expect(
@@ -212,7 +210,7 @@ describe.each(SPLAT_MODULES)(
     it("não emite warnings/erros de Router (Future Flag, splat) durante render", async () => {
       const { getByTestId } = renderTree(`/${moduleName}/detail`);
       await waitFor(() => {
-        expect(getByTestId("probe-pathname").dataset.path).toBe(
+        expect(getByTestId("probe-pathname-detail").dataset.path).toBe(
           `/${moduleName}/detail`,
         );
       });
