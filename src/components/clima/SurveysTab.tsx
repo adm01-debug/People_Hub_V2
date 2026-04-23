@@ -73,6 +73,7 @@ export function SurveysTab({
               alreadyAnswered={hasAnswered(s.id)}
               onRespond={() => onRespond(s)}
               onEditQuestions={() => onEditQuestions(s)}
+              onEditSurvey={onEditSurvey ? () => onEditSurvey(s) : undefined}
               onActivate={() => onActivate(s.id)}
               onClose={() => onClose(s.id)}
             />
