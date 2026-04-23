@@ -1,77 +1,100 @@
 
 
-## Área de PDI por colaborador — visão dedicada com progresso acessível
+## Painel analítico — Treinamentos & PDI por período, departamento e responsável
 
-Adicionar uma **subrota `/pdi/:employeeId`** que concentra todos os planos PDI de um colaborador específico, com barra de progresso agregada, anúncios assertivos das mudanças (criação/conclusão/atraso) e acesso direto pela lista atual de PDIs.
+Nova rota `/relatorios/desenvolvimento` com **filtros combinados** (período, departamento, responsável) e **gráficos cruzados** sobre treinamentos e ações de PDI, reaproveitando Recharts e os hooks já existentes.
 
-### Entrega
-
-**1. Nova rota `/pdi/:employeeId`**
-Página dedicada que mostra todos os planos de um colaborador em um único lugar, com cabeçalho de identidade (avatar, nome, cargo) e métricas agregadas.
+### Layout
 
 ```text
-[← Voltar]   👤 Maria Silva — Tech Lead
-─────────────────────────────────────────
-Progresso geral: ████████░░ 78%   3 planos · 12 ações concluídas / 16
+[← Voltar]   📊 Painel de Desenvolvimento
+─────────────────────────────────────────────────────────
+Período: [últ. 30d ▾]  Departamento: [Todos ▾]  Responsável: [Todos ▾]   [Limpar]
 
-[ Ativos (2) | Concluídos (1) | Cancelados (0) | Todos ]
+┌─ KPIs ─────────────────────────────────────────────┐
+│ 42 matrículas · 18 conclusões · 12 ações PDI feitas │
+│ 7 ações PDI atrasadas · Taxa conclusão 64%          │
+└─────────────────────────────────────────────────────┘
 
-┌─ Plano: Liderança Técnica 2025 ────────────┐
-│ Progresso 65% · 5/8 ações · 2 atrasadas    │
-│ [Ações expandidas inline com checkboxes]   │
-└────────────────────────────────────────────┘
+┌─ Conclusões por mês (Treino vs PDI) ───┐  ┌─ Top 5 responsáveis ──────┐
+│ AreaChart sobreposto                    │  │ BarChart horizontal       │
+└─────────────────────────────────────────┘  └───────────────────────────┘
+
+┌─ Distribuição por departamento ────────┐  ┌─ Status das ações PDI ────┐
+│ Stacked BarChart (concluído/pendente)  │  │ PieChart (4 estados)      │
+└─────────────────────────────────────────┘  └───────────────────────────┘
 ```
 
-**2. Cabeçalho com métricas agregadas**
-- **Progresso geral**: média ponderada do progresso de todos os planos ativos.
-- **Resumo numérico**: total de planos, ações concluídas/pendentes, ações atrasadas (com badge destrutivo se > 0).
-- **Avatar + nome + cargo** do colaborador (consulta a `profiles`).
+### Filtros
 
-**3. Filtro por status (tabs)**
-Tabs com contagem por status: Ativos / Concluídos / Cancelados / Todos. Persistido em `user_view_preferences` com `view_key='pdi-employee-tab'`.
+- **Período** (`NativeSelect`): últimos 7d / 30d / 90d / ano corrente / customizado (date pickers).
+- **Departamento** (`NativeSelect`): lista distinta de `profiles.department`.
+- **Responsável** (`NativeSelect`): lista de `profiles` com pelo menos 1 matrícula ou 1 ação PDI.
+- Estado dos filtros sincronizado com URL (`?from=…&to=…&dept=…&owner=…`) e persistido em `user_view_preferences` (`view_key='dev-dashboard'`).
+- Botão **Limpar filtros** reaproveita `ClearFiltersAction`.
+- Anúncio polite ao aplicar filtros: `"Filtro aplicado: {N} resultados"`.
 
-**4. Reuso dos componentes existentes**
-Cada plano é renderizado com o `PDIPlanCard` já existente (sem duplicação de código). O botão "Novo PDI" no cabeçalho pré-preenche `employee_id` com o colaborador da rota.
+### KPIs
 
-**5. Anúncios acessíveis de mudanças**
-Os mutadores em `usePDIMutations` já anunciam "Plano PDI criado", "Ação do PDI concluída" etc. via `useAnnounceSuccess` (assertive, 120 ms). Esta página adiciona dois anúncios novos:
-- **Ao entrar na página**: `announce("Carregando plano PDI de {nome}")` (polite).
-- **Ações atrasadas detectadas**: badge `role="status"` com `aria-live="polite"` informando "{N} ações atrasadas neste colaborador".
+Cards no padrão da página de Treinamentos:
+- Matrículas no período · Conclusões · Taxa de conclusão · Ações PDI concluídas · Ações PDI atrasadas.
 
-**6. Acesso a partir da listagem atual**
-Adicionar botão "Ver perfil PDI" no `PDIPlanCard` (dropdown de ações), que navega para `/pdi/:employeeId`.
+### Gráficos (Recharts)
 
-### Mudanças no código
+1. **Conclusões por mês — Treinamento vs PDI**: `AreaChart` com duas séries (treinos concluídos via `training_enrollments.completed_at`; ações PDI concluídas via `pdi_actions.completed_at`). 6 meses fixos.
+2. **Top 5 responsáveis**: `BarChart` horizontal — soma de (matrículas concluídas + ações PDI concluídas) por `profiles.full_name`.
+3. **Distribuição por departamento**: `BarChart` empilhado — barras por departamento, segmentos "Concluído" vs "Pendente" agregando treinos+PDI.
+4. **Status das ações PDI**: `PieChart` — Concluída / Pendente no prazo / Atrasada / Sem prazo.
 
-**Novos arquivos**
-- `src/pages/PDIEmployee.tsx` — página da rota `/pdi/:employeeId`.
-- `src/components/pdi/PDIEmployeeHeader.tsx` — cabeçalho com avatar, nome, cargo e métricas agregadas.
-- `src/components/pdi/PDIProgressSummary.tsx` — card com progresso geral + contagens (ativos / concluídos / atrasados).
-- `src/hooks/usePDIByEmployee.ts` — hook derivado de `usePDIList` que filtra por `employee_id` da URL e expõe métricas agregadas via `useMemo`.
+Estados vazios usam `EmptyState` quando o filtro não retorna dados.
 
-**Arquivos editados**
-- `src/App.tsx` — registrar rota `/pdi/:employeeId` com `ProtectedRoute`.
-- `src/components/pdi/PDIPlanForm.tsx` — aceitar prop opcional `defaultEmployeeId` e passar para `createPlan`.
-- `src/components/pdi/PDIPlanCard.tsx` — adicionar item "Ver perfil PDI" no dropdown que navega para `/pdi/{employee_id}`.
-- `src/components/pdi/index.ts` — exportar novos componentes.
-- `src/pages/PDI.tsx` — adicionar link "Ver perfil" em cada cabeçalho de plano (atalho rápido).
+### Acesso
+
+- Apenas **admin** ou usuários com pelo menos 1 subordinado direto (`is_manager_of`) — verificado via consulta a `user_roles` + `profiles.manager_id`.
+- Item de menu lateral "Relatórios → Desenvolvimento" só renderiza para esses perfis.
+
+### Componentes (novos)
+
+- `src/pages/RelatorioDesenvolvimento.tsx` — orquestrador da rota.
+- `src/components/reports/DevDashboardFilters.tsx` — barra de filtros com URL sync.
+- `src/components/reports/DevDashboardKPIs.tsx` — cards de KPI.
+- `src/components/reports/CompletionsTrendChart.tsx` — área Treino vs PDI.
+- `src/components/reports/TopOwnersChart.tsx` — barras horizontais.
+- `src/components/reports/DepartmentBreakdownChart.tsx` — barras empilhadas.
+- `src/components/reports/PdiActionStatusPieChart.tsx` — pizza de status PDI.
+- `src/components/reports/index.ts` — barrel exports.
+
+### Hook de dados
+
+`src/hooks/useDevelopmentReport.ts` — hook único que:
+- Recebe filtros `{ from, to, departmentId?, ownerId? }`.
+- Faz queries paralelas a `training_enrollments` (com join `trainings`, `profiles`), `pdi_actions` (com join `pdi_plans`, `profiles`).
+- Filtra client-side por departamento/responsável (datasets pequenos; RLS já restringe ao escopo visível).
+- Retorna `{ kpis, completionsByMonth, topOwners, byDepartment, pdiStatus, loading }` via `useMemo`.
+- Sem realtime (relatório é snapshot; usuário recarrega manualmente com botão "Atualizar").
+
+### Mudanças no código (edits)
+
+- `src/App.tsx` — registrar rota `/relatorios/desenvolvimento` com `ProtectedRoute`.
+- `src/components/layout/AppSidebar.tsx` — adicionar item "Relatórios" (ícone `BarChart3`) condicional ao papel.
+
+### Acessibilidade
+
+- Cada gráfico tem `aria-label` descritivo + tabela `sr-only` com os mesmos dados (padrão já usado em `FeedbackCharts`).
+- Filtros com `<label>` explícito; alterações disparam `announce` polite.
+- Foco visível mantido nos botões de período/limpar.
 
 ### Detalhes técnicos
 
-- **Sem mudança de schema**: usa `pdi_plans` e `pdi_actions` existentes; RLS atual (`employee_id = auth.uid() OR is_manager_of(...) OR admin`) já cobre o acesso.
-- **Realtime**: o `usePDIList` já mantém canal de realtime para `pdi_plans`/`pdi_actions`; o hook derivado herda isso automaticamente.
-- **Cálculo de "ações atrasadas"**: ação não concluída com `due_date < hoje` (via `parseLocalDate` do `lib/dates`).
-- **Acessibilidade**:
-  - Cabeçalho usa `<h1>` com `nome do colaborador + "— Plano de Desenvolvimento"`.
-  - Tabs nativas do `@/components/ui/tabs` (já acessíveis com setas).
-  - Métricas usam `<dl>` semântico para pares chave/valor.
-  - Anúncios de progresso seguem o contrato do `LiveAnnouncer` (documentado em `docs/a11y-assertive-announces.md`): mutações usam assertive 120 ms; carregamento usa polite 0 ms.
-- **Empty state**: se o colaborador não tiver planos, renderiza `EmptyState` com CTA "Criar primeiro PDI" pré-preenchendo `employee_id`.
-- **Permissão de criação**: o botão "Novo PDI" só aparece se `auth.uid() === employeeId`, é admin ou é o `manager_id` (verificado via consulta ao `profiles` do alvo).
+- **Sem mudança de schema** — RLS atual em `training_enrollments` e `pdi_actions`/`pdi_plans` já cobre o que admin/gestor consegue ver.
+- **Cálculo de "atrasada"**: `due_date < hoje AND completed = false` via `parseLocalDate`.
+- **Departamento**: agregação por `profiles.department` (string); itens `null` aparecem como "Sem departamento".
+- **Performance**: queries paralelas via `Promise.all`; `select` enxuto (apenas colunas usadas).
+- **Sem novas dependências** — Recharts, date-fns e shadcn já no projeto.
 
 ### Fora do escopo
 
-- Edição inline de prazos das ações (mantém-se o fluxo atual via `PDIActionForm`).
-- Comparação histórica de progresso ao longo do tempo (gráfico de evolução pode entrar em iteração futura).
-- Export PDF do plano individual.
+- Export CSV/PDF do relatório (iteração futura).
+- Drill-down clicando no gráfico (mantém visão agregada nesta versão).
+- Comparação ano-a-ano.
 
