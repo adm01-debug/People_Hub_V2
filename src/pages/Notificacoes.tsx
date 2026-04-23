@@ -300,14 +300,17 @@ export default function Notificacoes() {
   );
 
   const filtered = useMemo(() => {
-    return notifications.filter((n) => {
+    const list = notifications.filter((n) => {
       if (category !== "all" && categoryOf(n.type) !== category) return false;
       if (unreadOnly && n.read) return false;
       if (!matchesDateRange(n, dateRange, customFrom, customTo)) return false;
       if (!matchesQuery(n, normalizedQuery)) return false;
       return true;
     });
-  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, customFrom, customTo]);
+    // Ordenação aplicada após o filtro; backend já retorna por created_at desc,
+    // então `newest` é a ordem natural; `oldest` apenas inverte.
+    return sort === "oldest" ? [...list].reverse() : list;
+  }, [notifications, category, unreadOnly, normalizedQuery, dateRange, customFrom, customTo, sort]);
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read) await markAsRead(n.id);
