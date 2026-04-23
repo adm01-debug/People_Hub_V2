@@ -126,7 +126,7 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !startDate || !endDate || dateRangeInvalid) return;
+    if (!name.trim() || formInvalid) return;
     setSaving(true);
     // Save via dateToDb — única conversão Date → string YYYY-MM-DD,
     // ancorada no dia LOCAL do usuário (mesmo helper usado em todo o app).
