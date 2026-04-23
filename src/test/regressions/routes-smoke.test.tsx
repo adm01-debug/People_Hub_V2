@@ -2,11 +2,11 @@ import "../mocks/supabase";
 import "../mocks/auth";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, waitFor } from "@testing-library/react";
-import { MemoryRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
+import { waitFor } from "@testing-library/react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { renderWithProviders } from "../utils/renderWithProviders";
+import { renderWithTestRouter } from "../utils/testRouter";
 
 import Dashboard from "@/pages/Dashboard";
 import Metas from "@/pages/Metas";
@@ -310,54 +310,53 @@ function FromProbe() {
 
 function renderUnauth(initialPath: string, state: AuthState = { user: null, loading: false }) {
   const Protected = makeProtectedRoute(state);
-  return render(
-    <MemoryRouter initialEntries={[initialPath]} future={ROUTER_FUTURE_FLAGS}>
-      <Routes>
-        <Route
-          path="/auth"
-          element={
-            <div>
-              <h1>Auth</h1>
-              <FromProbe />
-              <LocationProbe />
-            </div>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <Protected>
-              <h1>Dashboard real</h1>
-            </Protected>
-          }
-        />
-        <Route
-          path="/metas/*"
-          element={
-            <Protected>
-              <h1>Metas real</h1>
-            </Protected>
-          }
-        />
-        <Route
-          path="/configuracoes/*"
-          element={
-            <Protected>
-              <h1>Configuracoes real</h1>
-            </Protected>
-          }
-        />
-        <Route
-          path="/pdi/employee/:id"
-          element={
-            <Protected>
-              <h1>PDI Employee real</h1>
-            </Protected>
-          }
-        />
-        <Route path="/auth/loading" element={<div>nope</div>} />
-      </Routes>
-    </MemoryRouter>,
+  return renderWithTestRouter(
+    <Routes>
+      <Route
+        path="/auth"
+        element={
+          <div>
+            <h1>Auth</h1>
+            <FromProbe />
+            <LocationProbe />
+          </div>
+        }
+      />
+      <Route
+        path="/dashboard"
+        element={
+          <Protected>
+            <h1>Dashboard real</h1>
+          </Protected>
+        }
+      />
+      <Route
+        path="/metas/*"
+        element={
+          <Protected>
+            <h1>Metas real</h1>
+          </Protected>
+        }
+      />
+      <Route
+        path="/configuracoes/*"
+        element={
+          <Protected>
+            <h1>Configuracoes real</h1>
+          </Protected>
+        }
+      />
+      <Route
+        path="/pdi/employee/:id"
+        element={
+          <Protected>
+            <h1>PDI Employee real</h1>
+          </Protected>
+        }
+      />
+      <Route path="/auth/loading" element={<div>nope</div>} />
+    </Routes>,
+    { route: initialPath },
   );
 }
 
