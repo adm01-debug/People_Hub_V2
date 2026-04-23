@@ -120,7 +120,7 @@ const readFiltersFromParams = (
     : fallback.sort;
   const audit = auditParam === "1" ? true : auditParam === "0" ? false : fallback.audit;
 
-  return { category, unreadOnly, dateRange, effectiveFrom, effectiveTo, query, sort, audit };
+  return { category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit };
 };
 
 export const matchesDateRange = (
@@ -269,7 +269,7 @@ export default function Notificacoes() {
     const currentStr = searchParams.toString();
     if (currentStr === lastSyncedQueryRef.current) return;
     const fromUrl = readFiltersFromParams(searchParams, {
-      category, unreadOnly, dateRange, effectiveFrom, effectiveTo, query, sort, audit,
+      category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit,
     });
     if (fromUrl.category !== category) setCategory(fromUrl.category);
     if (fromUrl.unreadOnly !== unreadOnly) setUnreadOnly(fromUrl.unreadOnly);
