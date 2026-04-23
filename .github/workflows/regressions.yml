@@ -9,11 +9,18 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    strategy:
+      # Não cancela a outra versão se uma falhar — facilita ver se o problema é
+      # específico de uma versão de Node ou afeta ambas.
+      fail-fast: false
+      matrix:
+        node-version: ["18", "20"]
+    name: smoke (Node ${{ matrix.node-version }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node-version }}
           cache: "npm"
       - run: npm ci
       - name: Guard — no raw `new Date(x.start_date|end_date|due_date)` outside src/lib/dates.ts
@@ -33,7 +40,9 @@ jobs:
       - name: Run route smoke tests with coverage
         run: npx vitest run src/test/regressions --coverage --coverage.reporter=text --coverage.reporter=html --coverage.reporter=lcov --coverage.reportsDirectory=coverage
       - name: Upload coverage report
-        if: always()
+        # Apenas a versão "primária" sobe o artifact para evitar conflito de
+        # nomes entre jobs do matrix (mesmo nome de artifact = erro no upload).
+        if: always() && matrix.node-version == '20'
         uses: actions/upload-artifact@v4
         with:
           name: regressions-coverage
