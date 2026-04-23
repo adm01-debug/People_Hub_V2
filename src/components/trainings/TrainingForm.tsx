@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Plus, Pencil } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { AlertTriangle, Plus, Pencil } from "lucide-react";
 import type { Training, TrainingType } from "@/hooks/useTrainings";
 import { toLocalDateString, parseLocalDate } from "@/lib/dates";
 
@@ -69,6 +70,12 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
       );
     }
   }, [open, training]);
+
+  // Compara dia LOCAL (00:00) — alinhado com TrainingCard.isOverdue, garantindo
+  // que o aviso aparece exatamente quando o badge vermelho vai aparecer no card.
+  const todayLocal = new Date();
+  todayLocal.setHours(0, 0, 0, 0);
+  const dueIsOverdue = !!dueDate && dueDate.getTime() < todayLocal.getTime();
 
   const submit = async () => {
     if (!title.trim()) return;
@@ -153,9 +160,34 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
                 value={dueDate}
                 onChange={setDueDate}
                 placeholder="Sem prazo"
+                aria-describedby={dueIsOverdue ? "training-due-warning" : undefined}
               />
             </div>
           </div>
+          {dueIsOverdue && (
+            // Aviso não-bloqueante: confirma a intenção do admin de criar/editar
+            // um curso já com prazo vencido. O badge no card vai aparecer em
+            // vermelho (variant="destructive") porque TrainingCard usa o mesmo
+            // critério `dueDate < hoje && enrollment !== completed`.
+            <div
+              id="training-due-warning"
+              role="status"
+              aria-live="polite"
+              className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+            >
+              <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
+              <div className="space-y-1">
+                <p className="font-medium">Prazo já vencido</p>
+                <p className="text-xs text-destructive/90">
+                  O curso será publicado com o badge{" "}
+                  <Badge variant="destructive" className="px-1.5 py-0 text-[10px] align-middle">
+                    Vencido
+                  </Badge>{" "}
+                  no catálogo. Confirme se essa é a intenção ou ajuste a data.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
