@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { parseLocalDate, toLocalDateString } from "@/lib/dates";
+import { dateFromDb, dateToDb } from "@/lib/dates";
 import { compareSurveyDates } from "@/lib/surveyDates";
 import { logger } from "@/lib/logger";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -70,8 +70,10 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
     if (survey) {
       setName(survey.name ?? "");
       setDescription(survey.description ?? "");
-      const parsedStart = parseLocalDate(survey.start_date) ?? undefined;
-      const parsedEnd = parseLocalDate(survey.end_date) ?? undefined;
+      // Carga única via dateFromDb — garante que a string YYYY-MM-DD do
+      // Postgres vire um Date local à meia-noite, sem shift de fuso.
+      const parsedStart = dateFromDb(survey.start_date);
+      const parsedEnd = dateFromDb(survey.end_date);
       setStartDate(parsedStart);
       setEndDate(parsedEnd);
       setIsAnon(!!survey.is_anonymous);
@@ -106,11 +108,13 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
     e.preventDefault();
     if (!name.trim() || !startDate || !endDate || dateRangeInvalid) return;
     setSaving(true);
+    // Save via dateToDb — única conversão Date → string YYYY-MM-DD,
+    // ancorada no dia LOCAL do usuário (mesmo helper usado em todo o app).
     const payload = {
       name: name.trim(),
       description: description.trim() || undefined,
-      start_date: toLocalDateString(startDate),
-      end_date: toLocalDateString(endDate),
+      start_date: dateToDb(startDate)!,
+      end_date: dateToDb(endDate)!,
       is_anonymous: isAnon,
     };
     const res = isEdit && survey && onUpdate

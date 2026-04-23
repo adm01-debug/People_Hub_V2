@@ -54,3 +54,28 @@ export function formatLocalDateBR(
   const d = parseLocalDate(value);
   return d ? d.toLocaleDateString("pt-BR", options) : fallback;
 }
+
+/**
+ * Normalização ÚNICA do pipeline DatePicker ↔ banco.
+ *
+ * - `dateFromDb(value)` recebe a string `YYYY-MM-DD` que veio do Postgres
+ *   e devolve um `Date` local à meia-noite — pronto pra alimentar o
+ *   `<DatePicker value={...}>`. Usa `parseLocalDate` por baixo.
+ * - `dateToDb(date)` recebe o `Date` que o `<DatePicker onChange>` emitiu
+ *   e devolve a string `YYYY-MM-DD` correspondente ao dia LOCAL do
+ *   usuário — pronta pra enviar pro Supabase em colunas `date`.
+ *
+ * Toda tela que persiste datas em colunas `date` (clima, PDI, objetivos,
+ * ciclos de avaliação) deve passar por essas duas funções pra garantir
+ * que o dia exibido no calendário bate com o dia salvo, independente do
+ * fuso (UTC-3, UTC, UTC+9, etc.). Não use `new Date(str)` cru nem
+ * `date.toISOString().slice(0,10)` — ambos shiftam.
+ */
+export function dateFromDb(value: string | null | undefined): Date | undefined {
+  return parseLocalDate(value) ?? undefined;
+}
+
+export function dateToDb(date: Date | null | undefined): string | undefined {
+  if (!date) return undefined;
+  return toLocalDateString(date);
+}
