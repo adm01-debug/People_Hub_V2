@@ -397,6 +397,16 @@ export default function Notificacoes() {
                 {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Tudo em dia"}
               </p>
             )}
+            {!loading && hasFiltersActive && (
+              <p
+                className="mt-1 text-xs text-muted-foreground"
+                aria-live="polite"
+                data-testid="active-filters-summary"
+              >
+                <span className="font-medium text-foreground">Escopo ativo:</span>{" "}
+                {activeFiltersSummary}
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <Button
