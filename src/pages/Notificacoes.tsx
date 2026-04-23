@@ -23,10 +23,12 @@ import { parseLocalDate, toLocalDateString } from "@/lib/dates";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
 type DateRange = "7d" | "30d" | "90d" | "custom" | "all";
+type SortOrder = "newest" | "oldest";
 
 const STORAGE_KEY = "notificacoes:filters:v1";
 const VALID_CATEGORIES: Category[] = ["all", "feedback", "oneonone", "evaluation", "other"];
 const VALID_RANGES: DateRange[] = ["7d", "30d", "90d", "custom", "all"];
+const VALID_SORTS: SortOrder[] = ["newest", "oldest"];
 
 type PersistedFilters = {
   category: Category;
@@ -35,6 +37,7 @@ type PersistedFilters = {
   customFrom: string | null;
   customTo: string | null;
   query: string;
+  sort: SortOrder;
 };
 
 const DEFAULT_FILTERS: PersistedFilters = {
@@ -44,6 +47,7 @@ const DEFAULT_FILTERS: PersistedFilters = {
   customFrom: null,
   customTo: null,
   query: "",
+  sort: "newest",
 };
 
 const MAX_QUERY_LENGTH = 200;
