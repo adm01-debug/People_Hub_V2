@@ -367,11 +367,20 @@ export default function Notificacoes() {
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <Switch id="unread-only" checked={unreadOnly} onCheckedChange={setUnreadOnly} />
+                <Switch
+                  id="unread-only"
+                  checked={unreadOnly}
+                  onCheckedChange={setUnreadOnly}
+                  aria-label="Apenas não lidas"
+                  aria-describedby={unreadOnlyDescId}
+                />
                 <Label htmlFor="unread-only" className="text-sm cursor-pointer flex items-center">
                   Apenas não lidas
                   {unreadOnly && renderCountBadge(unreadCountInScope)}
                 </Label>
+                <span id={unreadOnlyDescId} className="sr-only" aria-live="polite">
+                  {unreadOnlyCountText}
+                </span>
               </div>
             </div>
           </div>
