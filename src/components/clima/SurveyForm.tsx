@@ -173,24 +173,46 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="start">Início</Label>
-              <DatePicker id="start" value={startDate} onChange={setStartDate} placeholder="Data de início" />
+              <DatePicker
+                id="start"
+                value={startDate}
+                onChange={(d) => {
+                  setStartDate(d);
+                  if (seedInvalid.start) setSeedInvalid((s) => ({ ...s, start: false }));
+                }}
+                placeholder="Data de início"
+                aria-invalid={seedInvalid.start}
+                aria-describedby={seedInvalid.start ? "survey-start-error" : undefined}
+              />
+              {seedInvalid.start && (
+                <p id="survey-start-error" role="alert" className="text-xs text-destructive">
+                  Data de início inválida no banco. Selecione uma nova data para continuar.
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="end">Término</Label>
               <DatePicker
                 id="end"
                 value={endDate}
-                onChange={setEndDate}
+                onChange={(d) => {
+                  setEndDate(d);
+                  if (seedInvalid.end) setSeedInvalid((s) => ({ ...s, end: false }));
+                }}
                 placeholder="Data de término"
                 disabledDates={startDate ? (d) => d < startDate : undefined}
-                aria-invalid={dateRangeInvalid}
-                aria-describedby={dateRangeInvalid ? "survey-end-error" : undefined}
+                aria-invalid={dateRangeInvalid || seedInvalid.end}
+                aria-describedby={(seedInvalid.end || dateRangeInvalid) ? "survey-end-error" : undefined}
               />
-              {dateRangeInvalid && (
+              {seedInvalid.end ? (
+                <p id="survey-end-error" role="alert" className="text-xs text-destructive">
+                  Data de término inválida no banco. Selecione uma nova data para continuar.
+                </p>
+              ) : dateRangeInvalid ? (
                 <p id="survey-end-error" role="alert" className="text-xs text-destructive">
                   A data de término deve ser igual ou posterior ao início.
                 </p>
-              )}
+              ) : null}
             </div>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">
@@ -202,7 +224,7 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={saving || dateRangeInvalid}>
+            <Button type="submit" disabled={saving || formInvalid}>
               {saving ? (isEdit ? "Salvando..." : "Criando...") : isEdit ? "Salvar alterações" : "Criar rascunho"}
             </Button>
           </DialogFooter>
