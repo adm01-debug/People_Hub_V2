@@ -92,6 +92,13 @@ const bottomMenuItems = [
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
 
+const reportMenuItem = {
+  title: "Relatórios",
+  url: "/relatorios/desenvolvimento",
+  icon: BarChart3,
+  description: "Treinamentos & PDI",
+};
+
 interface AppSidebarProps {
   collapsed: boolean;
   onToggle: () => void;
@@ -112,6 +119,8 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     : roles.includes("gestor")
     ? "Gestor"
     : "Colaborador";
+  const canSeeReports = roles.includes("admin") || roles.includes("gestor");
+  const navItems = canSeeReports ? [...menuItems, reportMenuItem] : menuItems;
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
@@ -153,7 +162,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
       {/* Navigation */}
       <nav id="app-sidebar-nav" aria-label="Navegação principal" className="flex-1 overflow-y-auto scrollbar-thin py-4 px-3">
         <div className="space-y-1">
-          {menuItems.map((item) => (
+          {navItems.map((item) => (
             <Tooltip key={item.url} delayDuration={0}>
               <TooltipTrigger asChild>
                 <NavLink

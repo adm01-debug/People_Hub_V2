@@ -1,0 +1,52 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { GraduationCap, CheckCircle2, TrendingUp, Target, AlertTriangle } from "lucide-react";
+import type { DevReportData } from "@/hooks/useDevelopmentReport";
+
+interface Props {
+  kpis: DevReportData["kpis"];
+}
+
+export function DevDashboardKPIs({ kpis }: Props) {
+  const items = [
+    { icon: GraduationCap, label: "Matrículas no período", value: kpis.enrollmentsCount, tone: "text-primary" },
+    { icon: CheckCircle2, label: "Conclusões de treino", value: kpis.completionsCount, tone: "text-success" },
+    { icon: TrendingUp, label: "Taxa de conclusão", value: `${kpis.completionRate}%`, tone: "text-primary" },
+    { icon: Target, label: "Ações PDI concluídas", value: kpis.pdiCompletedCount, tone: "text-success" },
+    {
+      icon: AlertTriangle,
+      label: "Ações PDI atrasadas",
+      value: kpis.pdiOverdueCount,
+      tone: "text-destructive",
+      destructive: kpis.pdiOverdueCount > 0,
+    },
+  ];
+
+  return (
+    <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <Card key={item.label} className="shadow-card">
+            <CardContent className="p-4 flex items-center gap-3">
+              <div className={`p-2 rounded-lg bg-muted ${item.tone}`}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <dt className="text-xs text-muted-foreground truncate">{item.label}</dt>
+                <dd className="text-2xl font-bold leading-tight flex items-center gap-2">
+                  {item.value}
+                  {item.destructive && (
+                    <Badge variant="destructive" className="text-[10px]">
+                      atenção
+                    </Badge>
+                  )}
+                </dd>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </dl>
+  );
+}
