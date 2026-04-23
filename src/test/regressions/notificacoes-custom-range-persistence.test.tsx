@@ -70,10 +70,12 @@ describe("Notificacoes — persistência de range custom + datas ao alternar e r
     const select = (await screen.findByLabelText(/Filtrar por período/i)) as HTMLSelectElement;
     await waitFor(() => expect(select.value).toBe("custom"));
 
-    const fromInput = screen.getByLabelText(/Data inicial/i) as HTMLInputElement;
-    const toInput = screen.getByLabelText(/Data final/i) as HTMLInputElement;
-    expect(fromInput.value).toContain("10");
-    expect(toInput.value).toContain("31");
+    const fromBtn = screen.getByLabelText(/Data inicial/i);
+    const toBtn = screen.getByLabelText(/Data final/i);
+    await waitFor(() => {
+      expect(fromBtn.textContent).toMatch(/10.*janeiro.*2024/i);
+      expect(toBtn.textContent).toMatch(/31.*janeiro.*2024/i);
+    });
   });
 
   it("preserva customFrom/To ao alternar custom → 90d → all → custom", async () => {
@@ -108,10 +110,10 @@ describe("Notificacoes — persistência de range custom + datas ao alternar e r
       expect(url).toContain("to=2024-02-20");
     });
 
-    const fromInput = screen.getByLabelText(/Data inicial/i) as HTMLInputElement;
-    const toInput = screen.getByLabelText(/Data final/i) as HTMLInputElement;
-    expect(fromInput.value).toContain("05");
-    expect(toInput.value).toContain("20");
+    const fromBtn = screen.getByLabelText(/Data inicial/i);
+    const toBtn = screen.getByLabelText(/Data final/i);
+    expect(fromBtn.textContent).toMatch(/5.*fevereiro.*2024/i);
+    expect(toBtn.textContent).toMatch(/20.*fevereiro.*2024/i);
   });
 
   it("usa localStorage como fallback ao recarregar sem URL params", async () => {
@@ -134,11 +136,11 @@ describe("Notificacoes — persistência de range custom + datas ao alternar e r
     const select = (await screen.findByLabelText(/Filtrar por período/i)) as HTMLSelectElement;
     await waitFor(() => expect(select.value).toBe("custom"));
 
-    const fromInput = screen.getByLabelText(/Data inicial/i) as HTMLInputElement;
-    const toInput = screen.getByLabelText(/Data final/i) as HTMLInputElement;
+    const fromBtn = screen.getByLabelText(/Data inicial/i);
+    const toBtn = screen.getByLabelText(/Data final/i);
     await waitFor(() => {
-      expect(fromInput.value).toContain("01");
-      expect(toInput.value).toContain("15");
+      expect(fromBtn.textContent).toMatch(/(1º|1).*março.*2024/i);
+      expect(toBtn.textContent).toMatch(/15.*março.*2024/i);
     });
   });
 });
