@@ -33,6 +33,7 @@ type PersistedFilters = {
   dateRange: DateRange;
   customFrom: string | null;
   customTo: string | null;
+  query: string;
 };
 
 const DEFAULT_FILTERS: PersistedFilters = {
@@ -41,7 +42,12 @@ const DEFAULT_FILTERS: PersistedFilters = {
   dateRange: "all",
   customFrom: null,
   customTo: null,
+  query: "",
 };
+
+const MAX_QUERY_LENGTH = 200;
+const sanitizeQuery = (v: unknown): string =>
+  typeof v === "string" ? v.slice(0, MAX_QUERY_LENGTH) : "";
 
 const isValidDateString = (v: unknown): v is string =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseLocalDate(v) !== null;
