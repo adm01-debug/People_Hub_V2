@@ -263,6 +263,18 @@ export default function Notificacoes() {
     };
   }, [notifications, unreadOnly, normalizedQuery, dateRange, customFrom, customTo]);
 
+  // Contagem dentro do período (e demais filtros exceto categoria), respeitando
+  // busca e "Apenas não lidas". Mostrada ao lado do seletor de período.
+  const rangeCount = useMemo(
+    () => notifications.filter(
+      (n) =>
+        (!unreadOnly || !n.read)
+        && matchesDateRange(n, dateRange, customFrom, customTo)
+        && matchesQuery(n, normalizedQuery),
+    ).length,
+    [notifications, unreadOnly, dateRange, customFrom, customTo, normalizedQuery],
+  );
+
   const unreadCountInScope = useMemo(
     () => notifications.filter(
       (n) => !n.read
