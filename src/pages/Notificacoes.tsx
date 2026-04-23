@@ -123,7 +123,7 @@ const readFiltersFromParams = (
   return { category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit };
 };
 
-const matchesDateRange = (
+export const matchesDateRange = (
   n: AppNotification,
   range: DateRange,
   customFrom: string | null,
