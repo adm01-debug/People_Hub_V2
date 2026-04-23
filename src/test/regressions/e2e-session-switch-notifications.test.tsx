@@ -85,6 +85,7 @@ vi.mock("@/lib/realtime", () => ({
 
 import { useNotifications } from "@/hooks/useNotifications";
 
+import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 function NotificationsProbe() {
   const { unreadCount } = useNotifications();
   return <div data-testid="unread">{unreadCount}</div>;
@@ -96,7 +97,7 @@ function renderSession() {
     const [n, setN] = useState(0);
     bumpFn = () => setN((v) => v + 1);
     return (
-      <MemoryRouter>
+      <MemoryRouter future={ROUTER_FUTURE_FLAGS}>
         <LiveAnnouncer>
           <div key={`session-${shared.user.id}-${n}`}>
             <NotificationsProbe />

@@ -71,11 +71,12 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 import { useTrainingMutations } from "@/hooks/useTrainings";
 
+import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 function Wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return (
     <QueryClientProvider client={qc}>
-      <MemoryRouter>
+      <MemoryRouter future={ROUTER_FUTURE_FLAGS}>
         <LiveAnnouncer>{children}</LiveAnnouncer>
       </MemoryRouter>
     </QueryClientProvider>

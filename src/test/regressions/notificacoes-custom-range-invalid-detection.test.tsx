@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import Notificacoes, { sanitizeCustomRange } from "@/pages/Notificacoes";
 
+import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 const STORAGE_KEY = "notificacoes:filters:v1";
 
 function renderPage(initialEntry = "/notificacoes") {
@@ -18,7 +19,7 @@ function renderPage(initialEntry = "/notificacoes") {
     <QueryClientProvider client={qc}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter initialEntries={[initialEntry]}>
+          <MemoryRouter initialEntries={[initialEntry]} future={ROUTER_FUTURE_FLAGS}>
             <LiveAnnouncer>
               <Notificacoes />
             </LiveAnnouncer>

@@ -11,6 +11,7 @@ import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import Notificacoes from "@/pages/Notificacoes";
 import type { AppNotification } from "@/hooks/useNotifications";
 
+import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 // Snapshot fixo: 2 feedbacks (1 não lida com "alpha" e 1 lida com "alpha"),
 // 1 1:1 não lida sem "alpha" e 1 evaluation lida com "alpha".
 const FIXTURE: AppNotification[] = [
@@ -74,7 +75,7 @@ function renderPage() {
     <QueryClientProvider client={qc}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter initialEntries={["/notificacoes"]}>
+          <MemoryRouter initialEntries={["/notificacoes"]} future={ROUTER_FUTURE_FLAGS}>
             <LiveAnnouncer>
               <Notificacoes />
             </LiveAnnouncer>

@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
+import { ROUTER_FUTURE_FLAGS } from "./routerFutureFlags";
 
 interface Options extends Omit<RenderOptions, "wrapper"> {
   route?: string;
@@ -18,10 +19,7 @@ export function renderWithProviders(ui: ReactElement, { route = "/", ...options 
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter
-            initialEntries={[route]}
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-          >
+          <MemoryRouter initialEntries={[route]} future={ROUTER_FUTURE_FLAGS}>
             {children}
           </MemoryRouter>
         </TooltipProvider>

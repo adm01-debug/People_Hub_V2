@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import Notificacoes from "@/pages/Notificacoes";
 
+import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 const STORAGE_KEY = "notificacoes:filters:v1";
 
 function renderAt(initialEntry: string) {
@@ -17,7 +18,7 @@ function renderAt(initialEntry: string) {
     <QueryClientProvider client={qc}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter initialEntries={[initialEntry]}>
+          <MemoryRouter initialEntries={[initialEntry]} future={ROUTER_FUTURE_FLAGS}>
             <LiveAnnouncer>
               <Notificacoes />
             </LiveAnnouncer>
