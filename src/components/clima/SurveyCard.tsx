@@ -31,6 +31,7 @@ export function SurveyCard({
   alreadyAnswered,
   onRespond,
   onEditQuestions,
+  onEditSurvey,
   onActivate,
   onClose,
 }: Props) {
