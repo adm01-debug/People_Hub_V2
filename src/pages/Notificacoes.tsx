@@ -195,15 +195,25 @@ export default function Notificacoes() {
 
   const lastSyncedQueryRef = useRef<string | null>(null);
 
+  // Persistência local: quando o intervalo custom está inválido (De > Até),
+  // gravamos `null` em from/to para evitar restaurar um estado quebrado num
+  // recarregamento. O componente volta a aceitar novas datas válidas após
+  // a correção do usuário.
+  const persistedFrom = isCustomRangeInvalidRef.current ? null : customFrom;
+  const persistedTo = isCustomRangeInvalidRef.current ? null : customTo;
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
-      const payload: PersistedFilters = { category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit };
+      const payload: PersistedFilters = {
+        category, unreadOnly, dateRange,
+        customFrom: persistedFrom, customTo: persistedTo,
+        query, sort, audit,
+      };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // ignore storage errors (quota, private mode)
     }
-  }, [category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit]);
+  }, [category, unreadOnly, dateRange, persistedFrom, persistedTo, query, sort, audit]);
 
   // Debounce ligeiro do termo de busca para refletir na URL sem poluir histórico
   // a cada tecla; o estado em memória continua reagindo imediatamente.
