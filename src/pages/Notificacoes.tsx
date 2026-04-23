@@ -59,29 +59,82 @@ const sanitizeQuery = (v: unknown): string =>
 const isValidDateString = (v: unknown): v is string =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseLocalDate(v) !== null;
 
+/**
+ * Sanitiza o par (dateRange, customFrom, customTo) carregado do localStorage.
+ * Casos cobertos:
+ *  - JSON parseável mas com tipos errados em from/to → cai para `null` via
+ *    `isValidDateString` no chamador.
+ *  - dateRange === "custom" porém ambas as datas ausentes/null → mantém custom
+ *    com null/null (estado "aberto", já tratado pelo filtro).
+ *  - dateRange === "custom" com par inconsistente (De > Até) → descarta as
+ *    datas (vira null/null) para evitar restaurar um filtro quebrado num
+ *    recarregamento. O usuário verá "custom" sem datas e poderá redefinir.
+ *
+ * Retorna `true` se algum valor foi corrigido — usado para reescrever o
+ * payload sanitizado no storage e evitar reincidência do estado corrompido.
+ */
+const sanitizeCustomRange = (
+  dateRange: DateRange,
+  customFrom: string | null,
+  customTo: string | null,
+): { customFrom: string | null; customTo: string | null; corrected: boolean } => {
+  if (dateRange !== "custom") {
+    return { customFrom, customTo, corrected: false };
+  }
+  const from = parseLocalDate(customFrom);
+  const to = parseLocalDate(customTo);
+  if (from && to && from.getTime() > to.getTime()) {
+    return { customFrom: null, customTo: null, corrected: true };
+  }
+  return { customFrom, customTo, corrected: false };
+};
+
 const loadFilters = (): PersistedFilters => {
   if (typeof window === "undefined") return DEFAULT_FILTERS;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_FILTERS;
     const parsed = JSON.parse(raw) as Partial<PersistedFilters>;
-    return {
+    const dateRange = VALID_RANGES.includes(parsed.dateRange as DateRange)
+      ? (parsed.dateRange as DateRange)
+      : DEFAULT_FILTERS.dateRange;
+    const rawFrom = isValidDateString(parsed.customFrom) ? parsed.customFrom : null;
+    const rawTo = isValidDateString(parsed.customTo) ? parsed.customTo : null;
+    const fromCorrupt = parsed.customFrom != null && rawFrom === null;
+    const toCorrupt = parsed.customTo != null && rawTo === null;
+    const { customFrom, customTo, corrected } = sanitizeCustomRange(dateRange, rawFrom, rawTo);
+    const sanitized: PersistedFilters = {
       category: VALID_CATEGORIES.includes(parsed.category as Category)
         ? (parsed.category as Category)
         : DEFAULT_FILTERS.category,
       unreadOnly: typeof parsed.unreadOnly === "boolean" ? parsed.unreadOnly : DEFAULT_FILTERS.unreadOnly,
-      dateRange: VALID_RANGES.includes(parsed.dateRange as DateRange)
-        ? (parsed.dateRange as DateRange)
-        : DEFAULT_FILTERS.dateRange,
-      customFrom: isValidDateString(parsed.customFrom) ? parsed.customFrom : null,
-      customTo: isValidDateString(parsed.customTo) ? parsed.customTo : null,
+      dateRange,
+      customFrom,
+      customTo,
       query: sanitizeQuery(parsed.query),
       sort: VALID_SORTS.includes(parsed.sort as SortOrder)
         ? (parsed.sort as SortOrder)
         : DEFAULT_FILTERS.sort,
       audit: typeof parsed.audit === "boolean" ? parsed.audit : DEFAULT_FILTERS.audit,
     };
+    // Se detectamos corrupção (datas inválidas individualmente OU par
+    // inconsistente De > Até), reescrevemos o payload limpo no storage para
+    // evitar reincidência em recarregamentos futuros.
+    if (fromCorrupt || toCorrupt || corrected) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitized));
+      } catch {
+        // ignore storage errors (quota, private mode)
+      }
+    }
+    return sanitized;
   } catch {
+    // JSON inválido / envelope corrompido → remove a entry e volta para os defaults.
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     return DEFAULT_FILTERS;
   }
 };
