@@ -111,6 +111,47 @@ the full contract: when to announce, message format, required regression
 tests (success + error + delay), and code-review checklist.
 
 
+## Routing — React Router v7 future flags
+
+The app already opts into the React Router v7 future flags
+**`v7_startTransition`** and **`v7_relativeSplatPath`** so that tests and
+production share the exact same router behavior, and so the eventual upgrade
+to v7 is a no-op for the app code.
+
+- **Single source of truth**: `src/lib/routerFutureFlags.ts` exports the
+  constant `ROUTER_FUTURE_FLAGS`.
+- **Production**: `src/components/router/AppRouter.tsx` is the only place
+  that instantiates `<BrowserRouter>`. `App.tsx` consumes `<AppRouter>`.
+  **Never** add another `BrowserRouter` — always reuse `AppRouter` so the
+  flags stay in sync.
+- **Tests**: `renderWithProviders` and every `MemoryRouter` in
+  `src/test/regressions/` apply `future={ROUTER_FUTURE_FLAGS}`. The smoke
+  test `src/test/regressions/routes-smoke.test.tsx` fails the build if any
+  route emits the `"React Router Future Flag"` warning.
+
+### What this changes for routes that use `path="algo/*"`
+
+These splat routes are the ones to double-check when migrating to v7
+(behavior is already aligned today, but keep this list handy):
+
+- `/avaliacao/*`, `/metas/*`, `/feedback/*`, `/one-on-one/*`, `/clima/*`,
+  `/treinamentos/*`, `/configuracoes/*`, `/pdi` (+ `/pdi/employee/:employeeId`).
+
+With `v7_relativeSplatPath` on, **relative** `<Link to="..">` and
+`useResolvedPath("..")` inside these trees resolve from the splat segment
+(not from the full parent path). Absolute links (`to="/dashboard"`) are
+unaffected.
+
+With `v7_startTransition` on, navigation state updates run inside
+`React.startTransition`. Side effects that need to fire **outside** the
+transition (focus management, `aria-live` announcements with
+`delayMs === 0`) should keep using the existing `useAnnounce*` defaults
+(120 ms for success), which already cover this window.
+
+Full migration notes and the list of v7 flags **not** yet enabled live in
+[`CHANGELOG.md`](CHANGELOG.md) under "React Router v7 future flags".
+
+
 ## How can I deploy this project?
 
 Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
