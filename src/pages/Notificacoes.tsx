@@ -263,6 +263,18 @@ export default function Notificacoes() {
     };
   }, [notifications, unreadOnly, normalizedQuery, dateRange, customFrom, customTo]);
 
+  // Contagem dentro do período (e demais filtros exceto categoria), respeitando
+  // busca e "Apenas não lidas". Mostrada ao lado do seletor de período.
+  const rangeCount = useMemo(
+    () => notifications.filter(
+      (n) =>
+        (!unreadOnly || !n.read)
+        && matchesDateRange(n, dateRange, customFrom, customTo)
+        && matchesQuery(n, normalizedQuery),
+    ).length,
+    [notifications, unreadOnly, dateRange, customFrom, customTo, normalizedQuery],
+  );
+
   const unreadCountInScope = useMemo(
     () => notifications.filter(
       (n) => !n.read
@@ -430,19 +442,36 @@ export default function Notificacoes() {
               />
             </div>
             <div className="flex items-center gap-3 shrink-0 flex-wrap">
-              <NativeSelect
-                value={dateRange}
-                onValueChange={(v) => setDateRange(v as DateRange)}
-                aria-label="Filtrar por período"
-                triggerClassName="h-9 w-[180px]"
-                options={[
-                  { value: "all", label: "Todo período" },
-                  { value: "7d", label: "Últimos 7 dias" },
-                  { value: "30d", label: "Últimos 30 dias" },
-                  { value: "90d", label: "Últimos 90 dias" },
-                  { value: "custom", label: "Personalizado" },
-                ]}
-              />
+              <div className="flex items-center gap-2">
+                <NativeSelect
+                  value={dateRange}
+                  onValueChange={(v) => setDateRange(v as DateRange)}
+                  aria-label="Filtrar por período"
+                  triggerClassName="h-9 w-[180px]"
+                  options={[
+                    { value: "all", label: "Todo período" },
+                    { value: "7d", label: "Últimos 7 dias" },
+                    { value: "30d", label: "Últimos 30 dias" },
+                    { value: "90d", label: "Últimos 90 dias" },
+                    { value: "custom", label: "Personalizado" },
+                  ]}
+                />
+                {loading ? (
+                  <Skeleton className="h-5 w-8 rounded-full" aria-hidden="true" />
+                ) : (
+                  <Badge
+                    variant="secondary"
+                    className="h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
+                    aria-label={
+                      unreadOnly
+                        ? `${rangeCount} ${rangeCount === 1 ? "notificação não lida" : "notificações não lidas"} no período`
+                        : `${rangeCount} ${rangeCount === 1 ? "notificação" : "notificações"} no período`
+                    }
+                  >
+                    {rangeCount}
+                  </Badge>
+                )}
+              </div>
               {dateRange === "custom" && (
                 <div className="flex items-center gap-2 flex-wrap">
                   <DatePicker
