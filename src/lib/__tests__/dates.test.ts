@@ -76,27 +76,59 @@ describe("parseLocalDate — entradas problemáticas", () => {
   });
 
   describe("datas inválidas", () => {
-    it("'2099-02-30' é normalizada pelo JS (vira 02 de março), NÃO retorna null", () => {
-      // O regex date-only casa, então construímos `new Date("2099-02-30T00:00:00")`
-      // que o JS normaliza para 2099-03-02. Documentamos o contrato — o helper
-      // NÃO faz validação calendarial estrita.
-      const result = parseLocalDate("2099-02-30");
-      expect(result).not.toBeNull();
-      // 30/fev em 2099 (não-bissexto: fev tem 28) → +2 dias = 02/mar.
-      expect(result!.getMonth()).toBe(2); // março (0-indexed)
-      expect(result!.getDate()).toBe(2);
+    it("'2099-02-30' retorna null — validação calendarial estrita (fev tem 28)", () => {
+      // O JS normalizaria pra 02/mar; nossa validação rejeita explicitamente.
+      expect(parseLocalDate("2099-02-30")).toBeNull();
     });
 
-    it("'2099-13-01' (mês 13) retorna null — construtor rejeita mês > 12 com sufixo T00:00:00", () => {
-      // O sufixo "T00:00:00" força parsing estrito de componentes; mês 13 = Invalid Date.
+    it("'2025-02-29' retorna null — não-bissexto", () => {
+      // 2025 não é bissexto (não divisível por 4). 29/fev é inválido.
+      expect(parseLocalDate("2025-02-29")).toBeNull();
+    });
+
+    it("'2024-02-29' é VÁLIDO — bissexto (divisível por 4 e não por 100)", () => {
+      const result = parseLocalDate("2024-02-29");
+      expect(result).not.toBeNull();
+      expect(result!.getMonth()).toBe(1);
+      expect(result!.getDate()).toBe(29);
+    });
+
+    it("'2100-02-29' retorna null — fim de século NÃO bissexto (regra dos 400)", () => {
+      // 2100 é divisível por 100 mas não por 400 → não-bissexto.
+      expect(parseLocalDate("2100-02-29")).toBeNull();
+    });
+
+    it("'2000-02-29' é VÁLIDO — divisível por 400", () => {
+      const result = parseLocalDate("2000-02-29");
+      expect(result).not.toBeNull();
+      expect(result!.getDate()).toBe(29);
+    });
+
+    it("'2024-04-31' retorna null — abril tem 30 dias", () => {
+      expect(parseLocalDate("2024-04-31")).toBeNull();
+    });
+
+    it("'2024-06-31' retorna null — junho tem 30 dias", () => {
+      expect(parseLocalDate("2024-06-31")).toBeNull();
+    });
+
+    it("'2024-12-32' retorna null — dezembro tem 31, dia 32 inválido", () => {
+      expect(parseLocalDate("2024-12-32")).toBeNull();
+    });
+
+    it("'2024-01-00' retorna null — dia zero inválido", () => {
+      expect(parseLocalDate("2024-01-00")).toBeNull();
+    });
+
+    it("'2099-13-01' (mês 13) retorna null", () => {
       expect(parseLocalDate("2099-13-01")).toBeNull();
     });
 
-    it("'2099-00-15' (mês 00) retorna null — construtor rejeita mês 0 com sufixo T00:00:00", () => {
+    it("'2099-00-15' (mês 00) retorna null", () => {
       expect(parseLocalDate("2099-00-15")).toBeNull();
     });
 
-    it("'abcd-ef-gh' retorna null (não-numérico)", () => {
+    it("'abcd-ef-gh' retorna null (não-numérico, falha no regex)", () => {
       expect(parseLocalDate("abcd-ef-gh")).toBeNull();
     });
 
@@ -105,7 +137,8 @@ describe("parseLocalDate — entradas problemáticas", () => {
     });
 
     it("'2099/06/22' (separador errado) retorna Date válida via construtor permissivo", () => {
-      // `new Date("2099/06/22")` é válido em V8 (interpretado como local).
+      // Não casa o regex date-only, vai pro construtor permissivo do V8.
+      // Esse caminho NÃO é o foco do validador estrito (vale só pra date-only).
       const result = parseLocalDate("2099/06/22");
       expect(result).not.toBeNull();
       expect(result!.getDate()).toBe(22);
@@ -113,6 +146,26 @@ describe("parseLocalDate — entradas problemáticas", () => {
 
     it("'22-06-2099' (formato BR) retorna null — não é ISO nem aceito pelo construtor", () => {
       expect(parseLocalDate("22-06-2099")).toBeNull();
+    });
+
+    it("último dia válido de cada mês NÃO é rejeitado", () => {
+      // Garante que o validador não tem off-by-one no limite superior.
+      const validLastDays = [
+        "2024-01-31",
+        "2024-03-31",
+        "2024-05-31",
+        "2024-07-31",
+        "2024-08-31",
+        "2024-10-31",
+        "2024-12-31",
+        "2024-04-30",
+        "2024-06-30",
+        "2024-09-30",
+        "2024-11-30",
+      ];
+      for (const s of validLastDays) {
+        expect(parseLocalDate(s)).not.toBeNull();
+      }
     });
   });
 
