@@ -2,7 +2,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
+import { AppRouter } from "@/components/router/AppRouter";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
@@ -42,7 +43,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
-        <BrowserRouter>
+        <AppRouter>
           <AuthProvider>
             <TooltipProvider delayDuration={200} skipDelayDuration={300}>
               <LiveAnnouncer>
@@ -75,7 +76,7 @@ const App = () => (
               </LiveAnnouncer>
             </TooltipProvider>
           </AuthProvider>
-        </BrowserRouter>
+        </AppRouter>
       </MotionConfig>
     </ThemeProvider>
   </QueryClientProvider>
