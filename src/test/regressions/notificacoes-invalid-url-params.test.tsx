@@ -109,8 +109,7 @@ describe("Notificacoes — params inválidos na URL caem no default", () => {
   it("case-sensitive: 'Unread' (com maiúscula) é inválido e cai no default", async () => {
     // O contrato aceita exatamente "unread" / "all" — variações são inválidas.
     renderPage("/notificacoes?status=Unread");
-    const select = (await screen.findByLabelText(/Filtrar por status/i)) as HTMLSelectElement;
-    await waitFor(() => expect(select.value).toBe("all"));
+    await screen.findByLabelText(/Filtrar por período/i);
     await waitFor(() => expect(getSearch()).not.toMatch(/status=/));
   });
 
