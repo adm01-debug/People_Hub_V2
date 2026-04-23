@@ -14,10 +14,13 @@ import Feedback from "@/pages/Feedback";
 import OneOnOne from "@/pages/OneOnOne";
 import Avaliacao from "@/pages/Avaliacao";
 import PDI from "@/pages/PDI";
+import PDIEmployee from "@/pages/PDIEmployee";
 import Clima from "@/pages/Clima";
 import Treinamentos from "@/pages/Treinamentos";
 import Configuracoes from "@/pages/Configuracoes";
 import Notificacoes from "@/pages/Notificacoes";
+import Agenda from "@/pages/Agenda";
+import RelatorioDesenvolvimento from "@/pages/RelatorioDesenvolvimento";
 
 /**
  * Smoke test: monta cada uma das 10 rotas protegidas e falha se qualquer uma
@@ -54,6 +57,12 @@ function isRoutingMessage(args: unknown[]): boolean {
   return ROUTING_PATTERNS.some((p) => msg.includes(p));
 }
 
+/**
+ * Rotas cobertas no smoke "simples" — basta montar o componente em qualquer
+ * URL para que o módulo carregue. Inclui os módulos de RH:
+ *  - Treinamentos, PDI, OneOnOne, Feedback, Metas, Avaliacao, Clima
+ *  - Notificações, Configurações, Agenda, Relatório de Desenvolvimento, Dashboard
+ */
 const routes: Array<[string, React.ComponentType]> = [
   ["Dashboard", Dashboard],
   ["Metas", Metas],
@@ -65,6 +74,8 @@ const routes: Array<[string, React.ComponentType]> = [
   ["Treinamentos", Treinamentos],
   ["Configuracoes", Configuracoes],
   ["Notificacoes", Notificacoes],
+  ["Agenda", Agenda],
+  ["RelatorioDesenvolvimento", RelatorioDesenvolvimento],
 ];
 
 describe.each(routes)("smoke: rota %s", (name, Page) => {
