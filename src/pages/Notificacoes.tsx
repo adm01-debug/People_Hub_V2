@@ -685,6 +685,8 @@ export default function Notificacoes() {
                     onChange={(d) => setCustomFrom(d ? toLocalDateString(d) : null)}
                     placeholder="De"
                     aria-label="Data inicial"
+                    aria-invalid={isCustomRangeInvalid || undefined}
+                    aria-describedby={isCustomRangeInvalid ? "custom-range-error" : undefined}
                     className="h-9 w-[170px]"
                   />
                   <span className="text-sm text-muted-foreground" aria-hidden="true">→</span>
@@ -693,6 +695,8 @@ export default function Notificacoes() {
                     onChange={(d) => setCustomTo(d ? toLocalDateString(d) : null)}
                     placeholder="Até"
                     aria-label="Data final"
+                    aria-invalid={isCustomRangeInvalid || undefined}
+                    aria-describedby={isCustomRangeInvalid ? "custom-range-error" : undefined}
                     className="h-9 w-[170px]"
                   />
                   {(customFrom || customTo) && (
@@ -709,7 +713,7 @@ export default function Notificacoes() {
                       Limpar
                     </Button>
                   )}
-                  {(customFrom || customTo) && (
+                  {(customFrom || customTo) && !isCustomRangeInvalid && (
                     <span
                       className="text-sm text-muted-foreground basis-full sm:basis-auto"
                       aria-live="polite"
@@ -721,6 +725,16 @@ export default function Notificacoes() {
                           ? `A partir de ${formatLocalDateBR(customFrom)}`
                           : `Até ${formatLocalDateBR(customTo)}`}
                     </span>
+                  )}
+                  {isCustomRangeInvalid && (
+                    <p
+                      id="custom-range-error"
+                      role="alert"
+                      data-testid="custom-range-error"
+                      className="text-sm font-medium text-destructive basis-full sm:basis-auto"
+                    >
+                      Intervalo inválido: a data inicial ({formatLocalDateBR(customFrom)}) é posterior à final ({formatLocalDateBR(customTo)}). Ajuste para aplicar o filtro.
+                    </p>
                   )}
                 </div>
               )}
