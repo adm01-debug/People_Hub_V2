@@ -308,9 +308,16 @@ export default function Notificacoes() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Notificações</h1>
-            <p className="text-sm text-muted-foreground">
-              {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Tudo em dia"}
-            </p>
+            {loading ? (
+              <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                <Skeleton className="h-4 w-24" aria-hidden="true" />
+                <span className="sr-only">Carregando notificações…</span>
+              </span>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {unreadCount > 0 ? `${unreadCount} não lida(s)` : "Tudo em dia"}
+              </p>
+            )}
           </div>
           {unreadCount > 0 && (
             <Button variant="outline" size="sm" onClick={() => markAllAsRead()}>
