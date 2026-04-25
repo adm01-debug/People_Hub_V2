@@ -21,6 +21,7 @@ import OneOnOne from "./pages/OneOnOne";
 import Feedback from "./pages/Feedback";
 import Clima from "./pages/Clima";
 import Treinamentos from "./pages/Treinamentos";
+import TreinamentosVisaoGeral from "./pages/TreinamentosVisaoGeral";
 import Configuracoes from "./pages/Configuracoes";
 import Notificacoes from "./pages/Notificacoes";
 import PinnedSearches from "./pages/PinnedSearches";
@@ -61,6 +62,7 @@ const App = () => (
                 <Route path="/one-on-one/*" element={<Protected><OneOnOne /></Protected>} />
                 <Route path="/feedback/*" element={<Protected><Feedback /></Protected>} />
                 <Route path="/clima/*" element={<Protected><Clima /></Protected>} />
+                <Route path="/treinamentos/visao-geral" element={<Protected><TreinamentosVisaoGeral /></Protected>} />
                 <Route path="/treinamentos/*" element={<Protected><Treinamentos /></Protected>} />
                 <Route path="/agenda" element={<Protected><Agenda /></Protected>} />
                 <Route path="/relatorios/desenvolvimento" element={<Protected><RelatorioDesenvolvimento /></Protected>} />
