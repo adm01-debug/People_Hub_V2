@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
+import { useAuth } from "@/hooks/useAuth";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
