@@ -17,10 +17,13 @@ import { join, relative, sep } from "node:path";
 
 const SRC = join(process.cwd(), "src");
 
-// Sufixos/nomes que indicam claramente um campo de data/timestamp do banco
-// ou variáveis derivadas dele (cobre casos como `iso`, `dueIso`, `dueDate`).
+// Detecta APENAS colunas tipo `date` do Postgres (string "YYYY-MM-DD" sem
+// horário) — para essas, `new Date(...)` faz parse UTC e causa shift de fuso.
+// Colunas `timestamptz` (created_at, updated_at, scheduled_at, completed_at,
+// enrolled_at, etc.) já vêm com horário ISO completo e podem usar `new Date()`
+// sem problema, então não são alvo desta regra.
 const DATE_FIELD_PATTERN =
-  /\b(?:[A-Za-z_][A-Za-z0-9_]*\.)?[A-Za-z_][A-Za-z0-9_]*(?:_date|_at|Date|At|Iso)\b|\bdue_date\b|\bdueDate\b|\bdueIso\b/;
+  /\b(?:due_date|start_date|end_date|dueDate|startDate|endDate|dueIso|startIso|endIso|due_iso|start_iso|end_iso)\b/;
 
 // Linha tem `new Date(<algo>)` com argumento não-vazio
 const NEW_DATE_WITH_ARG = /new\s+Date\s*\(\s*[^)]+\)/;
