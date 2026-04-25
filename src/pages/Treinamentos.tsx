@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play, Plus } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Clock, Award, BookOpen, Users, GraduationCap, TrendingUp, Play, Plus, LayoutDashboard } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -144,22 +144,30 @@ export default function Treinamentos() {
               Cursos e trilhas de aprendizado para desenvolvimento
             </p>
           </div>
-          {isAdmin && (
-            <>
-              <Button
-                className="gradient-primary shadow-glow"
-                onClick={() => setCreateOpen(true)}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Novo Curso
-              </Button>
-              <TrainingForm
-                open={createOpen}
-                onOpenChange={setCreateOpen}
-                onSave={upsertTraining}
-              />
-            </>
-          )}
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link to="/treinamentos/visao-geral">
+                <LayoutDashboard className="h-4 w-4 mr-2" />
+                Visão Geral
+              </Link>
+            </Button>
+            {isAdmin && (
+              <>
+                <Button
+                  className="gradient-primary shadow-glow"
+                  onClick={() => setCreateOpen(true)}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo Curso
+                </Button>
+                <TrainingForm
+                  open={createOpen}
+                  onOpenChange={setCreateOpen}
+                  onSave={upsertTraining}
+                />
+              </>
+            )}
+          </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">
