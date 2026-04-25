@@ -523,6 +523,14 @@ export default function Notificacoes() {
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            {canViewHistory && (
+              <Button asChild variant="outline" size="sm">
+                <Link to="/notificacoes/historico" aria-label="Ver histórico global de notificações enviadas">
+                  <History className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  Histórico
+                </Link>
+              </Button>
+            )}
             <Button
               variant={audit ? "secondary" : "ghost"}
               size="sm"
