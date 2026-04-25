@@ -198,17 +198,42 @@ Deno.serve(async (req) => {
   let notified = 0;
   let errors = 0;
 
+  // Dedupe por dia: hoje 00:00 UTC.
+  const startOfTodayIso = (() => {
+    const d = new Date();
+    return new Date(
+      Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
+    ).toISOString();
+  })();
+  let skippedDuplicates = 0;
+
   const sendNotification = async (
     userId: string,
     title: string,
     message: string,
   ) => {
+    // Evita duplicatas no mesmo dia (mesmo destinatário + mesmo título de treinamento).
+    const { data: existing, error: dupErr } = await admin
+      .from("notifications")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("type", "training")
+      .eq("title", title)
+      .gte("created_at", startOfTodayIso)
+      .limit(1);
+    if (dupErr) {
+      console.error("dedupe query error", { userId, err: dupErr.message });
+    } else if (existing && existing.length > 0) {
+      skippedDuplicates++;
+      return;
+    }
+
     const { error } = await admin.rpc("notify_user", {
       _user_id: userId,
       _type: "training",
       _title: title,
       _message: message,
-      _link: "/agenda",
+      _link: "/treinamentos",
     });
     if (error) {
       console.error("notify_user error", { userId, err: error.message });
