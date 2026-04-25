@@ -225,7 +225,7 @@ export default function TreinamentosVisaoGeral() {
                             {t.title}
                           </Link>
                           <p className="text-xs text-muted-foreground">
-                            Prazo: {formatDateBR(t.due_date) ?? "—"} · Progresso: {t.enrollment?.progress ?? 0}%
+                            Prazo: {formatLocalDateBR(t.due_date)} · Progresso: {t.enrollment?.progress ?? 0}%
                           </p>
                           <Progress value={t.enrollment?.progress ?? 0} className="mt-1.5 h-1" />
                         </div>
@@ -449,7 +449,7 @@ function BucketCard({
                   {t.title}
                 </Link>
                 <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                  {formatDateBR(t.due_date) ?? "—"}
+                  {formatLocalDateBR(t.due_date)}
                 </span>
               </li>
             ))}
