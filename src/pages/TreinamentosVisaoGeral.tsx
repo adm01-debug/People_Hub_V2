@@ -23,7 +23,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTrainingsList } from "@/hooks/useTrainings";
 import { useAuth } from "@/hooks/useAuth";
-import { parseLocalDate, formatDateBR } from "@/lib/dates";
+import { parseLocalDate, formatLocalDateBR } from "@/lib/dates";
+import type { LucideIcon } from "lucide-react";
 
 type AlertBucket = "overdue" | "today" | "soon"; // soon = próx 7 dias
 
@@ -383,7 +384,7 @@ function SummaryCard({
 }: {
   label: string;
   value: number;
-  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  icon: LucideIcon;
   tone: "primary" | "destructive" | "warning" | "muted";
 }) {
   const toneClasses: Record<typeof tone, string> = {
