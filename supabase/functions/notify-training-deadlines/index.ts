@@ -305,6 +305,7 @@ Deno.serve(async (req) => {
   return jsonResponse({
     processed: enrollments?.length ?? 0,
     notified,
+    skipped_duplicates: skippedDuplicates,
     errors,
     target_dates: targetDates,
   });
