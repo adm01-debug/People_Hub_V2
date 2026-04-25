@@ -159,11 +159,12 @@ export default function TreinamentosVisaoGeral() {
             <Button
               variant="outline"
               onClick={handleFireAlerts}
-              disabled={firingAlerts || totalOrgAlerts === 0}
+              disabled={firingAlerts}
               aria-busy={firingAlerts}
+              title="Reprocessa todos os marcadores (D-7, D-3, D-1, D+0, D+7) — útil para testes"
             >
               <Bell className="mr-2 h-4 w-4" />
-              {firingAlerts ? "Disparando..." : "Notificar alunos com prazo"}
+              {firingAlerts ? "Reprocessando..." : "Reprocessar notificações de prazo"}
             </Button>
           )}
         </div>
