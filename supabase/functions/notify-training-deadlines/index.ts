@@ -262,17 +262,22 @@ Deno.serve(async (req) => {
       studentMessage(marker, t.title as string, t.due_date as string),
     );
 
-    // 2) direct manager — D-1, D+0, D+7
+    // 2) direct manager — D-3, D-1, D+0, D+7
     if (
       profile?.manager_id &&
-      (marker === "D-1" || marker === "D+0" || marker === "D+7")
+      (marker === "D-3" ||
+        marker === "D-1" ||
+        marker === "D+0" ||
+        marker === "D+7")
     ) {
       const mgrTitle =
         marker === "D+7"
           ? `Treinamento vencido: ${studentName}`
           : marker === "D+0"
           ? `Treinamento vence hoje: ${studentName}`
-          : `Treinamento de ${studentName} vence amanhã`;
+          : marker === "D-1"
+          ? `Treinamento de ${studentName} vence amanhã`
+          : `Treinamento de ${studentName} vence em 3 dias`;
       await sendNotification(
         profile.manager_id,
         mgrTitle,
