@@ -1,6 +1,6 @@
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen, Info, ScanSearch } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Bell, MessageSquare, Calendar, ClipboardCheck, GraduationCap, Target, CheckCheck, Search, Mail, MailOpen, Info, ScanSearch, History } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useNotifications, type AppNotification } from "@/hooks/useNotifications";
+import { useAuth } from "@/hooks/useAuth";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -230,6 +231,8 @@ const matchesQuery = (n: AppNotification, q: string) => {
 export default function Notificacoes() {
   const navigate = useNavigate();
   const announce = useAnnounce();
+  const { hasRole } = useAuth();
+  const canViewHistory = hasRole("admin") || hasRole("gestor");
   const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
   const [searchParams, setSearchParams] = useSearchParams();
   const initial = useMemo(
@@ -520,6 +523,14 @@ export default function Notificacoes() {
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
+            {canViewHistory && (
+              <Button asChild variant="outline" size="sm">
+                <Link to="/notificacoes/historico" aria-label="Ver histórico global de notificações enviadas">
+                  <History className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                  Histórico
+                </Link>
+              </Button>
+            )}
             <Button
               variant={audit ? "secondary" : "ghost"}
               size="sm"
