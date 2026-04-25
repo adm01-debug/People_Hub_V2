@@ -261,35 +261,32 @@ export default function NotificacoesHistorico() {
               <NativeSelect
                 aria-label="Filtrar por treinamento"
                 value={trainingFilter}
-                onChange={(e) => setTrainingFilter(e.target.value)}
-              >
-                <option value="all">Todos os treinamentos</option>
-                {trainings.map((t) => (
-                  <option key={t.id} value={t.id}>{t.title}</option>
-                ))}
-              </NativeSelect>
+                onValueChange={setTrainingFilter}
+                options={[
+                  { value: "all", label: "Todos os treinamentos" },
+                  ...trainings.map((t) => ({ value: t.id, label: t.title })),
+                ]}
+              />
 
               <NativeSelect
                 aria-label="Filtrar por aluno"
                 value={studentFilter}
-                onChange={(e) => setStudentFilter(e.target.value)}
-              >
-                <option value="all">Todos os alunos</option>
-                {studentOptions.map((p) => (
-                  <option key={p.id} value={p.id}>{p.full_name}</option>
-                ))}
-              </NativeSelect>
+                onValueChange={setStudentFilter}
+                options={[
+                  { value: "all", label: "Todos os alunos" },
+                  ...studentOptions.map((p) => ({ value: p.id, label: p.full_name })),
+                ]}
+              />
 
               <NativeSelect
                 aria-label="Filtrar por tipo"
                 value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-              >
-                <option value="all">Todos os tipos</option>
-                {typeOptions.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </NativeSelect>
+                onValueChange={setTypeFilter}
+                options={[
+                  { value: "all", label: "Todos os tipos" },
+                  ...typeOptions.map((t) => ({ value: t, label: t })),
+                ]}
+              />
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
