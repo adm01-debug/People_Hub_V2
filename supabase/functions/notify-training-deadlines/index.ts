@@ -87,6 +87,8 @@ function managerMessage(
 ): string {
   const due = formatDateBR(dueIso);
   switch (marker) {
+    case "D-3":
+      return `${studentName} tem o treinamento "${trainingTitle}" vencendo em 3 dias (${due}).`;
     case "D-1":
       return `${studentName} tem o treinamento "${trainingTitle}" vencendo amanhã (${due}).`;
     case "D+0":
