@@ -231,6 +231,8 @@ const matchesQuery = (n: AppNotification, q: string) => {
 export default function Notificacoes() {
   const navigate = useNavigate();
   const announce = useAnnounce();
+  const { hasRole } = useAuth();
+  const canViewHistory = hasRole("admin") || hasRole("gestor");
   const { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead } = useNotifications({ limit: 200 });
   const [searchParams, setSearchParams] = useSearchParams();
   const initial = useMemo(
