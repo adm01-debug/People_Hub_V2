@@ -24,6 +24,7 @@ import Treinamentos from "./pages/Treinamentos";
 import TreinamentosVisaoGeral from "./pages/TreinamentosVisaoGeral";
 import Configuracoes from "./pages/Configuracoes";
 import Notificacoes from "./pages/Notificacoes";
+import NotificacoesHistorico from "./pages/NotificacoesHistorico";
 import PinnedSearches from "./pages/PinnedSearches";
 import Agenda from "./pages/Agenda";
 import RelatorioDesenvolvimento from "./pages/RelatorioDesenvolvimento";
@@ -68,6 +69,7 @@ const App = () => (
                 <Route path="/relatorios/desenvolvimento" element={<Protected><RelatorioDesenvolvimento /></Protected>} />
                 <Route path="/configuracoes/*" element={<Protected><Configuracoes /></Protected>} />
                 <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
+                <Route path="/notificacoes/historico" element={<Protected><NotificacoesHistorico /></Protected>} />
                 <Route path="/configuracoes/favoritos" element={<Protected><PinnedSearches /></Protected>} />
                 <Route path="/status" element={<Protected><Status /></Protected>} />
                 <Route path="/realtime-status" element={<Protected><Status /></Protected>} />
