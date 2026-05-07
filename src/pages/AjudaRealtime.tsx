@@ -20,14 +20,16 @@ export default function AjudaRealtime() {
 
   return (
     <AppLayout>
-      <div className="mx-auto max-w-3xl space-y-6 p-4 md:p-6">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" asChild>
+      <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6 animate-fade-in">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" asChild className="hover:bg-muted/50 transition-colors">
             <Link to="/status">
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Voltar ao Status
+              Voltar ao Monitor
             </Link>
           </Button>
+          <div className="h-4 w-px bg-border hidden sm:block" />
+          <Badge variant="secondary" className="hidden sm:inline-flex">Manual de Diagnóstico</Badge>
         </div>
 
         <header className="space-y-2">
