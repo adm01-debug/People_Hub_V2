@@ -301,6 +301,37 @@ export default function Avaliacao() {
                         {formatLocalDateBR(c.start_date)} — {formatLocalDateBR(c.end_date)}
                       </p>
                     </div>
+                    {isAdmin && (
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setEditingCycleId(c.id)}
+                          aria-label="Editar ciclo"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => {
+                            if (confirm(`Excluir o ciclo "${c.name}"?`)) deleteCycle(c.id);
+                          }}
+                          className="text-destructive"
+                          aria-label="Excluir ciclo"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                        {editingCycleId === c.id && (
+                          <CycleForm
+                            cycle={c}
+                            open={true}
+                            onOpenChange={(o) => !o && setEditingCycleId(null)}
+                            onSave={upsertCycle}
+                          />
+                        )}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))
