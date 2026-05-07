@@ -97,7 +97,7 @@ export function useEvaluationMutations() {
         .insert(
           evaluations.map((e) => ({
             ...e,
-            status: "pending",
+            status: "pending" as const,
           }))
         )
         .select();
