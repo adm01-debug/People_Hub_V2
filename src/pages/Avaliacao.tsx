@@ -23,7 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
-import { EvaluationForm, CycleForm } from "@/components/evaluation";
+import { EvaluationForm, CycleForm, GenerateEvaluationsDialog } from "@/components/evaluation";
 import { useEvaluationsList, fetchEvaluationRatings } from "@/hooks/useEvaluationsList";
 import { useEvaluationMutations } from "@/hooks/useEvaluationMutations";
 import { useAuth } from "@/hooks/useAuth";
@@ -75,9 +75,10 @@ export default function Avaliacao() {
   const { user, hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const { cycles, competencies, evaluations, loading } = useEvaluationsList();
-  const { upsertCycle, deleteCycle } = useEvaluationMutations();
+  const { upsertCycle, deleteCycle, bulkCreateEvaluations } = useEvaluationMutations();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingCycleId, setEditingCycleId] = useState<string | null>(null);
+  const [generateCycleId, setGenerateCycleId] = useState<string | null>(null);
   const [createCycleOpen, setCreateCycleOpen] = useState(false);
 
   const activeCycle = cycles.find((c) => c.status === "active");
@@ -305,6 +306,14 @@ export default function Avaliacao() {
                       <div className="flex items-center gap-2">
                         <Button
                           variant="ghost"
+                          size="sm"
+                          onClick={() => setGenerateCycleId(c.id)}
+                          className="h-8 gap-1.5"
+                        >
+                          <Plus className="h-3.5 w-3.5" /> Gerar avaliações
+                        </Button>
+                        <Button
+                          variant="ghost"
                           size="icon"
                           onClick={() => setEditingCycleId(c.id)}
                           aria-label="Editar ciclo"
@@ -328,6 +337,15 @@ export default function Avaliacao() {
                             open={true}
                             onOpenChange={(o) => !o && setEditingCycleId(null)}
                             onSave={upsertCycle}
+                          />
+                        )}
+                        {generateCycleId === c.id && (
+                          <GenerateEvaluationsDialog
+                            cycleId={c.id}
+                            cycleName={c.name}
+                            open={true}
+                            onOpenChange={(o) => !o && setGenerateCycleId(null)}
+                            onGenerate={bulkCreateEvaluations}
                           />
                         )}
                       </div>
