@@ -29,7 +29,7 @@ export function RecentsSection({ items, onSelect, onTogglePin, isPinned, onClear
         return (
           <CommandItem
             key={`recent-${it.kind}-${it.id}`}
-            value={`recente ${it.label} ${it.sublabel ?? ""}`}
+            value={commandValues.recent(it.label, it.sublabel)}
             onSelect={() => onSelect(it.path)}
           >
             <Icon className="text-muted-foreground" />
