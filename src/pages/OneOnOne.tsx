@@ -10,6 +10,7 @@ import { AppLayout } from "@/components/layout";
 import { useAuth } from "@/hooks/useAuth";
 import { useOneOnOnesList } from "@/hooks/useOneOnOnesList";
 import { useOneOnOneMutations } from "@/hooks/useOneOnOneMutations";
+import { cn } from "@/lib/utils";
 import { OneOnOneCard, OneOnOneForm, AgendaView } from "@/components/oneonone";
 import { OneOnOneFrequencyChart } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
