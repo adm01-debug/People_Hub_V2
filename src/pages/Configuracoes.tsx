@@ -184,10 +184,10 @@ export default function Configuracoes() {
                   { label: "Lembretes de 1:1", desc: "Lembrar sobre reuniões agendadas" },
                   { label: "Prazos de PDI", desc: "Alertar sobre prazos próximos" },
                 ].map((item) => (
-                  <div key={item.label} className="flex items-center justify-between p-3 rounded-lg border">
-                    <div>
-                      <p className="font-medium">{item.label}</p>
-                      <p className="text-sm text-muted-foreground">{item.desc}</p>
+                  <div key={item.label} className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-muted/5 transition-all">
+                    <div className="space-y-0.5">
+                      <p className="font-medium text-sm">{item.label}</p>
+                      <p className="text-xs text-muted-foreground">{item.desc}</p>
                     </div>
                     <Switch defaultChecked />
                   </div>
