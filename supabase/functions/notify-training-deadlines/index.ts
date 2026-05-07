@@ -38,7 +38,7 @@ function isoDayOffset(offsetDays: number): string {
   return target.toISOString().slice(0, 10);
 }
 
-type Marker = "D-7" | "D-3" | "D-1" | "D+0" | "D+7";
+type Marker = "D-7" | "D-3" | "D-1" | "D+0" | "D+7" | string;
 
 const MARKER_BY_OFFSET: Record<number, Marker> = {
   7: "D-7",
