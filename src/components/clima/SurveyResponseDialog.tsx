@@ -32,6 +32,7 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
   const allAnswered = surveyQuestions.every((q) => {
     if (q.type === "text") return true;
     const a = answers[q.id];
+    if (q.type === "multiple_choice") return !!a?.options_value && a.options_value.length > 0;
     return !!a && a.numeric_value !== undefined;
   });
 
