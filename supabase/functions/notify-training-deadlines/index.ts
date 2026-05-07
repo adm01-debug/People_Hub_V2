@@ -327,6 +327,5 @@ Deno.serve(async (req) => {
     notified,
     skipped_duplicates: skippedDuplicates,
     errors,
-    target_dates: targetDates,
   });
 });
