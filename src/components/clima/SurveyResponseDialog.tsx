@@ -18,7 +18,7 @@ interface Props {
 }
 
 export function SurveyResponseDialog({ open, onOpenChange, survey, questions, onSubmit }: Props) {
-  const [answers, setAnswers] = useState<Record<string, { numeric_value?: number; text_value?: string }>>({});
+  const [answers, setAnswers] = useState<Record<string, { numeric_value?: number; text_value?: string; options_value?: string[] }>>({});
   const [submitting, setSubmitting] = useState(false);
 
   if (!survey) return null;
