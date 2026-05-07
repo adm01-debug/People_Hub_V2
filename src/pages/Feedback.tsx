@@ -30,7 +30,7 @@ function StatCard({
     <Card
       role="article"
       aria-label={`${label}: ${value}`}
-      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+      className="shadow-card hover:shadow-lg transition-all duration-200 border-l-4 border-l-transparent hover:border-l-primary"
     >
       <CardContent className="p-4 flex items-center gap-4">
         <div className={`p-2 rounded-lg ${iconBg}`}>
