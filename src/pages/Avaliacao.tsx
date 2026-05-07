@@ -164,6 +164,13 @@ export default function Avaliacao() {
               Gerencie ciclos de avaliação e acompanhe o desempenho da equipe
             </p>
           </div>
+          {isAdmin && (
+            <CycleForm
+              open={createCycleOpen}
+              onOpenChange={setCreateCycleOpen}
+              onSave={upsertCycle}
+            />
+          )}
         </div>
 
         {/* Active cycle banner */}
