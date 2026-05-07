@@ -290,7 +290,7 @@ export default function Avaliacao() {
               <EmptyState icon={ClipboardCheck} title="Nenhum ciclo cadastrado" description="Os ciclos de avaliação aparecerão aqui." />
             ) : (
               cycles.map((c) => (
-                <Card key={c.id} className="shadow-card">
+                <Card key={c.id} className="shadow-card hover:shadow-md transition-all hover:bg-muted/5">
                   <CardContent className="p-4 flex items-center justify-between gap-4 flex-wrap">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
