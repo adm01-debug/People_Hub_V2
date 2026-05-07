@@ -211,7 +211,7 @@ export function useTrainingMutations() {
   );
 
   const updateProgress = useCallback(
-    async (enrollmentId: string, progress: number) => {
+    async (enrollmentId: string, progress: number, notifyBeforeDays?: number) => {
       if (!user) return;
       const { data: enrRow } = await supabase
         .from("training_enrollments")
@@ -223,6 +223,7 @@ export function useTrainingMutations() {
       const update: Partial<Enrollment> = {
         progress,
         status: isComplete ? "completed" : progress > 0 ? "in_progress" : "not_started",
+        notify_before_days: notifyBeforeDays ?? enrRow.notify_before_days,
       };
       if (isComplete) {
         update.completed_at = new Date().toISOString();
@@ -271,6 +272,7 @@ export function useTrainingMutations() {
         duration_minutes?: number;
         cover_url?: string;
         due_date?: string | null;
+        notify_before_days?: number;
       },
       id?: string
     ) => {

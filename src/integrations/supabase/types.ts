@@ -1238,6 +1238,7 @@ export type Database = {
           completed_at: string | null
           enrolled_at: string
           id: string
+          notify_before_days: number | null
           progress: number
           status: Database["public"]["Enums"]["enrollment_status"]
           training_id: string
@@ -1248,6 +1249,7 @@ export type Database = {
           completed_at?: string | null
           enrolled_at?: string
           id?: string
+          notify_before_days?: number | null
           progress?: number
           status?: Database["public"]["Enums"]["enrollment_status"]
           training_id: string
@@ -1258,6 +1260,7 @@ export type Database = {
           completed_at?: string | null
           enrolled_at?: string
           id?: string
+          notify_before_days?: number | null
           progress?: number
           status?: Database["public"]["Enums"]["enrollment_status"]
           training_id?: string
@@ -1347,6 +1350,7 @@ export type Database = {
           due_date: string | null
           duration_minutes: number | null
           id: string
+          notify_before_days: number | null
           rating: number | null
           title: string
           type: Database["public"]["Enums"]["training_type"]
@@ -1359,6 +1363,7 @@ export type Database = {
           due_date?: string | null
           duration_minutes?: number | null
           id?: string
+          notify_before_days?: number | null
           rating?: number | null
           title: string
           type?: Database["public"]["Enums"]["training_type"]
@@ -1371,6 +1376,7 @@ export type Database = {
           due_date?: string | null
           duration_minutes?: number | null
           id?: string
+          notify_before_days?: number | null
           rating?: number | null
           title?: string
           type?: Database["public"]["Enums"]["training_type"]

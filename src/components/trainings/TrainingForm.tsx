@@ -32,6 +32,7 @@ interface Props {
       duration_minutes?: number;
       cover_url?: string;
       due_date?: string | null;
+      notify_before_days?: number;
     },
     id?: string
   ) => Promise<boolean>;
@@ -56,6 +57,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
   const [hours, setHours] = useState("4");
   const [cover, setCover] = useState("📚");
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
+  const [notifyBeforeDays, setNotifyBeforeDays] = useState("7");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -65,6 +67,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
       setType((training?.type as TrainingType) ?? "course");
       setHours(training?.duration_minutes ? String(training.duration_minutes / 60) : "4");
       setCover(training?.cover_url ?? "📚");
+      setNotifyBeforeDays(String((training as any)?.notify_before_days ?? "7"));
       setDueDate(
         parseLocalDate((training as Training & { due_date?: string | null })?.due_date) ?? undefined
       );
@@ -88,6 +91,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
         duration_minutes: Math.max(0, parseFloat(hours) * 60) || undefined,
         cover_url: cover.trim() || undefined,
         due_date: dueDate ? toLocalDateString(dueDate) : null,
+        notify_before_days: parseInt(notifyBeforeDays) || 7,
       },
       training?.id
     );
@@ -163,6 +167,21 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
                 aria-describedby={dueIsOverdue ? "training-due-warning" : undefined}
               />
             </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="training-notify">Notificar quantos dias antes do prazo?</Label>
+            <Input
+              id="training-notify"
+              type="number"
+              min="1"
+              max="30"
+              value={notifyBeforeDays}
+              onChange={(e) => setNotifyBeforeDays(e.target.value)}
+              placeholder="Ex: 7"
+            />
+            <p className="text-[10px] text-muted-foreground">
+              A notificação será enviada para o aluno e gestor (se configurado).
+            </p>
           </div>
           {dueIsOverdue && (
             // Aviso não-bloqueante: confirma a intenção do admin de criar/editar

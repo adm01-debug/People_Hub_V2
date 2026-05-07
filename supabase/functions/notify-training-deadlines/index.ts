@@ -38,7 +38,7 @@ function isoDayOffset(offsetDays: number): string {
   return target.toISOString().slice(0, 10);
 }
 
-type Marker = "D-7" | "D-3" | "D-1" | "D+0" | "D+7";
+type Marker = "D-7" | "D-3" | "D-1" | "D+0" | "D+7" | string;
 
 const MARKER_BY_OFFSET: Record<number, Marker> = {
   7: "D-7",
@@ -60,6 +60,12 @@ function titleFor(marker: Marker): string {
       return "🚨 Seu treinamento vence hoje";
     case "D+7":
       return "Treinamento vencido há 7 dias";
+    default:
+      if (marker.startsWith("D-")) {
+        const days = marker.slice(2);
+        return `Seu treinamento vence em ${days} dias`;
+      }
+      return "Lembrete de treinamento";
   }
 }
 
@@ -76,6 +82,12 @@ function studentMessage(marker: Marker, title: string, dueIso: string): string {
       return `O curso "${title}" vence hoje (${due}). Conclua antes do fim do dia.`;
     case "D+7":
       return `O curso "${title}" venceu há 7 dias (${due}) e ainda não foi concluído.`;
+    default:
+      if (marker.startsWith("D-")) {
+        const days = marker.slice(2);
+        return `O curso "${title}" tem prazo em ${due} (em ${days} dias).`;
+      }
+      return `Lembrete: O curso "${title}" tem prazo em ${due}.`;
   }
 }
 
@@ -135,15 +147,19 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
-  const offsets = [7, 3, 1, 0, -7];
-  const targetDates = offsets.map((o) => isoDayOffset(o));
-  const offsetByDate = new Map<string, number>();
-  offsets.forEach((o, i) => offsetByDate.set(targetDates[i], o));
+  // targetDates is no longer the only filter, we filter manually per enrollment
+  const getOffset = (dueIso: string): number => {
+    const today = new Date();
+    const todayUTC = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+    const [y, m, d] = dueIso.split("-").map(Number);
+    const dueUTC = Date.UTC(y, m - 1, d);
+    return Math.round((dueUTC - todayUTC) / (24 * 60 * 60 * 1000));
+  };
 
   const { data: trainings, error: tErr } = await admin
     .from("trainings")
-    .select("id, title, due_date")
-    .in("due_date", targetDates);
+    .select("id, title, due_date, notify_before_days")
+    .not("due_date", "is", null);
 
   if (tErr) {
     console.error("trainings query error", tErr);
@@ -154,7 +170,6 @@ Deno.serve(async (req) => {
     return jsonResponse({
       processed: 0,
       notified: 0,
-      target_dates: targetDates,
     });
   }
 
@@ -162,7 +177,7 @@ Deno.serve(async (req) => {
 
   const { data: enrollments, error: eErr } = await admin
     .from("training_enrollments")
-    .select("user_id, training_id, status")
+    .select("user_id, training_id, status, notify_before_days")
     .in("training_id", trainingIds)
     .in("status", ["not_started", "in_progress"]);
 
@@ -248,10 +263,20 @@ Deno.serve(async (req) => {
   for (const enr of enrollments ?? []) {
     const t = trainingsById.get(enr.training_id);
     if (!t) continue;
-    const offset = offsetByDate.get(t.due_date as string);
-    if (offset === undefined) continue;
-    const marker = MARKER_BY_OFFSET[offset];
-    const title = titleFor(marker);
+    const offset = getOffset(t.due_date as string);
+    
+    // Determine the user's specific notify window
+    const userNotifyDays = (enr as any).notify_before_days ?? (t as any).notify_before_days ?? 7;
+    
+    // We notify at: user-defined days, 3 days (hardcoded secondary), 1 day, 0 days, and +7 days (vencido)
+    const activeOffsets = new Set([userNotifyDays, 3, 1, 0, -7]);
+    
+    if (!activeOffsets.has(offset)) continue;
+    
+    const marker = MARKER_BY_OFFSET[offset] || (offset === userNotifyDays ? `D-${offset}` : null);
+    if (!marker) continue;
+    
+    const title = titleFor(marker as Marker);
     const profile = profilesById.get(enr.user_id);
     const studentName = profile?.full_name ?? "Colaborador";
 
@@ -314,6 +339,5 @@ Deno.serve(async (req) => {
     notified,
     skipped_duplicates: skippedDuplicates,
     errors,
-    target_dates: targetDates,
   });
 });

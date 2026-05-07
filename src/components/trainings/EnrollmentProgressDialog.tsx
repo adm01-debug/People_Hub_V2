@@ -5,6 +5,7 @@ import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { StarRating } from "./StarRating";
 import type { TrainingWithEnrollment } from "@/hooks/useTrainings";
@@ -13,7 +14,7 @@ interface Props {
   training: TrainingWithEnrollment | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (enrollmentId: string, progress: number) => Promise<void>;
+  onSave: (enrollmentId: string, progress: number, notifyBeforeDays?: number) => Promise<void>;
   onUnenroll: (enrollmentId: string) => Promise<void>;
   onReview?: (trainingId: string, rating: number, comment?: string) => Promise<boolean>;
 }
@@ -29,9 +30,13 @@ export function EnrollmentProgressDialog({
   const [value, setValue] = useState(0);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
+  const [notifyBeforeDays, setNotifyBeforeDays] = useState("7");
 
   useEffect(() => {
-    if (training?.enrollment) setValue(Number(training.enrollment.progress));
+    if (training?.enrollment) {
+      setValue(Number(training.enrollment.progress));
+      setNotifyBeforeDays(String((training.enrollment as any).notify_before_days ?? (training as any).notify_before_days ?? "7"));
+    }
     setRating(training?.my_review?.rating ?? 0);
     setComment(training?.my_review?.comment ?? "");
   }, [training]);
@@ -41,12 +46,12 @@ export function EnrollmentProgressDialog({
   const isCompleted = training.enrollment.status === "completed";
 
   const save = async () => {
-    await onSave(training.enrollment!.id, value);
+    await onSave(training.enrollment!.id, value, parseInt(notifyBeforeDays) || undefined);
     onOpenChange(false);
   };
 
   const complete = async () => {
-    await onSave(training.enrollment!.id, 100);
+    await onSave(training.enrollment!.id, 100, parseInt(notifyBeforeDays) || undefined);
     if (rating > 0 && onReview) {
       await onReview(training.id, rating, comment.trim() || undefined);
     }
@@ -75,6 +80,22 @@ export function EnrollmentProgressDialog({
           </div>
           {!isCompleted && (
             <Slider value={[value]} onValueChange={([v]) => setValue(v)} min={0} max={100} step={5} />
+          )}
+          {!isCompleted && (
+            <div className="space-y-2">
+              <Label htmlFor="enrollment-notify" className="text-xs">
+                Notificar quantos dias antes do prazo?
+              </Label>
+              <Input
+                id="enrollment-notify"
+                type="number"
+                min="1"
+                max="30"
+                value={notifyBeforeDays}
+                onChange={(e) => setNotifyBeforeDays(e.target.value)}
+                className="h-8 text-xs"
+              />
+            </div>
           )}
 
           {(isCompleted || value === 100) && onReview && (
