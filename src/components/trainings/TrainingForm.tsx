@@ -91,6 +91,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
         duration_minutes: Math.max(0, parseFloat(hours) * 60) || undefined,
         cover_url: cover.trim() || undefined,
         due_date: dueDate ? toLocalDateString(dueDate) : null,
+        notify_before_days: parseInt(notifyBeforeDays) || 7,
       },
       training?.id
     );
