@@ -62,50 +62,53 @@ export default function Agenda() {
           </div>
         </header>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">Filtros</CardTitle>
-            <CardDescription>
-              Refine por tipo de item ou janela de tempo.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-3 md:grid-cols-3">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">
-                Tipo
+        <Card className="shadow-card overflow-hidden">
+          <div className="bg-muted/30 px-6 py-4 border-b">
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <CalendarClock className="h-4 w-4 text-primary" />
+              Refinar Agenda
+            </h3>
+          </div>
+          <CardContent className="p-6 grid gap-6 md:grid-cols-3">
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Tipo de compromisso
               </label>
               <NativeSelect
                 aria-label="Filtrar por tipo"
                 value={filterKind}
                 onValueChange={(v) => setFilterKind(v as FilterKind)}
                 options={[
-                  { value: "all", label: "Treinamentos + 1:1" },
-                  { value: "training", label: "Apenas treinamentos" },
-                  { value: "one_on_one", label: "Apenas 1:1" },
+                  { value: "all", label: "Tudo (Treinos + 1:1)" },
+                  { value: "training", label: "Apenas Treinamentos" },
+                  { value: "one_on_one", label: "Apenas Reuniões 1:1" },
                 ]}
               />
             </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground mb-1 block">
-                Período
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Janela de tempo
               </label>
               <NativeSelect
                 aria-label="Filtrar por período"
                 value={String(windowDays)}
                 onValueChange={(v) => setWindowDays(Number(v))}
                 options={[
-                  { value: "7", label: "Próximos 7 dias" },
+                  { value: "7", label: "Próxima semana" },
                   { value: "30", label: "Próximos 30 dias" },
                   { value: "60", label: "Próximos 60 dias" },
                 ]}
               />
             </div>
-            <div className="flex items-end">
-              <p className="text-xs text-muted-foreground">
-                {loading
-                  ? "Carregando..."
-                  : `${totalShown} ${totalShown === 1 ? "item" : "itens"} na agenda`}
-              </p>
+            <div className="flex flex-col justify-end">
+              <div className="bg-primary/5 rounded-lg px-4 py-2 border border-primary/10 flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                <p className="text-xs font-medium text-primary">
+                  {loading
+                    ? "Sincronizando..."
+                    : `${totalShown} ${totalShown === 1 ? "item localizado" : "itens localizados"}`}
+                </p>
+              </div>
             </div>
           </CardContent>
         </Card>
