@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PDIActionForm } from "./PDIActionForm";
 import { PDITimeline } from "./PDITimeline";
 import { PinEmployeeButton } from "@/components/pinned/PinEmployeeButton";
