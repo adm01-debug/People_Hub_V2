@@ -42,6 +42,7 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
       question_id: q.id,
       numeric_value: answers[q.id]?.numeric_value ?? null,
       text_value: answers[q.id]?.text_value ?? null,
+      options_value: answers[q.id]?.options_value ?? null,
     }));
     const ok = await onSubmit(survey.id, payload);
     setSubmitting(false);
