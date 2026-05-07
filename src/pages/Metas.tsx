@@ -171,11 +171,11 @@ export default function Metas() {
           </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={Target} label="Objetivos" value={stats.total} color="primary" />
           <StatCard icon={TrendingUp} label="Progresso médio" value={`${stats.avg}%`} color="success" />
           <StatCard icon={CheckCircle2} label="Concluídos" value={stats.completed} color="success" />
-          <StatCard icon={AlertTriangle} label="Em risco" value={stats.atRisk} color="warning" />
+          <StatCard icon={AlertTriangle} label="Em risco" value={stats.atRisk} color="destructive" />
         </div>
 
         <Tabs value={scope} onValueChange={(v) => setScope(v as any)} className="space-y-6">
