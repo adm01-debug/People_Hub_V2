@@ -112,6 +112,10 @@ export default function Configuracoes() {
             )}
           </TabsList>
 
+          <TabsContent value="favoritos">
+            <PinnedSearchesContent hideLayout />
+          </TabsContent>
+
           <TabsContent value="profile">
             <Card className="shadow-card">
               <CardHeader>
