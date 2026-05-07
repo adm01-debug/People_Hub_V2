@@ -168,6 +168,21 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
               />
             </div>
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="training-notify">Notificar quantos dias antes do prazo?</Label>
+            <Input
+              id="training-notify"
+              type="number"
+              min="1"
+              max="30"
+              value={notifyBeforeDays}
+              onChange={(e) => setNotifyBeforeDays(e.target.value)}
+              placeholder="Ex: 7"
+            />
+            <p className="text-[10px] text-muted-foreground">
+              A notificação será enviada para o aluno e gestor (se configurado).
+            </p>
+          </div>
           {dueIsOverdue && (
             // Aviso não-bloqueante: confirma a intenção do admin de criar/editar
             // um curso já com prazo vencido. O badge no card vai aparecer em
