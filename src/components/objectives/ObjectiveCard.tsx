@@ -103,16 +103,17 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
           <Progress value={Number(objective.progress)} className="h-2" />
         </div>
 
-        <div className="border-t pt-3">
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="flex items-center justify-between w-full text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <span>Key Results ({objective.key_results.length})</span>
-            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </button>
+        <Collapsible open={expanded} onOpenChange={setExpanded} className="border-t pt-3">
+          <CollapsibleTrigger asChild>
+            <button className="flex items-center justify-between w-full text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group/trigger">
+              <span>Key Results ({objective.key_results.length})</span>
+              <div className="p-1 rounded-md group-hover/trigger:bg-muted transition-colors">
+                {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </div>
+            </button>
+          </CollapsibleTrigger>
 
-          <CollapsibleContent open={expanded} className="animate-in fade-in slide-in-from-top-1 duration-200">
+          <CollapsibleContent className="animate-in fade-in slide-in-from-top-1 duration-200 overflow-hidden">
             <div className="mt-3 space-y-3">
               {objective.key_results.length === 0 && (
                 <p className="text-sm text-muted-foreground italic">Nenhum Key Result ainda.</p>
