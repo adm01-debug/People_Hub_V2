@@ -114,6 +114,35 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
                   rows={3}
                 />
               )}
+
+              {q.type === "multiple_choice" && q.options && (
+                <div className="space-y-2">
+                  {q.options.map((opt) => {
+                    const selected = answers[q.id]?.options_value?.includes(opt) ?? false;
+                    return (
+                      <div key={opt} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`${q.id}-${opt}`}
+                          checked={selected}
+                          onCheckedChange={(checked) => {
+                            const current = answers[q.id]?.options_value ?? [];
+                            const next = checked
+                              ? [...current, opt]
+                              : current.filter((o) => o !== opt);
+                            setAnswer(q.id, { options_value: next });
+                          }}
+                        />
+                        <Label
+                          htmlFor={`${q.id}-${opt}`}
+                          className="text-sm font-normal cursor-pointer"
+                        >
+                          {opt}
+                        </Label>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           ))}
         </div>
