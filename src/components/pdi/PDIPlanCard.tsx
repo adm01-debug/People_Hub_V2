@@ -160,40 +160,50 @@ export function PDIPlanCard({ plan }: Props) {
             </div>
           </div>
           {expanded && (
-            <div className="space-y-2">
+            <div className="space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
               {plan.actions?.length === 0 ? (
-                <p className="text-sm text-muted-foreground text-center py-4">
-                  Nenhuma ação ainda. Adicione a primeira para acompanhar o progresso.
-                </p>
+                <Card className="border-dashed shadow-none bg-muted/10">
+                  <CardContent className="py-8">
+                    <EmptyState
+                      icon={List}
+                      title="Nenhuma ação ainda"
+                      description="Adicione a primeira ação para começar a trilhar o seu desenvolvimento."
+                      className="py-0"
+                    />
+                  </CardContent>
+                </Card>
               ) : view === "timeline" ? (
                 <PDITimeline actions={plan.actions || []} />
               ) : (
                 plan.actions?.map((a) => (
-                  <div key={a.id} className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 group">
+                  <div key={a.id} className="flex items-center gap-3 p-3 rounded-xl border bg-muted/30 hover:bg-muted/60 group transition-all">
                     <Checkbox
                       checked={a.completed}
                       onCheckedChange={(v) => toggleAction(a.id, !!v)}
+                      className="h-5 w-5"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className={`text-sm ${a.completed ? "line-through text-muted-foreground" : ""}`}>{a.title}</p>
+                      <p className={`text-sm font-medium ${a.completed ? "line-through text-muted-foreground" : ""}`}>{a.title}</p>
                       {a.description && (
-                        <p className="text-xs text-muted-foreground truncate">{a.description}</p>
+                        <p className="text-xs text-muted-foreground truncate mt-0.5">{a.description}</p>
                       )}
                     </div>
-                    {a.due_date && (
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {formatLocalDateBR(a.due_date)}
-                      </span>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                      onClick={() => deleteAction(a.id)}
-                      aria-label={`Excluir ação: ${a.title}`}
-                    >
-                      <Trash2 className="h-3 w-3 text-destructive" aria-hidden="true" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      {a.due_date && (
+                        <Badge variant="outline" className="text-[10px] font-normal py-0 h-5 px-2 bg-background/50">
+                          {formatLocalDateBR(a.due_date, { day: "2-digit", month: "2-digit" })}
+                        </Badge>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-destructive hover:text-destructive hover:bg-destructive/10 transition-all"
+                        onClick={() => deleteAction(a.id)}
+                        aria-label={`Excluir ação: ${a.title}`}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    </div>
                   </div>
                 ))
               )}
