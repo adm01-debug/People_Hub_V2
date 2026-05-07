@@ -50,10 +50,11 @@ export default function Treinamentos() {
   const { profile } = useAuth();
   const { trainings, allEnrollments, loading, stats, isAdmin } = useTrainingsList();
   useHighlightFromQuery(["id", "highlight"]);
-  const { enroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview } =
+  const { enroll, bulkEnroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview } =
     useTrainingMutations();
 
   const [progressTraining, setProgressTraining] = useState<TrainingWithEnrollment | null>(null);
+  const [bulkEnrollTraining, setBulkEnrollTraining] = useState<TrainingWithEnrollment | null>(null);
   const [certTraining, setCertTraining] = useState<TrainingWithEnrollment | null>(null);
   const [editTraining, setEditTraining] = useState<Training | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
