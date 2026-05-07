@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, MessageSquare, ShieldCheck, Loader2, Cloud } from "lucide-react";
+import { Search, MessageSquare, ShieldCheck, Loader2, Cloud, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
