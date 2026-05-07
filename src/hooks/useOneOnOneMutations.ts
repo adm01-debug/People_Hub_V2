@@ -131,10 +131,21 @@ export function useOneOnOneMutations() {
     if (error) toast.error("Erro", { description: error.message });
   };
 
+  const cancelMeeting = async (id: string) => {
+    const { error } = await supabase.from("one_on_ones").update({ status: "cancelled" }).eq("id", id);
+    if (error) {
+      toast.error("Erro ao cancelar", { description: error.message });
+    } else {
+      toast.success("1:1 cancelada");
+      announceSuccess("Reunião 1:1 cancelada");
+    }
+  };
+
   return {
     createMeeting,
     updateMeeting,
     completeMeeting,
+    cancelMeeting,
     deleteMeeting,
     confirmAttendance,
     addTopic,
