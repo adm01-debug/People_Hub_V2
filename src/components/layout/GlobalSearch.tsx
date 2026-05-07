@@ -235,8 +235,8 @@ export function GlobalSearch() {
   };
 
   const pinnableMap = useMemo(
-    () => buildPinnableMap(pinnedItems, data),
-    [pinnedItems, data],
+    () => buildPinnableMap(pinnedItems, recentItems, data),
+    [pinnedItems, recentItems, data],
   );
 
   // Cmd/Ctrl+D toggles pin on the currently selected cmdk item
