@@ -9,15 +9,15 @@ interface Props {
 
 export function DevDashboardKPIs({ kpis }: Props) {
   const items = [
-    { icon: GraduationCap, label: "Matrículas no período", value: kpis.enrollmentsCount, tone: "text-primary" },
-    { icon: CheckCircle2, label: "Conclusões de treino", value: kpis.completionsCount, tone: "text-success" },
-    { icon: TrendingUp, label: "Taxa de conclusão", value: `${kpis.completionRate}%`, tone: "text-primary" },
-    { icon: Target, label: "Ações PDI concluídas", value: kpis.pdiCompletedCount, tone: "text-success" },
+    { icon: GraduationCap, label: "Matrículas", value: kpis.enrollmentsCount, tone: "bg-primary/10 text-primary" },
+    { icon: CheckCircle2, label: "Conclusões", value: kpis.completionsCount, tone: "bg-success/10 text-success" },
+    { icon: TrendingUp, label: "Taxa média", value: `${kpis.completionRate}%`, tone: "bg-primary/10 text-primary" },
+    { icon: Target, label: "Ações PDI", value: kpis.pdiCompletedCount, tone: "bg-success/10 text-success" },
     {
       icon: AlertTriangle,
-      label: "Ações PDI atrasadas",
+      label: "PDI atrasadas",
       value: kpis.pdiOverdueCount,
-      tone: "text-destructive",
+      tone: "bg-destructive/10 text-destructive",
       destructive: kpis.pdiOverdueCount > 0,
     },
   ];
