@@ -137,6 +137,7 @@ export default function OneOnOne() {
       onDeleteAction={(id) => deleteAction(id)}
       onSaveNotes={(notes) => updateMeeting(m.id, { notes } as any)}
       onComplete={() => completeMeeting(m.id)}
+      onCancel={() => cancelMeeting(m.id)}
       onDelete={() => deleteMeeting(m.id)}
     />
   );
