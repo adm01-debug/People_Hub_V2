@@ -306,6 +306,14 @@ export default function Avaliacao() {
                       <div className="flex items-center gap-2">
                         <Button
                           variant="ghost"
+                          size="sm"
+                          onClick={() => setGenerateCycleId(c.id)}
+                          className="h-8 gap-1.5"
+                        >
+                          <Plus className="h-3.5 w-3.5" /> Gerar avaliações
+                        </Button>
+                        <Button
+                          variant="ghost"
                           size="icon"
                           onClick={() => setEditingCycleId(c.id)}
                           aria-label="Editar ciclo"
@@ -329,6 +337,15 @@ export default function Avaliacao() {
                             open={true}
                             onOpenChange={(o) => !o && setEditingCycleId(null)}
                             onSave={upsertCycle}
+                          />
+                        )}
+                        {generateCycleId === c.id && (
+                          <GenerateEvaluationsDialog
+                            cycleId={c.id}
+                            cycleName={c.name}
+                            open={true}
+                            onOpenChange={(o) => !o && setGenerateCycleId(null)}
+                            onGenerate={bulkCreateEvaluations}
                           />
                         )}
                       </div>
