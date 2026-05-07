@@ -158,7 +158,6 @@ Deno.serve(async (req) => {
     return jsonResponse({
       processed: 0,
       notified: 0,
-      target_dates: targetDates,
     });
   }
 
