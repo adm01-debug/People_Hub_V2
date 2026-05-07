@@ -23,6 +23,8 @@ export function normalizeValue(s: string): string {
 export const commandValues = {
   pinned: (label: string, sublabel?: string | null) =>
     `fixado ${label} ${sublabel ?? ""}`,
+  recent: (label: string, sublabel?: string | null) =>
+    `recente ${label} ${sublabel ?? ""}`,
   profile: (fullName: string, jobTitle?: string | null, department?: string | null) =>
     `colaborador ${fullName} ${jobTitle ?? ""} ${department ?? ""}`,
   objective: (title: string, period: string, scope: string) =>
