@@ -29,6 +29,7 @@ export function EnrollmentProgressDialog({
   const [value, setValue] = useState(0);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
+  const [notifyBeforeDays, setNotifyBeforeDays] = useState("7");
 
   useEffect(() => {
     if (training?.enrollment) setValue(Number(training.enrollment.progress));
