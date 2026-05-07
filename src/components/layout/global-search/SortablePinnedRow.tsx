@@ -5,6 +5,7 @@ import { CommandItem } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { recentIconFor } from "./icons";
+import { commandValues } from "./buildPinnableMap";
 import { PinToggleButton } from "./PinToggleButton";
 import { PinnedReorderControls } from "@/components/pinned/PinnedReorderControls";
 import type { PinnableItem } from "./types";
