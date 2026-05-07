@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronDown, ChevronUp, Plus, TrendingUp, Trash2, Users, Target, Building2 } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 import type { Objective } from "@/hooks/objectives.types";
 import { KeyResultForm } from "./KeyResultForm";
@@ -42,7 +43,7 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
   const ScopeIcon = scopeIcon[objective.scope];
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-shadow">
+    <Card className="shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5">
       <CardContent className="p-6 space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
@@ -102,22 +103,23 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
           <Progress value={Number(objective.progress)} className="h-2" />
         </div>
 
-        <div className="border-t pt-3">
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="flex items-center justify-between w-full text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <span>Key Results ({objective.key_results.length})</span>
-            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </button>
+        <Collapsible open={expanded} onOpenChange={setExpanded} className="border-t pt-3">
+          <CollapsibleTrigger asChild>
+            <button className="flex items-center justify-between w-full text-sm font-medium text-muted-foreground hover:text-foreground transition-colors group/trigger">
+              <span>Key Results ({objective.key_results.length})</span>
+              <div className="p-1 rounded-md group-hover/trigger:bg-muted transition-colors">
+                {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </div>
+            </button>
+          </CollapsibleTrigger>
 
-          {expanded && (
+          <CollapsibleContent className="animate-in fade-in slide-in-from-top-1 duration-200 overflow-hidden">
             <div className="mt-3 space-y-3">
               {objective.key_results.length === 0 && (
                 <p className="text-sm text-muted-foreground italic">Nenhum Key Result ainda.</p>
               )}
               {objective.key_results.map((kr) => (
-                <div key={kr.id} className="p-3 rounded-lg bg-muted/40 space-y-2">
+                <div key={kr.id} className="p-3 rounded-lg bg-muted/40 space-y-2 border border-transparent hover:border-primary/10 transition-colors">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium">{kr.title}</p>
@@ -132,9 +134,9 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                     <div className="flex gap-2 pt-1">
                       <KRProgressDialog
                         kr={kr}
-                        trigger={<Button size="sm" variant="outline" className="h-7 text-xs"><TrendingUp className="h-3 w-3 mr-1" />Atualizar</Button>}
+                        trigger={<Button size="sm" variant="outline" className="h-7 text-xs shadow-sm hover:bg-primary hover:text-primary-foreground transition-all"><TrendingUp className="h-3 w-3 mr-1" />Atualizar</Button>}
                       />
-                      <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive" onClick={() => deleteKeyResult(kr.id)}>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive hover:bg-destructive/10" onClick={() => deleteKeyResult(kr.id)}>
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
@@ -145,15 +147,15 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                 <KeyResultForm
                   objectiveId={objective.id}
                   trigger={
-                    <Button variant="ghost" size="sm" className="w-full">
+                    <Button variant="ghost" size="sm" className="w-full hover:bg-primary/5 hover:text-primary transition-colors border-dashed border-2 border-transparent hover:border-primary/20">
                       <Plus className="h-3 w-3 mr-1" />Adicionar Key Result
                     </Button>
                   }
                 />
               )}
             </div>
-          )}
-        </div>
+          </CollapsibleContent>
+        </Collapsible>
       </CardContent>
     </Card>
   );

@@ -171,11 +171,11 @@ export default function Metas() {
           </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={Target} label="Objetivos" value={stats.total} color="primary" />
           <StatCard icon={TrendingUp} label="Progresso médio" value={`${stats.avg}%`} color="success" />
           <StatCard icon={CheckCircle2} label="Concluídos" value={stats.completed} color="success" />
-          <StatCard icon={AlertTriangle} label="Em risco" value={stats.atRisk} color="warning" />
+          <StatCard icon={AlertTriangle} label="Em risco" value={stats.atRisk} color="destructive" />
         </div>
 
         <Tabs value={scope} onValueChange={(v) => setScope(v as any)} className="space-y-6">
@@ -274,15 +274,22 @@ interface StatCardProps {
 }
 
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ icon: Icon, label, value, color }, ref) => {
+  const colorMap: Record<string, string> = {
+    primary: "bg-primary/10 text-primary",
+    success: "bg-success/10 text-success",
+    warning: "bg-warning/10 text-warning",
+    destructive: "bg-destructive/10 text-destructive",
+  };
+
   return (
-    <Card ref={ref} className="shadow-card">
+    <Card ref={ref} className="shadow-card hover:shadow-md transition-shadow">
       <CardContent className="p-4 flex items-center gap-4">
-        <div className={`p-2 rounded-lg bg-${color}-light`}>
-          <Icon className={`h-5 w-5 text-${color}`} />
+        <div className={`p-3 rounded-xl ${colorMap[color] || "bg-muted text-muted-foreground"}`}>
+          <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold tracking-tight">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
         </div>
       </CardContent>
     </Card>
