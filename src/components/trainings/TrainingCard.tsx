@@ -47,6 +47,7 @@ export function TrainingCard({
   const todayLocal = new Date();
   todayLocal.setHours(0, 0, 0, 0);
   const isOverdue = !!dueDate && dueDate.getTime() < todayLocal.getTime() && enr?.status !== "completed";
+  const isEmojiCover = isEmoji(cover);
 
   return (
     <Card
