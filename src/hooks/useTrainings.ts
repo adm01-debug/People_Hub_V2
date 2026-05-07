@@ -223,6 +223,7 @@ export function useTrainingMutations() {
       const update: Partial<Enrollment> = {
         progress,
         status: isComplete ? "completed" : progress > 0 ? "in_progress" : "not_started",
+        notify_before_days: notifyBeforeDays ?? enrRow.notify_before_days,
       };
       if (isComplete) {
         update.completed_at = new Date().toISOString();
