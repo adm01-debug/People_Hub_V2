@@ -579,10 +579,10 @@ function FeatureCard({
   emptyMessage,
 }: FeatureCardProps) {
   const toneMap = {
-    primary: { bg: "bg-primary-light", text: "text-primary" },
-    success: { bg: "bg-success-light", text: "text-success" },
-    warning: { bg: "bg-warning-light", text: "text-warning" },
-    info: { bg: "bg-info-light", text: "text-info" },
+    primary: { bg: "bg-primary/10", text: "text-primary" },
+    success: { bg: "bg-success/10", text: "text-success" },
+    warning: { bg: "bg-warning/10", text: "text-warning" },
+    info: { bg: "bg-info/10", text: "text-info" },
   };
   const t = toneMap[tone];
 
