@@ -27,8 +27,8 @@ const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organi
 
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
-  const { hasRole } = useAuth();
-  const isAdmin = hasRole("admin");
+  const { user, profile, roles, refreshProfile } = useAuth();
+  const isAdmin = roles.includes("admin");
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
   const initialTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "profile";
