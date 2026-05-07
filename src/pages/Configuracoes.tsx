@@ -96,8 +96,9 @@ export default function Configuracoes() {
         </div>
 
         <Tabs value={initialTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="bg-muted/50">
+          <TabsList className="bg-muted/50 overflow-x-auto flex-nowrap w-full justify-start md:justify-center">
             <TabsTrigger value="profile">Perfil</TabsTrigger>
+            <TabsTrigger value="favoritos">Favoritos</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="accessibility">Acessibilidade</TabsTrigger>
             <TabsTrigger value="organization">Organização</TabsTrigger>
