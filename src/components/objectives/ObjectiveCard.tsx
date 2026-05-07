@@ -117,7 +117,7 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                 <p className="text-sm text-muted-foreground italic">Nenhum Key Result ainda.</p>
               )}
               {objective.key_results.map((kr) => (
-                <div key={kr.id} className="p-3 rounded-lg bg-muted/40 space-y-2">
+                <div key={kr.id} className="p-3 rounded-lg bg-muted/40 space-y-2 border border-transparent hover:border-primary/10 transition-colors">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium">{kr.title}</p>
@@ -132,9 +132,9 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                     <div className="flex gap-2 pt-1">
                       <KRProgressDialog
                         kr={kr}
-                        trigger={<Button size="sm" variant="outline" className="h-7 text-xs"><TrendingUp className="h-3 w-3 mr-1" />Atualizar</Button>}
+                        trigger={<Button size="sm" variant="outline" className="h-7 text-xs shadow-sm hover:bg-primary hover:text-primary-foreground transition-all"><TrendingUp className="h-3 w-3 mr-1" />Atualizar</Button>}
                       />
-                      <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive" onClick={() => deleteKeyResult(kr.id)}>
+                      <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive hover:bg-destructive/10" onClick={() => deleteKeyResult(kr.id)}>
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
@@ -145,14 +145,14 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                 <KeyResultForm
                   objectiveId={objective.id}
                   trigger={
-                    <Button variant="ghost" size="sm" className="w-full">
+                    <Button variant="ghost" size="sm" className="w-full hover:bg-primary/5 hover:text-primary transition-colors border-dashed border-2 border-transparent hover:border-primary/20">
                       <Plus className="h-3 w-3 mr-1" />Adicionar Key Result
                     </Button>
                   }
                 />
               )}
             </div>
-          )}
+          </CollapsibleContent>
         </div>
       </CardContent>
     </Card>
