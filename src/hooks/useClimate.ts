@@ -381,7 +381,7 @@ export function useClimateMutations() {
   const submitResponses = useCallback(
     async (
       surveyId: string,
-      answers: { question_id: string; numeric_value?: number | null; text_value?: string | null }[]
+      answers: { question_id: string; numeric_value?: number | null; text_value?: string | null; options_value?: string[] | null }[]
     ) => {
       // Read survey from current cache (avoids re-fetch)
       const survey = cache?.state.surveys.find((s) => s.id === surveyId);
@@ -391,9 +391,10 @@ export function useClimateMutations() {
         question_id: a.question_id,
         numeric_value: a.numeric_value ?? null,
         text_value: a.text_value ?? null,
+        options_value: a.options_value ?? null,
         user_id: survey.is_anonymous ? null : user?.id ?? null,
       }));
-      const { error } = await supabase.from("survey_responses").insert(payload);
+      const { error } = await supabase.from("survey_responses").insert(payload as any);
       if (error) {
         toast.error("Erro ao enviar respostas: " + error.message);
         announce("Erro ao registrar resposta", "assertive");

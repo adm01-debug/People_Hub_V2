@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { Survey, SurveyQuestion } from "@/hooks/useClimate";
 
 interface Props {
@@ -13,18 +14,18 @@ interface Props {
   questions: SurveyQuestion[];
   onSubmit: (
     surveyId: string,
-    answers: { question_id: string; numeric_value?: number | null; text_value?: string | null }[]
+    answers: { question_id: string; numeric_value?: number | null; text_value?: string | null; options_value?: string[] | null }[]
   ) => Promise<boolean>;
 }
 
 export function SurveyResponseDialog({ open, onOpenChange, survey, questions, onSubmit }: Props) {
-  const [answers, setAnswers] = useState<Record<string, { numeric_value?: number; text_value?: string }>>({});
+  const [answers, setAnswers] = useState<Record<string, { numeric_value?: number; text_value?: string; options_value?: string[] }>>({});
   const [submitting, setSubmitting] = useState(false);
 
   if (!survey) return null;
   const surveyQuestions = questions.filter((q) => q.survey_id === survey.id).sort((a, b) => a.position - b.position);
 
-  const setAnswer = (qid: string, val: { numeric_value?: number; text_value?: string }) => {
+  const setAnswer = (qid: string, val: { numeric_value?: number; text_value?: string; options_value?: string[] }) => {
     setAnswers((prev) => ({ ...prev, [qid]: val }));
   };
 
@@ -32,6 +33,7 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
   const allAnswered = surveyQuestions.every((q) => {
     if (q.type === "text") return true;
     const a = answers[q.id];
+    if (q.type === "multiple_choice") return !!a?.options_value && a.options_value.length > 0;
     return !!a && a.numeric_value !== undefined;
   });
 
@@ -41,6 +43,7 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
       question_id: q.id,
       numeric_value: answers[q.id]?.numeric_value ?? null,
       text_value: answers[q.id]?.text_value ?? null,
+      options_value: answers[q.id]?.options_value ?? null,
     }));
     const ok = await onSubmit(survey.id, payload);
     setSubmitting(false);
@@ -110,6 +113,35 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
                   placeholder="Sua resposta..."
                   rows={3}
                 />
+              )}
+
+              {q.type === "multiple_choice" && q.options && (
+                <div className="space-y-2">
+                  {q.options.map((opt) => {
+                    const selected = answers[q.id]?.options_value?.includes(opt) ?? false;
+                    return (
+                      <div key={opt} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`${q.id}-${opt}`}
+                          checked={selected}
+                          onCheckedChange={(checked) => {
+                            const current = answers[q.id]?.options_value ?? [];
+                            const next = checked
+                              ? [...current, opt]
+                              : current.filter((o) => o !== opt);
+                            setAnswer(q.id, { options_value: next });
+                          }}
+                        />
+                        <Label
+                          htmlFor={`${q.id}-${opt}`}
+                          className="text-sm font-normal cursor-pointer"
+                        >
+                          {opt}
+                        </Label>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
           ))}
