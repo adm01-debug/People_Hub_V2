@@ -263,6 +263,25 @@ export function useTrainingMutations() {
     toast.success("Matrícula cancelada");
   }, []);
 
+  const bulkEnroll = useCallback(
+    async (trainingId: string, userIds: string[]) => {
+      if (userIds.length === 0) return;
+      const payload = userIds.map((uid) => ({
+        training_id: trainingId,
+        user_id: uid,
+        status: "in_progress" as EnrollmentStatus,
+        progress: 0,
+      }));
+      const { error } = await supabase.from("training_enrollments").insert(payload);
+      if (error) {
+        toast.error("Erro ao matricular em massa: " + error.message);
+        return;
+      }
+      toast.success(`${userIds.length} matrículas realizadas!`);
+    },
+    []
+  );
+
   const upsertTraining = useCallback(
     async (
       input: {
