@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, Wifi, RefreshCw, ShieldAlert, HelpCircle } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { forceReconnectAll } from "@/lib/realtime";
