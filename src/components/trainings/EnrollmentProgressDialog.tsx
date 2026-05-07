@@ -13,7 +13,7 @@ interface Props {
   training: TrainingWithEnrollment | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (enrollmentId: string, progress: number) => Promise<void>;
+  onSave: (enrollmentId: string, progress: number, notifyBeforeDays?: number) => Promise<void>;
   onUnenroll: (enrollmentId: string) => Promise<void>;
   onReview?: (trainingId: string, rating: number, comment?: string) => Promise<boolean>;
 }
