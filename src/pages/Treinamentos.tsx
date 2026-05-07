@@ -266,16 +266,18 @@ export default function Treinamentos() {
               </TabsContent>
 
               <TabsContent value="my" className="mt-4 space-y-6">
-                <div>
-                  <h3 className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wide">
-                    Em andamento
-                  </h3>
-                  {renderList(
-                    inProgress,
-                    "Você não tem cursos em andamento. Matricule-se no catálogo!",
-                    Play
-                  )}
-                </div>
+                {inProgress.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wide flex items-center gap-2">
+                      <Play className="h-4 w-4" /> Em andamento
+                    </h3>
+                    {renderList(
+                      inProgress,
+                      "Você não tem cursos em andamento. Matricule-se no catálogo!",
+                      Play
+                    )}
+                  </div>
+                )}
                 {completed.length > 0 && (
                   <div>
                     <h3 className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wide">
