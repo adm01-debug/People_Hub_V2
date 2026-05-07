@@ -23,6 +23,8 @@ export function normalizeValue(s: string): string {
 export const commandValues = {
   pinned: (label: string, sublabel?: string | null) =>
     `fixado ${label} ${sublabel ?? ""}`,
+  recent: (label: string, sublabel?: string | null) =>
+    `recente ${label} ${sublabel ?? ""}`,
   profile: (fullName: string, jobTitle?: string | null, department?: string | null) =>
     `colaborador ${fullName} ${jobTitle ?? ""} ${department ?? ""}`,
   objective: (title: string, period: string, scope: string) =>
@@ -44,6 +46,7 @@ export const commandValues = {
  */
 export function buildPinnableMap(
   pinnedItems: RecentItem[],
+  recentItems: RecentItem[],
   data: SearchIndex | null,
 ): Map<string, PinnableItem> {
   const map = new Map<string, PinnableItem>();
@@ -53,6 +56,15 @@ export function buildPinnableMap(
 
   pinnedItems.forEach((it) =>
     add(commandValues.pinned(it.label, it.sublabel), {
+      id: it.id,
+      kind: it.kind,
+      label: it.label,
+      sublabel: it.sublabel,
+      path: it.path,
+    }),
+  );
+  recentItems.forEach((it) =>
+    add(commandValues.recent(it.label, it.sublabel), {
       id: it.id,
       kind: it.kind,
       label: it.label,

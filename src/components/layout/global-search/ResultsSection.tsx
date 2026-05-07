@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import type { SearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { usePinnedLimit } from "@/hooks/usePinnedLimit";
 import { PinToggleButton } from "./PinToggleButton";
+import { commandValues } from "./buildPinnableMap";
 import type { PinnableItem } from "./types";
 
 function initials(name: string) {
@@ -81,7 +82,7 @@ export function ResultsSection({
           return (
             <CommandItem
               key={`profile-${p.id}`}
-              value={`colaborador ${p.full_name} ${p.job_title ?? ""} ${p.department ?? ""}`}
+              value={commandValues.profile(p.full_name, p.job_title, p.department)}
               onSelect={() => onSelect(item)}
               className={cn(pinnedItemClass(pinned))}
             >
@@ -121,7 +122,7 @@ export function ResultsSection({
           return (
             <CommandItem
               key={`obj-${o.id}`}
-              value={`objetivo ${o.title} ${o.period} ${o.scope}`}
+              value={commandValues.objective(o.title, o.period, o.scope)}
               onSelect={() => onSelect(item)}
               className={cn(pinnedItemClass(pinned))}
             >
@@ -158,7 +159,7 @@ export function ResultsSection({
           return (
             <CommandItem
               key={`fb-${f.id}`}
-              value={`feedback ${f.message} ${f.from_name ?? ""} ${f.to_name ?? ""} ${f.type}`}
+              value={commandValues.feedback(f.message, f.from_name, f.to_name, f.type)}
               onSelect={() => onSelect(item)}
               className={cn(pinnedItemClass(pinned))}
             >
@@ -195,7 +196,7 @@ export function ResultsSection({
           return (
             <CommandItem
               key={`tr-${t.id}`}
-              value={`treinamento ${t.title} ${t.type}`}
+              value={commandValues.training(t.title, t.type)}
               onSelect={() => onSelect(item)}
               className={cn(pinnedItemClass(pinned))}
             >

@@ -5,6 +5,7 @@ import { CommandItem } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
 import { recentIconFor } from "./icons";
+import { commandValues } from "./buildPinnableMap";
 import { PinToggleButton } from "./PinToggleButton";
 import { PinnedReorderControls } from "@/components/pinned/PinnedReorderControls";
 import type { PinnableItem } from "./types";
@@ -58,7 +59,7 @@ export function SortablePinnedRow({
   return (
     <div ref={setNodeRef} style={style}>
       <CommandItem
-        value={`fixado ${it.label} ${it.sublabel ?? ""}`}
+        value={commandValues.pinned(it.label, it.sublabel)}
         onSelect={() => onSelect(item)}
         aria-describedby="pinned-row-instructions"
       >

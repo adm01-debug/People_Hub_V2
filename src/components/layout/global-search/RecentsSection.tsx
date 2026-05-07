@@ -2,6 +2,7 @@ import { Clock, Trash2 } from "lucide-react";
 import { CommandGroup, CommandItem } from "@/components/ui/command";
 import type { RecentItem } from "@/hooks/useRecentSearches";
 import { recentIconFor } from "./icons";
+import { commandValues } from "./buildPinnableMap";
 import { PinToggleButton } from "./PinToggleButton";
 import type { PinnableItem } from "./types";
 
@@ -29,7 +30,7 @@ export function RecentsSection({ items, onSelect, onTogglePin, isPinned, onClear
         return (
           <CommandItem
             key={`recent-${it.kind}-${it.id}`}
-            value={`recente ${it.label} ${it.sublabel ?? ""}`}
+            value={commandValues.recent(it.label, it.sublabel)}
             onSelect={() => onSelect(it.path)}
           >
             <Icon className="text-muted-foreground" />
