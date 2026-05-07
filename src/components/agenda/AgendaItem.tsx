@@ -55,7 +55,7 @@ export function AgendaItem({ item }: AgendaItemProps) {
         {item.kind === "training" && typeof item.progress === "number" && (
           <Progress
             value={item.progress}
-            className="h-1 mt-2 max-w-xs"
+            className="h-1.5 mt-3 max-w-xs"
             aria-label={`Progresso: ${item.progress}%`}
           />
         )}
