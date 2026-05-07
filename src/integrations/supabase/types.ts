@@ -1178,6 +1178,7 @@ export type Database = {
           created_at: string
           id: string
           numeric_value: number | null
+          options_value: string[] | null
           question_id: string
           survey_id: string
           text_value: string | null
@@ -1187,6 +1188,7 @@ export type Database = {
           created_at?: string
           id?: string
           numeric_value?: number | null
+          options_value?: string[] | null
           question_id: string
           survey_id: string
           text_value?: string | null
@@ -1196,6 +1198,7 @@ export type Database = {
           created_at?: string
           id?: string
           numeric_value?: number | null
+          options_value?: string[] | null
           question_id?: string
           survey_id?: string
           text_value?: string | null
