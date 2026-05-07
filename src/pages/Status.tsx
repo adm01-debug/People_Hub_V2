@@ -207,16 +207,17 @@ export default function Status() {
         </div>
 
         {/* Channels list */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Canais ativos</CardTitle>
+        <Card className="shadow-card overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg">Canais Ativos</CardTitle>
+              <Badge variant="outline" className="font-mono text-[10px] py-0">{channels.length}</Badge>
+            </div>
             <CardDescription>
-              {channels.length === 0
-                ? "Nenhum canal registrado neste momento."
-                : `${channels.length} canal${channels.length > 1 ? "is" : ""} sendo monitorado${channels.length > 1 ? "s" : ""}.`}
+              Monitoramento individual das conexões por módulo.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-6">
             {channels.length === 0 ? (
               <EmptyState
                 icon={WifiOff}
