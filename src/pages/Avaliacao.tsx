@@ -23,7 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
-import { EvaluationForm, CycleForm } from "@/components/evaluation";
+import { EvaluationForm, CycleForm, GenerateEvaluationsDialog } from "@/components/evaluation";
 import { useEvaluationsList, fetchEvaluationRatings } from "@/hooks/useEvaluationsList";
 import { useEvaluationMutations } from "@/hooks/useEvaluationMutations";
 import { useAuth } from "@/hooks/useAuth";
