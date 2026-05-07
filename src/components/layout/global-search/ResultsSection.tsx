@@ -159,7 +159,7 @@ export function ResultsSection({
           return (
             <CommandItem
               key={`fb-${f.id}`}
-              value={`feedback ${f.message} ${f.from_name ?? ""} ${f.to_name ?? ""} ${f.type}`}
+              value={commandValues.feedback(f.message, f.from_name, f.to_name, f.type)}
               onSelect={() => onSelect(item)}
               className={cn(pinnedItemClass(pinned))}
             >
