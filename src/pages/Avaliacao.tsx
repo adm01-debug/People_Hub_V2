@@ -201,7 +201,7 @@ export default function Avaliacao() {
         )}
 
         {/* Stats */}
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={Clock} label="Pendentes" value={stats.pending} tone="warning" />
           <StatCard icon={CheckCircle2} label="Concluídas" value={stats.completed} tone="success" />
           <StatCard icon={BarChart3} label="Score médio recebido" value={stats.avgReceived} tone="primary" />
