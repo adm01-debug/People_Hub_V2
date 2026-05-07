@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MoreVertical, XCircle } from "lucide-react";
 import type { OneOnOne } from "@/hooks/oneonone.types";
+import { cn } from "@/lib/utils";
 
 interface Props {
   meeting: OneOnOne;
@@ -31,6 +32,7 @@ interface Props {
   onComplete: () => void;
   onCancel: () => void;
   onDelete: () => void;
+  className?: string;
 }
 
 const statusBadge = (s: OneOnOne["status"]) => {
@@ -52,6 +54,7 @@ export function OneOnOneCard({
   onComplete,
   onCancel,
   onDelete,
+  className,
 }: Props) {
   const [open, setOpen] = useState(false);
   const other = meeting.manager_id === currentUserId ? meeting.report : meeting.manager;
@@ -67,7 +70,7 @@ export function OneOnOneCard({
   const isManager = meeting.manager_id === currentUserId;
 
   return (
-    <Card className="group shadow-card hover:shadow-lg transition-shadow">
+    <Card className={cn("group shadow-card hover:shadow-lg transition-all", className)}>
       <CardContent className="p-6">
         <Collapsible open={open} onOpenChange={setOpen}>
           <div className="flex flex-col lg:flex-row lg:items-center gap-4">
