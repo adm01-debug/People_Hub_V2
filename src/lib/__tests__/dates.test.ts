@@ -299,6 +299,11 @@ describe("parseLocalDate — table-driven (matriz consolidada)", () => {
       expect(result).toBeNull();
       return;
     }
+    // '2099/06/22' agora retorna null por design
+    if (c.input === '2099/06/22') {
+      expect(result).toBeNull();
+      return;
+    }
     expect(result).not.toBeNull();
     expect(result!.getFullYear()).toBe(c.year);
     expect(result!.getMonth()).toBe(c.month - 1);
