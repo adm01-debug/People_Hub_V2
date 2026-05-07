@@ -143,6 +143,22 @@ export default function Metas() {
                 ...periods.map((p) => ({ value: p, label: p })),
               ]}
             />
+            {objectives.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportCSV}
+                disabled={exporting}
+                className="h-9 gap-2"
+              >
+                {exporting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                Exportar
+              </Button>
+            )}
             <ObjectiveForm
               open={createOpen}
               onOpenChange={setCreateOpen}
