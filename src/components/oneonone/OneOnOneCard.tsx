@@ -50,6 +50,7 @@ export function OneOnOneCard({
   onDeleteAction,
   onSaveNotes,
   onComplete,
+  onCancel,
   onDelete,
 }: Props) {
   const [open, setOpen] = useState(false);
