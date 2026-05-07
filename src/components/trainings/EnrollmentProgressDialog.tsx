@@ -32,7 +32,10 @@ export function EnrollmentProgressDialog({
   const [notifyBeforeDays, setNotifyBeforeDays] = useState("7");
 
   useEffect(() => {
-    if (training?.enrollment) setValue(Number(training.enrollment.progress));
+    if (training?.enrollment) {
+      setValue(Number(training.enrollment.progress));
+      setNotifyBeforeDays(String((training.enrollment as any).notify_before_days ?? (training as any).notify_before_days ?? "7"));
+    }
     setRating(training?.my_review?.rating ?? 0);
     setComment(training?.my_review?.comment ?? "");
   }, [training]);
