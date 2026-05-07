@@ -263,6 +263,25 @@ export function useTrainingMutations() {
     toast.success("Matrícula cancelada");
   }, []);
 
+  const bulkEnroll = useCallback(
+    async (trainingId: string, userIds: string[]) => {
+      if (userIds.length === 0) return;
+      const payload = userIds.map((uid) => ({
+        training_id: trainingId,
+        user_id: uid,
+        status: "in_progress" as EnrollmentStatus,
+        progress: 0,
+      }));
+      const { error } = await supabase.from("training_enrollments").insert(payload);
+      if (error) {
+        toast.error("Erro ao matricular em massa: " + error.message);
+        return;
+      }
+      toast.success(`${userIds.length} matrículas realizadas!`);
+    },
+    []
+  );
+
   const upsertTraining = useCallback(
     async (
       input: {
@@ -273,11 +292,19 @@ export function useTrainingMutations() {
         cover_url?: string;
         due_date?: string | null;
         notify_before_days?: number;
+        created_by?: string;
       },
       id?: string
     ) => {
       if (id) {
-        const { error } = await supabase.from("trainings").update(input).eq("id", id);
+        // If updating, we keep the original creator if it exists, otherwise set current user
+        const { data: current } = await supabase.from("trainings").select("created_by").eq("id", id).single();
+        const updatePayload = { ...input };
+        if (current && !current.created_by) {
+          (updatePayload as any).created_by = user?.id;
+        }
+        
+        const { error } = await supabase.from("trainings").update(updatePayload as any).eq("id", id);
         if (error) {
           toast.error("Erro: " + error.message);
           return false;
@@ -285,7 +312,7 @@ export function useTrainingMutations() {
         toast.success("Curso atualizado");
         return true;
       }
-      const { error } = await supabase.from("trainings").insert(input);
+      const { error } = await supabase.from("trainings").insert({ ...input, created_by: user?.id });
       if (error) {
         toast.error("Erro ao criar: " + error.message);
         return false;
@@ -325,5 +352,5 @@ export function useTrainingMutations() {
     [user]
   );
 
-  return { enroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview };
+  return { enroll, bulkEnroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview };
 }

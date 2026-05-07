@@ -43,16 +43,18 @@ import {
   EnrollmentProgressDialog,
   CertificateDialog,
   TrainingsAnalytics,
+  BulkEnrollDialog,
 } from "@/components/trainings";
 
 export default function Treinamentos() {
   const { profile } = useAuth();
   const { trainings, allEnrollments, loading, stats, isAdmin } = useTrainingsList();
   useHighlightFromQuery(["id", "highlight"]);
-  const { enroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview } =
+  const { enroll, bulkEnroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview } =
     useTrainingMutations();
 
   const [progressTraining, setProgressTraining] = useState<TrainingWithEnrollment | null>(null);
+  const [bulkEnrollTraining, setBulkEnrollTraining] = useState<TrainingWithEnrollment | null>(null);
   const [certTraining, setCertTraining] = useState<TrainingWithEnrollment | null>(null);
   const [editTraining, setEditTraining] = useState<Training | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -121,6 +123,7 @@ export default function Treinamentos() {
               training={t}
               isAdmin={isAdmin}
               onEnroll={() => enroll(t.id)}
+              onBulkEnroll={() => setBulkEnrollTraining(t)}
               onContinue={() => setProgressTraining(t)}
               onCertificate={() => setCertTraining(t)}
               onEdit={() => setEditTraining(t)}
@@ -342,6 +345,13 @@ export default function Treinamentos() {
           onSave={upsertTraining}
         />
       )}
+      <BulkEnrollDialog
+        open={!!bulkEnrollTraining}
+        onOpenChange={(o) => !o && setBulkEnrollTraining(null)}
+        trainingId={bulkEnrollTraining?.id ?? ""}
+        trainingTitle={bulkEnrollTraining?.title ?? ""}
+        onEnroll={(userIds) => bulkEnroll(bulkEnrollTraining!.id, userIds)}
+      />
     </AppLayout>
   );
 }

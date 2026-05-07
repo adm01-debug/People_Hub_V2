@@ -1346,6 +1346,7 @@ export type Database = {
         Row: {
           cover_url: string | null
           created_at: string
+          created_by: string | null
           description: string | null
           due_date: string | null
           duration_minutes: number | null
@@ -1359,6 +1360,7 @@ export type Database = {
         Insert: {
           cover_url?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
           due_date?: string | null
           duration_minutes?: number | null
@@ -1372,6 +1374,7 @@ export type Database = {
         Update: {
           cover_url?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
           due_date?: string | null
           duration_minutes?: number | null

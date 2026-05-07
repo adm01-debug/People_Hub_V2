@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, MessageSquare, ShieldCheck, Loader2, Cloud } from "lucide-react";
+import { Search, MessageSquare, ShieldCheck, Loader2, Cloud, Download } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
@@ -36,6 +39,55 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(0);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportCSV = async () => {
+    if (!surveyId) return;
+    setExporting(true);
+    try {
+      const { data, error } = await supabase.rpc("get_survey_text_responses", {
+        _survey_id: surveyId,
+        _search: debouncedSearch || null,
+        _limit: 10000, // Fetch all
+        _offset: 0,
+      });
+
+      if (error) throw error;
+
+      const rows = data as any[];
+      if (!rows || rows.length === 0) {
+        toast.info("Nenhum comentário para exportar.");
+        return;
+      }
+
+      const surveyName = eligibleSurveys.find((s) => s.id === surveyId)?.name || "pesquisa";
+      const headers = ["Pergunta", "Comentário", "Data"];
+      const csvContent = [
+        headers.join(","),
+        ...rows.map((r) => {
+          const comment = (r.comment || "").replace(/"/g, '""');
+          const question = (r.question_text || "").replace(/"/g, '""');
+          const date = new Date(r.created_at).toLocaleDateString("pt-BR");
+          return `"${question}","${comment}","${date}"`;
+        }),
+      ].join("\n");
+
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `comentarios_${surveyName.toLowerCase().replace(/\s+/g, "_")}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success("Exportação concluída!");
+    } catch (error: any) {
+      console.error("Export error:", error);
+      toast.error("Erro ao exportar: " + error.message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   // Keep selected survey valid as list changes
   useEffect(() => {
@@ -80,7 +132,25 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
           <MessageSquare className="h-5 w-5 text-primary" />
           Comentários
         </CardTitle>
-        <CardDescription>Texto livre agregado das respostas — sem identificação</CardDescription>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-2">
+          <CardDescription>Texto livre agregado das respostas — sem identificação</CardDescription>
+          {surveyId && total > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCSV}
+              disabled={exporting}
+              className="h-8 gap-2"
+            >
+              {exporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              Exportar CSV
+            </Button>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">

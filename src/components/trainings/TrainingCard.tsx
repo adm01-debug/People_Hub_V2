@@ -9,6 +9,7 @@ import { parseLocalDate } from "@/lib/dates";
 interface Props {
   training: TrainingWithEnrollment;
   onEnroll: () => void;
+  onBulkEnroll?: () => void;
   onContinue: () => void;
   onCertificate: () => void;
   onEdit?: () => void;
@@ -28,6 +29,7 @@ const isEmoji = (s?: string | null) => !!s && s.length <= 4 && !/^https?:/.test(
 export function TrainingCard({
   training,
   onEnroll,
+  onBulkEnroll,
   onContinue,
   onCertificate,
   onEdit,
@@ -110,11 +112,19 @@ export function TrainingCard({
             )}
           </div>
           <div className="flex flex-col gap-2 shrink-0">
-            {!enr ? (
-              <Button size="sm" onClick={onEnroll}>
-                <Play className="h-4 w-4 mr-1" /> Matricular
-              </Button>
-            ) : enr.status === "completed" ? (
+            {!enr && (
+              <div className="flex flex-col gap-2">
+                <Button size="sm" onClick={onEnroll}>
+                  <Play className="h-4 w-4 mr-1" /> Matricular
+                </Button>
+                {isAdmin && onBulkEnroll && (
+                  <Button size="sm" variant="outline" onClick={onBulkEnroll}>
+                    <Users className="h-4 w-4 mr-1" /> Equipe
+                  </Button>
+                )}
+              </div>
+            )}
+            {enr && enr.status === "completed" && (
               <div className="flex flex-col gap-1">
                 <Button size="sm" variant="outline" onClick={onCertificate}>
                   <Award className="h-4 w-4 mr-1" /> Certificado
@@ -125,7 +135,8 @@ export function TrainingCard({
                   </Button>
                 )}
               </div>
-            ) : (
+            )}
+            {enr && enr.status !== "completed" && (
               <Button size="sm" onClick={onContinue}>
                 Continuar
               </Button>
