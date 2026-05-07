@@ -280,8 +280,8 @@ export default function Treinamentos() {
                 )}
                 {completed.length > 0 && (
                   <div>
-                    <h3 className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wide">
-                      Concluídos
+                    <h3 className="text-sm font-semibold mb-3 text-muted-foreground uppercase tracking-wide flex items-center gap-2">
+                      <Award className="h-4 w-4" /> Concluídos
                     </h3>
                     {renderList(completed, "")}
                   </div>
