@@ -251,10 +251,20 @@ Deno.serve(async (req) => {
   for (const enr of enrollments ?? []) {
     const t = trainingsById.get(enr.training_id);
     if (!t) continue;
-    const offset = offsetByDate.get(t.due_date as string);
-    if (offset === undefined) continue;
-    const marker = MARKER_BY_OFFSET[offset];
-    const title = titleFor(marker);
+    const offset = getOffset(t.due_date as string);
+    
+    // Determine the user's specific notify window
+    const userNotifyDays = (enr as any).notify_before_days ?? (t as any).notify_before_days ?? 7;
+    
+    // We notify at: user-defined days, 3 days (hardcoded secondary), 1 day, 0 days, and +7 days (vencido)
+    const activeOffsets = new Set([userNotifyDays, 3, 1, 0, -7]);
+    
+    if (!activeOffsets.has(offset)) continue;
+    
+    const marker = MARKER_BY_OFFSET[offset] || (offset === userNotifyDays ? `D-${offset}` : null);
+    if (!marker) continue;
+    
+    const title = titleFor(marker as Marker);
     const profile = profilesById.get(enr.user_id);
     const studentName = profile?.full_name ?? "Colaborador";
 
