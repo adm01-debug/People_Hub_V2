@@ -33,8 +33,8 @@ function StatCard({
       className="shadow-card hover:shadow-lg transition-all duration-200 border-l-4 border-l-transparent hover:border-l-primary"
     >
       <CardContent className="p-4 flex items-center gap-4">
-        <div className={`p-2 rounded-lg ${iconBg}`}>
-          <Icon className={`h-5 w-5 ${iconColor}`} aria-hidden="true" />
+        <div className={`p-3 rounded-xl ${iconBg}`}>
+          <Icon className={`h-6 w-6 ${iconColor}`} aria-hidden="true" />
         </div>
         <div>
           <p className="text-2xl font-bold">{value}</p>
