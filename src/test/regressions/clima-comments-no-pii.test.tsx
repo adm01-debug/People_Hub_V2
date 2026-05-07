@@ -3,13 +3,6 @@
  * livre do respondente — nunca user_id, nome ou email.
  *
  * Regressão aqui = vazamento de PII com impacto LGPD direto.
- *
- * Estratégia: mocka os hooks de dados do CommentsTab com 3 comentários cujo
- * texto é benigno, mas injeta `user_id` / `user_email` / `user_name` no
- * payload (campos fora do contrato `ClimateComment`). Se o componente
- * renderizar qualquer um por engano (spread, JSON.stringify, etc.), o teste
- * falha. Em seguida, varre o DOM por padrões universais (email, UUID v4) e
- * pelos canários explícitos.
  */
 import "../mocks/supabase";
 import "../mocks/auth";
