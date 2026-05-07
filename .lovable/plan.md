@@ -1,100 +1,40 @@
+## Objetivo
 
+Criar `src/test/regressions/clima-comments-no-pii.test.tsx` que monta o componente `CommentsTab` (aba Comentários do `/clima`) e garante que apenas o texto livre é renderizado — sem `user_id`, nome ou email do respondente em nenhum card. Regressão aqui = vazamento de PII com impacto LGPD.
 
-## Painel analítico — Treinamentos & PDI por período, departamento e responsável
+## Estratégia
 
-Nova rota `/relatorios/desenvolvimento` com **filtros combinados** (período, departamento, responsável) e **gráficos cruzados** sobre treinamentos e ações de PDI, reaproveitando Recharts e os hooks já existentes.
+Component-level test usando `renderWithProviders` (mesmo padrão de `clima-no-ref-warning.test.tsx`), com mocks dos 3 hooks de dados que `CommentsTab` consome. Os mocks injetam comentários cujo TEXTO é benigno, mas com campos extras `user_id` / `user_email` / `user_name` que **não fazem parte do contrato `ClimateComment`** — se o componente renderizar qualquer um por engano (spread, serialização), o teste falha.
 
-### Layout
+## Verificações no DOM renderizado
 
-```text
-[← Voltar]   📊 Painel de Desenvolvimento
-─────────────────────────────────────────────────────────
-Período: [últ. 30d ▾]  Departamento: [Todos ▾]  Responsável: [Todos ▾]   [Limpar]
+1. **Sanity positivo**: os 3 comentários benignos aparecem (sem isso, um componente vazio passaria trivialmente).
+2. **Nenhum email**: regex `\b[\w.%+-]+@[\w.-]+\.[A-Z]{2,}\b` não casa em nada do `textContent`.
+3. **Nenhum UUID v4**: regex de UUID (formato `user_id` do Supabase) não casa.
+4. **Canários explícitos**: strings injetadas (`respondente.secreto@empresa.com`, `Maria Canário Confidencial`, UUID fixo, "João Silva Vazado", "Ana Pessoa") não aparecem.
+5. **Por card**: varre cada `<div class="rounded-lg border …">` individualmente — pega vazamento localizado (1 card ruim entre vários).
+6. **UX guard**: o aviso "sem identificação / preservar o anonimato" continua presente.
+7. **Sanity-check do detector**: garante que as regex de PII funcionam (e não geram falsos positivos triviais como `preço @ R$ 10`).
 
-┌─ KPIs ─────────────────────────────────────────────┐
-│ 42 matrículas · 18 conclusões · 12 ações PDI feitas │
-│ 7 ações PDI atrasadas · Taxa conclusão 64%          │
-└─────────────────────────────────────────────────────┘
+## Mocks
 
-┌─ Conclusões por mês (Treino vs PDI) ───┐  ┌─ Top 5 responsáveis ──────┐
-│ AreaChart sobreposto                    │  │ BarChart horizontal       │
-└─────────────────────────────────────────┘  └───────────────────────────┘
+- `@/hooks/useClimate` → `useClimateComments` retorna 3 comentários síncronos com PII injetada nos campos extras; mantém `Survey` e demais exports via `vi.importActual`.
+- `@/hooks/useSentimentAnalysis` → `() => ({})` (badge sem PII).
+- `@/hooks/useKeywordCloud` → `() => ({ terms: [], loading: false })` (evita rede).
+- `../mocks/supabase` e `../mocks/auth` (já existentes) — para não tocar rede real.
 
-┌─ Distribuição por departamento ────────┐  ┌─ Status das ações PDI ────┐
-│ Stacked BarChart (concluído/pendente)  │  │ PieChart (4 estados)      │
-└─────────────────────────────────────────┘  └───────────────────────────┘
+## Arquivo a criar
+
+- `src/test/regressions/clima-comments-no-pii.test.tsx` (~140 linhas)
+
+## Como rodar
+
+```
+bunx vitest run src/test/regressions/clima-comments-no-pii.test.tsx
 ```
 
-### Filtros
+## Notas técnicas
 
-- **Período** (`NativeSelect`): últimos 7d / 30d / 90d / ano corrente / customizado (date pickers).
-- **Departamento** (`NativeSelect`): lista distinta de `profiles.department`.
-- **Responsável** (`NativeSelect`): lista de `profiles` com pelo menos 1 matrícula ou 1 ação PDI.
-- Estado dos filtros sincronizado com URL (`?from=…&to=…&dept=…&owner=…`) e persistido em `user_view_preferences` (`view_key='dev-dashboard'`).
-- Botão **Limpar filtros** reaproveita `ClearFiltersAction`.
-- Anúncio polite ao aplicar filtros: `"Filtro aplicado: {N} resultados"`.
-
-### KPIs
-
-Cards no padrão da página de Treinamentos:
-- Matrículas no período · Conclusões · Taxa de conclusão · Ações PDI concluídas · Ações PDI atrasadas.
-
-### Gráficos (Recharts)
-
-1. **Conclusões por mês — Treinamento vs PDI**: `AreaChart` com duas séries (treinos concluídos via `training_enrollments.completed_at`; ações PDI concluídas via `pdi_actions.completed_at`). 6 meses fixos.
-2. **Top 5 responsáveis**: `BarChart` horizontal — soma de (matrículas concluídas + ações PDI concluídas) por `profiles.full_name`.
-3. **Distribuição por departamento**: `BarChart` empilhado — barras por departamento, segmentos "Concluído" vs "Pendente" agregando treinos+PDI.
-4. **Status das ações PDI**: `PieChart` — Concluída / Pendente no prazo / Atrasada / Sem prazo.
-
-Estados vazios usam `EmptyState` quando o filtro não retorna dados.
-
-### Acesso
-
-- Apenas **admin** ou usuários com pelo menos 1 subordinado direto (`is_manager_of`) — verificado via consulta a `user_roles` + `profiles.manager_id`.
-- Item de menu lateral "Relatórios → Desenvolvimento" só renderiza para esses perfis.
-
-### Componentes (novos)
-
-- `src/pages/RelatorioDesenvolvimento.tsx` — orquestrador da rota.
-- `src/components/reports/DevDashboardFilters.tsx` — barra de filtros com URL sync.
-- `src/components/reports/DevDashboardKPIs.tsx` — cards de KPI.
-- `src/components/reports/CompletionsTrendChart.tsx` — área Treino vs PDI.
-- `src/components/reports/TopOwnersChart.tsx` — barras horizontais.
-- `src/components/reports/DepartmentBreakdownChart.tsx` — barras empilhadas.
-- `src/components/reports/PdiActionStatusPieChart.tsx` — pizza de status PDI.
-- `src/components/reports/index.ts` — barrel exports.
-
-### Hook de dados
-
-`src/hooks/useDevelopmentReport.ts` — hook único que:
-- Recebe filtros `{ from, to, departmentId?, ownerId? }`.
-- Faz queries paralelas a `training_enrollments` (com join `trainings`, `profiles`), `pdi_actions` (com join `pdi_plans`, `profiles`).
-- Filtra client-side por departamento/responsável (datasets pequenos; RLS já restringe ao escopo visível).
-- Retorna `{ kpis, completionsByMonth, topOwners, byDepartment, pdiStatus, loading }` via `useMemo`.
-- Sem realtime (relatório é snapshot; usuário recarrega manualmente com botão "Atualizar").
-
-### Mudanças no código (edits)
-
-- `src/App.tsx` — registrar rota `/relatorios/desenvolvimento` com `ProtectedRoute`.
-- `src/components/layout/AppSidebar.tsx` — adicionar item "Relatórios" (ícone `BarChart3`) condicional ao papel.
-
-### Acessibilidade
-
-- Cada gráfico tem `aria-label` descritivo + tabela `sr-only` com os mesmos dados (padrão já usado em `FeedbackCharts`).
-- Filtros com `<label>` explícito; alterações disparam `announce` polite.
-- Foco visível mantido nos botões de período/limpar.
-
-### Detalhes técnicos
-
-- **Sem mudança de schema** — RLS atual em `training_enrollments` e `pdi_actions`/`pdi_plans` já cobre o que admin/gestor consegue ver.
-- **Cálculo de "atrasada"**: `due_date < hoje AND completed = false` via `parseLocalDate`.
-- **Departamento**: agregação por `profiles.department` (string); itens `null` aparecem como "Sem departamento".
-- **Performance**: queries paralelas via `Promise.all`; `select` enxuto (apenas colunas usadas).
-- **Sem novas dependências** — Recharts, date-fns e shadcn já no projeto.
-
-### Fora do escopo
-
-- Export CSV/PDF do relatório (iteração futura).
-- Drill-down clicando no gráfico (mantém visão agregada nesta versão).
-- Comparação ano-a-ano.
-
+- **Não é browser E2E**: rodar Playwright/Chromium contra `/clima` exigiria seed de dados, login admin e RLS quebrada. Component-level com mocks de hooks dá a mesma garantia funcional (o que o admin vê na tela) com fixture determinístico.
+- Os campos extras (`user_id`, `user_email`, `user_name`) são intencionalmente **fora do tipo** `ClimateComment` — uso `as unknown as` no mock se TypeScript reclamar, ou apenas confio em que `vi.mock` aceita o objeto. O ponto é simular um payload "ruim" da RPC e provar que o componente filtra.
+- Pertence a `regressions/` por contrato: bloqueia merge se alguém adicionar `{c.user_email}` ou `<pre>{JSON.stringify(c)}</pre>` por engano.
