@@ -30,6 +30,8 @@ import { SurveyDateDiagnosticsView } from "@/components/audit/SurveyDateDiagnost
 
 const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos"]);
 
+import PinnedSearches, { PinnedSearchesContent } from "./PinnedSearches";
+
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
   const { user, profile, roles, refreshProfile } = useAuth();
