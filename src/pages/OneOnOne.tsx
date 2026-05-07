@@ -139,6 +139,7 @@ export default function OneOnOne() {
       onComplete={() => completeMeeting(m.id)}
       onCancel={() => cancelMeeting(m.id)}
       onDelete={() => deleteMeeting(m.id)}
+      className="animate-in fade-in slide-in-from-bottom-2 duration-300"
     />
   );
 
