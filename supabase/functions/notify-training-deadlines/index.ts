@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
 
   const { data: enrollments, error: eErr } = await admin
     .from("training_enrollments")
-    .select("user_id, training_id, status")
+    .select("user_id, training_id, status, notify_before_days")
     .in("training_id", trainingIds)
     .in("status", ["not_started", "in_progress"]);
 
