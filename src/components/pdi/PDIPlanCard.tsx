@@ -47,7 +47,7 @@ export function PDIPlanCard({ plan }: Props) {
   }).length;
 
   return (
-    <Card className="group shadow-card hover:shadow-lg transition-shadow">
+    <Card className="group shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4 border-l-transparent hover:border-l-primary">
       <CardContent className="p-6 space-y-4">
         <div className="flex flex-col lg:flex-row gap-6">
           <div className="flex items-start gap-4 lg:w-64 flex-shrink-0">
