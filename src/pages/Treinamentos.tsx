@@ -113,12 +113,18 @@ export default function Treinamentos() {
 
   const renderList = (list: TrainingWithEnrollment[], emptyMsg: string, emptyIcon = GraduationCap) => {
     if (list.length === 0) {
-      return <EmptyState icon={emptyIcon} title="Nada por aqui" description={emptyMsg} />;
+      return (
+        <Card className="border-dashed shadow-none bg-muted/20">
+          <CardContent className="py-10">
+            <EmptyState icon={emptyIcon} title="Nada por aqui" description={emptyMsg} />
+          </CardContent>
+        </Card>
+      );
     }
     return (
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {list.map((t) => (
-          <div key={t.id} id={`hl-${t.id}`}>
+          <div key={t.id} id={`hl-${t.id}`} className="flex">
             <TrainingCard
               training={t}
               isAdmin={isAdmin}
@@ -130,6 +136,7 @@ export default function Treinamentos() {
               onDelete={() => {
                 if (confirm(`Excluir o curso "${t.title}"?`)) deleteTraining(t.id);
               }}
+              className="w-full flex flex-col"
             />
           </div>
         ))}
