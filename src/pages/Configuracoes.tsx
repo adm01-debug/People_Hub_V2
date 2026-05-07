@@ -89,9 +89,9 @@ export default function Configuracoes() {
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
-        <div>
+        <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
-          <p className="text-muted-foreground">Gerencie as configurações do sistema</p>
+          <p className="text-muted-foreground">Gerencie seu perfil, preferências e diagnóstico do sistema</p>
         </div>
 
         <Tabs value={initialTab} onValueChange={handleTabChange} className="space-y-6">
