@@ -45,7 +45,7 @@ export function EnrollmentProgressDialog({
   const isCompleted = training.enrollment.status === "completed";
 
   const save = async () => {
-    await onSave(training.enrollment!.id, value);
+    await onSave(training.enrollment!.id, value, parseInt(notifyBeforeDays) || undefined);
     onOpenChange(false);
   };
 
