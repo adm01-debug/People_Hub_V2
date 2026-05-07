@@ -497,8 +497,8 @@ const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
         ) : (
           <>
             <div className="flex items-center justify-between mb-4">
-              <div className={`p-2 rounded-lg ${t.bg}`}>
-                <Icon className={`h-5 w-5 ${t.text}`} />
+              <div className={`p-3 rounded-xl ${t.bg}`}>
+                <Icon className={`h-6 w-6 ${t.text}`} />
               </div>
             </div>
             <p className="text-3xl font-bold">{value}</p>
