@@ -25,12 +25,12 @@ export function AgendaItem({ item }: AgendaItemProps) {
     >
       <div
         className={cn(
-          "flex-shrink-0 h-10 w-10 rounded-lg flex items-center justify-center",
+          "flex-shrink-0 h-12 w-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110",
           item.isOverdue
-            ? "bg-destructive/10 text-destructive"
+            ? "bg-destructive/10 text-destructive shadow-[0_0_10px_rgba(var(--destructive),0.1)]"
             : item.kind === "training"
-            ? "bg-primary/10 text-primary"
-            : "bg-secondary text-secondary-foreground",
+            ? "bg-primary/10 text-primary shadow-[0_0_10px_rgba(var(--primary),0.1)]"
+            : "bg-info/10 text-info shadow-[0_0_10px_rgba(var(--info),0.1)]",
         )}
       >
         {item.isOverdue ? (
