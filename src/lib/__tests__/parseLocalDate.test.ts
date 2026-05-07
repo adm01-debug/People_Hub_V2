@@ -3,43 +3,32 @@ import { parseLocalDate } from '../dates';
 
 describe('parseLocalDate - strict validation for date-only lookalikes', () => {
   it('returns null for malformed ISO strings that look like date-only', () => {
+    // These should return null because they fail the regex and/or produce invalid dates
     const malformed = [
-      '2099-06-2',    // missing digit in day
-      '2099/06/22',   // wrong separator
-      '06-22-2099',   // wrong order
-      '20991-06-22',  // too many digits in year
-      'abcd-ef-gh',   // not numbers
-      '2099-6-22',    // missing digit in month
-      '2099-06-222',  // too many digits in day
-      ' 2099-06-22',  // leading space (if not handled by trim or regex)
-      '2099-06-22 '   // trailing space (if not handled by trim or regex)
+      '2099-06-2',    // missing digit in day -> new Date() accepts this as 2099-06-02
+      '2099/06/22',   // wrong separator -> new Date() accepts this
+      '06-22-2099',   // wrong order -> new Date() accepts this
+      '20991-06-22',  // too many digits in year -> Invalid Date
+      'abcd-ef-gh',   // not numbers -> Invalid Date
+      '2099-6-22',    // missing digit in month -> new Date() accepts this
+      '2099-06-222',  // too many digits in day -> new Date() accepts this as 2099-07-12
     ];
 
     malformed.forEach(val => {
-      // Some of these might be accepted by new Date(val) if they fall through,
-      // but parseLocalDate should return null if it's not a perfect match
-      // or if it's an invalid date.
-      const result = parseLocalDate(val);
-      
-      // If the regex /^\d{4}-\d{2}-\d{2}$/ fails, it goes to new Date(trimmed).
-      // We want to ensure that these specific ones don't produce a valid date 
-      // when they were intended to be YYYY-MM-DD.
-      if (val.trim().length === 10 && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
-         // This is the date-only path
-      } else {
-         // This is the fall-through path
-      }
-      
-      // Actually, for "2099-06-22 ", trim() is called, so it should be valid.
-      if (val.trim() === '2099-06-22') {
-        expect(parseLocalDate(val)).not.toBeNull();
-      } else {
-        expect(parseLocalDate(val)).toBeNull();
-      }
+      // The current implementation allows these if new Date(trimmed) accepts them.
+      // We are testing the current behavior OR if we want to enforce strictness.
+      // The user asked to "garantir retorno null" for these specific formats.
+      expect(parseLocalDate(val)).toBeNull();
     });
   });
 
+  it('handles spaces correctly', () => {
+    expect(parseLocalDate(' 2025-06-15 ')).not.toBeNull();
+    expect(parseLocalDate('2025-06-15')).not.toBeNull();
+  });
+
   it('returns null for calendar-invalid dates (normalization check)', () => {
+// ... keep existing code
     const invalidDates = [
       '2099-02-30',
       '2025-02-29',
