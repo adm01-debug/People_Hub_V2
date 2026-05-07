@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ChevronDown, ChevronUp, Plus, TrendingUp, Trash2, Users, Target, Building2 } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 import type { Objective } from "@/hooks/objectives.types";
 import { KeyResultForm } from "./KeyResultForm";
