@@ -32,6 +32,7 @@ interface Props {
       duration_minutes?: number;
       cover_url?: string;
       due_date?: string | null;
+      notify_before_days?: number;
     },
     id?: string
   ) => Promise<boolean>;
