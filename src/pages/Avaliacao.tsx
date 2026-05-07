@@ -255,7 +255,7 @@ export default function Avaliacao() {
               <EmptyState icon={Inbox} title="Nenhuma avaliação recebida" description="Quando suas avaliações forem enviadas, aparecerão aqui." />
             ) : (
               myReceived.map((ev) => (
-                <Card key={ev.id} className="shadow-card">
+                <Card key={ev.id} className="shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4 border-l-transparent hover:border-l-success">
                   <CardContent className="p-4 flex items-center justify-between gap-4 flex-wrap">
                     <div className="flex items-center gap-3">
                       <Avatar><AvatarFallback className="bg-success-light text-success text-xs">
