@@ -33,8 +33,8 @@ export function DevDashboardKPIs({ kpis }: Props) {
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <dt className="text-xs text-muted-foreground truncate">{item.label}</dt>
-                <dd className="text-2xl font-bold leading-tight flex items-center gap-2">
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">{item.label}</dt>
+                <dd className="text-2xl font-bold tracking-tight flex items-center gap-2">
                   {item.value}
                   {item.destructive && (
                     <Badge variant="destructive" className="text-[10px]">
