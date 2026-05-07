@@ -26,7 +26,7 @@ interface Props {
   cycleName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onGenerate: (evaluations: any[]) => Promise<void>;
+  onGenerate: (evaluations: any[]) => Promise<any>;
 }
 
 export function GenerateEvaluationsDialog({
