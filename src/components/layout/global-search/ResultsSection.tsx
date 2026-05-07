@@ -122,7 +122,7 @@ export function ResultsSection({
           return (
             <CommandItem
               key={`obj-${o.id}`}
-              value={`objetivo ${o.title} ${o.period} ${o.scope}`}
+              value={commandValues.objective(o.title, o.period, o.scope)}
               onSelect={() => onSelect(item)}
               className={cn(pinnedItemClass(pinned))}
             >
