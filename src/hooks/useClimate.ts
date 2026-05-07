@@ -381,7 +381,7 @@ export function useClimateMutations() {
   const submitResponses = useCallback(
     async (
       surveyId: string,
-      answers: { question_id: string; numeric_value?: number | null; text_value?: string | null }[]
+      answers: { question_id: string; numeric_value?: number | null; text_value?: string | null; options_value?: string[] | null }[]
     ) => {
       // Read survey from current cache (avoids re-fetch)
       const survey = cache?.state.surveys.find((s) => s.id === surveyId);
