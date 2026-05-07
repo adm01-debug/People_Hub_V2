@@ -151,25 +151,25 @@ export default function Dashboard() {
           />
         </section>
 
-        {/* KPI Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {/* Premium KPI Grid - Bento Style */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <KpiCard
             loading={loading}
             icon={Target}
-            label="Progresso de Objetivos"
+            label="Objetivos"
             value={`${kpis.objectivesAvgProgress}%`}
-            sub={`${kpis.objectivesCount} objetivos ativos`}
+            sub={`${kpis.objectivesCount} em andamento`}
             tone="primary"
           />
           <KpiCard
             loading={loading}
             icon={MessageSquare}
-            label="Feedbacks no Mês"
+            label="Feedbacks"
             value={kpis.feedbacksMonth.toString()}
             sub={
-              <span className={`flex items-center gap-1 ${trendDeltaPositive ? "text-success" : "text-destructive"}`}>
-                {trendDeltaPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                {Math.abs(kpis.feedbacksMonthDelta)} vs mês anterior
+              <span className={`flex items-center gap-1 font-medium ${trendDeltaPositive ? "text-success" : "text-destructive"}`}>
+                {trendDeltaPositive ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                {Math.abs(kpis.feedbacksMonthDelta)} este mês
               </span>
             }
             tone="info"
@@ -177,9 +177,9 @@ export default function Dashboard() {
           <KpiCard
             loading={loading}
             icon={Calendar}
-            label="1:1s"
+            label="1:1s Agendadas"
             value={kpis.oneOnOnesUpcoming.toString()}
-            sub={`${kpis.oneOnOnesCompleted} realizadas`}
+            sub={`${kpis.oneOnOnesCompleted} concluídas`}
             tone="warning"
           />
           <KpiCard
@@ -187,7 +187,7 @@ export default function Dashboard() {
             icon={GraduationCap}
             label="Treinamentos"
             value={kpis.trainingsInProgress.toString()}
-            sub={`${kpis.trainingsCompleted} concluídos`}
+            sub={`${kpis.trainingsCompleted} certificados`}
             tone="success"
           />
         </div>
