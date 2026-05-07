@@ -24,7 +24,7 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
   if (!survey) return null;
   const surveyQuestions = questions.filter((q) => q.survey_id === survey.id).sort((a, b) => a.position - b.position);
 
-  const setAnswer = (qid: string, val: { numeric_value?: number; text_value?: string }) => {
+  const setAnswer = (qid: string, val: { numeric_value?: number; text_value?: string; options_value?: string[] }) => {
     setAnswers((prev) => ({ ...prev, [qid]: val }));
   };
 
