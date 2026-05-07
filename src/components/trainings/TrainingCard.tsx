@@ -57,18 +57,25 @@ export function TrainingCard({
     >
       <CardContent className="p-4 flex-1 flex flex-col">
         <div className="flex items-start gap-4 flex-1">
-          {isEmoji(cover) ? (
-            <div className="text-4xl shrink-0" aria-hidden="true">
-              {cover}
-            </div>
-          ) : (
-            <img
-              src={cover}
-              alt=""
-              className="w-12 h-12 rounded object-cover"
-              loading="lazy"
-            />
-          )}
+          <div className="relative group shrink-0">
+            {isEmojiCover ? (
+              <div className="w-16 h-16 rounded-lg bg-primary-light flex items-center justify-center text-3xl transition-transform group-hover:scale-110" aria-hidden="true">
+                {cover}
+              </div>
+            ) : (
+              <img
+                src={cover}
+                alt=""
+                className="w-16 h-16 rounded-lg object-cover shadow-sm transition-transform group-hover:scale-110"
+                loading="lazy"
+              />
+            )}
+            {enr?.status === "completed" && (
+              <div className="absolute -top-1 -right-1 bg-success text-success-foreground rounded-full p-0.5 shadow-sm">
+                <Award className="h-3 w-3" />
+              </div>
+            )}
+          </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold truncate">{training.title}</h3>
             {training.description && (
