@@ -196,7 +196,7 @@ export function ResultsSection({
           return (
             <CommandItem
               key={`tr-${t.id}`}
-              value={`treinamento ${t.title} ${t.type}`}
+              value={commandValues.training(t.title, t.type)}
               onSelect={() => onSelect(item)}
               className={cn(pinnedItemClass(pinned))}
             >
