@@ -9,6 +9,13 @@ import { TopicsList } from "./TopicsList";
 import { ActionsList } from "./ActionsList";
 import { MeetingNotesEditor } from "./MeetingNotesEditor";
 import { PinEmployeeButton } from "@/components/pinned/PinEmployeeButton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MoreVertical, XCircle } from "lucide-react";
 import type { OneOnOne } from "@/hooks/oneonone.types";
 
 interface Props {
