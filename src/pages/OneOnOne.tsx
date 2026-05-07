@@ -257,27 +257,32 @@ export default function OneOnOne() {
                     {directReports.map((p) => {
                       const last = lastMeetingByReport.get(p.id);
                       return (
-                        <div key={p.id} className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-muted/30 transition-colors">
+                        <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg border bg-card hover:bg-muted/30 transition-all hover:shadow-sm gap-4">
                           <div className="flex items-center gap-4">
-                            <Avatar className="h-10 w-10">
-                              <AvatarFallback className="bg-primary-light text-primary">{getInitials(p.full_name)}</AvatarFallback>
+                            <Avatar className="h-12 w-12 border-2 border-primary/10 shadow-sm">
+                              <AvatarFallback className="bg-primary-light text-primary font-semibold">{getInitials(p.full_name)}</AvatarFallback>
                             </Avatar>
-                            <div>
-                              <p className="font-medium">{p.full_name}</p>
-                              <p className="text-sm text-muted-foreground">{p.job_title ?? ""}</p>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-base truncate">{p.full_name}</p>
+                              <p className="text-sm text-muted-foreground truncate">{p.job_title ?? "Colaborador"}</p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-6">
-                            <div className="text-right">
-                              <p className="text-sm text-muted-foreground">Última 1:1</p>
-                              <p className="text-sm font-medium">{last ? relativeDays(last) : "—"}</p>
+                          <div className="flex items-center justify-between sm:justify-end gap-6">
+                            <div className="text-left sm:text-right">
+                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Última 1:1</p>
+                              <p className={cn(
+                                "text-sm font-medium",
+                                !last && "text-muted-foreground italic"
+                              )}>
+                                {last ? relativeDays(last) : "Nenhuma realizada"}
+                              </p>
                             </div>
                             <OneOnOneForm
                               reports={directReports}
                               defaultReportId={p.id}
                               onSubmit={createMeeting}
                               trigger={
-                                <Button size="sm" variant="outline" onClick={() => setDefaultReport(p.id)}>
+                                <Button size="sm" variant="outline" className="shadow-sm hover:bg-primary hover:text-primary-foreground transition-all shrink-0" onClick={() => setDefaultReport(p.id)}>
                                   Agendar <ArrowRight className="h-4 w-4 ml-2" />
                                 </Button>
                               }
