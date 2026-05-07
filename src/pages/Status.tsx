@@ -159,15 +159,17 @@ export default function Status() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
-        <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-6 animate-fade-in">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card p-6 rounded-2xl border shadow-sm">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-              <Activity className="h-7 w-7 text-primary" />
-              Status de conectividade
+            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3 text-foreground">
+              <div className="p-2 rounded-xl bg-primary/10">
+                <Activity className="h-8 w-8 text-primary" />
+              </div>
+              Monitor de Conectividade
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Monitora os canais realtime do sistema em tempo real. Atualiza automaticamente.
+            <p className="text-sm text-muted-foreground mt-2 max-w-2xl">
+              Diagnóstico em tempo real da infraestrutura de dados. Esta página monitora a saúde das conexões bi-direcionais e a latência da rede.
             </p>
           </div>
           <Button
