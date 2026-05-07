@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
 
   const { data: trainings, error: tErr } = await admin
     .from("trainings")
-    .select("id, title, due_date, notify_before_days")
+    .select("id, title, due_date, notify_before_days, created_by")
     .not("due_date", "is", null);
 
   if (tErr) {
