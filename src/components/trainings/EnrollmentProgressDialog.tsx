@@ -80,6 +80,22 @@ export function EnrollmentProgressDialog({
           {!isCompleted && (
             <Slider value={[value]} onValueChange={([v]) => setValue(v)} min={0} max={100} step={5} />
           )}
+          {!isCompleted && (
+            <div className="space-y-2">
+              <Label htmlFor="enrollment-notify" className="text-xs">
+                Notificar quantos dias antes do prazo?
+              </Label>
+              <Input
+                id="enrollment-notify"
+                type="number"
+                min="1"
+                max="30"
+                value={notifyBeforeDays}
+                onChange={(e) => setNotifyBeforeDays(e.target.value)}
+                className="h-8 text-xs"
+              />
+            </div>
+          )}
 
           {(isCompleted || value === 100) && onReview && (
             <>
