@@ -59,7 +59,7 @@ export function SortablePinnedRow({
   return (
     <div ref={setNodeRef} style={style}>
       <CommandItem
-        value={`fixado ${it.label} ${it.sublabel ?? ""}`}
+        value={commandValues.pinned(it.label, it.sublabel)}
         onSelect={() => onSelect(item)}
         aria-describedby="pinned-row-instructions"
       >
