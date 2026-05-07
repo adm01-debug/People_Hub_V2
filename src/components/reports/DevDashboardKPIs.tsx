@@ -27,10 +27,10 @@ export function DevDashboardKPIs({ kpis }: Props) {
       {items.map((item) => {
         const Icon = item.icon;
         return (
-          <Card key={item.label} className="shadow-card">
+          <Card key={item.label} className="shadow-card hover:shadow-md transition-shadow">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-muted ${item.tone}`}>
-                <Icon className="h-5 w-5" aria-hidden="true" />
+              <div className={`p-3 rounded-xl ${item.tone}`}>
+                <Icon className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
                 <dt className="text-xs text-muted-foreground truncate">{item.label}</dt>
