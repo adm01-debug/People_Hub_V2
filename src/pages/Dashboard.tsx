@@ -501,8 +501,8 @@ const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
                 <Icon className={`h-6 w-6 ${t.text}`} />
               </div>
             </div>
-            <p className="text-3xl font-bold">{value}</p>
-            <p className="text-sm text-muted-foreground mt-1">{label}</p>
+            <p className="text-2xl font-bold tracking-tight">{value}</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mt-1">{label}</p>
             <div className="text-xs text-muted-foreground mt-2">{sub}</div>
           </>
         )}
