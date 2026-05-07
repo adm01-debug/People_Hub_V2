@@ -46,6 +46,7 @@ export const commandValues = {
  */
 export function buildPinnableMap(
   pinnedItems: RecentItem[],
+  recentItems: RecentItem[],
   data: SearchIndex | null,
 ): Map<string, PinnableItem> {
   const map = new Map<string, PinnableItem>();
