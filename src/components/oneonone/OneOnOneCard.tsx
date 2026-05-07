@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MoreVertical, XCircle } from "lucide-react";
 import type { OneOnOne } from "@/hooks/oneonone.types";
+import { cn } from "@/lib/utils";
 
 interface Props {
   meeting: OneOnOne;
@@ -31,6 +32,7 @@ interface Props {
   onComplete: () => void;
   onCancel: () => void;
   onDelete: () => void;
+  className?: string;
 }
 
 const statusBadge = (s: OneOnOne["status"]) => {
