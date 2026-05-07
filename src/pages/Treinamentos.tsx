@@ -255,9 +255,9 @@ export default function Treinamentos() {
                   })}
                 </div>
                 {loading ? (
-                  <div className="grid gap-4 md:grid-cols-2">
-                    {[1, 2, 3, 4].map((i) => (
-                      <Skeleton key={i} className="h-32 w-full" />
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {[1, 2, 3, 4, 5, 6].map((i) => (
+                      <Skeleton key={i} className="h-32 w-full rounded-lg" />
                     ))}
                   </div>
                 ) : (
