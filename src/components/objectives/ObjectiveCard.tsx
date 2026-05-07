@@ -155,6 +155,7 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
               )}
             </div>
           </CollapsibleContent>
+        </Collapsible>
         </div>
       </CardContent>
     </Card>
