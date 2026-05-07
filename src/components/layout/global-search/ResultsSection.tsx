@@ -82,7 +82,7 @@ export function ResultsSection({
           return (
             <CommandItem
               key={`profile-${p.id}`}
-              value={`colaborador ${p.full_name} ${p.job_title ?? ""} ${p.department ?? ""}`}
+              value={commandValues.profile(p.full_name, p.job_title, p.department)}
               onSelect={() => onSelect(item)}
               className={cn(pinnedItemClass(pinned))}
             >
