@@ -489,7 +489,7 @@ const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
       ref={ref}
       role="article"
       aria-label={`${label}: ${value}`}
-      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+      className="shadow-card hover:shadow-md transition-shadow"
     >
       <CardContent className="p-6">
         {loading ? (
