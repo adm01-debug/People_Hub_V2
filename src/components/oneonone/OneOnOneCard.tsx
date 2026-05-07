@@ -29,6 +29,7 @@ interface Props {
   onDeleteAction: (id: string) => void;
   onSaveNotes: (notes: string) => void;
   onComplete: () => void;
+  onCancel: () => void;
   onDelete: () => void;
 }
 
