@@ -29,7 +29,7 @@ export function FeedbackCard({
   onReact: (id: string) => void;
 }) {
   const { user } = useAuth();
-  const meta = TYPE_META[feedback.type];
+  const meta = TYPE_META[feedback.type] || TYPE_META.praise;
   const Icon = meta.icon;
   const reacted = feedback.reactions.some((r) => r.user_id === user?.id);
 
