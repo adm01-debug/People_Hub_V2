@@ -382,39 +382,45 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Activities + Upcoming */}
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Activity className="h-5 w-5 text-primary" />
-                Atividades recentes
-              </CardTitle>
-              <CardDescription>O que aconteceu por aqui</CardDescription>
+        {/* Premium Activities + Upcoming Section */}
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Card className="shadow-card border-none bg-gradient-to-tr from-card via-card to-primary-light/10 rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="p-8 pb-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-3 text-2xl font-black tracking-tight">
+                    <div className="p-2.5 rounded-xl bg-primary/10">
+                      <Activity className="h-6 w-6 text-primary" />
+                    </div>
+                    Atividades
+                  </CardTitle>
+                  <CardDescription className="text-base font-medium mt-1">O pulso da sua jornada</CardDescription>
+                </div>
+                <Button variant="ghost" className="rounded-full font-bold">Ver Tudo</Button>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="p-8 pt-4 space-y-4">
               {loading ? (
                 <SkeletonList />
               ) : activities.length === 0 ? (
                 <EmptyState icon={Activity} message="Sem atividades recentes" />
               ) : (
-                activities.map((a) => {
+                activities.slice(0, 4).map((a, index) => {
                   const Icon = ACTIVITY_ICONS[a.kind];
                   return (
                     <Link
                       key={a.id}
                       to={a.link}
-                      aria-label={`${a.title}. ${a.description}`}
-                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className={`group flex items-center gap-5 p-5 rounded-3xl border border-transparent bg-white/50 hover:bg-white hover:border-primary/20 hover:shadow-xl hover:-translate-x-1 transition-all duration-300 animate-fade-in stagger-${index + 1}`}
                     >
-                      <div className="p-2 rounded-md bg-primary-light shrink-0">
-                        <Icon className="h-4 w-4 text-primary" />
+                      <div className="p-3.5 rounded-2xl bg-primary-light group-hover:scale-110 transition-transform duration-500">
+                        <Icon className="h-5 w-5 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{a.title}</p>
-                        <p className="text-xs text-muted-foreground truncate">{a.description}</p>
+                        <p className="text-base font-bold text-foreground/90 leading-tight truncate">{a.title}</p>
+                        <p className="text-sm font-medium text-muted-foreground/70 truncate">{a.description}</p>
                       </div>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                      <span className="text-xs font-bold text-muted-foreground/60 bg-muted/30 px-3 py-1.5 rounded-full">
                         {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
                       </span>
                     </Link>
