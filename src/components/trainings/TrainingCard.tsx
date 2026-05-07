@@ -29,6 +29,7 @@ const isEmoji = (s?: string | null) => !!s && s.length <= 4 && !/^https?:/.test(
 export function TrainingCard({
   training,
   onEnroll,
+  onBulkEnroll,
   onContinue,
   onCertificate,
   onEdit,
