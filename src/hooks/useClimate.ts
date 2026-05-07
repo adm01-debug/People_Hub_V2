@@ -391,6 +391,7 @@ export function useClimateMutations() {
         question_id: a.question_id,
         numeric_value: a.numeric_value ?? null,
         text_value: a.text_value ?? null,
+        options_value: a.options_value ?? null,
         user_id: survey.is_anonymous ? null : user?.id ?? null,
       }));
       const { error } = await supabase.from("survey_responses").insert(payload);
