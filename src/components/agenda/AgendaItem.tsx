@@ -16,11 +16,11 @@ export function AgendaItem({ item }: AgendaItemProps) {
     <Link
       to={item.link}
       className={cn(
-        "flex items-center gap-4 px-4 py-3 rounded-lg border transition-colors group",
-        "hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex items-center gap-4 px-4 py-4 rounded-xl border transition-all group shadow-sm",
+        "hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         item.isOverdue
-          ? "border-destructive/30 bg-destructive/5"
-          : "border-border bg-card",
+          ? "border-destructive/30 bg-destructive/5 hover:bg-destructive/10"
+          : "border-border bg-card hover:bg-muted/5",
       )}
     >
       <div
