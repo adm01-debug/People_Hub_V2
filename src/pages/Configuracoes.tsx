@@ -34,6 +34,42 @@ export default function Configuracoes() {
   const initialTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "profile";
   const auditView = searchParams.get("view") ?? "runs";
 
+  const [name, setName] = useState("");
+  const [department, setDepartment] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+      setName(profile.full_name ?? "");
+      setDepartment(profile.department ?? "");
+      setJobTitle(profile.job_title ?? "");
+    }
+  }, [profile]);
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    setSavingProfile(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          full_name: name,
+          department,
+          job_title: jobTitle,
+        })
+        .eq("id", user.id);
+
+      if (error) throw error;
+      await refreshProfile();
+      toast.success("Perfil atualizado com sucesso!");
+    } catch (error: any) {
+      toast.error("Erro ao atualizar perfil: " + error.message);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
   const handleTabChange = (value: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("tab", value);
