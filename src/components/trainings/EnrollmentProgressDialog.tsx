@@ -50,7 +50,7 @@ export function EnrollmentProgressDialog({
   };
 
   const complete = async () => {
-    await onSave(training.enrollment!.id, 100);
+    await onSave(training.enrollment!.id, 100, parseInt(notifyBeforeDays) || undefined);
     if (rating > 0 && onReview) {
       await onReview(training.id, rating, comment.trim() || undefined);
     }
