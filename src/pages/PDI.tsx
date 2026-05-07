@@ -202,10 +202,10 @@ interface StatCardProps {
 
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ icon: Icon, label, value, tone }, ref) => {
   const toneMap: Record<string, string> = {
-    primary: "bg-primary-light text-primary",
-    success: "bg-success-light text-success",
-    warning: "bg-warning-light text-warning",
-    info: "bg-info-light text-info",
+    primary: "bg-primary/10 text-primary",
+    success: "bg-success/10 text-success",
+    warning: "bg-warning/10 text-warning",
+    info: "bg-info/10 text-info",
   };
   return (
     <Card
