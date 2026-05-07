@@ -90,7 +90,7 @@ export default function PDI() {
           <PDIPlanForm open={createOpen} onOpenChange={setCreateOpen} />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={TrendingUp} label="PDIs Ativos" value={stats.activePlans} tone="primary" />
           <StatCard icon={CheckCircle2} label="Ações Concluídas" value={stats.doneActions} tone="success" />
           <StatCard icon={Clock} label="Ações Pendentes" value={stats.pendingActions} tone="warning" />
