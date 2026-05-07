@@ -132,7 +132,25 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
           <MessageSquare className="h-5 w-5 text-primary" />
           Comentários
         </CardTitle>
-        <CardDescription>Texto livre agregado das respostas — sem identificação</CardDescription>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-2">
+          <CardDescription>Texto livre agregado das respostas — sem identificação</CardDescription>
+          {surveyId && total > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCSV}
+              disabled={exporting}
+              className="h-8 gap-2"
+            >
+              {exporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              Exportar CSV
+            </Button>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center gap-2 rounded-md border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
