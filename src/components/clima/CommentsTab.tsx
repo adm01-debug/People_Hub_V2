@@ -39,6 +39,55 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(0);
+  const [exporting, setExporting] = useState(false);
+
+  const handleExportCSV = async () => {
+    if (!surveyId) return;
+    setExporting(true);
+    try {
+      const { data, error } = await supabase.rpc("get_survey_text_responses", {
+        _survey_id: surveyId,
+        _search: debouncedSearch || null,
+        _limit: 10000, // Fetch all
+        _offset: 0,
+      });
+
+      if (error) throw error;
+
+      const rows = data as any[];
+      if (!rows || rows.length === 0) {
+        toast.info("Nenhum comentário para exportar.");
+        return;
+      }
+
+      const surveyName = eligibleSurveys.find((s) => s.id === surveyId)?.name || "pesquisa";
+      const headers = ["Pergunta", "Comentário", "Data"];
+      const csvContent = [
+        headers.join(","),
+        ...rows.map((r) => {
+          const comment = (r.comment || "").replace(/"/g, '""');
+          const question = (r.question_text || "").replace(/"/g, '""');
+          const date = new Date(r.created_at).toLocaleDateString("pt-BR");
+          return `"${question}","${comment}","${date}"`;
+        }),
+      ].join("\n");
+
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `comentarios_${surveyName.toLowerCase().replace(/\s+/g, "_")}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success("Exportação concluída!");
+    } catch (error: any) {
+      console.error("Export error:", error);
+      toast.error("Erro ao exportar: " + error.message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   // Keep selected survey valid as list changes
   useEffect(() => {
