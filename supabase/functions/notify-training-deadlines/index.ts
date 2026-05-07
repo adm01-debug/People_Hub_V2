@@ -60,6 +60,12 @@ function titleFor(marker: Marker): string {
       return "🚨 Seu treinamento vence hoje";
     case "D+7":
       return "Treinamento vencido há 7 dias";
+    default:
+      if (marker.startsWith("D-")) {
+        const days = marker.slice(2);
+        return `Seu treinamento vence em ${days} dias`;
+      }
+      return "Lembrete de treinamento";
   }
 }
 
