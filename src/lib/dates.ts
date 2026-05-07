@@ -64,6 +64,16 @@ export function parseLocalDate(value: string | null | undefined): Date | null {
     }
     return candidate;
   }
+  // Strict check for malformed date-only lookalikes that fall through regex
+  // If it's not a valid ISO date-only but looks like one (e.g. 2025-1-1),
+  // and it's not a full ISO timestamp (with T or space), we reject it
+  // if it's a format we explicitly want to block to avoid JS quirks.
+  if (/^(\d{1,4}-\d{1,2}-\d{1,2}|\d{2,4}\/\d{1,2}\/\d{1,2}|\d{1,2}-\d{1,2}-\d{2,4})$/.test(trimmed)) {
+     // If it failed the strict regex above but matches these common patterns, 
+     // it's likely a malformed date-only string.
+     return null;
+  }
+
   const d = new Date(trimmed);
   return Number.isNaN(d.getTime()) ? null : d;
 }
