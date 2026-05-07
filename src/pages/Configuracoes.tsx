@@ -28,9 +28,9 @@ import { JobHistoryView } from "@/components/audit/JobHistoryView";
 import { CleanupDiagnosticsView } from "@/components/audit/CleanupDiagnosticsView";
 import { SurveyDateDiagnosticsView } from "@/components/audit/SurveyDateDiagnosticsView";
 
-const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos"]);
-
 import PinnedSearches, { PinnedSearchesContent } from "./PinnedSearches";
+
+const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos"]);
 
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
