@@ -43,6 +43,7 @@ import {
   EnrollmentProgressDialog,
   CertificateDialog,
   TrainingsAnalytics,
+  BulkEnrollDialog,
 } from "@/components/trainings";
 
 export default function Treinamentos() {
