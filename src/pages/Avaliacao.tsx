@@ -62,8 +62,12 @@ const statusBadge = (status: string) => {
   }
 };
 
-const daysUntil = (date: string) => {
-  const diff = Math.ceil((new Date(date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+const daysUntil = (dateStr: string) => {
+  const date = parseLocalDate(dateStr);
+  if (!date) return 0;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.ceil((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   return diff;
 };
 
