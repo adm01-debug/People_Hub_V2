@@ -273,6 +273,7 @@ export function useTrainingMutations() {
         cover_url?: string;
         due_date?: string | null;
         notify_before_days?: number;
+        created_by?: string;
       },
       id?: string
     ) => {
