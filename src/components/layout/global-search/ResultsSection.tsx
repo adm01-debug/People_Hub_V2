@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import type { SearchIndex } from "@/hooks/useGlobalSearchIndex";
 import { usePinnedLimit } from "@/hooks/usePinnedLimit";
 import { PinToggleButton } from "./PinToggleButton";
+import { commandValues } from "./buildPinnableMap";
 import type { PinnableItem } from "./types";
 
 function initials(name: string) {
