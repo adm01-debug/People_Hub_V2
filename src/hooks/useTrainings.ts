@@ -211,7 +211,7 @@ export function useTrainingMutations() {
   );
 
   const updateProgress = useCallback(
-    async (enrollmentId: string, progress: number) => {
+    async (enrollmentId: string, progress: number, notifyBeforeDays?: number) => {
       if (!user) return;
       const { data: enrRow } = await supabase
         .from("training_enrollments")
