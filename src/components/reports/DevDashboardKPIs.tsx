@@ -9,15 +9,15 @@ interface Props {
 
 export function DevDashboardKPIs({ kpis }: Props) {
   const items = [
-    { icon: GraduationCap, label: "Matrículas no período", value: kpis.enrollmentsCount, tone: "text-primary" },
-    { icon: CheckCircle2, label: "Conclusões de treino", value: kpis.completionsCount, tone: "text-success" },
-    { icon: TrendingUp, label: "Taxa de conclusão", value: `${kpis.completionRate}%`, tone: "text-primary" },
-    { icon: Target, label: "Ações PDI concluídas", value: kpis.pdiCompletedCount, tone: "text-success" },
+    { icon: GraduationCap, label: "Matrículas", value: kpis.enrollmentsCount, tone: "bg-primary/10 text-primary" },
+    { icon: CheckCircle2, label: "Conclusões", value: kpis.completionsCount, tone: "bg-success/10 text-success" },
+    { icon: TrendingUp, label: "Taxa média", value: `${kpis.completionRate}%`, tone: "bg-primary/10 text-primary" },
+    { icon: Target, label: "Ações PDI", value: kpis.pdiCompletedCount, tone: "bg-success/10 text-success" },
     {
       icon: AlertTriangle,
-      label: "Ações PDI atrasadas",
+      label: "PDI atrasadas",
       value: kpis.pdiOverdueCount,
-      tone: "text-destructive",
+      tone: "bg-destructive/10 text-destructive",
       destructive: kpis.pdiOverdueCount > 0,
     },
   ];
@@ -27,14 +27,14 @@ export function DevDashboardKPIs({ kpis }: Props) {
       {items.map((item) => {
         const Icon = item.icon;
         return (
-          <Card key={item.label} className="shadow-card">
+          <Card key={item.label} className="shadow-card hover:shadow-md transition-shadow">
             <CardContent className="p-4 flex items-center gap-3">
-              <div className={`p-2 rounded-lg bg-muted ${item.tone}`}>
-                <Icon className="h-5 w-5" aria-hidden="true" />
+              <div className={`p-3 rounded-xl ${item.tone}`}>
+                <Icon className="h-6 w-6" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <dt className="text-xs text-muted-foreground truncate">{item.label}</dt>
-                <dd className="text-2xl font-bold leading-tight flex items-center gap-2">
+                <dt className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">{item.label}</dt>
+                <dd className="text-2xl font-bold tracking-tight flex items-center gap-2">
                   {item.value}
                   {item.destructive && (
                     <Badge variant="destructive" className="text-[10px]">

@@ -16,33 +16,33 @@ export function AgendaItem({ item }: AgendaItemProps) {
     <Link
       to={item.link}
       className={cn(
-        "flex items-center gap-4 px-4 py-3 rounded-lg border transition-colors group",
-        "hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex items-center gap-4 px-4 py-4 rounded-xl border transition-all group shadow-sm",
+        "hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         item.isOverdue
-          ? "border-destructive/30 bg-destructive/5"
-          : "border-border bg-card",
+          ? "border-destructive/30 bg-destructive/5 hover:bg-destructive/10"
+          : "border-border bg-card hover:bg-muted/5",
       )}
     >
       <div
         className={cn(
-          "flex-shrink-0 h-10 w-10 rounded-lg flex items-center justify-center",
+          "flex-shrink-0 h-12 w-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110",
           item.isOverdue
-            ? "bg-destructive/10 text-destructive"
+            ? "bg-destructive/10 text-destructive shadow-[0_0_10px_rgba(var(--destructive),0.1)]"
             : item.kind === "training"
-            ? "bg-primary/10 text-primary"
-            : "bg-secondary text-secondary-foreground",
+            ? "bg-primary/10 text-primary shadow-[0_0_10px_rgba(var(--primary),0.1)]"
+            : "bg-info/10 text-info shadow-[0_0_10px_rgba(var(--info),0.1)]",
         )}
       >
         {item.isOverdue ? (
-          <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+          <AlertTriangle className="h-6 w-6" aria-hidden="true" />
         ) : (
-          <Icon className="h-5 w-5" aria-hidden="true" />
+          <Icon className="h-6 w-6" aria-hidden="true" />
         )}
       </div>
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className="font-medium text-foreground truncate">{item.title}</p>
+          <p className="font-semibold text-base text-foreground truncate">{item.title}</p>
           {item.isOverdue && (
             <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
               Atrasado
@@ -55,7 +55,7 @@ export function AgendaItem({ item }: AgendaItemProps) {
         {item.kind === "training" && typeof item.progress === "number" && (
           <Progress
             value={item.progress}
-            className="h-1 mt-2 max-w-xs"
+            className="h-1.5 mt-3 max-w-xs"
             aria-label={`Progresso: ${item.progress}%`}
           />
         )}

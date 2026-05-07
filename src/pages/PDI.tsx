@@ -90,7 +90,7 @@ export default function PDI() {
           <PDIPlanForm open={createOpen} onOpenChange={setCreateOpen} />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={TrendingUp} label="PDIs Ativos" value={stats.activePlans} tone="primary" />
           <StatCard icon={CheckCircle2} label="Ações Concluídas" value={stats.doneActions} tone="success" />
           <StatCard icon={Clock} label="Ações Pendentes" value={stats.pendingActions} tone="warning" />
@@ -202,25 +202,20 @@ interface StatCardProps {
 
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ icon: Icon, label, value, tone }, ref) => {
   const toneMap: Record<string, string> = {
-    primary: "bg-primary-light text-primary",
-    success: "bg-success-light text-success",
-    warning: "bg-warning-light text-warning",
-    info: "bg-info-light text-info",
+    primary: "bg-primary/10 text-primary",
+    success: "bg-success/10 text-success",
+    warning: "bg-warning/10 text-warning",
+    info: "bg-info/10 text-info",
   };
   return (
-    <Card
-      ref={ref}
-      role="article"
-      aria-label={`${label}: ${value}`}
-      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
-    >
+    <Card ref={ref} className="shadow-card hover:shadow-md transition-shadow">
       <CardContent className="p-4 flex items-center gap-4">
-        <div className={`p-2 rounded-lg ${toneMap[tone]}`}>
-          <Icon className="h-5 w-5" aria-hidden="true" />
+        <div className={`p-3 rounded-xl ${toneMap[tone] || "bg-muted text-muted-foreground"}`}>
+          <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold tracking-tight">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
         </div>
       </CardContent>
     </Card>

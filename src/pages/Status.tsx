@@ -159,15 +159,17 @@ export default function Status() {
 
   return (
     <AppLayout>
-      <div className="space-y-6">
-        <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-6 animate-fade-in">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card p-6 rounded-2xl border shadow-sm">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-              <Activity className="h-7 w-7 text-primary" />
-              Status de conectividade
+            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3 text-foreground">
+              <div className="p-2 rounded-xl bg-primary/10">
+                <Activity className="h-8 w-8 text-primary" />
+              </div>
+              Monitor de Conectividade
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Monitora os canais realtime do sistema em tempo real. Atualiza automaticamente.
+            <p className="text-sm text-muted-foreground mt-2 max-w-2xl">
+              Diagnóstico em tempo real da infraestrutura de dados. Esta página monitora a saúde das conexões bi-direcionais e a latência da rede.
             </p>
           </div>
           <Button
@@ -183,22 +185,21 @@ export default function Status() {
         <RealtimeTestChecklist />
 
         {/* Summary cards */}
-        <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
           {(Object.keys(KIND_META) as StatusKind[]).map((kind) => {
             const meta = KIND_META[kind];
             return (
-              <Card key={kind} className="transition-colors">
+              <Card key={kind} className="shadow-card hover:shadow-md transition-all hover:-translate-y-0.5 border-l-4 border-l-transparent group">
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-muted-foreground">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       {meta.label}
                     </span>
-                    <meta.Icon
-                      className={cn("h-4 w-4", meta.iconClass)}
-                      aria-hidden
-                    />
+                    <div className={cn("p-1.5 rounded-lg bg-muted/50 group-hover:bg-background transition-colors", meta.iconClass)}>
+                      <meta.Icon className="h-4 w-4" aria-hidden />
+                    </div>
                   </div>
-                  <p className="text-3xl font-bold mt-2 tabular-nums">{summary[kind]}</p>
+                  <p className="text-3xl font-bold tracking-tight tabular-nums">{summary[kind]}</p>
                 </CardContent>
               </Card>
             );
@@ -206,16 +207,17 @@ export default function Status() {
         </div>
 
         {/* Channels list */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Canais ativos</CardTitle>
+        <Card className="shadow-card overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b">
+            <div className="flex items-center gap-2">
+              <CardTitle className="text-lg">Canais Ativos</CardTitle>
+              <Badge variant="outline" className="font-mono text-[10px] py-0">{channels.length}</Badge>
+            </div>
             <CardDescription>
-              {channels.length === 0
-                ? "Nenhum canal registrado neste momento."
-                : `${channels.length} canal${channels.length > 1 ? "is" : ""} sendo monitorado${channels.length > 1 ? "s" : ""}.`}
+              Monitoramento individual das conexões por módulo.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-6">
             {channels.length === 0 ? (
               <EmptyState
                 icon={WifiOff}
@@ -231,7 +233,7 @@ export default function Status() {
                     <li
                       key={ch.name}
                       className={cn(
-                        "flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between",
+                        "flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between transition-all hover:shadow-sm",
                         meta.tone,
                       )}
                     >
@@ -287,13 +289,12 @@ export default function Status() {
         </Card>
 
         {/* Live event log */}
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+        <Card className="shadow-card overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b flex flex-row items-center justify-between gap-2 space-y-0">
             <div>
-              <CardTitle>Log de eventos ao vivo</CardTitle>
+              <CardTitle className="text-lg">Log de Eventos</CardTitle>
               <CardDescription>
-                Cada mudança de status reportada pelos canais aparece aqui (mais
-                recente no topo, máx. {MAX_LOGS}).
+                Registro histórico da telemetria de conectividade.
               </CardDescription>
             </div>
             <Button

@@ -140,7 +140,7 @@ export default function Dashboard() {
         </section>
 
         {/* KPI Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <KpiCard
             loading={loading}
             icon={Target}
@@ -478,10 +478,10 @@ const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
   ref,
 ) {
   const toneMap = {
-    primary: { bg: "bg-primary-light", text: "text-primary" },
-    success: { bg: "bg-success-light", text: "text-success" },
-    warning: { bg: "bg-warning-light", text: "text-warning" },
-    info: { bg: "bg-info-light", text: "text-info" },
+    primary: { bg: "bg-primary/10", text: "text-primary" },
+    success: { bg: "bg-success/10", text: "text-success" },
+    warning: { bg: "bg-warning/10", text: "text-warning" },
+    info: { bg: "bg-info/10", text: "text-info" },
   };
   const t = toneMap[tone];
   return (
@@ -489,7 +489,7 @@ const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
       ref={ref}
       role="article"
       aria-label={`${label}: ${value}`}
-      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+      className="shadow-card hover:shadow-md transition-shadow"
     >
       <CardContent className="p-6">
         {loading ? (
@@ -497,12 +497,12 @@ const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
         ) : (
           <>
             <div className="flex items-center justify-between mb-4">
-              <div className={`p-2 rounded-lg ${t.bg}`}>
-                <Icon className={`h-5 w-5 ${t.text}`} />
+              <div className={`p-3 rounded-xl ${t.bg}`}>
+                <Icon className={`h-6 w-6 ${t.text}`} />
               </div>
             </div>
-            <p className="text-3xl font-bold">{value}</p>
-            <p className="text-sm text-muted-foreground mt-1">{label}</p>
+            <p className="text-2xl font-bold tracking-tight">{value}</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mt-1">{label}</p>
             <div className="text-xs text-muted-foreground mt-2">{sub}</div>
           </>
         )}
@@ -579,20 +579,20 @@ function FeatureCard({
   emptyMessage,
 }: FeatureCardProps) {
   const toneMap = {
-    primary: { bg: "bg-primary-light", text: "text-primary" },
-    success: { bg: "bg-success-light", text: "text-success" },
-    warning: { bg: "bg-warning-light", text: "text-warning" },
-    info: { bg: "bg-info-light", text: "text-info" },
+    primary: { bg: "bg-primary/10", text: "text-primary" },
+    success: { bg: "bg-success/10", text: "text-success" },
+    warning: { bg: "bg-warning/10", text: "text-warning" },
+    info: { bg: "bg-info/10", text: "text-info" },
   };
   const t = toneMap[tone];
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-all duration-200">
+    <Card className="shadow-card hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className={`p-2 rounded-lg ${t.bg} shrink-0`}>
-              <Icon className={`h-5 w-5 ${t.text}`} />
+            <div className={`p-3 rounded-xl ${t.bg} shrink-0`}>
+              <Icon className={`h-6 w-6 ${t.text}`} />
             </div>
             <div className="min-w-0">
               <CardTitle className="text-lg leading-tight">{title}</CardTitle>
