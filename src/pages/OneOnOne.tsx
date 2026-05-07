@@ -32,6 +32,7 @@ export default function OneOnOne() {
   const {
     createMeeting,
     completeMeeting,
+    cancelMeeting,
     deleteMeeting,
     confirmAttendance,
     addTopic,
