@@ -13,7 +13,7 @@ interface Props {
   questions: SurveyQuestion[];
   onSubmit: (
     surveyId: string,
-    answers: { question_id: string; numeric_value?: number | null; text_value?: string | null }[]
+    answers: { question_id: string; numeric_value?: number | null; text_value?: string | null; options_value?: string[] | null }[]
   ) => Promise<boolean>;
 }
 
