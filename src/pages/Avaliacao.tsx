@@ -201,7 +201,7 @@ export default function Avaliacao() {
         )}
 
         {/* Stats */}
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={Clock} label="Pendentes" value={stats.pending} tone="warning" />
           <StatCard icon={CheckCircle2} label="Concluídas" value={stats.completed} tone="success" />
           <StatCard icon={BarChart3} label="Score médio recebido" value={stats.avgReceived} tone="primary" />
@@ -223,7 +223,7 @@ export default function Avaliacao() {
               <EmptyState icon={Inbox} title="Nenhuma avaliação pendente" description="Você está em dia! Aguarde novas avaliações deste ciclo." />
             ) : (
               myToDo.map((ev) => (
-                <Card key={ev.id} className="shadow-card hover:shadow-lg transition-shadow">
+                <Card key={ev.id} className="shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4 border-l-transparent hover:border-l-primary group">
                   <CardContent className="p-4 flex items-center justify-between gap-4 flex-wrap">
                     <div className="flex items-center gap-3">
                       <Avatar><AvatarFallback className="bg-primary-light text-primary text-xs">
@@ -255,7 +255,7 @@ export default function Avaliacao() {
               <EmptyState icon={Inbox} title="Nenhuma avaliação recebida" description="Quando suas avaliações forem enviadas, aparecerão aqui." />
             ) : (
               myReceived.map((ev) => (
-                <Card key={ev.id} className="shadow-card">
+                <Card key={ev.id} className="shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4 border-l-transparent hover:border-l-success">
                   <CardContent className="p-4 flex items-center justify-between gap-4 flex-wrap">
                     <div className="flex items-center gap-3">
                       <Avatar><AvatarFallback className="bg-success-light text-success text-xs">
@@ -290,7 +290,7 @@ export default function Avaliacao() {
               <EmptyState icon={ClipboardCheck} title="Nenhum ciclo cadastrado" description="Os ciclos de avaliação aparecerão aqui." />
             ) : (
               cycles.map((c) => (
-                <Card key={c.id} className="shadow-card">
+                <Card key={c.id} className="shadow-card hover:shadow-md transition-all hover:bg-muted/5">
                   <CardContent className="p-4 flex items-center justify-between gap-4 flex-wrap">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
@@ -305,10 +305,10 @@ export default function Avaliacao() {
                     {isAdmin && (
                       <div className="flex items-center gap-2">
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
                           onClick={() => setGenerateCycleId(c.id)}
-                          className="h-8 gap-1.5"
+                          className="h-8 gap-1.5 shadow-sm hover:bg-primary hover:text-primary-foreground transition-all"
                         >
                           <Plus className="h-3.5 w-3.5" /> Gerar avaliações
                         </Button>
@@ -317,6 +317,7 @@ export default function Avaliacao() {
                           size="icon"
                           onClick={() => setEditingCycleId(c.id)}
                           aria-label="Editar ciclo"
+                          className="h-8 w-8"
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -326,7 +327,7 @@ export default function Avaliacao() {
                           onClick={() => {
                             if (confirm(`Excluir o ciclo "${c.name}"?`)) deleteCycle(c.id);
                           }}
-                          className="text-destructive"
+                          className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                           aria-label="Excluir ciclo"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -417,20 +418,20 @@ export default function Avaliacao() {
 
 function StatCard({ icon: Icon, label, value, tone }: { icon: any; label: string; value: number | string; tone: string }) {
   const toneMap: Record<string, string> = {
-    primary: "bg-primary-light text-primary",
-    success: "bg-success-light text-success",
-    warning: "bg-warning-light text-warning",
-    destructive: "bg-destructive-light text-destructive",
+    primary: "bg-primary/10 text-primary",
+    success: "bg-success/10 text-success",
+    warning: "bg-warning/10 text-warning",
+    destructive: "bg-destructive/10 text-destructive",
   };
   return (
-    <Card className="shadow-card">
+    <Card className="shadow-card hover:shadow-md transition-shadow">
       <CardContent className="p-4 flex items-center gap-4">
-        <div className={`p-2 rounded-lg ${toneMap[tone]}`}>
-          <Icon className="h-5 w-5" />
+        <div className={`p-3 rounded-xl ${toneMap[tone] || "bg-muted text-muted-foreground"}`}>
+          <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold tracking-tight">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
         </div>
       </CardContent>
     </Card>
