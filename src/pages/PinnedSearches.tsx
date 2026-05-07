@@ -583,6 +583,12 @@ export function PinnedSearchesContent({ hideLayout = false }: { hideLayout?: boo
 
         <RemovalHistoryPanel onRestoreAnnounce={(msg) => announce(msg)} />
       </div>
-    </AppLayout>
   );
+
+  if (hideLayout) return content;
+  return <AppLayout>{content}</AppLayout>;
+}
+
+export default function PinnedSearches() {
+  return <PinnedSearchesContent />;
 }
