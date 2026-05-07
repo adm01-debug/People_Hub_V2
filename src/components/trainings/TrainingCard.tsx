@@ -116,7 +116,13 @@ export function TrainingCard({
               <Button size="sm" onClick={onEnroll}>
                 <Play className="h-4 w-4 mr-1" /> Matricular
               </Button>
-            ) : enr.status === "completed" ? (
+            ) : null}
+            {!enr && isAdmin && onBulkEnroll && (
+              <Button size="sm" variant="outline" onClick={onBulkEnroll}>
+                <Users className="h-4 w-4 mr-1" /> Matricular Equipe
+              </Button>
+            )}
+            {enr?.status === "completed" ? (
               <div className="flex flex-col gap-1">
                 <Button size="sm" variant="outline" onClick={onCertificate}>
                   <Award className="h-4 w-4 mr-1" /> Certificado
