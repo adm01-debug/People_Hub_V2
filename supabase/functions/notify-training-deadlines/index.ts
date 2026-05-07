@@ -288,13 +288,8 @@ Deno.serve(async (req) => {
     );
 
     // 2) direct manager — D-3, D-1, D+0, D+7
-    if (
-      profile?.manager_id &&
-      (marker === "D-3" ||
-        marker === "D-1" ||
-        marker === "D+0" ||
-        marker === "D+7")
-    ) {
+    // 3) instructor (created_by) — D-3 only
+    if (marker === "D-3" || marker === "D-1" || marker === "D+0" || marker === "D+7") {
       const mgrTitle =
         marker === "D+7"
           ? `Treinamento vencido: ${studentName}`
@@ -303,16 +298,23 @@ Deno.serve(async (req) => {
           : marker === "D-1"
           ? `Treinamento de ${studentName} vence amanhã`
           : `Treinamento de ${studentName} vence em 3 dias`;
-      await sendNotification(
-        profile.manager_id,
-        mgrTitle,
-        managerMessage(
-          marker,
-          studentName,
-          t.title as string,
-          t.due_date as string,
-        ),
+
+      const msg = managerMessage(
+        marker as Marker,
+        studentName,
+        t.title as string,
+        t.due_date as string,
       );
+
+      // Notify direct manager
+      if (profile?.manager_id) {
+        await sendNotification(profile.manager_id, mgrTitle, msg);
+      }
+
+      // Notify instructor (D-3 only, as requested)
+      if (marker === "D-3" && t.created_by && t.created_by !== profile?.manager_id) {
+        await sendNotification(t.created_by as string, mgrTitle, msg);
+      }
     }
 
     // 3) admins — D+0 and D+7 only
