@@ -73,13 +73,25 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
-      <div className="space-y-6 animate-fade-in">
-        {/* Header */}
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">
-            Visão geral da sua jornada — dados em tempo real.
-          </p>
+      <div className="space-y-10 animate-fade-in pb-10">
+        {/* Premium Header Section */}
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between border-b pb-8 border-border/40">
+          <div className="space-y-1">
+            <h1 className="text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground via-foreground/90 to-foreground/70 sm:text-5xl">
+              Dashboard
+            </h1>
+            <p className="text-lg text-muted-foreground/80 font-medium">
+              Acompanhe sua evolução e próximos passos.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" className="rounded-full px-6 hover:bg-primary-light hover:text-primary transition-all duration-300">
+              Personalizar
+            </Button>
+            <Button className="rounded-full px-6 shadow-glow hover:scale-105 transition-transform duration-300">
+              Novo Objetivo
+            </Button>
+          </div>
         </div>
 
         {/* Pinned shortcuts (Cmd+K) */}
@@ -139,25 +151,25 @@ export default function Dashboard() {
           />
         </section>
 
-        {/* KPI Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {/* Premium KPI Grid - Bento Style */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <KpiCard
             loading={loading}
             icon={Target}
-            label="Progresso de Objetivos"
+            label="Objetivos"
             value={`${kpis.objectivesAvgProgress}%`}
-            sub={`${kpis.objectivesCount} objetivos ativos`}
+            sub={`${kpis.objectivesCount} em andamento`}
             tone="primary"
           />
           <KpiCard
             loading={loading}
             icon={MessageSquare}
-            label="Feedbacks no Mês"
+            label="Feedbacks"
             value={kpis.feedbacksMonth.toString()}
             sub={
-              <span className={`flex items-center gap-1 ${trendDeltaPositive ? "text-success" : "text-destructive"}`}>
-                {trendDeltaPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                {Math.abs(kpis.feedbacksMonthDelta)} vs mês anterior
+              <span className={`flex items-center gap-1 font-medium ${trendDeltaPositive ? "text-success" : "text-destructive"}`}>
+                {trendDeltaPositive ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
+                {Math.abs(kpis.feedbacksMonthDelta)} este mês
               </span>
             }
             tone="info"
@@ -165,9 +177,9 @@ export default function Dashboard() {
           <KpiCard
             loading={loading}
             icon={Calendar}
-            label="1:1s"
+            label="1:1s Agendadas"
             value={kpis.oneOnOnesUpcoming.toString()}
-            sub={`${kpis.oneOnOnesCompleted} realizadas`}
+            sub={`${kpis.oneOnOnesCompleted} concluídas`}
             tone="warning"
           />
           <KpiCard
@@ -175,7 +187,7 @@ export default function Dashboard() {
             icon={GraduationCap}
             label="Treinamentos"
             value={kpis.trainingsInProgress.toString()}
-            sub={`${kpis.trainingsCompleted} concluídos`}
+            sub={`${kpis.trainingsCompleted} certificados`}
             tone="success"
           />
         </div>
@@ -370,39 +382,45 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Activities + Upcoming */}
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Activity className="h-5 w-5 text-primary" />
-                Atividades recentes
-              </CardTitle>
-              <CardDescription>O que aconteceu por aqui</CardDescription>
+        {/* Premium Activities + Upcoming Section */}
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Card className="shadow-card border-none bg-gradient-to-tr from-card via-card to-primary-light/10 rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="p-8 pb-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-3 text-2xl font-black tracking-tight">
+                    <div className="p-2.5 rounded-xl bg-primary/10">
+                      <Activity className="h-6 w-6 text-primary" />
+                    </div>
+                    Atividades
+                  </CardTitle>
+                  <CardDescription className="text-base font-medium mt-1">O pulso da sua jornada</CardDescription>
+                </div>
+                <Button variant="ghost" className="rounded-full font-bold">Ver Tudo</Button>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="p-8 pt-4 space-y-4">
               {loading ? (
                 <SkeletonList />
               ) : activities.length === 0 ? (
                 <EmptyState icon={Activity} message="Sem atividades recentes" />
               ) : (
-                activities.map((a) => {
+                activities.slice(0, 4).map((a, index) => {
                   const Icon = ACTIVITY_ICONS[a.kind];
                   return (
                     <Link
                       key={a.id}
                       to={a.link}
-                      aria-label={`${a.title}. ${a.description}`}
-                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className={`group flex items-center gap-5 p-5 rounded-3xl border border-transparent bg-white/50 hover:bg-white hover:border-primary/20 hover:shadow-xl hover:-translate-x-1 transition-all duration-300 animate-fade-in stagger-${index + 1}`}
                     >
-                      <div className="p-2 rounded-md bg-primary-light shrink-0">
-                        <Icon className="h-4 w-4 text-primary" />
+                      <div className="p-3.5 rounded-2xl bg-primary-light group-hover:scale-110 transition-transform duration-500">
+                        <Icon className="h-5 w-5 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{a.title}</p>
-                        <p className="text-xs text-muted-foreground truncate">{a.description}</p>
+                        <p className="text-base font-bold text-foreground/90 leading-tight truncate">{a.title}</p>
+                        <p className="text-sm font-medium text-muted-foreground/70 truncate">{a.description}</p>
                       </div>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                      <span className="text-xs font-bold text-muted-foreground/60 bg-muted/30 px-3 py-1.5 rounded-full">
                         {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
                       </span>
                     </Link>
@@ -412,38 +430,44 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BookOpen className="h-5 w-5 text-primary" />
-                Próximas ações
-              </CardTitle>
-              <CardDescription>O que precisa da sua atenção</CardDescription>
+          <Card className="shadow-card border-none bg-gradient-to-tr from-card via-card to-warning-light/10 rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="p-8 pb-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-3 text-2xl font-black tracking-tight">
+                    <div className="p-2.5 rounded-xl bg-warning/10">
+                      <BookOpen className="h-6 w-6 text-warning" />
+                    </div>
+                    Próximas Ações
+                  </CardTitle>
+                  <CardDescription className="text-base font-medium mt-1">O que requer sua atenção</CardDescription>
+                </div>
+                <Button variant="ghost" className="rounded-full font-bold">Agenda</Button>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="p-8 pt-4 space-y-4">
               {loading ? (
                 <SkeletonList />
               ) : upcoming.length === 0 ? (
                 <EmptyState icon={BookOpen} message="Tudo em dia!" />
               ) : (
-                upcoming.map((u) => {
+                upcoming.slice(0, 4).map((u, index) => {
                   const Icon = UPCOMING_ICONS[u.kind];
                   return (
                     <Link
                       key={u.id}
                       to={u.link}
-                      aria-label={`${u.title}. ${u.description}`}
-                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className={`group flex items-center gap-5 p-5 rounded-3xl border border-transparent bg-white/50 hover:bg-white hover:border-warning/20 hover:shadow-xl hover:translate-x-1 transition-all duration-300 animate-fade-in stagger-${index + 1}`}
                     >
-                      <div className="p-2 rounded-md bg-warning-light shrink-0">
-                        <Icon className="h-4 w-4 text-warning" />
+                      <div className="p-3.5 rounded-2xl bg-warning-light group-hover:scale-110 transition-transform duration-500">
+                        <Icon className="h-5 w-5 text-warning" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{u.title}</p>
-                        <p className="text-xs text-muted-foreground truncate">{u.description}</p>
+                        <p className="text-base font-bold text-foreground/90 leading-tight truncate">{u.title}</p>
+                        <p className="text-sm font-medium text-muted-foreground/70 truncate">{u.description}</p>
                       </div>
                       {u.at && (
-                        <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        <span className="text-xs font-bold text-warning-foreground bg-warning-light px-3 py-1.5 rounded-full border border-warning/10">
                           {format(new Date(u.at), "dd/MM HH:mm", { locale: ptBR })}
                         </span>
                       )}
@@ -489,21 +513,28 @@ const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
       ref={ref}
       role="article"
       aria-label={`${label}: ${value}`}
-      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+      className="group relative overflow-hidden shadow-card border-border/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-500 rounded-3xl"
     >
-      <CardContent className="p-6">
+      <CardContent className="p-7">
         {loading ? (
           <KPISkeleton className="border-0 shadow-none p-0" />
         ) : (
           <>
-            <div className="flex items-center justify-between mb-4">
-              <div className={`p-2 rounded-lg ${t.bg}`}>
-                <Icon className={`h-5 w-5 ${t.text}`} />
+            <div className="flex items-center justify-between mb-6">
+              <div className={`p-3 rounded-2xl ${t.bg} group-hover:scale-110 transition-transform duration-500`}>
+                <Icon className={`h-6 w-6 ${t.text}`} />
+              </div>
+              <div className="h-10 w-10 rounded-full bg-muted/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
             </div>
-            <p className="text-3xl font-bold">{value}</p>
-            <p className="text-sm text-muted-foreground mt-1">{label}</p>
-            <div className="text-xs text-muted-foreground mt-2">{sub}</div>
+            <div className="space-y-1">
+              <p className="text-4xl font-black tracking-tighter text-foreground/90">{value}</p>
+              <p className="text-sm font-semibold text-muted-foreground/80 uppercase tracking-wider">{label}</p>
+            </div>
+            <div className="mt-4 pt-4 border-t border-border/30">
+              <div className="text-sm font-medium">{sub}</div>
+            </div>
           </>
         )}
       </CardContent>
@@ -587,45 +618,55 @@ function FeatureCard({
   const t = toneMap[tone];
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-all duration-200">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className={`p-2 rounded-lg ${t.bg} shrink-0`}>
-              <Icon className={`h-5 w-5 ${t.text}`} />
+    <Card className="group overflow-hidden border-border/40 shadow-card hover:shadow-2xl transition-all duration-500 rounded-[2rem] bg-gradient-to-b from-card to-muted/20">
+      <CardHeader className="pb-4 pt-7 px-7">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className={`p-3.5 rounded-2xl ${t.bg} shadow-sm group-hover:rotate-6 transition-transform duration-500`}>
+              <Icon className={`h-6 w-6 ${t.text}`} />
             </div>
             <div className="min-w-0">
-              <CardTitle className="text-lg leading-tight">{title}</CardTitle>
+              <CardTitle className="text-xl font-bold tracking-tight">{title}</CardTitle>
               {subtitle && (
-                <CardDescription className="truncate">{subtitle}</CardDescription>
+                <CardDescription className="text-sm font-medium text-muted-foreground/70 truncate">
+                  {subtitle}
+                </CardDescription>
               )}
             </div>
           </div>
-          <Button variant="ghost" size="sm" asChild className="shrink-0">
-            <Link to={href} aria-label={`Abrir ${title}`}>
-              Abrir <ArrowRight className="h-4 w-4 ml-1" />
+          <Button variant="secondary" size="sm" asChild className="rounded-full px-5 font-semibold hover:bg-primary hover:text-white transition-all duration-300">
+            <Link to={href}>
+              Explorar
             </Link>
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border bg-muted/30 px-3 py-2">
+      <CardContent className="space-y-6 px-7 pb-7">
+        {/* Stats Section with Glass Effect */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="group/stat rounded-2xl border border-border/40 bg-white/40 backdrop-blur-sm p-4 hover:bg-white/80 transition-all duration-300">
             {loading ? (
-              <Skeleton className="h-7 w-12" />
+              <Skeleton className="h-8 w-14" />
             ) : (
-              <p className="text-2xl font-bold leading-tight">{primaryStat.value}</p>
+              <p className="text-3xl font-black tracking-tighter text-foreground group-hover/stat:scale-105 transition-transform duration-300">
+                {primaryStat.value}
+              </p>
             )}
-            <p className="text-xs text-muted-foreground mt-0.5">{primaryStat.label}</p>
+            <p className="text-[0.7rem] font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-70">
+              {primaryStat.label}
+            </p>
           </div>
-          <div className="rounded-lg border bg-muted/30 px-3 py-2">
+          <div className="group/stat rounded-2xl border border-border/40 bg-white/40 backdrop-blur-sm p-4 hover:bg-white/80 transition-all duration-300">
             {loading ? (
-              <Skeleton className="h-7 w-12" />
+              <Skeleton className="h-8 w-14" />
             ) : (
-              <p className="text-2xl font-bold leading-tight">{secondaryStat.value}</p>
+              <p className="text-3xl font-black tracking-tighter text-foreground group-hover/stat:scale-105 transition-transform duration-300">
+                {secondaryStat.value}
+              </p>
             )}
-            <p className="text-xs text-muted-foreground mt-0.5">{secondaryStat.label}</p>
+            <p className="text-[0.7rem] font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-70">
+              {secondaryStat.label}
+            </p>
           </div>
         </div>
 
