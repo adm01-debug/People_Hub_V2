@@ -63,6 +63,15 @@ export function buildPinnableMap(
       path: it.path,
     }),
   );
+  recentItems.forEach((it) =>
+    add(commandValues.recent(it.label, it.sublabel), {
+      id: it.id,
+      kind: it.kind,
+      label: it.label,
+      sublabel: it.sublabel,
+      path: it.path,
+    }),
+  );
 
   if (data) {
     data.profiles.forEach((p) =>
