@@ -289,13 +289,12 @@ export default function Status() {
         </Card>
 
         {/* Live event log */}
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+        <Card className="shadow-card overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b flex flex-row items-center justify-between gap-2 space-y-0">
             <div>
-              <CardTitle>Log de eventos ao vivo</CardTitle>
+              <CardTitle className="text-lg">Log de Eventos</CardTitle>
               <CardDescription>
-                Cada mudança de status reportada pelos canais aparece aqui (mais
-                recente no topo, máx. {MAX_LOGS}).
+                Registro histórico da telemetria de conectividade.
               </CardDescription>
             </div>
             <Button
