@@ -430,38 +430,44 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <BookOpen className="h-5 w-5 text-primary" />
-                Próximas ações
-              </CardTitle>
-              <CardDescription>O que precisa da sua atenção</CardDescription>
+          <Card className="shadow-card border-none bg-gradient-to-tr from-card via-card to-warning-light/10 rounded-[2.5rem] overflow-hidden">
+            <CardHeader className="p-8 pb-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-3 text-2xl font-black tracking-tight">
+                    <div className="p-2.5 rounded-xl bg-warning/10">
+                      <BookOpen className="h-6 w-6 text-warning" />
+                    </div>
+                    Próximas Ações
+                  </CardTitle>
+                  <CardDescription className="text-base font-medium mt-1">O que requer sua atenção</CardDescription>
+                </div>
+                <Button variant="ghost" className="rounded-full font-bold">Agenda</Button>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="p-8 pt-4 space-y-4">
               {loading ? (
                 <SkeletonList />
               ) : upcoming.length === 0 ? (
                 <EmptyState icon={BookOpen} message="Tudo em dia!" />
               ) : (
-                upcoming.map((u) => {
+                upcoming.slice(0, 4).map((u, index) => {
                   const Icon = UPCOMING_ICONS[u.kind];
                   return (
                     <Link
                       key={u.id}
                       to={u.link}
-                      aria-label={`${u.title}. ${u.description}`}
-                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className={`group flex items-center gap-5 p-5 rounded-3xl border border-transparent bg-white/50 hover:bg-white hover:border-warning/20 hover:shadow-xl hover:translate-x-1 transition-all duration-300 animate-fade-in stagger-${index + 1}`}
                     >
-                      <div className="p-2 rounded-md bg-warning-light shrink-0">
-                        <Icon className="h-4 w-4 text-warning" />
+                      <div className="p-3.5 rounded-2xl bg-warning-light group-hover:scale-110 transition-transform duration-500">
+                        <Icon className="h-5 w-5 text-warning" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{u.title}</p>
-                        <p className="text-xs text-muted-foreground truncate">{u.description}</p>
+                        <p className="text-base font-bold text-foreground/90 leading-tight truncate">{u.title}</p>
+                        <p className="text-sm font-medium text-muted-foreground/70 truncate">{u.description}</p>
                       </div>
                       {u.at && (
-                        <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        <span className="text-xs font-bold text-warning-foreground bg-warning-light px-3 py-1.5 rounded-full border border-warning/10">
                           {format(new Date(u.at), "dd/MM HH:mm", { locale: ptBR })}
                         </span>
                       )}
