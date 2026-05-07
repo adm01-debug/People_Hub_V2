@@ -233,7 +233,7 @@ export default function Status() {
                     <li
                       key={ch.name}
                       className={cn(
-                        "flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between",
+                        "flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between transition-all hover:shadow-sm",
                         meta.tone,
                       )}
                     >
