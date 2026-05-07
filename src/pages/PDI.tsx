@@ -208,19 +208,14 @@ const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ icon: Icon, label,
     info: "bg-info/10 text-info",
   };
   return (
-    <Card
-      ref={ref}
-      role="article"
-      aria-label={`${label}: ${value}`}
-      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
-    >
+    <Card ref={ref} className="shadow-card hover:shadow-md transition-shadow">
       <CardContent className="p-4 flex items-center gap-4">
-        <div className={`p-2 rounded-lg ${toneMap[tone]}`}>
-          <Icon className="h-5 w-5" aria-hidden="true" />
+        <div className={`p-3 rounded-xl ${toneMap[tone] || "bg-muted text-muted-foreground"}`}>
+          <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold tracking-tight">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
         </div>
       </CardContent>
     </Card>
