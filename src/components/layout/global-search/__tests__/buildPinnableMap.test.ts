@@ -50,7 +50,7 @@ describe("buildPinnableMap", () => {
       ],
     };
 
-    const map = buildPinnableMap([], data);
+    const map = buildPinnableMap([], [], data);
     const key = normalizeValue(
       commandValues.profile("Ana Costa", "Engineer", "Tech"),
     );
@@ -78,7 +78,7 @@ describe("buildPinnableMap", () => {
       ],
     };
 
-    const map = buildPinnableMap([], data);
+    const map = buildPinnableMap([], [], data);
     const key = normalizeValue(
       commandValues.objective("Aumentar Receita", "2025-Q1", "company"),
     );
@@ -107,7 +107,7 @@ describe("buildPinnableMap", () => {
       ],
     };
 
-    const map = buildPinnableMap([], data);
+    const map = buildPinnableMap([], [], data);
     const key = normalizeValue(
       commandValues.feedback("Ótimo trabalho", "Ana", "Bruno", "praise"),
     );
@@ -134,7 +134,7 @@ describe("buildPinnableMap", () => {
       ],
     };
 
-    const map = buildPinnableMap([], data);
+    const map = buildPinnableMap([], [], data);
     const key = normalizeValue(commandValues.training("React Avançado", "course"));
 
     expect(map.get(key)).toEqual({
@@ -158,8 +158,31 @@ describe("buildPinnableMap", () => {
       },
     ];
 
-    const map = buildPinnableMap(pinned, null);
+    const map = buildPinnableMap(pinned, [], null);
     const key = normalizeValue(commandValues.pinned("Ana Costa", "Engineer"));
+
+    expect(map.get(key)).toMatchObject({
+      id: "p1",
+      kind: "profile",
+      label: "Ana Costa",
+      path: "/feedback?to=p1",
+    });
+  });
+
+  it("resolves a recent item by its normalized value", () => {
+    const recent: RecentItem[] = [
+      {
+        id: "p1",
+        kind: "profile",
+        label: "Ana Costa",
+        sublabel: "Engineer",
+        path: "/feedback?to=p1",
+        ts: 1,
+      },
+    ];
+
+    const map = buildPinnableMap([], recent, null);
+    const key = normalizeValue(commandValues.recent("Ana Costa", "Engineer"));
 
     expect(map.get(key)).toMatchObject({
       id: "p1",
@@ -190,7 +213,7 @@ describe("buildPinnableMap", () => {
       ],
     };
 
-    const map = buildPinnableMap([], data);
+    const map = buildPinnableMap([], [], data);
     expect(map.size).toBe(2);
     expect(
       map.get(normalizeValue(commandValues.profile("Ana Costa", "Engineer", "Tech")))?.id,
@@ -209,7 +232,7 @@ describe("buildPinnableMap", () => {
     const jobTitle = "Engineer";
     const department = "Tech";
 
-    // Reproduce the literal template from ResultsSection.tsx (line 56).
+    // Reproduce the literal template from ResultsSection.tsx.
     const jsxValue = `colaborador ${fullName} ${jobTitle ?? ""} ${department ?? ""}`;
     const helperValue = commandValues.profile(fullName, jobTitle, department);
 
@@ -231,7 +254,7 @@ describe("buildPinnableMap", () => {
       ],
     };
 
-    const map = buildPinnableMap([], data);
+    const map = buildPinnableMap([], [], data);
     const key = normalizeValue(commandValues.profile("Ana", null, null));
 
     expect(map.get(key)?.id).toBe("p1");
