@@ -64,13 +64,6 @@ export function parseLocalDate(value: string | null | undefined): Date | null {
     }
     return candidate;
   }
-  // Strict check for malformed date-only lookalikes that fall through regex
-  // If it's not a valid ISO date-only but looks like one, we reject it
-  // to avoid JS constructor quirks (like accepting 2099/06/22 or 2099-6-2).
-  if (/^(\d{1,10}-\d{1,2}-\d{1,2}|\d{2,10}\/\d{1,2}\/\d{1,2}|\d{1,2}-\d{1,2}-\d{2,10})$/.test(trimmed)) {
-     return null;
-  }
-
   const d = new Date(trimmed);
   return Number.isNaN(d.getTime()) ? null : d;
 }
