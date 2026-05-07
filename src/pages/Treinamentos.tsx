@@ -345,6 +345,13 @@ export default function Treinamentos() {
           onSave={upsertTraining}
         />
       )}
+      <BulkEnrollDialog
+        open={!!bulkEnrollTraining}
+        onOpenChange={(o) => !o && setBulkEnrollTraining(null)}
+        trainingId={bulkEnrollTraining?.id ?? ""}
+        trainingTitle={bulkEnrollTraining?.title ?? ""}
+        onEnroll={(userIds) => bulkEnroll(bulkEnrollTraining!.id, userIds)}
+      />
     </AppLayout>
   );
 }
