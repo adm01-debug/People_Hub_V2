@@ -135,10 +135,14 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
-  const offsets = [7, 3, 1, 0, -7];
-  const targetDates = offsets.map((o) => isoDayOffset(o));
-  const offsetByDate = new Map<string, number>();
-  offsets.forEach((o, i) => offsetByDate.set(targetDates[i], o));
+  // targetDates is no longer the only filter, we filter manually per enrollment
+  const getOffset = (dueIso: string): number => {
+    const today = new Date();
+    const todayUTC = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+    const [y, m, d] = dueIso.split("-").map(Number);
+    const dueUTC = Date.UTC(y, m - 1, d);
+    return Math.round((dueUTC - todayUTC) / (24 * 60 * 60 * 1000));
+  };
 
   const { data: trainings, error: tErr } = await admin
     .from("trainings")
