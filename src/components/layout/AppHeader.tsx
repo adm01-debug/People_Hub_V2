@@ -1,4 +1,5 @@
-import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff, Keyboard } from "lucide-react";
+import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff, Keyboard, Home, ChevronRight } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
