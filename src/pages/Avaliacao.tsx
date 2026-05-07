@@ -223,7 +223,7 @@ export default function Avaliacao() {
               <EmptyState icon={Inbox} title="Nenhuma avaliação pendente" description="Você está em dia! Aguarde novas avaliações deste ciclo." />
             ) : (
               myToDo.map((ev) => (
-                <Card key={ev.id} className="shadow-card hover:shadow-lg transition-shadow">
+                <Card key={ev.id} className="shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4 border-l-transparent hover:border-l-primary group">
                   <CardContent className="p-4 flex items-center justify-between gap-4 flex-wrap">
                     <div className="flex items-center gap-3">
                       <Avatar><AvatarFallback className="bg-primary-light text-primary text-xs">
