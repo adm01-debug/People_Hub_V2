@@ -111,11 +111,25 @@ export function OneOnOneCard({
                   {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                 </Button>
               </CollapsibleTrigger>
-              {isManager && (
-                <Button size="icon" variant="ghost" onClick={onDelete} aria-label="Excluir reunião 1:1">
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </Button>
-              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="icon" variant="ghost" aria-label="Opções da reunião">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {meeting.status === "scheduled" && isManager && (
+                    <DropdownMenuItem onClick={onCancel} className="text-warning">
+                      <XCircle className="h-4 w-4 mr-2" /> Cancelar reunião
+                    </DropdownMenuItem>
+                  )}
+                  {isManager && (
+                    <DropdownMenuItem onClick={onDelete} className="text-destructive">
+                      <Trash2 className="h-4 w-4 mr-2" /> Excluir permanentemente
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
           <CollapsibleContent className="pt-6 mt-4 border-t space-y-6">
