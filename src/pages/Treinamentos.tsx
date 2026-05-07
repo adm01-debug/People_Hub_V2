@@ -123,6 +123,7 @@ export default function Treinamentos() {
               training={t}
               isAdmin={isAdmin}
               onEnroll={() => enroll(t.id)}
+              onBulkEnroll={() => setBulkEnrollTraining(t)}
               onContinue={() => setProgressTraining(t)}
               onCertificate={() => setCertTraining(t)}
               onEdit={() => setEditTraining(t)}
