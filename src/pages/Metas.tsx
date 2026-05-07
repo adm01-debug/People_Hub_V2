@@ -274,15 +274,22 @@ interface StatCardProps {
 }
 
 const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ icon: Icon, label, value, color }, ref) => {
+  const colorMap: Record<string, string> = {
+    primary: "bg-primary/10 text-primary",
+    success: "bg-success/10 text-success",
+    warning: "bg-warning/10 text-warning",
+    destructive: "bg-destructive/10 text-destructive",
+  };
+
   return (
-    <Card ref={ref} className="shadow-card">
+    <Card ref={ref} className="shadow-card hover:shadow-md transition-shadow">
       <CardContent className="p-4 flex items-center gap-4">
-        <div className={`p-2 rounded-lg bg-${color}-light`}>
-          <Icon className={`h-5 w-5 text-${color}`} />
+        <div className={`p-3 rounded-xl ${colorMap[color] || "bg-muted text-muted-foreground"}`}>
+          <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold tracking-tight">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
         </div>
       </CardContent>
     </Card>
