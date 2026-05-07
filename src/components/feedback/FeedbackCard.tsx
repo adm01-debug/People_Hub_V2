@@ -36,7 +36,7 @@ export function FeedbackCard({
 
   return (
     <Card className={cn(
-      "group shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4",
+      "group shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4 border-l-transparent",
       feedback.type === 'praise' ? "hover:border-l-success" :
       feedback.type === 'constructive' ? "hover:border-l-warning" :
       feedback.type === 'suggestion' ? "hover:border-l-info" :
