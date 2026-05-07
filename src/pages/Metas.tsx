@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar, type LucideIcon } from "lucide-react";
+import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar, Download, Loader2, type LucideIcon } from "lucide-react";
+import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,7 +37,41 @@ export default function Metas() {
   const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
   const [period, setPeriod] = useState<string>("all");
   const [createOpen, setCreateOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const handleExportCSV = () => {
+    if (objectives.length === 0) return;
+    setExporting(true);
+    try {
+      const headers = ["Título", "Responsável", "Período", "Progresso (%)", "Status"];
+      const csvContent = [
+        headers.join(","),
+        ...objectives.map((o) => {
+          const title = o.title.replace(/"/g, '""');
+          const owner = (o.owner?.full_name || "Sem responsável").replace(/"/g, '""');
+          const p = o.period || "Sem período";
+          const progress = o.progress;
+          const status = STATUS_LABEL[o.status] || o.status;
+          return `"${title}","${owner}","${p}",${progress},"${status}"`;
+        }),
+      ].join("\n");
+
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `objetivos_okrs_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success("Exportação concluída!");
+    } catch (e: any) {
+      toast.error("Erro ao exportar: " + e.message);
+    } finally {
+      setExporting(false);
+    }
+  };
   useHighlightFromQuery(["highlight", "id"]);
 
   useEffect(() => {
@@ -108,6 +143,22 @@ export default function Metas() {
                 ...periods.map((p) => ({ value: p, label: p })),
               ]}
             />
+            {objectives.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportCSV}
+                disabled={exporting}
+                className="h-9 gap-2"
+              >
+                {exporting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                Exportar
+              </Button>
+            )}
             <ObjectiveForm
               open={createOpen}
               onOpenChange={setCreateOpen}

@@ -11,6 +11,9 @@ import {
   Eye,
   PieChart,
   Inbox,
+  Plus,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,10 +23,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppLayout } from "@/components/layout";
-import { EvaluationForm } from "@/components/evaluation";
+import { EvaluationForm, CycleForm } from "@/components/evaluation";
 import { useEvaluationsList, fetchEvaluationRatings } from "@/hooks/useEvaluationsList";
+import { useEvaluationMutations } from "@/hooks/useEvaluationMutations";
 import { useAuth } from "@/hooks/useAuth";
-import { formatLocalDateBR } from "@/lib/dates";
+import { formatLocalDateBR, parseLocalDate } from "@/lib/dates";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   ResponsiveContainer,
@@ -58,15 +62,23 @@ const statusBadge = (status: string) => {
   }
 };
 
-const daysUntil = (date: string) => {
-  const diff = Math.ceil((new Date(date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+const daysUntil = (dateStr: string) => {
+  const date = parseLocalDate(dateStr);
+  if (!date) return 0;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.ceil((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   return diff;
 };
 
 export default function Avaliacao() {
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
+  const isAdmin = hasRole("admin");
   const { cycles, competencies, evaluations, loading } = useEvaluationsList();
+  const { upsertCycle, deleteCycle } = useEvaluationMutations();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editingCycleId, setEditingCycleId] = useState<string | null>(null);
+  const [createCycleOpen, setCreateCycleOpen] = useState(false);
 
   const activeCycle = cycles.find((c) => c.status === "active");
 
@@ -152,6 +164,13 @@ export default function Avaliacao() {
               Gerencie ciclos de avaliação e acompanhe o desempenho da equipe
             </p>
           </div>
+          {isAdmin && (
+            <CycleForm
+              open={createCycleOpen}
+              onOpenChange={setCreateCycleOpen}
+              onSave={upsertCycle}
+            />
+          )}
         </div>
 
         {/* Active cycle banner */}
@@ -282,6 +301,37 @@ export default function Avaliacao() {
                         {formatLocalDateBR(c.start_date)} — {formatLocalDateBR(c.end_date)}
                       </p>
                     </div>
+                    {isAdmin && (
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setEditingCycleId(c.id)}
+                          aria-label="Editar ciclo"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => {
+                            if (confirm(`Excluir o ciclo "${c.name}"?`)) deleteCycle(c.id);
+                          }}
+                          className="text-destructive"
+                          aria-label="Excluir ciclo"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                        {editingCycleId === c.id && (
+                          <CycleForm
+                            cycle={c}
+                            open={true}
+                            onOpenChange={(o) => !o && setEditingCycleId(null)}
+                            onSave={upsertCycle}
+                          />
+                        )}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))
