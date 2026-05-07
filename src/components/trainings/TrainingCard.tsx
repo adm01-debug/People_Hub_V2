@@ -122,51 +122,51 @@ export function TrainingCard({
               </div>
             )}
           </div>
-          <div className="flex flex-col gap-2 shrink-0">
-            {!enr && (
-              <div className="flex flex-col gap-2">
-                <Button size="sm" onClick={onEnroll}>
-                  <Play className="h-4 w-4 mr-1" /> Matricular
+            <div className="flex flex-col gap-2 shrink-0 self-end sm:self-start">
+              {!enr && (
+                <div className="flex flex-col gap-2">
+                  <Button size="sm" onClick={onEnroll} className="shadow-sm">
+                    <Play className="h-4 w-4 mr-1" /> Matricular
+                  </Button>
+                  {isAdmin && onBulkEnroll && (
+                    <Button size="sm" variant="outline" onClick={onBulkEnroll}>
+                      <Users className="h-4 w-4 mr-1" /> Equipe
+                    </Button>
+                  )}
+                </div>
+              )}
+              {enr && enr.status === "completed" && (
+                <div className="flex flex-col gap-1">
+                  <Button size="sm" variant="outline" onClick={onCertificate} className="w-full">
+                    <Award className="h-4 w-4 mr-1" /> Certificado
+                  </Button>
+                  {!training.my_review && (
+                    <Button size="sm" variant="ghost" onClick={onContinue} aria-label="Avaliar curso" className="w-full">
+                      <Star className="h-4 w-4 mr-1" /> Avaliar
+                    </Button>
+                  )}
+                </div>
+              )}
+              {enr && enr.status !== "completed" && (
+                <Button size="sm" onClick={onContinue} className="shadow-sm">
+                  Continuar
                 </Button>
-                {isAdmin && onBulkEnroll && (
-                  <Button size="sm" variant="outline" onClick={onBulkEnroll}>
-                    <Users className="h-4 w-4 mr-1" /> Equipe
-                  </Button>
-                )}
-              </div>
-            )}
-            {enr && enr.status === "completed" && (
-              <div className="flex flex-col gap-1">
-                <Button size="sm" variant="outline" onClick={onCertificate}>
-                  <Award className="h-4 w-4 mr-1" /> Certificado
-                </Button>
-                {!training.my_review && (
-                  <Button size="sm" variant="ghost" onClick={onContinue} aria-label="Avaliar curso">
-                    <Star className="h-4 w-4 mr-1" /> Avaliar
-                  </Button>
-                )}
-              </div>
-            )}
-            {enr && enr.status !== "completed" && (
-              <Button size="sm" onClick={onContinue}>
-                Continuar
-              </Button>
-            )}
-            {isAdmin && (
-              <div className="flex gap-1">
-                {onEdit && (
-                  <Button size="sm" variant="ghost" onClick={onEdit} aria-label="Editar curso">
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                )}
-                {onDelete && (
-                  <Button size="sm" variant="ghost" onClick={onDelete} aria-label="Excluir curso">
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
+              )}
+              {isAdmin && (
+                <div className="flex gap-1 justify-end">
+                  {onEdit && (
+                    <Button size="sm" variant="ghost" onClick={onEdit} aria-label="Editar curso" className="h-8 w-8 p-0">
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <Button size="sm" variant="ghost" onClick={onDelete} aria-label="Excluir curso" className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
         </div>
       </CardContent>
     </Card>
