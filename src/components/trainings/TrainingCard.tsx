@@ -36,6 +36,7 @@ export function TrainingCard({
   onEdit,
   onDelete,
   isAdmin,
+  className,
 }: Props) {
   const enr = training.enrollment;
   const cover = training.cover_url ?? "📘";
