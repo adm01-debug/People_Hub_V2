@@ -32,8 +32,8 @@ describe("normalizeValue", () => {
 
 describe("buildPinnableMap", () => {
   it("returns an empty map when both pinned items and index are empty", () => {
-    expect(buildPinnableMap([], null).size).toBe(0);
-    expect(buildPinnableMap([], emptyIndex).size).toBe(0);
+    expect(buildPinnableMap([], [], null).size).toBe(0);
+    expect(buildPinnableMap([], [], emptyIndex).size).toBe(0);
   });
 
   it("resolves a profile by its normalized value", () => {
