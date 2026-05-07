@@ -1,4 +1,5 @@
 import { ThumbsUp, Lightbulb, HelpCircle, Heart } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { ptBR } from "date-fns/locale";
 import { safeFormatDistanceToNow } from "@/lib/dates";
 import { Card, CardContent } from "@/components/ui/card";
