@@ -352,5 +352,5 @@ export function useTrainingMutations() {
     [user]
   );
 
-  return { enroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview };
+  return { enroll, bulkEnroll, updateProgress, unenroll, upsertTraining, deleteTraining, submitReview };
 }
