@@ -26,6 +26,7 @@ interface AppHeaderProps {
 export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
   const { theme, resolvedTheme, setTheme, highContrast, toggleHighContrast } = useTheme();
   const announce = useAnnounce();
+  const location = useLocation();
   const { setOpen: setShortcutsOpen } = useKeyboardShortcutsDialog();
   const isDark = resolvedTheme === "dark";
 
