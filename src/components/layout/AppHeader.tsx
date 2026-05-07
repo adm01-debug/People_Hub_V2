@@ -32,10 +32,49 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
 
   const handleToggleHighContrast = () => {
     toggleHighContrast();
-    // Use assertive so the state change is announced immediately, matching
-    // the keyboard shortcut and FAB fallback for consistent SR behavior.
     announce(`Alto contraste ${!highContrast ? "ativado" : "desativado"}`, "assertive");
   };
+
+  const getBreadcrumbs = () => {
+    const paths = location.pathname.split("/").filter(Boolean);
+    if (paths.length === 0) return [{ label: "Início", path: "/" }];
+    
+    const breadcrumbs = [{ label: "Início", path: "/" }];
+    let currentPath = "";
+    
+    const labelMap: Record<string, string> = {
+      "avaliacao": "Avaliações",
+      "metas": "Metas",
+      "pdi": "PDI",
+      "one-on-one": "1:1",
+      "feedback": "Feedback",
+      "clima": "Pesquisa de Clima",
+      "treinamentos": "Treinamentos",
+      "agenda": "Agenda",
+      "relatorios": "Relatórios",
+      "desenvolvimento": "Desenvolvimento",
+      "configuracoes": "Configurações",
+      "favoritos": "Favoritos",
+      "status": "Status",
+      "notificacoes": "Notificações",
+      "historico": "Histórico"
+    };
+
+    paths.forEach((p, i) => {
+      currentPath += `/${p}`;
+      // Skip IDs and UUIDs
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p) || /^\d+$/.test(p)) return;
+      
+      breadcrumbs.push({
+        label: labelMap[p] || p.charAt(0).toUpperCase() + p.slice(1),
+        path: currentPath
+      });
+    });
+
+    return breadcrumbs;
+  };
+
+  const breadcrumbs = getBreadcrumbs();
 
   // Strings centralizadas em header-tooltips.ts para facilitar i18n/manutenção.
   const themeLabel = THEME_LABELS[theme as keyof typeof THEME_LABELS] ?? THEME_LABELS.system;
