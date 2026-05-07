@@ -294,9 +294,8 @@ export function PinnedSearchesContent({ hideLayout = false }: { hideLayout?: boo
 
   const atLimit = items.length >= pinnedLimit;
 
-  return (
-    <AppLayout>
-      <div className="space-y-6 animate-fade-in">
+  const content = (
+    <div className="space-y-6 animate-fade-in">
         {/* Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="space-y-1">
