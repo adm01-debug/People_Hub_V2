@@ -417,20 +417,20 @@ export default function Avaliacao() {
 
 function StatCard({ icon: Icon, label, value, tone }: { icon: any; label: string; value: number | string; tone: string }) {
   const toneMap: Record<string, string> = {
-    primary: "bg-primary-light text-primary",
-    success: "bg-success-light text-success",
-    warning: "bg-warning-light text-warning",
-    destructive: "bg-destructive-light text-destructive",
+    primary: "bg-primary/10 text-primary",
+    success: "bg-success/10 text-success",
+    warning: "bg-warning/10 text-warning",
+    destructive: "bg-destructive/10 text-destructive",
   };
   return (
-    <Card className="shadow-card">
+    <Card className="shadow-card hover:shadow-md transition-shadow">
       <CardContent className="p-4 flex items-center gap-4">
-        <div className={`p-2 rounded-lg ${toneMap[tone]}`}>
-          <Icon className="h-5 w-5" />
+        <div className={`p-3 rounded-xl ${toneMap[tone] || "bg-muted text-muted-foreground"}`}>
+          <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-2xl font-bold">{value}</p>
-          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className="text-2xl font-bold tracking-tight">{value}</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
         </div>
       </CardContent>
     </Card>
