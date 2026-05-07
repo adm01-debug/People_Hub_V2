@@ -57,8 +57,8 @@ export function FeedbackCard({
           </div>
           <div className="flex items-center gap-1">
             <PinEmployeeButton employeeName={feedback.to?.full_name} />
-            <Badge variant="outline" className={meta.cls}>
-              <Icon className="h-3 w-3 mr-1" />
+            <Badge variant="outline" className={cn("gap-1.5 px-3 py-1 font-semibold shadow-sm transition-all", meta.cls)}>
+              <Icon className="h-3.5 w-3.5" />
               {meta.label}
             </Badge>
           </div>
