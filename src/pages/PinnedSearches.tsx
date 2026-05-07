@@ -83,7 +83,7 @@ function buildPageNumbers(current: number, total: number): (number | "ellipsis")
   return pages;
 }
 
-export default function PinnedSearches() {
+export function PinnedSearchesContent({ hideLayout = false }: { hideLayout?: boolean }) {
   const { items, unpin, reorder, clear } = usePinnedSearches();
   const { limit: pinnedLimit } = usePinnedLimit();
   const sync = usePinnedSearchesSyncStatus();
