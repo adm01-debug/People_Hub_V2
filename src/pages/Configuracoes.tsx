@@ -117,26 +117,53 @@ export default function Configuracoes() {
                 </CardTitle>
                 <CardDescription>Atualize suas informações pessoais</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid gap-4 md:grid-cols-2">
+              <CardContent className="space-y-6">
+                <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Nome</label>
-                    <Input defaultValue="João Silva" />
+                    <label className="text-sm font-medium">Nome Completo</label>
+                    <Input
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Seu nome"
+                    />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Email</label>
-                    <Input defaultValue="joao.silva@empresa.com" />
+                  <div className="space-y-2 opacity-70">
+                    <label className="text-sm font-medium">Email (vinculado à conta)</label>
+                    <Input value={user?.email ?? ""} disabled className="bg-muted cursor-not-allowed" />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Cargo</label>
-                    <Input defaultValue="Gestor de RH" />
+                    <Input
+                      value={jobTitle}
+                      onChange={(e) => setJobTitle(e.target.value)}
+                      placeholder="Ex: Desenvolvedor Senior"
+                    />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Departamento</label>
-                    <Input defaultValue="Recursos Humanos" />
+                    <Input
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
+                      placeholder="Ex: Engenharia"
+                    />
                   </div>
                 </div>
-                <Button className="gradient-primary">Salvar Alterações</Button>
+                <div className="flex justify-end pt-2">
+                  <Button
+                    onClick={handleSaveProfile}
+                    disabled={savingProfile || !name.trim()}
+                    className="gradient-primary min-w-[140px]"
+                  >
+                    {savingProfile ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Salvando...
+                      </>
+                    ) : (
+                      "Salvar Alterações"
+                    )}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
