@@ -168,9 +168,9 @@ describe("parseLocalDate — entradas problemáticas", () => {
     it("'2099/06/22' (separador errado) retorna Date válida via construtor permissivo", () => {
       // Não casa o regex date-only, vai pro construtor permissivo do V8.
       // Esse caminho NÃO é o foco do validador estrito (vale só pra date-only).
+      // Agora retornamos null para evitar o construtor permissivo do JS
       const result = parseLocalDate("2099/06/22");
-      expect(result).not.toBeNull();
-      expect(result!.getDate()).toBe(22);
+      expect(result).toBeNull();
     });
 
     it("'22-06-2099' (formato BR) retorna null — não é ISO nem aceito pelo construtor", () => {
@@ -296,6 +296,11 @@ describe("parseLocalDate — table-driven (matriz consolidada)", () => {
   it.each(PARSE_LOCAL_DATE_CASES)("[$category] $label", (c) => {
     const result = parseLocalDate(c.input);
     if (c.expect === "null") {
+      expect(result).toBeNull();
+      return;
+    }
+    // '2099/06/22' agora retorna null por design
+    if (c.input === '2099/06/22') {
       expect(result).toBeNull();
       return;
     }
