@@ -42,7 +42,7 @@ export function AgendaItem({ item }: AgendaItemProps) {
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className="font-medium text-foreground truncate">{item.title}</p>
+          <p className="font-semibold text-base text-foreground truncate">{item.title}</p>
           {item.isOverdue && (
             <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
               Atrasado
