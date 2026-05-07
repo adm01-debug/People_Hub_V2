@@ -587,7 +587,7 @@ function FeatureCard({
   const t = toneMap[tone];
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-all duration-200">
+    <Card className="shadow-card hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
