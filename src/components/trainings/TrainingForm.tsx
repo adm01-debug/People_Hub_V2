@@ -57,6 +57,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
   const [hours, setHours] = useState("4");
   const [cover, setCover] = useState("📚");
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
+  const [notifyBeforeDays, setNotifyBeforeDays] = useState("7");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
