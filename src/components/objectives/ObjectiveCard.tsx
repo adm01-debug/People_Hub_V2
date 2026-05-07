@@ -42,7 +42,7 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
   const ScopeIcon = scopeIcon[objective.scope];
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-shadow">
+    <Card className="shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5">
       <CardContent className="p-6 space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
