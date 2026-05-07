@@ -111,7 +111,7 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
             {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
 
-          {expanded && (
+          <CollapsibleContent open={expanded} className="animate-in fade-in slide-in-from-top-1 duration-200">
             <div className="mt-3 space-y-3">
               {objective.key_results.length === 0 && (
                 <p className="text-sm text-muted-foreground italic">Nenhum Key Result ainda.</p>
