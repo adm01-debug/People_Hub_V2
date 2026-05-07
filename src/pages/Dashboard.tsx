@@ -606,23 +606,25 @@ function FeatureCard({
   const t = toneMap[tone];
 
   return (
-    <Card className="shadow-card hover:shadow-lg transition-all duration-200">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className={`p-2 rounded-lg ${t.bg} shrink-0`}>
-              <Icon className={`h-5 w-5 ${t.text}`} />
+    <Card className="group overflow-hidden border-border/40 shadow-card hover:shadow-2xl transition-all duration-500 rounded-[2rem] bg-gradient-to-b from-card to-muted/20">
+      <CardHeader className="pb-4 pt-7 px-7">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className={`p-3.5 rounded-2xl ${t.bg} shadow-sm group-hover:rotate-6 transition-transform duration-500`}>
+              <Icon className={`h-6 w-6 ${t.text}`} />
             </div>
             <div className="min-w-0">
-              <CardTitle className="text-lg leading-tight">{title}</CardTitle>
+              <CardTitle className="text-xl font-bold tracking-tight">{title}</CardTitle>
               {subtitle && (
-                <CardDescription className="truncate">{subtitle}</CardDescription>
+                <CardDescription className="text-sm font-medium text-muted-foreground/70 truncate">
+                  {subtitle}
+                </CardDescription>
               )}
             </div>
           </div>
-          <Button variant="ghost" size="sm" asChild className="shrink-0">
-            <Link to={href} aria-label={`Abrir ${title}`}>
-              Abrir <ArrowRight className="h-4 w-4 ml-1" />
+          <Button variant="secondary" size="sm" asChild className="rounded-full px-5 font-semibold hover:bg-primary hover:text-white transition-all duration-300">
+            <Link to={href}>
+              Explorar
             </Link>
           </Button>
         </div>
