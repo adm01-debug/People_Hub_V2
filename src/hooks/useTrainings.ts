@@ -286,7 +286,7 @@ export function useTrainingMutations() {
         toast.success("Curso atualizado");
         return true;
       }
-      const { error } = await supabase.from("trainings").insert(input);
+      const { error } = await supabase.from("trainings").insert({ ...input, created_by: user?.id });
       if (error) {
         toast.error("Erro ao criar: " + error.message);
         return false;
