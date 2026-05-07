@@ -9,6 +9,7 @@ import { parseLocalDate } from "@/lib/dates";
 interface Props {
   training: TrainingWithEnrollment;
   onEnroll: () => void;
+  onBulkEnroll?: () => void;
   onContinue: () => void;
   onCertificate: () => void;
   onEdit?: () => void;
