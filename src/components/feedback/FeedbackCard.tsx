@@ -35,7 +35,13 @@ export function FeedbackCard({
   const reacted = feedback.reactions.some((r) => r.user_id === user?.id);
 
   return (
-    <Card className="group shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4 border-l-transparent hover:border-l-primary">
+    <Card className={cn(
+      "group shadow-card hover:shadow-lg transition-all hover:-translate-y-0.5 border-l-4",
+      feedback.type === 'praise' ? "hover:border-l-success" :
+      feedback.type === 'constructive' ? "hover:border-l-warning" :
+      feedback.type === 'suggestion' ? "hover:border-l-info" :
+      "hover:border-l-primary"
+    )}>
       <CardContent className="p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
