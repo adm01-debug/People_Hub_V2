@@ -501,21 +501,28 @@ const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function KpiCard(
       ref={ref}
       role="article"
       aria-label={`${label}: ${value}`}
-      className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+      className="group relative overflow-hidden shadow-card border-border/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-500 rounded-3xl"
     >
-      <CardContent className="p-6">
+      <CardContent className="p-7">
         {loading ? (
           <KPISkeleton className="border-0 shadow-none p-0" />
         ) : (
           <>
-            <div className="flex items-center justify-between mb-4">
-              <div className={`p-2 rounded-lg ${t.bg}`}>
-                <Icon className={`h-5 w-5 ${t.text}`} />
+            <div className="flex items-center justify-between mb-6">
+              <div className={`p-3 rounded-2xl ${t.bg} group-hover:scale-110 transition-transform duration-500`}>
+                <Icon className={`h-6 w-6 ${t.text}`} />
+              </div>
+              <div className="h-10 w-10 rounded-full bg-muted/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </div>
             </div>
-            <p className="text-3xl font-bold">{value}</p>
-            <p className="text-sm text-muted-foreground mt-1">{label}</p>
-            <div className="text-xs text-muted-foreground mt-2">{sub}</div>
+            <div className="space-y-1">
+              <p className="text-4xl font-black tracking-tighter text-foreground/90">{value}</p>
+              <p className="text-sm font-semibold text-muted-foreground/80 uppercase tracking-wider">{label}</p>
+            </div>
+            <div className="mt-4 pt-4 border-t border-border/30">
+              <div className="text-sm font-medium">{sub}</div>
+            </div>
           </>
         )}
       </CardContent>
