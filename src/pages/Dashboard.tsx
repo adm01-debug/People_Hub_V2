@@ -629,24 +629,32 @@ function FeatureCard({
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border bg-muted/30 px-3 py-2">
+      <CardContent className="space-y-6 px-7 pb-7">
+        {/* Stats Section with Glass Effect */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="group/stat rounded-2xl border border-border/40 bg-white/40 backdrop-blur-sm p-4 hover:bg-white/80 transition-all duration-300">
             {loading ? (
-              <Skeleton className="h-7 w-12" />
+              <Skeleton className="h-8 w-14" />
             ) : (
-              <p className="text-2xl font-bold leading-tight">{primaryStat.value}</p>
+              <p className="text-3xl font-black tracking-tighter text-foreground group-hover/stat:scale-105 transition-transform duration-300">
+                {primaryStat.value}
+              </p>
             )}
-            <p className="text-xs text-muted-foreground mt-0.5">{primaryStat.label}</p>
+            <p className="text-[0.7rem] font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-70">
+              {primaryStat.label}
+            </p>
           </div>
-          <div className="rounded-lg border bg-muted/30 px-3 py-2">
+          <div className="group/stat rounded-2xl border border-border/40 bg-white/40 backdrop-blur-sm p-4 hover:bg-white/80 transition-all duration-300">
             {loading ? (
-              <Skeleton className="h-7 w-12" />
+              <Skeleton className="h-8 w-14" />
             ) : (
-              <p className="text-2xl font-bold leading-tight">{secondaryStat.value}</p>
+              <p className="text-3xl font-black tracking-tighter text-foreground group-hover/stat:scale-105 transition-transform duration-300">
+                {secondaryStat.value}
+              </p>
             )}
-            <p className="text-xs text-muted-foreground mt-0.5">{secondaryStat.label}</p>
+            <p className="text-[0.7rem] font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-70">
+              {secondaryStat.label}
+            </p>
           </div>
         </div>
 
