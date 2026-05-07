@@ -305,10 +305,10 @@ export default function Avaliacao() {
                     {isAdmin && (
                       <div className="flex items-center gap-2">
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
                           onClick={() => setGenerateCycleId(c.id)}
-                          className="h-8 gap-1.5"
+                          className="h-8 gap-1.5 shadow-sm hover:bg-primary hover:text-primary-foreground transition-all"
                         >
                           <Plus className="h-3.5 w-3.5" /> Gerar avaliações
                         </Button>
@@ -317,6 +317,7 @@ export default function Avaliacao() {
                           size="icon"
                           onClick={() => setEditingCycleId(c.id)}
                           aria-label="Editar ciclo"
+                          className="h-8 w-8"
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -326,7 +327,7 @@ export default function Avaliacao() {
                           onClick={() => {
                             if (confirm(`Excluir o ciclo "${c.name}"?`)) deleteCycle(c.id);
                           }}
-                          className="text-destructive"
+                          className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                           aria-label="Excluir ciclo"
                         >
                           <Trash2 className="h-4 w-4" />
