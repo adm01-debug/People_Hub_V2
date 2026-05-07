@@ -107,8 +107,39 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         </Button>
       )}
 
+      {/* Breadcrumbs - Desktop only */}
+      <nav aria-label="Navegação estrutural" className="hidden md:flex items-center gap-1.5 ml-2 mr-4">
+        {breadcrumbs.map((bc, i) => (
+          <div key={bc.path} className="flex items-center gap-1.5">
+            {i === 0 ? (
+              <Link
+                to={bc.path}
+                className="text-muted-foreground hover:text-primary transition-colors p-1 rounded-md hover:bg-muted"
+                aria-label="Ir para o início"
+              >
+                <Home className="h-3.5 w-3.5" />
+              </Link>
+            ) : (
+              <Link
+                to={bc.path}
+                className={cn(
+                  "text-xs font-medium transition-colors hover:text-primary px-1.5 py-0.5 rounded-md hover:bg-muted",
+                  i === breadcrumbs.length - 1 ? "text-foreground cursor-default hover:bg-transparent pointer-events-none" : "text-muted-foreground"
+                )}
+                aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
+              >
+                {bc.label}
+              </Link>
+            )}
+            {i < breadcrumbs.length - 1 && (
+              <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
+            )}
+          </div>
+        ))}
+      </nav>
+
       {/* Global search — grows to fill, collapses to icon on mobile */}
-      <div className="flex-1 flex justify-start md:justify-center">
+      <div className="flex-1 flex justify-start md:justify-end lg:justify-center">
         <GlobalSearch />
       </div>
 
