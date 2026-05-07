@@ -83,9 +83,39 @@ export function useEvaluationMutations() {
     []
   );
 
+  const bulkCreateEvaluations = useCallback(
+    async (
+      evaluations: Array<{
+        cycle_id: string;
+        evaluator_id: string;
+        evaluee_id: string;
+        type: "self" | "peer" | "manager" | "subordinate";
+      }>
+    ) => {
+      const { data, error } = await supabase
+        .from("evaluations")
+        .insert(
+          evaluations.map((e) => ({
+            ...e,
+            status: "pending",
+          }))
+        )
+        .select();
+
+      if (error) {
+        toast.error("Erro ao criar avaliações em massa: " + error.message);
+        return null;
+      }
+      toast.success(`${evaluations.length} avaliações geradas com sucesso!`);
+      return data;
+    },
+    []
+  );
+
   return {
     upsertCycle,
     deleteCycle,
     createEvaluation,
+    bulkCreateEvaluations,
   };
 }
