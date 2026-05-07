@@ -73,13 +73,25 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
-      <div className="space-y-6 animate-fade-in">
-        {/* Header */}
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">
-            Visão geral da sua jornada — dados em tempo real.
-          </p>
+      <div className="space-y-10 animate-fade-in pb-10">
+        {/* Premium Header Section */}
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between border-b pb-8 border-border/40">
+          <div className="space-y-1">
+            <h1 className="text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground via-foreground/90 to-foreground/70 sm:text-5xl">
+              Dashboard
+            </h1>
+            <p className="text-lg text-muted-foreground/80 font-medium">
+              Acompanhe sua evolução e próximos passos.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" className="rounded-full px-6 hover:bg-primary-light hover:text-primary transition-all duration-300">
+              Personalizar
+            </Button>
+            <Button className="rounded-full px-6 shadow-glow hover:scale-105 transition-transform duration-300">
+              Novo Objetivo
+            </Button>
+          </div>
         </div>
 
         {/* Pinned shortcuts (Cmd+K) */}
