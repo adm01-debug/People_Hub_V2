@@ -82,6 +82,12 @@ function studentMessage(marker: Marker, title: string, dueIso: string): string {
       return `O curso "${title}" vence hoje (${due}). Conclua antes do fim do dia.`;
     case "D+7":
       return `O curso "${title}" venceu há 7 dias (${due}) e ainda não foi concluído.`;
+    default:
+      if (marker.startsWith("D-")) {
+        const days = marker.slice(2);
+        return `O curso "${title}" tem prazo em ${due} (em ${days} dias).`;
+      }
+      return `Lembrete: O curso "${title}" tem prazo em ${due}.`;
   }
 }
 
