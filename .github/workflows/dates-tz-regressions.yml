@@ -1,0 +1,29 @@
+name: Dates TZ Regressions
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-tz:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        timezone: [ "UTC", "America/Sao_Paulo", "Asia/Tokyo", "Pacific/Kiritimati" ]
+    name: Tests in ${{ matrix.timezone }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm install
+      - name: Run date tests
+        env:
+          TZ: ${{ matrix.timezone }}
+        run: npx vitest run src/lib/__tests__/dates.test.ts src/lib/__tests__/dates-db-bridge.test.ts src/lib/__tests__/toLocalDateString.test.ts src/lib/__tests__/safeFormatDistanceToNow.test.ts src/lib/__tests__/formatLocalDateBR.test.ts src/lib/__tests__/parseLocalDate.test.ts
