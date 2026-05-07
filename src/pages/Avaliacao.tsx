@@ -75,9 +75,10 @@ export default function Avaliacao() {
   const { user, hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const { cycles, competencies, evaluations, loading } = useEvaluationsList();
-  const { upsertCycle, deleteCycle } = useEvaluationMutations();
+  const { upsertCycle, deleteCycle, bulkCreateEvaluations } = useEvaluationMutations();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingCycleId, setEditingCycleId] = useState<string | null>(null);
+  const [generateCycleId, setGenerateCycleId] = useState<string | null>(null);
   const [createCycleOpen, setCreateCycleOpen] = useState(false);
 
   const activeCycle = cycles.find((c) => c.status === "active");
