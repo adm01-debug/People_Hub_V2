@@ -15,6 +15,7 @@ interface Props {
   onEdit?: () => void;
   onDelete?: () => void;
   isAdmin?: boolean;
+  className?: string;
 }
 
 const typeLabel: Record<string, string> = {
