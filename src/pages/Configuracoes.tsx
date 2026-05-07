@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   User,
@@ -5,13 +6,17 @@ import {
   Building,
   Eye,
   Shield,
+  Loader2,
 } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
+import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { AuditLogTab } from "@/components/audit/AuditLogTab";
@@ -23,16 +28,54 @@ import { JobHistoryView } from "@/components/audit/JobHistoryView";
 import { CleanupDiagnosticsView } from "@/components/audit/CleanupDiagnosticsView";
 import { SurveyDateDiagnosticsView } from "@/components/audit/SurveyDateDiagnosticsView";
 
-const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit"]);
+import PinnedSearches, { PinnedSearchesContent } from "./PinnedSearches";
+
+const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos"]);
 
 export default function Configuracoes() {
   const { highContrast, toggleHighContrast } = useTheme();
-  const { hasRole } = useAuth();
-  const isAdmin = hasRole("admin");
+  const { user, profile, roles, refreshProfile } = useAuth();
+  const isAdmin = roles.includes("admin");
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
   const initialTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "profile";
   const auditView = searchParams.get("view") ?? "runs";
+
+  const [name, setName] = useState("");
+  const [department, setDepartment] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+      setName(profile.full_name ?? "");
+      setDepartment(profile.department ?? "");
+      setJobTitle(profile.job_title ?? "");
+    }
+  }, [profile]);
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    setSavingProfile(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          full_name: name,
+          department,
+          job_title: jobTitle,
+        })
+        .eq("id", user.id);
+
+      if (error) throw error;
+      await refreshProfile();
+      toast.success("Perfil atualizado com sucesso!");
+    } catch (error: any) {
+      toast.error("Erro ao atualizar perfil: " + error.message);
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   const handleTabChange = (value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -49,14 +92,15 @@ export default function Configuracoes() {
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
-        <div>
+        <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold tracking-tight">Configurações</h1>
-          <p className="text-muted-foreground">Gerencie as configurações do sistema</p>
+          <p className="text-muted-foreground">Gerencie seu perfil, preferências e diagnóstico do sistema</p>
         </div>
 
         <Tabs value={initialTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="bg-muted/50">
+          <TabsList className="bg-muted/50 overflow-x-auto flex-nowrap w-full justify-start md:justify-center">
             <TabsTrigger value="profile">Perfil</TabsTrigger>
+            <TabsTrigger value="favoritos">Favoritos</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="accessibility">Acessibilidade</TabsTrigger>
             <TabsTrigger value="organization">Organização</TabsTrigger>
@@ -68,6 +112,10 @@ export default function Configuracoes() {
             )}
           </TabsList>
 
+          <TabsContent value="favoritos">
+            <PinnedSearchesContent hideLayout />
+          </TabsContent>
+
           <TabsContent value="profile">
             <Card className="shadow-card">
               <CardHeader>
@@ -77,26 +125,53 @@ export default function Configuracoes() {
                 </CardTitle>
                 <CardDescription>Atualize suas informações pessoais</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid gap-4 md:grid-cols-2">
+              <CardContent className="space-y-6">
+                <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Nome</label>
-                    <Input defaultValue="João Silva" />
+                    <label className="text-sm font-medium">Nome Completo</label>
+                    <Input
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Seu nome"
+                    />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Email</label>
-                    <Input defaultValue="joao.silva@empresa.com" />
+                  <div className="space-y-2 opacity-70">
+                    <label className="text-sm font-medium">Email (vinculado à conta)</label>
+                    <Input value={user?.email ?? ""} disabled className="bg-muted cursor-not-allowed" />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Cargo</label>
-                    <Input defaultValue="Gestor de RH" />
+                    <Input
+                      value={jobTitle}
+                      onChange={(e) => setJobTitle(e.target.value)}
+                      placeholder="Ex: Desenvolvedor Senior"
+                    />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Departamento</label>
-                    <Input defaultValue="Recursos Humanos" />
+                    <Input
+                      value={department}
+                      onChange={(e) => setDepartment(e.target.value)}
+                      placeholder="Ex: Engenharia"
+                    />
                   </div>
                 </div>
-                <Button className="gradient-primary">Salvar Alterações</Button>
+                <div className="flex justify-end pt-2">
+                  <Button
+                    onClick={handleSaveProfile}
+                    disabled={savingProfile || !name.trim()}
+                    className="gradient-primary min-w-[140px]"
+                  >
+                    {savingProfile ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Salvando...
+                      </>
+                    ) : (
+                      "Salvar Alterações"
+                    )}
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
@@ -117,10 +192,10 @@ export default function Configuracoes() {
                   { label: "Lembretes de 1:1", desc: "Lembrar sobre reuniões agendadas" },
                   { label: "Prazos de PDI", desc: "Alertar sobre prazos próximos" },
                 ].map((item) => (
-                  <div key={item.label} className="flex items-center justify-between p-3 rounded-lg border">
-                    <div>
-                      <p className="font-medium">{item.label}</p>
-                      <p className="text-sm text-muted-foreground">{item.desc}</p>
+                  <div key={item.label} className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-muted/5 transition-all">
+                    <div className="space-y-0.5">
+                      <p className="font-medium text-sm">{item.label}</p>
+                      <p className="text-xs text-muted-foreground">{item.desc}</p>
                     </div>
                     <Switch defaultChecked />
                   </div>
@@ -141,17 +216,23 @@ export default function Configuracoes() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-start justify-between gap-4 p-4 rounded-lg border">
+                <div className="flex items-start justify-between gap-4 p-4 rounded-lg border bg-card hover:bg-muted/5 transition-all">
                   <div className="space-y-1">
-                    <p className="font-medium">Modo de alto contraste</p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="font-medium text-sm">Modo de alto contraste</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       Aplica cores com contraste AAA (7:1) em todos os textos para melhor
                       legibilidade. Pode ser combinado com o tema claro ou escuro. Atalho:{" "}
-                      <kbd className="px-1.5 py-0.5 rounded border bg-muted text-xs font-mono">Alt+Shift+H</kbd>.
+                      <kbd className="px-1.5 py-0.5 rounded border bg-muted text-[10px] font-mono">Alt+Shift+H</kbd>.
                     </p>
-                    <p className="text-xs text-muted-foreground pt-1">
-                      Estado atual: <span className="font-medium text-foreground">{highContrast ? "Ativado" : "Desativado"}</span>
-                    </p>
+                    <div className="flex items-center gap-1.5 pt-2">
+                      <div className={cn(
+                        "h-2 w-2 rounded-full",
+                        highContrast ? "bg-success" : "bg-muted-foreground/30"
+                      )} />
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        {highContrast ? "Ativado" : "Desativado"}
+                      </p>
+                    </div>
                   </div>
                   <Switch
                     checked={highContrast}
@@ -170,14 +251,21 @@ export default function Configuracoes() {
                   <Building className="h-5 w-5" />
                   Organização
                 </CardTitle>
-                <CardDescription>Configurações da organização</CardDescription>
+                <CardDescription>Configurações globais da organização (apenas administradores)</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-6">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Nome da Empresa</label>
-                  <Input defaultValue="Empresa LTDA" />
+                  <Input defaultValue="Empresa LTDA" disabled={!isAdmin} className={!isAdmin ? "bg-muted cursor-not-allowed" : ""} />
                 </div>
-                <Button className="gradient-primary">Salvar</Button>
+                {isAdmin && (
+                  <div className="flex justify-end">
+                    <Button className="gradient-primary" onClick={() => toast.info("Configuração de organização em breve!")}>Salvar Organização</Button>
+                  </div>
+                )}
+                {!isAdmin && (
+                  <p className="text-xs text-muted-foreground italic">Somente administradores podem alterar os dados da organização.</p>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

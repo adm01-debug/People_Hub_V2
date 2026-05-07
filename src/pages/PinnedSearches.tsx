@@ -83,7 +83,7 @@ function buildPageNumbers(current: number, total: number): (number | "ellipsis")
   return pages;
 }
 
-export default function PinnedSearches() {
+export function PinnedSearchesContent({ hideLayout = false }: { hideLayout?: boolean }) {
   const { items, unpin, reorder, clear } = usePinnedSearches();
   const { limit: pinnedLimit } = usePinnedLimit();
   const sync = usePinnedSearchesSyncStatus();
@@ -294,9 +294,8 @@ export default function PinnedSearches() {
 
   const atLimit = items.length >= pinnedLimit;
 
-  return (
-    <AppLayout>
-      <div className="space-y-6 animate-fade-in">
+  const content = (
+    <div className="space-y-6 animate-fade-in">
         {/* Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="space-y-1">
@@ -584,6 +583,12 @@ export default function PinnedSearches() {
 
         <RemovalHistoryPanel onRestoreAnnounce={(msg) => announce(msg)} />
       </div>
-    </AppLayout>
   );
+
+  if (hideLayout) return content;
+  return <AppLayout>{content}</AppLayout>;
+}
+
+export default function PinnedSearches() {
+  return <PinnedSearchesContent />;
 }
