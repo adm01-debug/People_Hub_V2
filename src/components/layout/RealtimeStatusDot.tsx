@@ -34,6 +34,8 @@ function formatChannel(c: RealtimeChannelStatus): string {
   return `${c.name}: ${reason}${attempts}${err}`;
 }
 
+import { Link } from "react-router-dom";
+
 export function RealtimeStatusDot() {
   const status = useRealtimeStatus();
   const [channels, setChannels] = useState<RealtimeChannelStatus[]>(() =>
@@ -81,12 +83,13 @@ export function RealtimeStatusDot() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span
-          className="inline-flex items-center gap-1.5 shrink-0"
+        <Link
+          to="/status"
+          className="inline-flex items-center gap-1.5 shrink-0 hover:opacity-80 transition-opacity"
           aria-label={
             showAttempts
-              ? `Conexão realtime: ${label} (tentativa ${maxAttempts}/${maxAttemptsCap})`
-              : `Conexão realtime: ${label}`
+              ? `Conexão realtime: ${label} (tentativa ${maxAttempts}/${maxAttemptsCap}). Clique para ver detalhes.`
+              : `Conexão realtime: ${label}. Clique para ver detalhes.`
           }
           role="status"
         >
@@ -106,7 +109,7 @@ export function RealtimeStatusDot() {
               {maxAttempts}/{maxAttemptsCap}
             </span>
           )}
-        </span>
+        </Link>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="max-w-sm">
         <p className="font-medium">{label}</p>
