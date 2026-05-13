@@ -118,7 +118,13 @@ export function useObjectiveMutations() {
     const { error: updErr } = await supabase
       .from("key_results")
       .update({ current_value: input.new_value })
-      .eq("id", input.kr_id);
+      .eq("id", input.kr_id)
+      .eq("version", input.version);
+    if (updErr) {
+      toast({ title: "Conflito de edição", description: "Este Key Result foi alterado por outra pessoa.", variant: "destructive" });
+      announceError("Erro ao atualizar progresso");
+      return;
+    }
     if (updErr) {
       toast({ title: "Erro ao atualizar progresso", description: updErr.message, variant: "destructive" });
       announceError("Erro ao atualizar progresso");
