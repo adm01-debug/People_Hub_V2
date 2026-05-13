@@ -5,6 +5,8 @@ import { z } from "zod";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { NativeSelect } from "@/components/ui/native-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Plus } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -165,7 +167,7 @@ export function OneOnOneForm({ reports, onSubmit, defaultReportId, defaultDate, 
                   <FormControl>
                     <NativeSelect
                       value={String(field.value)}
-                      onValueChange={(v) => field.onChange(Number(v))}
+                      onValueChange={(v: string) => field.onChange(Number(v))}
                       options={durationOptions}
                     />
                   </FormControl>
