@@ -20,6 +20,13 @@ const FIELD_LABELS: Record<string, string> = {
   created_at: "Criado em",
   updated_at: "Atualizado em",
   id: "ID",
+  title: "Título",
+  progress: "Progresso",
+  status: "Status",
+  description: "Descrição",
+  period: "Período",
+  owner_id: "Responsável",
+  company_id: "Empresa",
 };
 
 export function getFieldLabel(key: string): string {
