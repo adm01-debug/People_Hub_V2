@@ -10,6 +10,7 @@ export type KeyResult = {
   current_value: number;
   target_value: number;
   progress: number;
+  version: number;
 };
 
 export type Objective = {
