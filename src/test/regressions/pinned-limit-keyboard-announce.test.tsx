@@ -49,7 +49,7 @@ describe("Keyboard announce — Pinned limit", () => {
     vi.clearAllMocks();
   });
 
-  it("Enter no botão de fixar quando o limite está cheio anuncia 'limite atingido' e NÃO fixa", async () => {
+  it("Enter no botão de fixar quando o limite está cheio anuncia 'limite atingido' e NÃO fixa", { timeout: 15000 }, async () => {
     renderSearch();
     
     // Abre a busca

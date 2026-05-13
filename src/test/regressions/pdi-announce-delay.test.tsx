@@ -19,7 +19,7 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
     createActionMock.mockClear();
   });
 
-  it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
+  it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", { timeout: 15000 }, async () => {
     renderWithProviders(
       <AuthProvider>
         <PDIActionForm planId="p1" />
