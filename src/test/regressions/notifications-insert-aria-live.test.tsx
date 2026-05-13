@@ -10,7 +10,7 @@
 import "../mocks/auth";
 import "../mocks/supabase";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import { ReactNode } from "react";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import { useNotifications } from "@/hooks/useNotifications";

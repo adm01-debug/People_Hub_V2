@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
+import type { RecentItem } from "@/hooks/useRecentSearches";
 import { setPinnedStateDirect, subscribePinnedDiff } from "@/hooks/usePinnedSearches";
 
 export type PinnedUndoEntry =

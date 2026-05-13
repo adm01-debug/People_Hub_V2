@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "@/test/mocks/supabase";
 import { supabaseMock } from "@/test/mocks/supabase";
 
-let authStateCb: ((event: string, session: unknown) => void) | null = null;
+
 
 function setupSupabaseMock(opts: { userId?: string | null } = {}) {
   const userId = opts.userId === undefined ? "user-pagehide" : opts.userId;
