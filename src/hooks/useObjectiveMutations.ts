@@ -125,11 +125,6 @@ export function useObjectiveMutations() {
       announceError("Erro ao atualizar progresso");
       return;
     }
-    if (updErr) {
-      toast({ title: "Erro ao atualizar progresso", description: updErr.message, variant: "destructive" });
-      announceError("Erro ao atualizar progresso");
-      return;
-    }
     toast({ title: "Progresso atualizado!" });
     announceSuccess("Progresso do Key Result atualizado");
   };
