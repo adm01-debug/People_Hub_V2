@@ -6,6 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import { NotificationsBell } from "@/components/notifications/NotificationsBell";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 type OnChange = (payload: { new?: Record<string, unknown> }) => void;
@@ -32,9 +33,11 @@ function renderTree() {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter future={ROUTER_FUTURE_FLAGS}>
-        <LiveAnnouncer>
-          <NotificationsBell />
-        </LiveAnnouncer>
+        <TooltipProvider>
+          <LiveAnnouncer>
+            <NotificationsBell />
+          </LiveAnnouncer>
+        </TooltipProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
