@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import { TrainingCard } from "@/components/training/TrainingCard";
+import { TrainingCard } from "@/components/trainings/TrainingCard";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 
 describe("Treinamento announces — delay de 120ms (sucesso)", () => {

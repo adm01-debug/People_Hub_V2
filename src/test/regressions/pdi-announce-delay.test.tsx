@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import { PdiForm } from "@/components/development/pdi/PdiForm";
+import { PDIActionForm } from "@/components/pdi/PDIActionForm";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 
 describe("PDI announces — delay de 120ms (sucesso)", () => {
@@ -10,7 +10,7 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
 
   it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
     const onSubmit = vi.fn().mockResolvedValue({});
-    renderWithProviders(<PdiForm open={true} onOpenChange={() => {}} onSubmit={onSubmit} />);
+    renderWithProviders(<PDIActionForm open={true} onOpenChange={() => {}} onSubmit={onSubmit} />);
 
     const btn = await screen.findByRole("button", { name: /criar ação/i });
     

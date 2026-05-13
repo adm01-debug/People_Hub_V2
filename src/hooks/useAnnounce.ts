@@ -115,3 +115,15 @@ export function useAnnounceSuccess(): AnnounceSuccessFn {
   const ctx = useContext(LiveAnnouncerContext);
   return ctx?.announceSuccess ?? noopSuccess;
 }
+
+/**
+ * useLiveAnnouncer — returns the full context for specialized needs (like testing all announce types).
+ */
+export function useLiveAnnouncer() {
+  const context = useContext(LiveAnnouncerContext);
+  if (!context) {
+    throw new Error("useLiveAnnouncer must be used within LiveAnnouncer");
+  }
+  return context;
+}
+
