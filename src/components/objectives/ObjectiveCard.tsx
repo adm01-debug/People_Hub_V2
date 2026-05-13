@@ -128,9 +128,9 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                         {Number(kr.current_value)} / {Number(kr.target_value)} {kr.metric === "percent" ? "%" : kr.metric === "currency" ? "R$" : ""}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold w-12 text-right">{Math.round(Number(kr.progress))}%</span>
+                    <span className="text-sm font-semibold w-12 text-right">{Math.round(computeKRProgress(kr))}%</span>
                   </div>
-                  <Progress value={Number(kr.progress)} className="h-1.5" />
+                  <Progress value={computeKRProgress(kr)} className="h-1.5" />
                   {isOwner && (
                     <div className="flex gap-2 pt-1">
                       <KRProgressDialog
