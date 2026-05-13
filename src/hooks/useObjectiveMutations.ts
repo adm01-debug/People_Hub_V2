@@ -99,6 +99,7 @@ export function useObjectiveMutations() {
     kr_id: string;
     previous_value: number;
     new_value: number;
+    version: number;
     comment?: string;
   }) => {
     if (!user) return;
