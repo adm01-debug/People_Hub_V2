@@ -5,9 +5,13 @@ import { supabaseMock } from "@/test/mocks/supabase";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 import { AuditLogTab } from "@/components/audit/AuditLogTab";
 
-vi.mock("@/hooks/useAuth", () => ({
-  useAuth: () => ({ hasRole: (r: string) => r === "admin", user: { id: "u1" } }),
-}));
+vi.mock("@/hooks/useAuth", async (importOriginal) => {
+  const actual = await importOriginal() as any;
+  return {
+    ...actual,
+    useAuth: () => ({ hasRole: (r: string) => r === "admin", user: { id: "u1" } }),
+  };
+});
 
 function makeRows(n: number, total: number) {
   return Array.from({ length: n }, (_, i) => ({
