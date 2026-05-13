@@ -1,27 +1,21 @@
-import { useEffect, useState, lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  User,
-  Bell,
-  Building,
-  Eye,
-  Shield,
-  Loader2,
-} from "lucide-react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
+import { Shield, SkeletonText } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
-import { cn } from "@/lib/utils";
-import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
-// Lazy loading audit components
+// Feature Tabs
+import { ProfileTab } from "@/components/configuracoes/ProfileTab";
+import { FavoritesTab } from "@/components/configuracoes/FavoritesTab";
+import { NotificationsTab } from "@/components/configuracoes/NotificationsTab";
+import { AccessibilityTab } from "@/components/configuracoes/AccessibilityTab";
+import { OrganizationTab } from "@/components/configuracoes/OrganizationTab";
+
+// Audit Tabs (Lazy)
 const AuditLogTab = lazy(() => import("@/components/audit/AuditLogTab").then(m => ({ default: m.AuditLogTab })));
 const SecurityAlertSettingsCard = lazy(() => import("@/components/audit/SecurityAlertSettingsCard").then(m => ({ default: m.SecurityAlertSettingsCard })));
 const RateLimitHitsTab = lazy(() => import("@/components/audit/RateLimitHitsTab").then(m => ({ default: m.RateLimitHitsTab })));
@@ -31,54 +25,17 @@ const JobHistoryView = lazy(() => import("@/components/audit/JobHistoryView").th
 const CleanupDiagnosticsView = lazy(() => import("@/components/audit/CleanupDiagnosticsView").then(m => ({ default: m.CleanupDiagnosticsView })));
 const SurveyDateDiagnosticsView = lazy(() => import("@/components/audit/SurveyDateDiagnosticsView").then(m => ({ default: m.SurveyDateDiagnosticsView })));
 
-import { PinnedSearchesContent } from "./PinnedSearches";
 
 const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos"]);
 
 export default function Configuracoes() {
-  const { highContrast, toggleHighContrast } = useTheme();
-  const { user, profile, roles, refreshProfile } = useAuth();
+  const { roles } = useAuth();
   const isAdmin = roles.includes("admin");
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
   const initialTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "profile";
   const auditView = searchParams.get("view") ?? "runs";
 
-  const [name, setName] = useState("");
-  const [department, setDepartment] = useState("");
-  const [jobTitle, setJobTitle] = useState("");
-  const [savingProfile, setSavingProfile] = useState(false);
-
-  useEffect(() => {
-    if (profile) {
-      setName(profile.full_name ?? "");
-      setDepartment(profile.department ?? "");
-      setJobTitle(profile.job_title ?? "");
-    }
-  }, [profile]);
-
-  const handleSaveProfile = async () => {
-    if (!user) return;
-    setSavingProfile(true);
-    try {
-      const { error } = await supabase
-        .from("profiles")
-        .update({
-          full_name: name,
-          department,
-          job_title: jobTitle,
-        })
-        .eq("id", user.id);
-
-      if (error) throw error;
-      await refreshProfile();
-      toast.success("Perfil atualizado com sucesso!");
-    } catch (error: any) {
-      toast.error("Erro ao atualizar perfil: " + error.message);
-    } finally {
-      setSavingProfile(false);
-    }
-  };
 
   const handleTabChange = (value: string) => {
     const next = new URLSearchParams(searchParams);
