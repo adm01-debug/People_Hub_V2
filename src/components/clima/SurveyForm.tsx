@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { dateFromDb, dateToDb } from "@/lib/dates";
 import { compareSurveyDates } from "@/lib/surveyDates";
 import { logger } from "@/lib/logger";
@@ -9,6 +12,20 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+
+const surveyFormSchema = z.object({
+  name: z.string().min(3, "O título deve ter pelo menos 3 caracteres"),
+  description: z.string().optional(),
+  start_date: z.date({ required_error: "Data de início é obrigatória" }),
+  end_date: z.date({ required_error: "Data de término é obrigatória" }),
+  is_anonymous: z.boolean().default(true),
+}).refine((data) => data.end_date >= data.start_date, {
+  message: "A data de término deve ser igual ou posterior ao início.",
+  path: ["end_date"],
+});
+
+type SurveyFormValues = z.infer<typeof surveyFormSchema>;
 
 interface SurveySeed {
   id: string;
@@ -22,14 +39,6 @@ interface SurveySeed {
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  /**
-   * Quando presente, o formulário entra em modo "edição": prefilla os
-   * campos com a pesquisa salva e roda `compareSurveyDates` no abrir
-   * pra detectar drift de fuso entre o que está no banco e o que o
-   * `parseLocalDate`/`toLocalDateString` recalculam. Drift é logado via
-   * `logger.warn` (sem bloquear o usuário) e fica visível no console
-   * pra investigação.
-   */
   survey?: SurveySeed | null;
   onSubmit: (data: {
     name: string;
@@ -52,40 +61,37 @@ interface Props {
 
 export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: Props) {
   const isEdit = !!survey;
-  const today = new Date();
-  const in30 = new Date(Date.now() + 30 * 86400000);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [startDate, setStartDate] = useState<Date | undefined>(today);
-  const [endDate, setEndDate] = useState<Date | undefined>(in30);
-  const [isAnon, setIsAnon] = useState(true);
   const [saving, setSaving] = useState(false);
-  // Marca quando o seed do banco trouxe data calendarialmente inválida
-  // (ex.: corrupção/migração). parseLocalDate retorna null nesses casos;
-  // a UI bloqueia o submit até o usuário escolher uma data válida.
   const [seedInvalid, setSeedInvalid] = useState<{ start: boolean; end: boolean }>({
     start: false,
     end: false,
   });
 
-  // Carrega o seed quando abrir em modo edição. Roda a checagem de drift
-  // de datas (silenciosa: só logger.warn) imediatamente após o parse —
-  // antes do usuário interagir — pra capturar regressões em
-  // parseLocalDate/toLocalDateString sem assustar o usuário.
+  const form = useForm<SurveyFormValues>({
+    resolver: zodResolver(surveyFormSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      start_date: new Date(),
+      end_date: new Date(Date.now() + 30 * 86400000),
+      is_anonymous: true,
+    },
+  });
+
   useEffect(() => {
     if (!open) return;
     if (survey) {
-      setName(survey.name ?? "");
-      setDescription(survey.description ?? "");
-      // Carga única via dateFromDb — garante que a string YYYY-MM-DD do
-      // Postgres vire um Date local à meia-noite, sem shift de fuso.
-      // dateFromDb retorna undefined quando parseLocalDate rejeita a
-      // string (ex.: "2099-02-30", "2024-02-29" não-bissexto).
       const parsedStart = dateFromDb(survey.start_date);
       const parsedEnd = dateFromDb(survey.end_date);
-      setStartDate(parsedStart);
-      setEndDate(parsedEnd);
-      setIsAnon(!!survey.is_anonymous);
+      
+      form.reset({
+        name: survey.name ?? "",
+        description: survey.description ?? "",
+        start_date: parsedStart || new Date(),
+        end_date: parsedEnd || new Date(Date.now() + 30 * 86400000),
+        is_anonymous: !!survey.is_anonymous,
+      });
+
       setSeedInvalid({
         start: !!survey.start_date && !parsedStart,
         end: !!survey.end_date && !parsedEnd,
@@ -96,56 +102,36 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
         { startDate: parsedStart, endDate: parsedEnd },
       );
       if (!validation.ok) {
-        logger.warn(
-          "[clima] survey date drift on edit open — round-trip não bateu",
-          {
-            surveyId: survey.id,
-            diffs: validation.diffs,
-          },
-        );
+        logger.warn("[clima] survey date drift on edit open", { surveyId: survey.id, diffs: validation.diffs });
       }
     } else {
-      // Modo criação: zera o estado.
-      setName("");
-      setDescription("");
-      setStartDate(today);
-      setEndDate(in30);
-      setIsAnon(true);
+      form.reset({
+        name: "",
+        description: "",
+        start_date: new Date(),
+        end_date: new Date(Date.now() + 30 * 86400000),
+        is_anonymous: true,
+      });
       setSeedInvalid({ start: false, end: false });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, survey?.id]);
+  }, [open, survey, form]);
 
-  const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
-  // Qualquer data ausente OU seed corrompido bloqueia o submit. Mantemos
-  // os dois sinais separados pra UI poder mostrar mensagens distintas
-  // (range inválido vs. data corrompida vinda do banco).
-  const startInvalid = seedInvalid.start || !startDate;
-  const endInvalid = seedInvalid.end || !endDate;
-  const formInvalid = startInvalid || endInvalid || dateRangeInvalid;
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || formInvalid) return;
+  const handleSubmit = async (values: SurveyFormValues) => {
     setSaving(true);
-    // Save via dateToDb — única conversão Date → string YYYY-MM-DD,
-    // ancorada no dia LOCAL do usuário (mesmo helper usado em todo o app).
     const payload = {
-      name: name.trim(),
-      description: description.trim() || undefined,
-      start_date: dateToDb(startDate)!,
-      end_date: dateToDb(endDate)!,
-      is_anonymous: isAnon,
+      name: values.name.trim(),
+      description: values.description?.trim() || undefined,
+      start_date: dateToDb(values.start_date)!,
+      end_date: dateToDb(values.end_date)!,
+      is_anonymous: values.is_anonymous,
     };
+
     const res = isEdit && survey && onUpdate
       ? await onUpdate(survey.id, payload)
       : await onSubmit(payload);
+    
     setSaving(false);
     if (res) {
-      if (!isEdit) {
-        setName("");
-        setDescription("");
-      }
       onOpenChange(false);
     }
   };
@@ -161,74 +147,110 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
               : "Crie um rascunho. Adicione perguntas e ative quando estiver pronto."}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Nome</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Pesquisa de Clima Q1 2026" required />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="desc">Descrição</Label>
-            <Textarea id="desc" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contexto e objetivos da pesquisa" rows={3} />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="start">Início</Label>
-              <DatePicker
-                id="start"
-                value={startDate}
-                onChange={(d) => {
-                  setStartDate(d);
-                  if (seedInvalid.start) setSeedInvalid((s) => ({ ...s, start: false }));
-                }}
-                placeholder="Data de início"
-                aria-invalid={seedInvalid.start}
-                aria-describedby={seedInvalid.start ? "survey-start-error" : undefined}
-              />
-              {seedInvalid.start && (
-                <p id="survey-start-error" role="alert" className="text-xs text-destructive">
-                  Data de início inválida no banco. Selecione uma nova data para continuar.
-                </p>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Pesquisa de Clima Q1 2026" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
               )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="end">Término</Label>
-              <DatePicker
-                id="end"
-                value={endDate}
-                onChange={(d) => {
-                  setEndDate(d);
-                  if (seedInvalid.end) setSeedInvalid((s) => ({ ...s, end: false }));
-                }}
-                placeholder="Data de término"
-                disabledDates={startDate ? (d) => d < startDate : undefined}
-                aria-invalid={dateRangeInvalid || seedInvalid.end}
-                aria-describedby={(seedInvalid.end || dateRangeInvalid) ? "survey-end-error" : undefined}
+            />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descrição</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Contexto e objetivos da pesquisa" rows={3} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="start_date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Início</FormLabel>
+                    <FormControl>
+                      <DatePicker
+                        value={field.value}
+                        onChange={(d) => {
+                          field.onChange(d);
+                          if (seedInvalid.start) setSeedInvalid((s) => ({ ...s, start: false }));
+                        }}
+                        placeholder="Data de início"
+                      />
+                    </FormControl>
+                    {seedInvalid.start && (
+                      <p role="alert" className="text-xs text-destructive">
+                        Data de início inválida no banco. Selecione uma nova data.
+                      </p>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-              {seedInvalid.end ? (
-                <p id="survey-end-error" role="alert" className="text-xs text-destructive">
-                  Data de término inválida no banco. Selecione uma nova data para continuar.
-                </p>
-              ) : dateRangeInvalid ? (
-                <p id="survey-end-error" role="alert" className="text-xs text-destructive">
-                  A data de término deve ser igual ou posterior ao início.
-                </p>
-              ) : null}
+              <FormField
+                control={form.control}
+                name="end_date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Término</FormLabel>
+                    <FormControl>
+                      <DatePicker
+                        value={field.value}
+                        onChange={(d) => {
+                          field.onChange(d);
+                          if (seedInvalid.end) setSeedInvalid((s) => ({ ...s, end: false }));
+                        }}
+                        placeholder="Data de término"
+                        disabledDates={form.watch("start_date") ? (d) => d < form.watch("start_date") : undefined}
+                      />
+                    </FormControl>
+                    {seedInvalid.end && (
+                      <p role="alert" className="text-xs text-destructive">
+                        Data de término inválida no banco. Selecione uma nova data.
+                      </p>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-          </div>
-          <div className="flex items-center justify-between rounded-lg border p-3">
-            <div>
-              <Label htmlFor="anon" className="text-sm font-medium">Respostas anônimas</Label>
-              <p className="text-xs text-muted-foreground">Aumenta engajamento e sinceridade</p>
-            </div>
-            <Switch id="anon" checked={isAnon} onCheckedChange={setIsAnon} />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button type="submit" disabled={saving || formInvalid}>
-              {saving ? (isEdit ? "Salvando..." : "Criando...") : isEdit ? "Salvar alterações" : "Criar rascunho"}
-            </Button>
-          </DialogFooter>
-        </form>
+            <FormField
+              control={form.control}
+              name="is_anonymous"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between rounded-lg border p-3">
+                  <div>
+                    <Label className="text-sm font-medium">Respostas anônimas</Label>
+                    <p className="text-xs text-muted-foreground">Aumenta engajamento e sinceridade</p>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+              <Button type="submit" disabled={saving || !form.formState.isValid}>
+                {saving ? (isEdit ? "Salvando..." : "Criando...") : isEdit ? "Salvar alterações" : "Criar rascunho"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );

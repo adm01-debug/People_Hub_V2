@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
-import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
+
 import { buildStorageKey } from "@/lib/storage-keys";
 
 const STORAGE_KEY = buildStorageKey("pinnedDndFallback");

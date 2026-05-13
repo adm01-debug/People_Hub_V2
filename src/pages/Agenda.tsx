@@ -1,14 +1,7 @@
 import { useMemo, useState } from "react";
-import { CalendarClock, GraduationCap, Users } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import { AppLayout } from "@/components/layout";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -18,154 +11,74 @@ import { useAgenda, bucketFor, type AgendaBucket, type AgendaItem, type AgendaKi
 type FilterKind = AgendaKind | "all";
 
 const BUCKETS: { id: AgendaBucket; label: string }[] = [
-  { id: "overdue", label: "Atrasados" },
+  { id: "overdue", label: "Atrasado" },
   { id: "today", label: "Hoje" },
   { id: "tomorrow", label: "Amanhã" },
   { id: "next_7", label: "Próximos 7 dias" },
   { id: "next_30", label: "Próximos 30 dias" },
-  { id: "later", label: "Mais adiante" },
+  { id: "later", label: "Mais tarde" },
 ];
 
 export default function Agenda() {
-  const [filterKind, setFilterKind] = useState<FilterKind>("all");
-  const [windowDays, setWindowDays] = useState<number>(30);
-
-  const { loading, items, error } = useAgenda({
-    filterKind,
-    windowDays,
-  });
+  const [filter, setFilter] = useState<FilterKind>("all");
+  const { items, loading } = useAgenda();
 
   const grouped = useMemo(() => {
-    const map = new Map<AgendaBucket, AgendaItem[]>();
-    BUCKETS.forEach((b) => map.set(b.id, []));
-    for (const item of items) {
-      const bucket = bucketFor(item);
-      map.get(bucket)!.push(item);
-    }
-    return map;
-  }, [items]);
-
-  const totalShown = items.length;
+    if (!items) return null;
+    const filtered = filter === "all" ? items : items.filter((i: AgendaItem) => i.kind === filter);
+    
+    return BUCKETS.map((b) => ({
+      ...b,
+      items: filtered.filter((i: AgendaItem) => bucketFor(i) === b.id),
+    })).filter((b) => b.items.length > 0);
+  }, [items, filter]);
 
   return (
     <AppLayout>
-      <div className="space-y-6 max-w-5xl mx-auto animate-fade-in">
-        <header className="flex items-start justify-between gap-4 flex-wrap">
+      <div className="space-y-6 animate-fade-in">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-              <CalendarClock className="h-6 w-6 text-primary" aria-hidden="true" />
-              Agenda
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Treinamentos pendentes e reuniões 1:1 em uma visão única.
-            </p>
+            <h1 className="text-3xl font-bold tracking-tight">Agenda</h1>
+            <p className="text-muted-foreground">Suas reuniões e compromissos</p>
           </div>
-        </header>
+          <div className="flex items-center gap-2">
+            <NativeSelect
+              value={filter}
+              onValueChange={(v) => setFilter(v as FilterKind)}
+              options={[
+                { value: "all", label: "Todos os tipos" },
+                { value: "one_on_one", label: "1:1s" },
+                { value: "training", label: "Treinamentos" },
+              ]}
+              className="w-[180px]"
+            />
+          </div>
+        </div>
 
-        <Card className="shadow-card overflow-hidden">
-          <div className="bg-muted/30 px-6 py-4 border-b">
-            <h3 className="text-sm font-semibold flex items-center gap-2">
-              <CalendarClock className="h-4 w-4 text-primary" />
-              Refinar Agenda
-            </h3>
-          </div>
-          <CardContent className="p-6 grid gap-6 md:grid-cols-3">
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Tipo de compromisso
-              </label>
-              <NativeSelect
-                aria-label="Filtrar por tipo"
-                value={filterKind}
-                onValueChange={(v) => setFilterKind(v as FilterKind)}
-                options={[
-                  { value: "all", label: "Tudo (Treinos + 1:1)" },
-                  { value: "training", label: "Apenas Treinamentos" },
-                  { value: "one_on_one", label: "Apenas Reuniões 1:1" },
-                ]}
-              />
+        <div className="grid gap-6">
+          {loading ? (
+            <div className="space-y-4">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-6 w-1/4 mb-4" />
+                    <Skeleton className="h-20 w-full" />
+                  </CardContent>
+                </Card>
+              ))}
             </div>
-            <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Janela de tempo
-              </label>
-              <NativeSelect
-                aria-label="Filtrar por período"
-                value={String(windowDays)}
-                onValueChange={(v) => setWindowDays(Number(v))}
-                options={[
-                  { value: "7", label: "Próxima semana" },
-                  { value: "30", label: "Próximos 30 dias" },
-                  { value: "60", label: "Próximos 60 dias" },
-                ]}
-              />
-            </div>
-            <div className="flex flex-col justify-end">
-              <div className="bg-primary/5 rounded-lg px-4 py-2 border border-primary/10 flex items-center gap-2">
-                <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-                <p className="text-xs font-medium text-primary">
-                  {loading
-                    ? "Sincronizando..."
-                    : `${totalShown} ${totalShown === 1 ? "item localizado" : "itens localizados"}`}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {error && (
-          <Card className="border-destructive/30">
-            <CardContent className="pt-6">
-              <p className="text-sm text-destructive">
-                Erro ao carregar agenda: {error}
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-3"
-                onClick={() => window.location.reload()}
-              >
-                Recarregar
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-
-        {loading ? (
-          <div className="space-y-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-lg" />
-            ))}
-          </div>
-        ) : totalShown === 0 ? (
-          <Card>
-            <CardContent className="pt-6">
-              <EmptyState
-                icon={
-                  filterKind === "training"
-                    ? GraduationCap
-                    : filterKind === "one_on_one"
-                    ? Users
-                    : CalendarClock
-                }
-                illustration="sparkles"
-                title="Sua agenda está em dia"
-                description="Nenhum treinamento pendente nem reunião 1:1 nos próximos dias dentro do filtro selecionado."
-              />
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="space-y-6">
-            {BUCKETS.map((b) => (
-              <AgendaGroup
-                key={b.id}
-                label={b.label}
-                items={grouped.get(b.id) ?? []}
-                tone={b.id === "overdue" ? "destructive" : "default"}
-              />
-            ))}
-          </div>
-        )}
+          ) : !grouped || grouped.length === 0 ? (
+            <EmptyState
+              icon={CalendarClock}
+              title="Nada na agenda"
+              description="Você não tem compromissos agendados para este filtro."
+            />
+          ) : (
+            grouped.map((group) => (
+              <AgendaGroup key={group.id} label={group.label} items={group.items} />
+            ))
+          )}
+        </div>
       </div>
     </AppLayout>
   );

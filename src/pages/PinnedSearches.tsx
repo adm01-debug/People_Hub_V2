@@ -41,7 +41,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+
 import {
   usePinnedSearches,
   usePinnedSearchesSyncStatus,
@@ -88,7 +88,7 @@ export function PinnedSearchesContent({ hideLayout = false }: { hideLayout?: boo
   const { limit: pinnedLimit } = usePinnedLimit();
   const sync = usePinnedSearchesSyncStatus();
   const { restore, restoreOne } = useRemovalHistory();
-  const navigate = useNavigate();
+  
   const announce = useAnnounce();
   const fallback = useDndFallbackDetection();
 

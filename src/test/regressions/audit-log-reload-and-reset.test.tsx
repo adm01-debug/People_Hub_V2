@@ -31,7 +31,7 @@ function makeRows(n: number, total: number) {
 describe("AuditLogTab — reload + reset to page 1 on filter change", () => {
   beforeEach(() => {
     supabaseMock.rpc.mockReset();
-    supabaseMock.rpc.mockImplementation(() =>
+    (supabaseMock.rpc as any).mockImplementation(() =>
       Promise.resolve({ data: makeRows(25, 200), error: null }),
     );
   });

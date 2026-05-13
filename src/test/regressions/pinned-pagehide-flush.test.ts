@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "@/test/mocks/supabase";
 import { supabaseMock } from "@/test/mocks/supabase";
 
-let authStateCb: ((event: string, session: unknown) => void) | null = null;
+
 
 function setupSupabaseMock(opts: { userId?: string | null } = {}) {
   const userId = opts.userId === undefined ? "user-pagehide" : opts.userId;
@@ -27,8 +27,8 @@ function setupSupabaseMock(opts: { userId?: string | null } = {}) {
     }),
   ) as unknown as typeof supabaseMock.auth.getSession;
   supabaseMock.auth.onAuthStateChange = vi.fn(
-    (cb: (event: string, session: unknown) => void) => {
-      authStateCb = cb;
+    (_cb: (event: string, session: unknown) => void) => {
+      // authStateCb = _cb;
       return { data: { subscription: { unsubscribe: vi.fn() } } };
     },
   ) as unknown as typeof supabaseMock.auth.onAuthStateChange;
@@ -69,7 +69,7 @@ function fireEvent(name: "pagehide" | "focus") {
 
 async function freshImport() {
   vi.resetModules();
-  authStateCb = null;
+  // authStateCb = null;
   const mod = await import("@/hooks/pinned/serverSync");
   // O módulo `usePinnedSearches` é quem chama startServerSync na carga; aqui
   // importamos diretamente o serverSync, então precisamos iniciar manualmente

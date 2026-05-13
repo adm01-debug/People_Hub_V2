@@ -36,8 +36,8 @@ interface UseRateLimitHitsOptions {
   sortDir?: RateLimitHitsSortDir;
 }
 
-function periodToSince(period: RateLimitHitsPeriod): string | null {
-  if (period === "all") return null;
+function periodToSince(period: RateLimitHitsPeriod): string | undefined {
+  if (period === "all") return undefined;
   if (period === "1h") return new Date(Date.now() - 3_600_000).toISOString();
   if (period === "today") {
     const d = new Date();
@@ -79,9 +79,9 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
       const { data, error } = await supabase.rpc("get_rate_limit_hits", {
         _limit: pageSize,
         _offset: offset,
-        _search: search.trim() || null,
+        _search: search.trim() || undefined,
         _since: sinceOverride && sinceOverride.trim() ? sinceOverride : periodToSince(period),
-        _type: type && type !== "all" ? type : null,
+        _type: type && type !== "all" ? type : undefined,
         _order_by: sortBy,
         _order_dir: sortDir,
       });

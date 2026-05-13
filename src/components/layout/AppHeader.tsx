@@ -60,7 +60,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
       "historico": "Histórico"
     };
 
-    paths.forEach((p, i) => {
+    paths.forEach((p, _i) => {
       currentPath += `/${p}`;
       // Skip IDs and UUIDs
       if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p) || /^\d+$/.test(p)) return;

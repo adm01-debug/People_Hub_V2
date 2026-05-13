@@ -11,7 +11,7 @@ import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import Notificacoes from "@/pages/Notificacoes";
 
 import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
-const STORAGE_KEY = "notificacoes:filters:v1";
+
 
 /**
  * Sonda que expõe os search params atuais para o teste inspecionar.

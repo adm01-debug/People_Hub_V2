@@ -11,10 +11,7 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  Bell,
-  Search,
   Star,
-  User,
   CalendarClock,
   Activity
 } from "lucide-react";

@@ -3,7 +3,7 @@
  * retorna copy estável e i18n-ready, para evitar regressões silenciosas
  * quando alguém renomear chaves ou alterar formato.
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import {
   HEADER_TOOLTIPS,
   THEME_LABELS,

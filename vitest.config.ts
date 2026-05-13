@@ -15,6 +15,12 @@ export default defineConfig({
     // flakes de timing/realtime/animação sem mascarar regressões reais —
     // se o teste falhar 3x consecutivas, é um bug verdadeiro.
     retry: process.env.CI ? 2 : 0,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json", "html"],
+      include: ["src/**/*"],
+      exclude: ["src/test/**/*", "src/**/*.test.tsx", "src/integrations/**/*"],
+    },
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
