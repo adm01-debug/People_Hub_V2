@@ -43,7 +43,7 @@ describe("createRealtimeChannel — throttle de warns suprimidos", () => {
     vi.useFakeTimers();
     created.length = 0;
     (supabase.channel as unknown as ReturnType<typeof vi.fn>).mockImplementation(
-      (name: string) => {
+    (name: string) => {
         const ch = makeFakeChannel(name);
         created.push(ch);
         return ch;
