@@ -14,6 +14,8 @@ import { FavoritesTab } from "@/components/configuracoes/FavoritesTab";
 import { NotificationsTab } from "@/components/configuracoes/NotificationsTab";
 import { AccessibilityTab } from "@/components/configuracoes/AccessibilityTab";
 import { OrganizationTab } from "@/components/configuracoes/OrganizationTab";
+import { SecurityTab } from "@/components/configuracoes/SecurityTab";
+
 
 // Audit Tabs (Lazy)
 const AuditLogTab = lazy(() => import("@/components/audit/AuditLogTab").then(m => ({ default: m.AuditLogTab })));
@@ -25,7 +27,7 @@ const JobHistoryView = lazy(() => import("@/components/audit/JobHistoryView").th
 const CleanupDiagnosticsView = lazy(() => import("@/components/audit/CleanupDiagnosticsView").then(m => ({ default: m.CleanupDiagnosticsView })));
 const SurveyDateDiagnosticsView = lazy(() => import("@/components/audit/SurveyDateDiagnosticsView").then(m => ({ default: m.SurveyDateDiagnosticsView })));
 
-const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos"]);
+const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos", "security"]);
 
 export default function Configuracoes() {
   const { roles } = useAuth();
@@ -62,6 +64,8 @@ export default function Configuracoes() {
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="accessibility">Acessibilidade</TabsTrigger>
             <TabsTrigger value="organization">Organização</TabsTrigger>
+            <TabsTrigger value="security">Segurança</TabsTrigger>
+
             {isAdmin && (
               <TabsTrigger value="audit">
                 <Shield className="h-4 w-4 mr-1" />
@@ -89,6 +93,11 @@ export default function Configuracoes() {
           <TabsContent value="organization">
             <OrganizationTab />
           </TabsContent>
+
+          <TabsContent value="security">
+            <SecurityTab />
+          </TabsContent>
+
 
           {isAdmin && (
             <TabsContent value="audit" className="space-y-6">
