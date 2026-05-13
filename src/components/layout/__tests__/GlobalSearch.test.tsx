@@ -67,18 +67,21 @@ vi.mock("@/hooks/useRecentSearches", async () => {
   };
 });
 
-vi.mock("@/hooks/usePinnedSearches", () => ({
-  MAX_PINNED_ITEMS: 10,
-  usePinnedSearches: () => ({
-    items: pinnedItemsMock,
-    pin: pinMock,
-    unpin: unpinMock,
-    isPinned: (id: string, kind: string) => isPinnedMock(id, kind),
-    clear: vi.fn(),
-  }),
-  setPinnedStateDirect: vi.fn(),
-  subscribePinnedDiff: () => () => {},
-}));
+vi.mock("@/hooks/usePinnedSearches", async (importOriginal) => {
+  const actual = await importOriginal() as any;
+  return {
+    ...actual,
+    MAX_PINNED_ITEMS: 10,
+    usePinnedSearches: () => ({
+      items: pinnedItemsMock,
+      pin: pinMock,
+      unpin: unpinMock,
+      isPinned: (id: string, kind: string) => isPinnedMock(id, kind),
+      clear: vi.fn(),
+    }),
+    usePinnedSearchesSyncStatus: () => ({ status: 'synced', lastSyncedAt: Date.now(), lastSyncSource: 'server' }),
+  };
+});
 
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 
