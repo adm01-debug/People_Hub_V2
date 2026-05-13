@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
-import { TrainingCatalog } from "@/components/training/TrainingCatalog";
+import { TrainingCard } from "@/components/training/TrainingCard";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 
 describe("Treinamento announces — delay de 120ms (sucesso)", () => {
@@ -9,9 +9,10 @@ describe("Treinamento announces — delay de 120ms (sucesso)", () => {
   });
 
   it("enroll: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
-    renderWithProviders(<TrainingCatalog />, { route: "/treinamentos/catalogo" });
+    const training = { id: "t1", title: "Curso A", description: "Desc", category: "soft_skills", duration_minutes: 60, points: 10, is_active: true };
+    renderWithProviders(<TrainingCard training={training} onEnroll={async () => {}} />);
 
-    const btn = await screen.findByRole("button", { name: /Inscrever-se no curso A/i });
+    const btn = await screen.findByRole("button", { name: /inscrever-se/i });
     
     act(() => {
       fireEvent.click(btn);

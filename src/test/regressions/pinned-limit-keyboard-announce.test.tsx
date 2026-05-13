@@ -26,7 +26,7 @@ function renderSearch() {
       <MemoryRouter>
         <TooltipProvider>
           <LiveAnnouncer>
-            <GlobalSearch open={true} setOpen={() => {}} />
+            <GlobalSearch />
           </LiveAnnouncer>
         </TooltipProvider>
       </MemoryRouter>

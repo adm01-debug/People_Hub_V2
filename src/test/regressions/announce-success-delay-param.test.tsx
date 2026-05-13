@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useLiveAnnouncer } from "@/hooks/useAnnounce";
 
 function TestComponent() {
-  const { announceSuccess } = useAnnounce();
+  const { announceSuccess } = useLiveAnnouncer();
   return (
     <button onClick={() => announceSuccess("Sucesso padrão")}>
       Click me
