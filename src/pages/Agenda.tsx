@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
-import { CalendarClock, GraduationCap, Users } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -15,21 +14,22 @@ const BUCKETS: { id: AgendaBucket; label: string }[] = [
   { id: "overdue", label: "Atrasado" },
   { id: "today", label: "Hoje" },
   { id: "tomorrow", label: "Amanhã" },
-  { id: "this-week", label: "Esta semana" },
-  { id: "upcoming", label: "Próximos" },
+  { id: "next_7", label: "Próximos 7 dias" },
+  { id: "next_30", label: "Próximos 30 dias" },
+  { id: "later", label: "Mais tarde" },
 ];
 
 export default function Agenda() {
   const [filter, setFilter] = useState<FilterKind>("all");
-  const { data: items, loading } = useAgenda();
+  const { items, loading } = useAgenda();
 
   const grouped = useMemo(() => {
     if (!items) return null;
-    const filtered = filter === "all" ? items : items.filter((i) => i.kind === filter);
+    const filtered = filter === "all" ? items : items.filter((i: AgendaItem) => i.kind === filter);
     
     return BUCKETS.map((b) => ({
       ...b,
-      items: filtered.filter((i) => bucketFor(i) === b.id),
+      items: filtered.filter((i: AgendaItem) => bucketFor(i) === b.id),
     })).filter((b) => b.items.length > 0);
   }, [items, filter]);
 
@@ -47,8 +47,7 @@ export default function Agenda() {
               onValueChange={(v) => setFilter(v as FilterKind)}
               options={[
                 { value: "all", label: "Todos os tipos" },
-                { value: "one-on-one", label: "1:1s" },
-                { value: "evaluation", label: "Avaliações" },
+                { value: "one_on_one", label: "1:1s" },
                 { value: "training", label: "Treinamentos" },
               ]}
               className="w-[180px]"
@@ -76,7 +75,7 @@ export default function Agenda() {
             />
           ) : (
             grouped.map((group) => (
-              <AgendaGroup key={group.id} title={group.label} items={group.items} />
+              <AgendaGroup key={group.id} items={group.items} />
             ))
           )}
         </div>
