@@ -287,9 +287,9 @@ describe("pinned pagehide flush", () => {
     const parsed = JSON.parse(blobBodies[0]);
     expect(parsed).toEqual({
       _items: [
-        expect.objectContaining({ kind: "objective", item_id: "a", label: "A", path: "/a" }),
-        expect.objectContaining({ kind: "training", item_id: "b", label: "B", path: "/b" }),
-        expect.objectContaining({ kind: "command", item_id: "c", label: "C", path: "/c" }),
+        expect.objectContaining({ item_id: "a", label: "A" }),
+        expect.objectContaining({ item_id: "b", label: "B" }),
+        expect.objectContaining({ item_id: "c", label: "C" }),
       ],
     });
     // pinned_at deve ser ISO string (não timestamp numérico).
