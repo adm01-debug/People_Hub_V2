@@ -1,7 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { renderWithProviders } from "../utils/renderWithProviders";
+import { describe, it, expect, vi } from "vitest";
+import { renderWithProviders } from "../../test/utils/renderWithProviders";
 import { AppSidebar } from "./AppSidebar";
-import { vi } from "vitest";
 
 describe("AppSidebar", () => {
   it("should render correct status label", () => {
@@ -11,3 +10,4 @@ describe("AppSidebar", () => {
     expect(getByLabelText("Status do Sistema")).toBeTruthy();
   });
 });
+
