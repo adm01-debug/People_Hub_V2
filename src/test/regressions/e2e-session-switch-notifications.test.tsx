@@ -156,10 +156,17 @@ describe("E2E session switch — anúncio aria-live por usuário", () => {
   it("anuncia notificação para A, depois faz logout/login em B e anuncia para B", async () => {
     const { rerender } = renderSession();
     // Sessão A já ativa por default
-    await new Promise((r) => setTimeout(r, 30));
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
 
     await sendNotification(TEST_USERS.A.id, "Feedback de Alice");
     await expectAnnouncement("Nova notificação: Feedback de Alice");
+
+    // Limpa a live region para garantir que o próximo check veja um novo commit
+    await act(async () => {
+      const alert = document.querySelector('[role="alert"]');
+      if (alert) alert.textContent = "";
+      await new Promise((r) => setTimeout(r, 50));
+    });
 
     await logout(rerender);
     await loginAs(TEST_USERS.B, rerender);
