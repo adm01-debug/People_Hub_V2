@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { getNextEvaluationStatus, canTriggerEvent, EvaluationStatus, EvaluationEvent } from "./stateMachine";
+import { getNextEvaluationStatus, canTriggerEvent, EvaluationEvent } from "./stateMachine";
+
 
 describe("Evaluation State Machine", () => {
   it("should transition from draft to sent on SEND event", () => {

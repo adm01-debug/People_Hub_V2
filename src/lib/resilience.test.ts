@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { withCircuitBreaker, CircuitState } from "./resilience";
+import { withCircuitBreaker } from "./resilience";
 
 describe("Circuit Breaker", () => {
   it("should return result on success", async () => {
@@ -22,3 +22,4 @@ describe("Circuit Breaker", () => {
     expect(fn).toHaveBeenCalledTimes(3);
   });
 });
+
