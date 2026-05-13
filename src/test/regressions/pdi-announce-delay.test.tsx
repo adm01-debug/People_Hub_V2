@@ -96,12 +96,13 @@ function CreatePlanTester() {
 }
 function CompletePlanTester() {
   const { updatePlan } = usePDIMutations();
-  return <button onClick={() => updatePlan("p1", { status: "completed" })}>go</button>;
+  return <button onClick={() => updatePlan("p1", { status: "completed" }, 1)}>go</button>;
 }
 function CancelPlanTester() {
   const { updatePlan } = usePDIMutations();
-  return <button onClick={() => updatePlan("p1", { status: "cancelled" })}>go</button>;
+  return <button onClick={() => updatePlan("p1", { status: "cancelled" }, 1)}>go</button>;
 }
+
 function DeletePlanTester() {
   const { deletePlan } = usePDIMutations();
   return <button onClick={() => deletePlan("p1")}>go</button>;

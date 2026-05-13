@@ -7,6 +7,7 @@ export type PDIAction = {
   completed: boolean;
   completed_at: string | null;
   created_at: string;
+  version: number;
 };
 
 export type PDIPlan = {
@@ -20,6 +21,8 @@ export type PDIPlan = {
   progress: number;
   created_at: string;
   updated_at: string;
+  version: number;
   employee?: { id: string; full_name: string; avatar_url: string | null; job_title: string | null };
   actions?: PDIAction[];
 };
+

@@ -82,9 +82,10 @@ export function PDITimeline({ actions }: Props) {
               </div>
               <Checkbox
                 checked={a.completed}
-                onCheckedChange={(v) => toggleAction(a.id, !!v)}
+                onCheckedChange={(v) => toggleAction(a.id, !!v, a.version)}
                 className="mt-1"
               />
+
             </div>
           </div>
         );

@@ -925,6 +925,7 @@ export type Database = {
           id: string
           plan_id: string
           title: string
+          version: number
         }
         Insert: {
           completed?: boolean
@@ -935,6 +936,7 @@ export type Database = {
           id?: string
           plan_id: string
           title: string
+          version?: number
         }
         Update: {
           completed?: boolean
@@ -945,6 +947,7 @@ export type Database = {
           id?: string
           plan_id?: string
           title?: string
+          version?: number
         }
         Relationships: [
           {
@@ -968,6 +971,7 @@ export type Database = {
           status: Database["public"]["Enums"]["pdi_status"]
           title: string
           updated_at: string
+          version: number
         }
         Insert: {
           created_at?: string
@@ -980,6 +984,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["pdi_status"]
           title: string
           updated_at?: string
+          version?: number
         }
         Update: {
           created_at?: string
@@ -992,6 +997,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["pdi_status"]
           title?: string
           updated_at?: string
+          version?: number
         }
         Relationships: [
           {

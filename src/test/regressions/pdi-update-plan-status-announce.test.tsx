@@ -74,8 +74,9 @@ function Wrapper({ children }: { children: React.ReactNode }) {
 
 function UpdateStatusTester({ status }: { status: PDIPlan["status"] }) {
   const { updatePlan } = usePDIMutations();
-  return <button onClick={() => updatePlan("p1", { status })}>go</button>;
+  return <button onClick={() => updatePlan("p1", { status }, 1)}>go</button>;
 }
+
 
 describe("PDI updatePlan — announces assertivos por status", () => {
   beforeEach(() => {

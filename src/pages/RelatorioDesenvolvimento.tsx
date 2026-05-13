@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, BarChart3 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -77,6 +77,8 @@ export default function RelatorioDesenvolvimento() {
 
   return (
     <AppLayout>
+      <Suspense fallback={<div className="p-8"><Skeleton className="h-96 w-full" /></div>}>
+
       <div className="p-4 md:p-6 space-y-6 animate-fade-in">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" onClick={() => navigate(-1)} aria-label="Voltar">
@@ -115,6 +117,8 @@ export default function RelatorioDesenvolvimento() {
           </>
         )}
       </div>
+      </Suspense>
     </AppLayout>
   );
 }
+

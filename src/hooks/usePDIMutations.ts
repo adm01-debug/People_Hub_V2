@@ -48,11 +48,21 @@ export function usePDIMutations() {
   const updatePlan = useCallback(
     async (
       id: string,
-      patch: Partial<Pick<PDIPlan, "title" | "focus_area" | "start_date" | "end_date" | "status">>
+      patch: Partial<Pick<PDIPlan, "title" | "focus_area" | "start_date" | "end_date" | "status">>,
+      version: number
     ) => {
-      const { error } = await supabase.from("pdi_plans").update(patch).eq("id", id);
+      const { error } = await supabase
+        .from("pdi_plans")
+        .update(patch)
+        .eq("id", id)
+        .eq("version", version);
+
       if (error) {
-        toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
+        if (error.code === "PGRST116" || (error.message && error.message.includes("0 rows updated"))) {
+          toast({ title: "Conflito de edição", description: "Este plano foi alterado por outra pessoa. Recarregue a página.", variant: "destructive" });
+        } else {
+          toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
+        }
         return false;
       }
       if (patch.status === "completed") {
@@ -97,13 +107,19 @@ export function usePDIMutations() {
     [announceSuccess, announceError]
   );
 
-  const toggleAction = useCallback(async (actionId: string, completed: boolean) => {
+  const toggleAction = useCallback(async (actionId: string, completed: boolean, version: number) => {
     const { error } = await supabase
       .from("pdi_actions")
       .update({ completed, completed_at: completed ? new Date().toISOString() : null })
-      .eq("id", actionId);
+      .eq("id", actionId)
+      .eq("version", version);
+
     if (error) {
-      toast({ title: "Erro", description: error.message, variant: "destructive" });
+      if (error.code === "PGRST116" || (error.message && error.message.includes("0 rows updated"))) {
+        toast({ title: "Conflito de edição", description: "Esta ação foi alterada em outra aba.", variant: "destructive" });
+      } else {
+        toast({ title: "Erro", description: error.message, variant: "destructive" });
+      }
       return false;
     }
     if (completed) announceSuccess("Ação do PDI concluída");
@@ -123,3 +139,4 @@ export function usePDIMutations() {
 
   return { createPlan, updatePlan, deletePlan, createAction, toggleAction, deleteAction };
 }
+
