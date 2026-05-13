@@ -12,7 +12,6 @@ import {
   Activity,
   ClipboardCheck,
   BookOpen,
-  Users,
   CalendarClock,
   AlertCircle,
   RefreshCw,
@@ -25,7 +24,6 @@ import { Badge } from "@/components/ui/badge";
 import { AppLayout } from "@/components/layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
-import { KPISkeleton } from "@/components/ui/skeletons";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
   FeedbackTrendChart,
@@ -35,22 +33,18 @@ import {
 } from "@/components/charts";
 import { useDashboard } from "@/hooks/useDashboard";
 import { PinnedShortcuts } from "@/components/dashboard/PinnedShortcuts";
-import { formatDistanceToNow, format } from "date-fns";
+import { KpiCard } from "@/components/dashboard/KpiCard";
+import { FeatureCard } from "@/components/dashboard/FeatureCard";
+import { ActivityList } from "@/components/dashboard/ActivityList";
+import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-
-const ACTIVITY_ICONS = {
-  feedback: MessageSquare,
-  kr_update: Target,
-  one_on_one: Calendar,
-  training: GraduationCap,
-  evaluation: ClipboardCheck,
-} as const;
 
 const UPCOMING_ICONS = {
   one_on_one: Calendar,
   evaluation: ClipboardCheck,
   kr_deadline: Target,
 } as const;
+
 
 export default function Dashboard() {
   const {

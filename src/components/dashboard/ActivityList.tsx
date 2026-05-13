@@ -1,0 +1,68 @@
+import { Link } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
+import type { RecentActivity } from "@/hooks/useDashboard";
+import { MessageSquare, Target, Calendar, GraduationCap, ClipboardCheck } from "lucide-react";
+
+const ACTIVITY_ICONS = {
+  feedback: MessageSquare,
+  kr_update: Target,
+  one_on_one: Calendar,
+  training: GraduationCap,
+  evaluation: ClipboardCheck,
+} as const;
+
+interface ActivityListProps {
+  loading: boolean;
+  activities: RecentActivity[];
+}
+
+export function ActivityList({ loading, activities }: ActivityListProps) {
+  if (loading) {
+    return (
+      <div className="space-y-3">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 p-3 rounded-lg border">
+            <Skeleton className="h-8 w-8 rounded-md" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (activities.length === 0) {
+    return <p className="text-sm text-muted-foreground py-10 text-center">Sem atividades recentes</p>;
+  }
+
+  return (
+    <div className="space-y-3">
+      {activities.map((a) => {
+        const Icon = ACTIVITY_ICONS[a.kind];
+        return (
+          <Link
+            key={a.id}
+            to={a.link}
+            aria-label={`${a.title}. ${a.description}`}
+            className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <div className="p-2 rounded-md bg-primary-light shrink-0">
+              <Icon className="h-4 w-4 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{a.title}</p>
+              <p className="text-xs text-muted-foreground truncate">{a.description}</p>
+            </div>
+            <span className="text-xs text-muted-foreground whitespace-nowrap">
+              {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
