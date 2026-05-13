@@ -99,9 +99,9 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Progresso geral</span>
-            <span className="font-semibold">{Math.round(Number(objective.progress))}%</span>
+            <span className="font-semibold">{Math.round(computeObjectiveProgress(objective.key_results))}%</span>
           </div>
-          <Progress value={Number(objective.progress)} className="h-2" />
+          <Progress value={computeObjectiveProgress(objective.key_results)} className="h-2" />
         </div>
 
         <Collapsible open={expanded} onOpenChange={setExpanded} className="border-t pt-3">
