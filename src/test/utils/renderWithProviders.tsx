@@ -3,7 +3,9 @@ import { render, RenderOptions } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
+import { AuthProvider } from "@/hooks/useAuth";
 import { TestMemoryRouter } from "./testRouter";
+
 
 interface Options extends Omit<RenderOptions, "wrapper"> {
   route?: string;
@@ -17,10 +19,13 @@ export function renderWithProviders(ui: ReactElement, { route = "/", ...options 
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <TooltipProvider>
-          <TestMemoryRouter initialEntries={[route]}>{children}</TestMemoryRouter>
-        </TooltipProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <TestMemoryRouter initialEntries={[route]}>{children}</TestMemoryRouter>
+          </TooltipProvider>
+        </AuthProvider>
       </ThemeProvider>
+
     </QueryClientProvider>
   );
 
