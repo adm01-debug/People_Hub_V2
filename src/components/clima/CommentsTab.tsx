@@ -47,7 +47,7 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
     try {
       const { data, error } = await supabase.rpc("get_survey_text_responses", {
         _survey_id: surveyId,
-        _search: debouncedSearch || null,
+        _search: debouncedSearch || undefined,
         _limit: 10000, // Fetch all
         _offset: 0,
       });
