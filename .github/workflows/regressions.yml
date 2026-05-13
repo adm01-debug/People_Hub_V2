@@ -74,14 +74,14 @@ jobs:
         # Apenas a versão "primária" sobe o artifact para evitar conflito de
         # nomes entre jobs do matrix (mesmo nome de artifact = erro no upload).
         if: always() && matrix.node-version == '20'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: route-smoke-regressions-coverage
           path: coverage/
           retention-days: 30
       - name: Upload regression reports (protected routes + stderr warnings)
         if: always() && matrix.node-version == '20'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: regression-reports
           path: reports/
