@@ -27,6 +27,7 @@ export type EvaluationRow = {
   evaluator?: { id: string; full_name: string; avatar_url: string | null; job_title: string | null };
   evaluee?: { id: string; full_name: string; avatar_url: string | null; job_title: string | null };
   cycle?: Cycle;
+  version: number;
 };
 
 export type Rating = {
