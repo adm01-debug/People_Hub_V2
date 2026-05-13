@@ -95,7 +95,11 @@ export function useEvaluationDetail(evaluationId: string | null) {
         .eq("version", evaluation?.version ?? 0);
 
       if (upd.error) {
-        toast({ title: "Erro", description: upd.error.message, variant: "destructive" });
+        if (upd.error.code === "PGRST116" || (upd.error.message && upd.error.message.includes("0 rows updated"))) {
+          toast({ title: "Conflito de edição", description: "Esta avaliação foi alterada em outra aba. Recarregue para ver os dados atualizados.", variant: "destructive" });
+        } else {
+          toast({ title: "Erro", description: upd.error.message, variant: "destructive" });
+        }
         if (submit) announce("Erro ao enviar avaliação", "assertive");
         setSaving(false);
         return false;
