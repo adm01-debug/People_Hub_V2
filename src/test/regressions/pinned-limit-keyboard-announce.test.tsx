@@ -18,7 +18,7 @@ vi.mock("@/hooks/usePinnedSearches", async (importOriginal) => {
     usePinnedSearches: () => ({
       items: Array.from({ length: 10 }, (_, i) => ({ id: `p${i}`, kind: 'command', label: `Item ${i}`, path: '/p' })),
       togglePin: togglePinMock,
-      isPinned: () => false, // Garante que o botão seja "Fixar" e não "Desafixar"
+      isPinned: () => false,
       pin: vi.fn(),
       unpin: vi.fn(),
       reorder: vi.fn(),
