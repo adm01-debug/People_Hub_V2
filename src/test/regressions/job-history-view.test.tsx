@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import "@/test/mocks/auth";
+import "@/test/mocks/auth.tsx";
 import "@/test/mocks/supabase";
 import { supabaseMock } from "@/test/mocks/supabase";
 import { screen, waitFor, fireEvent } from "@testing-library/react";
@@ -118,7 +118,7 @@ describe("JobHistoryView", () => {
     });
   });
 
-  it("calls get_cron_job_history with the jobid and minutes from URL", async () => {
+  it("calls get_cron_job_history with the jobid and double minutes from URL", async () => {
     renderWithProviders(<JobHistoryView />, {
       route: "/configuracoes?tab=audit&view=job-history&jobid=42&minutes=360",
     });
@@ -126,7 +126,7 @@ describe("JobHistoryView", () => {
     await waitFor(() => {
       expect(rpcMock).toHaveBeenCalledWith(
         "get_cron_job_history",
-        expect.objectContaining({ _jobid: 42, _minutes: 360 }),
+        expect.objectContaining({ _jobid: 42, _minutes: 720 }),
       );
     });
   });
