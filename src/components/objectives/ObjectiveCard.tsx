@@ -12,6 +12,7 @@ import { KeyResultForm } from "./KeyResultForm";
 import { KRProgressDialog } from "./KRProgressDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { formatLocalDateBR } from "@/lib/dates";
+import { computeKRProgress, computeObjectiveProgress } from "@/lib/okr";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -98,9 +99,9 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">Progresso geral</span>
-            <span className="font-semibold">{Math.round(Number(objective.progress))}%</span>
+            <span className="font-semibold">{Math.round(computeObjectiveProgress(objective.key_results))}%</span>
           </div>
-          <Progress value={Number(objective.progress)} className="h-2" />
+          <Progress value={computeObjectiveProgress(objective.key_results)} className="h-2" />
         </div>
 
         <Collapsible open={expanded} onOpenChange={setExpanded} className="border-t pt-3">
@@ -127,9 +128,9 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                         {Number(kr.current_value)} / {Number(kr.target_value)} {kr.metric === "percent" ? "%" : kr.metric === "currency" ? "R$" : ""}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold w-12 text-right">{Math.round(Number(kr.progress))}%</span>
+                    <span className="text-sm font-semibold w-12 text-right">{Math.round(computeKRProgress(kr))}%</span>
                   </div>
-                  <Progress value={Number(kr.progress)} className="h-1.5" />
+                  <Progress value={computeKRProgress(kr)} className="h-1.5" />
                   {isOwner && (
                     <div className="flex gap-2 pt-1">
                       <KRProgressDialog

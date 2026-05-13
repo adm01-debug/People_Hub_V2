@@ -42,9 +42,16 @@ export function useObjectiveMutations() {
   const updateObjective = async (
     id: string,
     patch: Partial<Pick<Objective, "title" | "description" | "status" | "period" | "team" | "scope">>,
+    version: number,
   ) => {
-    const { error } = await supabase.from("objectives").update(patch).eq("id", id);
-    if (error) toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
+    const { error } = await supabase.from("objectives").update(patch).eq("id", id).eq("version", version);
+    if (error) {
+      if (error.code === "PGRST116" || (error.message && error.message.includes("0 rows updated"))) {
+        toast({ title: "Conflito de edição", description: "Este objetivo foi alterado por outra pessoa. Recarregue a página.", variant: "destructive" });
+      } else {
+        toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
+      }
+    }
   };
 
   const deleteObjective = async (id: string) => {
@@ -92,6 +99,7 @@ export function useObjectiveMutations() {
     kr_id: string;
     previous_value: number;
     new_value: number;
+    version: number;
     comment?: string;
   }) => {
     if (!user) return;
@@ -110,9 +118,10 @@ export function useObjectiveMutations() {
     const { error: updErr } = await supabase
       .from("key_results")
       .update({ current_value: input.new_value })
-      .eq("id", input.kr_id);
+      .eq("id", input.kr_id)
+      .eq("version", input.version);
     if (updErr) {
-      toast({ title: "Erro ao atualizar progresso", description: updErr.message, variant: "destructive" });
+      toast({ title: "Conflito de edição", description: "Este Key Result foi alterado por outra pessoa.", variant: "destructive" });
       announceError("Erro ao atualizar progresso");
       return;
     }

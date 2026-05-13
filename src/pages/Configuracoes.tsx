@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   User,
@@ -19,14 +19,17 @@ import { AppLayout } from "@/components/layout";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/hooks/useAuth";
-import { AuditLogTab } from "@/components/audit/AuditLogTab";
-import { SecurityAlertSettingsCard } from "@/components/audit/SecurityAlertSettingsCard";
-import { RateLimitHitsTab } from "@/components/audit/RateLimitHitsTab";
-import { CronRunsTab } from "@/components/audit/CronRunsTab";
-import { CronJobsTab } from "@/components/audit/CronJobsTab";
-import { JobHistoryView } from "@/components/audit/JobHistoryView";
-import { CleanupDiagnosticsView } from "@/components/audit/CleanupDiagnosticsView";
-import { SurveyDateDiagnosticsView } from "@/components/audit/SurveyDateDiagnosticsView";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Lazy loading audit components
+const AuditLogTab = lazy(() => import("@/components/audit/AuditLogTab").then(m => ({ default: m.AuditLogTab })));
+const SecurityAlertSettingsCard = lazy(() => import("@/components/audit/SecurityAlertSettingsCard").then(m => ({ default: m.SecurityAlertSettingsCard })));
+const RateLimitHitsTab = lazy(() => import("@/components/audit/RateLimitHitsTab").then(m => ({ default: m.RateLimitHitsTab })));
+const CronRunsTab = lazy(() => import("@/components/audit/CronRunsTab").then(m => ({ default: m.CronRunsTab })));
+const CronJobsTab = lazy(() => import("@/components/audit/CronJobsTab").then(m => ({ default: m.CronJobsTab })));
+const JobHistoryView = lazy(() => import("@/components/audit/JobHistoryView").then(m => ({ default: m.JobHistoryView })));
+const CleanupDiagnosticsView = lazy(() => import("@/components/audit/CleanupDiagnosticsView").then(m => ({ default: m.CleanupDiagnosticsView })));
+const SurveyDateDiagnosticsView = lazy(() => import("@/components/audit/SurveyDateDiagnosticsView").then(m => ({ default: m.SurveyDateDiagnosticsView })));
 
 import { PinnedSearchesContent } from "./PinnedSearches";
 
@@ -272,43 +275,45 @@ export default function Configuracoes() {
 
           {isAdmin && (
             <TabsContent value="audit" className="space-y-6">
-              {auditView === "job-history" ? (
-                <JobHistoryView />
-              ) : auditView === "cleanup-diagnostics" ? (
-                <CleanupDiagnosticsView />
-              ) : auditView === "survey-dates" ? (
-                <SurveyDateDiagnosticsView />
-              ) : (
-                <>
-                  <SecurityAlertSettingsCard />
-                  <Card className="shadow-card">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Shield className="h-5 w-5" />
-                        Diagnósticos
-                      </CardTitle>
-                      <CardDescription>Inspeções de integridade de dados.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          const next = new URLSearchParams(searchParams);
-                          next.set("tab", "audit");
-                          next.set("view", "survey-dates");
-                          setSearchParams(next, { replace: true });
-                        }}
-                      >
-                        Datas de Pesquisas de Clima
-                      </Button>
-                    </CardContent>
-                  </Card>
-                  <AuditLogTab />
-                  <RateLimitHitsTab />
-                  <CronJobsTab />
-                  <CronRunsTab />
-                </>
-              )}
+              <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+                {auditView === "job-history" ? (
+                  <JobHistoryView />
+                ) : auditView === "cleanup-diagnostics" ? (
+                  <CleanupDiagnosticsView />
+                ) : auditView === "survey-dates" ? (
+                  <SurveyDateDiagnosticsView />
+                ) : (
+                  <>
+                    <SecurityAlertSettingsCard />
+                    <Card className="shadow-card">
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Shield className="h-5 w-5" />
+                          Diagnósticos
+                        </CardTitle>
+                        <CardDescription>Inspeções de integridade de dados.</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            const next = new URLSearchParams(searchParams);
+                            next.set("tab", "audit");
+                            next.set("view", "survey-dates");
+                            setSearchParams(next, { replace: true });
+                          }}
+                        >
+                          Datas de Pesquisas de Clima
+                        </Button>
+                      </CardContent>
+                    </Card>
+                    <AuditLogTab />
+                    <RateLimitHitsTab />
+                    <CronJobsTab />
+                    <CronRunsTab />
+                  </>
+                )}
+              </Suspense>
             </TabsContent>
           )}
         </Tabs>

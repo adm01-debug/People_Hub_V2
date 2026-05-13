@@ -276,6 +276,7 @@ export type Database = {
           submitted_at: string | null
           type: Database["public"]["Enums"]["evaluation_type"]
           updated_at: string
+          version: number
         }
         Insert: {
           created_at?: string
@@ -289,6 +290,7 @@ export type Database = {
           submitted_at?: string | null
           type: Database["public"]["Enums"]["evaluation_type"]
           updated_at?: string
+          version?: number
         }
         Update: {
           created_at?: string
@@ -302,6 +304,7 @@ export type Database = {
           submitted_at?: string | null
           type?: Database["public"]["Enums"]["evaluation_type"]
           updated_at?: string
+          version?: number
         }
         Relationships: [
           {
@@ -510,6 +513,7 @@ export type Database = {
           target_value: number
           title: string
           updated_at: string
+          version: number
         }
         Insert: {
           created_at?: string
@@ -522,6 +526,7 @@ export type Database = {
           target_value: number
           title: string
           updated_at?: string
+          version?: number
         }
         Update: {
           created_at?: string
@@ -534,6 +539,7 @@ export type Database = {
           target_value?: number
           title?: string
           updated_at?: string
+          version?: number
         }
         Relationships: [
           {
@@ -659,6 +665,7 @@ export type Database = {
           team: string | null
           title: string
           updated_at: string
+          version: number
         }
         Insert: {
           created_at?: string
@@ -674,6 +681,7 @@ export type Database = {
           team?: string | null
           title: string
           updated_at?: string
+          version?: number
         }
         Update: {
           created_at?: string
@@ -689,6 +697,7 @@ export type Database = {
           team?: string | null
           title?: string
           updated_at?: string
+          version?: number
         }
         Relationships: [
           {

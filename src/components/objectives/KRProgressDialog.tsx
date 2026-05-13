@@ -31,6 +31,7 @@ export function KRProgressDialog({ kr, trigger }: { kr: KeyResult; trigger: Reac
       kr_id: kr.id,
       previous_value: kr.current_value,
       new_value: Number(newValue),
+      version: kr.version,
       comment,
     });
     setSaving(false);
