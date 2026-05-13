@@ -275,43 +275,45 @@ export default function Configuracoes() {
 
           {isAdmin && (
             <TabsContent value="audit" className="space-y-6">
-              {auditView === "job-history" ? (
-                <JobHistoryView />
-              ) : auditView === "cleanup-diagnostics" ? (
-                <CleanupDiagnosticsView />
-              ) : auditView === "survey-dates" ? (
-                <SurveyDateDiagnosticsView />
-              ) : (
-                <>
-                  <SecurityAlertSettingsCard />
-                  <Card className="shadow-card">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Shield className="h-5 w-5" />
-                        Diagnósticos
-                      </CardTitle>
-                      <CardDescription>Inspeções de integridade de dados.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          const next = new URLSearchParams(searchParams);
-                          next.set("tab", "audit");
-                          next.set("view", "survey-dates");
-                          setSearchParams(next, { replace: true });
-                        }}
-                      >
-                        Datas de Pesquisas de Clima
-                      </Button>
-                    </CardContent>
-                  </Card>
-                  <AuditLogTab />
-                  <RateLimitHitsTab />
-                  <CronJobsTab />
-                  <CronRunsTab />
-                </>
-              )}
+              <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+                {auditView === "job-history" ? (
+                  <JobHistoryView />
+                ) : auditView === "cleanup-diagnostics" ? (
+                  <CleanupDiagnosticsView />
+                ) : auditView === "survey-dates" ? (
+                  <SurveyDateDiagnosticsView />
+                ) : (
+                  <>
+                    <SecurityAlertSettingsCard />
+                    <Card className="shadow-card">
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          <Shield className="h-5 w-5" />
+                          Diagnósticos
+                        </CardTitle>
+                        <CardDescription>Inspeções de integridade de dados.</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            const next = new URLSearchParams(searchParams);
+                            next.set("tab", "audit");
+                            next.set("view", "survey-dates");
+                            setSearchParams(next, { replace: true });
+                          }}
+                        >
+                          Datas de Pesquisas de Clima
+                        </Button>
+                      </CardContent>
+                    </Card>
+                    <AuditLogTab />
+                    <RateLimitHitsTab />
+                    <CronJobsTab />
+                    <CronRunsTab />
+                  </>
+                )}
+              </Suspense>
             </TabsContent>
           )}
         </Tabs>
