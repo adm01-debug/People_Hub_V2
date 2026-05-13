@@ -24,7 +24,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2020",
-    "types": ["vitest/globals", "jest-axe"],
+    "types": ["vitest/globals", "jest-axe", "node"],
     "useDefineForClassFields": true
   },
   "include": [

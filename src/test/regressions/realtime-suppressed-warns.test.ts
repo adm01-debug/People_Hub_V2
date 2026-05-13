@@ -31,7 +31,7 @@ function makeFakeChannel(name: string): FakeChannel {
 }
 
 function flatten(spy: ReturnType<typeof vi.spyOn>): string {
-  return spy.mock.calls.map((c) => c.map(String).join(" ")).join("\n");
+  return spy.mock.calls.map((c: any) => c.map(String).join(" ")).join("\n");
 }
 
 describe("createRealtimeChannel — throttle de warns suprimidos", () => {
@@ -43,7 +43,7 @@ describe("createRealtimeChannel — throttle de warns suprimidos", () => {
     vi.useFakeTimers();
     created.length = 0;
     (supabase.channel as unknown as ReturnType<typeof vi.fn>).mockImplementation(
-      (name: string) => {
+    (name: string) => {
         const ch = makeFakeChannel(name);
         created.push(ch);
         return ch;
