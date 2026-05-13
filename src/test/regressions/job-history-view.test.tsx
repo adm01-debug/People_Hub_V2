@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import "@/test/mocks/auth.tsx";
 import "@/test/mocks/supabase";
 import { supabaseMock } from "@/test/mocks/supabase";
