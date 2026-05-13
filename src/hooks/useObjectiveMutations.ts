@@ -42,9 +42,16 @@ export function useObjectiveMutations() {
   const updateObjective = async (
     id: string,
     patch: Partial<Pick<Objective, "title" | "description" | "status" | "period" | "team" | "scope">>,
+    version: number,
   ) => {
-    const { error } = await supabase.from("objectives").update(patch).eq("id", id);
-    if (error) toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
+    const { error } = await supabase.from("objectives").update(patch).eq("id", id).eq("version", version);
+    if (error) {
+      if (error.code === "PGRST116" || (error.message && error.message.includes("0 rows updated"))) {
+        toast({ title: "Conflito de edição", description: "Este objetivo foi alterado por outra pessoa. Recarregue a página.", variant: "destructive" });
+      } else {
+        toast({ title: "Erro ao atualizar", description: error.message, variant: "destructive" });
+      }
+    }
   };
 
   const deleteObjective = async (id: string) => {
