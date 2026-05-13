@@ -85,9 +85,10 @@ const menuItems = [
 
 const bottomMenuItems = [
   { title: "Favoritos", url: "/configuracoes/favoritos", icon: Star },
-  { title: "Status", url: "/status", icon: Activity },
+  { title: "Status do Sistema", url: "/status", icon: Activity },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
+
 
 const reportMenuItem = {
   title: "Relatórios",
