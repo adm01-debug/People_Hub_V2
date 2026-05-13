@@ -15,6 +15,7 @@ import {
   CalendarClock,
   AlertCircle,
   RefreshCw,
+  Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,6 +26,7 @@ import { AppLayout } from "@/components/layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
+import { KPISkeleton } from "@/components/ui/skeletons";
 import {
   FeedbackTrendChart,
   TeamProgressChart,
@@ -44,6 +46,7 @@ const UPCOMING_ICONS = {
   evaluation: ClipboardCheck,
   kr_deadline: Target,
 } as const;
+
 
 
 export default function Dashboard() {
@@ -285,6 +288,7 @@ export default function Dashboard() {
                   <CardTitle className="flex items-center gap-2 text-lg">
                     <Users className="h-5 w-5 text-primary" />
 
+
                     Competências
                   </CardTitle>
                   <CardDescription>
@@ -392,7 +396,17 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent className="space-y-3">
               {loading ? (
-                <SkeletonList />
+                <div className="space-y-3">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-3 p-3 rounded-lg border">
+                      <Skeleton className="h-8 w-8 rounded-md" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               ) : upcoming.length === 0 ? (
                 <EmptyState icon={BookOpen} message="Tudo em dia!" />
               ) : (
@@ -423,6 +437,7 @@ export default function Dashboard() {
               )}
             </CardContent>
           </Card>
+
         </div>
       </div>
     </AppLayout>
