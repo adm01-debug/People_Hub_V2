@@ -54,7 +54,7 @@ export function GlobalSearch() {
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
   const { items: pinnedItems, pin, unpin, isPinned, reorder, clear: clearPinned } = usePinnedSearches();
   const announce = useAnnounce();
-  const { lastEntry, canUndo, undo, clear: clearUndo } = usePinnedUndoStack();
+  const { lastEntry, canUndo, undo } = usePinnedUndoStack();
   const shortcut = useMemo(getSearchShortcutLabel, []);
   const shortcutD = useMemo(getShortcutDLabel, []);
   const shortcutP = useMemo(getShortcutPLabel, []);

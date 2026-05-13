@@ -49,7 +49,7 @@ import {
 } from "@/hooks/usePinnedSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
-
+import type { RecentKind } from "@/hooks/useRecentSearches";
 import { PinnedListItem } from "@/components/pinned/PinnedListItem";
 import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilters";
 import { SyncStatusBadge } from "@/components/pinned/SyncStatusBadge";

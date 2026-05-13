@@ -53,7 +53,7 @@ function endOfDayLocal(d: Date): Date {
   return x;
 }
 
-export function bucketFor(item: AgendaItem, now = new Date()): AgendaBucket {
+export function bucketFor(item: AgendaItem, _now = new Date()): AgendaBucket {
   if (item.isOverdue) return "overdue";
   const at = new Date(item.at);
   const today = startOfTodayLocal();
