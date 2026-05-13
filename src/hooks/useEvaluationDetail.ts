@@ -91,7 +91,8 @@ export function useEvaluationDetail(evaluationId: string | null) {
           status: submit ? "submitted" : "in_progress",
           submitted_at: submit ? new Date().toISOString() : null,
         })
-        .eq("id", evaluationId);
+        .eq("id", evaluationId)
+        .eq("version", evaluation?.version ?? 0);
 
       if (upd.error) {
         toast({ title: "Erro", description: upd.error.message, variant: "destructive" });
