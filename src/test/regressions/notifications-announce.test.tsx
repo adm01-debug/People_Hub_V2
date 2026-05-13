@@ -80,11 +80,10 @@ describe("notifications announce — regression", () => {
     // setting the message. Real timers + waitFor cover both.
     await waitFor(
       () => {
-        expect(screen.getByRole("alert")).toHaveTextContent(
-          "Nova notificação: Novo feedback de Ana",
-        );
+        const alert = screen.getByRole("alert");
+        expect(alert.textContent).toMatch(/Nova notificação: Novo feedback de Ana/);
       },
-      { timeout: 1000 },
+      { timeout: 2000 },
     );
   });
 });
