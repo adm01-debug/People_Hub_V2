@@ -79,9 +79,9 @@ export function useRateLimitHits(options?: UseRateLimitHitsOptions) {
       const { data, error } = await supabase.rpc("get_rate_limit_hits", {
         _limit: pageSize,
         _offset: offset,
-        _search: search.trim() || null,
+        _search: search.trim() || undefined,
         _since: sinceOverride && sinceOverride.trim() ? sinceOverride : periodToSince(period),
-        _type: type && type !== "all" ? type : null,
+        _type: type && type !== "all" ? type : undefined,
         _order_by: sortBy,
         _order_dir: sortDir,
       });

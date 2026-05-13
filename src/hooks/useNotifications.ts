@@ -80,8 +80,8 @@ export async function createNotification(input: {
     _user_id: parsed.data.userId,
     _type: parsed.data.type,
     _title: parsed.data.title,
-    _message: parsed.data.message ?? null,
-    _link: parsed.data.link ?? null,
+    _message: parsed.data.message ?? undefined,
+    _link: parsed.data.link ?? undefined,
   });
   if (error) console.warn("createNotification error:", error.message);
 }

@@ -446,7 +446,7 @@ export function useClimateComments({ surveyId, search, page, pageSize }: UseClim
     (async () => {
       const { data, error } = await supabase.rpc("get_survey_text_responses", {
         _survey_id: surveyId,
-        _search: search || null,
+        _search: search || undefined,
         _limit: pageSize,
         _offset: page * pageSize,
       });
