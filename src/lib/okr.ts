@@ -5,7 +5,7 @@
 export interface KeyResult {
   id: string;
   title: string;
-  initial_value: number;
+  start_value: number;
   current_value: number;
   target_value: number;
 }
@@ -15,10 +15,10 @@ export interface KeyResult {
  * @returns Progresso de 0 a 100
  */
 export const computeKRProgress = (kr: KeyResult): number => {
-  const total = kr.target_value - kr.initial_value;
+  const total = kr.target_value - kr.start_value;
   if (total === 0) return 100;
   
-  const current = kr.current_value - kr.initial_value;
+  const current = kr.current_value - kr.start_value;
   const progress = (current / total) * 100;
   
   return Math.min(Math.max(progress, 0), 100);
@@ -33,3 +33,4 @@ export const computeObjectiveProgress = (krs: KeyResult[]): number => {
   const sum = krs.reduce((acc, kr) => acc + computeKRProgress(kr), 0);
   return Math.round(sum / krs.length);
 };
+
