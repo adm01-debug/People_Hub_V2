@@ -61,11 +61,17 @@ describe("regressão: pesquisa de clima preserva datas iguais (dia 22)", () => {
 
     const nameInput = screen.getByLabelText("Nome") as HTMLInputElement;
     fireEvent.change(nameInput, { target: { value: "QA datas dia 22" } });
-    fireEvent.click(screen.getByRole("button", { name: /criar rascunho/i }));
+    
+    // Aguarda validação do formulário (reatividade do react-hook-form)
+    await vi.advanceTimersByTimeAsync(0);
+
+    const submitBtn = screen.getByRole("button", { name: /criar rascunho/i });
+    fireEvent.click(submitBtn);
+
+    // O onSubmit é async, precisamos que os timers avancem para o handler ser chamado
+    await vi.advanceTimersByTimeAsync(0);
 
     vi.useRealTimers();
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
 
     const payload = onSubmit.mock.calls[0][0] as {
