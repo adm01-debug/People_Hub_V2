@@ -154,8 +154,9 @@ export default function Auth() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary text-primary-foreground shadow-lg">
             <Users className="h-7 w-7" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">PeopleHub</h1>
-          <p className="text-muted-foreground text-sm">Plataforma de Gestão de Pessoas</p>
+          <h1 className="text-3xl font-bold tracking-tight">RH360</h1>
+          <p className="text-muted-foreground text-sm">Plataforma Estratégica de Gestão de Pessoas</p>
+
         </div>
 
         <Card className="shadow-xl border-border/60">
