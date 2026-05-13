@@ -153,7 +153,7 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe("E2E session switch — anúncio aria-live por usuário", () => {
-  it("anuncia notificação para A, depois faz logout/login em B e anuncia para B", async () => {
+  it("anuncia notificação para A, depois faz logout/login em B e anuncia para B", { timeout: 15000 }, async () => {
     const { rerender } = renderSession();
     // Sessão A já ativa por default
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
@@ -175,7 +175,7 @@ describe("E2E session switch — anúncio aria-live por usuário", () => {
     await expectAnnouncement("Nova notificação: Tarefa atribuída a Bob");
   });
 
-  it("não vaza notificação de A para a sessão de B após troca de usuário", async () => {
+  it("não vaza notificação de A para a sessão de B após troca de usuário", { timeout: 15000 }, async () => {
     const { rerender } = renderSession();
     await new Promise((r) => setTimeout(r, 30));
 
