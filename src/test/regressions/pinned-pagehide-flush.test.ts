@@ -27,8 +27,8 @@ function setupSupabaseMock(opts: { userId?: string | null } = {}) {
     }),
   ) as unknown as typeof supabaseMock.auth.getSession;
   supabaseMock.auth.onAuthStateChange = vi.fn(
-    (cb: (event: string, session: unknown) => void) => {
-      // authStateCb = cb;
+    (_cb: (event: string, session: unknown) => void) => {
+      // authStateCb = _cb;
       return { data: { subscription: { unsubscribe: vi.fn() } } };
     },
   ) as unknown as typeof supabaseMock.auth.onAuthStateChange;
