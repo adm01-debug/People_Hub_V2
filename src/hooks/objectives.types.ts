@@ -23,6 +23,7 @@ export type Objective = {
   team: string | null;
   status: ObjectiveStatus;
   progress: number;
+  version: number;
   start_date: string | null;
   end_date: string | null;
   created_at: string;
