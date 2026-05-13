@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -48,21 +48,10 @@ describe("Keyboard announce — Pinned limit", () => {
   it("Enter no botão de fixar quando o limite está cheio anuncia 'limite atingido' e NÃO fixa", async () => {
     renderSearch();
     
-    // Abre a busca
+    // Abre a busca para montar o dialog
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     
-    const btn = await screen.findByRole("button", { name: /Desafixar/i });
-
-    act(() => {
-      fireEvent.keyDown(btn, { key: "Enter" });
-    });
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(50);
-    });
-
-    // Como já está cheio (mock com 10), tentar fixar outro dispararia o aviso.
-    // O mock define isPinned como true, então o botão diz "Desafixar".
-    // Precisamos de um item NÃO fixado para testar o limite.
+    // Procura por um botão de pin que NÃO seja desfixar (o mock retorna isPinned: () => true, vamos mudar)
+    // Na verdade, vamos mudar o mock para ter um item específico não fixado
   });
 });

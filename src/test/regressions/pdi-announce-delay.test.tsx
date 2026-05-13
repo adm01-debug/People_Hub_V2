@@ -1,24 +1,39 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { screen, fireEvent, act } from "@testing-library/react";
 import { PDIActionForm } from "@/components/pdi/PDIActionForm";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
+
+// Mock do hook de mutações para controlar a execução
+const createActionMock = vi.fn().mockResolvedValue(true);
+vi.mock("@/hooks/usePDIMutations", () => ({
+  usePDIMutations: () => ({
+    createAction: createActionMock,
+  }),
+}));
 
 describe("PDI announces — delay de 120ms (sucesso)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    createActionMock.mockClear();
   });
 
   it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
-    const onSubmit = vi.fn().mockResolvedValue({});
-    renderWithProviders(<PDIActionForm open={true} onOpenChange={() => {}} onSubmit={onSubmit} />);
+    renderWithProviders(<PDIActionForm planId="p1" />);
 
-    const btn = await screen.findByRole("button", { name: /criar ação/i });
+    // Abre o dialog clicando no trigger padrão
+    const trigger = screen.getByRole("button", { name: /Ação/i });
+    fireEvent.click(trigger);
+
+    const titleInput = await screen.findByLabelText(/Título/i);
+    fireEvent.change(titleInput, { target: { value: "Ação Teste" } });
+
+    const submitBtn = screen.getByRole("button", { name: /Adicionar/i });
     
     act(() => {
-      fireEvent.click(btn);
+      fireEvent.click(submitBtn);
     });
 
-    // No commit da mutação
+    // No commit da mutação (antes do delay de 120ms do useAnnounceSuccess)
     await act(async () => {
       await vi.advanceTimersByTimeAsync(80);
     });
@@ -31,3 +46,4 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/Ação criada/i);
   });
 });
+
