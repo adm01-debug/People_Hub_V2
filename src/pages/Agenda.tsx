@@ -75,7 +75,7 @@ export default function Agenda() {
             />
           ) : (
             grouped.map((group) => (
-              <AgendaGroup key={group.id} items={group.items} />
+              <AgendaGroup key={group.id} label={group.label} items={group.items} />
             ))
           )}
         </div>
