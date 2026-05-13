@@ -131,9 +131,10 @@ async function sendNotification(targetUserId: string, title: string) {
   const handler = shared.handlers.get(targetUserId);
   if (!handler) throw new Error(`Sem handler para ${targetUserId}. Handlers: ${[...shared.handlers.keys()].join(",")}`);
   await act(async () => { handler({ new: row }); });
-  for (let i = 0; i < 12; i++) {
-    await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
-    if (document.querySelector('[role="alert"]')?.textContent) break;
+  for (let i = 0; i < 20; i++) {
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    const content = document.querySelector('[role="alert"]')?.textContent;
+    if (content && content.includes(title)) break;
   }
 }
 
@@ -152,7 +153,7 @@ beforeEach(() => {
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-describe.skip("E2E session switch — anúncio aria-live por usuário", () => {
+describe("E2E session switch — anúncio aria-live por usuário", () => {
   it("anuncia notificação para A, depois faz logout/login em B e anuncia para B", { timeout: 15000 }, async () => {
     const { rerender } = renderSession();
     // Sessão A já ativa por default
