@@ -274,7 +274,7 @@ describe("pinned pagehide flush", () => {
     });
 
     sync.schedulePush(items);
-    await vi.runOnlyPendingTimersAsync();
+    // Dispara pagehide — o serverSync deve notar o pushTimer pendente e dar flush síncrono.
     fireEvent("pagehide");
 
     Object.defineProperty(window, "Blob", {
