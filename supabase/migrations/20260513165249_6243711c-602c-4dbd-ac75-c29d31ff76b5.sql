@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.notification_rate_limits IS 'Restricted table. RLS enabled with 0 policies to block client access. Must be accessed only via SECURITY DEFINER functions for security integrity.';
