@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, act } from "@testing-library/react";
+import { screen, act, render } from "@testing-library/react";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import { useAnnounceSuccess } from "@/hooks/useAnnounce";
 
