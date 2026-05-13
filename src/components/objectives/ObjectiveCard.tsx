@@ -12,6 +12,7 @@ import { KeyResultForm } from "./KeyResultForm";
 import { KRProgressDialog } from "./KRProgressDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { formatLocalDateBR } from "@/lib/dates";
+import { computeKRProgress, computeObjectiveProgress } from "@/lib/okr";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
