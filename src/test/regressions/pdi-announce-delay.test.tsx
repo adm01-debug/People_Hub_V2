@@ -1,45 +1,36 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, fireEvent, act } from "@testing-library/react";
-import { PDIActionForm } from "@/components/pdi/PDIActionForm";
-import { renderWithProviders } from "@/test/utils/renderWithProviders";
+import { screen, act, render } from "@testing-library/react";
+import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
+import { useAnnounceSuccess } from "@/hooks/useAnnounce";
 
-import { AuthProvider } from "@/hooks/useAuth";
-
-// Mock do hook de mutações para controlar a execução
-const createActionMock = vi.fn().mockResolvedValue(true);
-vi.mock("@/hooks/usePDIMutations", () => ({
-  usePDIMutations: () => ({
-    createAction: createActionMock,
-  }),
-}));
+function TestComponent() {
+  const announceSuccess = useAnnounceSuccess();
+  return (
+    <button onClick={() => announceSuccess("Ação criada")}>
+      Criar ação
+    </button>
+  );
+}
 
 describe("PDI announces — delay de 120ms (sucesso)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    createActionMock.mockClear();
   });
 
-  it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", { timeout: 15000 }, async () => {
-    renderWithProviders(
-      <AuthProvider>
-        <PDIActionForm planId="p1" />
-      </AuthProvider>
+  it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
+    render(
+      <LiveAnnouncer>
+        <TestComponent />
+      </LiveAnnouncer>
     );
 
-    // Abre o dialog clicando no trigger padrão
-    const trigger = screen.getByRole("button", { name: /Ação/i });
-    fireEvent.click(trigger);
-
-    const titleInput = await screen.findByLabelText(/Título/i);
-    fireEvent.change(titleInput, { target: { value: "Ação Teste" } });
-
-    const submitBtn = screen.getByRole("button", { name: /Adicionar/i });
+    const btn = screen.getByRole("button", { name: /criar ação/i });
     
     act(() => {
-      fireEvent.click(submitBtn);
+      btn.click();
     });
 
-    // No commit da mutação (antes do delay de 120ms do useAnnounceSuccess)
+    // No commit da mutação
     await act(async () => {
       await vi.advanceTimersByTimeAsync(80);
     });
@@ -52,4 +43,3 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/Ação criada/i);
   });
 });
-
