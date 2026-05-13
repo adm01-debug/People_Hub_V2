@@ -36,6 +36,9 @@ const ACTION_META: Record<string, { label: string; variant: "default" | "seconda
   role_revoked: { label: "Papel revogado", variant: "destructive" },
   feedback_deleted: { label: "Feedback excluído", variant: "destructive" },
   profile_updated_by_other: { label: "Perfil editado por outro", variant: "secondary" },
+  objective_created: { label: "Objetivo criado", variant: "default" },
+  objective_updated: { label: "Objetivo atualizado", variant: "secondary" },
+  objective_deleted: { label: "Objetivo excluído", variant: "destructive" },
 };
 
 const ACTION_OPTIONS = [
@@ -48,6 +51,7 @@ const TARGET_TABLE_OPTIONS = [
   { value: "user_roles", label: "user_roles — Papéis" },
   { value: "feedbacks", label: "feedbacks — Feedbacks" },
   { value: "profiles", label: "profiles — Perfis" },
+  { value: "objectives", label: "objectives — Objetivos/OKRs" },
 ];
 
 function actionBadge(action: string) {
