@@ -3,6 +3,8 @@ import { screen, fireEvent, act } from "@testing-library/react";
 import { PDIActionForm } from "@/components/pdi/PDIActionForm";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 
+import { AuthProvider } from "@/hooks/useAuth";
+
 // Mock do hook de mutações para controlar a execução
 const createActionMock = vi.fn().mockResolvedValue(true);
 vi.mock("@/hooks/usePDIMutations", () => ({
@@ -18,7 +20,11 @@ describe("PDI announces — delay de 120ms (sucesso)", () => {
   });
 
   it("createAction: role='alert' vazio em ~80ms e preenchido após o delay", async () => {
-    renderWithProviders(<PDIActionForm planId="p1" />);
+    renderWithProviders(
+      <AuthProvider>
+        <PDIActionForm planId="p1" />
+      </AuthProvider>
+    );
 
     // Abre o dialog clicando no trigger padrão
     const trigger = screen.getByRole("button", { name: /Ação/i });

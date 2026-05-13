@@ -6,6 +6,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 
+vi.mock("@/hooks/useAuth", () => ({
+  useAuth: () => ({ user: { id: "u1" }, hasRole: () => true }),
+}));
+
 const togglePinMock = vi.fn();
 vi.mock("@/hooks/usePinnedSearches", async (importOriginal) => {
   const actual = await importOriginal() as any;
