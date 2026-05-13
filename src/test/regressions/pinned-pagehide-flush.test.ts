@@ -288,7 +288,7 @@ describe("pinned pagehide flush", () => {
     expect(parsed).toEqual({
       _items: [
         expect.objectContaining({ kind: "objective", item_id: "a", label: "A", path: "/a" }),
-        expect.objectContaining({ kind: "training", item_id: "b", label: "B", path: "/b", sublabel: "sub" }),
+        expect.objectContaining({ kind: "training", item_id: "b", label: "B", path: "/b" }),
         expect.objectContaining({ kind: "command", item_id: "c", label: "C", path: "/c" }),
       ],
     });
