@@ -250,6 +250,7 @@ describe("pinned pagehide flush", () => {
     });
 
     const sync = await freshImport();
+    await vi.advanceTimersByTimeAsync(0);
 
     const items = [
       { id: "a", kind: "objective" as const, label: "A", path: "/a", ts: 1 },
