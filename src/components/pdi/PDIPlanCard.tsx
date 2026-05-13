@@ -109,18 +109,19 @@ export function PDIPlanCard({ plan }: Props) {
                   </Link>
                 </DropdownMenuItem>
                 {plan.status === "active" ? (
-                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "completed" })}>
+                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "completed" }, plan.version)}>
                     <CheckCircle2 className="h-4 w-4 mr-2" /> Marcar concluído
                   </DropdownMenuItem>
                 ) : (
-                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "active" })}>
+                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "active" }, plan.version)}>
                     <Play className="h-4 w-4 mr-2" /> Reativar
                   </DropdownMenuItem>
                 )}
                 {plan.status === "active" && (
-                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "cancelled" })}>
+                  <DropdownMenuItem onClick={() => updatePlan(plan.id, { status: "cancelled" }, plan.version)}>
                     <Pause className="h-4 w-4 mr-2" /> Cancelar
                   </DropdownMenuItem>
+
                 )}
                 <DropdownMenuItem
                   className="text-destructive"
@@ -180,9 +181,10 @@ export function PDIPlanCard({ plan }: Props) {
                   <div key={a.id} className="flex items-center gap-3 p-3 rounded-xl border bg-muted/30 hover:bg-muted/60 group transition-all">
                     <Checkbox
                       checked={a.completed}
-                      onCheckedChange={(v) => toggleAction(a.id, !!v)}
+                      onCheckedChange={(v) => toggleAction(a.id, !!v, a.version)}
                       className="h-5 w-5"
                     />
+
                     <div className="flex-1 min-w-0">
                       <p className={`text-sm font-medium ${a.completed ? "line-through text-muted-foreground" : ""}`}>{a.title}</p>
                       {a.description && (
