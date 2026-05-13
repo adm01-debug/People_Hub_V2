@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Shield, SkeletonText } from "lucide-react";
+import { Shield } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLayout } from "@/components/layout";
 import { useAuth } from "@/hooks/useAuth";
@@ -25,7 +25,6 @@ const JobHistoryView = lazy(() => import("@/components/audit/JobHistoryView").th
 const CleanupDiagnosticsView = lazy(() => import("@/components/audit/CleanupDiagnosticsView").then(m => ({ default: m.CleanupDiagnosticsView })));
 const SurveyDateDiagnosticsView = lazy(() => import("@/components/audit/SurveyDateDiagnosticsView").then(m => ({ default: m.SurveyDateDiagnosticsView })));
 
-
 const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos"]);
 
 export default function Configuracoes() {
@@ -35,7 +34,6 @@ export default function Configuracoes() {
   const tabParam = searchParams.get("tab");
   const initialTab = tabParam && VALID_TABS.has(tabParam) ? tabParam : "profile";
   const auditView = searchParams.get("view") ?? "runs";
-
 
   const handleTabChange = (value: string) => {
     const next = new URLSearchParams(searchParams);
@@ -73,161 +71,23 @@ export default function Configuracoes() {
           </TabsList>
 
           <TabsContent value="favoritos">
-            <PinnedSearchesContent hideLayout />
+            <FavoritesTab />
           </TabsContent>
 
           <TabsContent value="profile">
-            <Card className="shadow-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <User className="h-5 w-5" />
-                  Perfil do Usuário
-                </CardTitle>
-                <CardDescription>Atualize suas informações pessoais</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid gap-6 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Nome Completo</label>
-                    <Input
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Seu nome"
-                    />
-                  </div>
-                  <div className="space-y-2 opacity-70">
-                    <label className="text-sm font-medium">Email (vinculado à conta)</label>
-                    <Input value={user?.email ?? ""} disabled className="bg-muted cursor-not-allowed" />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Cargo</label>
-                    <Input
-                      value={jobTitle}
-                      onChange={(e) => setJobTitle(e.target.value)}
-                      placeholder="Ex: Desenvolvedor Senior"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Departamento</label>
-                    <Input
-                      value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      placeholder="Ex: Engenharia"
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-end pt-2">
-                  <Button
-                    onClick={handleSaveProfile}
-                    disabled={savingProfile || !name.trim()}
-                    className="gradient-primary min-w-[140px]"
-                  >
-                    {savingProfile ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Salvando...
-                      </>
-                    ) : (
-                      "Salvar Alterações"
-                    )}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <ProfileTab />
           </TabsContent>
 
           <TabsContent value="notifications">
-            <Card className="shadow-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Bell className="h-5 w-5" />
-                  Notificações
-                </CardTitle>
-                <CardDescription>Configure suas preferências de notificação</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {[
-                  { label: "Novas avaliações", desc: "Receber notificação quando houver novas avaliações" },
-                  { label: "Feedbacks recebidos", desc: "Notificar quando receber um feedback" },
-                  { label: "Lembretes de 1:1", desc: "Lembrar sobre reuniões agendadas" },
-                  { label: "Prazos de PDI", desc: "Alertar sobre prazos próximos" },
-                ].map((item) => (
-                  <div key={item.label} className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-muted/5 transition-all">
-                    <div className="space-y-0.5">
-                      <p className="font-medium text-sm">{item.label}</p>
-                      <p className="text-xs text-muted-foreground">{item.desc}</p>
-                    </div>
-                    <Switch defaultChecked />
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+            <NotificationsTab />
           </TabsContent>
 
           <TabsContent value="accessibility">
-            <Card className="shadow-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Eye className="h-5 w-5" />
-                  Acessibilidade
-                </CardTitle>
-                <CardDescription>
-                  Ajustes visuais para melhor legibilidade e conforto.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-start justify-between gap-4 p-4 rounded-lg border bg-card hover:bg-muted/5 transition-all">
-                  <div className="space-y-1">
-                    <p className="font-medium text-sm">Modo de alto contraste</p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Aplica cores com contraste AAA (7:1) em todos os textos para melhor
-                      legibilidade. Pode ser combinado com o tema claro ou escuro. Atalho:{" "}
-                      <kbd className="px-1.5 py-0.5 rounded border bg-muted text-[10px] font-mono">Alt+Shift+H</kbd>.
-                    </p>
-                    <div className="flex items-center gap-1.5 pt-2">
-                      <div className={cn(
-                        "h-2 w-2 rounded-full",
-                        highContrast ? "bg-success" : "bg-muted-foreground/30"
-                      )} />
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        {highContrast ? "Ativado" : "Desativado"}
-                      </p>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={highContrast}
-                    onCheckedChange={toggleHighContrast}
-                    aria-label="Alternar modo de alto contraste"
-                  />
-                </div>
-              </CardContent>
-            </Card>
+            <AccessibilityTab />
           </TabsContent>
 
           <TabsContent value="organization">
-            <Card className="shadow-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Building className="h-5 w-5" />
-                  Organização
-                </CardTitle>
-                <CardDescription>Configurações globais da organização (apenas administradores)</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Nome da Empresa</label>
-                  <Input defaultValue="Empresa LTDA" disabled={!isAdmin} className={!isAdmin ? "bg-muted cursor-not-allowed" : ""} />
-                </div>
-                {isAdmin && (
-                  <div className="flex justify-end">
-                    <Button className="gradient-primary" onClick={() => toast.info("Configuração de organização em breve!")}>Salvar Organização</Button>
-                  </div>
-                )}
-                {!isAdmin && (
-                  <p className="text-xs text-muted-foreground italic">Somente administradores podem alterar os dados da organização.</p>
-                )}
-              </CardContent>
-            </Card>
+            <OrganizationTab />
           </TabsContent>
 
           {isAdmin && (
