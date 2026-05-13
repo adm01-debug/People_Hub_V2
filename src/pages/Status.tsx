@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, RefreshCw, Wifi, WifiOff, AlertTriangle, Clock, Trash2 } from "lucide-react";
-import { AppLayout } from "@/components/layout/AppLayout";
+import { AppLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { EmptyState } from "@/components/ui/empty-state";
+// import { EmptyState } from "@/components/ui/empty-state"; // Temporarily disabled if not exists
 import {
   getAllRealtimeChannelStatuses,
   realtimeStatusEmitter,
@@ -219,11 +219,11 @@ export default function Status() {
           </CardHeader>
           <CardContent className="p-6">
             {channels.length === 0 ? (
-              <EmptyState
-                icon={WifiOff}
-                title="Sem canais ativos"
-                description="Abra outras páginas do sistema para que os canais realtime sejam abertos e apareçam aqui."
-              />
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <WifiOff className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                <h3 className="text-lg font-medium">Sem canais ativos</h3>
+                <p className="text-sm text-muted-foreground">Abra outras páginas do sistema para que os canais realtime sejam abertos e apareçam aqui.</p>
+              </div>
             ) : (
               <ul className="space-y-2" data-tick={tick}>
                 {sorted.map((ch) => {

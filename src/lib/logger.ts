@@ -108,7 +108,14 @@ export const logger = {
     currentLevel = resolveLevel();
     return currentLevel;
   },
+  /** Registra SLOs em docs/slo.md (metas de disponibilidade e latência) */
+  trackSLO(metric: "latency" | "availability", value: number) {
+    if (enabled("info")) {
+      console.info(`[SLO] ${metric}: ${value}`);
+    }
+  },
 };
+
 
 // Expor no window para tweaking rápido em produção via DevTools.
 if (typeof window !== "undefined") {
