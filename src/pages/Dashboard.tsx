@@ -284,6 +284,7 @@ export default function Dashboard() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-lg">
                     <Users className="h-5 w-5 text-primary" />
+
                     Competências
                   </CardTitle>
                   <CardDescription>
@@ -357,6 +358,7 @@ export default function Dashboard() {
                 </Alert>
               ) : competencies.length === 0 ? (
                 <EmptyState icon={Users} message="Sem avaliações submetidas ainda" cta="Ir para avaliações" link="/avaliacao" />
+
               ) : (
                 <PerformanceRadarChart data={competencies} />
               )}
@@ -375,34 +377,8 @@ export default function Dashboard() {
               <CardDescription>O que aconteceu por aqui</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {loading ? (
-                <SkeletonList />
-              ) : activities.length === 0 ? (
-                <EmptyState icon={Activity} message="Sem atividades recentes" />
-              ) : (
-                activities.map((a) => {
-                  const Icon = ACTIVITY_ICONS[a.kind];
-                  return (
-                    <Link
-                      key={a.id}
-                      to={a.link}
-                      aria-label={`${a.title}. ${a.description}`}
-                      className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                    >
-                      <div className="p-2 rounded-md bg-primary-light shrink-0">
-                        <Icon className="h-4 w-4 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{a.title}</p>
-                        <p className="text-xs text-muted-foreground truncate">{a.description}</p>
-                      </div>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
-                      </span>
-                    </Link>
-                  );
-                })
-              )}
+              <ActivityList loading={loading} activities={activities} />
+
             </CardContent>
           </Card>
 
@@ -519,144 +495,3 @@ function EmptyState({
   return <SharedEmptyState icon={icon as any} title={message} cta={cta} link={link} className="py-10" />;
 }
 
-function SkeletonList() {
-  return (
-    <>
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3 p-3 rounded-lg border">
-          <Skeleton className="h-8 w-8 rounded-md" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-1/2" />
-          </div>
-        </div>
-      ))}
-    </>
-  );
-}
-
-interface FeatureCardItem {
-  id: string;
-  title: string;
-  description: string;
-  at: string | null;
-  link: string;
-}
-
-interface FeatureCardProps {
-  loading: boolean;
-  icon: React.ComponentType<{ className?: string }>;
-  tone: "primary" | "success" | "warning" | "info";
-  title: string;
-  subtitle?: string;
-  href: string;
-  primaryStat: { label: string; value: number };
-  secondaryStat: { label: string; value: number };
-  items: FeatureCardItem[];
-  emptyMessage: string;
-}
-
-/**
- * FeatureCard — destaque no topo do Dashboard para uma área (Treinamentos/Agenda).
- * Mostra dois stats agregados + os 3 próximos itens, e um CTA para abrir a página completa.
- */
-function FeatureCard({
-  loading,
-  icon: Icon,
-  tone,
-  title,
-  subtitle,
-  href,
-  primaryStat,
-  secondaryStat,
-  items,
-  emptyMessage,
-}: FeatureCardProps) {
-  const toneMap = {
-    primary: { bg: "bg-primary/10", text: "text-primary" },
-    success: { bg: "bg-success/10", text: "text-success" },
-    warning: { bg: "bg-warning/10", text: "text-warning" },
-    info: { bg: "bg-info/10", text: "text-info" },
-  };
-  const t = toneMap[tone];
-
-  return (
-    <Card className="shadow-card hover:shadow-md transition-shadow">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className={`p-3 rounded-xl ${t.bg} shrink-0`}>
-              <Icon className={`h-6 w-6 ${t.text}`} />
-            </div>
-            <div className="min-w-0">
-              <CardTitle className="text-lg leading-tight">{title}</CardTitle>
-              {subtitle && (
-                <CardDescription className="truncate">{subtitle}</CardDescription>
-              )}
-            </div>
-          </div>
-          <Button variant="ghost" size="sm" asChild className="shrink-0">
-            <Link to={href} aria-label={`Abrir ${title}`}>
-              Abrir <ArrowRight className="h-4 w-4 ml-1" />
-            </Link>
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Stats */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border bg-muted/30 px-3 py-2">
-            {loading ? (
-              <Skeleton className="h-7 w-12" />
-            ) : (
-              <p className="text-2xl font-bold leading-tight">{primaryStat.value}</p>
-            )}
-            <p className="text-xs text-muted-foreground mt-0.5">{primaryStat.label}</p>
-          </div>
-          <div className="rounded-lg border bg-muted/30 px-3 py-2">
-            {loading ? (
-              <Skeleton className="h-7 w-12" />
-            ) : (
-              <p className="text-2xl font-bold leading-tight">{secondaryStat.value}</p>
-            )}
-            <p className="text-xs text-muted-foreground mt-0.5">{secondaryStat.label}</p>
-          </div>
-        </div>
-
-        {/* Próximos itens */}
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Próximos
-          </p>
-          {loading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 2 }).map((_, i) => (
-                <Skeleton key={i} className="h-10 w-full" />
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-2">{emptyMessage}</p>
-          ) : (
-            items.map((item) => (
-              <Link
-                key={item.id}
-                to={item.link}
-                className="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{item.title}</p>
-                  <p className="text-xs text-muted-foreground truncate">{item.description}</p>
-                </div>
-                {item.at && (
-                  <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
-                    {format(new Date(item.at), "dd/MM HH:mm", { locale: ptBR })}
-                  </span>
-                )}
-              </Link>
-            ))
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
