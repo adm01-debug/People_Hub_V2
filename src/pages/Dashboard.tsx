@@ -26,7 +26,7 @@ import { AppLayout } from "@/components/layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
-import { KPISkeleton } from "@/components/ui/skeletons";
+
 import {
   FeedbackTrendChart,
   TeamProgressChart,
@@ -458,18 +458,4 @@ function EmptyState({
   return <SharedEmptyState icon={icon as any} title={message} cta={cta} link={link} className="py-10" />;
 }
 
-
-function EmptyState({
-  icon,
-  message,
-  cta,
-  link,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  message: string;
-  cta?: string;
-  link?: string;
-}) {
-  return <SharedEmptyState icon={icon as any} title={message} cta={cta} link={link} className="py-10" />;
-}
 
