@@ -28,7 +28,7 @@ import { useSecurityAuditLog, type SecurityAuditEntry } from "@/hooks/useSecurit
 import { diffAuditPayload, formatAuditValue, isKnownLabel, type AuditChange } from "@/lib/auditDiff";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
-import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
+// import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
 import { cn } from "@/lib/utils";
 
 const ACTION_META: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
@@ -361,39 +361,6 @@ export function AuditLogTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actionFilter, actorEmail, targetUserId, targetTable, targetIdSearch, dateFrom, dateTo]);
 
-  const currentAuditFilters: PersistedFilters = {
-    actionFilter,
-    actorEmail,
-    targetUserId,
-    targetTable,
-    targetIdSearch,
-    dateFrom: dateFrom ? dateFrom.toISOString() : null,
-    dateTo: dateTo ? dateTo.toISOString() : null,
-  };
-
-  const restoreAudit = (snap: PersistedFilters) => {
-    setActionFilter(snap.actionFilter);
-    setActorEmail(snap.actorEmail);
-    setTargetUserId(snap.targetUserId);
-    setTargetTable(snap.targetTable);
-    setTargetIdSearch(snap.targetIdSearch);
-    setDateFrom(snap.dateFrom ? new Date(snap.dateFrom) : undefined);
-    setDateTo(snap.dateTo ? new Date(snap.dateTo) : undefined);
-  };
-
-  const describeAudit = (v: PersistedFilters) => {
-    const items: { label: string; value: string }[] = [];
-    if (v.actionFilter !== "all") {
-      items.push({ label: "Ação", value: ACTION_META[v.actionFilter]?.label ?? v.actionFilter });
-    }
-    if (v.actorEmail) items.push({ label: "Email do ator", value: v.actorEmail });
-    if (v.targetUserId) items.push({ label: "Usuário alvo", value: v.targetUserId });
-    if (v.targetTable !== "all") items.push({ label: "Tabela alvo", value: v.targetTable });
-    if (v.targetIdSearch) items.push({ label: "ID do alvo", value: v.targetIdSearch });
-    if (v.dateFrom) items.push({ label: "Data inicial", value: new Date(v.dateFrom).toLocaleDateString("pt-BR") });
-    if (v.dateTo) items.push({ label: "Data final", value: new Date(v.dateTo).toLocaleDateString("pt-BR") });
-    return items;
-  };
 
 
   // Debounce text inputs to avoid one RPC per keystroke
