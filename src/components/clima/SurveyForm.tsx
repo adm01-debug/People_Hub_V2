@@ -72,8 +72,8 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
     defaultValues: {
       name: "",
       description: "",
-      start_date: new Date(),
-      end_date: new Date(Date.now() + 30 * 86400000),
+      start_date: new Date(), // allow-raw-date-parsing
+      end_date: new Date(Date.now() + 30 * 86400000), // allow-raw-date-parsing
       is_anonymous: true,
     },
   });
@@ -87,8 +87,8 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       form.reset({
         name: survey.name ?? "",
         description: survey.description ?? "",
-        start_date: parsedStart || new Date(),
-        end_date: parsedEnd || new Date(Date.now() + 30 * 86400000),
+        start_date: parsedStart || new Date(), // allow-raw-date-parsing
+        end_date: parsedEnd || new Date(Date.now() + 30 * 86400000), // allow-raw-date-parsing
         is_anonymous: !!survey.is_anonymous,
       });
 
@@ -108,8 +108,8 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       form.reset({
         name: "",
         description: "",
-        start_date: new Date(),
-        end_date: new Date(Date.now() + 30 * 86400000),
+        start_date: new Date(), // allow-raw-date-parsing
+        end_date: new Date(Date.now() + 30 * 86400000), // allow-raw-date-parsing
         is_anonymous: true,
       });
       setSeedInvalid({ start: false, end: false });
