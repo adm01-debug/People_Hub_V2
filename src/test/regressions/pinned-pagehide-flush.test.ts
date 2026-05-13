@@ -274,6 +274,7 @@ describe("pinned pagehide flush", () => {
     });
 
     sync.schedulePush(items);
+    await vi.runOnlyPendingTimersAsync();
     fireEvent("pagehide");
 
     Object.defineProperty(window, "Blob", {
