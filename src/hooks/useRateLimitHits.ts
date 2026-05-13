@@ -36,8 +36,8 @@ interface UseRateLimitHitsOptions {
   sortDir?: RateLimitHitsSortDir;
 }
 
-function periodToSince(period: RateLimitHitsPeriod): string | null {
-  if (period === "all") return null;
+function periodToSince(period: RateLimitHitsPeriod): string | undefined {
+  if (period === "all") return undefined;
   if (period === "1h") return new Date(Date.now() - 3_600_000).toISOString();
   if (period === "today") {
     const d = new Date();
