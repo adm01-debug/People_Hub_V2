@@ -37,7 +37,15 @@ const AjudaRealtime = lazy(() => import("./pages/AjudaRealtime"));
 const DemoFeedbackAnnounce = lazy(() => import("./pages/DemoFeedbackAnnounce"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+      staleTime: 1000 * 60 * 5, // 5 minutes
+    },
+  },
+});
 
 const PageLoader = () => (
   <div className="flex h-screen w-full items-center justify-center">
