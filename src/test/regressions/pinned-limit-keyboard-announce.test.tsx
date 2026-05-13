@@ -1,5 +1,5 @@
-import { describe, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { screen, fireEvent, act, render } from "@testing-library/react";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -14,7 +14,7 @@ vi.mock("@/hooks/usePinnedSearches", async (importOriginal) => {
     usePinnedSearches: () => ({
       items: Array.from({ length: 10 }, (_, i) => ({ id: `p${i}`, kind: 'command', label: `Item ${i}`, path: '/p' })),
       togglePin: togglePinMock,
-      isPinned: () => true,
+      isPinned: () => false, // Garante que o botão seja "Fixar" e não "Desafixar"
       pin: vi.fn(),
       unpin: vi.fn(),
       reorder: vi.fn(),
@@ -48,10 +48,20 @@ describe("Keyboard announce — Pinned limit", () => {
   it("Enter no botão de fixar quando o limite está cheio anuncia 'limite atingido' e NÃO fixa", async () => {
     renderSearch();
     
-    // Abre a busca para montar o dialog
+    // Abre a busca
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     
-    // Procura por um botão de pin que NÃO seja desfixar (o mock retorna isPinned: () => true, vamos mudar)
-    // Na verdade, vamos mudar o mock para ter um item específico não fixado
+    const btn = await screen.findByRole("button", { name: /Fixar no Cmd\+K/i });
+
+    act(() => {
+      fireEvent.keyDown(btn, { key: "Enter" });
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(150);
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(/Limite de 10 favoritos atingido/i);
+    expect(togglePinMock).not.toHaveBeenCalled();
   });
 });
