@@ -41,7 +41,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { cn } from "@/lib/utils";
-// import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   usePinnedSearches,
   usePinnedSearchesSyncStatus,
@@ -49,6 +49,7 @@ import {
 } from "@/hooks/usePinnedSearches";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { useDndFallbackDetection } from "@/hooks/useDndFallbackDetection";
+import type { RecentKind } from "@/hooks/useRecentSearches";
 import type { RecentKind } from "@/hooks/useRecentSearches";
 import { PinnedListItem } from "@/components/pinned/PinnedListItem";
 import { PinnedFilters, type FilterKind } from "@/components/pinned/PinnedFilters";
