@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { logger } from "@/lib/logger";
 import type { Cycle } from "./evaluations.types";
 
 export function useEvaluationMutations() {
@@ -25,6 +26,7 @@ export function useEvaluationMutations() {
           .single();
 
         if (error) {
+          logger.error("[Evaluations] Erro ao atualizar ciclo", { id, error });
           toast.error("Erro ao atualizar ciclo: " + error.message);
           return null;
         }
@@ -38,6 +40,7 @@ export function useEvaluationMutations() {
           .single();
 
         if (error) {
+          logger.error("[Evaluations] Erro ao criar ciclo", error);
           toast.error("Erro ao criar ciclo: " + error.message);
           return null;
         }
@@ -51,6 +54,7 @@ export function useEvaluationMutations() {
   const deleteCycle = useCallback(async (id: string) => {
     const { error } = await supabase.from("evaluation_cycles").delete().eq("id", id);
     if (error) {
+      logger.error("[Evaluations] Erro ao excluir ciclo", { id, error });
       toast.error("Erro ao excluir ciclo: " + error.message);
       return false;
     }
@@ -75,6 +79,7 @@ export function useEvaluationMutations() {
         .single();
 
       if (error) {
+        logger.error("[Evaluations] Erro ao criar avaliação", error);
         toast.error("Erro ao criar avaliação: " + error.message);
         return null;
       }
@@ -103,6 +108,7 @@ export function useEvaluationMutations() {
         .select();
 
       if (error) {
+        logger.error("[Evaluations] Erro ao criar avaliações em massa", error);
         toast.error("Erro ao criar avaliações em massa: " + error.message);
         return null;
       }
@@ -119,3 +125,4 @@ export function useEvaluationMutations() {
     bulkCreateEvaluations,
   };
 }
+
