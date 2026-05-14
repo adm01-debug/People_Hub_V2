@@ -63,7 +63,7 @@ export async function createNotification(input: {
 }) {
   const parsed = notificationSchema.safeParse(input);
   if (!parsed.success) {
-    console.warn("createNotification: invalid payload", parsed.error.flatten());
+    logger.warn("createNotification: invalid payload", parsed.error.flatten());
     return;
   }
   const key = `${parsed.data.userId}|${parsed.data.type}|${parsed.data.title}|${parsed.data.message ?? ""}`;
@@ -83,7 +83,7 @@ export async function createNotification(input: {
     _message: parsed.data.message ?? undefined,
     _link: parsed.data.link ?? undefined,
   });
-  if (error) console.warn("createNotification error:", error.message);
+  if (error) logger.error("createNotification error:", error);
 }
 
 export function useNotifications(options?: { limit?: number }) {
@@ -102,7 +102,12 @@ export function useNotifications(options?: { limit?: number }) {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(limit);
-    if (error) console.warn("useNotifications.load error:", error.message);
+    
+    if (error) {
+      logger.error("useNotifications.load error:", error);
+      return;
+    }
+    
     setNotifications((data ?? []) as AppNotification[]);
     setLoading(false);
   }, [user, limit]);
@@ -135,8 +140,6 @@ export function useNotifications(options?: { limit?: number }) {
           onChange: (payload: { new?: Partial<AppNotification> }) => {
             const title = payload?.new?.title;
             const id = payload?.new?.id;
-            // Logs em debug ajudam diagnosticar fluxo realtime → unreadCount → live region
-            // sem poluir produção (default: warn). Veja src/lib/logger.ts.
             logger.debug("[useNotifications] realtime INSERT", { id, title });
             if (title) {
               setTimeout(() => {
@@ -162,7 +165,7 @@ export function useNotifications(options?: { limit?: number }) {
       ],
       (status) => {
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          console.warn(`useNotifications realtime status: ${status}`);
+          logger.warn(`useNotifications realtime status: ${status}`);
         }
       },
     );
@@ -174,13 +177,12 @@ export function useNotifications(options?: { limit?: number }) {
   const unreadCount = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
   const markAsRead = async (id: string) => {
-    // Optimistic update — contador e UI refletem imediatamente sem esperar o realtime.
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
     const { error } = await supabase.from("notifications").update({ read: true }).eq("id", id);
     if (error) {
-      console.warn("useNotifications.markAsRead error:", error.message);
-      // Rollback em caso de falha de rede/permissão.
+      logger.error("useNotifications.markAsRead error:", error);
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)));
+      toast.error("Falha ao atualizar notificação.");
     }
   };
 
@@ -188,8 +190,9 @@ export function useNotifications(options?: { limit?: number }) {
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)));
     const { error } = await supabase.from("notifications").update({ read: false }).eq("id", id);
     if (error) {
-      console.warn("useNotifications.markAsUnread error:", error.message);
+      logger.error("useNotifications.markAsUnread error:", error);
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+      toast.error("Falha ao atualizar notificação.");
     }
   };
 
@@ -203,10 +206,14 @@ export function useNotifications(options?: { limit?: number }) {
       .eq("user_id", user.id)
       .eq("read", false);
     if (error) {
-      console.warn("useNotifications.markAllAsRead error:", error.message);
+      logger.error("useNotifications.markAllAsRead error:", error);
       setNotifications(previous);
+      toast.error("Falha ao marcar notificações como lidas.");
+    } else {
+      toast.success("Todas as notificações marcadas como lidas.");
     }
   };
 
   return { notifications, unreadCount, loading, markAsRead, markAsUnread, markAllAsRead, reload: load };
 }
+
