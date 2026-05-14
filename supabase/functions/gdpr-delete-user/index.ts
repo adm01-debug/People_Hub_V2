@@ -12,15 +12,22 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', // Usamos service role para deletar o usuário do Auth
-    )
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 
-    // Precisamos validar o JWT do usuário manualmente já que estamos usando service role no cliente
-    const authHeader = req.headers.get('Authorization')!
+    if (!supabaseUrl || !serviceRoleKey) {
+      throw new Error('Configuração de ambiente incompleta');
+    }
+
+    const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
+
+    const authHeader = req.headers.get('Authorization')
+    if (!authHeader) {
+      throw new Error('Missing Authorization header');
+    }
+
     const userClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
+      supabaseUrl,
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
       { global: { headers: { Authorization: authHeader } } }
     )
@@ -28,11 +35,16 @@ serve(async (req) => {
     const { data: { user }, error: authError } = await userClient.auth.getUser()
     if (authError || !user) throw new Error('Not authenticated')
 
-    console.log(`Iniciando deleção GDPR para usuário: ${user.id}`)
+    console.log(`[GDPR] Iniciando deleção para usuário: ${user.id}`)
 
     // 1. Deletar do Auth (dispara cascata nas tabelas que usam ON DELETE CASCADE)
     const { error: deleteError } = await supabaseClient.auth.admin.deleteUser(user.id)
-    if (deleteError) throw deleteError
+    if (deleteError) {
+      console.error(`[GDPR] Erro ao deletar usuário ${user.id}:`, deleteError);
+      throw deleteError;
+    }
+
+    console.log(`[GDPR] Usuário ${user.id} deletado com sucesso`);
 
     return new Response(
       JSON.stringify({ message: 'User data deleted successfully' }),
@@ -42,10 +54,11 @@ serve(async (req) => {
       }
     )
   } catch (error) {
-    console.error('GDPR Delete Error:', error)
+    console.error('[GDPR] Delete Error:', error)
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 400,
     })
   }
 })
+
