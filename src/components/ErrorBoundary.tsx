@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { logger } from "@/lib/logger";
 
 interface Props {
   children: ReactNode;
@@ -25,8 +26,14 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    // eslint-disable-next-line no-console
-    console.error("[ErrorBoundary]", error, info.componentStack);
+    logger.error("[ErrorBoundary] Fallback acionado devido a erro crítico:", {
+      message: error.message,
+      stack: error.stack,
+      componentStack: info.componentStack,
+    });
+    
+    // Rastrear SLO de disponibilidade como impactado
+    logger.trackSLO("availability", 0);
   }
 
   handleReset = () => {
@@ -74,3 +81,4 @@ export class ErrorBoundary extends Component<Props, State> {
 }
 
 export default ErrorBoundary;
+
