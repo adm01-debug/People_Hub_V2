@@ -1,0 +1,41 @@
+-- Revogar acesso anônimo para o restante das funções identificadas
+REVOKE EXECUTE ON FUNCTION public.compare_cleanup_duration_around_index(integer, timestamp with time zone) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.explain_cleanup_rate_limits(text) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_climate_metrics(uuid) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_survey_text_responses(uuid, text, integer, integer) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.recalc_training_rating() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_rate_limit_hits_summary() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_cleanup_job_runs(integer, timestamp with time zone) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_survey_keyword_cloud(uuid, integer) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_my_email() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.seed_first_user_data() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_cron_run_details(integer) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_rate_limit_hit_types() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, app_role) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public._cleanup_index_created_at() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.audit_feedback_delete() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public._cleanup_job_id() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.audit_user_roles() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_cleanup_recent_runs(integer) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_climate_enps_history() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.notify_sensitive_action_burst(uuid, integer, integer) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_recent_sensitive_action_bursts(integer, integer) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.replace_user_pinned(jsonb) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.run_cleanup_rate_limits_logged() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_cleanup_explain_log(integer) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.is_profile_related(uuid) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_cron_jobs_status() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_my_manager_id() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.get_cleanup_run_log(integer) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.notify_user(uuid, text, text, text, text) FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.audit_profile_update_by_other() FROM public, anon;
+REVOKE EXECUTE ON FUNCTION public.is_manager_of(uuid, uuid) FROM public, anon;
+
+-- Garantir que usuários autenticados possam executar funções de interface necessárias
+GRANT EXECUTE ON FUNCTION public.get_my_email() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, app_role) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_profile_related(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_manager_of(uuid, uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.replace_user_pinned(jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_my_manager_id() TO authenticated;

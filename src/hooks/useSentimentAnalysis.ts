@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import type { Sentiment } from "@/components/clima/SentimentBadge";
+import { withCircuitBreaker } from "@/lib/resilience";
+import { logger } from "@/lib/logger";
 
 interface CommentInput {
   id: string;
@@ -9,11 +11,9 @@ interface CommentInput {
 }
 
 // Process-level cache keyed by a stable hash of the comment text.
-// Survives tab/page navigation within the SPA session.
 const textCache = new Map<string, "positive" | "neutral" | "negative">();
 
 function hashText(text: string): string {
-  // Lightweight FNV-1a 32-bit hash — collisions acceptable for cache key.
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
@@ -29,7 +29,6 @@ export function useSentimentAnalysis(comments: CommentInput[]) {
   useEffect(() => {
     if (comments.length === 0) return;
 
-    // Seed from cache and pick out items that need fetching
     const seed: Record<string, Sentiment> = {};
     const toFetch: { id: string; text: string; hash: string }[] = [];
 
@@ -51,7 +50,6 @@ export function useSentimentAnalysis(comments: CommentInput[]) {
 
     if (toFetch.length === 0) return;
 
-    // Mark loading
     setSentiments((prev) => {
       const next = { ...prev };
       toFetch.forEach((c) => {
@@ -64,22 +62,26 @@ export function useSentimentAnalysis(comments: CommentInput[]) {
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase.functions.invoke("analyze-sentiment", {
-          body: { comments: toFetch.map((c) => ({ id: c.id, text: c.text })) },
-        });
+        const { data, error } = await withCircuitBreaker("analyze-sentiment", () => 
+          supabase.functions.invoke("analyze-sentiment", {
+            body: { comments: toFetch.map((c) => ({ id: c.id, text: c.text })) },
+          })
+        );
 
         if (cancelled) return;
 
         if (error) {
-          // supabase-js wraps non-2xx as FunctionsHttpError; surface friendly messages
           const status = (error as any).context?.status;
+          logger.error(`[SentimentAnalysis] API error status=${status}`, error);
+          
           if (status === 429) {
-            toast.error("Limite de requisições de IA atingido. Tente novamente em instantes.");
+            toast.error("IA temporariamente indisponível (limite atingido).");
           } else if (status === 402) {
-            toast.error("Créditos de IA esgotados. Adicione créditos no workspace Lovable.");
+            toast.error("Créditos de IA esgotados no workspace.");
           } else {
             toast.error("Falha ao analisar sentimento dos comentários.");
           }
+          
           setSentiments((prev) => {
             const next = { ...prev };
             toFetch.forEach((c) => {
@@ -108,7 +110,7 @@ export function useSentimentAnalysis(comments: CommentInput[]) {
         });
       } catch (e) {
         if (cancelled) return;
-        console.error("sentiment analysis error", e);
+        logger.error("[SentimentAnalysis] fetch error", e);
         toast.error("Falha ao analisar sentimento dos comentários.");
         setSentiments((prev) => {
           const next = { ...prev };
@@ -125,8 +127,8 @@ export function useSentimentAnalysis(comments: CommentInput[]) {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [comments.map((c) => c.id).join("|")]);
 
   return sentiments;
 }
+

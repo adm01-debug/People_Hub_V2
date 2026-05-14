@@ -1,3 +1,5 @@
+import { logger } from "./logger";
+
 /**
  * Implementação simplificada do padrão Circuit Breaker para chamadas de rede/edge functions.
  */
@@ -29,8 +31,11 @@ class CircuitBreaker {
     if (this.state === CircuitState.OPEN) {
       if (Date.now() - (this.lastFailureTime || 0) > this.config.recoveryTimeout) {
         this.state = CircuitState.HALF_OPEN;
+        logger.info(`[CircuitBreaker] ${this.name} entrando em HALF_OPEN`);
       } else {
-        throw new Error(`Circuit Breaker [${this.name}] is OPEN`);
+        const error = new Error(`Circuit Breaker [${this.name}] is OPEN`);
+        logger.error(`[CircuitBreaker] Chamada bloqueada em ${this.name} (Circuito ABERTO)`);
+        throw error;
       }
     }
 
@@ -39,22 +44,28 @@ class CircuitBreaker {
       this.onSuccess();
       return result;
     } catch (error) {
-      this.onFailure();
+      this.onFailure(error);
       throw error;
     }
   }
 
   private onSuccess() {
+    if (this.state !== CircuitState.CLOSED) {
+      logger.info(`[CircuitBreaker] ${this.name} FECHADO após sucesso.`);
+    }
     this.failures = 0;
     this.state = CircuitState.CLOSED;
     this.lastFailureTime = null;
   }
 
-  private onFailure() {
+  private onFailure(error: unknown) {
     this.failures++;
     this.lastFailureTime = Date.now();
+    logger.warn(`[CircuitBreaker] Falha em ${this.name} (${this.failures}/${this.config.failureThreshold})`, error);
+    
     if (this.failures >= this.config.failureThreshold) {
       this.state = CircuitState.OPEN;
+      logger.error(`[CircuitBreaker] ${this.name} ABERTO devido a falhas consecutivas.`);
     }
   }
 
@@ -76,3 +87,4 @@ export function withCircuitBreaker<T>(name: string, fn: () => Promise<T>): Promi
   }
   return breaker.execute(fn);
 }
+
