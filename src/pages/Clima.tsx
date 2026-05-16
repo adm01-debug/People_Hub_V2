@@ -81,15 +81,20 @@ export default function Clima() {
 
   return (
     <AppLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Pesquisa de Clima</h1>
-            <p className="text-muted-foreground">Acompanhe o engajamento e satisfação da equipe</p>
+      <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-card p-6 rounded-2xl border shadow-sm">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-2xl bg-primary/10 text-primary">
+              <BarChart3 className="h-8 w-8" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Pesquisa de Clima</h1>
+              <p className="text-muted-foreground">Acompanhe o engajamento e satisfação da equipe</p>
+            </div>
           </div>
           {isAdmin && (
-            <Button className="gradient-primary shadow-glow" onClick={() => setCreateOpen(true)}>
-              <Plus className="h-4 w-4 mr-2" />
+            <Button className="gradient-primary shadow-glow h-11 px-6 rounded-xl" onClick={() => setCreateOpen(true)}>
+              <Plus className="h-5 w-5 mr-2" />
               Nova Pesquisa
             </Button>
           )}

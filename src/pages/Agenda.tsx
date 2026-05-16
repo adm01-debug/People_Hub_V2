@@ -35,22 +35,30 @@ export default function Agenda() {
 
   return (
     <AppLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Agenda</h1>
-            <p className="text-muted-foreground">Suas reuniões e compromissos</p>
+      <div className="space-y-6 animate-fade-in max-w-5xl mx-auto">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card p-6 rounded-2xl border shadow-sm">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-2xl bg-warning/10 text-warning">
+              <CalendarClock className="h-8 w-8" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Agenda</h1>
+              <p className="text-muted-foreground">Suas reuniões e compromissos</p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <NativeSelect
               value={filter}
-              onValueChange={(v) => setFilter(v as FilterKind)}
+              onValueChange={(v) => {
+                if ('vibrate' in navigator) navigator.vibrate(5);
+                setFilter(v as FilterKind);
+              }}
               options={[
                 { value: "all", label: "Todos os tipos" },
                 { value: "one_on_one", label: "1:1s" },
                 { value: "training", label: "Treinamentos" },
               ]}
-              className="w-[180px]"
+              className="w-[180px] bg-background"
             />
           </div>
         </div>
