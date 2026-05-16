@@ -89,7 +89,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
   const initials = evaluee?.full_name?.split(" ").map((n) => n[0]).slice(0, 2).join("") || "?";
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 animate-fade-in pb-20">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Voltar para a lista de avaliações">
@@ -188,7 +188,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
         </CardContent>
       </Card>
 
-      <div className="flex items-center justify-between gap-3 sticky bottom-0 bg-background/95 backdrop-blur p-4 -mx-4 border-t">
+      <div className="flex items-center justify-between gap-3 sticky bottom-0 bg-background/95 backdrop-blur p-4 -mx-4 border-t z-10">
         <p className="text-sm text-muted-foreground">
           {allRated ? "Tudo pronto para enviar" : `Faltam ${competencies.length - completedCount} competência(s)`}
         </p>
