@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { pageVariants, pageTransition } from "@/lib/animations";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
