@@ -337,6 +337,11 @@
     @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 
+  .stagger-item {
+    opacity: 0;
+    animation: fade-in 0.4s ease-out forwards;
+  }
+
   /* Animated border */
   .animated-border {
     position: relative;

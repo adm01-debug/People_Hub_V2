@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton } from "@/components/ui/skeletons";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
 import { parseLocalDate } from "@/lib/dates";
@@ -111,17 +112,23 @@ export default function Treinamentos() {
   const renderList = (list: TrainingWithEnrollment[], emptyMsg: string, emptyIcon = GraduationCap) => {
     if (list.length === 0) {
       return (
-        <Card className="border-dashed shadow-none bg-muted/20">
-          <CardContent className="py-10">
-            <EmptyState icon={emptyIcon} title="Nada por aqui" description={emptyMsg} />
-          </CardContent>
-        </Card>
+        <EmptyState 
+          icon={emptyIcon} 
+          title="Nada por aqui" 
+          description={emptyMsg} 
+          illustration={emptyIcon === GraduationCap || emptyIcon === BookOpen ? "book" : "sparkles"}
+          className="py-16"
+        />
       );
     }
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {list.map((t) => (
-          <div key={t.id} id={`hl-${t.id}`} className="flex">
+        {list.map((t, idx) => (
+          <div 
+            key={t.id} 
+            id={`hl-${t.id}`} 
+            className={cn("flex", idx < 6 && `stagger-item stagger-${(idx % 6) + 1}`)}
+          >
             <TrainingCard
               training={t}
               isAdmin={isAdmin}
@@ -241,11 +248,7 @@ export default function Treinamentos() {
                   })}
                 </div>
                 {loading ? (
-                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {[1, 2, 3, 4, 5, 6].map((i) => (
-                      <Skeleton key={i} className="h-32 w-full rounded-lg" />
-                    ))}
-                  </div>
+                  <ListSkeleton count={6} columns={3} />
                 ) : (
                   renderList(filteredCatalog, catalogEmptyMsg[catalogFilter], BookOpen)
                 )}

@@ -1,0 +1,91 @@
+import { NavLink, useLocation } from "react-router-dom";
+import { 
+  LayoutDashboard, 
+  Target, 
+  GraduationCap, 
+  MessageSquare, 
+  Menu as MenuIcon 
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const items = [
+  { 
+    label: "Início", 
+    url: "/", 
+    icon: LayoutDashboard 
+  },
+  { 
+    label: "Metas", 
+    url: "/metas", 
+    icon: Target 
+  },
+  { 
+    label: "Cursos", 
+    url: "/treinamentos", 
+    icon: GraduationCap 
+  },
+  { 
+    label: "Feedback", 
+    url: "/feedback", 
+    icon: MessageSquare 
+  },
+];
+
+interface MobileNavProps {
+  onMenuClick: () => void;
+}
+
+export function MobileNav({ onMenuClick }: MobileNavProps) {
+  const location = useLocation();
+
+  const isActive = (path: string) => {
+    if (path === "/") return location.pathname === "/" || location.pathname === "/dashboard";
+    return location.pathname.startsWith(path);
+  };
+
+  return (
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/80 backdrop-blur-lg border-t border-border/50 px-2 pb-safe-offset-2">
+      <div className="flex items-center justify-around h-16 max-w-md mx-auto">
+        {items.map((item) => (
+          <NavLink
+            key={item.url}
+            to={item.url}
+            className={() => cn(
+              "flex flex-col items-center justify-center gap-1 w-16 h-full transition-all duration-300 relative",
+              isActive(item.url) 
+                ? "text-primary" 
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <div className={cn(
+              "p-1.5 rounded-xl transition-all duration-300",
+              isActive(item.url) && "bg-primary/10 shadow-[0_0_15px_rgba(var(--primary),0.2)]"
+            )}>
+              <item.icon className={cn(
+                "h-5 w-5 transition-transform duration-300",
+                isActive(item.url) && "scale-110"
+              )} />
+            </div>
+            <span className="text-[10px] font-medium leading-none">
+              {item.label}
+            </span>
+            {isActive(item.url) && (
+              <div className="absolute -top-[1px] left-1/2 -translate-x-1/2 w-8 h-[2px] bg-primary rounded-full shadow-[0_0_8px_rgba(var(--primary),1)]" />
+            )}
+          </NavLink>
+        ))}
+        
+        <button
+          onClick={onMenuClick}
+          className="flex flex-col items-center justify-center gap-1 w-16 h-full text-muted-foreground hover:text-foreground transition-all duration-300"
+          aria-label="Abrir menu"
+        >
+          <div className="p-1.5 rounded-xl">
+            <MenuIcon className="h-5 w-5" />
+          </div>
+          <span className="text-[10px] font-medium leading-none">Menu</span>
+        </button>
+      </div>
+    </nav>
+  );
+}

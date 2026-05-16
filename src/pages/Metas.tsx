@@ -6,9 +6,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton } from "@/components/ui/skeletons";
 import { AppLayout } from "@/components/layout";
 import { ObjectiveCard, ObjectiveForm } from "@/components/objectives";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useObjectivesList } from "@/hooks/useObjectivesList";
 import { useHighlightFromQuery } from "@/hooks/useHighlightFromQuery";
 import {
@@ -16,6 +17,7 @@ import {
   PieChart, Pie, Cell, Legend,
 } from "recharts";
 import { CartesianGrid } from "@/components/charts/recharts-fixes";
+import { cn } from "@/lib/utils";
 
 const STATUS_COLORS: Record<string, string> = {
   not_started: "hsl(var(--muted-foreground))",
@@ -190,17 +192,17 @@ export default function Metas() {
 
           <TabsContent value={scope} className="space-y-6">
             {loading ? (
-              <div className="grid gap-4">
-                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-48 w-full" />)}
-              </div>
+              <ListSkeleton count={3} columns={1} className="gap-4" />
             ) : objectives.length === 0 ? (
-              <Card>
-                <CardContent className="py-16 text-center">
-                  <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-lg font-medium">Nenhum objetivo encontrado</p>
-                  <p className="text-sm text-muted-foreground mt-1">Crie seu primeiro objetivo para começar.</p>
-                </CardContent>
-              </Card>
+              <EmptyState
+                icon={Target}
+                title="Nenhum objetivo encontrado"
+                description="Crie seu primeiro objetivo para começar a acompanhar seus resultados-chave."
+                illustration="target"
+                cta="Novo Objetivo"
+                onAction={() => setCreateOpen(true)}
+                className="py-20"
+              />
             ) : (
               <>
                 {(["in_progress", "at_risk", "not_started", "completed"] as const).map((s) =>
@@ -210,8 +212,12 @@ export default function Metas() {
                         {STATUS_LABEL[s]} · {groupedByStatus[s].length}
                       </h2>
                       <div className="grid gap-4">
-                        {groupedByStatus[s].map((o) => (
-                          <div key={o.id} id={`hl-${o.id}`}>
+                        {groupedByStatus[s].map((o, idx) => (
+                          <div 
+                            key={o.id} 
+                            id={`hl-${o.id}`}
+                            className={cn(idx < 5 && `stagger-item stagger-${idx + 1}`)}
+                          >
                             <ObjectiveCard objective={o} />
                           </div>
                         ))}

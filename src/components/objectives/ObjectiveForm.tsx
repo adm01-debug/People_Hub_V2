@@ -1,4 +1,5 @@
 import { useState } from "react";
+import confetti from "canvas-confetti";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,7 +52,7 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
   const submit = async () => {
     if (!title.trim() || dateRangeInvalid) return;
     setSaving(true);
-    await createObjective({
+    const result = await createObjective({
       title,
       description,
       scope,
@@ -60,6 +61,16 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
       start_date: startDate ? toLocalDateString(startDate) : null,
       end_date: endDate ? toLocalDateString(endDate) : null,
     });
+    
+    if (result) {
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#0EA5E9', '#22C55E', '#F59E0B']
+      });
+    }
+
     setSaving(false);
     reset();
     setOpen(false);

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { pageVariants, pageTransition } from "@/lib/animations";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
+import { MobileNav } from "./MobileNav";
 import { KeyboardShortcutsProvider } from "./KeyboardShortcutsDialog";
 import { cn } from "@/lib/utils";
 import { useHighContrastShortcut } from "@/hooks/useHighContrastShortcut";
@@ -99,7 +100,7 @@ export function AppLayout({ children }: AppLayoutProps) {
       {/* Main content shifted by sidebar width on desktop only */}
       <div
         className={cn(
-          "flex flex-col min-h-screen transition-all duration-300",
+          "flex flex-col min-h-screen transition-all duration-300 pb-16 md:pb-0",
           sidebarCollapsed ? "md:ml-[72px]" : "md:ml-[280px]",
         )}
       >
@@ -121,6 +122,10 @@ export function AppLayout({ children }: AppLayoutProps) {
           </motion.div>
         </main>
       </div>
+      
+      {/* Mobile Bottom Navigation — visible on mobile only */}
+      <MobileNav onMenuClick={() => setMobileOpen(true)} />
+
       {/* Accessibility fallback: always-visible high contrast toggle for users
           who cannot use the Alt+Shift+H keyboard shortcut. */}
       <HighContrastFab />

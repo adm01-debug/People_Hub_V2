@@ -11,7 +11,7 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
-import { Loader2 } from "lucide-react";
+import { PageLoader } from "@/components/layout/PageLoader";
 
 // Lazy loading heavy routes
 const Auth = lazy(() => import("./pages/Auth"));
@@ -47,11 +47,7 @@ const queryClient = new QueryClient({
   },
 });
 
-const PageLoader = () => (
-  <div className="flex h-screen w-full items-center justify-center">
-    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-  </div>
-);
+// Custom PageLoader is now in its own component for better reusability and design.
 
 const Protected = ({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute>

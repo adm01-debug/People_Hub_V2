@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import confetti from "canvas-confetti";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -52,6 +53,14 @@ export function EnrollmentProgressDialog({
 
   const complete = async () => {
     await onSave(training.enrollment!.id, 100, parseInt(notifyBeforeDays) || undefined);
+    
+    confetti({
+      particleCount: 200,
+      spread: 90,
+      origin: { y: 0.7 },
+      colors: ['#22C55E', '#10B981', '#34D399']
+    });
+
     if (rating > 0 && onReview) {
       await onReview(training.id, rating, comment.trim() || undefined);
     }
