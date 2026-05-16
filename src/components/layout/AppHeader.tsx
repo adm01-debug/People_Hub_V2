@@ -124,7 +124,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
                   variant="ghost"
                   size="icon"
                   onClick={() => {
-                    if ('vibrate' in navigator) navigator.vibrate(5);
+                    if ('vibrate' in navigator) navigator.vibrate(10);
                     navigate(-1);
                   }}
                   className="shrink-0 hover:bg-primary/10 hover:text-primary transition-all duration-200"
