@@ -16,6 +16,7 @@ import {
   AlertCircle,
   RefreshCw,
   Users,
+  LayoutDashboard,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -70,17 +71,24 @@ export default function Dashboard() {
 
   return (
     <AppLayout>
-      <div className="space-y-6 animate-fade-in">
+      <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <LayoutDashboard className="h-6 w-6" />
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+          </div>
           <p className="text-muted-foreground">
             Visão geral da sua jornada — dados em tempo real.
           </p>
         </div>
 
         {/* Pinned shortcuts (Cmd+K) */}
-        <PinnedShortcuts />
+        <div className="bg-muted/30 p-4 rounded-2xl border border-dashed border-border/60">
+          <PinnedShortcuts />
+        </div>
 
         {/* === Destaque: Treinamentos & Agenda === */}
         <section aria-label="Atalhos de Treinamentos e Agenda" className="grid gap-4 md:grid-cols-2">
