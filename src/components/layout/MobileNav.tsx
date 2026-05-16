@@ -1,4 +1,4 @@
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { 
   LayoutDashboard, 
   Target, 
@@ -37,7 +37,7 @@ interface MobileNavProps {
 
 export function MobileNav({ onMenuClick }: MobileNavProps) {
   const location = useLocation();
-  const navigate = useNavigate();
+  // Removed unused navigate hook
 
   const handleNavClick = (path: string) => {
     if (location.pathname === path) return;
