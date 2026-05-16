@@ -8,5 +8,4 @@ export const pageVariants = {
 
 export const pageTransition = {
   duration: 0.3,
-  ease: "easeInOut",
-};
+} as const;
