@@ -6,7 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ListSkeleton } from "@/components/ui/skeletons";
 import { AppLayout } from "@/components/layout";
 import { ObjectiveCard, ObjectiveForm } from "@/components/objectives";
