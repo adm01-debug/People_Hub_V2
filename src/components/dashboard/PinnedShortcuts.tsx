@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Star, User, Target, MessageSquare, GraduationCap, Zap, GripVertical, Plus, X, Search } from "lucide-react";
 import {
