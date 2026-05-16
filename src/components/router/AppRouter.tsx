@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { BrowserRouter } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
 import { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
 
 interface AppRouterProps {
@@ -16,5 +17,9 @@ interface AppRouterProps {
  * componente para garantir consistência das flags.
  */
 export const AppRouter = ({ children }: AppRouterProps) => (
-  <BrowserRouter future={ROUTER_FUTURE_FLAGS}>{children}</BrowserRouter>
+  <BrowserRouter future={ROUTER_FUTURE_FLAGS}>
+    <AnimatePresence mode="wait">
+      {children}
+    </AnimatePresence>
+  </BrowserRouter>
 );
