@@ -10,6 +10,8 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useEvaluationDetail } from "@/hooks/useEvaluationDetail";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
+import { useDebounce } from "@/hooks/useDebounce";
+import { toast } from "sonner";
 
 const ratingLabels = [
   { value: 1, label: "Insuficiente", color: "text-destructive" },
@@ -29,6 +31,10 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
     useEvaluationDetail(evaluationId);
   const [ratings, setRatings] = useState<Record<string, { rating: number; comment: string }>>({});
   const [generalComment, setGeneralComment] = useState("");
+  const [lastSavedState, setLastSavedState] = useState<{ ratings: any; comment: string } | null>(null);
+
+  const debouncedRatings = useDebounce(ratings, 2000);
+  const debouncedComment = useDebounce(generalComment, 2000);
 
   useEffect(() => {
     if (loading) return;
@@ -38,6 +44,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       map[r.competency_id] = { rating: r.rating, comment: r.comment || "" };
     });
     setRatings(map);
+    setLastSavedState({ ratings: map, comment: evaluation?.general_comment || "" });
   }, [loading, evaluation, existing]);
 
   const isDirty = useMemo(() => {
@@ -98,7 +105,23 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       }));
     const ok = await save(payload, generalComment, submit);
     if (ok && submit) onClose();
+    if (ok && !submit) {
+      setLastSavedState({ ratings: { ...ratings }, comment: generalComment });
+    }
   };
+
+  // Auto-save logic
+  useEffect(() => {
+    if (!lastSavedState || loading || saving) return;
+
+    const hasChanges =
+      JSON.stringify(debouncedRatings) !== JSON.stringify(lastSavedState.ratings) ||
+      debouncedComment !== lastSavedState.comment;
+
+    if (hasChanges) {
+      handleSave(false);
+    }
+  }, [debouncedRatings, debouncedComment]);
 
   if (loading) {
     return (
