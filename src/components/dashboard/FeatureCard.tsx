@@ -1,5 +1,5 @@
 import * as React from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -108,23 +108,32 @@ export function FeatureCard({
           ) : items.length === 0 ? (
             <p className="text-sm text-muted-foreground py-2">{emptyMessage}</p>
           ) : (
-            items.map((item) => (
-              <Link
-                key={item.id}
-                to={item.link}
-                className="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{item.title}</p>
-                  <p className="text-xs text-muted-foreground truncate">{item.description}</p>
-                </div>
-                {item.at && (
-                  <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
-                    {format(new Date(item.at), "dd/MM HH:mm", { locale: ptBR })}
-                  </span>
-                )}
-              </Link>
-            ))
+            <AnimatePresence mode="popLayout">
+              {items.map((item, idx) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 10 }}
+                  transition={{ delay: idx * 0.05 }}
+                >
+                  <Link
+                    to={item.link}
+                    className="flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{item.title}</p>
+                      <p className="text-xs text-muted-foreground truncate">{item.description}</p>
+                    </div>
+                    {item.at && (
+                      <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
+                        {format(new Date(item.at), "dd/MM HH:mm", { locale: ptBR })}
+                      </span>
+                    )}
+                  </Link>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           )}
         </div>
       </CardContent>

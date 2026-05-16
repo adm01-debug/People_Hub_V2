@@ -7,6 +7,7 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
 } from "recharts";
+import { motion, AnimatePresence } from "framer-motion";
 import { Info } from "lucide-react";
 import { PolarGrid } from "./recharts-fixes";
 

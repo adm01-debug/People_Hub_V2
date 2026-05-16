@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { RecentActivity } from "@/hooks/useDashboard";
 import { MessageSquare, Target, Calendar, GraduationCap, ClipboardCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const ACTIVITY_ICONS = {
   feedback: MessageSquare,
@@ -41,28 +42,37 @@ export function ActivityList({ loading, activities }: ActivityListProps) {
 
   return (
     <div className="space-y-3">
-      {activities.map((a) => {
-        const Icon = ACTIVITY_ICONS[a.kind];
-        return (
-          <Link
-            key={a.id}
-            to={a.link}
-            aria-label={`${a.title}. ${a.description}`}
-            className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            <div className="p-2 rounded-md bg-primary-light shrink-0">
-              <Icon className="h-4 w-4 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{a.title}</p>
-              <p className="text-xs text-muted-foreground truncate">{a.description}</p>
-            </div>
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
-              {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
-            </span>
-          </Link>
-        );
-      })}
+      <AnimatePresence mode="popLayout">
+        {activities.map((a, idx) => {
+          const Icon = ACTIVITY_ICONS[a.kind];
+          return (
+            <motion.div
+              key={a.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ delay: idx * 0.05 }}
+            >
+              <Link
+                to={a.link}
+                aria-label={`${a.title}. ${a.description}`}
+                className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 group"
+              >
+                <div className="p-2 rounded-md bg-primary-light shrink-0 group-hover:scale-110 transition-transform">
+                  <Icon className="h-4 w-4 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{a.title}</p>
+                  <p className="text-xs text-muted-foreground truncate">{a.description}</p>
+                </div>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">
+                  {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
+                </span>
+              </Link>
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
     </div>
   );
 }
