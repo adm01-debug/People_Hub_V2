@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
+import { pageVariants, pageTransition } from "@/lib/animations";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
 import { KeyboardShortcutsProvider } from "./KeyboardShortcutsDialog";
@@ -69,7 +71,19 @@ export function AppLayout({ children }: AppLayoutProps) {
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={() => setMobileOpen(true)}
         />
-        <main id="main-content" tabIndex={-1} className="flex-1 p-4 md:p-6 overflow-auto focus:outline-none">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-auto focus:outline-none">
+          <motion.div
+            key={location.pathname}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            variants={pageVariants}
+            transition={pageTransition}
+            className="p-4 md:p-6"
+          >
+            {children}
+          </motion.div>
+        </main>
       </div>
       {/* Accessibility fallback: always-visible high contrast toggle for users
           who cannot use the Alt+Shift+H keyboard shortcut. */}
