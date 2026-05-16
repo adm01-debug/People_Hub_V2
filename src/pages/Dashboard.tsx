@@ -258,7 +258,13 @@ export default function Dashboard() {
               {loading ? (
                 <Skeleton className="h-[300px] w-full" />
               ) : objectivesBars.length === 0 ? (
-                <EmptyState icon={Target} message="Nenhum objetivo cadastrado" cta="Criar objetivo" link="/metas" />
+                <EmptyState 
+                  icon={Target} 
+                  message="Nenhum objetivo cadastrado" 
+                  cta="Criar objetivo" 
+                  link="/metas" 
+                  illustration="target"
+                />
               ) : (
                 <TeamProgressChart data={objectivesBars} />
               )}
@@ -449,13 +455,24 @@ function EmptyState({
   message,
   cta,
   link,
+  illustration,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   message: string;
   cta?: string;
   link?: string;
+  illustration?: "inbox" | "chart" | "target" | "book" | "users" | "sparkles";
 }) {
-  return <SharedEmptyState icon={icon as any} title={message} cta={cta} link={link} className="py-10" />;
+  return (
+    <SharedEmptyState 
+      icon={icon as any} 
+      title={message} 
+      cta={cta} 
+      link={link} 
+      illustration={illustration}
+      className="py-10" 
+    />
+  );
 }
 
 
