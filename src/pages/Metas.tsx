@@ -1,6 +1,6 @@
-import { forwardRef, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar, Download, Loader2, type LucideIcon } from "lucide-react";
+import { Target, Plus, TrendingUp, AlertTriangle, CheckCircle2, Calendar, Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,8 @@ const STATUS_LABEL: Record<string, string> = {
   completed: "Concluído",
   cancelled: "Cancelado",
 };
+
+import { KpiCard } from "@/components/dashboard/KpiCard";
 
 export default function Metas() {
   const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
@@ -172,10 +174,10 @@ export default function Metas() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={Target} label="Objetivos" value={stats.total} color="primary" />
-          <StatCard icon={TrendingUp} label="Progresso médio" value={`${stats.avg}%`} color="success" />
-          <StatCard icon={CheckCircle2} label="Concluídos" value={stats.completed} color="success" />
-          <StatCard icon={AlertTriangle} label="Em risco" value={stats.atRisk} color="destructive" />
+          <KpiCard loading={loading} icon={Target} label="Objetivos" value={stats.total.toString()} sub="Total cadastrados" tone="primary" />
+          <KpiCard loading={loading} icon={TrendingUp} label="Progresso médio" value={`${stats.avg}%`} sub="Geral do portfólio" tone="success" />
+          <KpiCard loading={loading} icon={CheckCircle2} label="Concluídos" value={stats.completed.toString()} sub="Metas atingidas" tone="success" />
+          <KpiCard loading={loading} icon={AlertTriangle} label="Em risco" value={stats.atRisk.toString()} sub="Requer atenção" tone="warning" />
         </div>
 
         <Tabs value={scope} onValueChange={(v) => setScope(v as any)} className="space-y-6">
@@ -266,33 +268,4 @@ export default function Metas() {
   );
 }
 
-interface StatCardProps {
-  icon: LucideIcon;
-  label: string;
-  value: string | number;
-  color: string;
-}
-
-const StatCard = forwardRef<HTMLDivElement, StatCardProps>(({ icon: Icon, label, value, color }, ref) => {
-  const colorMap: Record<string, string> = {
-    primary: "bg-primary/10 text-primary",
-    success: "bg-success/10 text-success",
-    warning: "bg-warning/10 text-warning",
-    destructive: "bg-destructive/10 text-destructive",
-  };
-
-  return (
-    <Card ref={ref} className="shadow-card hover:shadow-md transition-shadow">
-      <CardContent className="p-4 flex items-center gap-4">
-        <div className={`p-3 rounded-xl ${colorMap[color] || "bg-muted text-muted-foreground"}`}>
-          <Icon className="h-6 w-6" />
-        </div>
-        <div>
-          <p className="text-2xl font-bold tracking-tight">{value}</p>
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-});
-StatCard.displayName = "StatCard";
+// StatCard was replaced by KpiCard for better consistency and animations.

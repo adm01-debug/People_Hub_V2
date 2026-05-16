@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { ChevronLeft, Save, Send, Star, MessageSquare } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { ChevronLeft, Save, Send, Star, MessageSquare, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useEvaluationDetail } from "@/hooks/useEvaluationDetail";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
+import { useDebounce } from "@/hooks/useDebounce";
 
 const ratingLabels = [
   { value: 1, label: "Insuficiente", color: "text-destructive" },
@@ -28,6 +30,10 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
     useEvaluationDetail(evaluationId);
   const [ratings, setRatings] = useState<Record<string, { rating: number; comment: string }>>({});
   const [generalComment, setGeneralComment] = useState("");
+  const [lastSavedState, setLastSavedState] = useState<{ ratings: any; comment: string } | null>(null);
+
+  const debouncedRatings = useDebounce(ratings, 2000);
+  const debouncedComment = useDebounce(generalComment, 2000);
 
   useEffect(() => {
     if (loading) return;
@@ -37,7 +43,43 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       map[r.competency_id] = { rating: r.rating, comment: r.comment || "" };
     });
     setRatings(map);
+    setLastSavedState({ ratings: map, comment: evaluation?.general_comment || "" });
   }, [loading, evaluation, existing]);
+
+  const isDirty = useMemo(() => {
+    if (loading) return false;
+    if (generalComment !== (evaluation?.general_comment || "")) return true;
+    
+    // Check if ratings changed
+    const currentCompIds = Object.keys(ratings);
+    const initialMap: Record<string, { rating: number; comment: string }> = {};
+    existing.forEach((r) => {
+      initialMap[r.competency_id] = { rating: r.rating, comment: r.comment || "" };
+    });
+
+    for (const compId of currentCompIds) {
+      const curr = ratings[compId];
+      const init = initialMap[compId];
+      if (!init) {
+        if (curr.rating > 0 || curr.comment !== "") return true;
+      } else {
+        if (curr.rating !== init.rating || curr.comment !== init.comment) return true;
+      }
+    }
+    return false;
+  }, [ratings, generalComment, existing, evaluation, loading]);
+
+  useUnsavedChangesWarning(isDirty);
+
+  const handleCloseAttempt = () => {
+    if (isDirty) {
+      if (confirm("Você possui alterações não salvas. Deseja realmente sair?")) {
+        onClose();
+      }
+    } else {
+      onClose();
+    }
+  };
 
   const setRating = (compId: string, value: number) =>
     setRatings((prev) => ({ ...prev, [compId]: { rating: value, comment: prev[compId]?.comment || "" } }));
@@ -62,7 +104,23 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       }));
     const ok = await save(payload, generalComment, submit);
     if (ok && submit) onClose();
+    if (ok && !submit) {
+      setLastSavedState({ ratings: { ...ratings }, comment: generalComment });
+    }
   };
+
+  // Auto-save logic
+  useEffect(() => {
+    if (!lastSavedState || loading || saving) return;
+
+    const hasChanges =
+      JSON.stringify(debouncedRatings) !== JSON.stringify(lastSavedState.ratings) ||
+      debouncedComment !== lastSavedState.comment;
+
+    if (hasChanges) {
+      handleSave(false);
+    }
+  }, [debouncedRatings, debouncedComment]);
 
   if (loading) {
     return (
@@ -79,7 +137,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       <Card>
         <CardContent className="p-12 text-center">
           <p className="text-muted-foreground">Avaliação não encontrada.</p>
-          <Button onClick={onClose} className="mt-4">Voltar</Button>
+          <Button onClick={handleCloseAttempt} className="mt-4">Voltar</Button>
         </CardContent>
       </Card>
     );
@@ -92,7 +150,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
     <div className="space-y-6 animate-fade-in pb-20">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Voltar para a lista de avaliações">
+          <Button variant="ghost" size="icon" onClick={handleCloseAttempt} aria-label="Voltar para a lista de avaliações">
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </Button>
           <Avatar className="h-12 w-12">
@@ -196,15 +254,27 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       </Card>
 
       <div className="flex items-center justify-between gap-3 sticky bottom-0 bg-background/95 backdrop-blur p-4 -mx-4 border-t z-10">
-        <p className="text-sm text-muted-foreground">
-          {allRated ? "Tudo pronto para enviar" : `Faltam ${competencies.length - completedCount} competência(s)`}
-        </p>
+        <div className="flex flex-col">
+          <p className="text-sm font-medium">
+            {allRated ? "Pronto para enviar" : `${completedCount} de ${competencies.length} competências`}
+          </p>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-widest flex items-center gap-1.5 mt-0.5">
+            {saving ? (
+              <>
+                <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                Salvando rascunho...
+              </>
+            ) : (
+              "Rascunho salvo automaticamente"
+            )}
+          </p>
+        </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => handleSave(false)} disabled={saving}>
+          <Button variant="outline" onClick={() => handleSave(false)} disabled={saving} className="hidden sm:flex">
             <Save className="h-4 w-4 mr-2" />
-            Salvar rascunho
+            Salvar agora
           </Button>
-          <Button onClick={() => handleSave(true)} disabled={!allRated || saving} className="gradient-primary">
+          <Button onClick={() => handleSave(true)} disabled={!allRated || saving} className="gradient-primary shadow-glow">
             <Send className="h-4 w-4 mr-2" />
             Enviar avaliação
           </Button>

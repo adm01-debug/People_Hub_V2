@@ -46,6 +46,8 @@ import {
   BulkEnrollDialog,
 } from "@/components/trainings";
 
+import { KpiCard } from "@/components/dashboard/KpiCard";
+
 export default function Treinamentos() {
   const { profile } = useAuth();
   const { trainings, allEnrollments, loading, stats, isAdmin } = useTrainingsList();
@@ -104,12 +106,7 @@ export default function Treinamentos() {
   const inProgress = enrolled.filter((t) => t.enrollment!.status !== "completed");
   const completed = enrolled.filter((t) => t.enrollment!.status === "completed");
 
-  const statsCards = [
-    { label: "Cursos Disponíveis", value: stats.totalCourses, icon: BookOpen },
-    { label: "Horas de Conteúdo", value: stats.totalHours, icon: Clock },
-    { label: "Colaboradores Ativos", value: stats.uniqueLearners, icon: Users },
-    { label: "Certificados Emitidos", value: stats.certificates, icon: Award },
-  ];
+// statsCards was replaced by KpiCard for better consistency.
 
   const renderList = (list: TrainingWithEnrollment[], emptyMsg: string, emptyIcon = GraduationCap) => {
     if (list.length === 0) {
@@ -183,25 +180,11 @@ export default function Treinamentos() {
           </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-4">
-          {statsCards.map((stat) => (
-            <Card
-              key={stat.label}
-              role="article"
-              aria-label={`${stat.label}: ${stat.value}`}
-              className="shadow-card hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
-            >
-              <CardContent className="p-4 flex items-center gap-4">
-                <div className="p-2 rounded-lg bg-primary-light">
-                  <stat.icon className="h-5 w-5 text-primary" aria-hidden="true" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold">{stat.value}</p>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <KpiCard loading={loading} icon={BookOpen} label="Cursos Disponíveis" value={stats.totalCourses.toString()} sub="No catálogo" tone="primary" />
+          <KpiCard loading={loading} icon={Clock} label="Horas de Conteúdo" value={stats.totalHours.toString()} sub="Estimado total" tone="info" />
+          <KpiCard loading={loading} icon={Users} label="Colaboradores Ativos" value={stats.uniqueLearners.toString()} sub="Participando" tone="success" />
+          <KpiCard loading={loading} icon={Award} label="Certificados Emitidos" value={stats.certificates.toString()} sub="Conquistas" tone="warning" />
         </div>
 
         <Card className="shadow-card">

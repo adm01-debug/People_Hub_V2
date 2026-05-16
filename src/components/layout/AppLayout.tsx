@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { pageVariants, pageTransition } from "@/lib/animations";
 import { AppSidebar } from "./AppSidebar";
@@ -17,6 +17,7 @@ interface AppLayoutProps {
 export function AppLayout({ children }: AppLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
   const location = useLocation();
 
   useHighContrastShortcut();
@@ -26,6 +27,39 @@ export function AppLayout({ children }: AppLayoutProps) {
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  // Mobile Swipe-to-Back Implementation
+  useEffect(() => {
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartX = e.changedTouches[0].screenX;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    };
+
+    const handleSwipe = () => {
+      // Threshold: 100px swipe from left edge (within first 50px of screen)
+      const swipeDistance = touchEndX - touchStartX;
+      if (swipeDistance > 100 && touchStartX < 50) {
+        // Exclude specific paths where back might be dangerous or unnecessary
+        if (location.pathname !== "/" && location.pathname !== "/dashboard" && location.pathname !== "/auth") {
+          navigate(-1);
+        }
+      }
+    };
+
+    window.addEventListener("touchstart", handleTouchStart);
+    window.addEventListener("touchend", handleTouchEnd);
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [navigate, location.pathname]);
 
   return (
     <KeyboardShortcutsProvider>
