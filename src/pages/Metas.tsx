@@ -17,6 +17,7 @@ import {
   PieChart, Pie, Cell, Legend,
 } from "recharts";
 import { CartesianGrid } from "@/components/charts/recharts-fixes";
+import { cn } from "@/lib/utils";
 
 const STATUS_COLORS: Record<string, string> = {
   not_started: "hsl(var(--muted-foreground))",
