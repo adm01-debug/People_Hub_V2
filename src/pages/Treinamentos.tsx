@@ -111,11 +111,13 @@ export default function Treinamentos() {
   const renderList = (list: TrainingWithEnrollment[], emptyMsg: string, emptyIcon = GraduationCap) => {
     if (list.length === 0) {
       return (
-        <Card className="border-dashed shadow-none bg-muted/20">
-          <CardContent className="py-10">
-            <EmptyState icon={emptyIcon} title="Nada por aqui" description={emptyMsg} />
-          </CardContent>
-        </Card>
+        <EmptyState 
+          icon={emptyIcon} 
+          title="Nada por aqui" 
+          description={emptyMsg} 
+          illustration={emptyIcon === GraduationCap || emptyIcon === BookOpen ? "book" : "sparkles"}
+          className="py-16"
+        />
       );
     }
     return (
