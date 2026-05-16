@@ -7,6 +7,7 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
 } from "recharts";
+import { motion, AnimatePresence } from "framer-motion";
 import { Info } from "lucide-react";
 import { PolarGrid } from "./recharts-fixes";
 
@@ -129,25 +130,30 @@ export function PerformanceRadarChart({ data }: Props = {}) {
           )}
         </RadarChart>
       </ResponsiveContainer>
-      {isEmpty && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center px-4"
-        >
-          <div className="pointer-events-auto max-w-[260px] rounded-lg border border-border bg-background/90 px-4 py-3 text-center shadow-sm backdrop-blur-sm">
-            <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-muted">
-              <Info className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      <AnimatePresence>
+        {isEmpty && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center px-4"
+          >
+            <div className="pointer-events-auto max-w-[260px] rounded-lg border border-border bg-background/90 px-4 py-3 text-center shadow-sm backdrop-blur-sm">
+              <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-muted">
+                <Info className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              </div>
+              <p className="text-sm font-medium text-foreground">
+                Ainda não há avaliações
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Quando você receber avaliações de competências, o radar mostrará seus resultados aqui.
+              </p>
             </div>
-            <p className="text-sm font-medium text-foreground">
-              Ainda não há avaliações
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Quando você receber avaliações de competências, o radar mostrará seus resultados aqui.
-            </p>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
