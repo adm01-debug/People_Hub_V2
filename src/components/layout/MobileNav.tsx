@@ -50,7 +50,7 @@ export function MobileNav({ onMenuClick }: MobileNavProps) {
           <NavLink
             key={item.url}
             to={item.url}
-            className={({ isActive: linkActive }) => cn(
+            className={() => cn(
               "flex flex-col items-center justify-center gap-1 w-16 h-full transition-all duration-300 relative",
               isActive(item.url) 
                 ? "text-primary" 
