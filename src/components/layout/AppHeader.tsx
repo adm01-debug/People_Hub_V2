@@ -1,4 +1,5 @@
 import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff, Keyboard, Home, ChevronRight, ArrowLeft, MoreHorizontal } from "lucide-react";
+import { motion } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -113,22 +114,28 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         {location.pathname !== "/" && location.pathname !== "/dashboard" && (
           <Tooltip delayDuration={200}>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  // Haptic feedback (if supported)
-                  if ('vibrate' in navigator) navigator.vibrate(5);
-                  navigate(-1);
-                }}
-                className="shrink-0 hover:bg-primary/10 hover:text-primary transition-all duration-200 active:scale-90"
-                aria-label="Voltar para a página anterior"
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                whileHover={{ x: -2 }}
+                whileTap={{ scale: 0.9 }}
               >
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    if ('vibrate' in navigator) navigator.vibrate(10);
+                    navigate(-1);
+                  }}
+                  className="shrink-0 hover:bg-primary/10 hover:text-primary transition-all duration-200"
+                  aria-label="Voltar para a página anterior"
+                >
+                  <ArrowLeft className="h-5 w-5" />
+                </Button>
+              </motion.div>
             </TooltipTrigger>
-            <TooltipContent side="bottom">
-              <p className="font-medium">Voltar</p>
+            <TooltipContent side="bottom" className="flex flex-col gap-0.5">
+              <p className="font-bold">Voltar</p>
               <p className="text-[10px] text-muted-foreground">Retornar à tela anterior</p>
             </TooltipContent>
           </Tooltip>
@@ -189,18 +196,24 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
                   <Home className="h-4 w-4" />
                 </Link>
               ) : (
-                <Link
-                  to={bc.path}
-                  className={cn(
-                    "text-xs font-medium transition-all duration-200 px-2 py-1 rounded-md whitespace-nowrap",
-                    i === breadcrumbs.length - 1 
-                      ? "text-primary bg-primary/5 font-semibold cursor-default pointer-events-none border border-primary/10" 
-                      : "text-muted-foreground hover:text-primary hover:bg-primary/5 hover:translate-y-[-1px]"
-                  )}
-                  aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
+                <motion.div
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  key={bc.path}
                 >
-                  {bc.label}
-                </Link>
+                  <Link
+                    to={bc.path}
+                    className={cn(
+                      "text-xs font-medium transition-all duration-200 px-2 py-1 rounded-md whitespace-nowrap",
+                      i === breadcrumbs.length - 1 
+                        ? "text-primary bg-primary/10 font-bold cursor-default pointer-events-none border border-primary/20 shadow-sm" 
+                        : "text-muted-foreground hover:text-primary hover:bg-primary/5 hover:translate-y-[-1px]"
+                    )}
+                    aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
+                  >
+                    {bc.label}
+                  </Link>
+                </motion.div>
               )}
               {i < breadcrumbs.length - 1 && (
                 <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 mx-0.5" />

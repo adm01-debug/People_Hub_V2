@@ -37,6 +37,12 @@ interface MobileNavProps {
 
 export function MobileNav({ onMenuClick }: MobileNavProps) {
   const location = useLocation();
+  // Removed unused navigate hook
+
+  const handleNavClick = (path: string) => {
+    if (location.pathname === path) return;
+    if ('vibrate' in navigator) navigator.vibrate(5);
+  };
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/" || location.pathname === "/dashboard";
@@ -50,6 +56,7 @@ export function MobileNav({ onMenuClick }: MobileNavProps) {
           <NavLink
             key={item.url}
             to={item.url}
+            onClick={() => handleNavClick(item.url)}
             className={() => cn(
               "flex flex-col items-center justify-center gap-1 w-16 h-full transition-all duration-300 relative",
               isActive(item.url) 

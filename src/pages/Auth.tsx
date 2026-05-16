@@ -148,7 +148,7 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/30 p-4 animate-in fade-in duration-700">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4 animate-in fade-in duration-700">
       <div className="w-full max-w-md space-y-6 relative">
         <div className="text-center space-y-2 animate-in slide-in-from-top-4 duration-500">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary text-primary-foreground shadow-lg">
@@ -167,7 +167,7 @@ export default function Auth() {
           </div>
         )}
 
-        <Card className="shadow-xl border-border/60 animate-in zoom-in-95 duration-500 delay-150 fill-mode-both">
+        <Card className="shadow-2xl border-border/40 animate-in zoom-in-95 duration-500 delay-150 fill-mode-both backdrop-blur-sm bg-card/95">
           <CardHeader className="pb-4">
             <CardTitle>Acesse sua conta</CardTitle>
             <CardDescription>Entre com seu e-mail corporativo</CardDescription>
