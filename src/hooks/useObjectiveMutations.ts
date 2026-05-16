@@ -19,7 +19,7 @@ export function useObjectiveMutations() {
     start_date?: string | null;
     end_date?: string | null;
   }) => {
-    if (!user) return;
+    if (!user) return false;
     const { error } = await supabase.from("objectives").insert({
       title: input.title,
       description: input.description ?? null,
@@ -35,10 +35,11 @@ export function useObjectiveMutations() {
       logger.error("[Objectives] Erro ao criar objetivo", error);
       toast({ title: "Erro ao criar objetivo", description: error.message, variant: "destructive" });
       announceError("Erro ao criar objetivo");
-      return;
+      return false;
     }
     toast({ title: "Objetivo criado!" });
     announceSuccess("Objetivo criado com sucesso");
+    return true;
   };
 
   const updateObjective = async (
