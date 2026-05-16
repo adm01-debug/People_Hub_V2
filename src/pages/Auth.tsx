@@ -156,8 +156,16 @@ export default function Auth() {
           </div>
           <h1 className="text-3xl font-bold tracking-tight">RH360</h1>
           <p className="text-muted-foreground text-sm">Plataforma Estratégica de Gestão de Pessoas</p>
-
         </div>
+
+        {tab === "signup" && (
+          <div className="bg-primary/5 border border-primary/10 rounded-lg p-3 flex items-start gap-3 animate-in slide-in-from-bottom-2 duration-300">
+            <div className="h-2 w-2 rounded-full bg-primary mt-1.5 shrink-0" />
+            <div className="text-xs text-primary/80 leading-relaxed">
+              <strong>Dica de UX:</strong> Você está prestes a criar sua conta. Preencha os campos abaixo para começar sua jornada no RH360.
+            </div>
+          </div>
+        )}
 
         <Card className="shadow-xl border-border/60 animate-in zoom-in-95 duration-500 delay-150 fill-mode-both">
           <CardHeader className="pb-4">
