@@ -1,6 +1,7 @@
 import * as React from "react";
+import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
-import { KPISkeleton } from "@/components/ui/skeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface KpiCardProps {
   loading: boolean;
@@ -24,15 +25,24 @@ export const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function K
   const t = toneMap[tone];
   
   return (
-    <Card
-      ref={ref}
-      role="article"
-      aria-label={`${label}: ${value}`}
-      className="shadow-card hover:shadow-md transition-shadow"
+    <motion.div
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 400, damping: 17 }}
     >
-      <CardContent className="p-6">
+      <Card
+        ref={ref}
+        role="article"
+        aria-label={`${label}: ${value}`}
+        className="shadow-card hover:shadow-md transition-shadow h-full"
+      >
+        <CardContent className="p-6">
         {loading ? (
-          <KPISkeleton className="border-0 shadow-none p-0" />
+          <div className="space-y-4">
+            <Skeleton className="h-12 w-12 rounded-xl" />
+            <Skeleton className="h-8 w-24" />
+            <Skeleton className="h-4 w-32" />
+          </div>
         ) : (
           <>
             <div className="flex items-center justify-between mb-4">
@@ -45,8 +55,9 @@ export const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function K
             <div className="text-xs text-muted-foreground mt-2">{sub}</div>
           </>
         )}
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 });
 
