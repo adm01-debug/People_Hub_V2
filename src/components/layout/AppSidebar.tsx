@@ -165,6 +165,9 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
               <TooltipTrigger asChild>
                 <NavLink
                   to={item.url}
+                  onClick={() => {
+                    if ('vibrate' in navigator) navigator.vibrate(5);
+                  }}
                   aria-current={isActive(item.url) ? "page" : undefined}
                   aria-label={item.title}
                   className={cn(
