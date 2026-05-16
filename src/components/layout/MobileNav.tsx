@@ -1,10 +1,11 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { 
   LayoutDashboard, 
   Target, 
   GraduationCap, 
   MessageSquare, 
-  Menu as MenuIcon 
+  Menu as MenuIcon,
+  ArrowLeft
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +38,7 @@ interface MobileNavProps {
 
 export function MobileNav({ onMenuClick }: MobileNavProps) {
   const location = useLocation();
-  // Removed unused navigate hook
+  const navigate = useNavigate();
 
   const handleNavClick = (path: string) => {
     if (location.pathname === path) return;
@@ -52,6 +53,22 @@ export function MobileNav({ onMenuClick }: MobileNavProps) {
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/80 backdrop-blur-lg border-t border-border/50 px-2 pb-safe-offset-2">
       <div className="flex items-center justify-around h-16 max-w-md mx-auto">
+        {location.pathname !== "/" && location.pathname !== "/dashboard" && (
+          <button
+            onClick={() => {
+              if ('vibrate' in navigator) navigator.vibrate(10);
+              navigate(-1);
+            }}
+            className="flex flex-col items-center justify-center gap-1 w-16 h-full text-muted-foreground hover:text-foreground transition-all duration-300"
+            aria-label="Voltar"
+          >
+            <div className="p-1.5 rounded-xl">
+              <ArrowLeft className="h-5 w-5" />
+            </div>
+            <span className="text-[10px] font-medium leading-none">Voltar</span>
+          </button>
+        )}
+
         {items.map((item) => (
           <NavLink
             key={item.url}
