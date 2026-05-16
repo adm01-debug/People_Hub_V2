@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { ChevronLeft, Save, Send, Star, MessageSquare } from "lucide-react";
+import { ChevronLeft, Save, Send, Star, MessageSquare, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { useEvaluationDetail } from "@/hooks/useEvaluationDetail";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { useDebounce } from "@/hooks/useDebounce";
-import { toast } from "sonner";
 
 const ratingLabels = [
   { value: 1, label: "Insuficiente", color: "text-destructive" },
@@ -255,15 +254,27 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       </Card>
 
       <div className="flex items-center justify-between gap-3 sticky bottom-0 bg-background/95 backdrop-blur p-4 -mx-4 border-t z-10">
-        <p className="text-sm text-muted-foreground">
-          {allRated ? "Tudo pronto para enviar" : `Faltam ${competencies.length - completedCount} competência(s)`}
-        </p>
+        <div className="flex flex-col">
+          <p className="text-sm font-medium">
+            {allRated ? "Pronto para enviar" : `${completedCount} de ${competencies.length} competências`}
+          </p>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-widest flex items-center gap-1.5 mt-0.5">
+            {saving ? (
+              <>
+                <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                Salvando rascunho...
+              </>
+            ) : (
+              "Rascunho salvo automaticamente"
+            )}
+          </p>
+        </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => handleSave(false)} disabled={saving}>
+          <Button variant="outline" onClick={() => handleSave(false)} disabled={saving} className="hidden sm:flex">
             <Save className="h-4 w-4 mr-2" />
-            Salvar rascunho
+            Salvar agora
           </Button>
-          <Button onClick={() => handleSave(true)} disabled={!allRated || saving} className="gradient-primary">
+          <Button onClick={() => handleSave(true)} disabled={!allRated || saving} className="gradient-primary shadow-glow">
             <Send className="h-4 w-4 mr-2" />
             Enviar avaliação
           </Button>
