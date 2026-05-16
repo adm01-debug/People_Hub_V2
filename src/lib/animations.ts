@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+// Framer Motion shared animations for page transitions
 
 export const pageVariants = {
   initial: { opacity: 0, x: -10 },
