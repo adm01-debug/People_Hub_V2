@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useEvaluationDetail } from "@/hooks/useEvaluationDetail";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 
 const ratingLabels = [
   { value: 1, label: "Insuficiente", color: "text-destructive" },
@@ -38,6 +39,41 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
     });
     setRatings(map);
   }, [loading, evaluation, existing]);
+
+  const isDirty = useMemo(() => {
+    if (loading) return false;
+    if (generalComment !== (evaluation?.general_comment || "")) return true;
+    
+    // Check if ratings changed
+    const currentCompIds = Object.keys(ratings);
+    const initialMap: Record<string, { rating: number; comment: string }> = {};
+    existing.forEach((r) => {
+      initialMap[r.competency_id] = { rating: r.rating, comment: r.comment || "" };
+    });
+
+    for (const compId of currentCompIds) {
+      const curr = ratings[compId];
+      const init = initialMap[compId];
+      if (!init) {
+        if (curr.rating > 0 || curr.comment !== "") return true;
+      } else {
+        if (curr.rating !== init.rating || curr.comment !== init.comment) return true;
+      }
+    }
+    return false;
+  }, [ratings, generalComment, existing, evaluation, loading]);
+
+  useUnsavedChangesWarning(isDirty);
+
+  const handleCloseAttempt = () => {
+    if (isDirty) {
+      if (confirm("Você possui alterações não salvas. Deseja realmente sair?")) {
+        onClose();
+      }
+    } else {
+      onClose();
+    }
+  };
 
   const setRating = (compId: string, value: number) =>
     setRatings((prev) => ({ ...prev, [compId]: { rating: value, comment: prev[compId]?.comment || "" } }));
