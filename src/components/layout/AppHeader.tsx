@@ -1,4 +1,5 @@
 import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff, Keyboard, Home, ChevronRight, ArrowLeft, MoreHorizontal } from "lucide-react";
+import { motion } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
