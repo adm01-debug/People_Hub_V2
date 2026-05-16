@@ -9,6 +9,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { toLocalDateString } from "@/lib/dates";
 import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 import type { ObjectiveScope } from "@/hooks/objectives.types";
+import { cn } from "@/lib/utils";
 
 const periodOptions = ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025"];
 
@@ -37,12 +38,14 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
   const [saving, setSaving] = useState(false);
+  const [step, setStep] = useState(1);
 
   const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
 
   const reset = () => {
     setTitle(""); setDescription(""); setScope("individual"); setPeriod("Q1 2026"); setTeam("");
     setStartDate(undefined); setEndDate(undefined);
+    setStep(1);
   };
 
   const submit = async () => {
@@ -65,70 +68,134 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="max-w-lg">
-        <DialogHeader><DialogTitle>Novo objetivo</DialogTitle></DialogHeader>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="objective-title">Título *</Label>
-            <Input id="objective-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Aumentar receita em 30%" />
+      <DialogContent className="max-w-lg overflow-hidden">
+        <DialogHeader>
+          <div className="flex items-center justify-between mb-2">
+            <DialogTitle>Novo objetivo</DialogTitle>
+            <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-full">
+              Etapa {step} de 2
+            </span>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="objective-description">Descrição</Label>
-            <Textarea id="objective-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Contexto e motivação" />
+          <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-primary transition-all duration-500 ease-in-out" 
+              style={{ width: `${(step / 2) * 100}%` }}
+            />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+        </DialogHeader>
+
+        <div className="relative min-h-[320px] py-4">
+          {/* Step 1: Basic Info */}
+          <div className={cn(
+            "space-y-4 transition-all duration-300 absolute inset-x-0 top-4",
+            step === 1 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-full pointer-events-none"
+          )}>
             <div className="space-y-2">
-              <Label htmlFor="objective-scope">Escopo</Label>
-              <NativeSelect
-                id="objective-scope"
-                value={scope}
-                onValueChange={(v) => setScope(v as ObjectiveScope)}
-                options={scopeOptions}
+              <Label htmlFor="objective-title">Título do Objetivo *</Label>
+              <Input 
+                id="objective-title" 
+                value={title} 
+                onChange={(e) => setTitle(e.target.value)} 
+                placeholder="Ex: Aumentar receita em 30%" 
+                autoFocus
+              />
+              <p className="text-[10px] text-muted-foreground">O título deve ser claro e mensurável.</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="objective-description">Descrição e Contexto</Label>
+              <Textarea 
+                id="objective-description" 
+                value={description} 
+                onChange={(e) => setDescription(e.target.value)} 
+                placeholder="Explique o porquê deste objetivo e como ele impacta o negócio" 
+                className="min-h-[120px] resize-none"
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="objective-period">Período</Label>
-              <NativeSelect
-                id="objective-period"
-                value={period}
-                onValueChange={setPeriod}
-                options={periodOptions.map((p) => ({ value: p, label: p }))}
-              />
-            </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="objective-start">Início (opcional)</Label>
-              <DatePicker id="objective-start" value={startDate} onChange={setStartDate} placeholder="Data de início" />
+
+          {/* Step 2: Scope & Timing */}
+          <div className={cn(
+            "space-y-4 transition-all duration-300 absolute inset-x-0 top-4",
+            step === 2 ? "opacity-100 translate-x-0" : "opacity-0 translate-x-full pointer-events-none"
+          )}>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="objective-scope">Nível do Objetivo</Label>
+                <NativeSelect
+                  id="objective-scope"
+                  value={scope}
+                  onValueChange={(v) => setScope(v as ObjectiveScope)}
+                  options={scopeOptions}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="objective-period">Ciclo de Entrega</Label>
+                <NativeSelect
+                  id="objective-period"
+                  value={period}
+                  onValueChange={setPeriod}
+                  options={periodOptions.map((p) => ({ value: p, label: p }))}
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="objective-end">Fim (opcional)</Label>
-              <DatePicker
-                id="objective-end"
-                value={endDate}
-                onChange={setEndDate}
-                placeholder="Data de fim"
-                disabledDates={startDate ? (date) => date < startDate : undefined}
-                aria-invalid={dateRangeInvalid}
-                aria-describedby={dateRangeInvalid ? "objective-end-error" : undefined}
-              />
-              {dateRangeInvalid && (
-                <p id="objective-end-error" role="alert" className="text-xs text-destructive">
-                  A data de fim deve ser igual ou posterior ao início.
-                </p>
-              )}
+
+            {scope === "team" && (
+              <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
+                <Label htmlFor="objective-team">Time Responsável</Label>
+                <Input id="objective-team" value={team} onChange={(e) => setTeam(e.target.value)} placeholder="Ex: Produto, Vendas, RH" />
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="objective-start">Data de Início</Label>
+                <DatePicker id="objective-start" value={startDate} onChange={setStartDate} placeholder="Opcional" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="objective-end">Data de Fim</Label>
+                <DatePicker
+                  id="objective-end"
+                  value={endDate}
+                  onChange={setEndDate}
+                  placeholder="Opcional"
+                  disabledDates={startDate ? (date) => date < startDate : undefined}
+                  aria-invalid={dateRangeInvalid}
+                />
+              </div>
             </div>
+            {dateRangeInvalid && (
+              <p className="text-xs text-destructive bg-destructive/10 p-2 rounded-md flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
+                A data de fim deve ser posterior ao início.
+              </p>
+            )}
           </div>
-          {scope === "team" && (
-            <div className="space-y-2">
-              <Label htmlFor="objective-team">Time</Label>
-              <Input id="objective-team" value={team} onChange={(e) => setTeam(e.target.value)} placeholder="Ex: Vendas" />
-            </div>
-          )}
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-          <Button onClick={submit} disabled={saving || !title.trim() || dateRangeInvalid}>Criar</Button>
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          {step === 1 ? (
+            <>
+              <Button variant="ghost" onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button 
+                onClick={() => setStep(2)} 
+                disabled={!title.trim()}
+                className="gradient-primary shadow-glow"
+              >
+                Próximo passo
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => setStep(1)}>Voltar</Button>
+              <Button 
+                onClick={submit} 
+                disabled={saving || !title.trim() || dateRangeInvalid}
+                className="gradient-primary shadow-glow"
+              >
+                {saving ? "Salvando..." : "Finalizar e Criar"}
+              </Button>
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
