@@ -367,8 +367,13 @@ export default function Dashboard() {
                   </Button>
                 </Alert>
               ) : competencies.length === 0 ? (
-                <EmptyState icon={Users} message="Sem avaliações submetidas ainda" cta="Ir para avaliações" link="/avaliacao" />
-
+                <EmptyState 
+                  icon={Users} 
+                  message="Sem avaliações submetidas ainda" 
+                  cta="Ir para avaliações" 
+                  link="/avaliacao" 
+                  illustration="users"
+                />
               ) : (
                 <PerformanceRadarChart data={competencies} />
               )}
