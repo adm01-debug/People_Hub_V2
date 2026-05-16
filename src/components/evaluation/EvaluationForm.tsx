@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { ChevronLeft, Save, Send, Star, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -115,7 +115,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
       <Card>
         <CardContent className="p-12 text-center">
           <p className="text-muted-foreground">Avaliação não encontrada.</p>
-          <Button onClick={onClose} className="mt-4">Voltar</Button>
+          <Button onClick={handleCloseAttempt} className="mt-4">Voltar</Button>
         </CardContent>
       </Card>
     );
@@ -128,7 +128,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
     <div className="space-y-6 animate-fade-in pb-20">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Voltar para a lista de avaliações">
+          <Button variant="ghost" size="icon" onClick={handleCloseAttempt} aria-label="Voltar para a lista de avaliações">
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </Button>
           <Avatar className="h-12 w-12">
