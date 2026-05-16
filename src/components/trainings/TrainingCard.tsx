@@ -53,7 +53,7 @@ export function TrainingCard({
     <Card
       role="article"
       aria-label={`Curso: ${training.title}`}
-      className={cn("border hover:border-primary hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col", className)}
+      className={cn("border hover:border-primary hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col animated-border", className)}
     >
       <CardContent className="p-4 flex-1 flex flex-col">
         <div className="flex items-start gap-4 flex-1">
