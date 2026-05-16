@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Star, User, Target, MessageSquare, GraduationCap, Zap, GripVertical, Plus, X, Search } from "lucide-react";
 import {
   DndContext,
@@ -327,30 +328,45 @@ export function PinnedShortcuts() {
       : null;
 
   const renderGrid = () => (
-    <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-      {items.map((item, idx) => {
-        const sortableId = `${item.kind}:${item.id}`;
-        const isThisDragging = activeId === sortableId;
-        const isThisDropTarget =
-          activeId !== null && overId === sortableId && activeId !== overId;
-        return (
-          <SortableShortcutCard
-            key={`${item.kind}-${item.id}`}
-            item={item}
-            index={idx}
-            total={items.length}
-            items={items}
-            onUnpin={unpin}
-            onReorder={reorder}
-            fallbackActive={fallback.fallbackActive}
-            onHandleActivate={fallback.recordHandleActivation}
-            onHandleRelease={fallback.clearHandleActivation}
-            previewPosition={isThisDragging ? previewPosition : null}
-            isDropTarget={isThisDropTarget}
-            isAnyDragging={activeId !== null}
-          />
-        );
-      })}
+    <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 min-h-[100px]">
+      <AnimatePresence mode="popLayout">
+        {items.map((item, idx) => {
+          const sortableId = `${item.kind}:${item.id}`;
+          const isThisDragging = activeId === sortableId;
+          const isThisDropTarget =
+            activeId !== null && overId === sortableId && activeId !== overId;
+          return (
+            <motion.div
+              layout
+              key={`${item.kind}-${item.id}`}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ 
+                type: "spring", 
+                stiffness: 500, 
+                damping: 30,
+                opacity: { duration: 0.2 }
+              }}
+            >
+              <SortableShortcutCard
+                item={item}
+                index={idx}
+                total={items.length}
+                items={items}
+                onUnpin={unpin}
+                onReorder={reorder}
+                fallbackActive={fallback.fallbackActive}
+                onHandleActivate={fallback.recordHandleActivation}
+                onHandleRelease={fallback.clearHandleActivation}
+                previewPosition={isThisDragging ? previewPosition : null}
+                isDropTarget={isThisDropTarget}
+                isAnyDragging={activeId !== null}
+              />
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
     </div>
   );
 

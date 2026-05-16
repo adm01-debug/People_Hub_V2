@@ -1,5 +1,5 @@
 import * as React from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -34,7 +34,7 @@ export const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function K
         ref={ref}
         role="article"
         aria-label={`${label}: ${value}`}
-        className="shadow-card hover:shadow-md transition-shadow h-full"
+        className="shadow-card hover:shadow-md transition-all h-full animated-border"
       >
         <CardContent className="p-6">
         {loading ? (
@@ -50,7 +50,16 @@ export const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function K
                 <Icon className={`h-6 w-6 ${t.text}`} />
               </div>
             </div>
-            <p className="text-2xl font-bold tracking-tight">{value}</p>
+            <AnimatePresence mode="wait">
+              <motion.p 
+                key={value}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-2xl font-bold tracking-tight"
+              >
+                {value}
+              </motion.p>
+            </AnimatePresence>
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mt-1">{label}</p>
             <div className="text-xs text-muted-foreground mt-2">{sub}</div>
           </>
