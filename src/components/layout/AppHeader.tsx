@@ -115,8 +115,8 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
           <Tooltip delayDuration={200}>
             <TooltipTrigger asChild>
               <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0, scale: 0.8, x: -10 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
                 whileHover={{ x: -2 }}
                 whileTap={{ scale: 0.9 }}
               >
