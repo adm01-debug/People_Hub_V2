@@ -1,5 +1,5 @@
-import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff, Keyboard, Home, ChevronRight } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Sun, Moon, Menu, Monitor, Check, Eye, EyeOff, Keyboard, Home, ChevronRight, ArrowLeft } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -28,6 +28,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
   const announce = useAnnounce();
   const location = useLocation();
   const { setOpen: setShortcutsOpen } = useKeyboardShortcutsDialog();
+  const navigate = useNavigate();
   const isDark = resolvedTheme === "dark";
 
   const handleToggleHighContrast = () => {
@@ -94,18 +95,40 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
         "h-16 border-b bg-card/80 backdrop-blur-sm flex items-center justify-between gap-2 px-4 md:px-6 sticky top-0 z-30",
       )}
     >
-      {/* Mobile menu trigger */}
-      {onToggleSidebar && (
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onToggleSidebar}
-          className="md:hidden shrink-0"
-          aria-label="Abrir menu de navegação"
-        >
-          <Menu className="h-5 w-5" />
-        </Button>
-      )}
+      {/* Navigation Controls */}
+      <div className="flex items-center gap-2">
+        {onToggleSidebar && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleSidebar}
+            className="md:hidden shrink-0"
+            aria-label="Abrir menu de navegação"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+        )}
+
+        {/* Smart Back Button - Desktop and Mobile */}
+        {location.pathname !== "/" && location.pathname !== "/dashboard" && (
+          <Tooltip delayDuration={200}>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate(-1)}
+                className="shrink-0"
+                aria-label="Voltar para a página anterior"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              <p>Voltar</p>
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
 
       {/* Breadcrumbs - Desktop only */}
       <nav aria-label="Navegação estrutural" className="hidden md:flex items-center gap-1.5 ml-2 mr-4">

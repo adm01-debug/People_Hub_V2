@@ -125,7 +125,7 @@ export function CycleForm({ cycle, open: controlledOpen, onOpenChange, onSave }:
           <Button variant="outline" onClick={() => setOpen(false)}>
             Cancelar
           </Button>
-          <Button onClick={submit} disabled={submitting || !name.trim() || !startDate || !endDate}>
+          <Button onClick={submit} disabled={submitting || !name.trim() || !startDate || !endDate} className="gradient-primary">
             {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             {isEdit ? "Salvar" : "Criar"}
           </Button>

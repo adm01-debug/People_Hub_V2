@@ -1,4 +1,5 @@
 import * as React from "react";
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,7 +50,11 @@ export function FeatureCard({
   const t = toneMap[tone];
 
   return (
-    <Card className="shadow-card hover:shadow-md transition-shadow">
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 400, damping: 17 }}
+    >
+      <Card className="shadow-card hover:shadow-md transition-all h-full">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -123,6 +128,7 @@ export function FeatureCard({
           )}
         </div>
       </CardContent>
-    </Card>
+      </Card>
+    </motion.div>
   );
 }
