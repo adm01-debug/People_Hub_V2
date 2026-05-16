@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronLeft, Save, Send, Star, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useEvaluationDetail } from "@/hooks/useEvaluationDetail";
-import { useEffect } from "react";
 
 const ratingLabels = [
   { value: 1, label: "Insuficiente", color: "text-destructive" },
@@ -107,10 +107,17 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-6">
+          <div className="hidden sm:block w-32 space-y-1.5">
+            <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+              <span>Progresso</span>
+              <span>{Math.round((completedCount / competencies.length) * 100)}%</span>
+            </div>
+            <Progress value={(completedCount / competencies.length) * 100} className="h-1.5" />
+          </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Progresso</p>
-            <p className="font-semibold">{completedCount}/{competencies.length} • {overall.toFixed(1)}/5</p>
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Score Médio</p>
+            <p className="font-bold text-lg text-primary">{overall.toFixed(1)}<span className="text-sm text-muted-foreground font-normal">/5</span></p>
           </div>
         </div>
       </div>
