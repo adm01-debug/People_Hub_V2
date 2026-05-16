@@ -123,8 +123,12 @@ export default function Treinamentos() {
     }
     return (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {list.map((t) => (
-          <div key={t.id} id={`hl-${t.id}`} className="flex">
+        {list.map((t, idx) => (
+          <div 
+            key={t.id} 
+            id={`hl-${t.id}`} 
+            className={cn("flex", idx < 6 && `stagger-item stagger-${(idx % 6) + 1}`)}
+          >
             <TrainingCard
               training={t}
               isAdmin={isAdmin}

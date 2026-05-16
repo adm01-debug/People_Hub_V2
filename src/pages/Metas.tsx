@@ -211,8 +211,12 @@ export default function Metas() {
                         {STATUS_LABEL[s]} · {groupedByStatus[s].length}
                       </h2>
                       <div className="grid gap-4">
-                        {groupedByStatus[s].map((o) => (
-                          <div key={o.id} id={`hl-${o.id}`}>
+                        {groupedByStatus[s].map((o, idx) => (
+                          <div 
+                            key={o.id} 
+                            id={`hl-${o.id}`}
+                            className={cn(idx < 5 && `stagger-item stagger-${idx + 1}`)}
+                          >
                             <ObjectiveCard objective={o} />
                           </div>
                         ))}
