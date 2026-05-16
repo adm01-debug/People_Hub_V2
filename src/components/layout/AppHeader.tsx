@@ -189,18 +189,24 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
                   <Home className="h-4 w-4" />
                 </Link>
               ) : (
-                <Link
-                  to={bc.path}
-                  className={cn(
-                    "text-xs font-medium transition-all duration-200 px-2 py-1 rounded-md whitespace-nowrap",
-                    i === breadcrumbs.length - 1 
-                      ? "text-primary bg-primary/5 font-semibold cursor-default pointer-events-none border border-primary/10" 
-                      : "text-muted-foreground hover:text-primary hover:bg-primary/5 hover:translate-y-[-1px]"
-                  )}
-                  aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
+                <motion.div
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  key={bc.path}
                 >
-                  {bc.label}
-                </Link>
+                  <Link
+                    to={bc.path}
+                    className={cn(
+                      "text-xs font-medium transition-all duration-200 px-2 py-1 rounded-md whitespace-nowrap",
+                      i === breadcrumbs.length - 1 
+                        ? "text-primary bg-primary/10 font-bold cursor-default pointer-events-none border border-primary/20 shadow-sm" 
+                        : "text-muted-foreground hover:text-primary hover:bg-primary/5 hover:translate-y-[-1px]"
+                    )}
+                    aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
+                  >
+                    {bc.label}
+                  </Link>
+                </motion.div>
               )}
               {i < breadcrumbs.length - 1 && (
                 <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 mx-0.5" />
