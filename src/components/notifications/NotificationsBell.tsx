@@ -111,13 +111,13 @@ export function NotificationsBell() {
         <Separator />
         <ScrollArea className="h-[400px]">
           {notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
-              <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mb-3">
-                <Bell className="h-6 w-6 text-muted-foreground" />
+            <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
+              <div className="h-16 w-16 rounded-full bg-primary/5 flex items-center justify-center mb-4 animate-pulse">
+                <Bell className="h-8 w-8 text-primary/40" />
               </div>
-              <p className="text-sm font-medium">Tudo em dia ✨</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Você verá aqui novos feedbacks, avaliações e atualizações.
+              <p className="text-sm font-semibold text-foreground">Tudo em dia ✨</p>
+              <p className="text-xs text-muted-foreground mt-2 max-w-[200px] leading-relaxed">
+                Você receberá notificações sobre novos feedbacks, metas e eventos aqui.
               </p>
             </div>
           ) : (
