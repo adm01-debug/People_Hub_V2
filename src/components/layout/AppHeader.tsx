@@ -116,15 +116,20 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => navigate(-1)}
-                className="shrink-0"
+                onClick={() => {
+                  // Haptic feedback (if supported)
+                  if ('vibrate' in navigator) navigator.vibrate(5);
+                  navigate(-1);
+                }}
+                className="shrink-0 hover:bg-primary/10 hover:text-primary transition-all duration-200 active:scale-90"
                 aria-label="Voltar para a página anterior"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom">
-              <p>Voltar</p>
+              <p className="font-medium">Voltar</p>
+              <p className="text-[10px] text-muted-foreground">Retornar à tela anterior</p>
             </TooltipContent>
           </Tooltip>
         )}
@@ -138,54 +143,59 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             <>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-7 w-7">
+                  <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-primary/5">
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
+                <DropdownMenuContent align="start" className="w-48">
                   {breadcrumbs.slice(0, -1).map((bc) => (
                     <DropdownMenuItem key={bc.path} asChild>
-                      <Link to={bc.path}>{bc.label}</Link>
+                      <Link to={bc.path} className="flex items-center gap-2 w-full">
+                        {bc.label === "Início" ? <Home className="h-3 w-3" /> : null}
+                        <span>{bc.label}</span>
+                      </Link>
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
+              <ChevronRight className="h-3 w-3 text-muted-foreground/30" />
             </>
           )}
           {breadcrumbs.length > 1 ? (
-            <span className="text-xs font-semibold truncate max-w-[120px]">
+            <span className="text-xs font-semibold truncate max-w-[120px] bg-primary/5 text-primary px-2 py-0.5 rounded-full border border-primary/10">
               {breadcrumbs[breadcrumbs.length - 1].label}
             </span>
           ) : (
              <Link
                 to="/"
-                className="text-muted-foreground hover:text-primary transition-colors p-1 rounded-md hover:bg-muted"
+                className="text-muted-foreground hover:text-primary transition-all duration-200 p-1.5 rounded-full hover:bg-primary/5"
                 aria-label="Ir para o início"
               >
-                <Home className="h-3.5 w-3.5" />
+                <Home className="h-4 w-4" />
               </Link>
           )}
         </div>
 
-        {/* Desktop: Show all items */}
-        <div className="hidden md:flex items-center gap-1.5">
+        {/* Desktop: Show all items with refined interactive design */}
+        <div className="hidden md:flex items-center gap-1">
           {breadcrumbs.map((bc, i) => (
-            <div key={bc.path} className="flex items-center gap-1.5">
+            <div key={bc.path} className="flex items-center gap-1">
               {i === 0 ? (
                 <Link
                   to={bc.path}
-                  className="text-muted-foreground hover:text-primary transition-colors p-1 rounded-md hover:bg-muted"
+                  className="text-muted-foreground hover:text-primary transition-all duration-200 p-1.5 rounded-full hover:bg-primary/5 hover:shadow-sm"
                   aria-label="Ir para o início"
                 >
-                  <Home className="h-3.5 w-3.5" />
+                  <Home className="h-4 w-4" />
                 </Link>
               ) : (
                 <Link
                   to={bc.path}
                   className={cn(
-                    "text-xs font-medium transition-colors hover:text-primary px-1.5 py-0.5 rounded-md hover:bg-muted whitespace-nowrap",
-                    i === breadcrumbs.length - 1 ? "text-foreground cursor-default hover:bg-transparent pointer-events-none" : "text-muted-foreground"
+                    "text-xs font-medium transition-all duration-200 px-2 py-1 rounded-md whitespace-nowrap",
+                    i === breadcrumbs.length - 1 
+                      ? "text-primary bg-primary/5 font-semibold cursor-default pointer-events-none border border-primary/10" 
+                      : "text-muted-foreground hover:text-primary hover:bg-primary/5 hover:translate-y-[-1px]"
                   )}
                   aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}
                 >
@@ -193,7 +203,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
                 </Link>
               )}
               {i < breadcrumbs.length - 1 && (
-                <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
+                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 mx-0.5" />
               )}
             </div>
           ))}
