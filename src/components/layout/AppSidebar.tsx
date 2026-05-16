@@ -168,16 +168,16 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                   aria-current={isActive(item.url) ? "page" : undefined}
                   aria-label={item.title}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background",
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-300 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background",
                     isActive(item.url)
-                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-                    collapsed && "justify-center px-0"
+                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow scale-[1.02] translate-x-1"
+                      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:translate-x-1",
+                    collapsed && "justify-center px-0 hover:translate-x-0 scale-100"
                   )}
                 >
                   <item.icon className={cn(
-                    "h-5 w-5 flex-shrink-0 transition-transform group-hover:scale-110",
-                    isActive(item.url) && "drop-shadow-lg"
+                    "h-5 w-5 flex-shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-[5deg]",
+                    isActive(item.url) && "drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
                   )} />
                   {!collapsed && (
                     <div className="flex flex-col">
