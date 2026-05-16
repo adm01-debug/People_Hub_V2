@@ -43,11 +43,13 @@ export function AppLayout({ children }: AppLayoutProps) {
     };
 
     const handleSwipe = () => {
-      // Threshold: 100px swipe from left edge (within first 50px of screen)
+      // Threshold: 100px swipe from left edge (within first 60px of screen)
       const swipeDistance = touchEndX - touchStartX;
-      if (swipeDistance > 100 && touchStartX < 50) {
+      if (swipeDistance > 80 && touchStartX < 60) {
         // Exclude specific paths where back might be dangerous or unnecessary
         if (location.pathname !== "/" && location.pathname !== "/dashboard" && location.pathname !== "/auth") {
+          // Visual/Haptic feedback before navigation
+          if ('vibrate' in navigator) navigator.vibrate(10);
           navigate(-1);
         }
       }
