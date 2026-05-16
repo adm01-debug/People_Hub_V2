@@ -149,7 +149,7 @@ export default function Auth() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/30 p-4 animate-in fade-in duration-700">
-      <div className="w-full max-w-md space-y-6">
+      <div className="w-full max-w-md space-y-6 relative">
         <div className="text-center space-y-2 animate-in slide-in-from-top-4 duration-500">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary text-primary-foreground shadow-lg">
             <Users className="h-7 w-7" />
