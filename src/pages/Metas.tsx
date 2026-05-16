@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton } from "@/components/ui/skeletons";
 import { AppLayout } from "@/components/layout";
 import { ObjectiveCard, ObjectiveForm } from "@/components/objectives";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -191,9 +192,7 @@ export default function Metas() {
 
           <TabsContent value={scope} className="space-y-6">
             {loading ? (
-              <div className="grid gap-4">
-                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-48 w-full" />)}
-              </div>
+              <ListSkeleton count={3} columns={1} className="gap-4" />
             ) : objectives.length === 0 ? (
               <EmptyState
                 icon={Target}

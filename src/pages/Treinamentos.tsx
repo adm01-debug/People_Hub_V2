@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton } from "@/components/ui/skeletons";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
 import { parseLocalDate } from "@/lib/dates";
@@ -243,11 +244,7 @@ export default function Treinamentos() {
                   })}
                 </div>
                 {loading ? (
-                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {[1, 2, 3, 4, 5, 6].map((i) => (
-                      <Skeleton key={i} className="h-32 w-full rounded-lg" />
-                    ))}
-                  </div>
+                  <ListSkeleton count={6} columns={3} />
                 ) : (
                   renderList(filteredCatalog, catalogEmptyMsg[catalogFilter], BookOpen)
                 )}
