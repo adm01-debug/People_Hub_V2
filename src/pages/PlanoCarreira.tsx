@@ -24,8 +24,11 @@ const requirements = [
 ];
 
 export default function PlanoCarreira() {
-  const completedSteps = steps.filter(s => s.status === "completed").length;
-  const totalSteps = steps.length;
+  // Variáveis para uso futuro ou métricas
+  const _stats = {
+    completedSteps: steps.filter(s => s.status === "completed").length,
+    totalSteps: steps.length
+  };
 
   return (
     <AppLayout>
@@ -51,7 +54,7 @@ export default function PlanoCarreira() {
           <CardContent className="p-0">
             <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-8 md:gap-4 px-4 py-8 overflow-x-auto scrollbar-none">
               <div className="absolute top-1/2 left-0 w-full h-1 bg-muted -translate-y-1/2 hidden md:block" />
-              {steps.map((step, idx) => (
+              {steps.map((step) => (
                 <div key={step.level} className="relative z-10 flex flex-row md:flex-col items-center gap-4 text-center group">
                   <div className={`
                     w-12 h-12 rounded-full border-4 flex items-center justify-center transition-all duration-300
