@@ -119,11 +119,12 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     ? "Gestor"
     : "Colaborador";
   const canSeeReports = roles.includes("admin") || roles.includes("gestor");
+  const mainNavItems = canSeeReports ? [...menuItems, reportMenuItem] : menuItems;
   const navItems = [
     ...mainNavItems,
     { 
       title: "Multiplique-se", 
-      url: "https://multiplique-se.com", // Placeholder URL para a plataforma externa
+      url: "https://multiplique-se.com",
       icon: ExternalLink,
       description: "Treinamentos Externos",
       external: true
