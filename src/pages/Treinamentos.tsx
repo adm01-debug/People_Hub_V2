@@ -158,7 +158,7 @@ export default function Treinamentos() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Treinamentos</h1>
             <p className="text-muted-foreground">
-              Cursos e trilhas de aprendizado para desenvolvimento
+              Agenda e trilhas internas — cursos técnicos na plataforma <a href="https://multiplique-se.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Multiplique-se</a>
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

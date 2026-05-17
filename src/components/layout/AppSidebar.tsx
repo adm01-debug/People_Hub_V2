@@ -14,9 +14,7 @@ import {
   Star,
   CalendarClock,
   Activity,
-  CreditCard,
-  Clock,
-  Heart
+  ExternalLink
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -86,27 +84,6 @@ const menuItems = [
   },
 ];
 
-const portalMenuItems = [
-  { 
-    title: "Financeiro", 
-    url: "/financeiro", 
-    icon: CreditCard,
-    description: "Holerites e VT"
-  },
-  { 
-    title: "Minha Jornada", 
-    url: "/jornada", 
-    icon: Clock,
-    description: "Ponto e Férias"
-  },
-  { 
-    title: "Benefícios", 
-    url: "/beneficios", 
-    icon: Heart,
-    description: "Saúde e Planos"
-  },
-];
-
 const bottomMenuItems = [
   { title: "Favoritos", url: "/configuracoes/favoritos", icon: Star },
   { title: "Status do Sistema", url: "/status", icon: Activity },
@@ -143,7 +120,16 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     : "Colaborador";
   const canSeeReports = roles.includes("admin") || roles.includes("gestor");
   const mainNavItems = canSeeReports ? [...menuItems, reportMenuItem] : menuItems;
-  const navItems = [...mainNavItems, ...portalMenuItems];
+  const navItems = [
+    ...mainNavItems,
+    { 
+      title: "Multiplique-se", 
+      url: "https://multiplique-se.com",
+      icon: ExternalLink,
+      description: "Treinamentos Externos",
+      external: true
+    }
+  ];
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
@@ -188,42 +174,64 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
           {navItems.map((item) => (
             <Tooltip key={item.url} delayDuration={0}>
               <TooltipTrigger asChild>
-                <NavLink
-                  to={item.url}
-                  onClick={() => {
-                    if ('vibrate' in navigator) navigator.vibrate(5);
-                  }}
-                  aria-current={isActive(item.url) ? "page" : undefined}
-                  aria-label={item.title}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-300 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background",
-                    isActive(item.url)
-                      ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow scale-[1.02] translate-x-1"
-                      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:translate-x-1",
-                    collapsed && "justify-center px-0 hover:translate-x-0 scale-100"
-                  )}
-                >
-                  <item.icon className={cn(
-                    "h-5 w-5 flex-shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-[5deg]",
-                    isActive(item.url) && "drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
-                  )} />
-                  {!collapsed && (
-                    <div className="flex flex-col">
-                      <span className="text-sm font-medium">{item.title}</span>
-                      <span className={cn(
-                        "text-[10px] leading-tight",
-                        isActive(item.url) 
-                          ? "text-sidebar-primary-foreground/70" 
-                          : "text-sidebar-muted"
-                      )}>
-                        {item.description}
-                      </span>
-                    </div>
-                  )}
-                  {isActive(item.url) && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-sidebar-primary-foreground" />
-                  )}
-                </NavLink>
+                {('external' in item && item.external) ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-300 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:translate-x-1",
+                      collapsed && "justify-center px-0 hover:translate-x-0 scale-100"
+                    )}
+                  >
+                    <item.icon className="h-5 w-5 flex-shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-[5deg]" />
+                    {!collapsed && (
+                      <div className="flex flex-col">
+                        <span className="text-sm font-medium">{item.title}</span>
+                        <span className="text-[10px] leading-tight text-sidebar-muted">
+                          {item.description}
+                        </span>
+                      </div>
+                    )}
+                  </a>
+                ) : (
+                  <NavLink
+                    to={item.url}
+                    onClick={() => {
+                      if ('vibrate' in navigator) navigator.vibrate(5);
+                    }}
+                    aria-current={isActive(item.url) ? "page" : undefined}
+                    aria-label={item.title}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-300 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background",
+                      isActive(item.url)
+                        ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-glow scale-[1.02] translate-x-1"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:translate-x-1",
+                      collapsed && "justify-center px-0 hover:translate-x-0 scale-100"
+                    )}
+                  >
+                    <item.icon className={cn(
+                      "h-5 w-5 flex-shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-[5deg]",
+                      isActive(item.url) && "drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
+                    )} />
+                    {!collapsed && (
+                      <div className="flex flex-col">
+                        <span className="text-sm font-medium">{item.title}</span>
+                        <span className={cn(
+                          "text-[10px] leading-tight",
+                          isActive(item.url) 
+                            ? "text-sidebar-primary-foreground/70" 
+                            : "text-sidebar-muted"
+                        )}>
+                          {item.description}
+                        </span>
+                      </div>
+                    )}
+                    {isActive(item.url) && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-sidebar-primary-foreground" />
+                    )}
+                  </NavLink>
+                )}
               </TooltipTrigger>
               {collapsed && (
                 <TooltipContent side="right" className="flex flex-col">
