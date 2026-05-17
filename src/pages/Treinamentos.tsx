@@ -49,7 +49,7 @@ import {
 
 import { KpiCard } from "@/components/dashboard/KpiCard";
 
-export default function Treinamentos() {
+export function Treinamentos() {
   const { profile } = useAuth();
   const { trainings, allEnrollments, loading, stats, isAdmin } = useTrainingsList();
   useHighlightFromQuery(["id", "highlight"]);
@@ -158,7 +158,7 @@ export default function Treinamentos() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Treinamentos</h1>
             <p className="text-muted-foreground">
-              Agenda e trilhas internas — cursos técnicos na plataforma <a href="https://multiplique-se.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Multiplique-se</a>
+              Agenda e trilhas internas — cursos técnicos na plataforma <a href="https://multiplique-se.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-bold">Multiplique-se</a>
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -85,7 +85,7 @@ function FeedList({
   );
 }
 
-export default function Feedback() {
+export function Feedback() {
   const { user } = useAuth();
   const { feedbacks: allFeedbacks, loading, toggleReaction } = useFeedbacksList("all");
   const [searchParams, setSearchParams] = useSearchParams();

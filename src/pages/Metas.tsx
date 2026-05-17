@@ -37,7 +37,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 import { KpiCard } from "@/components/dashboard/KpiCard";
 
-export default function Metas() {
+export function Metas() {
   const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
   const [period, setPeriod] = useState<string>("all");
   const [createOpen, setCreateOpen] = useState(false);

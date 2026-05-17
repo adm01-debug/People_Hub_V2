@@ -62,13 +62,13 @@
     --radius: 0.75rem;
 
     /* Sidebar — light theme (matches surface tones) */
-    --sidebar-background: 270 25% 97%;
+    --sidebar-background: 270 25% 98%;
     --sidebar-foreground: 270 30% 18%;
     --sidebar-primary: 270 60% 55%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 270 40% 92%;
     --sidebar-accent-foreground: 270 40% 18%;
-    --sidebar-border: 270 20% 88%;
+    --sidebar-border: 270 20% 92%;
     --sidebar-ring: 270 60% 55%;
     --sidebar-muted: 270 10% 45%;
 

@@ -27,7 +27,7 @@ function relativeDays(date: Date) {
   return `${diff} dias atrás`;
 }
 
-export default function OneOnOne() {
+export function OneOnOne() {
   const { user } = useAuth();
   const { meetings, directReports, stats, loading } = useOneOnOnesList();
   const {

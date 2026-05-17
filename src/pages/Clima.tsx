@@ -36,7 +36,7 @@ function ChartMountReporter({
   return <>{children}</>;
 }
 
-export default function Clima() {
+export function Clima() {
   const {
     loading,
     isAdmin,

@@ -25,7 +25,7 @@ import { CartesianGrid } from "@/components/charts/recharts-fixes";
 
 const PIE_COLORS = ["hsl(var(--primary))", "hsl(var(--info))", "hsl(var(--success))", "hsl(var(--warning))", "hsl(var(--destructive))"];
 
-export default function PDI() {
+export function PDI() {
   const { user } = useAuth();
   const { plans, loading } = usePDIList();
   const [createOpen, setCreateOpen] = useState(false);

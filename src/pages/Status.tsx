@@ -93,7 +93,7 @@ function formatTimestamp(ts: number | null): string {
   return new Date(ts).toLocaleTimeString("pt-BR");
 }
 
-export default function Status() {
+export function Status() {
   const [channels, setChannels] = useState<RealtimeChannelStatus[]>(() =>
     getAllRealtimeChannelStatuses(),
   );
