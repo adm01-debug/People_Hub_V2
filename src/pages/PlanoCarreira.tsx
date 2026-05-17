@@ -1,10 +1,13 @@
-import { TrendingUp, Award, ChevronRight, CheckCircle2, Circle, Star, Info } from "lucide-react";
+import { TrendingUp, Award, ChevronRight, CheckCircle2, Circle, Star, Info, Loader2 } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 const steps = [
   { level: "Estagiário", status: "completed", date: "Jan 2024", current: false },
@@ -36,11 +39,11 @@ export function PlanoCarreira() {
             </div>
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight">Plano de Cargos e Carreira</h1>
-              <p className="text-muted-foreground font-medium">Trilha de Engenharia de Software</p>
+              <p className="text-muted-foreground font-medium">Trilha de {trackName}</p>
             </div>
           </div>
           <Badge variant="secondary" className="px-4 py-1 text-sm font-bold bg-primary/5 text-primary border-primary/20">
-            Nível Atual: Júnior II
+            Nível Atual: {currentLevelName}
           </Badge>
         </div>
 
