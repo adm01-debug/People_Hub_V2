@@ -6,13 +6,7 @@ import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCareerProgress } from "@/hooks/useCareerProgress";
 
-interface EvolutionCardProps {
-  loading?: boolean;
-  currentLevel?: string;
-  nextLevel?: string;
-  progress?: number;
-  daysInLevel?: number;
-}
+// EvolutionCardProps removed as it's now internal
 
 export function EvolutionCard({ loading: externalLoading }: { loading?: boolean }) {
   const {
