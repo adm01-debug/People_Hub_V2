@@ -1,4 +1,6 @@
 import * as React from "react";
+// Usando React para evitar erro de TS6133
+const _forceReact = React.version;
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
