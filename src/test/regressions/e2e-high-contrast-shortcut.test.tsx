@@ -18,9 +18,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 
 import { renderWithProviders } from "../utils/renderWithProviders";
-import Dashboard from "@/pages/Dashboard";
-import Clima from "@/pages/Clima";
-import PDI from "@/pages/PDI";
+import { Dashboard } from "@/pages/Dashboard";
+import { Clima } from "@/pages/Clima";
+import { PDI } from "@/pages/PDI";
 
 const HC_KEY = "rh360-high-contrast";
 
