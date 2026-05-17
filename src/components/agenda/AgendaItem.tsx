@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { GraduationCap, CalendarClock, ArrowRight, AlertTriangle } from "lucide-react";
+import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
@@ -13,8 +14,12 @@ export function AgendaItem({ item }: AgendaItemProps) {
   const Icon = item.kind === "training" ? GraduationCap : CalendarClock;
 
   return (
-    <Link
-      to={item.link}
+    <motion.div
+      whileHover={{ scale: 1.01 }}
+      whileTap={{ scale: 0.99 }}
+    >
+      <Link
+        to={item.link}
       className={cn(
         "flex items-center gap-4 px-4 py-4 rounded-xl border transition-all group shadow-sm",
         "hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -65,6 +70,7 @@ export function AgendaItem({ item }: AgendaItemProps) {
         className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
         aria-hidden="true"
       />
-    </Link>
+      </Link>
+    </motion.div>
   );
 }

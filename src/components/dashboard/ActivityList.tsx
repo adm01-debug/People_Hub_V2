@@ -56,16 +56,16 @@ export function ActivityList({ loading, activities }: ActivityListProps) {
               <Link
                 to={a.link}
                 aria-label={`${a.title}. ${a.description}`}
-                className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 group"
+                className="flex items-start gap-4 p-4 rounded-xl border bg-card hover:bg-muted/40 hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 group shadow-sm hover:shadow-md"
               >
-                <div className="p-2 rounded-md bg-primary-light shrink-0 group-hover:scale-110 transition-transform">
-                  <Icon className="h-4 w-4 text-primary" />
+                <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0 group-hover:scale-110 transition-transform shadow-sm">
+                  <Icon className="h-5 w-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{a.title}</p>
-                  <p className="text-xs text-muted-foreground truncate">{a.description}</p>
+                  <p className="text-sm font-semibold truncate group-hover:text-primary transition-colors">{a.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{a.description}</p>
                 </div>
-                <span className="text-xs text-muted-foreground whitespace-nowrap">
+                <span className="text-[10px] font-medium text-muted-foreground/60 whitespace-nowrap pt-1">
                   {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
                 </span>
               </Link>
