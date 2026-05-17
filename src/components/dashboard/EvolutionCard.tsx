@@ -4,22 +4,22 @@ import { Progress } from "@/components/ui/progress";
 import { Award, ChevronRight, TrendingUp, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCareerProgress } from "@/hooks/useCareerProgress";
 
-interface EvolutionCardProps {
-  loading?: boolean;
-  currentLevel?: string;
-  nextLevel?: string;
-  progress?: number;
-  daysInLevel?: number;
-}
+// EvolutionCardProps removed as it's now internal
 
-export function EvolutionCard({ 
-  loading, 
-  currentLevel = "Júnior II", 
-  nextLevel = "Pleno I", 
-  progress = 65,
-  daysInLevel = 184
-}: EvolutionCardProps) {
+export function EvolutionCard({ loading: externalLoading }: { loading?: boolean }) {
+  const {
+    currentLevel,
+    nextLevel,
+    progress,
+    daysInLevel,
+    requirementsCompleted,
+    trackName,
+    loading: internalLoading
+  } = useCareerProgress();
+
+  const loading = externalLoading || internalLoading;
   if (loading) {
     return (
       <Card className="shadow-card overflow-hidden">
@@ -44,7 +44,7 @@ export function EvolutionCard({
               <TrendingUp className="h-5 w-5 text-primary" />
               Evolução Profissional
             </CardTitle>
-            <CardDescription>Trilha: Engenharia de Software</CardDescription>
+            <CardDescription>Trilha: {trackName}</CardDescription>
           </div>
           <div className="p-2 rounded-full bg-primary/10 text-primary">
             <Star className="h-5 w-5 fill-primary/20" />
@@ -74,7 +74,7 @@ export function EvolutionCard({
             <span>Há {daysInLevel} dias neste degrau</span>
             <span className="flex items-center gap-1">
               <Award className="h-3 w-3 text-warning fill-warning/20" />
-              3 requisitos concluídos
+              {requirementsCompleted} requisitos concluídos
             </span>
           </div>
         </div>
