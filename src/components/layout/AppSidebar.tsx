@@ -174,7 +174,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
           {navItems.map((item) => (
             <Tooltip key={item.url} delayDuration={0}>
               <TooltipTrigger asChild>
-                {item.external ? (
+                {('external' in item && item.external) ? (
                   <a
                     href={item.url}
                     target="_blank"
