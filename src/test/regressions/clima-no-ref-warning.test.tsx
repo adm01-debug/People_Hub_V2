@@ -22,7 +22,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 
 import { renderWithProviders } from "../utils/renderWithProviders";
-import Clima from "@/pages/Clima";
+import { Clima } from "@/pages/Clima";
 
 const REF_WARNING_PATTERNS = [
   "Function components cannot be given refs",

@@ -51,7 +51,7 @@ vi.mock("@/components/dashboard/PinnedShortcuts", () => ({
   PinnedShortcuts: () => null,
 }));
 
-import Dashboard from "@/pages/Dashboard";
+import { Dashboard } from "@/pages/Dashboard";
 
 async function assertNoRadarInvariantErrors(
   errorSpy: ReturnType<typeof vi.spyOn>,

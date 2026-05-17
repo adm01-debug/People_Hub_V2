@@ -10,15 +10,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { TestMemoryRouter } from "../utils/testRouter";
 
-import Dashboard from "@/pages/Dashboard";
-import Metas from "@/pages/Metas";
-import Feedback from "@/pages/Feedback";
-import OneOnOne from "@/pages/OneOnOne";
+import { Dashboard } from "@/pages/Dashboard";
+import { Metas } from "@/pages/Metas";
+import { Feedback } from "@/pages/Feedback";
+import { OneOnOne } from "@/pages/OneOnOne";
 import Avaliacao from "@/pages/Avaliacao";
-import PDI from "@/pages/PDI";
-import Clima from "@/pages/Clima";
-import Treinamentos from "@/pages/Treinamentos";
-import Configuracoes from "@/pages/Configuracoes";
+import { PDI } from "@/pages/PDI";
+import { Clima } from "@/pages/Clima";
+import { Treinamentos } from "@/pages/Treinamentos";
+import { Configuracoes } from "@/pages/Configuracoes";
 import Notificacoes from "@/pages/Notificacoes";
 
 /**

@@ -52,7 +52,7 @@ const UPCOMING_ICONS = {
 
 
 
-export default function Dashboard() {
+export function Dashboard() {
   const {
     loading,
     kpis,

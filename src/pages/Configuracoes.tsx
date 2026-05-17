@@ -29,7 +29,7 @@ const SurveyDateDiagnosticsView = lazy(() => import("@/components/audit/SurveyDa
 
 const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos", "security"]);
 
-export default function Configuracoes() {
+export function Configuracoes() {
   const { roles } = useAuth();
   const isAdmin = roles.includes("admin");
   const [searchParams, setSearchParams] = useSearchParams();

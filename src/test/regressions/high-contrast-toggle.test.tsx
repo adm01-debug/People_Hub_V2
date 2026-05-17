@@ -3,7 +3,7 @@ import { screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@/test/mocks/auth";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
-import Configuracoes from "@/pages/Configuracoes";
+import { Configuracoes } from "@/pages/Configuracoes";
 
 describe("regression: high contrast toggle persists to DOM and localStorage", () => {
   beforeEach(() => {

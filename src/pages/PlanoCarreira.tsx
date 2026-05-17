@@ -23,7 +23,7 @@ const requirements = [
   { name: "Contribuição em Open Source Interno", status: "done", description: "Pelo menos 3 PRs aceitos em repositórios core." },
 ];
 
-export default function PlanoCarreira() {
+export function PlanoCarreira() {
 
   return (
     <AppLayout>

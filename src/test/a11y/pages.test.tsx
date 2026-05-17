@@ -7,14 +7,14 @@ import { waitFor } from "@testing-library/react";
 
 import { renderWithProviders } from "../utils/renderWithProviders";
 
-import Dashboard from "@/pages/Dashboard";
-import Metas from "@/pages/Metas";
-import Feedback from "@/pages/Feedback";
-import OneOnOne from "@/pages/OneOnOne";
+import { Dashboard } from "@/pages/Dashboard";
+import { Metas } from "@/pages/Metas";
+import { Feedback } from "@/pages/Feedback";
+import { OneOnOne } from "@/pages/OneOnOne";
 import Avaliacao from "@/pages/Avaliacao";
-import PDI from "@/pages/PDI";
-import Clima from "@/pages/Clima";
-import Treinamentos from "@/pages/Treinamentos";
+import { PDI } from "@/pages/PDI";
+import { Clima } from "@/pages/Clima";
+import { Treinamentos } from "@/pages/Treinamentos";
 
 const axeOptions = {
   // color-contrast disabled: jsdom doesn't compute real colors → false negatives.
