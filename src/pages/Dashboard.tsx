@@ -123,7 +123,7 @@ export default function Dashboard() {
               .map((a) => ({
                 id: a.id,
                 title: a.title,
-                description: a.description,
+                description: "Treinamento Interno",
                 at: a.at,
                 link: a.link,
               }))}
@@ -162,7 +162,12 @@ export default function Dashboard() {
             icon={Target}
             label="Progresso de Objetivos"
             value={`${kpis.objectivesAvgProgress}%`}
-            sub={`${kpis.objectivesCount} objetivos ativos`}
+            sub={
+              <div className="flex flex-col gap-1 mt-1">
+                <Progress value={kpis.objectivesAvgProgress} className="h-1" />
+                <span>{kpis.objectivesCount} resultados-chave ativos</span>
+              </div>
+            }
             tone="primary"
           />
           <KpiCard
@@ -277,12 +282,12 @@ export default function Dashboard() {
               {loading ? (
                 <Skeleton className="h-[300px] w-full" />
               ) : objectivesBars.length === 0 ? (
-                <EmptyState 
+                <SharedEmptyState 
                   icon={Target} 
-                  message="Nenhum objetivo cadastrado" 
-                  cta="Criar objetivo" 
+                  title="Foco em Resultados"
+                  message="Nenhum objetivo cadastrado para este ciclo." 
+                  cta="Estabelecer Metas" 
                   link="/metas" 
-                  illustration="target"
                 />
               ) : (
                 <TeamProgressChart data={objectivesBars} />
@@ -386,12 +391,12 @@ export default function Dashboard() {
                   </Button>
                 </Alert>
               ) : competencies.length === 0 ? (
-                <EmptyState 
+                <SharedEmptyState 
                   icon={Users} 
-                  message="Sem avaliações submetidas ainda" 
-                  cta="Ir para avaliações" 
+                  title="Análise de Competências"
+                  message="Aguardando as primeiras avaliações deste ciclo." 
+                  cta="Ver Avaliações" 
                   link="/avaliacao" 
-                  illustration="users"
                 />
               ) : (
                 <PerformanceRadarChart data={competencies} />
