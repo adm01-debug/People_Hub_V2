@@ -35,6 +35,18 @@ const menuItems = [
     description: "Visão geral"
   },
   { 
+    title: "Plano de Carreira", 
+    url: "/plano-carreira", 
+    icon: TrendingUp,
+    description: "Cargos e salários"
+  },
+  { 
+    title: "PDI", 
+    url: "/pdi", 
+    icon: Target,
+    description: "Plano de desenvolvimento"
+  },
+  { 
     title: "Avaliação de Desempenho", 
     url: "/avaliacao", 
     icon: ClipboardCheck,
@@ -43,14 +55,8 @@ const menuItems = [
   { 
     title: "Metas e OKRs", 
     url: "/metas", 
-    icon: Target,
+    icon: BarChart3,
     description: "Objetivos e resultados"
-  },
-  { 
-    title: "PDI", 
-    url: "/pdi", 
-    icon: TrendingUp,
-    description: "Plano de desenvolvimento"
   },
   { 
     title: "1:1", 
