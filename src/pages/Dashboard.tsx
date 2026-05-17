@@ -38,6 +38,7 @@ import { useDashboard } from "@/hooks/useDashboard";
 import { PinnedShortcuts } from "@/components/dashboard/PinnedShortcuts";
 import { KpiCard } from "@/components/dashboard/KpiCard";
 import { FeatureCard } from "@/components/dashboard/FeatureCard";
+import { EvolutionCard } from "@/components/dashboard/EvolutionCard";
 import { ActivityList } from "@/components/dashboard/ActivityList";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -72,22 +73,32 @@ export default function Dashboard() {
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
-        {/* Header */}
+        {/* Header Harmonizado */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              <LayoutDashboard className="h-6 w-6" />
+          <div className="flex items-center gap-3">
+            <div className="p-3 rounded-xl bg-primary/10 text-primary shadow-sm border border-primary/20">
+              <LayoutDashboard className="h-7 w-7" />
             </div>
-            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <div>
+              <h1 className="text-3xl font-extrabold tracking-tight">Dashboard de Evolução</h1>
+              <p className="text-sm text-muted-foreground font-medium">
+                Sua jornada de crescimento — dados em tempo real.
+              </p>
+            </div>
           </div>
-          <p className="text-muted-foreground">
-            Visão geral da sua jornada — dados em tempo real.
-          </p>
         </div>
 
-        {/* Pinned shortcuts (Cmd+K) */}
-        <div className="bg-muted/30 p-4 rounded-2xl border border-dashed border-border/60">
-          <PinnedShortcuts />
+        {/* Linha de Destaque: Evolução + Shortcuts */}
+        <div className="grid gap-6 md:grid-cols-12">
+          <div className="md:col-span-8 lg:col-span-8">
+            <EvolutionCard loading={loading} />
+          </div>
+          <div className="md:col-span-4 lg:col-span-4 flex flex-col gap-4">
+            <div className="bg-muted/30 p-5 rounded-2xl border border-dashed border-border/60 flex-1 flex flex-col justify-center">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">Acesso Rápido</h3>
+              <PinnedShortcuts />
+            </div>
+          </div>
         </div>
 
         {/* === Destaque: Treinamentos & Agenda === */}
