@@ -8,25 +8,72 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-
-const steps = [
-  { level: "Estagiário", status: "completed", date: "Jan 2024", current: false },
-  { level: "Júnior I", status: "completed", date: "Jul 2024", current: false },
-  { level: "Júnior II", status: "current", date: "Fev 2025", current: true },
-  { level: "Pleno I", status: "next", date: "Estimativa: Ago 2025", current: false },
-  { level: "Pleno II", status: "future", date: "-", current: false },
-  { level: "Sênior I", status: "future", date: "-", current: false },
-];
-
-const requirements = [
-  { name: "Domínio de React & Next.js", status: "done", description: "Capacidade de criar componentes complexos e gerenciar estado." },
-  { name: "Node.js Avançado", status: "done", description: "Entendimento de streams, buffers e arquitetura de microsserviços." },
-  { name: "Mentoria de Estagiários", status: "pending", description: "Realizar pelo menos 4 sessões de mentoria documentadas." },
-  { name: "Certificação Cloud (AWS/GCP)", status: "pending", description: "Obter certificação Cloud Practitioner ou equivalente." },
-  { name: "Contribuição em Open Source Interno", status: "done", description: "Pelo menos 3 PRs aceitos em repositórios core." },
-];
+import { Link } from "react-router-dom";
 
 export function PlanoCarreira() {
+  const { user } = useAuth();
+  const [steps, setSteps] = useState<any[]>([]);
+  const [requirements, setRequirements] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [currentLevelName, setCurrentLevelName] = useState("Carregando...");
+  const [trackName, setTrackName] = useState("Engenharia");
+
+  useEffect(() => {
+    async function loadData() {
+      if (!user) return;
+      try {
+        const { data: progress } = await supabase
+          .from("user_career_progress")
+          .select("step_id, career_steps(path_id, order_index, level_name, path:career_paths(name))")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (progress) {
+          const pathId = (progress.career_steps as any).path_id;
+          const currentOrder = (progress.career_steps as any).order_index;
+          setCurrentLevelName((progress.career_steps as any).level_name);
+          setTrackName((progress.career_steps as any).path.name);
+
+          const { data: allSteps } = await supabase
+            .from("career_steps")
+            .select("*")
+            .eq("path_id", pathId)
+            .order("order_index", { ascending: true });
+
+          if (allSteps) {
+            setSteps(allSteps.map(s => ({
+              level: s.level_name,
+              status: s.order_index < currentOrder ? "completed" : s.order_index === currentOrder ? "current" : s.order_index === currentOrder + 1 ? "next" : "future",
+              date: s.order_index <= currentOrder ? "Definido" : "-",
+              current: s.order_index === currentOrder
+            })));
+
+            const nextStep = allSteps.find(s => s.order_index === currentOrder + 1);
+            if (nextStep && Array.isArray(nextStep.requirements)) {
+              setRequirements(nextStep.requirements.map((r: string) => ({
+                name: r,
+                status: "pending",
+                description: "Requisito para o próximo nível."
+              })));
+            }
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadData();
+  }, [user]);
+
+  if (loading) return (
+    <AppLayout>
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    </AppLayout>
+  );
 
   return (
     <AppLayout>
@@ -80,48 +127,52 @@ export function PlanoCarreira() {
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div>
-                    <CardTitle className="text-2xl">Rumo ao Pleno I</CardTitle>
+                    <CardTitle className="text-2xl">Rumo ao Próximo Nível</CardTitle>
                     <CardDescription>Requisitos técnicos e comportamentais para sua próxima promoção</CardDescription>
                   </div>
                   <div className="text-right">
-                    <p className="text-3xl font-black text-primary">60%</p>
+                    <p className="text-3xl font-black text-primary">0%</p>
                     <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Concluído</p>
                   </div>
                 </div>
-                <Progress value={60} className="h-2 mt-4" />
+                <Progress value={0} className="h-2 mt-4" />
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-3">
-                  {requirements.map((req) => (
-                    <div key={req.name} className="flex items-start gap-4 p-4 rounded-xl bg-background/50 border hover:border-primary/30 transition-colors group">
-                      <div className="mt-1">
-                        {req.status === "done" ? (
-                          <CheckCircle2 className="h-5 w-5 text-success" />
-                        ) : (
-                          <Circle className="h-5 w-5 text-muted-foreground" />
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <p className={`font-bold ${req.status === "done" ? "text-foreground" : "text-muted-foreground"}`}>
-                            {req.name}
-                          </p>
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full">
-                                  <Info className="h-4 w-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-xs max-w-xs">{req.description}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
+                  {requirements.length === 0 ? (
+                    <p className="text-sm text-muted-foreground italic p-4">Você atingiu o nível máximo ou não há requisitos definidos.</p>
+                  ) : (
+                    requirements.map((req) => (
+                      <div key={req.name} className="flex items-start gap-4 p-4 rounded-xl bg-background/50 border hover:border-primary/30 transition-colors group">
+                        <div className="mt-1">
+                          {req.status === "done" ? (
+                            <CheckCircle2 className="h-5 w-5 text-success" />
+                          ) : (
+                            <Circle className="h-5 w-5 text-muted-foreground" />
+                          )}
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <p className={`font-bold ${req.status === "done" ? "text-foreground" : "text-muted-foreground"}`}>
+                              {req.name}
+                            </p>
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full">
+                                    <Info className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p className="text-xs max-w-xs">{req.description}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -136,12 +187,12 @@ export function PlanoCarreira() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-4 rounded-xl bg-muted/30 border border-dashed text-center">
-                  <p className="text-sm text-muted-foreground mb-1">Júnior II (Atual)</p>
+                  <p className="text-sm text-muted-foreground mb-1">{currentLevelName} (Atual)</p>
                   <p className="text-xl font-bold">R$ 5.500 - R$ 7.200</p>
                 </div>
                 <ChevronRight className="h-6 w-6 mx-auto text-muted-foreground rotate-90 lg:rotate-0" />
                 <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 text-center">
-                  <p className="text-sm text-primary font-bold mb-1">Pleno I (Próximo)</p>
+                  <p className="text-sm text-primary font-bold mb-1">Próximo Nível</p>
                   <p className="text-xl font-bold text-primary">R$ 8.500 - R$ 11.000</p>
                 </div>
                 <p className="text-[10px] text-muted-foreground text-center">
@@ -160,7 +211,7 @@ export function PlanoCarreira() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-slate-300 leading-relaxed mb-4">
-                  "Para atingir o nível Pleno, foque em autonomia técnica. Comece a tomar decisões de arquitetura e documente suas escolhas no PDI."
+                  "Para atingir o próximo nível, foque em autonomia técnica. Comece a tomar decisões de arquitetura e documente suas escolhas no PDI."
                 </p>
                 <Button variant="outline" className="w-full border-slate-700 hover:bg-slate-800 text-white" asChild>
                   <Link to="/treinamentos">Explorar Cursos Recomendados</Link>
@@ -173,5 +224,3 @@ export function PlanoCarreira() {
     </AppLayout>
   );
 }
-
-import { Link } from "react-router-dom";
