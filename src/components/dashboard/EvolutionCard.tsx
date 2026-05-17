@@ -80,7 +80,7 @@ export function EvolutionCard({
         </div>
 
         <Button variant="outline" className="w-full group hover:border-primary/50 transition-colors" asChild>
-          <Link to="/pdi">
+          <Link to="/plano-carreira">
             Ver Plano de Carreira
             <ChevronRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
           </Link>
