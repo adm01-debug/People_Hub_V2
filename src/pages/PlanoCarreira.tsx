@@ -24,11 +24,6 @@ const requirements = [
 ];
 
 export default function PlanoCarreira() {
-  // Variáveis para uso futuro ou métricas
-  const _stats = {
-    completedSteps: steps.filter(s => s.status === "completed").length,
-    totalSteps: steps.length
-  };
 
   return (
     <AppLayout>
