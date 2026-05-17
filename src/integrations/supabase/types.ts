@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      benefits: {
+        Row: {
+          created_at: string | null
+          id: string
+          monthly_cost_employee: number | null
+          monthly_usage_value: number | null
+          name: string
+          policy_number: string | null
+          provider: string | null
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          monthly_cost_employee?: number | null
+          monthly_usage_value?: number | null
+          name: string
+          policy_number?: string | null
+          provider?: string | null
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          monthly_cost_employee?: number | null
+          monthly_usage_value?: number | null
+          name?: string
+          policy_number?: string | null
+          provider?: string | null
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "benefits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "benefits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cleanup_explain_log: {
         Row: {
           actual_time_ms: number | null
@@ -169,6 +220,51 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      disciplinary_records: {
+        Row: {
+          created_at: string | null
+          date: string
+          id: string
+          reason: string | null
+          severity: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          date: string
+          id?: string
+          reason?: string | null
+          severity?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          date?: string
+          id?: string
+          reason?: string | null
+          severity?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disciplinary_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       evaluation_cycles: {
         Row: {
@@ -915,6 +1011,57 @@ export type Database = {
           },
         ]
       }
+      payroll_records: {
+        Row: {
+          created_at: string | null
+          file_url: string
+          gross_salary: number
+          id: string
+          net_salary: number
+          reference_month: string
+          status: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          file_url: string
+          gross_salary: number
+          id?: string
+          net_salary: number
+          reference_month: string
+          status?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          file_url?: string
+          gross_salary?: number
+          id?: string
+          net_salary?: number
+          reference_month?: string
+          status?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payroll_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payroll_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pdi_actions: {
         Row: {
           completed: boolean
@@ -1280,6 +1427,66 @@ export type Database = {
           },
         ]
       }
+      time_records: {
+        Row: {
+          balance_hours: number | null
+          break_end: string | null
+          break_start: string | null
+          check_in: string | null
+          check_out: string | null
+          created_at: string | null
+          date: string
+          id: string
+          overtime_hours: number | null
+          status: string | null
+          total_hours: number | null
+          user_id: string
+        }
+        Insert: {
+          balance_hours?: number | null
+          break_end?: string | null
+          break_start?: string | null
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string | null
+          date: string
+          id?: string
+          overtime_hours?: number | null
+          status?: string | null
+          total_hours?: number | null
+          user_id: string
+        }
+        Update: {
+          balance_hours?: number | null
+          break_end?: string | null
+          break_start?: string | null
+          check_in?: string | null
+          check_out?: string | null
+          created_at?: string | null
+          date?: string
+          id?: string
+          overtime_hours?: number | null
+          status?: string | null
+          total_hours?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "time_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       training_enrollments: {
         Row: {
           certificate_url: string | null
@@ -1435,6 +1642,48 @@ export type Database = {
         }
         Relationships: []
       }
+      transportation_vouchers: {
+        Row: {
+          amount: number
+          created_at: string | null
+          delivery_date: string
+          id: string
+          reference_month: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          delivery_date: string
+          id?: string
+          reference_month: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          delivery_date?: string
+          id?: string
+          reference_month?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transportation_vouchers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transportation_vouchers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_pinned_searches: {
         Row: {
           id: string
@@ -1533,6 +1782,105 @@ export type Database = {
           view_key?: string
         }
         Relationships: []
+      }
+      vacation_records: {
+        Row: {
+          accrued_days: number | null
+          created_at: string | null
+          id: string
+          next_eligible_date: string | null
+          remaining_days: number | null
+          taken_days: number | null
+          user_id: string
+          vesting_period_end: string | null
+          vesting_period_start: string | null
+        }
+        Insert: {
+          accrued_days?: number | null
+          created_at?: string | null
+          id?: string
+          next_eligible_date?: string | null
+          remaining_days?: number | null
+          taken_days?: number | null
+          user_id: string
+          vesting_period_end?: string | null
+          vesting_period_start?: string | null
+        }
+        Update: {
+          accrued_days?: number | null
+          created_at?: string | null
+          id?: string
+          next_eligible_date?: string | null
+          remaining_days?: number | null
+          taken_days?: number | null
+          user_id?: string
+          vesting_period_end?: string | null
+          vesting_period_start?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacation_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vacation_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      variable_compensation: {
+        Row: {
+          amount: number
+          created_at: string | null
+          description: string | null
+          id: string
+          payment_date: string | null
+          reason_category: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          payment_date?: string | null
+          reason_category?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          payment_date?: string | null
+          reason_category?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variable_compensation_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "variable_compensation_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
