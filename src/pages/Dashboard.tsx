@@ -23,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { AppLayout } from "@/components/layout";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
@@ -285,9 +286,10 @@ export default function Dashboard() {
                 <SharedEmptyState 
                   icon={Target} 
                   title="Foco em Resultados"
-                  message="Nenhum objetivo cadastrado para este ciclo." 
+                  description="Nenhum objetivo cadastrado para este ciclo." 
                   cta="Estabelecer Metas" 
                   link="/metas" 
+                  illustration="target"
                 />
               ) : (
                 <TeamProgressChart data={objectivesBars} />
@@ -394,9 +396,10 @@ export default function Dashboard() {
                 <SharedEmptyState 
                   icon={Users} 
                   title="Análise de Competências"
-                  message="Aguardando as primeiras avaliações deste ciclo." 
+                  description="Aguardando as primeiras avaliações deste ciclo." 
                   cta="Ver Avaliações" 
                   link="/avaliacao" 
+                  illustration="users"
                 />
               ) : (
                 <PerformanceRadarChart data={competencies} />
