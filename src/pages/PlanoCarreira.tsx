@@ -50,8 +50,8 @@ export function PlanoCarreira() {
 
             const nextStep = allSteps.find(s => s.order_index === currentOrder + 1);
             if (nextStep && Array.isArray(nextStep.requirements)) {
-              setRequirements(nextStep.requirements.map((r: string) => ({
-                name: r,
+              setRequirements((nextStep.requirements as any[]).map((r: any) => ({
+                name: String(r),
                 status: "pending",
                 description: "Requisito para o próximo nível."
               })));
