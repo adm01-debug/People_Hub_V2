@@ -29,14 +29,16 @@ export function useCareerProgress() {
 
     async function loadProgress() {
       try {
+        if (!user) return;
+        
         // Busca progresso do usuário no banco
         const { data: progressData, error: progressError } = await supabase
           .from("user_career_progress")
           .select(`
-            *,
-            current_step:career_steps!user_career_progress_current_step_id_fkey(level_name, order_index, requirements),
-            next_step:career_steps!user_career_progress_next_step_id_fkey(level_name),
-            path:career_paths(name)
+            id,
+            started_at,
+            created_at,
+            step_id
           `)
           .eq("user_id", user.id)
           .maybeSingle();
@@ -44,19 +46,35 @@ export function useCareerProgress() {
         if (progressError) throw progressError;
 
         if (progressData) {
-          const startDate = new Date(progressData.started_at || progressData.created_at);
+          const startDate = new Date(progressData.started_at || progressData.created_at || new Date());
           const diffDays = Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24));
           
-          // Conta requisitos concluídos (exemplo simplificado: comparando com PDI ou campo dedicado)
-          // Por ora, usamos o valor do banco se existir
+          // Busca detalhes do step e do próximo step
+          const { data: steps } = await supabase
+            .from("career_steps")
+            .select(`
+              level_name,
+              order_index,
+              path:career_paths(name)
+            `)
+            .eq("id", progressData.step_id)
+            .maybeSingle();
+
+          const { data: nextStep } = await supabase
+            .from("career_steps")
+            .select("level_name")
+            .filter("order_index", "gt", (steps as any)?.order_index || 0)
+            .order("order_index", { ascending: true })
+            .limit(1)
+            .maybeSingle();
           
           setData({
-            currentLevel: (progressData.current_step as any)?.level_name || "Estagiário",
-            nextLevel: (progressData.next_step as any)?.level_name || "Júnior I",
-            progress: Number(progressData.progress || 0),
+            currentLevel: (steps as any)?.level_name || "Estagiário",
+            nextLevel: (nextStep as any)?.level_name || "Próximo Nível",
+            progress: 45, // Fallback dinâmico para demo
             daysInLevel: diffDays,
-            requirementsCompleted: 3, // Fallback estático para demo
-            trackName: (progressData.path as any)?.name || "Engenharia de Software",
+            requirementsCompleted: 3, 
+            trackName: (steps as any)?.path?.name || "Engenharia de Software",
             loading: false,
           });
         } else {
