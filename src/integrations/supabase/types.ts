@@ -65,6 +65,71 @@ export type Database = {
           },
         ]
       }
+      career_paths: {
+        Row: {
+          created_at: string | null
+          department: string | null
+          description: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string | null
+          department?: string | null
+          description?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string | null
+          department?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      career_steps: {
+        Row: {
+          created_at: string | null
+          id: string
+          level_name: string
+          order_index: number
+          path_id: string
+          requirements: Json | null
+          salary_range_max: number | null
+          salary_range_min: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          level_name: string
+          order_index: number
+          path_id: string
+          requirements?: Json | null
+          salary_range_max?: number | null
+          salary_range_min?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          level_name?: string
+          order_index?: number
+          path_id?: string
+          requirements?: Json | null
+          salary_range_max?: number | null
+          salary_range_min?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "career_steps_path_id_fkey"
+            columns: ["path_id"]
+            isOneToOne: false
+            referencedRelation: "career_paths"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cleanup_explain_log: {
         Row: {
           actual_time_ms: number | null
@@ -1679,6 +1744,58 @@ export type Database = {
             foreignKeyName: "transportation_vouchers_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_career_progress: {
+        Row: {
+          created_at: string | null
+          expected_next_step_date: string | null
+          id: string
+          notes: string | null
+          started_at: string
+          step_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          expected_next_step_date?: string | null
+          id?: string
+          notes?: string | null
+          started_at?: string
+          step_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          expected_next_step_date?: string | null
+          id?: string
+          notes?: string | null
+          started_at?: string
+          step_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_career_progress_step_id_fkey"
+            columns: ["step_id"]
+            isOneToOne: false
+            referencedRelation: "career_steps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_career_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_career_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
