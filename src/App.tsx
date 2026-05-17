@@ -35,6 +35,8 @@ const Agenda = lazy(() => import("./pages/Agenda"));
 const RelatorioDesenvolvimento = lazy(() => import("./pages/RelatorioDesenvolvimento"));
 const Status = lazy(() => import("./pages/Status"));
 const Financeiro = lazy(() => import("./pages/Financeiro"));
+const Jornada = lazy(() => import("./pages/Jornada"));
+const Beneficios = lazy(() => import("./pages/Beneficios"));
 const AjudaRealtime = lazy(() => import("./pages/AjudaRealtime"));
 const DemoFeedbackAnnounce = lazy(() => import("./pages/DemoFeedbackAnnounce"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -99,6 +101,8 @@ const App = () => (
                     <Route path="/configuracoes/favoritos" element={<Protected><PinnedSearches /></Protected>} />
                     <Route path="/status" element={<Protected><Status /></Protected>} />
                     <Route path="/financeiro/*" element={<Protected><Financeiro /></Protected>} />
+                    <Route path="/jornada/*" element={<Protected><Jornada /></Protected>} />
+                    <Route path="/beneficios/*" element={<Protected><Beneficios /></Protected>} />
                     <Route path="/realtime-status" element={<Protected><Status /></Protected>} />
                     <Route path="/ajuda/realtime" element={<Protected><AjudaRealtime /></Protected>} />
                     <Route path="/demo/feedback-announce" element={<Protected><DemoFeedbackAnnounce /></Protected>} />
