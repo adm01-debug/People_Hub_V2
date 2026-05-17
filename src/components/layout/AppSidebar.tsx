@@ -86,27 +86,6 @@ const menuItems = [
   },
 ];
 
-const portalMenuItems = [
-  { 
-    title: "Financeiro", 
-    url: "/financeiro", 
-    icon: CreditCard,
-    description: "Holerites e VT"
-  },
-  { 
-    title: "Minha Jornada", 
-    url: "/jornada", 
-    icon: Clock,
-    description: "Ponto e Férias"
-  },
-  { 
-    title: "Benefícios", 
-    url: "/beneficios", 
-    icon: Heart,
-    description: "Saúde e Planos"
-  },
-];
-
 const bottomMenuItems = [
   { title: "Favoritos", url: "/configuracoes/favoritos", icon: Star },
   { title: "Status do Sistema", url: "/status", icon: Activity },
@@ -142,8 +121,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     ? "Gestor"
     : "Colaborador";
   const canSeeReports = roles.includes("admin") || roles.includes("gestor");
-  const mainNavItems = canSeeReports ? [...menuItems, reportMenuItem] : menuItems;
-  const navItems = [...mainNavItems, ...portalMenuItems];
+  const navItems = canSeeReports ? [...menuItems, reportMenuItem] : menuItems;
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
