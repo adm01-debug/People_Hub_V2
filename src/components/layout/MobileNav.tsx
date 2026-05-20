@@ -2,10 +2,10 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { 
   LayoutDashboard, 
   Target, 
-  GraduationCap, 
   MessageSquare, 
   Menu as MenuIcon,
-  ArrowLeft
+  ArrowLeft,
+  Clock4
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,15 +15,15 @@ const items = [
     url: "/", 
     icon: LayoutDashboard 
   },
+  {
+    label: "Ponto",
+    url: "/ponto",
+    icon: Clock4
+  },
   { 
     label: "Metas", 
     url: "/metas", 
     icon: Target 
-  },
-  { 
-    label: "Cursos", 
-    url: "/treinamentos", 
-    icon: GraduationCap 
   },
   { 
     label: "Feedback", 

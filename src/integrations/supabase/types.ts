@@ -1504,6 +1504,155 @@ export type Database = {
           },
         ]
       }
+      time_adjustments: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string
+          requested_at: string
+          requested_type: string
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          time_entry_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reason: string
+          requested_at: string
+          requested_type: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          time_entry_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string
+          requested_at?: string
+          requested_type?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          time_entry_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "time_adjustments_time_entry_id_fkey"
+            columns: ["time_entry_id"]
+            isOneToOne: false
+            referencedRelation: "time_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      time_configurations: {
+        Row: {
+          allow_overtime: boolean | null
+          break_duration: string | null
+          created_at: string
+          end_time: string | null
+          geo_fencing_radius_meters: number | null
+          id: string
+          office_latitude: number | null
+          office_longitude: number | null
+          require_location: boolean | null
+          require_photo: boolean | null
+          start_time: string | null
+          updated_at: string
+          user_id: string | null
+          work_hours_per_day: string
+        }
+        Insert: {
+          allow_overtime?: boolean | null
+          break_duration?: string | null
+          created_at?: string
+          end_time?: string | null
+          geo_fencing_radius_meters?: number | null
+          id?: string
+          office_latitude?: number | null
+          office_longitude?: number | null
+          require_location?: boolean | null
+          require_photo?: boolean | null
+          start_time?: string | null
+          updated_at?: string
+          user_id?: string | null
+          work_hours_per_day?: string
+        }
+        Update: {
+          allow_overtime?: boolean | null
+          break_duration?: string | null
+          created_at?: string
+          end_time?: string | null
+          geo_fencing_radius_meters?: number | null
+          id?: string
+          office_latitude?: number | null
+          office_longitude?: number | null
+          require_location?: boolean | null
+          require_photo?: boolean | null
+          start_time?: string | null
+          updated_at?: string
+          user_id?: string | null
+          work_hours_per_day?: string
+        }
+        Relationships: []
+      }
+      time_entries: {
+        Row: {
+          created_at: string
+          device_info: Json | null
+          entry_at: string
+          id: string
+          location_latitude: number | null
+          location_longitude: number | null
+          notes: string | null
+          photo_url: string | null
+          status: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          device_info?: Json | null
+          entry_at?: string
+          id?: string
+          location_latitude?: number | null
+          location_longitude?: number | null
+          notes?: string | null
+          photo_url?: string | null
+          status?: string
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device_info?: Json | null
+          entry_at?: string
+          id?: string
+          location_latitude?: number | null
+          location_longitude?: number | null
+          notes?: string | null
+          photo_url?: string | null
+          status?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       time_records: {
         Row: {
           balance_hours: number | null
