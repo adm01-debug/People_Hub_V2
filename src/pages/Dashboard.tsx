@@ -75,16 +75,28 @@ export function Dashboard() {
     <AppLayout>
       <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
         {/* Header Harmonizado */}
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 mb-2">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-primary/10 text-primary shadow-sm border border-primary/20">
-              <LayoutDashboard className="h-7 w-7" />
-            </div>
+            <motion.div 
+              initial={{ rotate: -10, scale: 0.9 }}
+              animate={{ rotate: 0, scale: 1 }}
+              className="p-3 rounded-2xl bg-primary/10 text-primary shadow-sm border border-primary/20"
+            >
+              <LayoutDashboard className="h-8 w-8" />
+            </motion.div>
             <div>
-              <h1 className="text-3xl font-extrabold tracking-tight">Dashboard de Evolução</h1>
-              <p className="text-sm text-muted-foreground font-medium">
-                Sua jornada de crescimento — dados em tempo real.
-              </p>
+              <h1 className="text-3xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
+                Dashboard de Evolução
+              </h1>
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+                </span>
+                <p className="text-sm text-muted-foreground font-medium">
+                  Sua jornada de crescimento — dados atualizados agora.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -95,8 +107,11 @@ export function Dashboard() {
             <EvolutionCard loading={loading} />
           </div>
           <div className="md:col-span-4 lg:col-span-4 flex flex-col gap-4">
-            <div className="bg-muted/30 p-5 rounded-2xl border border-dashed border-border/60 flex-1 flex flex-col justify-center">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">Acesso Rápido</h3>
+            <div className="bg-muted/30 p-5 rounded-2xl border border-dashed border-border/60 flex-1 flex flex-col justify-center hover:bg-muted/40 transition-colors group/shortcuts">
+              <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
+                <Activity className="h-3 w-3 group-hover/shortcuts:animate-pulse" />
+                Acesso Rápido
+              </h3>
               <PinnedShortcuts />
             </div>
           </div>

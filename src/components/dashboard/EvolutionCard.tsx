@@ -36,7 +36,7 @@ export function EvolutionCard({ loading: externalLoading }: { loading?: boolean 
   }
 
   return (
-    <Card className="shadow-card overflow-hidden border-primary/20 bg-gradient-to-br from-card to-primary/5">
+    <Card className="shadow-card overflow-hidden border-primary/20 bg-gradient-to-br from-card to-primary/5 animated-border group/evolution">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <div className="space-y-1">
@@ -46,16 +46,16 @@ export function EvolutionCard({ loading: externalLoading }: { loading?: boolean 
             </CardTitle>
             <CardDescription>Trilha: {trackName}</CardDescription>
           </div>
-          <div className="p-2 rounded-full bg-primary/10 text-primary">
-            <Star className="h-5 w-5 fill-primary/20" />
+          <div className="p-2 rounded-full bg-primary/10 text-primary group-hover/evolution:scale-110 group-hover/evolution:rotate-12 transition-transform duration-300">
+            <Star className="h-5 w-5 fill-primary/20 group-hover/evolution:fill-primary/40 transition-colors" />
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex items-center justify-between gap-4">
-          <div className="text-center flex-1 p-3 rounded-xl bg-background border shadow-sm">
+          <div className="text-center flex-1 p-3 rounded-xl bg-background border shadow-sm group-hover/evolution:border-primary/30 transition-colors">
             <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Atual</p>
-            <p className="text-lg font-bold text-primary">{currentLevel}</p>
+            <p className="text-lg font-bold text-primary group-hover/evolution:scale-105 transition-transform">{currentLevel}</p>
           </div>
           <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0" />
           <div className="text-center flex-1 p-3 rounded-xl bg-background border shadow-sm border-dashed">

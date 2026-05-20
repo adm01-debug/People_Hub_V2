@@ -34,7 +34,7 @@ export const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function K
         ref={ref}
         role="article"
         aria-label={`${label}: ${value}`}
-        className="shadow-card hover:shadow-md transition-all h-full animated-border"
+        className="shadow-card hover:shadow-lg transition-all h-full animated-border group/kpi border-muted/40"
       >
         <CardContent className="p-6">
         {loading ? (
@@ -46,7 +46,7 @@ export const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function K
         ) : (
           <>
             <div className="flex items-center justify-between mb-4">
-              <div className={`p-3 rounded-xl ${t.bg}`}>
+              <div className={`p-3 rounded-xl ${t.bg} group-hover/kpi:scale-110 transition-transform duration-300`}>
                 <Icon className={`h-6 w-6 ${t.text}`} />
               </div>
             </div>
@@ -55,7 +55,7 @@ export const KpiCard = React.forwardRef<HTMLDivElement, KpiCardProps>(function K
                 key={value}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-2xl font-bold tracking-tight"
+                className="text-2xl font-bold tracking-tight group-hover/kpi:text-primary transition-colors"
               >
                 {value}
               </motion.p>
