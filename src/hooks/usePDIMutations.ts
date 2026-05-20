@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
-import type { PDIPlan } from "./pdi.types";
+import type { PDIPlan, PDIActionType, PDIPriority } from "./pdi.types";
 
 /**
  * Mutation-only hook. No state, no realtime subscription.
@@ -89,12 +89,23 @@ export function usePDIMutations() {
   }, [announceSuccess, announceError]);
 
   const createAction = useCallback(
-    async (input: { plan_id: string; title: string; description?: string | null; due_date?: string | null }) => {
+    async (input: { 
+      plan_id: string; 
+      title: string; 
+      description?: string | null; 
+      due_date?: string | null;
+      action_type?: PDIActionType;
+      external_link?: string | null;
+      priority?: PDIPriority;
+    }) => {
       const { error } = await supabase.from("pdi_actions").insert({
         plan_id: input.plan_id,
         title: input.title,
         description: input.description || null,
         due_date: input.due_date || null,
+        action_type: input.action_type || 'other',
+        external_link: input.external_link || null,
+        priority: input.priority || 'medium',
       });
       if (error) {
         toast({ title: "Erro ao criar ação", description: error.message, variant: "destructive" });

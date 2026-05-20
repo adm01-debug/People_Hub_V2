@@ -49,6 +49,7 @@ const UPCOMING_ICONS = {
   one_on_one: Calendar,
   evaluation: ClipboardCheck,
   kr_deadline: Target,
+  pdi_action: GraduationCap,
 } as const;
 
 

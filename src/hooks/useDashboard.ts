@@ -53,7 +53,7 @@ export interface RecentActivity {
 
 export interface UpcomingItem {
   id: string;
-  kind: "one_on_one" | "evaluation" | "kr_deadline";
+  kind: "one_on_one" | "evaluation" | "kr_deadline" | "pdi_action";
   title: string;
   description: string;
   at: string | null;
@@ -175,6 +175,7 @@ export function useDashboard() {
       evaluationsPendingRes,
       ratingsRes,
       activeSurveyRes,
+      pdiActionsRes,
     ] = await Promise.all([
       supabase.from("objectives").select("id, title, progress").eq("owner_id", uid),
       supabase
@@ -235,6 +236,13 @@ export function useDashboard() {
         .order("start_date", { ascending: false })
         .limit(1)
         .maybeSingle(),
+      supabase
+        .from("pdi_actions")
+        .select("id, title, due_date, plan:pdi_plans!inner(employee_id)")
+        .eq("plan.employee_id", uid)
+        .eq("completed", false)
+        .order("due_date", { ascending: true, nullsFirst: false })
+        .limit(5),
     ]);
 
     // Objectives
@@ -443,7 +451,17 @@ export function useDashboard() {
         link: "/avaliacao",
       });
     }
-    setUpcoming(up);
+    (pdiActionsRes.data ?? []).forEach((a: any) => {
+      up.push({
+        id: `up-pdi-${a.id}`,
+        kind: "pdi_action",
+        title: a.title,
+        description: "Ação de desenvolvimento",
+        at: a.due_date,
+        link: "/pdi",
+      });
+    });
+    setUpcoming(up.slice(0, 8));
 
     setLoading(false);
   }, [user, competenciesPeriod]);
@@ -461,6 +479,8 @@ export function useDashboard() {
       { table: "one_on_ones", onChange: () => load() },
       { table: "training_enrollments", onChange: () => load() },
       { table: "evaluations", onChange: () => load() },
+      { table: "pdi_actions", onChange: () => load() },
+      { table: "pdi_plans", onChange: () => load() },
     ]);
     return () => {
       supabase.removeChannel(ch);

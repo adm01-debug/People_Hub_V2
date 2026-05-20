@@ -1,8 +1,20 @@
-import { CheckCircle2, Circle, AlertCircle } from "lucide-react";
-import type { PDIAction } from "@/hooks/pdi.types";
+import { CheckCircle2, GraduationCap, Users, BookOpen, Briefcase, MessageSquare, Star, ExternalLink, Calendar } from "lucide-react";
+import type { PDIAction, PDIActionType } from "@/hooks/pdi.types";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 import { formatLocalDateBR, parseLocalDate } from "@/lib/dates";
+
+const actionTypeIcon = (type: PDIActionType) => {
+  switch (type) {
+    case "training": return GraduationCap;
+    case "meeting": return Users;
+    case "book": return BookOpen;
+    case "project": return Briefcase;
+    case "mentoring": return Users;
+    case "feedback": return MessageSquare;
+    default: return Star;
+  }
+};
 
 interface Props {
   actions: PDIAction[];
@@ -33,23 +45,23 @@ export function PDITimeline({ actions }: Props) {
 
   return (
     <div className="relative pl-6 space-y-4">
-      <div className="absolute left-[10px] top-2 bottom-2 w-px bg-border" />
+      <div className="absolute left-[8px] top-2 bottom-2 w-1 bg-gradient-to-b from-primary/20 via-primary/10 to-transparent rounded-full" />
       {sorted.map((a) => {
         const dueLocal = parseLocalDate(a.due_date);
         const overdue = !!dueLocal && !a.completed && dueLocal < today;
-        const Icon = a.completed ? CheckCircle2 : overdue ? AlertCircle : Circle;
+        const TypeIcon = actionTypeIcon(a.action_type);
         const iconClass = a.completed
-          ? "text-success"
+          ? "bg-success text-success-foreground border-success"
           : overdue
-          ? "text-destructive"
-          : "text-muted-foreground";
+          ? "bg-destructive/10 text-destructive border-destructive"
+          : "bg-background text-primary border-primary/30";
 
         return (
-          <div key={a.id} className="relative group">
-            <div className="absolute -left-6 top-0.5 bg-background rounded-full">
-              <Icon className={`h-5 w-5 ${iconClass}`} />
+          <div key={a.id} className="relative group pl-2">
+            <div className={`absolute -left-[30px] top-0.5 w-10 h-10 rounded-full border-4 flex items-center justify-center transition-all z-10 ${iconClass} ${a.completed ? 'shadow-sm' : 'shadow-glow'}`}>
+              <TypeIcon className="h-4 w-4" />
             </div>
-            <div className="flex items-start justify-between gap-3 p-3 rounded-md border bg-card hover:bg-muted/30 transition-colors">
+            <div className="flex items-start justify-between gap-3 p-4 rounded-2xl border bg-card hover:bg-muted/30 transition-all hover:shadow-md ml-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p
@@ -68,14 +80,20 @@ export function PDITimeline({ actions }: Props) {
                 {a.description && (
                   <p className="text-xs text-muted-foreground mt-1">{a.description}</p>
                 )}
-                <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
+                <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground flex-wrap">
                   {a.due_date && (
-                    <span>Prazo: {formatLocalDateBR(a.due_date)}</span>
+                    <span className="flex items-center gap-1">
+                      <Calendar className="h-3 w-3" /> Prazo: {formatLocalDateBR(a.due_date)}
+                    </span>
+                  )}
+                  {a.external_link && (
+                    <a href={a.external_link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary hover:underline font-bold" onClick={(e) => e.stopPropagation()}>
+                      <ExternalLink className="h-3 w-3" /> Acessar conteúdo
+                    </a>
                   )}
                   {a.completed_at && (
-                    <span className="text-success">
-                      Concluída em{" "}
-                      {new Date(a.completed_at).toLocaleDateString("pt-BR")}
+                    <span className="flex items-center gap-1 text-success font-medium">
+                      <CheckCircle2 className="h-3 w-3" /> Concluída em {formatLocalDateBR(a.completed_at)}
                     </span>
                   )}
                 </div>

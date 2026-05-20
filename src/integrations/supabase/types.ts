@@ -92,6 +92,7 @@ export type Database = {
       career_steps: {
         Row: {
           created_at: string | null
+          evolution_tips: string | null
           id: string
           level_name: string
           order_index: number
@@ -102,6 +103,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
+          evolution_tips?: string | null
           id?: string
           level_name: string
           order_index: number
@@ -112,6 +114,7 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
+          evolution_tips?: string | null
           id?: string
           level_name?: string
           order_index?: number
@@ -1129,35 +1132,44 @@ export type Database = {
       }
       pdi_actions: {
         Row: {
+          action_type: string | null
           completed: boolean
           completed_at: string | null
           created_at: string
           description: string | null
           due_date: string | null
+          external_link: string | null
           id: string
           plan_id: string
+          priority: string | null
           title: string
           version: number
         }
         Insert: {
+          action_type?: string | null
           completed?: boolean
           completed_at?: string | null
           created_at?: string
           description?: string | null
           due_date?: string | null
+          external_link?: string | null
           id?: string
           plan_id: string
+          priority?: string | null
           title: string
           version?: number
         }
         Update: {
+          action_type?: string | null
           completed?: boolean
           completed_at?: string | null
           created_at?: string
           description?: string | null
           due_date?: string | null
+          external_link?: string | null
           id?: string
           plan_id?: string
+          priority?: string | null
           title?: string
           version?: number
         }
@@ -1755,6 +1767,7 @@ export type Database = {
           expected_next_step_date: string | null
           id: string
           notes: string | null
+          requirements_status: Json | null
           started_at: string
           step_id: string
           user_id: string
@@ -1764,6 +1777,7 @@ export type Database = {
           expected_next_step_date?: string | null
           id?: string
           notes?: string | null
+          requirements_status?: Json | null
           started_at?: string
           step_id: string
           user_id: string
@@ -1773,6 +1787,7 @@ export type Database = {
           expected_next_step_date?: string | null
           id?: string
           notes?: string | null
+          requirements_status?: Json | null
           started_at?: string
           step_id?: string
           user_id?: string

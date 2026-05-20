@@ -1,3 +1,6 @@
+export type PDIActionType = 'training' | 'meeting' | 'book' | 'project' | 'mentoring' | 'feedback' | 'other';
+export type PDIPriority = 'low' | 'medium' | 'high';
+
 export type PDIAction = {
   id: string;
   plan_id: string;
@@ -8,6 +11,9 @@ export type PDIAction = {
   completed_at: string | null;
   created_at: string;
   version: number;
+  action_type: PDIActionType;
+  external_link: string | null;
+  priority: PDIPriority;
 };
 
 export type PDIPlan = {

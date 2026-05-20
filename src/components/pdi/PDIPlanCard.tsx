@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play, List, GitBranch, AlertTriangle, User } from "lucide-react";
+import { Calendar, Target, Trash2, ChevronDown, ChevronUp, MoreVertical, CheckCircle2, Pause, Play, List, GitBranch, AlertTriangle, User, GraduationCap, Users, BookOpen, Briefcase, MessageSquare, Star, ExternalLink } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,28 @@ import { PinEmployeeButton } from "@/components/pinned/PinEmployeeButton";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 import type { PDIPlan } from "@/hooks/pdi.types";
 import { formatLocalDateBR, parseLocalDate } from "@/lib/dates";
+import type { PDIActionType } from "@/hooks/pdi.types";
+
+const actionTypeIcon = (type: PDIActionType) => {
+  switch (type) {
+    case "training": return <GraduationCap className="h-4 w-4 text-primary" />;
+    case "meeting": return <Users className="h-4 w-4 text-primary" />;
+    case "book": return <BookOpen className="h-4 w-4 text-primary" />;
+    case "project": return <Briefcase className="h-4 w-4 text-primary" />;
+    case "mentoring": return <Users className="h-4 w-4 text-primary" />;
+    case "feedback": return <MessageSquare className="h-4 w-4 text-primary" />;
+    default: return <Star className="h-4 w-4 text-primary" />;
+  }
+};
+
+const priorityBadge = (priority: string) => {
+  switch (priority) {
+    case "high": return <Badge variant="destructive" className="text-[9px] px-1 py-0 h-4">Alta</Badge>;
+    case "medium": return <Badge variant="secondary" className="text-[9px] px-1 py-0 h-4 bg-warning/20 text-warning-foreground border-warning/20">Média</Badge>;
+    case "low": return <Badge variant="outline" className="text-[9px] px-1 py-0 h-4">Baixa</Badge>;
+    default: return null;
+  }
+};
 
 const statusBadge = (status: PDIPlan["status"]) => {
   switch (status) {
@@ -178,29 +200,60 @@ export function PDIPlanCard({ plan }: Props) {
                 <PDITimeline actions={plan.actions || []} />
               ) : (
                 plan.actions?.map((a) => (
-                  <div key={a.id} className="flex items-center gap-3 p-3 rounded-xl border bg-muted/30 hover:bg-muted/60 group transition-all">
-                    <Checkbox
-                      checked={a.completed}
-                      onCheckedChange={(v) => toggleAction(a.id, !!v, a.version)}
-                      className="h-5 w-5"
-                    />
+                  <div key={a.id} className="flex items-start gap-3 p-3 rounded-xl border bg-background hover:bg-muted/30 group transition-all shadow-sm border-l-2" style={{ borderLeftColor: a.priority === 'high' ? 'hsl(var(--destructive))' : a.priority === 'medium' ? 'hsl(var(--warning))' : 'hsl(var(--muted))' }}>
+                    <div className="mt-0.5">
+                      <Checkbox
+                        checked={a.completed}
+                        onCheckedChange={(v) => toggleAction(a.id, !!v, a.version)}
+                        className="h-5 w-5"
+                      />
+                    </div>
 
                     <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-medium ${a.completed ? "line-through text-muted-foreground" : ""}`}>{a.title}</p>
+                      <div className="flex items-center gap-2 mb-1">
+                        {actionTypeIcon(a.action_type)}
+                        <p className={`text-sm font-semibold truncate ${a.completed ? "line-through text-muted-foreground" : ""}`}>{a.title}</p>
+                        {priorityBadge(a.priority)}
+                      </div>
+                      
                       {a.description && (
-                        <p className="text-xs text-muted-foreground truncate mt-0.5">{a.description}</p>
+                        <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{a.description}</p>
                       )}
+                      
+                      <div className="flex items-center gap-3 flex-wrap">
+                        {a.due_date && (
+                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
+                            <Calendar className="h-3 w-3" />
+                            {formatLocalDateBR(a.due_date, { day: "2-digit", month: "2-digit" })}
+                          </div>
+                        )}
+                        
+                        {a.external_link && (
+                          <a 
+                            href={a.external_link} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium bg-primary/5 px-1.5 py-0.5 rounded transition-colors"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            {a.external_link.includes('multiplique-se') ? 'Acessar Multiplique-se' : 'Abrir Link'}
+                          </a>
+                        )}
+                        
+                        {a.completed && a.completed_at && (
+                          <div className="flex items-center gap-1 text-[10px] text-success font-medium">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Concluído em {formatLocalDateBR(a.completed_at)}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      {a.due_date && (
-                        <Badge variant="outline" className="text-[10px] font-normal py-0 h-5 px-2 bg-background/50">
-                          {formatLocalDateBR(a.due_date, { day: "2-digit", month: "2-digit" })}
-                        </Badge>
-                      )}
+                    
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-destructive hover:text-destructive hover:bg-destructive/10 transition-all"
+                        className="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => deleteAction(a.id)}
                         aria-label={`Excluir ação: ${a.title}`}
                       >
@@ -209,6 +262,7 @@ export function PDIPlanCard({ plan }: Props) {
                     </div>
                   </div>
                 ))
+
               )}
             </div>
           )}
