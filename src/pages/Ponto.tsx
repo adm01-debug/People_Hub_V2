@@ -7,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Clock, 
   MapPin, 
-  Camera, 
   History, 
   Settings as SettingsIcon, 
   CheckCircle2, 
@@ -17,17 +16,13 @@ import {
   LogOut,
   LogIn,
   Calendar,
-  ChevronRight,
-  UserCheck
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "@/hooks/useAuth";
+import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 const Ponto = () => {
-  const { profile } = useAuth();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [lastEntry, setLastEntry] = useState<{ type: string; time: string } | null>(null);
   const [status, setStatus] = useState<"outside" | "working" | "break">("outside");
@@ -136,7 +131,7 @@ const Ponto = () => {
                     <div className="grid grid-cols-2 gap-4 w-full max-w-md">
                       {status === "outside" ? (
                         <Button 
-                          size="xl" 
+                          size="lg" 
                           className="col-span-2 h-24 text-xl font-bold rounded-2xl shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
                           onClick={() => handleAction("check_in")}
                         >
@@ -146,7 +141,7 @@ const Ponto = () => {
                         <>
                           <Button 
                             variant="secondary" 
-                            size="xl" 
+                            size="lg" 
                             className="h-24 text-lg font-bold rounded-2xl border-2 border-primary/10 hover:bg-primary/5 transition-all"
                             onClick={() => handleAction("break_start")}
                           >
@@ -154,7 +149,7 @@ const Ponto = () => {
                           </Button>
                           <Button 
                             variant="destructive" 
-                            size="xl" 
+                            size="lg" 
                             className="h-24 text-lg font-bold rounded-2xl shadow-lg shadow-destructive/20 transition-all hover:scale-[1.02]"
                             onClick={() => handleAction("check_out")}
                           >
@@ -163,7 +158,7 @@ const Ponto = () => {
                         </>
                       ) : (
                         <Button 
-                          size="xl" 
+                          size="lg" 
                           className="col-span-2 h-24 text-xl font-bold rounded-2xl shadow-lg shadow-primary/25 transition-all"
                           onClick={() => handleAction("break_end")}
                         >
