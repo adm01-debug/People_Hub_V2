@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Plus, GraduationCap, Users, BookOpen, Briefcase, MessageSquare, Star, Link as LinkIcon } from "lucide-react";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 import type { PDIActionType, PDIPriority } from "@/hooks/pdi.types";
@@ -73,34 +73,32 @@ export function PDIActionForm({ planId, trigger }: Props) {
             
             <div className="space-y-2">
               <Label>Tipo de Ação</Label>
-              <Select value={type} onValueChange={(v) => setType(v as PDIActionType)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="training"><div className="flex items-center gap-2"><GraduationCap className="h-4 w-4" /> Treinamento</div></SelectItem>
-                  <SelectItem value="meeting"><div className="flex items-center gap-2"><Users className="h-4 w-4" /> Reunião/1:1</div></SelectItem>
-                  <SelectItem value="book"><div className="flex items-center gap-2"><BookOpen className="h-4 w-4" /> Leitura/Livro</div></SelectItem>
-                  <SelectItem value="project"><div className="flex items-center gap-2"><Briefcase className="h-4 w-4" /> Projeto Prático</div></SelectItem>
-                  <SelectItem value="mentoring"><div className="flex items-center gap-2"><Users className="h-4 w-4" /> Mentoria</div></SelectItem>
-                  <SelectItem value="feedback"><div className="flex items-center gap-2"><MessageSquare className="h-4 w-4" /> Feedback</div></SelectItem>
-                  <SelectItem value="other"><div className="flex items-center gap-2"><Star className="h-4 w-4" /> Outro</div></SelectItem>
-                </SelectContent>
-              </Select>
+              <NativeSelect
+                value={type}
+                onValueChange={(v: string) => setType(v as PDIActionType)}
+                options={[
+                  { value: "training", label: "Treinamento" },
+                  { value: "meeting", label: "Reunião/1:1" },
+                  { value: "book", label: "Leitura/Livro" },
+                  { value: "project", label: "Projeto Prático" },
+                  { value: "mentoring", label: "Mentoria" },
+                  { value: "feedback", label: "Feedback" },
+                  { value: "other", label: "Outro" },
+                ]}
+              />
             </div>
 
             <div className="space-y-2">
               <Label>Prioridade</Label>
-              <Select value={priority} onValueChange={(v) => setPriority(v as PDIPriority)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="low">Baixa</SelectItem>
-                  <SelectItem value="medium">Média</SelectItem>
-                  <SelectItem value="high">Alta</SelectItem>
-                </SelectContent>
-              </Select>
+              <NativeSelect
+                value={priority}
+                onValueChange={(v: string) => setPriority(v as PDIPriority)}
+                options={[
+                  { value: "low", label: "Baixa" },
+                  { value: "medium", label: "Média" },
+                  { value: "high", label: "Alta" },
+                ]}
+              />
             </div>
           </div>
 
