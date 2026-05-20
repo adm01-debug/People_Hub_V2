@@ -2,7 +2,6 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { 
   LayoutDashboard, 
   Target, 
-  GraduationCap, 
   MessageSquare, 
   Menu as MenuIcon,
   ArrowLeft,
