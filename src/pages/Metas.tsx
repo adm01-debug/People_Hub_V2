@@ -179,10 +179,10 @@ export function Metas() {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
           <KpiCard loading={loading} icon={Target} label="Objetivos" value={stats.total.toString()} sub="Total cadastrados" tone="primary" />
-          <KpiCard loading={loading} icon={TrendingUp} label="Progresso médio" value={`${stats.avg}%`} sub="Geral do portfólio" tone="success" />
-          <KpiCard loading={loading} icon={CheckCircle2} label="Concluídos" value={stats.completed.toString()} sub="Metas atingidas" tone="success" />
+          <KpiCard loading={loading} icon={TrendingUp} label="Progresso" value={`${stats.avg}%`} sub="Média geral" tone="success" />
+          <KpiCard loading={loading} icon={CheckCircle2} label="Concluídos" value={stats.completed.toString()} sub="Metas atingidas" tone="info" />
           <KpiCard loading={loading} icon={AlertTriangle} label="Em risco" value={stats.atRisk.toString()} sub="Requer atenção" tone="warning" />
         </div>
 
