@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, AlertCircle, GraduationCap, Users, BookOpen, Briefcase, MessageSquare, Star, ExternalLink, Calendar } from "lucide-react";
+import { CheckCircle2, GraduationCap, Users, BookOpen, Briefcase, MessageSquare, Star, ExternalLink, Calendar } from "lucide-react";
 import type { PDIAction, PDIActionType } from "@/hooks/pdi.types";
 import { Checkbox } from "@/components/ui/checkbox";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
