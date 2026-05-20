@@ -1129,35 +1129,44 @@ export type Database = {
       }
       pdi_actions: {
         Row: {
+          action_type: string | null
           completed: boolean
           completed_at: string | null
           created_at: string
           description: string | null
           due_date: string | null
+          external_link: string | null
           id: string
           plan_id: string
+          priority: string | null
           title: string
           version: number
         }
         Insert: {
+          action_type?: string | null
           completed?: boolean
           completed_at?: string | null
           created_at?: string
           description?: string | null
           due_date?: string | null
+          external_link?: string | null
           id?: string
           plan_id: string
+          priority?: string | null
           title: string
           version?: number
         }
         Update: {
+          action_type?: string | null
           completed?: boolean
           completed_at?: string | null
           created_at?: string
           description?: string | null
           due_date?: string | null
+          external_link?: string | null
           id?: string
           plan_id?: string
+          priority?: string | null
           title?: string
           version?: number
         }
