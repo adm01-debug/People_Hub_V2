@@ -14,7 +14,8 @@ import {
   Star,
   CalendarClock,
   Activity,
-  ExternalLink
+  ExternalLink,
+  Clock4
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -76,11 +77,17 @@ const menuItems = [
     icon: BarChart3,
     description: "Engajamento"
   },
-  { 
+  {
     title: "Treinamentos", 
     url: "/treinamentos", 
     icon: GraduationCap,
     description: "Cursos e trilhas"
+  },
+  {
+    title: "Ponto Eletrônico",
+    url: "/ponto",
+    icon: Clock4,
+    description: "Registro de jornada"
   },
   {
     title: "Agenda",
