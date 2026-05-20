@@ -1,4 +1,4 @@
-import { TrendingUp, Award, ChevronRight, CheckCircle2, Circle, Star, Info, Loader2, DollarSign, Lightbulb, ExternalLink } from "lucide-react";
+import { TrendingUp, ChevronRight, CheckCircle2, Circle, Star, Info, Loader2, DollarSign, Lightbulb, ExternalLink } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
