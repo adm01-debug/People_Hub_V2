@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Plus, GraduationCap, Users, BookOpen, Briefcase, MessageSquare, Star, Link as LinkIcon } from "lucide-react";
+import { Plus, Link as LinkIcon } from "lucide-react";
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 import type { PDIActionType, PDIPriority } from "@/hooks/pdi.types";
 
