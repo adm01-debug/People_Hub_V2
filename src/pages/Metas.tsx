@@ -111,7 +111,7 @@ export function Metas() {
   const progressChartData = useMemo(
     () =>
       objectives.slice(0, 8).map((o) => ({
-        name: o.title.length > 30 ? o.title.slice(0, 28) + "…" : o.title,
+        name: o.title.length > 25 ? o.title.slice(0, 23) + "…" : o.title,
         progresso: Math.round(Number(o.progress)),
       })),
     [objectives]
