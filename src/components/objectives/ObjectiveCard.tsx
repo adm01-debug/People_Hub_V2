@@ -120,26 +120,50 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
                 <p className="text-sm text-muted-foreground italic">Nenhum Key Result ainda.</p>
               )}
               {objective.key_results.map((kr) => (
-                <div key={kr.id} className="p-3 rounded-lg bg-muted/40 space-y-2 border border-transparent hover:border-primary/10 transition-colors">
+                <div key={kr.id} className="p-3 rounded-xl bg-muted/30 space-y-2 border border-border/50 hover:border-primary/20 hover:bg-muted/50 transition-all duration-300 group">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">{kr.title}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm font-semibold group-hover:text-primary transition-colors">{kr.title}</p>
+                      <p className="text-xs text-muted-foreground font-medium">
                         {Number(kr.current_value)} / {Number(kr.target_value)} {kr.metric === "percent" ? "%" : kr.metric === "currency" ? "R$" : ""}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold w-12 text-right">{Math.round(computeKRProgress(kr))}%</span>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="text-sm font-bold text-primary">{Math.round(computeKRProgress(kr))}%</span>
+                    </div>
                   </div>
-                  <Progress value={computeKRProgress(kr)} className="h-1.5" />
+                  <Progress value={computeKRProgress(kr)} className="h-1.5 bg-muted" />
                   {isOwner && (
-                    <div className="flex gap-2 pt-1">
-                      <KRProgressDialog
-                        kr={kr}
-                        trigger={<Button size="sm" variant="outline" className="h-7 text-xs shadow-sm hover:bg-primary hover:text-primary-foreground transition-all"><TrendingUp className="h-3 w-3 mr-1" />Atualizar</Button>}
-                      />
-                      <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive hover:bg-destructive/10" onClick={() => deleteKeyResult(kr.id)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="flex gap-2">
+                        <KRProgressDialog
+                          kr={kr}
+                          trigger={
+                            <Button size="sm" variant="outline" className="h-8 text-xs px-3 shadow-sm hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-300">
+                              <TrendingUp className="h-3.5 w-3.5 mr-1.5" />Atualizar
+                            </Button>
+                          }
+                        />
+                      </div>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors">
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Excluir Key Result?</AlertDialogTitle>
+                            <AlertDialogDescription>Esta ação não pode ser desfeita.</AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => deleteKeyResult(kr.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                              Excluir
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   )}
                 </div>
