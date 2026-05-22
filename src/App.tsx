@@ -52,8 +52,8 @@ const queryClient = new QueryClient({
 
 // Custom PageLoader is now in its own component for better reusability and design.
 
-const Protected = ({ children }: { children: React.ReactNode }) => (
-  <ProtectedRoute>
+const Protected = ({ children, role }: { children: React.ReactNode; role?: AppRole }) => (
+  <ProtectedRoute requiredRole={role}>
     <ErrorBoundary>{children}</ErrorBoundary>
   </ProtectedRoute>
 );
@@ -98,7 +98,7 @@ const App = () => (
                     <Route path="/notificacoes" element={<Protected><Notificacoes /></Protected>} />
                     <Route path="/notificacoes/historico" element={<Protected><NotificacoesHistorico /></Protected>} />
                     <Route path="/configuracoes/favoritos" element={<Protected><PinnedSearches /></Protected>} />
-                     <Route path="/status" element={<Protected><Status /></Protected>} />
+                     <Route path="/status" element={<Protected role="admin"><Status /></Protected>} />
                     <Route path="/plano-carreira" element={<Protected><PlanoCarreira /></Protected>} />
                     <Route path="/realtime-status" element={<Protected><Status /></Protected>} />
                     <Route path="/ajuda/realtime" element={<Protected><AjudaRealtime /></Protected>} />
