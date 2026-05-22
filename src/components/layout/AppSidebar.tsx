@@ -99,9 +99,10 @@ const menuItems = [
 
 const bottomMenuItems = [
   { title: "Favoritos", url: "/configuracoes/favoritos", icon: Star },
-  { title: "Status do Sistema", url: "/status", icon: Activity },
+  { title: "Status do Sistema", url: "/status", icon: Activity, role: "admin" },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
+
 
 
 const reportMenuItem = {
@@ -259,7 +260,9 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
 
       {/* Bottom section */}
       <div className="border-t border-sidebar-border p-3 space-y-2">
-        {bottomMenuItems.map((item) => (
+        {bottomMenuItems
+          .filter(item => !('role' in item) || (item.role === 'admin' && roles.includes('admin')))
+          .map((item) => (
           <Tooltip key={item.url} delayDuration={0}>
             <TooltipTrigger asChild>
               <NavLink
@@ -283,6 +286,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
             )}
           </Tooltip>
         ))}
+
 
         {/* User profile — wrapped in tooltip for consistent header pattern.
             Always shows full name + role on hover, including when expanded. */}
