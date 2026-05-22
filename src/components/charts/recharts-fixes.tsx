@@ -61,3 +61,10 @@ CartesianGrid.displayName = "CartesianGrid";
 
 export const PolarGrid = memo(PolarGridInner);
 PolarGrid.displayName = "PolarGrid";
+
+/**
+ * Recharts ships ResponsiveContainer without a stable identity in some environments.
+ * We wrap it here if needed, but primarily we use it for centralizing standard
+ * performance props like `debounce`.
+ */
+

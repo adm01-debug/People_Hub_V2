@@ -42,7 +42,7 @@ export function ActivityList({ loading, activities }: ActivityListProps) {
 
   return (
     <div className="space-y-3">
-      <AnimatePresence mode="popLayout">
+      <AnimatePresence mode="popLayout" initial={false}>
         {activities.map((a, idx) => {
           const Icon = ACTIVITY_ICONS[a.kind];
           return (
