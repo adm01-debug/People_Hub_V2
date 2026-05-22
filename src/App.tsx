@@ -10,6 +10,7 @@ import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { AppRole } from "@/hooks/useAuth";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import { PageLoader } from "@/components/layout/PageLoader";
