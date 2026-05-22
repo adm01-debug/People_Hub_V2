@@ -42,6 +42,7 @@ import {
   PolarRadiusAxis,
 } from "recharts";
 import { CartesianGrid, PolarGrid } from "@/components/charts/recharts-fixes";
+import { KpiCard } from "@/components/dashboard/KpiCard";
 
 const statusBadge = (status: string) => {
   switch (status) {
