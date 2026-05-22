@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { useAuth } from '../useAuth';
+import { useAuth, AuthProvider } from '../useAuth';
+import { ReactNode } from 'react';
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -21,7 +22,10 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 describe('useAuth', () => {
   it('should initialize with loading state', async () => {
-    const { result } = renderHook(() => useAuth());
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AuthProvider>{children}</AuthProvider>
+    );
+    const { result } = renderHook(() => useAuth(), { wrapper });
     expect(result.current.loading).toBe(true);
   });
 });
