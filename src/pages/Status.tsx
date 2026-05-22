@@ -14,6 +14,7 @@ import {
 } from "@/lib/realtime";
 import { cn } from "@/lib/utils";
 import { RealtimeTestChecklist } from "@/components/status/RealtimeTestChecklist";
+import { RealtimeDebugToggle } from "@/components/layout/RealtimeDebugToggle";
 
 interface LogEntry {
   id: number;
@@ -173,18 +174,21 @@ export function Status() {
               Diagnóstico em tempo real da infraestrutura de dados. Esta página monitora a saúde das conexões bi-direcionais e a latência da rede.
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              if ('vibrate' in navigator) navigator.vibrate(5);
-              setChannels(getAllRealtimeChannelStatuses());
-            }}
-            className="relative z-10 hover:bg-primary/5 hover:text-primary transition-colors"
-          >
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Atualizar agora
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 relative z-10">
+            <RealtimeDebugToggle />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if ('vibrate' in navigator) navigator.vibrate(5);
+                setChannels(getAllRealtimeChannelStatuses());
+              }}
+              className="hover:bg-primary/5 hover:text-primary transition-colors"
+            >
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Atualizar agora
+            </Button>
+          </div>
         </header>
 
         <RealtimeTestChecklist />

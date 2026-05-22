@@ -92,7 +92,7 @@ export function PerformanceRadarChart({ data }: Props = {}) {
 
   return (
     <div ref={containerRef} className="relative">
-      <ResponsiveContainer width="100%" height={300}>
+      <ResponsiveContainer width="100%" height={300} debounce={100}>
         <RadarChart data={chartData} cx="50%" cy="50%" outerRadius="80%">
           <PolarGrid stroke="hsl(var(--border))" />
           <PolarAngleAxis

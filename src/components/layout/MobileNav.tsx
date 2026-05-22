@@ -83,7 +83,7 @@ export function MobileNav({ onMenuClick }: MobileNavProps) {
           >
             <div className={cn(
               "p-1.5 rounded-xl transition-all duration-300",
-              isActive(item.url) && "bg-primary/10 shadow-[0_0_15px_rgba(var(--primary),0.2)]"
+              isActive(item.url) && "bg-primary/15 shadow-[0_0_20px_rgba(var(--primary),0.3)]"
             )}>
               <item.icon className={cn(
                 "h-5 w-5 transition-transform duration-300",

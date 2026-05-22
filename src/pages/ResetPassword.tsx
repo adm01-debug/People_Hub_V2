@@ -45,14 +45,20 @@ export default function ResetPassword() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setLoading(false);
+    const { data, error } = await supabase.auth.updateUser({ password });
     if (error) {
+      setLoading(false);
       toast({ title: "Erro", description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "Senha atualizada", description: "Você já pode usar a nova senha." });
-    navigate("/", { replace: true });
+    
+    // Sucesso — o auth:setSession será atualizado via onAuthStateChange
+    if (data.user) {
+      toast({ title: "Senha atualizada", description: "Sua senha foi redefinida com sucesso." });
+      navigate("/", { replace: true });
+    } else {
+      setLoading(false);
+    }
   };
 
   return (

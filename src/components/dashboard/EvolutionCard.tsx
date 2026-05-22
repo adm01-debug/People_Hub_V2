@@ -36,7 +36,7 @@ export function EvolutionCard({ loading: externalLoading }: { loading?: boolean 
   }
 
   return (
-    <Card className="shadow-card overflow-hidden border-primary/20 bg-gradient-to-br from-card to-primary/5 animated-border group/evolution">
+    <Card className="shadow-card overflow-hidden border-primary/20 bg-gradient-to-br from-card via-card to-primary/5 animated-border group/evolution">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <div className="space-y-1">

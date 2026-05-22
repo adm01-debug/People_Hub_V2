@@ -80,16 +80,24 @@ export default function Auth() {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password: loginPassword });
-    setLoading(false);
+    const { data, error } = await supabase.auth.signInWithPassword({ email: loginEmail, password: loginPassword });
     if (error) {
+      setLoading(false);
       const msg = error.message.includes("Invalid login")
         ? "E-mail ou senha incorretos"
         : error.message;
       toast({ title: "Erro ao entrar", description: msg, variant: "destructive" });
       return;
     }
-    toast({ title: "Bem-vindo!", description: "Login realizado com sucesso." });
+    
+    // Garantir que o perfil e roles foram carregados antes de considerar o login completo.
+    // O useEffect no AuthProvider cuida do redirecionamento, mas aqui podemos
+    // manter o loader até que a navegação ocorra.
+    if (data.session) {
+      toast({ title: "Bem-vindo!", description: "Login realizado com sucesso." });
+    } else {
+      setLoading(false);
+    }
   };
 
   const handleSignup = async (e: React.FormEvent) => {

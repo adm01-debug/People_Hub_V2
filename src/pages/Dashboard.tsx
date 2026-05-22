@@ -463,7 +463,7 @@ export function Dashboard() {
                   ))}
                 </div>
               ) : upcoming.length === 0 ? (
-                <EmptyState icon={BookOpen} message="Tudo em dia!" />
+                <EmptyState icon={BookOpen} message="Tudo em dia!" illustration="book" />
               ) : (
                 upcoming.map((u) => {
                   const Icon = UPCOMING_ICONS[u.kind];
