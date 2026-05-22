@@ -206,7 +206,7 @@ export default function Avaliacao() {
           <KpiCard loading={loading} icon={Clock} label="Pendentes" value={stats.pending.toString()} sub="Para você responder" tone="warning" />
           <KpiCard loading={loading} icon={CheckCircle2} label="Concluídas" value={stats.completed.toString()} sub="Você já enviou" tone="success" />
           <KpiCard loading={loading} icon={BarChart3} label="Score Médio" value={stats.avgReceived} sub="Baseado em recebidas" tone="primary" />
-          <KpiCard loading={loading} icon={AlertCircle} label="Atrasadas" value={stats.overdue.toString()} sub="Prazo expirado" tone="destructive" />
+          <KpiCard loading={loading} icon={AlertCircle} label="Atrasadas" value={stats.overdue.toString()} sub="Prazo expirado" tone="warning" />
         </div>
 
         <Tabs defaultValue="todo" className="space-y-6">
