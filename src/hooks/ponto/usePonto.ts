@@ -50,8 +50,8 @@ export function usePonto() {
         .from("time_entries")
         .insert([{ 
           user_id: user.id, 
-          entry_type: type,
-          timestamp: new Date().toISOString()
+          type: type,
+          entry_at: new Date().toISOString()
         }]);
 
       if (error) throw error;

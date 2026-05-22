@@ -1,10 +1,25 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth, AppRole } from "@/hooks/useAuth";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
+import { useEffect } from "react";
 
-export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  requiredRole?: AppRole;
+}
+
+export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
+  const { user, loading, hasRole } = useAuth();
   const location = useLocation();
+
+  useEffect(() => {
+    if (!loading && user && requiredRole && !hasRole(requiredRole)) {
+      toast.error("Acesso negado", {
+        description: "Você não tem permissão para acessar esta área.",
+      });
+    }
+  }, [loading, user, requiredRole, hasRole]);
 
   if (loading) {
     return (
@@ -19,6 +34,10 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (!user) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
+  }
+
+  if (requiredRole && !hasRole(requiredRole)) {
+    return <Navigate to="/" replace />;
   }
 
   return <>{children}</>;
