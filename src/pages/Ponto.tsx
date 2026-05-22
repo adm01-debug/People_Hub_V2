@@ -21,30 +21,17 @@ import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { usePonto } from "@/hooks/ponto/usePonto";
 
 const Ponto = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [lastEntry, setLastEntry] = useState<{ type: string; time: string } | null>(null);
-  const [status, setStatus] = useState<"outside" | "working" | "break">("outside");
+  const { status, lastEntry, handleAction } = usePonto();
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const handleAction = (type: "check_in" | "break_start" | "break_end" | "check_out") => {
-    const now = new Date();
-    setLastEntry({
-      type: type === "check_in" ? "Entrada" : type === "break_start" ? "Início Intervalo" : type === "break_end" ? "Fim Intervalo" : "Saída",
-      time: format(now, "HH:mm:ss")
-    });
-    
-    if (type === "check_in" || type === "break_end") setStatus("working");
-    else if (type === "break_start") setStatus("break");
-    else setStatus("outside");
-
-    if ('vibrate' in navigator) navigator.vibrate([50, 30, 50]);
-  };
 
   return (
     <AppLayout>
