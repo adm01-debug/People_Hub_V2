@@ -43,7 +43,8 @@ export function usePonto() {
   }, [user, fetchEntries, channelId]);
 
   const handleAction = async (type: "check_in" | "break_start" | "break_end" | "check_out") => {
-     // Implement mutation logic here
+     // Implement mutation logic here (placeholder for future excellence)
+     console.log(`Ponto action triggered: ${type}`);
      if ('vibrate' in navigator) navigator.vibrate([50, 30, 50]);
   };
 
