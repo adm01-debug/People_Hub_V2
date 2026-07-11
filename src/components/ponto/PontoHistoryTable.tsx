@@ -147,6 +147,7 @@ export function PontoHistoryTable({ entries, loading }: Props) {
             <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Retorno</th>
             <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
             <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
+            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Perímetro</th>
           </tr>
         </thead>
         <tbody className="divide-y">
@@ -161,6 +162,21 @@ export function PontoHistoryTable({ entries, loading }: Props) {
                 <Badge variant="secondary" className="font-mono">
                   {fmtDuration(row.totalMinutes)}
                 </Badge>
+              </td>
+              <td className="px-4 py-4">
+                {row.perimeter === "inside" && (
+                  <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                    Na sede{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
+                  </Badge>
+                )}
+                {row.perimeter === "outside" && (
+                  <Badge variant="secondary" className="bg-destructive/15 text-destructive border-destructive/30">
+                    Fora{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
+                  </Badge>
+                )}
+                {(!row.perimeter || row.perimeter === "unknown") && (
+                  <span className="text-xs text-muted-foreground">—</span>
+                )}
               </td>
             </tr>
           ))}
