@@ -29,6 +29,10 @@ import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQu
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
+import { usePerimeterConfig } from "@/hooks/ponto/usePerimeterConfig";
+import { evaluatePerimeter } from "@/lib/ponto/perimeter";
+import { toast } from "@/hooks/use-toast";
+import type { PontoActionType } from "@/hooks/ponto/usePonto";
 
 const EVENT_META = {
   check_in: { label: "Entrada", icon: LogIn, color: "text-green-500" },
