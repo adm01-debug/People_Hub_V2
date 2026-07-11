@@ -10,6 +10,8 @@ interface Props {
   loading: boolean;
 }
 
+type PerimeterStatus = "inside" | "outside" | "unknown";
+
 interface DayRow {
   dateKey: string;
   dateLabel: string;
@@ -18,7 +20,24 @@ interface DayRow {
   break_end?: string;
   check_out?: string;
   totalMinutes: number;
+  perimeter?: PerimeterStatus;
+  distanceMeters?: number;
 }
+
+function readPerimeter(e: TimeEntry): { status?: PerimeterStatus; distance?: number } {
+  const info = e.device_info as Record<string, unknown> | null | undefined;
+  if (!info || typeof info !== "object") return {};
+  const status = info.perimeter_status;
+  const distance = info.distance_from_office_meters;
+  return {
+    status:
+      status === "inside" || status === "outside" || status === "unknown"
+        ? status
+        : undefined,
+    distance: typeof distance === "number" ? distance : undefined,
+  };
+}
+
 
 function fmtTime(iso: string | undefined): string {
   if (!iso) return "—";
@@ -55,6 +74,14 @@ function aggregateByDay(entries: TimeEntry[]): DayRow[] {
       byDay.set(key, row);
     }
     // Preserva o PRIMEIRO evento do dia para check_in/break_start e o ÚLTIMO para break_end/check_out.
+    // Perímetro: prioriza o do check_in; se ainda não houver, usa o primeiro disponível.
+    const peri = readPerimeter(e);
+    if (peri.status) {
+      if (e.type === "check_in" || !row.perimeter) {
+        row.perimeter = peri.status;
+        row.distanceMeters = peri.distance;
+      }
+    }
     switch (e.type) {
       case "check_in":
         if (!row.check_in || new Date(e.entry_at) < new Date(row.check_in)) row.check_in = e.entry_at;
@@ -120,6 +147,7 @@ export function PontoHistoryTable({ entries, loading }: Props) {
             <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Retorno</th>
             <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
             <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
+            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Perímetro</th>
           </tr>
         </thead>
         <tbody className="divide-y">
@@ -134,6 +162,21 @@ export function PontoHistoryTable({ entries, loading }: Props) {
                 <Badge variant="secondary" className="font-mono">
                   {fmtDuration(row.totalMinutes)}
                 </Badge>
+              </td>
+              <td className="px-4 py-4">
+                {row.perimeter === "inside" && (
+                  <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                    Na sede{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
+                  </Badge>
+                )}
+                {row.perimeter === "outside" && (
+                  <Badge variant="secondary" className="bg-destructive/15 text-destructive border-destructive/30">
+                    Fora{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
+                  </Badge>
+                )}
+                {(!row.perimeter || row.perimeter === "unknown") && (
+                  <span className="text-xs text-muted-foreground">—</span>
+                )}
               </td>
             </tr>
           ))}
