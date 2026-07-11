@@ -222,22 +222,54 @@ const Ponto = () => {
                   </CardHeader>
                   <CardContent className="pt-4 px-0">
                     <div className="space-y-0">
-                      {[
-                        { type: "Entrada", time: "08:02", date: "Hoje", icon: LogIn, color: "text-green-500" },
-                        { type: "Início Intervalo", time: "12:05", date: "Hoje", icon: Coffee, color: "text-orange-500" },
-                        { type: "Fim Intervalo", time: "13:02", date: "Hoje", icon: Timer, color: "text-blue-500" },
-                      ].map((log, idx) => (
-                        <div key={idx} className="flex items-center gap-4 px-6 py-4 hover:bg-muted/50 transition-colors border-b last:border-0">
-                          <div className={cn("p-2 rounded-lg bg-background border shadow-sm", log.color)}>
-                            <log.icon className="w-4 h-4" />
-                          </div>
-                          <div className="flex-1">
-                            <p className="text-sm font-bold">{log.type}</p>
-                            <p className="text-xs text-muted-foreground">{log.date}</p>
-                          </div>
-                          <p className="text-sm font-mono font-bold">{log.time}</p>
-                        </div>
-                      ))}
+                      {loadingEntries && entries.length === 0 ? (
+                        <p className="px-6 py-8 text-sm text-muted-foreground text-center">
+                          Carregando eventos…
+                        </p>
+                      ) : entries.length === 0 ? (
+                        <p className="px-6 py-8 text-sm text-muted-foreground text-center">
+                          Nenhum evento registrado ainda hoje.
+                        </p>
+                      ) : (
+                        entries.slice(0, 5).map((e) => {
+                          const meta = EVENT_META[e.type as keyof typeof EVENT_META] ?? {
+                            label: e.type,
+                            icon: Clock,
+                            color: "text-muted-foreground",
+                          };
+                          const d = new Date(e.entry_at);
+                          const isToday =
+                            d.toDateString() === new Date().toDateString();
+                          const Icon = meta.icon;
+                          return (
+                            <div
+                              key={e.id}
+                              className="flex items-center gap-4 px-6 py-4 hover:bg-muted/50 transition-colors border-b last:border-0"
+                            >
+                              <div
+                                className={cn(
+                                  "p-2 rounded-lg bg-background border shadow-sm",
+                                  meta.color,
+                                )}
+                              >
+                                <Icon className="w-4 h-4" />
+                              </div>
+                              <div className="flex-1">
+                                <p className="text-sm font-bold">{meta.label}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {isToday ? "Hoje" : d.toLocaleDateString("pt-BR")}
+                                </p>
+                              </div>
+                              <p className="text-sm font-mono font-bold">
+                                {d.toLocaleTimeString("pt-BR", {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </p>
+                            </div>
+                          );
+                        })
+                      )}
                       {lastEntry && (
                         <motion.div 
                           initial={{ height: 0, opacity: 0 }}
