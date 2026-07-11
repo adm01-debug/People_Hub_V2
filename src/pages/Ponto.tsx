@@ -49,6 +49,15 @@ function fmtHM(min: number): string {
 const Ponto = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { status, lastEntry, handleAction, entries, loading: loadingEntries } = usePonto();
+  const geo = useGeolocation(true);
+  const geoPayload =
+    geo.status === "granted" && geo.position
+      ? {
+          latitude: geo.position.latitude,
+          longitude: geo.position.longitude,
+          accuracy: geo.position.accuracy,
+        }
+      : null;
   const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
   const { hasRole } = useAuth();
   const canReview = hasRole("admin") || hasRole("gestor");
