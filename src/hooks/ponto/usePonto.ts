@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { createRealtimeChannel } from "@/lib/realtime";
 import type { Database } from "@/integrations/supabase/types";
+import { buildPontoInsert } from "@/lib/ponto/buildPontoInsert";
 
 export type TimeEntry = Database["public"]["Tables"]["time_entries"]["Row"];
 export type PontoStatus = "outside" | "working" | "break";
@@ -96,24 +97,16 @@ export function usePonto() {
     ) => {
       if (!user) return;
       try {
-        const device_info =
-          typeof navigator !== "undefined"
-            ? {
-                user_agent: navigator.userAgent,
-                platform: navigator.platform,
-                accuracy_m: location?.accuracy ?? null,
-              }
-            : null;
-        const { error } = await supabase
-          .from("time_entries")
-          .insert({
-            user_id: user.id,
-            type,
-            entry_at: new Date().toISOString(),
-            location_latitude: location?.latitude ?? null,
-            location_longitude: location?.longitude ?? null,
-            device_info,
-          });
+        const device: Pick<Navigator, "userAgent" | "platform"> | null =
+          typeof navigator !== "undefined" ? navigator : null;
+        const payload = buildPontoInsert({
+          userId: user.id,
+          type,
+          now: new Date(),
+          location: location ?? null,
+          device,
+        });
+        const { error } = await supabase.from("time_entries").insert(payload);
 
         if (error) throw error;
 
