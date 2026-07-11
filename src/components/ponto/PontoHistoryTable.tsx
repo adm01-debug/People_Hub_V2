@@ -10,6 +10,8 @@ interface Props {
   loading: boolean;
 }
 
+type PerimeterStatus = "inside" | "outside" | "unknown";
+
 interface DayRow {
   dateKey: string;
   dateLabel: string;
@@ -18,7 +20,24 @@ interface DayRow {
   break_end?: string;
   check_out?: string;
   totalMinutes: number;
+  perimeter?: PerimeterStatus;
+  distanceMeters?: number;
 }
+
+function readPerimeter(e: TimeEntry): { status?: PerimeterStatus; distance?: number } {
+  const info = e.device_info as Record<string, unknown> | null | undefined;
+  if (!info || typeof info !== "object") return {};
+  const status = info.perimeter_status;
+  const distance = info.distance_from_office_meters;
+  return {
+    status:
+      status === "inside" || status === "outside" || status === "unknown"
+        ? status
+        : undefined,
+    distance: typeof distance === "number" ? distance : undefined,
+  };
+}
+
 
 function fmtTime(iso: string | undefined): string {
   if (!iso) return "—";
