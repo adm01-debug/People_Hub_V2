@@ -74,12 +74,17 @@ const routes: Array<[string, React.ComponentType]> = [
   ["OneOnOne", OneOnOne],
   ["Avaliacao", Avaliacao],
   ["PDI", PDI],
+  ["PDIEmployee", PDIEmployee],
   ["Clima", Clima],
   ["Treinamentos", Treinamentos],
   ["Configuracoes", Configuracoes],
   ["Notificacoes", Notificacoes],
   ["Agenda", Agenda],
   ["RelatorioDesenvolvimento", RelatorioDesenvolvimento],
+  ["PinnedSearches", PinnedSearches],
+  ["Status", Status],
+  ["AjudaRealtime", AjudaRealtime],
+  ["DemoFeedbackAnnounce", DemoFeedbackAnnounce],
 ];
 
 describe.each(routes)("smoke: rota %s", (name, Page) => {
