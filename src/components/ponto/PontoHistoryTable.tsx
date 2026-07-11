@@ -20,6 +20,7 @@ type AdjustmentSummary = { pending: number; approved: number; rejected: number }
 
 type PerimeterStatus = "inside" | "outside" | "unknown";
 type PerimeterFilter = "all" | PerimeterStatus;
+type AdjustmentFilter = "all" | "pending" | "approved" | "rejected" | "none";
 
 interface DayRow {
   dateKey: string;
@@ -127,6 +128,14 @@ const FILTER_LABELS: Record<PerimeterFilter, string> = {
   unknown: "Sem dado",
 };
 
+const ADJ_FILTER_LABELS: Record<AdjustmentFilter, string> = {
+  all: "Todos",
+  pending: "Pendentes",
+  approved: "Aprovados",
+  rejected: "Rejeitados",
+  none: "Sem ajuste",
+};
+
 export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
   const adjustmentsByDay = useMemo(() => {
@@ -143,19 +152,30 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return map;
   }, [adjustments]);
 
-  const { values: prefs, setValues: setPrefs } = useViewPreferences<{ filter: PerimeterFilter }>(
+  const { values: prefs, setValues: setPrefs } = useViewPreferences<{
+    filter: PerimeterFilter;
+    adjustment?: AdjustmentFilter;
+  }>(
     "ponto-history:filters",
-    { filter: "all" },
+    { filter: "all", adjustment: "all" },
     (raw) => {
       if (!raw || typeof raw !== "object") return null;
       const f = (raw as { filter?: unknown }).filter;
-      return f === "all" || f === "inside" || f === "outside" || f === "unknown"
-        ? { filter: f }
-        : null;
+      const a = (raw as { adjustment?: unknown }).adjustment;
+      const validF = f === "all" || f === "inside" || f === "outside" || f === "unknown";
+      const validA =
+        a === undefined || a === "all" || a === "pending" || a === "approved" || a === "rejected" || a === "none";
+      if (!validF || !validA) return null;
+      return {
+        filter: f as PerimeterFilter,
+        adjustment: (a ?? "all") as AdjustmentFilter,
+      };
     },
   );
   const filter = prefs.filter;
-  const setFilter = (next: PerimeterFilter) => setPrefs({ filter: next });
+  const adjFilter: AdjustmentFilter = prefs.adjustment ?? "all";
+  const setFilter = (next: PerimeterFilter) => setPrefs({ ...prefs, filter: next });
+  const setAdjFilter = (next: AdjustmentFilter) => setPrefs({ ...prefs, adjustment: next });
 
   const counts = useMemo(() => {
     const c: Record<PerimeterFilter, number> = { all: rows.length, inside: 0, outside: 0, unknown: 0 };
@@ -166,10 +186,34 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return c;
   }, [rows]);
 
+  const adjCounts = useMemo(() => {
+    const c: Record<AdjustmentFilter, number> = { all: rows.length, pending: 0, approved: 0, rejected: 0, none: 0 };
+    for (const r of rows) {
+      const adj = adjustmentsByDay.get(r.dateKey);
+      if (!adj) c.none += 1;
+      else {
+        if (adj.pending > 0) c.pending += 1;
+        if (adj.approved > 0) c.approved += 1;
+        if (adj.rejected > 0) c.rejected += 1;
+      }
+    }
+    return c;
+  }, [rows, adjustmentsByDay]);
+
   const filteredRows = useMemo(() => {
-    if (filter === "all") return rows;
-    return rows.filter((r) => (r.perimeter ?? "unknown") === filter);
-  }, [rows, filter]);
+    return rows.filter((r) => {
+      if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) return false;
+      if (adjFilter !== "all") {
+        const adj = adjustmentsByDay.get(r.dateKey);
+        if (adjFilter === "none") {
+          if (adj) return false;
+        } else {
+          if (!adj || adj[adjFilter] <= 0) return false;
+        }
+      }
+      return true;
+    });
+  }, [rows, filter, adjFilter, adjustmentsByDay]);
 
   if (loading) {
     return (
@@ -192,10 +236,15 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   }
 
   const handleExportCsv = () => {
-    const header = ["Data", "Entrada", "Intervalo", "Retorno", "Saida", "Total", "Perimetro", "Distancia_m"];
+    const header = [
+      "Data", "Entrada", "Intervalo", "Retorno", "Saida", "Total",
+      "Perimetro", "Distancia_m",
+      "Ajustes_Pendentes", "Ajustes_Aprovados", "Ajustes_Rejeitados",
+    ];
     const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = [header.join(",")];
     for (const r of filteredRows) {
+      const adj = adjustmentsByDay.get(r.dateKey);
       lines.push([
         escape(r.dateLabel),
         escape(fmtTime(r.check_in)),
@@ -205,8 +254,12 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         escape(fmtDuration(r.totalMinutes)),
         escape(r.perimeter ?? "unknown"),
         escape(typeof r.distanceMeters === "number" ? String(Math.round(r.distanceMeters)) : ""),
+        escape(String(adj?.pending ?? 0)),
+        escape(String(adj?.approved ?? 0)),
+        escape(String(adj?.rejected ?? 0)),
       ].join(","));
     }
+
     const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -250,6 +303,28 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
           <Download className="w-3.5 h-3.5 mr-1" /> Exportar CSV
         </Button>
       </div>
+
+      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filtro por ajuste">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground mr-1">
+          <Filter className="w-3.5 h-3.5" /> Ajustes:
+        </span>
+        {(Object.keys(ADJ_FILTER_LABELS) as AdjustmentFilter[]).map((key) => (
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant={adjFilter === key ? "default" : "outline"}
+            onClick={() => setAdjFilter(key)}
+            aria-pressed={adjFilter === key}
+            className="h-7 px-3 text-xs"
+          >
+            {ADJ_FILTER_LABELS[key]}
+            <span className="ml-1.5 opacity-70 tabular-nums">({adjCounts[key]})</span>
+          </Button>
+        ))}
+      </div>
+
+
 
 
       {filteredRows.length === 0 ? (
