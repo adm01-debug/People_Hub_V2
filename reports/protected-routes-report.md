@@ -1,6 +1,6 @@
 # Protected Routes — Smoke Test Report
 
-_Gerado em 2026-07-11T15:32:23.217Z_
+_Gerado em 2026-07-11T15:33:50.540Z_
 
 ## Summary
 
