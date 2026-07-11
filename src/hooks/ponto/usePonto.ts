@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { createRealtimeChannel } from "@/lib/realtime";
 import type { Database } from "@/integrations/supabase/types";
+import { buildPontoInsert } from "@/lib/ponto/buildPontoInsert";
 
 export type TimeEntry = Database["public"]["Tables"]["time_entries"]["Row"];
 export type PontoStatus = "outside" | "working" | "break";
