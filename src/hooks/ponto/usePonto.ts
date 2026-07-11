@@ -1,14 +1,59 @@
-import { useId, useEffect, useCallback, useState } from "react";
+import { useId, useEffect, useCallback, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { createRealtimeChannel } from "@/lib/realtime";
+import type { Database } from "@/integrations/supabase/types";
+
+export type TimeEntry = Database["public"]["Tables"]["time_entries"]["Row"];
+export type PontoStatus = "outside" | "working" | "break";
+export type PontoActionType = "check_in" | "break_start" | "break_end" | "check_out";
+
+/**
+ * Deriva o status atual do usuário a partir do histórico de marcações.
+ * Regra: percorre `entries` do MAIS RECENTE ao mais antigo e retorna o
+ * status implicado pelo evento mais recente do dia atual.
+ * - `check_in`   ⇒ working
+ * - `break_start`⇒ break
+ * - `break_end`  ⇒ working
+ * - `check_out`  ⇒ outside
+ * Sem eventos hoje ⇒ outside (jornada nova).
+ */
+export function deriveStatusFromEntries(entries: TimeEntry[]): PontoStatus {
+  if (!entries.length) return "outside";
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+  const sorted = [...entries].sort(
+    (a, b) => new Date(b.entry_at).getTime() - new Date(a.entry_at).getTime(),
+  );
+  const latestToday = sorted.find((e) => {
+    const d = new Date(e.entry_at);
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === todayKey;
+  });
+  if (!latestToday) return "outside";
+  switch (latestToday.type) {
+    case "check_in":
+    case "break_end":
+      return "working";
+    case "break_start":
+      return "break";
+    case "check_out":
+    default:
+      return "outside";
+  }
+}
+
+const TYPE_LABELS: Record<PontoActionType, string> = {
+  check_in: "Entrada",
+  break_start: "Início Intervalo",
+  break_end: "Fim Intervalo",
+  check_out: "Saída",
+};
 
 export function usePonto() {
   const { user } = useAuth();
   const channelId = useId();
   const [loading, setLoading] = useState(true);
-  const [entries, setEntries] = useState<any[]>([]);
-  const [status, setStatus] = useState<"outside" | "working" | "break">("outside");
+  const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [lastEntry, setLastEntry] = useState<{ type: string; time: string } | null>(null);
 
   const fetchEntries = useCallback(async () => {
@@ -18,12 +63,11 @@ export function usePonto() {
       .from("time_entries")
       .select("*")
       .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(50);
+      .order("entry_at", { ascending: false })
+      .limit(200);
 
     if (!error && data) {
       setEntries(data);
-      // Logic to determine current status based on last entries could go here
     }
     setLoading(false);
   }, [user]);
@@ -42,42 +86,41 @@ export function usePonto() {
     };
   }, [user, fetchEntries, channelId]);
 
-  const handleAction = async (type: "check_in" | "break_start" | "break_end" | "check_out") => {
-    if (!user) return;
-    
-    try {
-      const { error } = await supabase
-        .from("time_entries")
-        .insert([{ 
-          user_id: user.id, 
-          type: type,
-          entry_at: new Date().toISOString()
-        }]);
+  // Status é DERIVADO das entries — nunca fica dessincronizado após reload.
+  const status = useMemo<PontoStatus>(() => deriveStatusFromEntries(entries), [entries]);
 
-      if (error) throw error;
+  const handleAction = useCallback(
+    async (type: PontoActionType) => {
+      if (!user) return;
+      try {
+        const { error } = await supabase
+          .from("time_entries")
+          .insert({
+            user_id: user.id,
+            type,
+            entry_at: new Date().toISOString(),
+          });
 
-      // Update local status for immediate feedback
-      if (type === "check_in" || type === "break_end") setStatus("working");
-      else if (type === "break_start") setStatus("break");
-      else setStatus("outside");
+        if (error) throw error;
 
-      setLastEntry({
-        type: type === "check_in" ? "Entrada" : type === "break_start" ? "Início Intervalo" : type === "break_end" ? "Fim Intervalo" : "Saída",
-        time: new Date().toLocaleTimeString('pt-BR')
-      });
+        setLastEntry({
+          type: TYPE_LABELS[type],
+          time: new Date().toLocaleTimeString("pt-BR"),
+        });
 
-      if ('vibrate' in navigator) navigator.vibrate([50, 30, 50]);
-      await fetchEntries();
-    } catch (error: any) {
-      console.error('Error recording point:', error);
-    }
-  };
+        if ("vibrate" in navigator) navigator.vibrate([50, 30, 50]);
+        await fetchEntries();
+      } catch (err) {
+        console.error("Error recording point:", err);
+      }
+    },
+    [user, fetchEntries],
+  );
 
   return {
     loading,
     entries,
     status,
-    setStatus,
     lastEntry,
     setLastEntry,
     handleAction,
