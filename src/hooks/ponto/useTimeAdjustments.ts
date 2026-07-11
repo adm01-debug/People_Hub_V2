@@ -105,17 +105,25 @@ export function useManagerAdjustments(statusFilter: "pending" | "approved" | "re
       if (!user) return [];
       let q = supabase
         .from("time_adjustments")
-        .select("*, requester:profiles!time_adjustments_user_id_fkey(full_name,email)")
-        .neq("user_id", user.id) // só ajustes de terceiros
+        .select("*")
+        .neq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(100);
       if (statusFilter !== "all") q = q.eq("status", statusFilter);
       const { data, error } = await q;
       if (error) throw error;
-      return (data ?? []).map((row: TimeAdjustment & { requester?: { full_name: string | null; email: string | null } | null }) => ({
+      const rows = (data ?? []) as TimeAdjustment[];
+      if (rows.length === 0) return [];
+      const userIds = Array.from(new Set(rows.map((r) => r.user_id)));
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id,full_name,email")
+        .in("id", userIds);
+      const byId = new Map((profs ?? []).map((p) => [p.id, p]));
+      return rows.map((row) => ({
         ...row,
-        requester_name: row.requester?.full_name ?? null,
-        requester_email: row.requester?.email ?? null,
+        requester_name: byId.get(row.user_id)?.full_name ?? null,
+        requester_email: byId.get(row.user_id)?.email ?? null,
       }));
     },
     enabled: !!user,
