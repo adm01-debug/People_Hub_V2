@@ -27,7 +27,7 @@ import AjudaRealtime from "@/pages/AjudaRealtime";
 import DemoFeedbackAnnounce from "@/pages/DemoFeedbackAnnounce";
 import TreinamentosVisaoGeral from "@/pages/TreinamentosVisaoGeral";
 import NotificacoesHistorico from "@/pages/NotificacoesHistorico";
-import PlanoCarreira from "@/pages/PlanoCarreira";
+import { PlanoCarreira } from "@/pages/PlanoCarreira";
 import Ponto from "@/pages/Ponto";
 
 /**
