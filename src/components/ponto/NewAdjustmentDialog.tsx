@@ -127,12 +127,9 @@ export function NewAdjustmentDialog({ trigger }: { trigger?: React.ReactNode }) 
             <NativeSelect
               id="adj-type"
               value={type}
-              onChange={(e) => setType(e.target.value as AdjustmentType)}
-            >
-              {TYPE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </NativeSelect>
+              onValueChange={(v) => setType(v as AdjustmentType)}
+              options={TYPE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+            />
           </div>
           <div className="space-y-1">
             <Label htmlFor="adj-reason">Justificativa</Label>
