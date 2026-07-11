@@ -234,20 +234,27 @@ const Ponto = () => {
                   <CardContent className="space-y-4">
                     <div className="flex justify-between items-end">
                       <div>
-                        <p className="text-3xl font-bold">06h 45m</p>
+                        <p className="text-3xl font-bold tabular-nums">{fmtHM(workedMin)}</p>
                         <p className="text-xs text-muted-foreground">Trabalhado até agora</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xl font-semibold text-muted-foreground">01h 15m</p>
+                        <p className="text-xl font-semibold text-muted-foreground tabular-nums">{fmtHM(remainingMin)}</p>
                         <p className="text-xs text-muted-foreground">Restante</p>
                       </div>
                     </div>
-                    <div className="w-full h-3 bg-background rounded-full overflow-hidden border">
-                      <motion.div 
+                    <div
+                      className="w-full h-3 bg-background rounded-full overflow-hidden border"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={progressPct}
+                      aria-label="Progresso da jornada diária"
+                    >
+                      <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: "85%" }}
-                        transition={{ duration: 1.5, ease: "easeOut" }}
-                        className="h-full bg-primary" 
+                        animate={{ width: `${progressPct}%` }}
+                        transition={{ duration: 1.2, ease: "easeOut" }}
+                        className="h-full bg-primary"
                       />
                     </div>
                   </CardContent>
