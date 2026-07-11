@@ -270,6 +270,7 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Perímetro</th>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Ajustes</th>
               </tr>
             </thead>
             <tbody className="divide-y">
