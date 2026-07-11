@@ -25,7 +25,8 @@ describe("usePonto.handleAction", () => {
 
   beforeEach(() => {
     inserts.length = 0;
-    supabaseMock.from.mockImplementation((table: string) => {
+    supabaseMock.from.mockImplementation(((...args: unknown[]) => {
+      const table = String(args[0] ?? "");
       const builder: Record<string, unknown> = {};
       builder.select = () => builder;
       builder.eq = () => builder;
@@ -35,8 +36,8 @@ describe("usePonto.handleAction", () => {
         inserts.push({ table, payload });
         return Promise.resolve({ data: null, error: null });
       };
-      return builder as never;
-    });
+      return builder;
+    }) as never);
   });
 
   it("insere com location_* nulos quando geolocalização ausente", async () => {
