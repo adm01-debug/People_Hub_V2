@@ -4,28 +4,32 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Clock, 
-  MapPin, 
-  History, 
-  Settings as SettingsIcon, 
-  CheckCircle2, 
+import {
+  Clock,
+  MapPin,
+  History,
+  Settings as SettingsIcon,
+  CheckCircle2,
   AlertCircle,
   Timer,
   Coffee,
   LogOut,
   LogIn,
-  Calendar,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { usePonto } from "@/hooks/ponto/usePonto";
+import { useTimeAdjustments } from "@/hooks/ponto/useTimeAdjustments";
+import { PontoHistoryTable } from "@/components/ponto/PontoHistoryTable";
+import { AdjustmentsList } from "@/components/ponto/AdjustmentsList";
+import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 
 const Ponto = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
-  const { status, lastEntry, handleAction } = usePonto();
+  const { status, lastEntry, handleAction, entries, loading: loadingEntries } = usePonto();
+  const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
