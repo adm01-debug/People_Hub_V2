@@ -36,12 +36,44 @@ const EVENT_META = {
   check_out: { label: "Saída", icon: LogOut, color: "text-red-500" },
 } as const;
 
+const DAILY_TARGET_MIN = 480; // 8h
+
+function fmtHM(min: number): string {
+  const m = Math.max(0, Math.round(min));
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}h ${String(m % 60).padStart(2, "0")}m`;
+}
+
+/** Soma minutos trabalhados hoje pareando eventos em ordem cronológica. */
+function todaysWorkedMinutes(entries: { type: string; entry_at: string }[], now: Date): number {
+  const dayKey = now.toDateString();
+  const today = entries
+    .filter((e) => new Date(e.entry_at).toDateString() === dayKey)
+    .sort((a, b) => new Date(a.entry_at).getTime() - new Date(b.entry_at).getTime());
+  let worked = 0;
+  let workingSince: number | null = null;
+  for (const e of today) {
+    const t = new Date(e.entry_at).getTime();
+    if ((e.type === "check_in" || e.type === "break_end") && workingSince === null) {
+      workingSince = t;
+    } else if ((e.type === "break_start" || e.type === "check_out") && workingSince !== null) {
+      worked += Math.max(0, t - workingSince);
+      workingSince = null;
+    }
+  }
+  if (workingSince !== null) worked += Math.max(0, now.getTime() - workingSince);
+  return Math.floor(worked / 60000);
+}
+
 const Ponto = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { status, lastEntry, handleAction, entries, loading: loadingEntries } = usePonto();
   const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
   const { hasRole } = useAuth();
   const canReview = hasRole("admin") || hasRole("gestor");
+
+  const workedMin = todaysWorkedMinutes(entries, currentTime);
+  const remainingMin = Math.max(0, DAILY_TARGET_MIN - workedMin);
+  const progressPct = Math.min(100, Math.round((workedMin / DAILY_TARGET_MIN) * 100));
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -202,20 +234,27 @@ const Ponto = () => {
                   <CardContent className="space-y-4">
                     <div className="flex justify-between items-end">
                       <div>
-                        <p className="text-3xl font-bold">06h 45m</p>
+                        <p className="text-3xl font-bold tabular-nums">{fmtHM(workedMin)}</p>
                         <p className="text-xs text-muted-foreground">Trabalhado até agora</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-xl font-semibold text-muted-foreground">01h 15m</p>
+                        <p className="text-xl font-semibold text-muted-foreground tabular-nums">{fmtHM(remainingMin)}</p>
                         <p className="text-xs text-muted-foreground">Restante</p>
                       </div>
                     </div>
-                    <div className="w-full h-3 bg-background rounded-full overflow-hidden border">
-                      <motion.div 
+                    <div
+                      className="w-full h-3 bg-background rounded-full overflow-hidden border"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={progressPct}
+                      aria-label="Progresso da jornada diária"
+                    >
+                      <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: "85%" }}
-                        transition={{ duration: 1.5, ease: "easeOut" }}
-                        className="h-full bg-primary" 
+                        animate={{ width: `${progressPct}%` }}
+                        transition={{ duration: 1.2, ease: "easeOut" }}
+                        className="h-full bg-primary"
                       />
                     </div>
                   </CardContent>
