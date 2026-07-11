@@ -26,6 +26,12 @@ export type PontoInsertPayload = {
     user_agent: string;
     platform: string;
     accuracy_m: number | null;
+    /** Distância em metros até a sede no momento da marcação. `null` se sede
+     *  não configurada ou GPS ausente. Persistido para auditoria retroativa
+     *  de conformidade com a política de geofencing. */
+    distance_from_office_m: number | null;
+    /** Status de perímetro no momento da marcação: 'inside' | 'outside' | 'unknown'. */
+    perimeter_status: "inside" | "outside" | "unknown";
   } | null;
 };
 
@@ -35,8 +41,20 @@ export function buildPontoInsert(args: {
   now: Date;
   location: PontoLocation | null | undefined;
   device: PontoDeviceLike;
+  /** Distância até a sede em metros (Haversine). Omita ou passe null se desconhecido. */
+  distanceFromOfficeMeters?: number | null;
+  /** Status de perímetro derivado por `evaluatePerimeter`. Default: 'unknown'. */
+  perimeterStatus?: "inside" | "outside" | "unknown";
 }): PontoInsertPayload {
-  const { userId, type, now, location, device } = args;
+  const {
+    userId,
+    type,
+    now,
+    location,
+    device,
+    distanceFromOfficeMeters = null,
+    perimeterStatus = "unknown",
+  } = args;
   return {
     user_id: userId,
     type,
@@ -48,6 +66,11 @@ export function buildPontoInsert(args: {
           user_agent: device.userAgent,
           platform: device.platform,
           accuracy_m: location?.accuracy ?? null,
+          distance_from_office_m:
+            distanceFromOfficeMeters != null
+              ? Math.round(distanceFromOfficeMeters)
+              : null,
+          perimeter_status: perimeterStatus,
         }
       : null,
   };

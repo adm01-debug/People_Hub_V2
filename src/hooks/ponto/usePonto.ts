@@ -94,6 +94,10 @@ export function usePonto() {
     async (
       type: PontoActionType,
       location?: { latitude: number; longitude: number; accuracy: number } | null,
+      perimeter?: {
+        status: "inside" | "outside" | "unknown";
+        distanceMeters: number | null;
+      },
     ) => {
       if (!user) return;
       try {
@@ -105,6 +109,8 @@ export function usePonto() {
           now: new Date(),
           location: location ?? null,
           device,
+          distanceFromOfficeMeters: perimeter?.distanceMeters ?? null,
+          perimeterStatus: perimeter?.status ?? "unknown",
         });
         const { error } = await supabase.from("time_entries").insert(payload);
 

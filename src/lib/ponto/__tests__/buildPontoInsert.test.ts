@@ -94,4 +94,44 @@ describe("buildPontoInsert", () => {
     expect(p.location_longitude).toBe(0);
     expect(p.device_info?.accuracy_m).toBe(0);
   });
+
+  it("default: distance_from_office_m=null e perimeter_status='unknown'", () => {
+    const p = buildPontoInsert({
+      userId: "u1",
+      type: "check_in",
+      now: FIXED_NOW,
+      location: { latitude: 1, longitude: 2, accuracy: 3 },
+      device: FAKE_NAV,
+    });
+    expect(p.device_info?.distance_from_office_m).toBeNull();
+    expect(p.device_info?.perimeter_status).toBe("unknown");
+  });
+
+  it("grava distância arredondada e status quando perímetro fornecido", () => {
+    const p = buildPontoInsert({
+      userId: "u1",
+      type: "check_in",
+      now: FIXED_NOW,
+      location: { latitude: 1, longitude: 2, accuracy: 3 },
+      device: FAKE_NAV,
+      distanceFromOfficeMeters: 87.4,
+      perimeterStatus: "inside",
+    });
+    expect(p.device_info?.distance_from_office_m).toBe(87);
+    expect(p.device_info?.perimeter_status).toBe("inside");
+  });
+
+  it("status outside com distância grande é gravado íntegro", () => {
+    const p = buildPontoInsert({
+      userId: "u1",
+      type: "check_in",
+      now: FIXED_NOW,
+      location: { latitude: 1, longitude: 2, accuracy: 3 },
+      device: FAKE_NAV,
+      distanceFromOfficeMeters: 1523.9,
+      perimeterStatus: "outside",
+    });
+    expect(p.device_info?.distance_from_office_m).toBe(1524);
+    expect(p.device_info?.perimeter_status).toBe("outside");
+  });
 });
