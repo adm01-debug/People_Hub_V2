@@ -152,19 +152,30 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return map;
   }, [adjustments]);
 
-  const { values: prefs, setValues: setPrefs } = useViewPreferences<{ filter: PerimeterFilter }>(
+  const { values: prefs, setValues: setPrefs } = useViewPreferences<{
+    filter: PerimeterFilter;
+    adjustment?: AdjustmentFilter;
+  }>(
     "ponto-history:filters",
-    { filter: "all" },
+    { filter: "all", adjustment: "all" },
     (raw) => {
       if (!raw || typeof raw !== "object") return null;
       const f = (raw as { filter?: unknown }).filter;
-      return f === "all" || f === "inside" || f === "outside" || f === "unknown"
-        ? { filter: f }
-        : null;
+      const a = (raw as { adjustment?: unknown }).adjustment;
+      const validF = f === "all" || f === "inside" || f === "outside" || f === "unknown";
+      const validA =
+        a === undefined || a === "all" || a === "pending" || a === "approved" || a === "rejected" || a === "none";
+      if (!validF || !validA) return null;
+      return {
+        filter: f as PerimeterFilter,
+        adjustment: (a ?? "all") as AdjustmentFilter,
+      };
     },
   );
   const filter = prefs.filter;
-  const setFilter = (next: PerimeterFilter) => setPrefs({ filter: next });
+  const adjFilter: AdjustmentFilter = prefs.adjustment ?? "all";
+  const setFilter = (next: PerimeterFilter) => setPrefs({ ...prefs, filter: next });
+  const setAdjFilter = (next: AdjustmentFilter) => setPrefs({ ...prefs, adjustment: next });
 
   const counts = useMemo(() => {
     const c: Record<PerimeterFilter, number> = { all: rows.length, inside: 0, outside: 0, unknown: 0 };
@@ -175,10 +186,34 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return c;
   }, [rows]);
 
+  const adjCounts = useMemo(() => {
+    const c: Record<AdjustmentFilter, number> = { all: rows.length, pending: 0, approved: 0, rejected: 0, none: 0 };
+    for (const r of rows) {
+      const adj = adjustmentsByDay.get(r.dateKey);
+      if (!adj) c.none += 1;
+      else {
+        if (adj.pending > 0) c.pending += 1;
+        if (adj.approved > 0) c.approved += 1;
+        if (adj.rejected > 0) c.rejected += 1;
+      }
+    }
+    return c;
+  }, [rows, adjustmentsByDay]);
+
   const filteredRows = useMemo(() => {
-    if (filter === "all") return rows;
-    return rows.filter((r) => (r.perimeter ?? "unknown") === filter);
-  }, [rows, filter]);
+    return rows.filter((r) => {
+      if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) return false;
+      if (adjFilter !== "all") {
+        const adj = adjustmentsByDay.get(r.dateKey);
+        if (adjFilter === "none") {
+          if (adj) return false;
+        } else {
+          if (!adj || adj[adjFilter] <= 0) return false;
+        }
+      }
+      return true;
+    });
+  }, [rows, filter, adjFilter, adjustmentsByDay]);
 
   if (loading) {
     return (
