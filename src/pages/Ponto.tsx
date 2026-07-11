@@ -84,6 +84,11 @@ const Ponto = () => {
               <TabsTrigger value="adjustments" className="gap-2">
                 <AlertCircle className="w-4 h-4" /> Ajustes
               </TabsTrigger>
+              {canReview && (
+                <TabsTrigger value="manager" className="gap-2">
+                  <ShieldCheck className="w-4 h-4" /> Aprovações
+                </TabsTrigger>
+              )}
               <TabsTrigger value="settings" className="gap-2">
                 <SettingsIcon className="w-4 h-4" /> Configurações
               </TabsTrigger>
