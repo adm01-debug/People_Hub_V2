@@ -127,8 +127,22 @@ const FILTER_LABELS: Record<PerimeterFilter, string> = {
   unknown: "Sem dado",
 };
 
-export function PontoHistoryTable({ entries, loading }: Props) {
+export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
+  const adjustmentsByDay = useMemo(() => {
+    const map = new Map<string, AdjustmentSummary>();
+    for (const a of adjustments) {
+      const d = new Date(a.requested_at);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const entry = map.get(key) ?? { pending: 0, approved: 0, rejected: 0 };
+      if (a.status === "pending") entry.pending += 1;
+      else if (a.status === "approved") entry.approved += 1;
+      else if (a.status === "rejected") entry.rejected += 1;
+      map.set(key, entry);
+    }
+    return map;
+  }, [adjustments]);
+
   const { values: prefs, setValues: setPrefs } = useViewPreferences<{ filter: PerimeterFilter }>(
     "ponto-history:filters",
     { filter: "all" },
