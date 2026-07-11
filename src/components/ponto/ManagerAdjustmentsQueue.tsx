@@ -63,13 +63,14 @@ export function ManagerAdjustmentsQueue() {
           <NativeSelect
             id="mgr-status-filter"
             value={status}
-            onChange={(e) => setStatus(e.target.value as StatusFilter)}
-          >
-            <option value="pending">Pendentes</option>
-            <option value="approved">Aprovados</option>
-            <option value="rejected">Rejeitados</option>
-            <option value="all">Todos</option>
-          </NativeSelect>
+            onValueChange={(v) => setStatus(v as StatusFilter)}
+            options={[
+              { value: "pending", label: "Pendentes" },
+              { value: "approved", label: "Aprovados" },
+              { value: "rejected", label: "Rejeitados" },
+              { value: "all", label: "Todos" },
+            ]}
+          />
         </div>
       </CardHeader>
       <CardContent>
