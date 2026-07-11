@@ -236,10 +236,15 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   }
 
   const handleExportCsv = () => {
-    const header = ["Data", "Entrada", "Intervalo", "Retorno", "Saida", "Total", "Perimetro", "Distancia_m"];
+    const header = [
+      "Data", "Entrada", "Intervalo", "Retorno", "Saida", "Total",
+      "Perimetro", "Distancia_m",
+      "Ajustes_Pendentes", "Ajustes_Aprovados", "Ajustes_Rejeitados",
+    ];
     const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = [header.join(",")];
     for (const r of filteredRows) {
+      const adj = adjustmentsByDay.get(r.dateKey);
       lines.push([
         escape(r.dateLabel),
         escape(fmtTime(r.check_in)),
@@ -249,8 +254,12 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         escape(fmtDuration(r.totalMinutes)),
         escape(r.perimeter ?? "unknown"),
         escape(typeof r.distanceMeters === "number" ? String(Math.round(r.distanceMeters)) : ""),
+        escape(String(adj?.pending ?? 0)),
+        escape(String(adj?.approved ?? 0)),
+        escape(String(adj?.rejected ?? 0)),
       ].join(","));
     }
+
     const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
