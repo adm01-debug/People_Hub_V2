@@ -128,6 +128,14 @@ const FILTER_LABELS: Record<PerimeterFilter, string> = {
   unknown: "Sem dado",
 };
 
+const ADJ_FILTER_LABELS: Record<AdjustmentFilter, string> = {
+  all: "Todos",
+  pending: "Pendentes",
+  approved: "Aprovados",
+  rejected: "Rejeitados",
+  none: "Sem ajuste",
+};
+
 export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
   const adjustmentsByDay = useMemo(() => {
