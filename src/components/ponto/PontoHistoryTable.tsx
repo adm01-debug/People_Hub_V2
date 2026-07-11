@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Calendar } from "lucide-react";
+import { Calendar, Filter } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 }
 
 type PerimeterStatus = "inside" | "outside" | "unknown";
+type PerimeterFilter = "all" | PerimeterStatus;
 
 interface DayRow {
   dateKey: string;
@@ -73,8 +75,6 @@ function aggregateByDay(entries: TimeEntry[]): DayRow[] {
       };
       byDay.set(key, row);
     }
-    // Preserva o PRIMEIRO evento do dia para check_in/break_start e o ÚLTIMO para break_end/check_out.
-    // Perímetro: prioriza o do check_in; se ainda não houver, usa o primeiro disponível.
     const peri = readPerimeter(e);
     if (peri.status) {
       if (e.type === "check_in" || !row.perimeter) {
@@ -113,8 +113,30 @@ function aggregateByDay(entries: TimeEntry[]): DayRow[] {
   return Array.from(byDay.values()).sort((a, b) => (a.dateKey < b.dateKey ? 1 : -1));
 }
 
+const FILTER_LABELS: Record<PerimeterFilter, string> = {
+  all: "Todos",
+  inside: "Na sede",
+  outside: "Fora",
+  unknown: "Sem dado",
+};
+
 export function PontoHistoryTable({ entries, loading }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
+  const [filter, setFilter] = useState<PerimeterFilter>("all");
+
+  const counts = useMemo(() => {
+    const c: Record<PerimeterFilter, number> = { all: rows.length, inside: 0, outside: 0, unknown: 0 };
+    for (const r of rows) {
+      const s: PerimeterStatus = r.perimeter ?? "unknown";
+      c[s] += 1;
+    }
+    return c;
+  }, [rows]);
+
+  const filteredRows = useMemo(() => {
+    if (filter === "all") return rows;
+    return rows.filter((r) => (r.perimeter ?? "unknown") === filter);
+  }, [rows, filter]);
 
   if (loading) {
     return (
@@ -137,51 +159,81 @@ export function PontoHistoryTable({ entries, loading }: Props) {
   }
 
   return (
-    <div className="rounded-xl border overflow-hidden">
-      <table className="w-full text-sm">
-        <thead className="bg-muted/50 border-b">
-          <tr>
-            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Data</th>
-            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Entrada</th>
-            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Intervalo</th>
-            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Retorno</th>
-            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
-            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
-            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Perímetro</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y">
-          {rows.map((row) => (
-            <tr key={row.dateKey} className="hover:bg-muted/30 transition-colors">
-              <td className="px-4 py-4 font-medium">{row.dateLabel}</td>
-              <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.check_in)}</td>
-              <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.break_start)}</td>
-              <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.break_end)}</td>
-              <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.check_out)}</td>
-              <td className="px-4 py-4">
-                <Badge variant="secondary" className="font-mono">
-                  {fmtDuration(row.totalMinutes)}
-                </Badge>
-              </td>
-              <td className="px-4 py-4">
-                {row.perimeter === "inside" && (
-                  <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
-                    Na sede{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
-                  </Badge>
-                )}
-                {row.perimeter === "outside" && (
-                  <Badge variant="secondary" className="bg-destructive/15 text-destructive border-destructive/30">
-                    Fora{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
-                  </Badge>
-                )}
-                {(!row.perimeter || row.perimeter === "unknown") && (
-                  <span className="text-xs text-muted-foreground">—</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filtro por perímetro">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground mr-1">
+          <Filter className="w-3.5 h-3.5" /> Perímetro:
+        </span>
+        {(Object.keys(FILTER_LABELS) as PerimeterFilter[]).map((key) => (
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant={filter === key ? "default" : "outline"}
+            onClick={() => setFilter(key)}
+            aria-pressed={filter === key}
+            className="h-7 px-3 text-xs"
+          >
+            {FILTER_LABELS[key]}
+            <span className="ml-1.5 opacity-70 tabular-nums">({counts[key]})</span>
+          </Button>
+        ))}
+      </div>
+
+      {filteredRows.length === 0 ? (
+        <EmptyState
+          icon={Calendar}
+          title="Nenhum dia neste filtro"
+          description="Ajuste o filtro de perímetro para ver mais registros."
+        />
+      ) : (
+        <div className="rounded-xl border overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50 border-b">
+              <tr>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Data</th>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Entrada</th>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Intervalo</th>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Retorno</th>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Perímetro</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {filteredRows.map((row) => (
+                <tr key={row.dateKey} className="hover:bg-muted/30 transition-colors">
+                  <td className="px-4 py-4 font-medium">{row.dateLabel}</td>
+                  <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.check_in)}</td>
+                  <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.break_start)}</td>
+                  <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.break_end)}</td>
+                  <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.check_out)}</td>
+                  <td className="px-4 py-4">
+                    <Badge variant="secondary" className="font-mono">
+                      {fmtDuration(row.totalMinutes)}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-4">
+                    {row.perimeter === "inside" && (
+                      <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                        Na sede{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
+                      </Badge>
+                    )}
+                    {row.perimeter === "outside" && (
+                      <Badge variant="secondary" className="bg-destructive/15 text-destructive border-destructive/30">
+                        Fora{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
+                      </Badge>
+                    )}
+                    {(!row.perimeter || row.perimeter === "unknown") && (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
