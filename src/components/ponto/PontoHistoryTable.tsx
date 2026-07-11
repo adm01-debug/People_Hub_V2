@@ -5,13 +5,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Calendar, Filter, Download } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
+import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
 
 
 interface Props {
   entries: TimeEntry[];
   loading: boolean;
+  adjustments?: TimeAdjustment[];
 }
+
+type AdjustmentSummary = { pending: number; approved: number; rejected: number };
+
 
 type PerimeterStatus = "inside" | "outside" | "unknown";
 type PerimeterFilter = "all" | PerimeterStatus;
@@ -122,8 +127,22 @@ const FILTER_LABELS: Record<PerimeterFilter, string> = {
   unknown: "Sem dado",
 };
 
-export function PontoHistoryTable({ entries, loading }: Props) {
+export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
+  const adjustmentsByDay = useMemo(() => {
+    const map = new Map<string, AdjustmentSummary>();
+    for (const a of adjustments) {
+      const d = new Date(a.requested_at);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const entry = map.get(key) ?? { pending: 0, approved: 0, rejected: 0 };
+      if (a.status === "pending") entry.pending += 1;
+      else if (a.status === "approved") entry.approved += 1;
+      else if (a.status === "rejected") entry.rejected += 1;
+      map.set(key, entry);
+    }
+    return map;
+  }, [adjustments]);
+
   const { values: prefs, setValues: setPrefs } = useViewPreferences<{ filter: PerimeterFilter }>(
     "ponto-history:filters",
     { filter: "all" },
@@ -251,6 +270,7 @@ export function PontoHistoryTable({ entries, loading }: Props) {
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Perímetro</th>
+                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Ajustes</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -280,6 +300,31 @@ export function PontoHistoryTable({ entries, loading }: Props) {
                     {(!row.perimeter || row.perimeter === "unknown") && (
                       <span className="text-xs text-muted-foreground">—</span>
                     )}
+                  </td>
+                  <td className="px-4 py-4">
+                    {(() => {
+                      const adj = adjustmentsByDay.get(row.dateKey);
+                      if (!adj) return <span className="text-xs text-muted-foreground">—</span>;
+                      return (
+                        <div className="flex flex-wrap gap-1">
+                          {adj.pending > 0 && (
+                            <Badge variant="secondary" className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30">
+                              {adj.pending} pendente{adj.pending > 1 ? "s" : ""}
+                            </Badge>
+                          )}
+                          {adj.approved > 0 && (
+                            <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                              {adj.approved} aprovado{adj.approved > 1 ? "s" : ""}
+                            </Badge>
+                          )}
+                          {adj.rejected > 0 && (
+                            <Badge variant="secondary" className="bg-destructive/15 text-destructive border-destructive/30">
+                              {adj.rejected} rejeitado{adj.rejected > 1 ? "s" : ""}
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                 </tr>
               ))}
