@@ -29,6 +29,13 @@ import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQu
 import { useAuth } from "@/hooks/useAuth";
 import { ShieldCheck } from "lucide-react";
 
+const EVENT_META = {
+  check_in: { label: "Entrada", icon: LogIn, color: "text-green-500" },
+  break_start: { label: "Início Intervalo", icon: Coffee, color: "text-orange-500" },
+  break_end: { label: "Fim Intervalo", icon: Timer, color: "text-blue-500" },
+  check_out: { label: "Saída", icon: LogOut, color: "text-red-500" },
+} as const;
+
 const Ponto = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { status, lastEntry, handleAction, entries, loading: loadingEntries } = usePonto();
