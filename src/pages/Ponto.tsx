@@ -31,6 +31,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { usePerimeterConfig } from "@/hooks/ponto/usePerimeterConfig";
 import { evaluatePerimeter } from "@/lib/ponto/perimeter";
+import { evaluatePontoGuard } from "@/lib/ponto/pontoGuard";
 import { toast } from "@/hooks/use-toast";
 import type { PontoActionType } from "@/hooks/ponto/usePonto";
 
