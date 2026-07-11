@@ -29,6 +29,10 @@ import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQu
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
+import { usePerimeterConfig } from "@/hooks/ponto/usePerimeterConfig";
+import { evaluatePerimeter } from "@/lib/ponto/perimeter";
+import { toast } from "@/hooks/use-toast";
+import type { PontoActionType } from "@/hooks/ponto/usePonto";
 
 const EVENT_META = {
   check_in: { label: "Entrada", icon: LogIn, color: "text-green-500" },
@@ -59,8 +63,54 @@ const Ponto = () => {
         }
       : null;
   const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
-  const { hasRole } = useAuth();
+  const { user, hasRole } = useAuth();
   const canReview = hasRole("admin") || hasRole("gestor");
+  const { config: perimeterConfig } = usePerimeterConfig(user?.id);
+
+  const perimeter = evaluatePerimeter({
+    position: geo.position ?? null,
+    office:
+      perimeterConfig?.officeLatitude != null && perimeterConfig?.officeLongitude != null
+        ? {
+            latitude: perimeterConfig.officeLatitude,
+            longitude: perimeterConfig.officeLongitude,
+          }
+        : null,
+    radiusMeters: perimeterConfig?.radiusMeters ?? null,
+  });
+
+  /**
+   * Guarda o ponto quando a política exige geolocalização. Bloqueia o INSERT
+   * se: (a) require_location=true e sem sinal GPS, ou (b) usuário claramente
+   * fora do perímetro. `unknown` (sem sede configurada) NÃO bloqueia — deixa
+   * o admin configurar depois sem travar o time.
+   */
+  const guardedHandleAction = async (
+    type: PontoActionType,
+    payload: typeof geoPayload,
+  ) => {
+    const requiresLocation = perimeterConfig?.requireLocation ?? false;
+    if (requiresLocation && !payload) {
+      toast({
+        title: "Localização obrigatória",
+        description: "Ative o GPS para registrar seu ponto.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (requiresLocation && perimeter.status === "outside") {
+      toast({
+        title: "Fora do perímetro da sede",
+        description:
+          perimeter.distanceMeters != null
+            ? `Você está a ${Math.round(perimeter.distanceMeters)}m da sede. Aproxime-se ou solicite ajuste.`
+            : "Aproxime-se da sede para registrar o ponto.",
+        variant: "destructive",
+      });
+      return;
+    }
+    await handleAction(type, payload);
+  };
 
   const workedMin = todaysWorkedMinutes(entries, currentTime);
   const remainingMin = Math.max(0, DAILY_TARGET_MIN - workedMin);
@@ -164,7 +214,7 @@ const Ponto = () => {
                         <Button 
                           size="lg" 
                           className="col-span-2 h-24 text-xl font-bold rounded-2xl shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                          onClick={() => handleAction("check_in", geoPayload)}
+                          onClick={() => guardedHandleAction("check_in", geoPayload)}
                         >
                           <LogIn className="w-6 h-6 mr-3" /> Registrar Entrada
                         </Button>
@@ -174,7 +224,7 @@ const Ponto = () => {
                             variant="secondary" 
                             size="lg" 
                             className="h-24 text-lg font-bold rounded-2xl border-2 border-primary/10 hover:bg-primary/5 transition-all"
-                            onClick={() => handleAction("break_start", geoPayload)}
+                            onClick={() => guardedHandleAction("break_start", geoPayload)}
                           >
                             <Coffee className="w-6 h-6 mr-3" /> Pausa
                           </Button>
@@ -182,7 +232,7 @@ const Ponto = () => {
                             variant="destructive" 
                             size="lg" 
                             className="h-24 text-lg font-bold rounded-2xl shadow-lg shadow-destructive/20 transition-all hover:scale-[1.02]"
-                            onClick={() => handleAction("check_out", geoPayload)}
+                            onClick={() => guardedHandleAction("check_out", geoPayload)}
                           >
                             <LogOut className="w-6 h-6 mr-3" /> Finalizar
                           </Button>
@@ -191,7 +241,7 @@ const Ponto = () => {
                         <Button 
                           size="lg" 
                           className="col-span-2 h-24 text-xl font-bold rounded-2xl shadow-lg shadow-primary/25 transition-all"
-                          onClick={() => handleAction("break_end", geoPayload)}
+                          onClick={() => guardedHandleAction("break_end", geoPayload)}
                         >
                           <Timer className="w-6 h-6 mr-3" /> Retornar ao Trabalho
                         </Button>
