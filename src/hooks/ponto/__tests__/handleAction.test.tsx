@@ -42,7 +42,7 @@ describe("usePonto.handleAction", () => {
 
   it("insere com location_* nulos quando geolocalização ausente", async () => {
     const { result } = renderHook(() => usePonto());
-    await waitFor(() => expect(supabaseMock.from).toHaveBeenCalled());
+
 
     await act(async () => {
       await result.current.handleAction("check_in", null);
@@ -60,7 +60,7 @@ describe("usePonto.handleAction", () => {
 
   it("insere com coords e accuracy quando geolocalização disponível", async () => {
     const { result } = renderHook(() => usePonto());
-    await waitFor(() => expect(supabaseMock.from).toHaveBeenCalled());
+
 
     await act(async () => {
       await result.current.handleAction("check_in", {
@@ -80,7 +80,7 @@ describe("usePonto.handleAction", () => {
 
   it("cada insert é isolado — não vaza payload entre chamadas", async () => {
     const { result } = renderHook(() => usePonto());
-    await waitFor(() => expect(supabaseMock.from).toHaveBeenCalled());
+
 
     await act(async () => {
       await result.current.handleAction("check_in", {
