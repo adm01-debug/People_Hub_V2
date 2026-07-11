@@ -124,7 +124,19 @@ const FILTER_LABELS: Record<PerimeterFilter, string> = {
 
 export function PontoHistoryTable({ entries, loading }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
-  const [filter, setFilter] = useState<PerimeterFilter>("all");
+  const { values: prefs, setValues: setPrefs } = useViewPreferences<{ filter: PerimeterFilter }>(
+    "ponto-history:filters",
+    { filter: "all" },
+    (raw) => {
+      if (!raw || typeof raw !== "object") return null;
+      const f = (raw as { filter?: unknown }).filter;
+      return f === "all" || f === "inside" || f === "outside" || f === "unknown"
+        ? { filter: f }
+        : null;
+    },
+  );
+  const filter = prefs.filter;
+  const setFilter = (next: PerimeterFilter) => setPrefs({ filter: next });
 
   const counts = useMemo(() => {
     const c: Record<PerimeterFilter, number> = { all: rows.length, inside: 0, outside: 0, unknown: 0 };
