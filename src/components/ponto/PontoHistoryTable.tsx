@@ -20,6 +20,7 @@ type AdjustmentSummary = { pending: number; approved: number; rejected: number }
 
 type PerimeterStatus = "inside" | "outside" | "unknown";
 type PerimeterFilter = "all" | PerimeterStatus;
+type AdjustmentFilter = "all" | "pending" | "approved" | "rejected" | "none";
 
 interface DayRow {
   dateKey: string;
