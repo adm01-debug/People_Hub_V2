@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Clock,
-  MapPin,
   History,
   Settings as SettingsIcon,
   CheckCircle2,
@@ -15,6 +14,7 @@ import {
   Coffee,
   LogOut,
   LogIn,
+  ShieldCheck,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
@@ -26,8 +26,8 @@ import { PontoHistoryTable } from "@/components/ponto/PontoHistoryTable";
 import { AdjustmentsList } from "@/components/ponto/AdjustmentsList";
 import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
+import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
-import { ShieldCheck } from "lucide-react";
 
 const EVENT_META = {
   check_in: { label: "Entrada", icon: LogIn, color: "text-green-500" },
