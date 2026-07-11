@@ -74,6 +74,14 @@ function aggregateByDay(entries: TimeEntry[]): DayRow[] {
       byDay.set(key, row);
     }
     // Preserva o PRIMEIRO evento do dia para check_in/break_start e o ÚLTIMO para break_end/check_out.
+    // Perímetro: prioriza o do check_in; se ainda não houver, usa o primeiro disponível.
+    const peri = readPerimeter(e);
+    if (peri.status) {
+      if (e.type === "check_in" || !row.perimeter) {
+        row.perimeter = peri.status;
+        row.distanceMeters = peri.distance;
+      }
+    }
     switch (e.type) {
       case "check_in":
         if (!row.check_in || new Date(e.entry_at) < new Date(row.check_in)) row.check_in = e.entry_at;
