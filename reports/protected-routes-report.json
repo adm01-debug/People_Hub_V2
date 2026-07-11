@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-04-23T11:59:08.683Z",
+  "generatedAt": "2026-07-11T15:31:55.407Z",
   "summary": {
-    "totalRoutes": 19,
+    "totalRoutes": 22,
     "covered": 13,
     "ok": 13,
     "mountFailed": 0,
     "withWarnings": 0,
-    "notCovered": 6,
+    "notCovered": 9,
     "vitestJsonFound": true
   },
   "routes": [
@@ -92,6 +92,15 @@
       "status": "ok"
     },
     {
+      "path": "/treinamentos/visao-geral",
+      "component": "TreinamentosVisaoGeral",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
       "path": "/treinamentos/*",
       "component": "Treinamentos",
       "tested": true,
@@ -137,6 +146,15 @@
       "status": "ok"
     },
     {
+      "path": "/notificacoes/historico",
+      "component": "NotificacoesHistorico",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
       "path": "/configuracoes/favoritos",
       "component": "PinnedSearches",
       "tested": false,
@@ -146,8 +164,8 @@
       "status": "not-covered"
     },
     {
-      "path": "/status",
-      "component": "Status",
+      "path": "/plano-carreira",
+      "component": "PlanoCarreira",
       "tested": false,
       "mounted": null,
       "noConsoleError": null,
@@ -175,6 +193,15 @@
     {
       "path": "/demo/feedback-announce",
       "component": "DemoFeedbackAnnounce",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
+    },
+    {
+      "path": "/ponto",
+      "component": "Ponto",
       "tested": false,
       "mounted": null,
       "noConsoleError": null,
