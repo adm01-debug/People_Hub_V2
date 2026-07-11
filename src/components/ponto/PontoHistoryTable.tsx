@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Calendar, Filter } from "lucide-react";
+import { Calendar, Filter, Download } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 
 interface Props {
@@ -158,6 +158,33 @@ export function PontoHistoryTable({ entries, loading }: Props) {
     );
   }
 
+  const handleExportCsv = () => {
+    const header = ["Data", "Entrada", "Intervalo", "Retorno", "Saida", "Total", "Perimetro", "Distancia_m"];
+    const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const lines = [header.join(",")];
+    for (const r of filteredRows) {
+      lines.push([
+        escape(r.dateLabel),
+        escape(fmtTime(r.check_in)),
+        escape(fmtTime(r.break_start)),
+        escape(fmtTime(r.break_end)),
+        escape(fmtTime(r.check_out)),
+        escape(fmtDuration(r.totalMinutes)),
+        escape(r.perimeter ?? "unknown"),
+        escape(typeof r.distanceMeters === "number" ? String(Math.round(r.distanceMeters)) : ""),
+      ].join(","));
+    }
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ponto-historico-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filtro por perímetro">
@@ -178,7 +205,19 @@ export function PontoHistoryTable({ entries, loading }: Props) {
             <span className="ml-1.5 opacity-70 tabular-nums">({counts[key]})</span>
           </Button>
         ))}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={handleExportCsv}
+          disabled={filteredRows.length === 0}
+          className="h-7 px-3 text-xs ml-auto"
+          aria-label="Exportar histórico filtrado como CSV"
+        >
+          <Download className="w-3.5 h-3.5 mr-1" /> Exportar CSV
+        </Button>
       </div>
+
 
       {filteredRows.length === 0 ? (
         <EmptyState
