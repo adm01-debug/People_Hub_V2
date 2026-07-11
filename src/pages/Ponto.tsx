@@ -25,11 +25,16 @@ import { useTimeAdjustments } from "@/hooks/ponto/useTimeAdjustments";
 import { PontoHistoryTable } from "@/components/ponto/PontoHistoryTable";
 import { AdjustmentsList } from "@/components/ponto/AdjustmentsList";
 import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
+import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
+import { useAuth } from "@/hooks/useAuth";
+import { ShieldCheck } from "lucide-react";
 
 const Ponto = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { status, lastEntry, handleAction, entries, loading: loadingEntries } = usePonto();
   const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
+  const { hasRole } = useAuth();
+  const canReview = hasRole("admin") || hasRole("gestor");
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -79,6 +84,11 @@ const Ponto = () => {
               <TabsTrigger value="adjustments" className="gap-2">
                 <AlertCircle className="w-4 h-4" /> Ajustes
               </TabsTrigger>
+              {canReview && (
+                <TabsTrigger value="manager" className="gap-2">
+                  <ShieldCheck className="w-4 h-4" /> Aprovações
+                </TabsTrigger>
+              )}
               <TabsTrigger value="settings" className="gap-2">
                 <SettingsIcon className="w-4 h-4" /> Configurações
               </TabsTrigger>
@@ -288,6 +298,14 @@ const Ponto = () => {
                 </Card>
              </div>
           </TabsContent>
+
+          {canReview && (
+            <TabsContent value="manager">
+              <ManagerAdjustmentsQueue />
+            </TabsContent>
+          )}
+
+
 
           <TabsContent value="settings">
              <Card>

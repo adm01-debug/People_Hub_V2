@@ -24,6 +24,17 @@ export function adjustmentTypeLabel(type: string): string {
   return (TYPE_LABELS as Record<string, string>)[type] ?? type;
 }
 
+export interface ReviewAdjustmentInput {
+  id: string;
+  status: "approved" | "rejected";
+  review_notes?: string | null;
+}
+
+export interface ManagerAdjustment extends TimeAdjustment {
+  requester_name: string | null;
+  requester_email: string | null;
+}
+
 export function useTimeAdjustments() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -75,5 +86,78 @@ export function useTimeAdjustments() {
     error: query.error,
     createAdjustment: create.mutateAsync,
     isCreating: create.isPending,
+  };
+}
+
+/**
+ * Hook para gestores/admins: lista todos os ajustes visíveis pela RLS
+ * ("Managers can view and review adjustments") e permite aprovar/rejeitar.
+ * A própria política RLS já filtra por manager_id = auth.uid() OU admin,
+ * então basta selecionar sem filtro adicional.
+ */
+export function useManagerAdjustments(statusFilter: "pending" | "approved" | "rejected" | "all" = "pending") {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const query = useQuery<ManagerAdjustment[]>({
+    queryKey: ["time_adjustments:manager", user?.id, statusFilter],
+    queryFn: async () => {
+      if (!user) return [];
+      let q = supabase
+        .from("time_adjustments")
+        .select("*")
+        .neq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (statusFilter !== "all") q = q.eq("status", statusFilter);
+      const { data, error } = await q;
+      if (error) throw error;
+      const rows = (data ?? []) as TimeAdjustment[];
+      if (rows.length === 0) return [];
+      const userIds = Array.from(new Set(rows.map((r) => r.user_id)));
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("id,full_name,email")
+        .in("id", userIds);
+      const byId = new Map((profs ?? []).map((p) => [p.id, p]));
+      return rows.map((row) => ({
+        ...row,
+        requester_name: byId.get(row.user_id)?.full_name ?? null,
+        requester_email: byId.get(row.user_id)?.email ?? null,
+      }));
+    },
+    enabled: !!user,
+    staleTime: 15_000,
+  });
+
+  const review = useMutation({
+    mutationFn: async (input: ReviewAdjustmentInput) => {
+      if (!user) throw new Error("not authenticated");
+      const { data, error } = await supabase
+        .from("time_adjustments")
+        .update({
+          status: input.status,
+          reviewed_by: user.id,
+          reviewed_at: new Date().toISOString(),
+          review_notes: input.review_notes ?? null,
+        })
+        .eq("id", input.id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data as TimeAdjustment;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["time_adjustments:manager"] });
+    },
+  });
+
+  return {
+    queue: query.data ?? [],
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
+    reviewAdjustment: review.mutateAsync,
+    isReviewing: review.isPending,
   };
 }

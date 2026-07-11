@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-07-11T15:32:23.216Z",
+  "generatedAt": "2026-07-11T15:36:30.483Z",
   "summary": {
     "totalRoutes": 22,
-    "covered": 18,
-    "ok": 18,
+    "covered": 22,
+    "ok": 22,
     "mountFailed": 0,
     "withWarnings": 0,
-    "notCovered": 4,
+    "notCovered": 0,
     "vitestJsonFound": true
   },
   "routes": [
@@ -94,11 +94,11 @@
     {
       "path": "/treinamentos/visao-geral",
       "component": "TreinamentosVisaoGeral",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/treinamentos/*",
@@ -148,11 +148,11 @@
     {
       "path": "/notificacoes/historico",
       "component": "NotificacoesHistorico",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/configuracoes/favoritos",
@@ -166,11 +166,11 @@
     {
       "path": "/plano-carreira",
       "component": "PlanoCarreira",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/realtime-status",
@@ -202,11 +202,11 @@
     {
       "path": "/ponto",
       "component": "Ponto",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     }
   ]
 }
