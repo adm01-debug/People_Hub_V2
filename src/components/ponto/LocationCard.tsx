@@ -1,23 +1,42 @@
-import { MapPin, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { MapPin, CheckCircle2, AlertCircle, Loader2, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGeolocation, type UseGeolocationResult } from "@/hooks/useGeolocation";
+import { useAuth } from "@/hooks/useAuth";
+import { usePerimeterConfig } from "@/hooks/ponto/usePerimeterConfig";
+import { evaluatePerimeter } from "@/lib/ponto/perimeter";
 
 interface LocationCardProps {
   /** Estado de geolocalização compartilhado. Se omitido, o card usa seu próprio hook. */
   geo?: UseGeolocationResult;
 }
 
+function formatDistance(m: number): string {
+  if (m < 1000) return `${Math.round(m)}m`;
+  return `${(m / 1000).toFixed(2)}km`;
+}
+
 /**
- * Card de localização em tempo real. Mostra coords + precisão quando permitido,
- * ou um call-to-action para o usuário conceder acesso.
+ * Card de localização em tempo real. Mostra coords + precisão + status
+ * de geofencing (dentro/fora do perímetro configurado em time_configurations).
  */
 export function LocationCard({ geo }: LocationCardProps = {}) {
   const internal = useGeolocation(!geo);
   const { status, position, errorMessage, request } = geo ?? internal;
+  const { user } = useAuth();
+  const { config } = usePerimeterConfig(user?.id);
 
   const isReady = status === "granted" && position !== null;
   const isBusy = status === "requesting";
+
+  const perimeter = evaluatePerimeter({
+    position: position ?? null,
+    office:
+      config?.officeLatitude != null && config?.officeLongitude != null
+        ? { latitude: config.officeLatitude, longitude: config.officeLongitude }
+        : null,
+    radiusMeters: config?.radiusMeters ?? null,
+  });
 
   return (
     <div className="w-full bg-muted/40 rounded-xl p-4 border border-border/50 flex items-center justify-between gap-3">
@@ -41,6 +60,9 @@ export function LocationCard({ geo }: LocationCardProps = {}) {
               {position.latitude.toFixed(5)}, {position.longitude.toFixed(5)}
               <span className="ml-1 text-xs text-muted-foreground font-normal">
                 ±{Math.round(position.accuracy)}m
+                {perimeter.distanceMeters !== null && (
+                  <> · {formatDistance(perimeter.distanceMeters)} da sede</>
+                )}
               </span>
             </p>
           ) : isBusy ? (
@@ -53,12 +75,28 @@ export function LocationCard({ geo }: LocationCardProps = {}) {
         </div>
       </div>
       {isReady ? (
-        <Badge
-          variant="outline"
-          className="bg-green-500/10 text-green-600 border-green-500/20 gap-1 shrink-0"
-        >
-          <CheckCircle2 className="w-3 h-3" /> Ativa
-        </Badge>
+        perimeter.status === "inside" ? (
+          <Badge
+            variant="outline"
+            className="bg-green-500/10 text-green-600 border-green-500/20 gap-1 shrink-0"
+          >
+            <CheckCircle2 className="w-3 h-3" /> Em Perímetro
+          </Badge>
+        ) : perimeter.status === "outside" ? (
+          <Badge
+            variant="outline"
+            className="bg-amber-500/10 text-amber-600 border-amber-500/20 gap-1 shrink-0"
+          >
+            <ShieldAlert className="w-3 h-3" /> Fora da Sede
+          </Badge>
+        ) : (
+          <Badge
+            variant="outline"
+            className="bg-green-500/10 text-green-600 border-green-500/20 gap-1 shrink-0"
+          >
+            <CheckCircle2 className="w-3 h-3" /> Ativa
+          </Badge>
+        )
       ) : (
         <Button
           size="sm"
