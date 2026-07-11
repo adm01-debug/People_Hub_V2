@@ -299,6 +299,14 @@ const Ponto = () => {
              </div>
           </TabsContent>
 
+          {canReview && (
+            <TabsContent value="manager">
+              <ManagerAdjustmentsQueue />
+            </TabsContent>
+          )}
+
+
+
           <TabsContent value="settings">
              <Card>
                 <CardHeader>
