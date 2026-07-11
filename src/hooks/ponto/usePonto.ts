@@ -90,15 +90,29 @@ export function usePonto() {
   const status = useMemo<PontoStatus>(() => deriveStatusFromEntries(entries), [entries]);
 
   const handleAction = useCallback(
-    async (type: PontoActionType) => {
+    async (
+      type: PontoActionType,
+      location?: { latitude: number; longitude: number; accuracy: number } | null,
+    ) => {
       if (!user) return;
       try {
+        const device_info =
+          typeof navigator !== "undefined"
+            ? {
+                user_agent: navigator.userAgent,
+                platform: navigator.platform,
+                accuracy_m: location?.accuracy ?? null,
+              }
+            : null;
         const { error } = await supabase
           .from("time_entries")
           .insert({
             user_id: user.id,
             type,
             entry_at: new Date().toISOString(),
+            location_latitude: location?.latitude ?? null,
+            location_longitude: location?.longitude ?? null,
+            device_info,
           });
 
         if (error) throw error;

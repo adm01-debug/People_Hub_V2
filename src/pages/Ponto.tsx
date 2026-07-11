@@ -28,6 +28,7 @@ import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
+import { useGeolocation } from "@/hooks/useGeolocation";
 
 const EVENT_META = {
   check_in: { label: "Entrada", icon: LogIn, color: "text-green-500" },
@@ -48,6 +49,15 @@ function fmtHM(min: number): string {
 const Ponto = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { status, lastEntry, handleAction, entries, loading: loadingEntries } = usePonto();
+  const geo = useGeolocation(true);
+  const geoPayload =
+    geo.status === "granted" && geo.position
+      ? {
+          latitude: geo.position.latitude,
+          longitude: geo.position.longitude,
+          accuracy: geo.position.accuracy,
+        }
+      : null;
   const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
   const { hasRole } = useAuth();
   const canReview = hasRole("admin") || hasRole("gestor");
@@ -154,7 +164,7 @@ const Ponto = () => {
                         <Button 
                           size="lg" 
                           className="col-span-2 h-24 text-xl font-bold rounded-2xl shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                          onClick={() => handleAction("check_in")}
+                          onClick={() => handleAction("check_in", geoPayload)}
                         >
                           <LogIn className="w-6 h-6 mr-3" /> Registrar Entrada
                         </Button>
@@ -164,7 +174,7 @@ const Ponto = () => {
                             variant="secondary" 
                             size="lg" 
                             className="h-24 text-lg font-bold rounded-2xl border-2 border-primary/10 hover:bg-primary/5 transition-all"
-                            onClick={() => handleAction("break_start")}
+                            onClick={() => handleAction("break_start", geoPayload)}
                           >
                             <Coffee className="w-6 h-6 mr-3" /> Pausa
                           </Button>
@@ -172,7 +182,7 @@ const Ponto = () => {
                             variant="destructive" 
                             size="lg" 
                             className="h-24 text-lg font-bold rounded-2xl shadow-lg shadow-destructive/20 transition-all hover:scale-[1.02]"
-                            onClick={() => handleAction("check_out")}
+                            onClick={() => handleAction("check_out", geoPayload)}
                           >
                             <LogOut className="w-6 h-6 mr-3" /> Finalizar
                           </Button>
@@ -181,14 +191,14 @@ const Ponto = () => {
                         <Button 
                           size="lg" 
                           className="col-span-2 h-24 text-xl font-bold rounded-2xl shadow-lg shadow-primary/25 transition-all"
-                          onClick={() => handleAction("break_end")}
+                          onClick={() => handleAction("break_end", geoPayload)}
                         >
                           <Timer className="w-6 h-6 mr-3" /> Retornar ao Trabalho
                         </Button>
                       )}
                     </div>
 
-                    <LocationCard />
+                    <LocationCard geo={geo} />
 
                   </div>
                 </CardContent>
