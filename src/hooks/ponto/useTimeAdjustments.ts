@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { createNotification } from "@/hooks/useNotifications";
+import { logger } from "@/lib/logger";
 import type { Database } from "@/integrations/supabase/types";
 
 export type TimeAdjustment = Database["public"]["Tables"]["time_adjustments"]["Row"];
@@ -145,10 +147,54 @@ export function useManagerAdjustments(statusFilter: "pending" | "approved" | "re
         .select()
         .single();
       if (error) throw error;
-      return data as TimeAdjustment;
+      const updated = data as TimeAdjustment;
+
+      // Ao aprovar: aplica o ajuste criando o registro em time_entries.
+      // Falha aqui não deve reverter a decisão do gestor — apenas logamos
+      // para diagnóstico e permitimos reprocessamento manual futuro.
+      if (input.status === "approved") {
+        const { error: applyError } = await supabase.from("time_entries").insert({
+          user_id: updated.user_id,
+          type: updated.requested_type,
+          entry_at: updated.requested_at,
+        });
+        if (applyError) {
+          logger.warn("Falha ao aplicar ajuste aprovado em time_entries", {
+            adjustmentId: updated.id,
+            error: applyError.message,
+          });
+        }
+      }
+
+      // Notifica o colaborador sobre a decisão (via RPC notify_user).
+      try {
+        await createNotification({
+          userId: updated.user_id,
+          type: "system",
+          title:
+            input.status === "approved"
+              ? "Seu ajuste de ponto foi aprovado"
+              : "Seu ajuste de ponto foi rejeitado",
+          message:
+            input.review_notes?.trim() ||
+            (input.status === "approved"
+              ? "A marcação solicitada foi registrada no seu histórico."
+              : "Verifique a solicitação e converse com seu gestor se necessário."),
+          link: "/ponto",
+          silent: true,
+        });
+      } catch (notifyError) {
+        logger.warn("Falha ao notificar colaborador sobre decisão de ajuste", {
+          adjustmentId: updated.id,
+          error: notifyError instanceof Error ? notifyError.message : String(notifyError),
+        });
+      }
+
+      return updated;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["time_adjustments:manager"] });
+      queryClient.invalidateQueries({ queryKey: ["time_adjustments"] });
     },
   });
 
