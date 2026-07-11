@@ -1,14 +1,20 @@
 import { MapPin, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useGeolocation } from "@/hooks/useGeolocation";
+import { useGeolocation, type UseGeolocationResult } from "@/hooks/useGeolocation";
+
+interface LocationCardProps {
+  /** Estado de geolocalização compartilhado. Se omitido, o card usa seu próprio hook. */
+  geo?: UseGeolocationResult;
+}
 
 /**
  * Card de localização em tempo real. Mostra coords + precisão quando permitido,
  * ou um call-to-action para o usuário conceder acesso.
  */
-export function LocationCard() {
-  const { status, position, errorMessage, request } = useGeolocation(true);
+export function LocationCard({ geo }: LocationCardProps = {}) {
+  const internal = useGeolocation(!geo);
+  const { status, position, errorMessage, request } = geo ?? internal;
 
   const isReady = status === "granted" && position !== null;
   const isBusy = status === "requesting";
