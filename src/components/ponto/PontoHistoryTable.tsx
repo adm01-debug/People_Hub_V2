@@ -5,13 +5,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Calendar, Filter, Download } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
+import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
 
 
 interface Props {
   entries: TimeEntry[];
   loading: boolean;
+  adjustments?: TimeAdjustment[];
 }
+
+type AdjustmentSummary = { pending: number; approved: number; rejected: number };
+
 
 type PerimeterStatus = "inside" | "outside" | "unknown";
 type PerimeterFilter = "all" | PerimeterStatus;
