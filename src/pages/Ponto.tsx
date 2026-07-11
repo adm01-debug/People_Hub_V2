@@ -107,7 +107,10 @@ const Ponto = () => {
       });
       return;
     }
-    await handleAction(type, payload);
+    await handleAction(type, payload, {
+      status: perimeter.status,
+      distanceMeters: perimeter.distanceMeters,
+    });
   };
 
   const workedMin = todaysWorkedMinutes(entries, currentTime);
