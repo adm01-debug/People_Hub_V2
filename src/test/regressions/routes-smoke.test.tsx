@@ -21,6 +21,10 @@ import { Configuracoes } from "@/pages/Configuracoes";
 import Notificacoes from "@/pages/Notificacoes";
 import Agenda from "@/pages/Agenda";
 import RelatorioDesenvolvimento from "@/pages/RelatorioDesenvolvimento";
+import PinnedSearches from "@/pages/PinnedSearches";
+import { Status } from "@/pages/Status";
+import AjudaRealtime from "@/pages/AjudaRealtime";
+import DemoFeedbackAnnounce from "@/pages/DemoFeedbackAnnounce";
 
 /**
  * Smoke test: monta cada uma das 10 rotas protegidas e falha se qualquer uma
