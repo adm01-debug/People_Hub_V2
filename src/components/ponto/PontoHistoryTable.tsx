@@ -380,23 +380,28 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
                     {(() => {
                       const adj = adjustmentsByDay.get(row.dateKey);
                       if (!adj) return <span className="text-xs text-muted-foreground">—</span>;
+                      const chip = (
+                        status: "pending" | "approved" | "rejected",
+                        label: string,
+                        cls: string,
+                        count: number,
+                      ) => (
+                        <button
+                          type="button"
+                          onClick={() => setAdjFilter(status)}
+                          aria-label={`Filtrar por ${label.toLowerCase()}`}
+                          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                        >
+                          <Badge variant="secondary" className={`${cls} cursor-pointer hover:opacity-80 transition`}>
+                            {count} {label}{count > 1 ? "s" : ""}
+                          </Badge>
+                        </button>
+                      );
                       return (
                         <div className="flex flex-wrap gap-1">
-                          {adj.pending > 0 && (
-                            <Badge variant="secondary" className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30">
-                              {adj.pending} pendente{adj.pending > 1 ? "s" : ""}
-                            </Badge>
-                          )}
-                          {adj.approved > 0 && (
-                            <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
-                              {adj.approved} aprovado{adj.approved > 1 ? "s" : ""}
-                            </Badge>
-                          )}
-                          {adj.rejected > 0 && (
-                            <Badge variant="secondary" className="bg-destructive/15 text-destructive border-destructive/30">
-                              {adj.rejected} rejeitado{adj.rejected > 1 ? "s" : ""}
-                            </Badge>
-                          )}
+                          {adj.pending > 0 && chip("pending", "pendente", "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30", adj.pending)}
+                          {adj.approved > 0 && chip("approved", "aprovado", "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30", adj.approved)}
+                          {adj.rejected > 0 && chip("rejected", "rejeitado", "bg-destructive/15 text-destructive border-destructive/30", adj.rejected)}
                         </div>
                       );
                     })()}
