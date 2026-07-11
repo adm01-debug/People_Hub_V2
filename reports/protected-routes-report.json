@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-04-23T11:59:08.683Z",
+  "generatedAt": "2026-07-11T15:32:23.216Z",
   "summary": {
-    "totalRoutes": 19,
-    "covered": 13,
-    "ok": 13,
+    "totalRoutes": 22,
+    "covered": 18,
+    "ok": 18,
     "mountFailed": 0,
     "withWarnings": 0,
-    "notCovered": 6,
+    "notCovered": 4,
     "vitestJsonFound": true
   },
   "routes": [
@@ -58,11 +58,11 @@
     {
       "path": "/pdi/employee/:employeeId",
       "component": "PDIEmployee",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/one-on-one/*",
@@ -90,6 +90,15 @@
       "noConsoleError": true,
       "noRoutingWarn": true,
       "status": "ok"
+    },
+    {
+      "path": "/treinamentos/visao-geral",
+      "component": "TreinamentosVisaoGeral",
+      "tested": false,
+      "mounted": null,
+      "noConsoleError": null,
+      "noRoutingWarn": null,
+      "status": "not-covered"
     },
     {
       "path": "/treinamentos/*",
@@ -137,8 +146,8 @@
       "status": "ok"
     },
     {
-      "path": "/configuracoes/favoritos",
-      "component": "PinnedSearches",
+      "path": "/notificacoes/historico",
+      "component": "NotificacoesHistorico",
       "tested": false,
       "mounted": null,
       "noConsoleError": null,
@@ -146,8 +155,17 @@
       "status": "not-covered"
     },
     {
-      "path": "/status",
-      "component": "Status",
+      "path": "/configuracoes/favoritos",
+      "component": "PinnedSearches",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/plano-carreira",
+      "component": "PlanoCarreira",
       "tested": false,
       "mounted": null,
       "noConsoleError": null,
@@ -157,24 +175,33 @@
     {
       "path": "/realtime-status",
       "component": "Status",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/ajuda/realtime",
       "component": "AjudaRealtime",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/demo/feedback-announce",
       "component": "DemoFeedbackAnnounce",
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
+    },
+    {
+      "path": "/ponto",
+      "component": "Ponto",
       "tested": false,
       "mounted": null,
       "noConsoleError": null,

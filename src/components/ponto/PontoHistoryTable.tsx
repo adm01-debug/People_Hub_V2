@@ -1,0 +1,144 @@
+import { useMemo } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Calendar } from "lucide-react";
+import type { TimeEntry } from "@/hooks/ponto/usePonto";
+
+interface Props {
+  entries: TimeEntry[];
+  loading: boolean;
+}
+
+interface DayRow {
+  dateKey: string;
+  dateLabel: string;
+  check_in?: string;
+  break_start?: string;
+  break_end?: string;
+  check_out?: string;
+  totalMinutes: number;
+}
+
+function fmtTime(iso: string | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function fmtDuration(minutes: number): string {
+  if (minutes <= 0) return "—";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}h`;
+}
+
+/**
+ * Agrupa entries por dia local e reduz a colunas: entrada / pausa / retorno / saída.
+ * Total de horas = (out - in) - (break_end - break_start), clamp em zero.
+ * Retorna DIAS em ordem decrescente (mais recente primeiro).
+ */
+function aggregateByDay(entries: TimeEntry[]): DayRow[] {
+  const byDay = new Map<string, DayRow>();
+  for (const e of entries) {
+    const d = new Date(e.entry_at);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+      d.getDate(),
+    ).padStart(2, "0")}`;
+    let row = byDay.get(key);
+    if (!row) {
+      row = {
+        dateKey: key,
+        dateLabel: d.toLocaleDateString("pt-BR"),
+        totalMinutes: 0,
+      };
+      byDay.set(key, row);
+    }
+    // Preserva o PRIMEIRO evento do dia para check_in/break_start e o ÚLTIMO para break_end/check_out.
+    switch (e.type) {
+      case "check_in":
+        if (!row.check_in || new Date(e.entry_at) < new Date(row.check_in)) row.check_in = e.entry_at;
+        break;
+      case "break_start":
+        if (!row.break_start || new Date(e.entry_at) < new Date(row.break_start))
+          row.break_start = e.entry_at;
+        break;
+      case "break_end":
+        if (!row.break_end || new Date(e.entry_at) > new Date(row.break_end))
+          row.break_end = e.entry_at;
+        break;
+      case "check_out":
+        if (!row.check_out || new Date(e.entry_at) > new Date(row.check_out))
+          row.check_out = e.entry_at;
+        break;
+    }
+  }
+  for (const row of byDay.values()) {
+    if (row.check_in && row.check_out) {
+      const worked = new Date(row.check_out).getTime() - new Date(row.check_in).getTime();
+      let breakMs = 0;
+      if (row.break_start && row.break_end) {
+        breakMs = Math.max(0, new Date(row.break_end).getTime() - new Date(row.break_start).getTime());
+      }
+      row.totalMinutes = Math.max(0, Math.floor((worked - breakMs) / 60000));
+    }
+  }
+  return Array.from(byDay.values()).sort((a, b) => (a.dateKey < b.dateKey ? 1 : -1));
+}
+
+export function PontoHistoryTable({ entries, loading }: Props) {
+  const rows = useMemo(() => aggregateByDay(entries), [entries]);
+
+  if (loading) {
+    return (
+      <div className="space-y-2" aria-busy="true" aria-live="polite">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-12 w-full" />
+        ))}
+      </div>
+    );
+  }
+
+  if (rows.length === 0) {
+    return (
+      <EmptyState
+        icon={Calendar}
+        title="Nenhum registro ainda"
+        description="Assim que você bater o ponto, o histórico dos últimos dias aparecerá aqui."
+      />
+    );
+  }
+
+  return (
+    <div className="rounded-xl border overflow-hidden">
+      <table className="w-full text-sm">
+        <thead className="bg-muted/50 border-b">
+          <tr>
+            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Data</th>
+            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Entrada</th>
+            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Intervalo</th>
+            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Retorno</th>
+            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
+            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {rows.map((row) => (
+            <tr key={row.dateKey} className="hover:bg-muted/30 transition-colors">
+              <td className="px-4 py-4 font-medium">{row.dateLabel}</td>
+              <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.check_in)}</td>
+              <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.break_start)}</td>
+              <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.break_end)}</td>
+              <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.check_out)}</td>
+              <td className="px-4 py-4">
+                <Badge variant="secondary" className="font-mono">
+                  {fmtDuration(row.totalMinutes)}
+                </Badge>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

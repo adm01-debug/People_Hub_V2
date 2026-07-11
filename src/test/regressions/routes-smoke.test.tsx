@@ -21,6 +21,10 @@ import { Configuracoes } from "@/pages/Configuracoes";
 import Notificacoes from "@/pages/Notificacoes";
 import Agenda from "@/pages/Agenda";
 import RelatorioDesenvolvimento from "@/pages/RelatorioDesenvolvimento";
+import PinnedSearches from "@/pages/PinnedSearches";
+import { Status } from "@/pages/Status";
+import AjudaRealtime from "@/pages/AjudaRealtime";
+import DemoFeedbackAnnounce from "@/pages/DemoFeedbackAnnounce";
 
 /**
  * Smoke test: monta cada uma das 10 rotas protegidas e falha se qualquer uma
@@ -70,12 +74,17 @@ const routes: Array<[string, React.ComponentType]> = [
   ["OneOnOne", OneOnOne],
   ["Avaliacao", Avaliacao],
   ["PDI", PDI],
+  ["PDIEmployee", PDIEmployee],
   ["Clima", Clima],
   ["Treinamentos", Treinamentos],
   ["Configuracoes", Configuracoes],
   ["Notificacoes", Notificacoes],
   ["Agenda", Agenda],
   ["RelatorioDesenvolvimento", RelatorioDesenvolvimento],
+  ["PinnedSearches", PinnedSearches],
+  ["Status", Status],
+  ["AjudaRealtime", AjudaRealtime],
+  ["DemoFeedbackAnnounce", DemoFeedbackAnnounce],
 ];
 
 describe.each(routes)("smoke: rota %s", (name, Page) => {

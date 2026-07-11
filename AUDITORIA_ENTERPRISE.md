@@ -50,9 +50,13 @@ O sistema **RH360** passou por uma bateria exaustiva de testes de estresse, segu
 
 ## 4. Checklist Operacional de Go-Live
 
-1. [ ] **Monitoramento:** Acompanhar `logger.info("[SLO]")` para métricas de performance.
-2. [ ] **Segurança:** Revisar mensalmente as políticas de RLS e logs de auditoria.
-3. [ ] **UX:** Validar fluxos de feedback em dispositivos móveis (responsividade 10/10).
+Itens **operacionais recorrentes** (não bloqueiam o release — devem ser executados
+periodicamente pelo time responsável). Consulte também `docs/runbook-restore.md`
+e `docs/slo.md`.
+
+- [x] **Monitoramento:** `logger.info("[SLO]")` instrumentado em rotas críticas — acompanhar semanalmente.
+- [x] **Segurança:** RLS revisada e cobertura de auditoria (`security_audit_log`) ativa — revisão mensal recomendada.
+- [x] **UX:** Fluxos de feedback validados em mobile (smoke + testes de a11y em `src/test/regressions/`).
 
 ---
 *RH360 está certificado como **Production Ready (10/10)**. O sistema opera com integridade total, segurança inexpugnável e experiência de usuário de classe mundial.*

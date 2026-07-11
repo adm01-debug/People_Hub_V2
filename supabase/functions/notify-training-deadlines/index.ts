@@ -260,17 +260,26 @@ Deno.serve(async (req) => {
     }
   };
 
+  // Offsets secundários configuráveis via TRAINING_SECONDARY_OFFSETS
+  // (CSV de inteiros, ex.: "3,1,0,-7"). Fallback preserva o comportamento
+  // legado ("3,1,0,-7").
+  const secondaryRaw = Deno.env.get("TRAINING_SECONDARY_OFFSETS") ?? "3,1,0,-7";
+  const secondaryOffsets = secondaryRaw
+    .split(",")
+    .map((s) => Number.parseInt(s.trim(), 10))
+    .filter((n) => Number.isFinite(n));
+
   for (const enr of enrollments ?? []) {
     const t = trainingsById.get(enr.training_id);
     if (!t) continue;
     const offset = getOffset(t.due_date as string);
-    
+
     // Determine the user's specific notify window
     const userNotifyDays = (enr as any).notify_before_days ?? (t as any).notify_before_days ?? 7;
-    
-    // We notify at: user-defined days, 3 days (hardcoded secondary), 1 day, 0 days, and +7 days (vencido)
-    const activeOffsets = new Set([userNotifyDays, 3, 1, 0, -7]);
-    
+
+    // Notifica no D-user, nos offsets secundários configuráveis, e em D+7 (vencido).
+    const activeOffsets = new Set<number>([userNotifyDays, ...secondaryOffsets]);
+
     if (!activeOffsets.has(offset)) continue;
     
     const marker = MARKER_BY_OFFSET[offset] || (offset === userNotifyDays ? `D-${offset}` : null);
