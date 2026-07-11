@@ -63,8 +63,54 @@ const Ponto = () => {
         }
       : null;
   const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
-  const { hasRole } = useAuth();
+  const { user, hasRole } = useAuth();
   const canReview = hasRole("admin") || hasRole("gestor");
+  const { config: perimeterConfig } = usePerimeterConfig(user?.id);
+
+  const perimeter = evaluatePerimeter({
+    position: geo.position ?? null,
+    office:
+      perimeterConfig?.officeLatitude != null && perimeterConfig?.officeLongitude != null
+        ? {
+            latitude: perimeterConfig.officeLatitude,
+            longitude: perimeterConfig.officeLongitude,
+          }
+        : null,
+    radiusMeters: perimeterConfig?.radiusMeters ?? null,
+  });
+
+  /**
+   * Guarda o ponto quando a política exige geolocalização. Bloqueia o INSERT
+   * se: (a) require_location=true e sem sinal GPS, ou (b) usuário claramente
+   * fora do perímetro. `unknown` (sem sede configurada) NÃO bloqueia — deixa
+   * o admin configurar depois sem travar o time.
+   */
+  const guardedHandleAction = async (
+    type: PontoActionType,
+    payload: typeof geoPayload,
+  ) => {
+    const requiresLocation = perimeterConfig?.requireLocation ?? false;
+    if (requiresLocation && !payload) {
+      toast({
+        title: "Localização obrigatória",
+        description: "Ative o GPS para registrar seu ponto.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (requiresLocation && perimeter.status === "outside") {
+      toast({
+        title: "Fora do perímetro da sede",
+        description:
+          perimeter.distanceMeters != null
+            ? `Você está a ${Math.round(perimeter.distanceMeters)}m da sede. Aproxime-se ou solicite ajuste.`
+            : "Aproxime-se da sede para registrar o ponto.",
+        variant: "destructive",
+      });
+      return;
+    }
+    await handleAction(type, payload);
+  };
 
   const workedMin = todaysWorkedMinutes(entries, currentTime);
   const remainingMin = Math.max(0, DAILY_TARGET_MIN - workedMin);
