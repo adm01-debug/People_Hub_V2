@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-07-11T15:31:55.407Z",
+  "generatedAt": "2026-07-11T15:32:23.216Z",
   "summary": {
     "totalRoutes": 22,
-    "covered": 13,
-    "ok": 13,
+    "covered": 18,
+    "ok": 18,
     "mountFailed": 0,
     "withWarnings": 0,
-    "notCovered": 9,
+    "notCovered": 4,
     "vitestJsonFound": true
   },
   "routes": [
@@ -58,11 +58,11 @@
     {
       "path": "/pdi/employee/:employeeId",
       "component": "PDIEmployee",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/one-on-one/*",
@@ -157,11 +157,11 @@
     {
       "path": "/configuracoes/favoritos",
       "component": "PinnedSearches",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/plano-carreira",
@@ -175,29 +175,29 @@
     {
       "path": "/realtime-status",
       "component": "Status",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/ajuda/realtime",
       "component": "AjudaRealtime",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/demo/feedback-announce",
       "component": "DemoFeedbackAnnounce",
-      "tested": false,
-      "mounted": null,
-      "noConsoleError": null,
-      "noRoutingWarn": null,
-      "status": "not-covered"
+      "tested": true,
+      "mounted": true,
+      "noConsoleError": true,
+      "noRoutingWarn": true,
+      "status": "ok"
     },
     {
       "path": "/ponto",
