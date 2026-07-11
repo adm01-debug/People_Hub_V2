@@ -89,22 +89,19 @@ const Ponto = () => {
     type: PontoActionType,
     payload: typeof geoPayload,
   ) => {
-    const requiresLocation = perimeterConfig?.requireLocation ?? false;
-    if (requiresLocation && !payload) {
+    const guard = evaluatePontoGuard({
+      requireLocation: perimeterConfig?.requireLocation ?? false,
+      hasGpsSignal: payload !== null,
+      perimeter: perimeter.status,
+      distanceMeters: perimeter.distanceMeters,
+    });
+    if (!guard.ok) {
       toast({
-        title: "Localização obrigatória",
-        description: "Ative o GPS para registrar seu ponto.",
-        variant: "destructive",
-      });
-      return;
-    }
-    if (requiresLocation && perimeter.status === "outside") {
-      toast({
-        title: "Fora do perímetro da sede",
-        description:
-          perimeter.distanceMeters != null
-            ? `Você está a ${Math.round(perimeter.distanceMeters)}m da sede. Aproxime-se ou solicite ajuste.`
-            : "Aproxime-se da sede para registrar o ponto.",
+        title:
+          guard.reason === "missing_location"
+            ? "Localização obrigatória"
+            : "Fora do perímetro da sede",
+        description: guard.message,
         variant: "destructive",
       });
       return;
