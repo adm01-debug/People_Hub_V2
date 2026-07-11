@@ -28,6 +28,7 @@ import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
+import { useGeolocation } from "@/hooks/useGeolocation";
 
 const EVENT_META = {
   check_in: { label: "Entrada", icon: LogIn, color: "text-green-500" },
