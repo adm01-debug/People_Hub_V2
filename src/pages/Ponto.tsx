@@ -254,49 +254,11 @@ const Ponto = () => {
           <TabsContent value="history">
              <Card>
                 <CardHeader>
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <CardTitle>Histórico Detalhado</CardTitle>
-                      <CardDescription>Acompanhe seus registros nos últimos 30 dias</CardDescription>
-                    </div>
-                    <Button variant="outline" className="gap-2">
-                      <Calendar className="w-4 h-4" /> Selecionar Mês
-                    </Button>
-                  </div>
+                  <CardTitle>Histórico Detalhado</CardTitle>
+                  <CardDescription>Acompanhe seus registros mais recentes agrupados por dia.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                   <div className="rounded-xl border overflow-hidden">
-                      <table className="w-full text-sm">
-                        <thead className="bg-muted/50 border-b">
-                          <tr>
-                            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Data</th>
-                            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Entrada</th>
-                            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Intervalo</th>
-                            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Retorno</th>
-                            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
-                            <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
-                            <th className="px-4 py-3 text-right font-bold uppercase tracking-wider text-xs">Ações</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y">
-                          {[...Array(5)].map((_, i) => (
-                            <tr key={i} className="hover:bg-muted/30 transition-colors">
-                              <td className="px-4 py-4 font-medium">2{i}/05/2026</td>
-                              <td className="px-4 py-4 font-mono text-muted-foreground">08:00</td>
-                              <td className="px-4 py-4 font-mono text-muted-foreground">12:00</td>
-                              <td className="px-4 py-4 font-mono text-muted-foreground">13:00</td>
-                              <td className="px-4 py-4 font-mono text-muted-foreground">17:00</td>
-                              <td className="px-4 py-4">
-                                <Badge variant="secondary" className="font-mono">08:00h</Badge>
-                              </td>
-                              <td className="px-4 py-4 text-right">
-                                <Button variant="ghost" size="sm">Detalhes</Button>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                   </div>
+                  <PontoHistoryTable entries={entries} loading={loadingEntries} />
                 </CardContent>
              </Card>
           </TabsContent>
@@ -312,19 +274,16 @@ const Ponto = () => {
                      <p className="text-sm text-muted-foreground bg-muted/30 p-4 rounded-lg border border-dashed">
                        Selecione o registro ou a data ausente para enviar uma justificativa ao seu gestor.
                      </p>
-                     <Button className="w-full">Nova Solicitação</Button>
+                     <NewAdjustmentDialog />
                   </CardContent>
                 </Card>
                 <Card>
                   <CardHeader>
-                    <CardTitle>Ajustes Pendentes</CardTitle>
-                    <CardDescription>Status das suas solicitações</CardDescription>
+                    <CardTitle>Minhas solicitações</CardTitle>
+                    <CardDescription>Status das suas solicitações de ajuste</CardDescription>
                   </CardHeader>
                   <CardContent>
-                     <div className="flex flex-col items-center justify-center py-8 text-center">
-                        <CheckCircle2 className="w-12 h-12 text-muted-foreground/30 mb-2" />
-                        <p className="text-sm font-medium text-muted-foreground">Nenhuma solicitação pendente.</p>
-                     </div>
+                    <AdjustmentsList adjustments={adjustments} isLoading={loadingAdjustments} />
                   </CardContent>
                 </Card>
              </div>
