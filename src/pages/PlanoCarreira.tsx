@@ -10,14 +10,34 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
+import type { Database } from "@/integrations/supabase/types";
+
+type CareerStep = Database["public"]["Tables"]["career_steps"]["Row"];
+
+interface CareerStepWithPath extends CareerStep {
+  path: { name: string } | null;
+}
+
+interface TimelineStep {
+  level: string;
+  status: "completed" | "current" | "next" | "future";
+  date: string;
+  current: boolean;
+}
+
+interface RequirementView {
+  name: string;
+  status: string;
+  description: string;
+}
 
 export function PlanoCarreira() {
   const { user } = useAuth();
-  const [steps, setSteps] = useState<any[]>([]);
-  const [requirements, setRequirements] = useState<any[]>([]);
+  const [steps, setSteps] = useState<TimelineStep[]>([]);
+  const [requirements, setRequirements] = useState<RequirementView[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentLevel, setCurrentLevel] = useState<any>(null);
-  const [nextLevel, setNextLevel] = useState<any>(null);
+  const [currentLevel, setCurrentLevel] = useState<CareerStepWithPath | null>(null);
+  const [nextLevel, setNextLevel] = useState<CareerStep | null>(null);
   const [trackName, setTrackName] = useState("Carregando...");
   const [progressId, setProgressId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -28,15 +48,16 @@ export function PlanoCarreira() {
       try {
         const { data: progress } = await supabase
           .from("user_career_progress")
-          .select("id, step_id, requirements_status, career_steps(path_id, order_index, level_name, salary_range_min, salary_range_max, evolution_tips, path:career_paths(name))")
+          .select("id, step_id, requirements_status, career_steps(path_id, order_index, level_name, salary_range_min, salary_range_max, evolution_tips, requirements, path:career_paths(name))")
           .eq("user_id", user.id)
           .maybeSingle();
 
-        if (progress) {
-          const pathId = (progress.career_steps as any).path_id;
-          const currentOrder = (progress.career_steps as any).order_index;
-          setCurrentLevel(progress.career_steps);
-          setTrackName((progress.career_steps as any).path.name);
+        if (progress && progress.career_steps) {
+          const stepRow = progress.career_steps as unknown as CareerStepWithPath;
+          const pathId = stepRow.path_id;
+          const currentOrder = stepRow.order_index;
+          setCurrentLevel(stepRow);
+          setTrackName(stepRow.path?.name ?? "Trilha");
           setProgressId(progress.id);
 
           const { data: allSteps } = await supabase
@@ -46,22 +67,22 @@ export function PlanoCarreira() {
             .order("order_index", { ascending: true });
 
           if (allSteps) {
-            setSteps(allSteps.map(s => ({
+            setSteps(allSteps.map((s): TimelineStep => ({
               level: s.level_name,
               status: s.order_index < currentOrder ? "completed" : s.order_index === currentOrder ? "current" : s.order_index === currentOrder + 1 ? "next" : "future",
               date: s.order_index <= currentOrder ? "Definido" : "-",
-              current: s.order_index === currentOrder
+              current: s.order_index === currentOrder,
             })));
 
-            const next = allSteps.find(s => s.order_index === currentOrder + 1);
+            const next = allSteps.find((s) => s.order_index === currentOrder + 1) ?? null;
             setNextLevel(next);
-            
+
             if (next && Array.isArray(next.requirements)) {
-              const statusMap = (progress.requirements_status as Record<string, string>) || {};
-              setRequirements((next.requirements as any[]).map((r: any) => ({
+              const statusMap = (progress.requirements_status as Record<string, string> | null) ?? {};
+              setRequirements((next.requirements as unknown[]).map((r): RequirementView => ({
                 name: String(r),
                 status: statusMap[String(r)] || "pending",
-                description: "Requisito para o próximo nível."
+                description: "Requisito para o próximo nível.",
               })));
             }
           }
