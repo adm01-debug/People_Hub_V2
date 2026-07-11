@@ -304,6 +304,28 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         </Button>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filtro por ajuste">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground mr-1">
+          <Filter className="w-3.5 h-3.5" /> Ajustes:
+        </span>
+        {(Object.keys(ADJ_FILTER_LABELS) as AdjustmentFilter[]).map((key) => (
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant={adjFilter === key ? "default" : "outline"}
+            onClick={() => setAdjFilter(key)}
+            aria-pressed={adjFilter === key}
+            className="h-7 px-3 text-xs"
+          >
+            {ADJ_FILTER_LABELS[key]}
+            <span className="ml-1.5 opacity-70 tabular-nums">({adjCounts[key]})</span>
+          </Button>
+        ))}
+      </div>
+
+
+
 
       {filteredRows.length === 0 ? (
         <EmptyState
