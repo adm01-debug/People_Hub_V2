@@ -376,7 +376,7 @@ const Ponto = () => {
                   <CardDescription>Acompanhe seus registros mais recentes agrupados por dia.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <PontoHistoryTable entries={entries} loading={loadingEntries} />
+                  <PontoHistoryTable entries={entries} loading={loadingEntries} adjustments={adjustments} />
                 </CardContent>
              </Card>
           </TabsContent>
