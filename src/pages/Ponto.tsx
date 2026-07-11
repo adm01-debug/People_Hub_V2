@@ -25,11 +25,16 @@ import { useTimeAdjustments } from "@/hooks/ponto/useTimeAdjustments";
 import { PontoHistoryTable } from "@/components/ponto/PontoHistoryTable";
 import { AdjustmentsList } from "@/components/ponto/AdjustmentsList";
 import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
+import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
+import { useAuth } from "@/hooks/useAuth";
+import { ShieldCheck } from "lucide-react";
 
 const Ponto = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { status, lastEntry, handleAction, entries, loading: loadingEntries } = usePonto();
   const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
+  const { hasRole } = useAuth();
+  const canReview = hasRole("admin") || hasRole("gestor");
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
