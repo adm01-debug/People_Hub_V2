@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Calendar, Filter, Download } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
+import { useViewPreferences } from "@/hooks/useViewPreferences";
+
 
 interface Props {
   entries: TimeEntry[];
