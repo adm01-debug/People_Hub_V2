@@ -691,6 +691,17 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
             {DATE_RANGE_LABELS[key]}
           </Button>
         ))}
+        {dateWindow && (
+          <span
+            className="text-[11px] text-muted-foreground tabular-nums"
+            aria-label="Intervalo aplicado a listagem, gráfico e comparativo"
+            title="Mesmo intervalo usado no drill-down, gráfico e delta vs período anterior"
+          >
+            {formatBR(dateWindow.currStartKey)} – {formatBR(dateWindow.currEndKey)}
+            {" · vs "}
+            {formatBR(dateWindow.prevStartKey)} – {formatBR(dateWindow.prevEndKey)}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground ml-auto mr-1">
           Por página:
         </span>
