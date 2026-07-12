@@ -31,6 +31,7 @@ import { MonthlyReportCard } from "@/components/ponto/MonthlyReportCard";
 import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap";
 import { HoursBankCard } from "@/components/ponto/HoursBankCard";
 import { AnalyticsCard } from "@/components/ponto/AnalyticsCard";
+import { AiInsightsCard } from "@/components/ponto/AiInsightsCard";
 import { CltComplianceCard } from "@/components/ponto/CltComplianceCard";
 import { ShiftConfigCard } from "@/components/ponto/ShiftConfigCard";
 import { HolidaysCard } from "@/components/ponto/HolidaysCard";
@@ -382,6 +383,7 @@ const Ponto = () => {
              <div className="space-y-8">
                <HoursBankCard entries={entries} />
                <AnalyticsCard entries={entries} />
+               <AiInsightsCard entries={entries} />
                <CltComplianceCard entries={entries} />
                <Card>
                   <CardHeader>
