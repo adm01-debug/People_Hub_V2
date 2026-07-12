@@ -299,12 +299,12 @@ export function useTrainingMutations() {
       if (id) {
         // If updating, we keep the original creator if it exists, otherwise set current user
         const { data: current } = await supabase.from("trainings").select("created_by").eq("id", id).single();
-        const updatePayload = { ...input };
+        const updatePayload: Database["public"]["Tables"]["trainings"]["Update"] = { ...input };
         if (current && !current.created_by) {
-          (updatePayload as any).created_by = user?.id;
+          updatePayload.created_by = user?.id;
         }
-        
-        const { error } = await supabase.from("trainings").update(updatePayload as any).eq("id", id);
+
+        const { error } = await supabase.from("trainings").update(updatePayload).eq("id", id);
         if (error) {
           toast.error("Erro: " + error.message);
           return false;
