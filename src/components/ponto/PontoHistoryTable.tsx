@@ -206,9 +206,11 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     adjustment?: AdjustmentFilter;
     sortKey?: SortKey;
     sortDir?: SortDir;
+    pageSize?: PageSize;
+    dateRange?: DateRange;
   }>(
     "ponto-history:filters",
-    { filter: "all", adjustment: "all", sortKey: "date", sortDir: "desc" },
+    { filter: "all", adjustment: "all", sortKey: "date", sortDir: "desc", pageSize: 30, dateRange: "all" },
     (raw) => {
       if (!raw || typeof raw !== "object") return null;
       const r = raw as Record<string, unknown>;
@@ -216,17 +218,23 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
       const a = r.adjustment;
       const sk = r.sortKey;
       const sd = r.sortDir;
+      const ps = r.pageSize;
+      const dr = r.dateRange;
       const validF = f === "all" || f === "inside" || f === "outside" || f === "unknown";
       const validA =
         a === undefined || a === "all" || a === "pending" || a === "approved" || a === "rejected" || a === "none";
       const validSk = sk === undefined || sk === "date" || sk === "total" || sk === "perimeter";
       const validSd = sd === undefined || sd === "asc" || sd === "desc";
-      if (!validF || !validA || !validSk || !validSd) return null;
+      const validPs = ps === undefined || ps === 30 || ps === 50 || ps === 100;
+      const validDr = dr === undefined || dr === "all" || dr === "7" || dr === "30" || dr === "90";
+      if (!validF || !validA || !validSk || !validSd || !validPs || !validDr) return null;
       return {
         filter: f as PerimeterFilter,
         adjustment: (a ?? "all") as AdjustmentFilter,
         sortKey: (sk ?? "date") as SortKey,
         sortDir: (sd ?? "desc") as SortDir,
+        pageSize: (ps ?? 30) as PageSize,
+        dateRange: (dr ?? "all") as DateRange,
       };
     },
   );
@@ -234,8 +242,12 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   const adjFilter: AdjustmentFilter = prefs.adjustment ?? "all";
   const sortKey: SortKey = prefs.sortKey ?? "date";
   const sortDir: SortDir = prefs.sortDir ?? "desc";
+  const pageSize: PageSize = prefs.pageSize ?? 30;
+  const dateRange: DateRange = prefs.dateRange ?? "all";
   const setFilter = (next: PerimeterFilter) => setPrefs({ ...prefs, filter: next });
   const setAdjFilter = (next: AdjustmentFilter) => setPrefs({ ...prefs, adjustment: next });
+  const setPageSize = (next: PageSize) => setPrefs({ ...prefs, pageSize: next });
+  const setDateRange = (next: DateRange) => setPrefs({ ...prefs, dateRange: next });
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) {
       setPrefs({ ...prefs, sortKey: key, sortDir: sortDir === "asc" ? "desc" : "asc" });
