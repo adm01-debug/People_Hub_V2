@@ -27,8 +27,11 @@ function fmtHM(min: number): string {
 export function CompensationRulesCard({ entries }: Props) {
   const { user } = useAuth();
   const { config } = useShiftConfig(user?.id);
-  const { data: holidays = [] } = useHolidays();
-  const { data: absences = [] } = useAbsences(user?.id);
+  const today = new Date();
+  const fromISO = new Date(today.getFullYear(), today.getMonth() - 6, 1).toISOString().slice(0, 10);
+  const toISO = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().slice(0, 10);
+  const { nonWorkingDates: holidayNonWorking } = useHolidays(fromISO, toISO);
+  const { approvedDates } = useAbsences(user?.id);
   const [rules, setRules] = useState<CompensationRules>({
     windowDays: 180,
     maxPositiveHours: 40,
