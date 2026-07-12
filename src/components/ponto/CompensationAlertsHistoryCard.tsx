@@ -157,6 +157,26 @@ export function CompensationAlertsHistoryCard() {
     setLoading(false);
   };
 
+  const resend = async (id: string) => {
+    setResendingId(id);
+    try {
+      const { data, error: rErr } = await supabase.rpc("resend_compensation_alert", { _alert_id: id });
+      if (rErr) {
+        toast.error("Falha ao reenviar: " + rErr.message);
+        return;
+      }
+      const res = data as { ok: boolean; error?: string } | null;
+      if (res?.ok) {
+        toast.success("Notificação reenviada");
+        setRows((prev) => prev.map((r) => (r.id === id ? { ...r, notified: true } : r)));
+      } else {
+        toast.warning("Não enviado: " + (res?.error ?? "desconhecido"));
+      }
+    } finally {
+      setResendingId(null);
+    }
+  };
+
   useEffect(() => {
     if (isAdmin) void load();
     else setLoading(false);
