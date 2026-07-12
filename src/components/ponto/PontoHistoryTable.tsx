@@ -17,7 +17,10 @@ const DATE_RANGE_LABELS: Record<DateRange, string> = {
 };
 import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
-import { ResponsiveContainer, BarChart, Bar, Tooltip, XAxis, YAxis } from "recharts";
+import { ResponsiveContainer, BarChart, Bar, Cell, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
+
+const DAILY_GOAL_HOURS = 8;
+const GOAL_TOLERANCE_HOURS = 0.25; // ±15min counts as "na meta"
 
 type SortKey = "date" | "total" | "perimeter";
 type SortDir = "asc" | "desc";
