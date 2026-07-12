@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import { typedRpc } from "@/lib/typedRpc";
 
 export type CleanupRunLogEntry = {
   id: string;
@@ -78,8 +78,7 @@ export function useCleanupRunLog(limit = 50) {
     if (!isAdmin) return;
     setLoading(true);
     setError(null);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, error: err } = await (supabase.rpc as any)("get_cleanup_run_log", { _limit: limit });
+    const { data, error: err } = await typedRpc("get_cleanup_run_log", { _limit: limit });
     if (err) setError(err.message);
     else setEntries(((data as RpcRow[]) ?? []).map(mapRunRow));
     setLoading(false);
@@ -103,8 +102,7 @@ export function useCleanupExplainLog(limit = 20) {
     if (!isAdmin) return;
     setLoading(true);
     setError(null);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, error: err } = await (supabase.rpc as any)("get_cleanup_explain_log", { _limit: limit });
+    const { data, error: err } = await typedRpc("get_cleanup_explain_log", { _limit: limit });
     if (err) setError(err.message);
     else setEntries(((data as RpcRow[]) ?? []).map(mapExplainRow));
     setLoading(false);
@@ -120,8 +118,7 @@ export function useCleanupExplainLog(limit = 20) {
 export async function runExplainNow(
   table: "notification_rate_limits" | "notification_rate_limit_hits",
 ): Promise<CleanupExplainLogEntry | null> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)("explain_cleanup_rate_limits", { _table: table });
+  const { data, error } = await typedRpc("explain_cleanup_rate_limits", { _table: table });
   if (error) {
     toast({ title: "Falha ao capturar EXPLAIN", description: error.message, variant: "destructive" });
     return null;
@@ -142,8 +139,7 @@ export async function runExplainNow(
 }
 
 export async function runCleanupNow(): Promise<CleanupRunLogEntry[] | null> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)("run_cleanup_rate_limits_logged");
+  const { data, error } = await typedRpc("run_cleanup_rate_limits_logged");
   if (error) {
     toast({ title: "Falha ao executar cleanup", description: error.message, variant: "destructive" });
     return null;

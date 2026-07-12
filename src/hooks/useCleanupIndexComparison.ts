@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { typedRpc } from "@/lib/typedRpc";
 
 export type CleanupComparisonVerdict =
   | "improvement"
@@ -102,10 +102,8 @@ export function useCleanupIndexComparison(windowDays = 30) {
     setLoading(true);
     setError(null);
     const [cmpRes, runsRes] = await Promise.all([
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase.rpc as any)("compare_cleanup_duration_around_index", { _window_days: windowDays }),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase.rpc as any)("get_cleanup_job_runs", { _window_days: windowDays }),
+      typedRpc("compare_cleanup_duration_around_index", { _window_days: windowDays }),
+      typedRpc("get_cleanup_job_runs", { _window_days: windowDays }),
     ]);
     if (cmpRes.error) {
       setError(cmpRes.error.message);
