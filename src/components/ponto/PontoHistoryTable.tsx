@@ -140,6 +140,41 @@ const ADJ_FILTER_LABELS: Record<AdjustmentFilter, string> = {
   none: "Sem ajuste",
 };
 
+function SortHeader({
+  label,
+  k,
+  sortKey,
+  sortDir,
+  onToggle,
+}: {
+  label: string;
+  k: SortKey;
+  sortKey: SortKey;
+  sortDir: SortDir;
+  onToggle: (k: SortKey) => void;
+}) {
+  const active = sortKey === k;
+  const Icon = !active ? ArrowUpDown : sortDir === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <th
+      scope="col"
+      className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs"
+      aria-sort={!active ? "none" : sortDir === "asc" ? "ascending" : "descending"}
+    >
+      <button
+        type="button"
+        onClick={() => onToggle(k)}
+        className="inline-flex items-center gap-1 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+        aria-label={`Ordenar por ${label}`}
+      >
+        {label}
+        <Icon className={`w-3 h-3 ${active ? "opacity-100" : "opacity-40"}`} />
+      </button>
+    </th>
+  );
+}
+
+
 export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
   const adjustmentsByDay = useMemo(() => {
