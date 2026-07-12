@@ -159,27 +159,45 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   const { values: prefs, setValues: setPrefs } = useViewPreferences<{
     filter: PerimeterFilter;
     adjustment?: AdjustmentFilter;
+    sortKey?: SortKey;
+    sortDir?: SortDir;
   }>(
     "ponto-history:filters",
-    { filter: "all", adjustment: "all" },
+    { filter: "all", adjustment: "all", sortKey: "date", sortDir: "desc" },
     (raw) => {
       if (!raw || typeof raw !== "object") return null;
-      const f = (raw as { filter?: unknown }).filter;
-      const a = (raw as { adjustment?: unknown }).adjustment;
+      const r = raw as Record<string, unknown>;
+      const f = r.filter;
+      const a = r.adjustment;
+      const sk = r.sortKey;
+      const sd = r.sortDir;
       const validF = f === "all" || f === "inside" || f === "outside" || f === "unknown";
       const validA =
         a === undefined || a === "all" || a === "pending" || a === "approved" || a === "rejected" || a === "none";
-      if (!validF || !validA) return null;
+      const validSk = sk === undefined || sk === "date" || sk === "total" || sk === "perimeter";
+      const validSd = sd === undefined || sd === "asc" || sd === "desc";
+      if (!validF || !validA || !validSk || !validSd) return null;
       return {
         filter: f as PerimeterFilter,
         adjustment: (a ?? "all") as AdjustmentFilter,
+        sortKey: (sk ?? "date") as SortKey,
+        sortDir: (sd ?? "desc") as SortDir,
       };
     },
   );
   const filter = prefs.filter;
   const adjFilter: AdjustmentFilter = prefs.adjustment ?? "all";
+  const sortKey: SortKey = prefs.sortKey ?? "date";
+  const sortDir: SortDir = prefs.sortDir ?? "desc";
   const setFilter = (next: PerimeterFilter) => setPrefs({ ...prefs, filter: next });
   const setAdjFilter = (next: AdjustmentFilter) => setPrefs({ ...prefs, adjustment: next });
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setPrefs({ ...prefs, sortKey: key, sortDir: sortDir === "asc" ? "desc" : "asc" });
+    } else {
+      setPrefs({ ...prefs, sortKey: key, sortDir: key === "date" ? "desc" : "asc" });
+    }
+  };
 
   const counts = useMemo(() => {
     const c: Record<PerimeterFilter, number> = { all: rows.length, inside: 0, outside: 0, unknown: 0 };
