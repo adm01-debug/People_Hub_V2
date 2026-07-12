@@ -30,6 +30,7 @@ import { useAnnounce } from "@/hooks/useAnnounce";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
 // import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
 import { cn } from "@/lib/utils";
+import { SecurityAuditActorDialog } from "./SecurityAuditActorDialog";
 
 const ACTION_META: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
   role_granted: { label: "Papel concedido", variant: "default" },
@@ -406,6 +407,7 @@ export function AuditLogTab() {
   const { entries, loading, error, isAdmin, reload, page, pageSize, totalCount, totalPages, setPage } =
     useSecurityAuditLog(hookOptions);
   const [selected, setSelected] = useState<SecurityAuditEntry | null>(null);
+  const [drillActor, setDrillActor] = useState<{ id: string; name: string | null } | null>(null);
   const announce = useAnnounce();
 
   const handleReload = () => {
@@ -828,6 +830,18 @@ export function AuditLogTab() {
                     name={selected.actor_name}
                     email={selected.actor_email}
                   />
+                  {selected.actor_id && (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="h-6 px-0 mt-1 text-xs"
+                      onClick={() =>
+                        setDrillActor({ id: selected.actor_id!, name: selected.actor_name ?? selected.actor_email ?? null })
+                      }
+                    >
+                      Ver todos os eventos deste ator
+                    </Button>
+                  )}
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">Usuário-alvo</p>
@@ -867,6 +881,12 @@ export function AuditLogTab() {
           )}
         </DialogContent>
       </Dialog>
+      <SecurityAuditActorDialog
+        open={drillActor !== null}
+        onOpenChange={(v) => { if (!v) setDrillActor(null); }}
+        actorId={drillActor?.id ?? null}
+        actorName={drillActor?.name ?? null}
+      />
     </Card>
   );
 }
