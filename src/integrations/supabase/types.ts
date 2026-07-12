@@ -2340,6 +2340,7 @@ export type Database = {
     Functions: {
       _cleanup_index_created_at: { Args: never; Returns: string }
       _cleanup_job_id: { Args: never; Returns: number }
+      analyze_hot_tables: { Args: never; Returns: undefined }
       check_cleanup_staleness: { Args: never; Returns: Json }
       cleanup_notification_rate_limits: {
         Args: { _batch_size?: number; _log?: boolean; _max_batches?: number }
