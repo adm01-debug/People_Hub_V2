@@ -191,6 +191,34 @@ function SortHeader({
 
 export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
+  const entriesByDay = useMemo(() => {
+    const map = new Map<string, TimeEntry[]>();
+    for (const e of entries) {
+      const d = new Date(e.entry_at);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const arr = map.get(key) ?? [];
+      arr.push(e);
+      map.set(key, arr);
+    }
+    for (const arr of map.values()) {
+      arr.sort((a, b) => new Date(a.entry_at).getTime() - new Date(b.entry_at).getTime());
+    }
+    return map;
+  }, [entries]);
+  const adjustmentsListByDay = useMemo(() => {
+    const map = new Map<string, TimeAdjustment[]>();
+    for (const a of adjustments) {
+      const d = new Date(a.requested_at);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const arr = map.get(key) ?? [];
+      arr.push(a);
+      map.set(key, arr);
+    }
+    for (const arr of map.values()) {
+      arr.sort((a, b) => new Date(b.requested_at).getTime() - new Date(a.requested_at).getTime());
+    }
+    return map;
+  }, [adjustments]);
   const adjustmentsByDay = useMemo(() => {
     const map = new Map<string, AdjustmentSummary>();
     for (const a of adjustments) {
@@ -204,6 +232,15 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     }
     return map;
   }, [adjustments]);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const toggleExpand = (dateKey: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(dateKey)) next.delete(dateKey);
+      else next.add(dateKey);
+      return next;
+    });
+  };
 
   const { values: prefs, setValues: setPrefs } = useViewPreferences<{
     filter: PerimeterFilter;
