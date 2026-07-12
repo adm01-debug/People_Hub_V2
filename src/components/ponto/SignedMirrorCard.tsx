@@ -71,7 +71,7 @@ export function SignedMirrorCard() {
           .lte("start_date", endISO).gte("end_date", startISO),
         supabase.from("holidays").select("date,name,is_working_day")
           .gte("date", startISO).lte("date", endISO),
-        supabase.from("profiles").select("full_name,email,department,position")
+        supabase.from("profiles").select("full_name,email,department,job_title")
           .eq("id", user.id).maybeSingle(),
       ]);
       if (entriesRes.error) throw entriesRes.error;
