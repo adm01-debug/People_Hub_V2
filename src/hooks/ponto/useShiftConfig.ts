@@ -14,6 +14,12 @@ export interface ShiftConfig {
   breakMinutes: number;
   allowOvertime: boolean;
   requirePhoto: boolean;
+  /** Janela (dias) para compensar o banco de horas. */
+  compensationWindowDays: number;
+  /** Teto de horas positivas acumuláveis. */
+  maxPositiveHours: number;
+  /** Teto de horas negativas (débito) permitidas. */
+  maxNegativeHours: number;
 }
 
 function parseInterval(raw: string | null | undefined): number {
