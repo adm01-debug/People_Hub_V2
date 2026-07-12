@@ -310,6 +310,42 @@ export type Database = {
           },
         ]
       }
+      compensation_alert_log: {
+        Row: {
+          balance_min: number
+          created_at: string
+          id: string
+          notes: string | null
+          notified: boolean
+          over_cap_min: number
+          severity: string
+          under_cap_min: number
+          user_id: string
+        }
+        Insert: {
+          balance_min: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          notified?: boolean
+          over_cap_min?: number
+          severity: string
+          under_cap_min?: number
+          user_id: string
+        }
+        Update: {
+          balance_min?: number
+          created_at?: string
+          id?: string
+          notes?: string | null
+          notified?: boolean
+          over_cap_min?: number
+          severity?: string
+          under_cap_min?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       competencies: {
         Row: {
           category: string | null

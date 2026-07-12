@@ -242,7 +242,18 @@ Deno.serve(async (req) => {
         _message: msgParts.join(" "),
         _link: "/ponto?tab=historico",
       });
-      if (!nErr) notified++;
+      const notifiedOk = !nErr;
+      if (notifiedOk) notified++;
+
+      await supabase.from("compensation_alert_log").insert({
+        user_id: p.id,
+        balance_min: evalRes.balanceMin,
+        over_cap_min: evalRes.overCapMin,
+        under_cap_min: evalRes.underCapMin,
+        severity: evalRes.severity,
+        notified: notifiedOk,
+        notes: nErr ? String(nErr.message ?? nErr) : null,
+      });
     }
 
     return jsonResponse({
