@@ -1,10 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
 import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import { logger } from "@/lib/logger";
 import type { OneOnOne } from "./oneonone.types";
+
+type OneOnOneUpdate = Database["public"]["Tables"]["one_on_ones"]["Update"];
 
 export function useOneOnOneMutations() {
   const { user } = useAuth();
