@@ -142,12 +142,14 @@ export function SignedMirrorCard() {
         ]);
       }
 
-      // Conteúdo canônico para hash — cobre identidade, período e todas as marcações
+      // Conteúdo canônico para hash — somente campos ESTÁVEIS (identidade,
+      // período e marcações). Totais são derivados e variam com a hora de
+      // referência do dia corrente, então ficam fora da assinatura para que
+      // o verificador consiga reproduzir o hash de forma determinística.
       const canonical = JSON.stringify({
         userId: user.id,
         period: `${year}-${pad(month + 1)}`,
         entries: entries.map((e) => ({ t: e.type, at: e.entry_at })),
-        totals: { worked: totalWorked, target: totalTarget },
       });
       const hash = await sha256Hex(canonical);
       const generatedAt = new Date();
