@@ -60,7 +60,7 @@ export function useShiftConfig(userId: string | null | undefined) {
     const { data } = await supabase
       .from("time_configurations")
       .select(
-        "id, user_id, start_time, end_time, work_hours_per_day, break_duration, allow_overtime, require_photo",
+        "id, user_id, start_time, end_time, work_hours_per_day, break_duration, allow_overtime, require_photo, compensation_window_days, max_positive_balance_hours, max_negative_balance_hours",
       )
       .or(userId ? `user_id.eq.${userId},user_id.is.null` : "user_id.is.null")
       .limit(2);
@@ -82,6 +82,9 @@ export function useShiftConfig(userId: string | null | undefined) {
             breakMinutes: parseInterval(chosen.break_duration as string) || 60,
             allowOvertime: chosen.allow_overtime ?? true,
             requirePhoto: chosen.require_photo ?? false,
+            compensationWindowDays: chosen.compensation_window_days ?? 180,
+            maxPositiveHours: chosen.max_positive_balance_hours ?? 40,
+            maxNegativeHours: chosen.max_negative_balance_hours ?? 20,
           }
         : {
             id: null,
@@ -92,6 +95,9 @@ export function useShiftConfig(userId: string | null | undefined) {
             breakMinutes: 60,
             allowOvertime: true,
             requirePhoto: false,
+            compensationWindowDays: 180,
+            maxPositiveHours: 40,
+            maxNegativeHours: 20,
           },
     );
     setLoading(false);
@@ -115,6 +121,9 @@ export function useShiftConfig(userId: string | null | undefined) {
         break_duration: minutesToInterval(merged.breakMinutes),
         allow_overtime: merged.allowOvertime,
         require_photo: merged.requirePhoto,
+        compensation_window_days: Math.max(1, Math.round(merged.compensationWindowDays)),
+        max_positive_balance_hours: Math.max(0, Math.round(merged.maxPositiveHours)),
+        max_negative_balance_hours: Math.max(0, Math.round(merged.maxNegativeHours)),
       };
       const { error } = await supabase
         .from("time_configurations")
