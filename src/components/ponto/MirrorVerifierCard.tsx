@@ -86,17 +86,7 @@ export function MirrorVerifierCard() {
         userId: user.id,
         period: `${year}-${pad(month + 1)}`,
         entries: entries.map((e) => ({ t: e.type, at: e.entry_at })),
-        // Totais são derivados; para o verificador padrão, replicamos a
-        // estrutura enviada pelo emissor. Caso o PDF tenha sido gerado com
-        // horas de referência distintas (ex.: hoje ainda em andamento) o hash
-        // pode variar — nesse caso é esperado que o verificador acuse
-        // divergência, o que também é útil como sinal de "dados mudaram".
-        totals: undefined,
       });
-      // A estrutura canônica do emissor inclui `totals`; aqui replicamos exatamente:
-      // recomputamos totais localmente para evitar dependência de `computeHoursBank`
-      // fora deste contexto de "verificação simples".
-      // Se o hash não bater, orientamos o usuário sobre causas comuns.
 
       const actual = await sha256Hex(canonical);
       setResult({ match: actual === provided, expected: actual, actual: provided });
