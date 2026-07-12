@@ -249,6 +249,10 @@ export function CleanupDiagnosticsView() {
       {/* Duração recente por execução */}
       <CleanupRecentDurationCard />
 
+      {/* Saúde por tabela (retenção automática) */}
+      <CleanupHealthCard />
+
+
       {/* Capturar EXPLAIN */}
       <Card className="shadow-card" data-cleanup-explain-section>
         <CardHeader>
