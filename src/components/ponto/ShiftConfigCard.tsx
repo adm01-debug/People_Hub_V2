@@ -26,6 +26,9 @@ export function ShiftConfigCard() {
     breakMinutes: 60,
     allowOvertime: true,
     requirePhoto: false,
+    compensationWindowDays: 180,
+    maxPositiveHours: 40,
+    maxNegativeHours: 20,
   });
 
   useEffect(() => {
@@ -37,6 +40,9 @@ export function ShiftConfigCard() {
       breakMinutes: config.breakMinutes,
       allowOvertime: config.allowOvertime,
       requirePhoto: config.requirePhoto,
+      compensationWindowDays: config.compensationWindowDays,
+      maxPositiveHours: config.maxPositiveHours,
+      maxNegativeHours: config.maxNegativeHours,
     });
   }, [config]);
 
@@ -48,6 +54,9 @@ export function ShiftConfigCard() {
       breakMinutes: Math.max(0, Math.round(draft.breakMinutes)),
       allowOvertime: draft.allowOvertime,
       requirePhoto: draft.requirePhoto,
+      compensationWindowDays: Math.max(1, Math.round(draft.compensationWindowDays)),
+      maxPositiveHours: Math.max(0, Math.round(draft.maxPositiveHours)),
+      maxNegativeHours: Math.max(0, Math.round(draft.maxNegativeHours)),
     });
     if (res.ok) {
       toast({ title: "Configuração salva", description: "Turno padrão atualizado com sucesso." });
