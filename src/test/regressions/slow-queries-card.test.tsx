@@ -70,8 +70,8 @@ describe("SlowQueriesCard — regression", () => {
     expect(screen.getByText("3")).toBeInTheDocument();
     // Total acumulado: (4200.55 + 150.20 + 2.50) / 1000 = 4.35s
     expect(screen.getByText("4.35s")).toBeInTheDocument();
-    // Pior média = 150.02
-    expect(screen.getByText("150.02")).toBeInTheDocument();
+    // Pior média = 150.02 (aparece no KPI e na linha da tabela)
+    expect(screen.getAllByText("150.02").length).toBeGreaterThanOrEqual(1);
     // Chamadas — coluna renderiza o número puro
     expect(screen.getByText("250")).toBeInTheDocument();
   });
