@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Calendar, Filter, Download, ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, Filter, Download, ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, ChevronDown, LogIn, Coffee, Play, LogOut, ClipboardEdit } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 
 type PageSize = 30 | 50 | 100;
