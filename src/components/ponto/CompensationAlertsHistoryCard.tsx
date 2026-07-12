@@ -240,6 +240,39 @@ export function CompensationAlertsHistoryCard() {
             Nenhum alerta registrado para o filtro selecionado.
           </p>
         ) : (
+          <>
+            {trend.length > 1 && (
+              <div className="h-40 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={trend} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                    <XAxis dataKey="day" tick={{ fontSize: 11 }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                    <Tooltip
+                      contentStyle={{
+                        background: "hsl(var(--card))",
+                        border: "1px solid hsl(var(--border))",
+                        borderRadius: 8,
+                        fontSize: 12,
+                      }}
+                    />
+                    <Bar dataKey="critical" stackId="s" fill="hsl(var(--destructive))" name="Crítico" />
+                    <Bar dataKey="warning" stackId="s" fill="hsl(var(--warning))" name="Atenção" />
+                    <Bar dataKey="ok" stackId="s" fill="hsl(var(--muted-foreground))" name="OK" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          <div className="space-y-2">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-16 w-full rounded-lg" />
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-6 text-center">
+            Nenhum alerta registrado para o filtro selecionado.
+          </p>
+        ) : (
           <div className="divide-y rounded-lg border max-h-[520px] overflow-auto">
             {rows.map((r) => {
               const name = r.profiles?.full_name || r.profiles?.email || r.user_id.slice(0, 8);
