@@ -1,0 +1,2 @@
+CREATE INDEX IF NOT EXISTS idx_sal_actor_created_at ON public.security_audit_log (actor_id, created_at DESC) WHERE actor_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_sal_action_created_at ON public.security_audit_log (action, created_at DESC);
