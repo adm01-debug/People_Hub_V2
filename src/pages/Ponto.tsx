@@ -445,6 +445,7 @@ const Ponto = () => {
               <ShiftConfigCard />
               <MonthlyReportCard />
               <SignedMirrorCard />
+              <MirrorVerifierCard />
               <HolidaysCard />
               <Card>
                 <CardHeader>
