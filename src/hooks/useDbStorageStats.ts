@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { logger } from "@/lib/logger";
+import { typedRpc } from "@/lib/typedRpc";
 
 export interface StorageTableEntry {
   table_name: string;
@@ -19,19 +19,8 @@ export interface StorageStats {
   tables: StorageTableEntry[];
 }
 
-interface RawRow {
-  out_db_size_bytes: number | string;
-  out_db_size_pretty: string;
-  out_table_name: string;
-  out_total_bytes: number | string;
-  out_table_bytes: number | string;
-  out_indexes_bytes: number | string;
-  out_toast_bytes: number | string;
-  out_total_pretty: string;
-  out_row_estimate: number | string;
-}
-
-const num = (v: number | string): number => (typeof v === "string" ? Number(v) : v);
+const num = (v: number | string | null | undefined): number =>
+  v == null ? 0 : typeof v === "string" ? Number(v) : v;
 
 export function useDbStorageStats(options?: { limit?: number }) {
   const limit = options?.limit ?? 10;
@@ -48,13 +37,7 @@ export function useDbStorageStats(options?: { limit?: number }) {
       return;
     }
     setLoading(true);
-    const { data, error } = await (supabase.rpc as unknown as (
-      fn: string,
-      args: Record<string, unknown>,
-    ) => Promise<{ data: RawRow[] | null; error: { message: string } | null }>)(
-      "get_db_storage_stats",
-      { _limit: limit },
-    );
+    const { data, error } = await typedRpc("get_db_storage_stats", { _limit: limit });
     if (error) {
       logger.warn("useDbStorageStats error:", error.message);
       setError(error.message);

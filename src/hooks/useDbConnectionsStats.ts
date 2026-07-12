@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { logger } from "@/lib/logger";
+import { typedRpc } from "@/lib/typedRpc";
 
 export interface ConnectionAppEntry {
   application_name: string;
@@ -18,17 +18,7 @@ export interface ConnectionsStats {
   by_application: ConnectionAppEntry[];
 }
 
-interface RawRow {
-  out_total: number | string;
-  out_active: number | string;
-  out_idle: number | string;
-  out_idle_in_transaction: number | string;
-  out_waiting: number | string;
-  out_max_connections: number | string;
-  out_by_application: ConnectionAppEntry[] | null;
-}
-
-const num = (v: number | string | undefined): number =>
+const num = (v: number | string | null | undefined): number =>
   v == null ? 0 : typeof v === "string" ? Number(v) : v;
 
 export function useDbConnectionsStats(options?: { pollMs?: number }) {
@@ -46,11 +36,7 @@ export function useDbConnectionsStats(options?: { pollMs?: number }) {
       return;
     }
     setLoading(true);
-    const { data, error } = await (supabase.rpc as unknown as (
-      fn: string,
-    ) => Promise<{ data: RawRow[] | null; error: { message: string } | null }>)(
-      "get_db_connections_stats",
-    );
+    const { data, error } = await typedRpc("get_db_connections_stats");
     if (error) {
       logger.warn("useDbConnectionsStats error:", error.message);
       setError(error.message);
@@ -67,7 +53,7 @@ export function useDbConnectionsStats(options?: { pollMs?: number }) {
               idle_in_transaction: num(r.out_idle_in_transaction),
               waiting: num(r.out_waiting),
               max_connections: num(r.out_max_connections),
-              by_application: r.out_by_application ?? [],
+              by_application: (r.out_by_application as ConnectionAppEntry[] | null) ?? [],
             }
           : null,
       );
