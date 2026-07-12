@@ -499,17 +499,30 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
             <span className="ml-1.5 opacity-70 tabular-nums">({counts[key]})</span>
           </Button>
         ))}
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={handleExportCsv}
-          disabled={filteredRows.length === 0}
-          className="h-7 px-3 text-xs ml-auto"
-          aria-label="Exportar histórico filtrado como CSV"
-        >
-          <Download className="w-3.5 h-3.5 mr-1" /> Exportar CSV
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleExportCsv}
+            disabled={filteredRows.length === 0}
+            className="h-7 px-3 text-xs"
+            aria-label="Exportar histórico filtrado como CSV"
+          >
+            <Download className="w-3.5 h-3.5 mr-1" /> CSV
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleExportPdf}
+            disabled={filteredRows.length === 0}
+            className="h-7 px-3 text-xs"
+            aria-label="Exportar histórico filtrado como PDF"
+          >
+            <Download className="w-3.5 h-3.5 mr-1" /> PDF
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filtro por ajuste">
