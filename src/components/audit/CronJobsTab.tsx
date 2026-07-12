@@ -108,6 +108,7 @@ export function CronJobsTab() {
   const extraFailures = Math.max(0, recentFailures.length - visibleFailures.length);
 
   return (
+    <div className="space-y-6">
     <Card className="shadow-card">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
