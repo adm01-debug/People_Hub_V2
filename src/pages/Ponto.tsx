@@ -450,6 +450,7 @@ const Ponto = () => {
               <SignedMirrorCard />
               <MirrorVerifierCard />
               <HolidaysCard />
+              <CompensationAlertsHistoryCard />
               <Card>
                 <CardHeader>
                   <CardTitle>Preferências pessoais</CardTitle>
