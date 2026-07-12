@@ -89,9 +89,29 @@ export function CompensationAlertsHistoryCard() {
   const [rows, setRows] = useState<AlertRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [severity, setSeverity] = useState<SeverityFilter>("all");
-  const [period, setPeriod] = useState<PeriodFilter>("7d");
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const { values: filters, setValues: setFilters } = useViewPreferences<FiltersState>(
+    "compensation-alerts:filters",
+    DEFAULT_FILTERS,
+    validateFilters,
+  );
+  const { severity, period, selectedDay } = filters;
+  const setSeverity = useCallback(
+    (next: SeverityFilter) => setFilters((prev) => ({ ...prev, severity: next, selectedDay: null })),
+    [setFilters],
+  );
+  const setPeriod = useCallback(
+    (next: PeriodFilter) => setFilters((prev) => ({ ...prev, period: next, selectedDay: null })),
+    [setFilters],
+  );
+  const setSelectedDay = useCallback(
+    (updater: string | null | ((prev: string | null) => string | null)) =>
+      setFilters((prev) => ({
+        ...prev,
+        selectedDay: typeof updater === "function" ? updater(prev.selectedDay) : updater,
+      })),
+    [setFilters],
+  );
+
 
 
 
