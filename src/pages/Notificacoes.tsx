@@ -21,6 +21,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { parseLocalDate, toLocalDateString, formatLocalDateBR } from "@/lib/dates";
+import { sanitizeCustomRange, matchesDateRange } from "@/pages/notificacoes/filters";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
 type DateRange = "7d" | "30d" | "90d" | "custom" | "all";
@@ -60,35 +61,8 @@ const sanitizeQuery = (v: unknown): string =>
 const isValidDateString = (v: unknown): v is string =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseLocalDate(v) !== null;
 
-/**
- * Sanitiza o par (dateRange, customFrom, customTo) carregado do localStorage.
- * Casos cobertos:
- *  - JSON parseável mas com tipos errados em from/to → cai para `null` via
- *    `isValidDateString` no chamador.
- *  - dateRange === "custom" porém ambas as datas ausentes/null → mantém custom
- *    com null/null (estado "aberto", já tratado pelo filtro).
- *  - dateRange === "custom" com par inconsistente (De > Até) → descarta as
- *    datas (vira null/null) para evitar restaurar um filtro quebrado num
- *    recarregamento. O usuário verá "custom" sem datas e poderá redefinir.
- *
- * Retorna `true` se algum valor foi corrigido — usado para reescrever o
- * payload sanitizado no storage e evitar reincidência do estado corrompido.
- */
-export const sanitizeCustomRange = (
-  dateRange: DateRange,
-  customFrom: string | null,
-  customTo: string | null,
-): { customFrom: string | null; customTo: string | null; corrected: boolean } => {
-  if (dateRange !== "custom") {
-    return { customFrom, customTo, corrected: false };
-  }
-  const from = parseLocalDate(customFrom);
-  const to = parseLocalDate(customTo);
-  if (from && to && from.getTime() > to.getTime()) {
-    return { customFrom: null, customTo: null, corrected: true };
-  }
-  return { customFrom, customTo, corrected: false };
-};
+
+
 
 const loadFilters = (): PersistedFilters => {
   if (typeof window === "undefined") return DEFAULT_FILTERS;
