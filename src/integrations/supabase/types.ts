@@ -2545,6 +2545,20 @@ export type Database = {
           status: string
         }[]
       }
+      get_db_storage_stats: {
+        Args: { _limit?: number }
+        Returns: {
+          out_db_size_bytes: number
+          out_db_size_pretty: string
+          out_indexes_bytes: number
+          out_row_estimate: number
+          out_table_bytes: number
+          out_table_name: string
+          out_toast_bytes: number
+          out_total_bytes: number
+          out_total_pretty: string
+        }[]
+      }
       get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
       get_rate_limit_hit_types: { Args: never; Returns: string[] }
