@@ -1,0 +1,2 @@
+CREATE INDEX IF NOT EXISTS idx_cal_user_severity_created ON public.compensation_alert_log (user_id, severity, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_cal_created_at ON public.compensation_alert_log (created_at DESC);
