@@ -21,6 +21,7 @@ import {
 } from "@/hooks/useCleanupDiagnostics";
 import { CleanupIndexComparisonCard } from "@/components/audit/CleanupIndexComparisonCard";
 import { CleanupRecentDurationCard } from "@/components/audit/CleanupRecentDurationCard";
+import { CleanupHealthCard } from "@/components/audit/CleanupHealthCard";
 
 function fmtMs(ms: number | null | undefined): string {
   if (ms == null) return "—";
@@ -247,6 +248,10 @@ export function CleanupDiagnosticsView() {
 
       {/* Duração recente por execução */}
       <CleanupRecentDurationCard />
+
+      {/* Saúde por tabela (retenção automática) */}
+      <CleanupHealthCard />
+
 
       {/* Capturar EXPLAIN */}
       <Card className="shadow-card" data-cleanup-explain-section>
