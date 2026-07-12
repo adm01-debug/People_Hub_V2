@@ -388,10 +388,14 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   }, [dateRange]);
 
   const dateCutoffKey = dateWindow?.currStartKey ?? null;
+  const dateEndKey = dateWindow?.currEndKey ?? null;
 
   const filteredRows = useMemo(() => {
     const filtered = rows.filter((r) => {
+      // Janela ATUAL — mesmos limites usados pelo comparativo (previousTotals),
+      // garantindo que drill-down, gráfico e delta operem no mesmo intervalo.
       if (dateCutoffKey && r.dateKey < dateCutoffKey) return false;
+      if (dateEndKey && r.dateKey > dateEndKey) return false;
       if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) return false;
       if (adjFilter !== "all") {
         const adj = adjustmentsByDay.get(r.dateKey);
