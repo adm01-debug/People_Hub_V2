@@ -665,31 +665,40 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         <div
           className="grid grid-cols-2 md:grid-cols-5 gap-2"
           role="group"
-          aria-label="Totais do período filtrado"
+          aria-label={
+            previousTotals
+              ? `Totais do período filtrado, com comparação aos ${dateWindow?.days ?? 0} dias anteriores`
+              : "Totais do período filtrado"
+          }
         >
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Horas totais</div>
             <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.totalMinutes)}</div>
+            <DeltaBadge curr={totals.totalMinutes} prev={previousTotals?.totalMinutes} formatDiff={(d) => fmtDuration(Math.abs(d))} />
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Média/dia</div>
             <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.avgMinutes)}</div>
+            <DeltaBadge curr={totals.avgMinutes} prev={previousTotals?.avgMinutes} formatDiff={(d) => fmtDuration(Math.abs(d))} />
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias trabalhados</div>
             <div className="text-sm font-semibold tabular-nums">{totals.daysWithWork}</div>
+            <DeltaBadge curr={totals.daysWithWork} prev={previousTotals?.daysWithWork} formatDiff={(d) => `${Math.abs(d)}d`} />
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias fora da sede</div>
             <div className={`text-sm font-semibold tabular-nums ${totals.daysOutside > 0 ? "text-destructive" : ""}`}>
               {totals.daysOutside}
             </div>
+            <DeltaBadge curr={totals.daysOutside} prev={previousTotals?.daysOutside} formatDiff={(d) => `${Math.abs(d)}d`} invert />
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Ajustes pendentes</div>
             <div className={`text-sm font-semibold tabular-nums ${totals.pendingAdjustments > 0 ? "text-amber-600 dark:text-amber-400" : ""}`}>
               {totals.pendingAdjustments}
             </div>
+            <DeltaBadge curr={totals.pendingAdjustments} prev={previousTotals?.pendingAdjustments} formatDiff={(d) => `${Math.abs(d)}`} invert />
           </div>
         </div>
       )}
