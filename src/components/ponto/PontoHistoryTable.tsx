@@ -366,6 +366,10 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
 
   const toKey = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const formatBR = (key: string) => {
+    const [y, m, d] = key.split("-");
+    return `${d}/${m}/${y.slice(2)}`;
+  };
 
   const dateWindow = useMemo(() => {
     if (dateRange === "all") return null;
