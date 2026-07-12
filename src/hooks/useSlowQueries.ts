@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { logger } from "@/lib/logger";
+import { typedRpc } from "@/lib/typedRpc";
 
 export interface SlowQueryEntry {
   query: string;
@@ -12,16 +12,8 @@ export interface SlowQueryEntry {
   rows: number;
 }
 
-interface RawRow {
-  out_query: string;
-  out_calls: number;
-  out_total_ms: number | string;
-  out_mean_ms: number | string;
-  out_max_ms: number | string;
-  out_rows: number;
-}
-
-const num = (v: number | string): number => (typeof v === "string" ? Number(v) : v);
+const num = (v: number | string | null | undefined): number =>
+  v == null ? 0 : typeof v === "string" ? Number(v) : v;
 
 /**
  * Snapshot admin-only das consultas mais lentas via `pg_stat_statements`
@@ -42,14 +34,7 @@ export function useSlowQueries(options?: { limit?: number }) {
       return;
     }
     setLoading(true);
-    // RPC ainda não presente no types.ts autogen; cast controlado.
-    const { data, error } = await (supabase.rpc as unknown as (
-      fn: string,
-      args: Record<string, unknown>,
-    ) => Promise<{ data: RawRow[] | null; error: { message: string } | null }>)(
-      "get_slow_queries",
-      { _limit: limit },
-    );
+    const { data, error } = await typedRpc("get_slow_queries", { _limit: limit });
     if (error) {
       logger.warn("useSlowQueries error:", error.message);
       setError(error.message);
