@@ -21,6 +21,7 @@ import {
 } from "@/hooks/useCleanupDiagnostics";
 import { CleanupIndexComparisonCard } from "@/components/audit/CleanupIndexComparisonCard";
 import { CleanupRecentDurationCard } from "@/components/audit/CleanupRecentDurationCard";
+import { CleanupHealthCard } from "@/components/audit/CleanupHealthCard";
 
 function fmtMs(ms: number | null | undefined): string {
   if (ms == null) return "—";
