@@ -223,7 +223,7 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   }, [rows, adjustmentsByDay]);
 
   const filteredRows = useMemo(() => {
-    return rows.filter((r) => {
+    const filtered = rows.filter((r) => {
       if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) return false;
       if (adjFilter !== "all") {
         const adj = adjustmentsByDay.get(r.dateKey);
@@ -235,7 +235,16 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
       }
       return true;
     });
-  }, [rows, filter, adjFilter, adjustmentsByDay]);
+    const dir = sortDir === "asc" ? 1 : -1;
+    const sorted = [...filtered].sort((a, b) => {
+      if (sortKey === "total") return (a.totalMinutes - b.totalMinutes) * dir;
+      if (sortKey === "perimeter") {
+        return (PERIMETER_ORDER[a.perimeter ?? "unknown"] - PERIMETER_ORDER[b.perimeter ?? "unknown"]) * dir;
+      }
+      return (a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : 0) * dir;
+    });
+    return sorted;
+  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir]);
 
   if (loading) {
     return (
