@@ -13,6 +13,7 @@ import { safeFormatDistanceToNow } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ptBR } from "date-fns/locale";
 import { JobDetailsSheet } from "./JobDetailsSheet";
+import { AnalyzeHotTablesCard } from "./AnalyzeHotTablesCard";
 
 function statusVariant(status: string | null): "default" | "destructive" | "secondary" | "outline" {
   if (status === "succeeded") return "default";
@@ -123,6 +124,7 @@ export function CronJobsTab() {
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
+        <AnalyzeHotTablesCard />
         {recentFailures.length > 0 && (
           <div
             role="alert"
