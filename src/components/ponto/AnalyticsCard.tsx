@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
-  CartesianGrid,
   Line,
   LineChart,
   ReferenceLine,
@@ -11,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { CartesianGrid } from "@/components/charts/recharts-fixes";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/native-select";
 import { BarChart3 } from "lucide-react";

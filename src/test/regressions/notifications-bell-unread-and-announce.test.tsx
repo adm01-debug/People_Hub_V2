@@ -29,7 +29,7 @@ const supabaseState: { rows: Array<Record<string, unknown>> } = { rows: [] };
 
 function makeBuilder() {
   const result = () => ({ data: supabaseState.rows, error: null });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  /* eslint-disable @typescript-eslint/no-explicit-any, prefer-const */
   let proxy: any;
   const handler: ProxyHandler<Record<string, unknown>> = {
     get(target, prop: string) {
@@ -42,6 +42,7 @@ function makeBuilder() {
     },
   };
   proxy = new Proxy({}, handler);
+  /* eslint-enable @typescript-eslint/no-explicit-any, prefer-const */
   return proxy;
 }
 

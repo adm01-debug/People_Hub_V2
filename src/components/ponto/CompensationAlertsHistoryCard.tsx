@@ -16,12 +16,12 @@ import { CompensationAlertsUserDialog } from "./CompensationAlertsUserDialog";
 import {
   Bar,
   BarChart,
-  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { CartesianGrid } from "@/components/charts/recharts-fixes";
 
 interface AlertRow {
   id: string;
