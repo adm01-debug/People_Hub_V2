@@ -2586,6 +2586,29 @@ export type Database = {
           last_at: string
         }[]
       }
+      get_security_audit_by_actor: {
+        Args: {
+          _action?: string
+          _actor_id: string
+          _limit?: number
+          _offset?: number
+          _since?: string
+          _until?: string
+        }
+        Returns: {
+          out_action: string
+          out_created_at: string
+          out_id: string
+          out_new_data: Json
+          out_old_data: Json
+          out_target_id: string
+          out_target_table: string
+          out_target_user_email: string
+          out_target_user_id: string
+          out_target_user_name: string
+          out_total_count: number
+        }[]
+      }
       get_security_audit_log:
         | {
             Args: { _limit?: number; _offset?: number }
