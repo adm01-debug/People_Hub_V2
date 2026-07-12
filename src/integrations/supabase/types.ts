@@ -2473,6 +2473,25 @@ export type Database = {
           total_audience: number
         }[]
       }
+      get_compensation_alerts_by_user: {
+        Args: {
+          _limit?: number
+          _offset?: number
+          _severity?: string
+          _user_id: string
+        }
+        Returns: {
+          out_balance_min: number
+          out_created_at: string
+          out_id: string
+          out_notes: string
+          out_notified: boolean
+          out_over_cap_min: number
+          out_severity: string
+          out_total_count: number
+          out_under_cap_min: number
+        }[]
+      }
       get_cron_failures_recent: {
         Args: { _minutes?: number }
         Returns: {
