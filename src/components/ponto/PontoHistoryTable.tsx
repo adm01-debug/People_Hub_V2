@@ -404,6 +404,34 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return { totalMinutes, daysWithWork, daysOutside, daysInside, daysUnknown, avgMinutes, pendingAdjustments };
   }, [filteredRows, adjustmentsByDay]);
 
+  const previousTotals = useMemo(() => {
+    if (!dateWindow) return null;
+    const { prevStartKey, prevEndKey } = dateWindow;
+    let totalMinutes = 0;
+    let daysWithWork = 0;
+    let daysOutside = 0;
+    let pendingAdjustments = 0;
+    for (const r of rows) {
+      if (r.dateKey < prevStartKey || r.dateKey > prevEndKey) continue;
+      if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) continue;
+      if (adjFilter !== "all") {
+        const adj = adjustmentsByDay.get(r.dateKey);
+        if (adjFilter === "none") {
+          if (adj) continue;
+        } else if (!adj || adj[adjFilter] <= 0) continue;
+      }
+      if (r.totalMinutes > 0) {
+        totalMinutes += r.totalMinutes;
+        daysWithWork += 1;
+      }
+      if ((r.perimeter ?? "unknown") === "outside") daysOutside += 1;
+      const adj = adjustmentsByDay.get(r.dateKey);
+      if (adj) pendingAdjustments += adj.pending;
+    }
+    const avgMinutes = daysWithWork > 0 ? Math.round(totalMinutes / daysWithWork) : 0;
+    return { totalMinutes, daysWithWork, daysOutside, avgMinutes, pendingAdjustments };
+  }, [rows, dateWindow, filter, adjFilter, adjustmentsByDay]);
+
   const chartData = useMemo(() => {
     return [...filteredRows]
       .sort((a, b) => (a.dateKey < b.dateKey ? -1 : 1))
