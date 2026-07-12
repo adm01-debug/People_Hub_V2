@@ -165,24 +165,26 @@ export function CompensationAlertsHistoryCard() {
         <div className="flex items-center gap-2 flex-wrap">
           <NativeSelect
             value={period}
-            onChange={(e) => setPeriod(e.target.value as PeriodFilter)}
-            className="h-9 w-32"
-          >
-            <option value="24h">Últimas 24h</option>
-            <option value="7d">Últimos 7 dias</option>
-            <option value="30d">Últimos 30 dias</option>
-            <option value="all">Tudo</option>
-          </NativeSelect>
+            onValueChange={(v) => setPeriod(v as PeriodFilter)}
+            className="h-9 w-36"
+            options={[
+              { value: "24h", label: "Últimas 24h" },
+              { value: "7d", label: "Últimos 7 dias" },
+              { value: "30d", label: "Últimos 30 dias" },
+              { value: "all", label: "Tudo" },
+            ]}
+          />
           <NativeSelect
             value={severity}
-            onChange={(e) => setSeverity(e.target.value as SeverityFilter)}
-            className="h-9 w-36"
-          >
-            <option value="all">Todas severidades</option>
-            <option value="critical">Crítico</option>
-            <option value="warning">Atenção</option>
-            <option value="ok">OK</option>
-          </NativeSelect>
+            onValueChange={(v) => setSeverity(v as SeverityFilter)}
+            className="h-9 w-40"
+            options={[
+              { value: "all", label: "Todas severidades" },
+              { value: "critical", label: "Crítico" },
+              { value: "warning", label: "Atenção" },
+              { value: "ok", label: "OK" },
+            ]}
+          />
           <Button variant="outline" size="sm" onClick={load} disabled={loading}>
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Atualizar
