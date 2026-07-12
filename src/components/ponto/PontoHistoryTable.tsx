@@ -22,6 +22,50 @@ import { ResponsiveContainer, BarChart, Bar, Cell, Tooltip, XAxis, YAxis, Refere
 const DAILY_GOAL_HOURS = 8;
 const GOAL_TOLERANCE_HOURS = 0.25; // ±15min counts as "na meta"
 
+/**
+ * Delta badge — compara valor atual vs período anterior de mesmo tamanho.
+ * `invert=true` para métricas em que "menos é melhor" (fora da sede, pendentes).
+ */
+function DeltaBadge({
+  curr,
+  prev,
+  formatDiff,
+  invert = false,
+}: {
+  curr: number;
+  prev: number | undefined;
+  formatDiff: (diff: number) => string;
+  invert?: boolean;
+}) {
+  if (prev === undefined) return null;
+  const diff = curr - prev;
+  if (diff === 0 && prev === 0) {
+    return <div className="mt-0.5 text-[10px] text-muted-foreground">vs anterior: —</div>;
+  }
+  const pct = prev === 0 ? null : Math.round((diff / prev) * 100);
+  const goodDirection = invert ? diff < 0 : diff > 0;
+  const badDirection = invert ? diff > 0 : diff < 0;
+  const color =
+    diff === 0
+      ? "text-muted-foreground"
+      : goodDirection
+        ? "text-green-600 dark:text-green-400"
+        : badDirection
+          ? "text-destructive"
+          : "text-muted-foreground";
+  const arrow = diff === 0 ? "→" : diff > 0 ? "▲" : "▼";
+  const pctLabel = pct === null ? "novo" : `${Math.abs(pct)}%`;
+  return (
+    <div
+      className={`mt-0.5 text-[10px] tabular-nums ${color}`}
+      title={`Período anterior: ${formatDiff(prev)}`}
+    >
+      {arrow} {formatDiff(diff)} ({pctLabel})
+    </div>
+  );
+}
+
+
 type SortKey = "date" | "total" | "perimeter";
 type SortDir = "asc" | "desc";
 const PERIMETER_ORDER: Record<PerimeterStatus, number> = { inside: 0, outside: 1, unknown: 2 };
@@ -320,14 +364,30 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return c;
   }, [rows, adjustmentsByDay]);
 
-  const dateCutoffKey = useMemo(() => {
+  const toKey = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  const dateWindow = useMemo(() => {
     if (dateRange === "all") return null;
     const days = Number(dateRange);
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - (days - 1));
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const currStart = new Date(today);
+    currStart.setDate(currStart.getDate() - (days - 1));
+    const prevEnd = new Date(currStart);
+    prevEnd.setDate(prevEnd.getDate() - 1);
+    const prevStart = new Date(prevEnd);
+    prevStart.setDate(prevStart.getDate() - (days - 1));
+    return {
+      days,
+      currStartKey: toKey(currStart),
+      currEndKey: toKey(today),
+      prevStartKey: toKey(prevStart),
+      prevEndKey: toKey(prevEnd),
+    };
   }, [dateRange]);
+
+  const dateCutoffKey = dateWindow?.currStartKey ?? null;
 
   const filteredRows = useMemo(() => {
     const filtered = rows.filter((r) => {
@@ -387,6 +447,34 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     const avgMinutes = daysWithWork > 0 ? Math.round(totalMinutes / daysWithWork) : 0;
     return { totalMinutes, daysWithWork, daysOutside, daysInside, daysUnknown, avgMinutes, pendingAdjustments };
   }, [filteredRows, adjustmentsByDay]);
+
+  const previousTotals = useMemo(() => {
+    if (!dateWindow) return null;
+    const { prevStartKey, prevEndKey } = dateWindow;
+    let totalMinutes = 0;
+    let daysWithWork = 0;
+    let daysOutside = 0;
+    let pendingAdjustments = 0;
+    for (const r of rows) {
+      if (r.dateKey < prevStartKey || r.dateKey > prevEndKey) continue;
+      if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) continue;
+      if (adjFilter !== "all") {
+        const adj = adjustmentsByDay.get(r.dateKey);
+        if (adjFilter === "none") {
+          if (adj) continue;
+        } else if (!adj || adj[adjFilter] <= 0) continue;
+      }
+      if (r.totalMinutes > 0) {
+        totalMinutes += r.totalMinutes;
+        daysWithWork += 1;
+      }
+      if ((r.perimeter ?? "unknown") === "outside") daysOutside += 1;
+      const adj = adjustmentsByDay.get(r.dateKey);
+      if (adj) pendingAdjustments += adj.pending;
+    }
+    const avgMinutes = daysWithWork > 0 ? Math.round(totalMinutes / daysWithWork) : 0;
+    return { totalMinutes, daysWithWork, daysOutside, avgMinutes, pendingAdjustments };
+  }, [rows, dateWindow, filter, adjFilter, adjustmentsByDay]);
 
   const chartData = useMemo(() => {
     return [...filteredRows]
@@ -621,31 +709,40 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         <div
           className="grid grid-cols-2 md:grid-cols-5 gap-2"
           role="group"
-          aria-label="Totais do período filtrado"
+          aria-label={
+            previousTotals
+              ? `Totais do período filtrado, com comparação aos ${dateWindow?.days ?? 0} dias anteriores`
+              : "Totais do período filtrado"
+          }
         >
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Horas totais</div>
             <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.totalMinutes)}</div>
+            <DeltaBadge curr={totals.totalMinutes} prev={previousTotals?.totalMinutes} formatDiff={(d) => fmtDuration(Math.abs(d))} />
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Média/dia</div>
             <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.avgMinutes)}</div>
+            <DeltaBadge curr={totals.avgMinutes} prev={previousTotals?.avgMinutes} formatDiff={(d) => fmtDuration(Math.abs(d))} />
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias trabalhados</div>
             <div className="text-sm font-semibold tabular-nums">{totals.daysWithWork}</div>
+            <DeltaBadge curr={totals.daysWithWork} prev={previousTotals?.daysWithWork} formatDiff={(d) => `${Math.abs(d)}d`} />
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias fora da sede</div>
             <div className={`text-sm font-semibold tabular-nums ${totals.daysOutside > 0 ? "text-destructive" : ""}`}>
               {totals.daysOutside}
             </div>
+            <DeltaBadge curr={totals.daysOutside} prev={previousTotals?.daysOutside} formatDiff={(d) => `${Math.abs(d)}d`} invert />
           </div>
           <div className="rounded-lg border bg-card px-3 py-2">
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Ajustes pendentes</div>
             <div className={`text-sm font-semibold tabular-nums ${totals.pendingAdjustments > 0 ? "text-amber-600 dark:text-amber-400" : ""}`}>
               {totals.pendingAdjustments}
             </div>
+            <DeltaBadge curr={totals.pendingAdjustments} prev={previousTotals?.pendingAdjustments} formatDiff={(d) => `${Math.abs(d)}`} invert />
           </div>
         </div>
       )}
