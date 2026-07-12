@@ -366,6 +366,10 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
 
   const toKey = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const formatBR = (key: string) => {
+    const [y, m, d] = key.split("-");
+    return `${d}/${m}/${y.slice(2)}`;
+  };
 
   const dateWindow = useMemo(() => {
     if (dateRange === "all") return null;
@@ -388,10 +392,14 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   }, [dateRange]);
 
   const dateCutoffKey = dateWindow?.currStartKey ?? null;
+  const dateEndKey = dateWindow?.currEndKey ?? null;
 
   const filteredRows = useMemo(() => {
     const filtered = rows.filter((r) => {
+      // Janela ATUAL — mesmos limites usados pelo comparativo (previousTotals),
+      // garantindo que drill-down, gráfico e delta operem no mesmo intervalo.
       if (dateCutoffKey && r.dateKey < dateCutoffKey) return false;
+      if (dateEndKey && r.dateKey > dateEndKey) return false;
       if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) return false;
       if (adjFilter !== "all") {
         const adj = adjustmentsByDay.get(r.dateKey);
@@ -412,7 +420,7 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
       return (a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : 0) * dir;
     });
     return sorted;
-  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir, dateCutoffKey]);
+  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir, dateCutoffKey, dateEndKey]);
 
   const [page, setPage] = useState(1);
   useEffect(() => {
@@ -687,6 +695,17 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
             {DATE_RANGE_LABELS[key]}
           </Button>
         ))}
+        {dateWindow && (
+          <span
+            className="text-[11px] text-muted-foreground tabular-nums"
+            aria-label="Intervalo aplicado a listagem, gráfico e comparativo"
+            title="Mesmo intervalo usado no drill-down, gráfico e delta vs período anterior"
+          >
+            {formatBR(dateWindow.currStartKey)} – {formatBR(dateWindow.currEndKey)}
+            {" · vs "}
+            {formatBR(dateWindow.prevStartKey)} – {formatBR(dateWindow.prevEndKey)}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground ml-auto mr-1">
           Por página:
         </span>
