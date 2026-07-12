@@ -23,11 +23,11 @@ import {
   XAxis,
   YAxis,
   ZAxis,
-  CartesianGrid,
   Tooltip,
   ReferenceLine,
   ResponsiveContainer,
 } from "recharts";
+import { CartesianGrid } from "@/components/charts/recharts-fixes";
 import {
   useCleanupIndexComparison,
   type CleanupComparison,
