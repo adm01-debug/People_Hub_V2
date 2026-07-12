@@ -372,15 +372,18 @@ const Ponto = () => {
           </TabsContent>
 
           <TabsContent value="history">
-             <Card>
-                <CardHeader>
-                  <CardTitle>Histórico Detalhado</CardTitle>
-                  <CardDescription>Acompanhe seus registros mais recentes agrupados por dia.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <PontoHistoryTable entries={entries} loading={loadingEntries} adjustments={adjustments} />
-                </CardContent>
-             </Card>
+             <div className="space-y-8">
+               <HoursBankCard entries={entries} />
+               <Card>
+                  <CardHeader>
+                    <CardTitle>Histórico Detalhado</CardTitle>
+                    <CardDescription>Acompanhe seus registros mais recentes agrupados por dia.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <PontoHistoryTable entries={entries} loading={loadingEntries} adjustments={adjustments} />
+                  </CardContent>
+               </Card>
+             </div>
           </TabsContent>
 
           <TabsContent value="adjustments">
