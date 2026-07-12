@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Download, RefreshCw, Send, ShieldAlert } from "lucide-react";
+import { AlertTriangle, Download, History, RefreshCw, Send, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { CompensationAlertsUserDialog } from "./CompensationAlertsUserDialog";
 
 import {
   Bar,
@@ -91,6 +92,7 @@ export function CompensationAlertsHistoryCard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [resendingId, setResendingId] = useState<string | null>(null);
+  const [drillUser, setDrillUser] = useState<{ id: string; name: string | null } | null>(null);
   const { values: filters, setValues: setFilters } = useViewPreferences<FiltersState>(
     "compensation-alerts:filters",
     DEFAULT_FILTERS,
@@ -401,6 +403,15 @@ export function CompensationAlertsHistoryCard() {
                       <Badge variant={r.notified ? "default" : "outline"} className="text-[10px]">
                         {r.notified ? "notificado" : "não notificado"}
                       </Badge>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 mt-1"
+                        onClick={() => setDrillUser({ id: r.user_id, name: r.profiles?.full_name ?? r.profiles?.email ?? null })}
+                      >
+                        <History className="w-3 h-3 mr-1" />
+                        Histórico
+                      </Button>
                       {!r.notified && (
                         <Button
                           variant="outline"
@@ -421,6 +432,12 @@ export function CompensationAlertsHistoryCard() {
           </>
         )}
       </CardContent>
+      <CompensationAlertsUserDialog
+        open={drillUser !== null}
+        onOpenChange={(v) => { if (!v) setDrillUser(null); }}
+        userId={drillUser?.id ?? null}
+        userName={drillUser?.name ?? null}
+      />
     </Card>
   );
 }
