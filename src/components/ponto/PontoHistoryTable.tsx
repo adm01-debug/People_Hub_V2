@@ -324,6 +324,29 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     [filteredRows, currentPage, pageSize],
   );
 
+  const totals = useMemo(() => {
+    let totalMinutes = 0;
+    let daysWithWork = 0;
+    let daysOutside = 0;
+    let daysInside = 0;
+    let daysUnknown = 0;
+    let pendingAdjustments = 0;
+    for (const r of filteredRows) {
+      if (r.totalMinutes > 0) {
+        totalMinutes += r.totalMinutes;
+        daysWithWork += 1;
+      }
+      const p = r.perimeter ?? "unknown";
+      if (p === "inside") daysInside += 1;
+      else if (p === "outside") daysOutside += 1;
+      else daysUnknown += 1;
+      const adj = adjustmentsByDay.get(r.dateKey);
+      if (adj) pendingAdjustments += adj.pending;
+    }
+    const avgMinutes = daysWithWork > 0 ? Math.round(totalMinutes / daysWithWork) : 0;
+    return { totalMinutes, daysWithWork, daysOutside, daysInside, daysUnknown, avgMinutes, pendingAdjustments };
+  }, [filteredRows, adjustmentsByDay]);
+
   if (loading) {
     return (
       <div className="space-y-2" aria-busy="true" aria-live="polite">
@@ -468,9 +491,38 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         ))}
       </div>
 
-
-
-
+      {filteredRows.length > 0 && (
+        <div
+          className="grid grid-cols-2 md:grid-cols-5 gap-2"
+          role="group"
+          aria-label="Totais do período filtrado"
+        >
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Horas totais</div>
+            <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.totalMinutes)}</div>
+          </div>
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Média/dia</div>
+            <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.avgMinutes)}</div>
+          </div>
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias trabalhados</div>
+            <div className="text-sm font-semibold tabular-nums">{totals.daysWithWork}</div>
+          </div>
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias fora da sede</div>
+            <div className={`text-sm font-semibold tabular-nums ${totals.daysOutside > 0 ? "text-destructive" : ""}`}>
+              {totals.daysOutside}
+            </div>
+          </div>
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Ajustes pendentes</div>
+            <div className={`text-sm font-semibold tabular-nums ${totals.pendingAdjustments > 0 ? "text-amber-600 dark:text-amber-400" : ""}`}>
+              {totals.pendingAdjustments}
+            </div>
+          </div>
+        </div>
+      )}
 
 
       {filteredRows.length === 0 ? (
