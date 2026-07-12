@@ -28,6 +28,7 @@ import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
 import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap";
 import { HoursBankCard } from "@/components/ponto/HoursBankCard";
+import { CltComplianceCard } from "@/components/ponto/CltComplianceCard";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
@@ -374,6 +375,7 @@ const Ponto = () => {
           <TabsContent value="history">
              <div className="space-y-8">
                <HoursBankCard entries={entries} />
+               <CltComplianceCard entries={entries} />
                <Card>
                   <CardHeader>
                     <CardTitle>Histórico Detalhado</CardTitle>
