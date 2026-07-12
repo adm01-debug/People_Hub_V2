@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Download, RefreshCw, ShieldAlert } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,8 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { NativeSelect } from "@/components/ui/native-select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useViewPreferences } from "@/hooks/useViewPreferences";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+
 import {
   Bar,
   BarChart,
@@ -35,12 +37,38 @@ interface AlertRow {
 type SeverityFilter = "all" | "critical" | "warning" | "ok";
 type PeriodFilter = "24h" | "7d" | "30d" | "all";
 
+interface FiltersState {
+  severity: SeverityFilter;
+  period: PeriodFilter;
+  selectedDay: string | null;
+}
+
+const DEFAULT_FILTERS: FiltersState = {
+  severity: "all",
+  period: "7d",
+  selectedDay: null,
+};
+
+const SEVERITIES: readonly SeverityFilter[] = ["all", "critical", "warning", "ok"];
+const PERIODS: readonly PeriodFilter[] = ["24h", "7d", "30d", "all"];
+
+function validateFilters(raw: unknown): FiltersState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<FiltersState>;
+  const severity = SEVERITIES.includes(r.severity as SeverityFilter) ? (r.severity as SeverityFilter) : "all";
+  const period = PERIODS.includes(r.period as PeriodFilter) ? (r.period as PeriodFilter) : "7d";
+  const selectedDay =
+    typeof r.selectedDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.selectedDay) ? r.selectedDay : null;
+  return { severity, period, selectedDay };
+}
+
 const PERIOD_HOURS: Record<PeriodFilter, number | null> = {
   "24h": 24,
   "7d": 24 * 7,
   "30d": 24 * 30,
   all: null,
 };
+
 
 function formatHours(min: number): string {
   const sign = min < 0 ? "-" : "";
@@ -61,9 +89,29 @@ export function CompensationAlertsHistoryCard() {
   const [rows, setRows] = useState<AlertRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [severity, setSeverity] = useState<SeverityFilter>("all");
-  const [period, setPeriod] = useState<PeriodFilter>("7d");
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const { values: filters, setValues: setFilters } = useViewPreferences<FiltersState>(
+    "compensation-alerts:filters",
+    DEFAULT_FILTERS,
+    validateFilters,
+  );
+  const { severity, period, selectedDay } = filters;
+  const setSeverity = useCallback(
+    (next: SeverityFilter) => setFilters((prev) => ({ ...prev, severity: next, selectedDay: null })),
+    [setFilters],
+  );
+  const setPeriod = useCallback(
+    (next: PeriodFilter) => setFilters((prev) => ({ ...prev, period: next, selectedDay: null })),
+    [setFilters],
+  );
+  const setSelectedDay = useCallback(
+    (updater: string | null | ((prev: string | null) => string | null)) =>
+      setFilters((prev) => ({
+        ...prev,
+        selectedDay: typeof updater === "function" ? updater(prev.selectedDay) : updater,
+      })),
+    [setFilters],
+  );
+
 
 
 
