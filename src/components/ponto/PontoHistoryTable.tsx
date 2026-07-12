@@ -918,7 +918,7 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
                     </td>
                   </tr>
                 )}
-                </>
+                </Fragment>
                 );
               })}
             </tbody>
