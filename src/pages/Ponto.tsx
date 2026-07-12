@@ -430,6 +430,7 @@ const Ponto = () => {
           <TabsContent value="settings">
             <div className="space-y-8">
               <ShiftConfigCard />
+              <HolidaysCard />
               <Card>
                 <CardHeader>
                   <CardTitle>Preferências pessoais</CardTitle>
