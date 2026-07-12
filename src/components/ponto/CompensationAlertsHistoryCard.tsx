@@ -92,6 +92,7 @@ export function CompensationAlertsHistoryCard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [resendingId, setResendingId] = useState<string | null>(null);
+  const [drillUser, setDrillUser] = useState<{ id: string; name: string | null } | null>(null);
   const { values: filters, setValues: setFilters } = useViewPreferences<FiltersState>(
     "compensation-alerts:filters",
     DEFAULT_FILTERS,
