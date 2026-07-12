@@ -428,7 +428,7 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
               </tr>
             </thead>
             <tbody className="divide-y">
-              {filteredRows.map((row) => (
+              {pagedRows.map((row) => (
                 <tr key={row.dateKey} className="hover:bg-muted/30 transition-colors">
                   <td className="px-4 py-4 font-medium">{row.dateLabel}</td>
                   <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.check_in)}</td>
@@ -489,6 +489,46 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {filteredRows.length > PAGE_SIZE && (
+        <div
+          className="flex items-center justify-between gap-2 pt-2"
+          role="navigation"
+          aria-label="Paginação do histórico"
+        >
+          <span className="text-xs text-muted-foreground tabular-nums">
+            Mostrando {(currentPage - 1) * PAGE_SIZE + 1}–
+            {Math.min(currentPage * PAGE_SIZE, filteredRows.length)} de {filteredRows.length}
+          </span>
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={currentPage <= 1}
+              className="h-7 px-2 text-xs"
+              aria-label="Página anterior"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </Button>
+            <span className="text-xs tabular-nums px-2" aria-live="polite">
+              {currentPage} / {totalPages}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage >= totalPages}
+              className="h-7 px-2 text-xs"
+              aria-label="Próxima página"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Button>
+          </div>
         </div>
       )}
     </div>
