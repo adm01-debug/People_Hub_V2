@@ -68,7 +68,7 @@ describe("useCompensationAlertsByUser", () => {
   });
 
   it("propaga erro do supabase", async () => {
-    supabaseMock.rpc.mockResolvedValueOnce({ data: null, error: { message: "boom" } });
+    (supabaseMock.rpc as unknown as { mockResolvedValueOnce: (v: unknown) => void }).mockResolvedValueOnce({ data: null, error: { message: "boom" } });
     const { result } = renderHook(
       () => useCompensationAlertsByUser({ userId: "u1" }),
       { wrapper: wrapper() },
