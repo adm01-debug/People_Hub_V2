@@ -1,7 +1,17 @@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, XCircle, ArrowRight } from "lucide-react";
 import { adjustmentTypeLabel, type TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
+
+function fmtDT(iso: string): string {
+  return new Date(iso).toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 interface Props {
   adjustments: TimeAdjustment[];
