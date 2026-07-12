@@ -63,6 +63,9 @@ export function CompensationAlertsHistoryCard() {
   const [error, setError] = useState<string | null>(null);
   const [severity, setSeverity] = useState<SeverityFilter>("all");
   const [period, setPeriod] = useState<PeriodFilter>("7d");
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+
+
 
   const load = async () => {
     setLoading(true);
