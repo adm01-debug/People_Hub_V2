@@ -348,6 +348,19 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return { totalMinutes, daysWithWork, daysOutside, daysInside, daysUnknown, avgMinutes, pendingAdjustments };
   }, [filteredRows, adjustmentsByDay]);
 
+  const chartData = useMemo(() => {
+    return [...filteredRows]
+      .sort((a, b) => (a.dateKey < b.dateKey ? -1 : 1))
+      .map((r) => ({
+        dateKey: r.dateKey,
+        label: r.dateLabel.slice(0, 5),
+        hours: Math.round((r.totalMinutes / 60) * 100) / 100,
+        perimeter: r.perimeter ?? "unknown",
+      }));
+  }, [filteredRows]);
+
+
+
   if (loading) {
     return (
       <div className="space-y-2" aria-busy="true" aria-live="polite">
