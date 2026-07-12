@@ -324,6 +324,29 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     [filteredRows, currentPage, pageSize],
   );
 
+  const totals = useMemo(() => {
+    let totalMinutes = 0;
+    let daysWithWork = 0;
+    let daysOutside = 0;
+    let daysInside = 0;
+    let daysUnknown = 0;
+    let pendingAdjustments = 0;
+    for (const r of filteredRows) {
+      if (r.totalMinutes > 0) {
+        totalMinutes += r.totalMinutes;
+        daysWithWork += 1;
+      }
+      const p = r.perimeter ?? "unknown";
+      if (p === "inside") daysInside += 1;
+      else if (p === "outside") daysOutside += 1;
+      else daysUnknown += 1;
+      const adj = adjustmentsByDay.get(r.dateKey);
+      if (adj) pendingAdjustments += adj.pending;
+    }
+    const avgMinutes = daysWithWork > 0 ? Math.round(totalMinutes / daysWithWork) : 0;
+    return { totalMinutes, daysWithWork, daysOutside, daysInside, daysUnknown, avgMinutes, pendingAdjustments };
+  }, [filteredRows, adjustmentsByDay]);
+
   if (loading) {
     return (
       <div className="space-y-2" aria-busy="true" aria-live="polite">
