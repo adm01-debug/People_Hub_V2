@@ -32,6 +32,7 @@ import { SignedMirrorCard } from "@/components/ponto/SignedMirrorCard";
 import { MirrorVerifierCard } from "@/components/ponto/MirrorVerifierCard";
 import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap";
 import { HoursBankCard } from "@/components/ponto/HoursBankCard";
+import { CompensationRulesCard } from "@/components/ponto/CompensationRulesCard";
 import { AnalyticsCard } from "@/components/ponto/AnalyticsCard";
 import { AiInsightsCard } from "@/components/ponto/AiInsightsCard";
 import { CltComplianceCard } from "@/components/ponto/CltComplianceCard";
