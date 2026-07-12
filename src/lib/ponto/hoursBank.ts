@@ -89,7 +89,7 @@ export function computeHoursBank(args: {
     // apenas os fatos; a UI decide como comunicar.
     const delta = worked - target;
 
-    if (!weekend) daysExpected += 1;
+    if (!nonWorking) daysExpected += 1;
     if (worked > 0) daysWorked += 1;
     totalWorked += worked;
     totalTarget += target;
@@ -97,11 +97,11 @@ export function computeHoursBank(args: {
     else if (delta < 0) negative += -delta;
 
     days.push({
-      date: toDayKey(date),
+      date: key,
       workedMin: worked,
       targetMin: target,
       deltaMin: delta,
-      isWeekend: weekend,
+      isWeekend: nonWorking,
     });
   }
 
