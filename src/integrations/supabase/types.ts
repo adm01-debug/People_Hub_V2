@@ -2695,6 +2695,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      resend_compensation_alert: { Args: { _alert_id: string }; Returns: Json }
       run_cleanup_rate_limits_logged: {
         Args: never
         Returns: {

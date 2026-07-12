@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Download, RefreshCw, ShieldAlert } from "lucide-react";
+import { AlertTriangle, Download, RefreshCw, Send, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -89,6 +90,7 @@ export function CompensationAlertsHistoryCard() {
   const [rows, setRows] = useState<AlertRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [resendingId, setResendingId] = useState<string | null>(null);
   const { values: filters, setValues: setFilters } = useViewPreferences<FiltersState>(
     "compensation-alerts:filters",
     DEFAULT_FILTERS,
@@ -153,6 +155,26 @@ export function CompensationAlertsHistoryCard() {
       })),
     );
     setLoading(false);
+  };
+
+  const resend = async (id: string) => {
+    setResendingId(id);
+    try {
+      const { data, error: rErr } = await supabase.rpc("resend_compensation_alert", { _alert_id: id });
+      if (rErr) {
+        toast.error("Falha ao reenviar: " + rErr.message);
+        return;
+      }
+      const res = data as { ok: boolean; error?: string } | null;
+      if (res?.ok) {
+        toast.success("Notificação reenviada");
+        setRows((prev) => prev.map((r) => (r.id === id ? { ...r, notified: true } : r)));
+      } else {
+        toast.warning("Não enviado: " + (res?.error ?? "desconhecido"));
+      }
+    } finally {
+      setResendingId(null);
+    }
   };
 
   useEffect(() => {
@@ -379,6 +401,18 @@ export function CompensationAlertsHistoryCard() {
                       <Badge variant={r.notified ? "default" : "outline"} className="text-[10px]">
                         {r.notified ? "notificado" : "não notificado"}
                       </Badge>
+                      {!r.notified && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 mt-1"
+                          disabled={resendingId === r.id}
+                          onClick={() => resend(r.id)}
+                        >
+                          <Send className={`w-3 h-3 mr-1 ${resendingId === r.id ? "animate-pulse" : ""}`} />
+                          Reenviar
+                        </Button>
+                      )}
                     </div>
                   </div>
                 );
