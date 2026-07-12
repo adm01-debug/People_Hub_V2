@@ -5,8 +5,13 @@ import { Wallet, TrendingUp, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { computeHoursBank } from "@/lib/ponto/hoursBank";
 import type { WorkedMinutesEntry } from "@/lib/ponto/workedMinutes";
+import { useHolidays } from "@/hooks/ponto/useHolidays";
 
 const DAILY_TARGET_MIN = 480;
+
+function toISODate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
 function fmtSigned(min: number): string {
   const sign = min > 0 ? "+" : min < 0 ? "-" : "";
@@ -33,9 +38,17 @@ interface Props {
 export function HoursBankCard({ entries }: Props) {
   const [windowDays, setWindowDays] = useState<number>(30);
 
+  const { fromISO, toISO } = useMemo(() => {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(from.getDate() - windowDays);
+    return { fromISO: toISODate(from), toISO: toISODate(to) };
+  }, [windowDays]);
+  const { nonWorkingDates } = useHolidays(fromISO, toISO);
+
   const summary = useMemo(
-    () => computeHoursBank({ entries, targetMinPerDay: DAILY_TARGET_MIN, windowDays }),
-    [entries, windowDays],
+    () => computeHoursBank({ entries, targetMinPerDay: DAILY_TARGET_MIN, windowDays, nonWorkingDates }),
+    [entries, windowDays, nonWorkingDates],
   );
 
   const isPositive = summary.balanceMin >= 0;

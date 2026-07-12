@@ -47,6 +47,8 @@ export function computeHoursBank(args: {
   targetMinPerDay: number;
   windowDays: number;
   now?: Date;
+  /** Datas (YYYY-MM-DD) tratadas como não-úteis: meta = 0, trabalho conta como extra. */
+  nonWorkingDates?: ReadonlySet<string>;
 }): HoursBankSummary {
   const now = args.now ?? new Date();
   const today = new Date(now);
@@ -64,6 +66,9 @@ export function computeHoursBank(args: {
     const date = new Date(today);
     date.setDate(date.getDate() - i);
     const weekend = isWeekend(date);
+    const key = toDayKey(date);
+    const isHoliday = args.nonWorkingDates?.has(key) ?? false;
+    const nonWorking = weekend || isHoliday;
     const isToday = date.getTime() === today.getTime();
 
     // Referência para fechar intervalos abertos: end-of-day para dias passados,
@@ -76,7 +81,7 @@ export function computeHoursBank(args: {
           return eod;
         })();
     const worked = todaysWorkedMinutes(args.entries, ref);
-    const target = weekend ? 0 : args.targetMinPerDay;
+    const target = nonWorking ? 0 : args.targetMinPerDay;
 
     // No dia atual, comparamos worked com meta proporcional ao horário atual?
     // Não — para manter simples e previsível, o delta de hoje é "worked - target
@@ -84,7 +89,7 @@ export function computeHoursBank(args: {
     // apenas os fatos; a UI decide como comunicar.
     const delta = worked - target;
 
-    if (!weekend) daysExpected += 1;
+    if (!nonWorking) daysExpected += 1;
     if (worked > 0) daysWorked += 1;
     totalWorked += worked;
     totalTarget += target;
@@ -92,11 +97,11 @@ export function computeHoursBank(args: {
     else if (delta < 0) negative += -delta;
 
     days.push({
-      date: toDayKey(date),
+      date: key,
       workedMin: worked,
       targetMin: target,
       deltaMin: delta,
-      isWeekend: weekend,
+      isWeekend: nonWorking,
     });
   }
 

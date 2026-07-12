@@ -30,6 +30,7 @@ import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap"
 import { HoursBankCard } from "@/components/ponto/HoursBankCard";
 import { CltComplianceCard } from "@/components/ponto/CltComplianceCard";
 import { ShiftConfigCard } from "@/components/ponto/ShiftConfigCard";
+import { HolidaysCard } from "@/components/ponto/HolidaysCard";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
@@ -429,6 +430,7 @@ const Ponto = () => {
           <TabsContent value="settings">
             <div className="space-y-8">
               <ShiftConfigCard />
+              <HolidaysCard />
               <Card>
                 <CardHeader>
                   <CardTitle>Preferências pessoais</CardTitle>
