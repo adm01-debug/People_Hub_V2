@@ -283,6 +283,17 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return sorted;
   }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir]);
 
+  const [page, setPage] = useState(1);
+  useEffect(() => {
+    setPage(1);
+  }, [filter, adjFilter, sortKey, sortDir]);
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedRows = useMemo(
+    () => filteredRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [filteredRows, currentPage],
+  );
+
   if (loading) {
     return (
       <div className="space-y-2" aria-busy="true" aria-live="polite">
