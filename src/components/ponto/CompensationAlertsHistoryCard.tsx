@@ -400,9 +400,15 @@ export function CompensationAlertsHistoryCard() {
                       <Badge variant={badgeVariant as "destructive" | "secondary" | "outline"}>
                         {r.severity}
                       </Badge>
-                      <Badge variant={r.notified ? "default" : "outline"} className="text-[10px]">
-                        {r.notified ? "notificado" : "não notificado"}
-                      </Badge>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 mt-1"
+                        onClick={() => setDrillUser({ id: r.user_id, name: r.profiles?.full_name ?? r.profiles?.email ?? null })}
+                      >
+                        <History className="w-3 h-3 mr-1" />
+                        Histórico
+                      </Button>
                       {!r.notified && (
                         <Button
                           variant="outline"
@@ -423,6 +429,12 @@ export function CompensationAlertsHistoryCard() {
           </>
         )}
       </CardContent>
+      <CompensationAlertsUserDialog
+        open={drillUser !== null}
+        onOpenChange={(v) => { if (!v) setDrillUser(null); }}
+        userId={drillUser?.id ?? null}
+        userName={drillUser?.name ?? null}
+      />
     </Card>
   );
 }
