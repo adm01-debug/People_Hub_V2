@@ -11,7 +11,7 @@
  *     com o novo `user.id`.
  */
 import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
