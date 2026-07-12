@@ -167,7 +167,7 @@ export function SignedMirrorCard() {
       const meta = [
         `Colaborador: ${profile?.full_name ?? user.email ?? "—"}`,
         `E-mail: ${profile?.email ?? user.email ?? "—"}`,
-        profile?.position ? `Cargo: ${profile.position}` : null,
+        profile?.job_title ? `Cargo: ${profile.job_title}` : null,
         profile?.department ? `Departamento: ${profile.department}` : null,
         `Período de referência: ${MONTHS[month]}/${year}`,
         `Emitido em: ${generatedAt.toLocaleString("pt-BR")}`,
