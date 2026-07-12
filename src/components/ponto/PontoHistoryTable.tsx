@@ -765,8 +765,8 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
                   check_out: { label: "Saída", Icon: LogOut, cls: "text-destructive" },
                 };
                 return (
-                <>
-                <tr key={row.dateKey} className="hover:bg-muted/30 transition-colors">
+                <Fragment key={row.dateKey}>
+                <tr className="hover:bg-muted/30 transition-colors">
                   <td className="px-4 py-4 font-medium">
                     <button
                       type="button"
