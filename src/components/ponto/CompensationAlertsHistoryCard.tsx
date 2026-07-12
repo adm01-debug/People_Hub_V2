@@ -318,6 +318,7 @@ export function CompensationAlertsHistoryCard() {
               );
             })}
           </div>
+          </>
         )}
       </CardContent>
     </Card>
