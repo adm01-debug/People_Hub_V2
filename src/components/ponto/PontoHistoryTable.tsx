@@ -575,10 +575,45 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
                     borderRadius: 8,
                     fontSize: 12,
                   }}
-                  formatter={(v: number) => [`${v.toFixed(2)}h`, "Horas"]}
+                  formatter={(v: number) => {
+                    const delta = v - DAILY_GOAL_HOURS;
+                    const sign = delta >= 0 ? "+" : "";
+                    const label =
+                      Math.abs(delta) <= GOAL_TOLERANCE_HOURS
+                        ? "na meta"
+                        : delta > 0
+                          ? "acima da meta"
+                          : "abaixo da meta";
+                    return [`${v.toFixed(2)}h (${sign}${delta.toFixed(2)}h · ${label})`, "Horas"];
+                  }}
                   labelFormatter={(l) => `Dia ${l}`}
                 />
-                <Bar dataKey="hours" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <ReferenceLine
+                  y={DAILY_GOAL_HOURS}
+                  stroke="hsl(var(--muted-foreground))"
+                  strokeDasharray="3 3"
+                  strokeOpacity={0.6}
+                  label={{
+                    value: `Meta ${DAILY_GOAL_HOURS}h`,
+                    position: "insideTopRight",
+                    fill: "hsl(var(--muted-foreground))",
+                    fontSize: 10,
+                  }}
+                />
+                <Bar dataKey="hours" radius={[4, 4, 0, 0]}>
+                  {chartData.map((d) => {
+                    const delta = d.hours - DAILY_GOAL_HOURS;
+                    const color =
+                      d.hours === 0
+                        ? "hsl(var(--muted))"
+                        : Math.abs(delta) <= GOAL_TOLERANCE_HOURS
+                          ? "hsl(var(--primary))"
+                          : delta > 0
+                            ? "hsl(142 71% 45%)"
+                            : "hsl(var(--destructive))";
+                    return <Cell key={d.dateKey} fill={color} />;
+                  })}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
