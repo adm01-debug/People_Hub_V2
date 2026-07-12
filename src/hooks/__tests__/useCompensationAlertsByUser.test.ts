@@ -27,7 +27,7 @@ describe("useCompensationAlertsByUser", () => {
   });
 
   it("mapeia linhas e total_count corretamente", async () => {
-    supabaseMock.rpc.mockResolvedValueOnce({
+    (supabaseMock.rpc as unknown as { mockResolvedValueOnce: (v: unknown) => void }).mockResolvedValueOnce({
       data: [
         {
           out_id: "a1",
