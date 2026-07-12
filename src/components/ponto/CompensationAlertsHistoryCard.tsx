@@ -157,6 +157,24 @@ export function CompensationAlertsHistoryCard() {
     return c;
   }, [rows]);
 
+  const trend = useMemo(() => {
+    const byDay = new Map<string, { critical: number; warning: number; ok: number }>();
+    for (const r of rows) {
+      const day = r.created_at.slice(0, 10);
+      const cur = byDay.get(day) ?? { critical: 0, warning: 0, ok: 0 };
+      cur[r.severity]++;
+      byDay.set(day, cur);
+    }
+    return Array.from(byDay.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([day, v]) => ({
+        day: day.slice(5),
+        critical: v.critical,
+        warning: v.warning,
+        ok: v.ok,
+      }));
+  }, [rows]);
+
   if (!isAdmin) return null;
 
   return (
