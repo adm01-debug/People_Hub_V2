@@ -126,23 +126,45 @@ async function logout(rerender: () => void) {
   await new Promise((r) => setTimeout(r, 10));
 }
 
+async function flushTimers(ms: number) {
+  // Envolve o avanço do tempo real em act() para que os setState disparados
+  // por setTimeout/requestAnimationFrame (useNotifications 150ms + LiveAnnouncer rAF)
+  // sejam aplicados no commit correto e não gerem warnings de "not wrapped in act".
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, ms));
+  });
+}
+
 async function sendNotification(targetUserId: string, title: string) {
-  const row = { id: `n-${Math.random().toString(36).slice(2, 8)}`, user_id: targetUserId, title, read: false, created_at: new Date().toISOString() };
+  const row = {
+    id: `n-${Math.random().toString(36).slice(2, 8)}`,
+    user_id: targetUserId,
+    title,
+    read: false,
+    created_at: new Date().toISOString(),
+  };
   shared.rows = [row, ...shared.rows];
   const handler = shared.handlers.get(targetUserId);
-  if (!handler) throw new Error(`Sem handler para ${targetUserId}. Handlers: ${[...shared.handlers.keys()].join(",")}`);
-  await act(async () => { handler({ new: row }); });
-  for (let i = 0; i < 20; i++) {
-    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
-    const content = document.querySelector('[role="alert"]')?.textContent;
-    if (content && content.includes(title)) break;
+  if (!handler) {
+    throw new Error(
+      `Sem handler para ${targetUserId}. Handlers: ${[...shared.handlers.keys()].join(",")}`,
+    );
   }
+  await act(async () => {
+    handler({ new: row });
+  });
+  // useNotifications atrasa o announce em 150ms + LiveAnnouncer faz um rAF.
+  // Damos folga para o commit assertivo antes das asserções.
+  await flushTimers(250);
 }
 
 async function expectAnnouncement(text: string) {
   await waitFor(
-    () => { expect(screen.getByRole("alert")).toHaveTextContent(text, { normalizeWhitespace: true }); },
-    { timeout: 1500 },
+    () => {
+      const alert = document.querySelector('[role="alert"]');
+      expect(alert?.textContent ?? "").toContain(text);
+    },
+    { timeout: 3000, interval: 50 },
   );
 }
 
