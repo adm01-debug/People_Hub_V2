@@ -2545,6 +2545,18 @@ export type Database = {
           status: string
         }[]
       }
+      get_db_connections_stats: {
+        Args: never
+        Returns: {
+          out_active: number
+          out_by_application: Json
+          out_idle: number
+          out_idle_in_transaction: number
+          out_max_connections: number
+          out_total: number
+          out_waiting: number
+        }[]
+      }
       get_db_storage_stats: {
         Args: { _limit?: number }
         Returns: {
