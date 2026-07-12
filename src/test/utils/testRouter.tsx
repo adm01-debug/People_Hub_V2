@@ -1,5 +1,4 @@
-import { ReactElement, ReactNode } from "react";
-import { render, RenderOptions } from "@testing-library/react";
+import { ReactNode } from "react";
 import { MemoryRouter, MemoryRouterProps } from "react-router-dom";
 import { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
 
@@ -14,6 +13,9 @@ import { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
  *
  * Para suítes que precisam dos providers da app (QueryClient, Theme, Tooltip),
  * use `renderWithProviders` — ele já internaliza `TestMemoryRouter`.
+ *
+ * Para render "cru" sem providers, use `renderWithTestRouter` de
+ * `./renderWithTestRouter`.
  */
 interface TestMemoryRouterProps extends Omit<MemoryRouterProps, "future"> {
   children: ReactNode;
@@ -34,28 +36,3 @@ export function TestMemoryRouter({
     </MemoryRouter>
   );
 }
-
-interface RenderWithTestRouterOptions extends Omit<RenderOptions, "wrapper"> {
-  /** Caminho inicial. Atalho para `initialEntries: [route]`. */
-  route?: string;
-  /** Sobrescreve `initialEntries` quando precisar de mais de uma entrada. */
-  initialEntries?: MemoryRouterProps["initialEntries"];
-}
-
-/**
- * Render "cru" com `TestMemoryRouter` apenas — sem QueryClient/Theme/Tooltip.
- * Útil para testes de redirecionamento e rotas que não dependem dos providers
- * da aplicação (ex.: cenários de `ProtectedRoute` sem usuário).
- */
-export function renderWithTestRouter(
-  ui: ReactElement,
-  { route, initialEntries, ...options }: RenderWithTestRouterOptions = {},
-) {
-  const entries = initialEntries ?? [route ?? "/"];
-  return render(
-    <TestMemoryRouter initialEntries={entries}>{ui}</TestMemoryRouter>,
-    options,
-  );
-}
-
-export { ROUTER_FUTURE_FLAGS };
