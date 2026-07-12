@@ -132,6 +132,14 @@ export async function reviewAbsence(
   notes?: string,
 ): Promise<{ ok: boolean; error?: string }> {
   const { data: userData } = await supabase.auth.getUser();
+  const { data: existing, error: fetchErr } = await supabase
+    .from("absences")
+    .select("user_id, type, start_date, end_date")
+    .eq("id", id)
+    .maybeSingle();
+  if (fetchErr) return { ok: false, error: fetchErr.message };
+  if (!existing) return { ok: false, error: "Ausência não encontrada" };
+
   const { error } = await supabase
     .from("absences")
     .update({
@@ -142,6 +150,37 @@ export async function reviewAbsence(
     })
     .eq("id", id);
   if (error) return { ok: false, error: error.message };
+
+  // Notifica o solicitante (best-effort — não bloqueia o fluxo se falhar)
+  try {
+    const label = ABSENCE_TYPE_LABEL[existing.type as AbsenceType] ?? "Ausência";
+    const fmt = (d: string) => {
+      const [y, m, dd] = d.split("-");
+      return `${dd}/${m}/${y}`;
+    };
+    const periodo =
+      existing.start_date === existing.end_date
+        ? fmt(existing.start_date)
+        : `${fmt(existing.start_date)} a ${fmt(existing.end_date)}`;
+    const title =
+      status === "aprovada"
+        ? `Ausência aprovada: ${label}`
+        : `Ausência rejeitada: ${label}`;
+    const message =
+      (status === "aprovada"
+        ? `Sua solicitação de ${label.toLowerCase()} (${periodo}) foi aprovada.`
+        : `Sua solicitação de ${label.toLowerCase()} (${periodo}) foi rejeitada.`) +
+      (notes ? `\nObservação do gestor: ${notes}` : "");
+    await supabase.rpc("notify_user", {
+      _user_id: existing.user_id,
+      _type: "system",
+      _title: title,
+      _message: message,
+      _link: "/ponto?tab=adjustments",
+    });
+  } catch {
+    // silencioso — a decisão já foi persistida
+  }
   return { ok: true };
 }
 
