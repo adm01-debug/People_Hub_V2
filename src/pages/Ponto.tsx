@@ -29,6 +29,7 @@ import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQu
 import { ManagerAbsencesQueue } from "@/components/ponto/ManagerAbsencesQueue";
 import { MonthlyReportCard } from "@/components/ponto/MonthlyReportCard";
 import { SignedMirrorCard } from "@/components/ponto/SignedMirrorCard";
+import { MirrorVerifierCard } from "@/components/ponto/MirrorVerifierCard";
 import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap";
 import { HoursBankCard } from "@/components/ponto/HoursBankCard";
 import { AnalyticsCard } from "@/components/ponto/AnalyticsCard";
