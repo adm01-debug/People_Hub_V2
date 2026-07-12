@@ -17,6 +17,7 @@ const DATE_RANGE_LABELS: Record<DateRange, string> = {
 };
 import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
+import { ResponsiveContainer, BarChart, Bar, Tooltip, XAxis, YAxis } from "recharts";
 
 type SortKey = "date" | "total" | "perimeter";
 type SortDir = "asc" | "desc";
