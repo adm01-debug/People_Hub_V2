@@ -127,7 +127,7 @@ export function CompensationAlertsHistoryCard() {
       "notes",
     ];
     const lines = [headers.join(",")];
-    for (const r of rows) {
+    for (const r of selectedDay ? rows.filter((x) => x.created_at.slice(0, 10) === selectedDay) : rows) {
       lines.push(
         [
           r.created_at,
