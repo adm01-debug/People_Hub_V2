@@ -427,28 +427,24 @@ const Ponto = () => {
 
 
           <TabsContent value="settings">
-             <Card>
+            <div className="space-y-8">
+              <ShiftConfigCard />
+              <Card>
                 <CardHeader>
-                  <CardTitle>Configurações de Jornada</CardTitle>
-                  <CardDescription>Gerencie suas preferências e visualização</CardDescription>
+                  <CardTitle>Preferências pessoais</CardTitle>
+                  <CardDescription>Ajustes rápidos da sua experiência no ponto</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                   <div className="flex items-center justify-between p-4 border rounded-xl">
-                      <div className="space-y-1">
-                        <p className="font-bold">Notificações Push</p>
-                        <p className="text-xs text-muted-foreground">Lembretes de entrada e saída</p>
-                      </div>
-                      <Badge>Ativado</Badge>
-                   </div>
-                   <div className="flex items-center justify-between p-4 border rounded-xl">
-                      <div className="space-y-1">
-                        <p className="font-bold">Foto Obrigatória</p>
-                        <p className="text-xs text-muted-foreground">Exigir selfie no registro de ponto</p>
-                      </div>
-                      <Badge variant="outline">Desativado</Badge>
-                   </div>
+                  <div className="flex items-center justify-between p-4 border rounded-xl">
+                    <div className="space-y-1">
+                      <p className="font-bold">Notificações Push</p>
+                      <p className="text-xs text-muted-foreground">Lembretes de entrada e saída</p>
+                    </div>
+                    <Badge>Ativado</Badge>
+                  </div>
                 </CardContent>
-             </Card>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
       </div>
