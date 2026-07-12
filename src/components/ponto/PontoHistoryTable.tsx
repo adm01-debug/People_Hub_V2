@@ -279,8 +279,18 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return c;
   }, [rows, adjustmentsByDay]);
 
+  const dateCutoffKey = useMemo(() => {
+    if (dateRange === "all") return null;
+    const days = Number(dateRange);
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (days - 1));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }, [dateRange]);
+
   const filteredRows = useMemo(() => {
     const filtered = rows.filter((r) => {
+      if (dateCutoffKey && r.dateKey < dateCutoffKey) return false;
       if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) return false;
       if (adjFilter !== "all") {
         const adj = adjustmentsByDay.get(r.dateKey);
@@ -301,17 +311,17 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
       return (a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : 0) * dir;
     });
     return sorted;
-  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir]);
+  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir, dateCutoffKey]);
 
   const [page, setPage] = useState(1);
   useEffect(() => {
     setPage(1);
-  }, [filter, adjFilter, sortKey, sortDir]);
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  }, [filter, adjFilter, sortKey, sortDir, pageSize, dateRange]);
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const pagedRows = useMemo(
-    () => filteredRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-    [filteredRows, currentPage],
+    () => filteredRows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filteredRows, currentPage, pageSize],
   );
 
   if (loading) {
