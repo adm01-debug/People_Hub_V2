@@ -380,6 +380,18 @@ export function CompensationAlertsHistoryCard() {
                       <Badge variant={r.notified ? "default" : "outline"} className="text-[10px]">
                         {r.notified ? "notificado" : "não notificado"}
                       </Badge>
+                      {!r.notified && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 mt-1"
+                          disabled={resendingId === r.id}
+                          onClick={() => resend(r.id)}
+                        >
+                          <Send className={`w-3 h-3 mr-1 ${resendingId === r.id ? "animate-pulse" : ""}`} />
+                          Reenviar
+                        </Button>
+                      )}
                     </div>
                   </div>
                 );
