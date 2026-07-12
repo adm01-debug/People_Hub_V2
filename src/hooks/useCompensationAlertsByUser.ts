@@ -39,7 +39,7 @@ export function useCompensationAlertsByUser({
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_compensation_alerts_by_user", {
         _user_id: userId as string,
-        _severity: severity,
+        _severity: severity ?? undefined,
         _limit: limit,
         _offset: offset,
       });
