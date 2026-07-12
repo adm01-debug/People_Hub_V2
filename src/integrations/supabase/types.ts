@@ -2659,6 +2659,17 @@ export type Database = {
               total_count: number
             }[]
           }
+      get_slow_queries: {
+        Args: { _limit?: number }
+        Returns: {
+          out_calls: number
+          out_max_ms: number
+          out_mean_ms: number
+          out_query: string
+          out_rows: number
+          out_total_ms: number
+        }[]
+      }
       get_survey_keyword_cloud: {
         Args: { _limit?: number; _survey_id: string }
         Returns: {

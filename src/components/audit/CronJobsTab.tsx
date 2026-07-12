@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { ptBR } from "date-fns/locale";
 import { JobDetailsSheet } from "./JobDetailsSheet";
 import { AnalyzeHotTablesCard } from "./AnalyzeHotTablesCard";
+import { SlowQueriesCard } from "./SlowQueriesCard";
 
 function statusVariant(status: string | null): "default" | "destructive" | "secondary" | "outline" {
   if (status === "succeeded") return "default";
@@ -107,6 +108,7 @@ export function CronJobsTab() {
   const extraFailures = Math.max(0, recentFailures.length - visibleFailures.length);
 
   return (
+    <div className="space-y-6">
     <Card className="shadow-card">
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div>
@@ -316,5 +318,7 @@ export function CronJobsTab() {
         }}
       />
     </Card>
+    <SlowQueriesCard />
+    </div>
   );
 }
