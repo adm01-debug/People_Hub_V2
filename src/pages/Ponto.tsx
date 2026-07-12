@@ -410,7 +410,10 @@ const Ponto = () => {
 
           {canReview && (
             <TabsContent value="manager">
-              <ManagerAdjustmentsQueue />
+              <div className="space-y-8">
+                <TeamAttendanceHeatmap />
+                <ManagerAdjustmentsQueue />
+              </div>
             </TabsContent>
           )}
 
