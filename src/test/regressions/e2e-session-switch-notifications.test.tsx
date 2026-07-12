@@ -43,9 +43,8 @@ vi.mock("@/hooks/useAuth", () => ({
 
 vi.mock("@/integrations/supabase/client", () => {
   function makeBuilder() {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any, prefer-const
-    let proxy: any;
-    proxy = new Proxy({} as Record<string, unknown>, {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const proxy: any = new Proxy({} as Record<string, unknown>, {
       get(target, prop: string) {
         if (prop === "then") {
           const data = shared.rows.filter((r) => r.user_id === shared.user.id);
