@@ -15,6 +15,7 @@ import { ptBR } from "date-fns/locale";
 import { JobDetailsSheet } from "./JobDetailsSheet";
 import { AnalyzeHotTablesCard } from "./AnalyzeHotTablesCard";
 import { SlowQueriesCard } from "./SlowQueriesCard";
+import { DbStorageCard } from "./DbStorageCard";
 
 function statusVariant(status: string | null): "default" | "destructive" | "secondary" | "outline" {
   if (status === "succeeded") return "default";
