@@ -6,7 +6,15 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Calendar, Filter, Download, ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 
-const PAGE_SIZE = 30;
+type PageSize = 30 | 50 | 100;
+const PAGE_SIZE_OPTIONS: PageSize[] = [30, 50, 100];
+type DateRange = "all" | "7" | "30" | "90";
+const DATE_RANGE_LABELS: Record<DateRange, string> = {
+  all: "Tudo",
+  "7": "7 dias",
+  "30": "30 dias",
+  "90": "90 dias",
+};
 import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
 
@@ -198,9 +206,11 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     adjustment?: AdjustmentFilter;
     sortKey?: SortKey;
     sortDir?: SortDir;
+    pageSize?: PageSize;
+    dateRange?: DateRange;
   }>(
     "ponto-history:filters",
-    { filter: "all", adjustment: "all", sortKey: "date", sortDir: "desc" },
+    { filter: "all", adjustment: "all", sortKey: "date", sortDir: "desc", pageSize: 30, dateRange: "all" },
     (raw) => {
       if (!raw || typeof raw !== "object") return null;
       const r = raw as Record<string, unknown>;
@@ -208,17 +218,23 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
       const a = r.adjustment;
       const sk = r.sortKey;
       const sd = r.sortDir;
+      const ps = r.pageSize;
+      const dr = r.dateRange;
       const validF = f === "all" || f === "inside" || f === "outside" || f === "unknown";
       const validA =
         a === undefined || a === "all" || a === "pending" || a === "approved" || a === "rejected" || a === "none";
       const validSk = sk === undefined || sk === "date" || sk === "total" || sk === "perimeter";
       const validSd = sd === undefined || sd === "asc" || sd === "desc";
-      if (!validF || !validA || !validSk || !validSd) return null;
+      const validPs = ps === undefined || ps === 30 || ps === 50 || ps === 100;
+      const validDr = dr === undefined || dr === "all" || dr === "7" || dr === "30" || dr === "90";
+      if (!validF || !validA || !validSk || !validSd || !validPs || !validDr) return null;
       return {
         filter: f as PerimeterFilter,
         adjustment: (a ?? "all") as AdjustmentFilter,
         sortKey: (sk ?? "date") as SortKey,
         sortDir: (sd ?? "desc") as SortDir,
+        pageSize: (ps ?? 30) as PageSize,
+        dateRange: (dr ?? "all") as DateRange,
       };
     },
   );
@@ -226,8 +242,12 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   const adjFilter: AdjustmentFilter = prefs.adjustment ?? "all";
   const sortKey: SortKey = prefs.sortKey ?? "date";
   const sortDir: SortDir = prefs.sortDir ?? "desc";
+  const pageSize: PageSize = prefs.pageSize ?? 30;
+  const dateRange: DateRange = prefs.dateRange ?? "all";
   const setFilter = (next: PerimeterFilter) => setPrefs({ ...prefs, filter: next });
   const setAdjFilter = (next: AdjustmentFilter) => setPrefs({ ...prefs, adjustment: next });
+  const setPageSize = (next: PageSize) => setPrefs({ ...prefs, pageSize: next });
+  const setDateRange = (next: DateRange) => setPrefs({ ...prefs, dateRange: next });
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) {
       setPrefs({ ...prefs, sortKey: key, sortDir: sortDir === "asc" ? "desc" : "asc" });
@@ -259,8 +279,18 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return c;
   }, [rows, adjustmentsByDay]);
 
+  const dateCutoffKey = useMemo(() => {
+    if (dateRange === "all") return null;
+    const days = Number(dateRange);
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (days - 1));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }, [dateRange]);
+
   const filteredRows = useMemo(() => {
     const filtered = rows.filter((r) => {
+      if (dateCutoffKey && r.dateKey < dateCutoffKey) return false;
       if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) return false;
       if (adjFilter !== "all") {
         const adj = adjustmentsByDay.get(r.dateKey);
@@ -281,17 +311,17 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
       return (a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : 0) * dir;
     });
     return sorted;
-  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir]);
+  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir, dateCutoffKey]);
 
   const [page, setPage] = useState(1);
   useEffect(() => {
     setPage(1);
-  }, [filter, adjFilter, sortKey, sortDir]);
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  }, [filter, adjFilter, sortKey, sortDir, pageSize, dateRange]);
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const pagedRows = useMemo(
-    () => filteredRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-    [filteredRows, currentPage],
+    () => filteredRows.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filteredRows, currentPage, pageSize],
   );
 
   if (loading) {
@@ -403,6 +433,43 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         ))}
       </div>
 
+      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Período e paginação">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground mr-1">
+          <Calendar className="w-3.5 h-3.5" /> Período:
+        </span>
+        {(Object.keys(DATE_RANGE_LABELS) as DateRange[]).map((key) => (
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant={dateRange === key ? "default" : "outline"}
+            onClick={() => setDateRange(key)}
+            aria-pressed={dateRange === key}
+            className="h-7 px-3 text-xs"
+          >
+            {DATE_RANGE_LABELS[key]}
+          </Button>
+        ))}
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground ml-auto mr-1">
+          Por página:
+        </span>
+        {PAGE_SIZE_OPTIONS.map((n) => (
+          <Button
+            key={n}
+            type="button"
+            size="sm"
+            variant={pageSize === n ? "default" : "outline"}
+            onClick={() => setPageSize(n)}
+            aria-pressed={pageSize === n}
+            className="h-7 px-3 text-xs tabular-nums"
+          >
+            {n}
+          </Button>
+        ))}
+      </div>
+
+
+
 
 
 
@@ -492,15 +559,15 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         </div>
       )}
 
-      {filteredRows.length > PAGE_SIZE && (
+      {filteredRows.length > pageSize && (
         <div
           className="flex items-center justify-between gap-2 pt-2"
           role="navigation"
           aria-label="Paginação do histórico"
         >
           <span className="text-xs text-muted-foreground tabular-nums">
-            Mostrando {(currentPage - 1) * PAGE_SIZE + 1}–
-            {Math.min(currentPage * PAGE_SIZE, filteredRows.length)} de {filteredRows.length}
+            Mostrando {(currentPage - 1) * pageSize + 1}–
+            {Math.min(currentPage * pageSize, filteredRows.length)} de {filteredRows.length}
           </span>
           <div className="flex items-center gap-1">
             <Button
