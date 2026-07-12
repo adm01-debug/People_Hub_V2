@@ -124,6 +124,7 @@ export function CronJobsTab() {
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
+        <AnalyzeHotTablesCard />
         {recentFailures.length > 0 && (
           <div
             role="alert"
