@@ -69,7 +69,7 @@ export function useAbsences(userId: string | null | undefined) {
       const { data } = await supabase
         .from("absences")
         .select("*")
-        .eq("user_id", userId)
+        .eq("user_id", userId!)
         .order("start_date", { ascending: false });
       if (cancelled) return;
       setAbsences(
