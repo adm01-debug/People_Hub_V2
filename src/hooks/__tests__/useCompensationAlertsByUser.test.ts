@@ -78,7 +78,7 @@ describe("useCompensationAlertsByUser", () => {
   });
 
   it("retorna total=0 quando data vazio", async () => {
-    supabaseMock.rpc.mockResolvedValueOnce({ data: [], error: null });
+    (supabaseMock.rpc as unknown as { mockResolvedValueOnce: (v: unknown) => void }).mockResolvedValueOnce({ data: [], error: null });
     const { result } = renderHook(
       () => useCompensationAlertsByUser({ userId: "u1" }),
       { wrapper: wrapper() },
