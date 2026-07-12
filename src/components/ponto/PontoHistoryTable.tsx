@@ -491,9 +491,38 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         ))}
       </div>
 
-
-
-
+      {filteredRows.length > 0 && (
+        <div
+          className="grid grid-cols-2 md:grid-cols-5 gap-2"
+          role="group"
+          aria-label="Totais do período filtrado"
+        >
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Horas totais</div>
+            <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.totalMinutes)}</div>
+          </div>
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Média/dia</div>
+            <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.avgMinutes)}</div>
+          </div>
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias trabalhados</div>
+            <div className="text-sm font-semibold tabular-nums">{totals.daysWithWork}</div>
+          </div>
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias fora da sede</div>
+            <div className={`text-sm font-semibold tabular-nums ${totals.daysOutside > 0 ? "text-destructive" : ""}`}>
+              {totals.daysOutside}
+            </div>
+          </div>
+          <div className="rounded-lg border bg-card px-3 py-2">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Ajustes pendentes</div>
+            <div className={`text-sm font-semibold tabular-nums ${totals.pendingAdjustments > 0 ? "text-amber-600 dark:text-amber-400" : ""}`}>
+              {totals.pendingAdjustments}
+            </div>
+          </div>
+        </div>
+      )}
 
 
       {filteredRows.length === 0 ? (
