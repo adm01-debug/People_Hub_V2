@@ -6,7 +6,7 @@ import { vi } from "vitest";
  */
 function makeBuilder() {
   const result = { data: [] as unknown[], error: null as null };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any, prefer-const
   let proxy: any;
   const handler: ProxyHandler<Record<string, unknown>> = {
     get(target, prop: string) {
