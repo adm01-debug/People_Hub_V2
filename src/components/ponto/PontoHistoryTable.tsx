@@ -433,6 +433,43 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         ))}
       </div>
 
+      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Período e paginação">
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground mr-1">
+          <Calendar className="w-3.5 h-3.5" /> Período:
+        </span>
+        {(Object.keys(DATE_RANGE_LABELS) as DateRange[]).map((key) => (
+          <Button
+            key={key}
+            type="button"
+            size="sm"
+            variant={dateRange === key ? "default" : "outline"}
+            onClick={() => setDateRange(key)}
+            aria-pressed={dateRange === key}
+            className="h-7 px-3 text-xs"
+          >
+            {DATE_RANGE_LABELS[key]}
+          </Button>
+        ))}
+        <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground ml-auto mr-1">
+          Por página:
+        </span>
+        {PAGE_SIZE_OPTIONS.map((n) => (
+          <Button
+            key={n}
+            type="button"
+            size="sm"
+            variant={pageSize === n ? "default" : "outline"}
+            onClick={() => setPageSize(n)}
+            aria-pressed={pageSize === n}
+            className="h-7 px-3 text-xs tabular-nums"
+          >
+            {n}
+          </Button>
+        ))}
+      </div>
+
+
+
 
 
 
