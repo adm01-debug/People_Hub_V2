@@ -416,7 +416,7 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
       return (a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : 0) * dir;
     });
     return sorted;
-  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir, dateCutoffKey]);
+  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir, dateCutoffKey, dateEndKey]);
 
   const [page, setPage] = useState(1);
   useEffect(() => {
