@@ -63,19 +63,7 @@ export function CompensationRulesCard({ entries }: Props) {
   }, [user]);
 
   const evaluation = useMemo(() => {
-    const nonWorkingDates = new Set<string>();
-    for (const h of holidays) if (!h.is_working_day) nonWorkingDates.add(h.date);
-    for (const a of absences) {
-      if (a.status !== "aprovada") continue;
-      // enumera datas da ausência
-      const start = new Date(a.start_date + "T00:00:00");
-      const end = new Date(a.end_date + "T00:00:00");
-      for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-        nonWorkingDates.add(
-          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
-        );
-      }
-    }
+    const nonWorkingDates = new Set<string>([...holidayNonWorking, ...approvedDates]);
     const summary = computeHoursBank({
       entries: entries.map((e) => ({ entry_at: e.entry_at, type: e.type })),
       targetMinPerDay: config?.workMinutesPerDay ?? 480,
@@ -83,7 +71,7 @@ export function CompensationRulesCard({ entries }: Props) {
       nonWorkingDates,
     });
     return evaluateCompensation(summary, rules);
-  }, [entries, holidays, absences, config, rules]);
+  }, [entries, holidayNonWorking, approvedDates, config, rules]);
 
   const utilizationAbs = Math.min(100, Math.abs(evaluation.utilizationPct));
   const balancePositive = evaluation.balanceMin >= 0;
