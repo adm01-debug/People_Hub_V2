@@ -46,7 +46,7 @@ export function useOneOnOneMutations() {
   };
 
   const updateMeeting = async (id: string, patch: Partial<OneOnOne>) => {
-    const { error } = await supabase.from("one_on_ones").update(patch as any).eq("id", id);
+    const { error } = await supabase.from("one_on_ones").update(patch as OneOnOneUpdate).eq("id", id);
     if (error) {
       logger.error("[OneOnOne] Erro ao atualizar reunião", { id, error });
       toast.error("Erro ao atualizar", { description: error.message });
