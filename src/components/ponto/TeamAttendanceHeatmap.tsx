@@ -76,14 +76,15 @@ export function TeamAttendanceHeatmap() {
           <NativeSelect
             aria-label="Janela de análise"
             value={String(windowDays)}
-            onChange={(e) => setWindowDays(Number(e.target.value))}
+            onValueChange={(v) => setWindowDays(Number(v))}
             className="w-40"
-          >
-            <option value="7">Últimos 7 dias</option>
-            <option value="14">Últimos 14 dias</option>
-            <option value="30">Últimos 30 dias</option>
-            <option value="60">Últimos 60 dias</option>
-          </NativeSelect>
+            options={[
+              { value: "7", label: "Últimos 7 dias" },
+              { value: "14", label: "Últimos 14 dias" },
+              { value: "30", label: "Últimos 30 dias" },
+              { value: "60", label: "Últimos 60 dias" },
+            ]}
+          />
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
