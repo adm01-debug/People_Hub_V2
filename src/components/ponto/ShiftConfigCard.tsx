@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Clock, Coffee, Sun, ShieldAlert } from "lucide-react";
+import { Clock, Coffee, Sun, ShieldAlert, Scale } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { toast } from "@/hooks/use-toast";
@@ -26,6 +26,9 @@ export function ShiftConfigCard() {
     breakMinutes: 60,
     allowOvertime: true,
     requirePhoto: false,
+    compensationWindowDays: 180,
+    maxPositiveHours: 40,
+    maxNegativeHours: 20,
   });
 
   useEffect(() => {
@@ -37,6 +40,9 @@ export function ShiftConfigCard() {
       breakMinutes: config.breakMinutes,
       allowOvertime: config.allowOvertime,
       requirePhoto: config.requirePhoto,
+      compensationWindowDays: config.compensationWindowDays,
+      maxPositiveHours: config.maxPositiveHours,
+      maxNegativeHours: config.maxNegativeHours,
     });
   }, [config]);
 
@@ -48,6 +54,9 @@ export function ShiftConfigCard() {
       breakMinutes: Math.max(0, Math.round(draft.breakMinutes)),
       allowOvertime: draft.allowOvertime,
       requirePhoto: draft.requirePhoto,
+      compensationWindowDays: Math.max(1, Math.round(draft.compensationWindowDays)),
+      maxPositiveHours: Math.max(0, Math.round(draft.maxPositiveHours)),
+      maxNegativeHours: Math.max(0, Math.round(draft.maxNegativeHours)),
     });
     if (res.ok) {
       toast({ title: "Configuração salva", description: "Turno padrão atualizado com sucesso." });
@@ -161,6 +170,72 @@ export function ShiftConfigCard() {
             </div>
           </div>
         )}
+
+        {!loading && (
+          <div className="mt-8 pt-6 border-t">
+            <div className="flex items-center gap-2 mb-4">
+              <Scale className="w-4 h-4 text-primary" aria-hidden="true" />
+              <h3 className="font-semibold text-sm">Regras de compensação (banco de horas)</h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="comp-window">Janela (dias)</Label>
+                <Input
+                  id="comp-window"
+                  type="number"
+                  min={1}
+                  max={365}
+                  step={1}
+                  value={draft.compensationWindowDays}
+                  disabled={!isAdmin}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, compensationWindowDays: Number(e.target.value) || 0 }))
+                  }
+                />
+                <p className="text-xs text-muted-foreground">
+                  Padrão CLT: 180 dias (acordo individual).
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="comp-max-pos">Teto horas extras (h)</Label>
+                <Input
+                  id="comp-max-pos"
+                  type="number"
+                  min={0}
+                  max={500}
+                  step={1}
+                  value={draft.maxPositiveHours}
+                  disabled={!isAdmin}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, maxPositiveHours: Number(e.target.value) || 0 }))
+                  }
+                />
+                <p className="text-xs text-muted-foreground">
+                  Acúmulo máximo positivo permitido no banco.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="comp-max-neg">Teto débito (h)</Label>
+                <Input
+                  id="comp-max-neg"
+                  type="number"
+                  min={0}
+                  max={500}
+                  step={1}
+                  value={draft.maxNegativeHours}
+                  disabled={!isAdmin}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, maxNegativeHours: Number(e.target.value) || 0 }))
+                  }
+                />
+                <p className="text-xs text-muted-foreground">
+                  Débito máximo tolerado antes de ação.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
 
         {isAdmin && !loading && (
           <div className="mt-6 flex items-center justify-end gap-3">
