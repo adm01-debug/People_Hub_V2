@@ -37,12 +37,38 @@ interface AlertRow {
 type SeverityFilter = "all" | "critical" | "warning" | "ok";
 type PeriodFilter = "24h" | "7d" | "30d" | "all";
 
+interface FiltersState {
+  severity: SeverityFilter;
+  period: PeriodFilter;
+  selectedDay: string | null;
+}
+
+const DEFAULT_FILTERS: FiltersState = {
+  severity: "all",
+  period: "7d",
+  selectedDay: null,
+};
+
+const SEVERITIES: readonly SeverityFilter[] = ["all", "critical", "warning", "ok"];
+const PERIODS: readonly PeriodFilter[] = ["24h", "7d", "30d", "all"];
+
+function validateFilters(raw: unknown): FiltersState | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Partial<FiltersState>;
+  const severity = SEVERITIES.includes(r.severity as SeverityFilter) ? (r.severity as SeverityFilter) : "all";
+  const period = PERIODS.includes(r.period as PeriodFilter) ? (r.period as PeriodFilter) : "7d";
+  const selectedDay =
+    typeof r.selectedDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.selectedDay) ? r.selectedDay : null;
+  return { severity, period, selectedDay };
+}
+
 const PERIOD_HOURS: Record<PeriodFilter, number | null> = {
   "24h": 24,
   "7d": 24 * 7,
   "30d": 24 * 30,
   all: null,
 };
+
 
 function formatHours(min: number): string {
   const sign = min < 0 ? "-" : "";
