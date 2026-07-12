@@ -15,7 +15,7 @@ import { RealtimeDebugToggle } from "@/components/layout/RealtimeDebugToggle";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { useKeyboardShortcutsDialog } from "@/components/layout/keyboard-shortcuts-context";
 import { HEADER_TOOLTIPS, THEME_LABELS } from "@/components/layout/header-tooltips";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/useThemeContext";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { cn } from "@/lib/utils";
 

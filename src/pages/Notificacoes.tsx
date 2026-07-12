@@ -21,6 +21,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { parseLocalDate, toLocalDateString, formatLocalDateBR } from "@/lib/dates";
+import { sanitizeCustomRange, matchesDateRange } from "@/pages/notificacoes/filters";
 
 type Category = "all" | "feedback" | "oneonone" | "evaluation" | "other";
 type DateRange = "7d" | "30d" | "90d" | "custom" | "all";
@@ -60,35 +61,8 @@ const sanitizeQuery = (v: unknown): string =>
 const isValidDateString = (v: unknown): v is string =>
   typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseLocalDate(v) !== null;
 
-/**
- * Sanitiza o par (dateRange, customFrom, customTo) carregado do localStorage.
- * Casos cobertos:
- *  - JSON parseável mas com tipos errados em from/to → cai para `null` via
- *    `isValidDateString` no chamador.
- *  - dateRange === "custom" porém ambas as datas ausentes/null → mantém custom
- *    com null/null (estado "aberto", já tratado pelo filtro).
- *  - dateRange === "custom" com par inconsistente (De > Até) → descarta as
- *    datas (vira null/null) para evitar restaurar um filtro quebrado num
- *    recarregamento. O usuário verá "custom" sem datas e poderá redefinir.
- *
- * Retorna `true` se algum valor foi corrigido — usado para reescrever o
- * payload sanitizado no storage e evitar reincidência do estado corrompido.
- */
-export const sanitizeCustomRange = (
-  dateRange: DateRange,
-  customFrom: string | null,
-  customTo: string | null,
-): { customFrom: string | null; customTo: string | null; corrected: boolean } => {
-  if (dateRange !== "custom") {
-    return { customFrom, customTo, corrected: false };
-  }
-  const from = parseLocalDate(customFrom);
-  const to = parseLocalDate(customTo);
-  if (from && to && from.getTime() > to.getTime()) {
-    return { customFrom: null, customTo: null, corrected: true };
-  }
-  return { customFrom, customTo, corrected: false };
-};
+
+
 
 const loadFilters = (): PersistedFilters => {
   if (typeof window === "undefined") return DEFAULT_FILTERS;
@@ -177,34 +151,8 @@ const readFiltersFromParams = (
   return { category, unreadOnly, dateRange, customFrom, customTo, query, sort, audit };
 };
 
-export const matchesDateRange = (
-  n: AppNotification,
-  range: DateRange,
-  customFrom: string | null,
-  customTo: string | null,
-) => {
-  if (range === "all") return true;
-  const ts = new Date(n.created_at).getTime();
-  if (range === "custom") {
-    const from = parseLocalDate(customFrom);
-    const to = parseLocalDate(customTo);
-    // Recorte inclusivo no fuso LOCAL: `from` cobre a partir das 00:00:00.000
-    // e `to` cobre até 23:59:59.999, evitando excluir itens do mesmo dia que
-    // foram criados após a meia-noite ou perto da virada do dia seguinte.
-    if (from) {
-      const start = new Date(from.getFullYear(), from.getMonth(), from.getDate(), 0, 0, 0, 0).getTime();
-      if (ts < start) return false;
-    }
-    if (to) {
-      const end = new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23, 59, 59, 999).getTime();
-      if (ts > end) return false;
-    }
-    return true;
-  }
-  const days = range === "7d" ? 7 : range === "30d" ? 30 : 90;
-  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  return ts >= cutoff;
-};
+
+
 
 
 const iconForType = (type: string) => {
