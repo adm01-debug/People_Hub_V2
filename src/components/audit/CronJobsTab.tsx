@@ -318,5 +318,7 @@ export function CronJobsTab() {
         }}
       />
     </Card>
+    <SlowQueriesCard />
+    </div>
   );
 }
