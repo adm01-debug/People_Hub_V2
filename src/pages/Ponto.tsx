@@ -31,6 +31,7 @@ import { HoursBankCard } from "@/components/ponto/HoursBankCard";
 import { CltComplianceCard } from "@/components/ponto/CltComplianceCard";
 import { ShiftConfigCard } from "@/components/ponto/ShiftConfigCard";
 import { HolidaysCard } from "@/components/ponto/HolidaysCard";
+import { AbsencesCard } from "@/components/ponto/AbsencesCard";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
@@ -391,17 +392,18 @@ const Ponto = () => {
           </TabsContent>
 
           <TabsContent value="adjustments">
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <Card>
                   <CardHeader>
                     <CardTitle>Solicitar Ajuste</CardTitle>
                     <CardDescription>Esqueceu de bater o ponto? Solicite a correção aqui.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                     <p className="text-sm text-muted-foreground bg-muted/30 p-4 rounded-lg border border-dashed">
-                       Selecione o registro ou a data ausente para enviar uma justificativa ao seu gestor.
-                     </p>
-                     <NewAdjustmentDialog />
+                    <p className="text-sm text-muted-foreground bg-muted/30 p-4 rounded-lg border border-dashed">
+                      Selecione o registro ou a data ausente para enviar uma justificativa ao seu gestor.
+                    </p>
+                    <NewAdjustmentDialog />
                   </CardContent>
                 </Card>
                 <Card>
@@ -413,7 +415,9 @@ const Ponto = () => {
                     <AdjustmentsList adjustments={adjustments} isLoading={loadingAdjustments} />
                   </CardContent>
                 </Card>
-             </div>
+              </div>
+              <AbsencesCard />
+            </div>
           </TabsContent>
 
           {canReview && (
