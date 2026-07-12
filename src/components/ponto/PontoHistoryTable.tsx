@@ -754,9 +754,34 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
               </tr>
             </thead>
             <tbody className="divide-y">
-              {pagedRows.map((row) => (
+              {pagedRows.map((row) => {
+                const isOpen = expanded.has(row.dateKey);
+                const dayEntries = entriesByDay.get(row.dateKey) ?? [];
+                const dayAdjustments = adjustmentsListByDay.get(row.dateKey) ?? [];
+                const eventMeta: Record<string, { label: string; Icon: typeof LogIn; cls: string }> = {
+                  check_in: { label: "Entrada", Icon: LogIn, cls: "text-emerald-600 dark:text-emerald-400" },
+                  break_start: { label: "Início do intervalo", Icon: Coffee, cls: "text-amber-600 dark:text-amber-400" },
+                  break_end: { label: "Fim do intervalo", Icon: Play, cls: "text-sky-600 dark:text-sky-400" },
+                  check_out: { label: "Saída", Icon: LogOut, cls: "text-destructive" },
+                };
+                return (
+                <>
                 <tr key={row.dateKey} className="hover:bg-muted/30 transition-colors">
-                  <td className="px-4 py-4 font-medium">{row.dateLabel}</td>
+                  <td className="px-4 py-4 font-medium">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(row.dateKey)}
+                      aria-expanded={isOpen}
+                      aria-controls={`day-details-${row.dateKey}`}
+                      aria-label={`${isOpen ? "Recolher" : "Expandir"} detalhes de ${row.dateLabel}`}
+                      className="inline-flex items-center gap-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:text-foreground"
+                    >
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform ${isOpen ? "rotate-0" : "-rotate-90"} text-muted-foreground`}
+                      />
+                      <span>{row.dateLabel}</span>
+                    </button>
+                  </td>
                   <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.check_in)}</td>
                   <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.break_start)}</td>
                   <td className="px-4 py-4 font-mono text-muted-foreground">{fmtTime(row.break_end)}</td>
@@ -812,7 +837,90 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
                     })()}
                   </td>
                 </tr>
-              ))}
+                {isOpen && (
+                  <tr id={`day-details-${row.dateKey}`} className="bg-muted/20">
+                    <td colSpan={8} className="px-4 py-4">
+                      <div className="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2">
+                            Timeline de batidas ({dayEntries.length})
+                          </div>
+                          {dayEntries.length === 0 ? (
+                            <span className="text-xs text-muted-foreground">Sem batidas registradas.</span>
+                          ) : (
+                            <ol className="space-y-2">
+                              {dayEntries.map((e) => {
+                                const meta = eventMeta[e.type] ?? { label: e.type, Icon: LogIn, cls: "text-muted-foreground" };
+                                const peri = readPerimeter(e);
+                                return (
+                                  <li key={e.id} className="flex items-start gap-2 text-xs">
+                                    <meta.Icon className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${meta.cls}`} aria-hidden />
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span className="font-medium">{meta.label}</span>
+                                        <span className="font-mono text-muted-foreground">{fmtTime(e.entry_at)}</span>
+                                        {peri.status === "inside" && (
+                                          <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] px-1.5 py-0">
+                                            Na sede{typeof peri.distance === "number" ? ` · ${Math.round(peri.distance)}m` : ""}
+                                          </Badge>
+                                        )}
+                                        {peri.status === "outside" && (
+                                          <Badge variant="secondary" className="bg-destructive/15 text-destructive border-destructive/30 text-[10px] px-1.5 py-0">
+                                            Fora{typeof peri.distance === "number" ? ` · ${Math.round(peri.distance)}m` : ""}
+                                          </Badge>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </li>
+                                );
+                              })}
+                            </ol>
+                          )}
+                        </div>
+                        <div>
+                          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2 flex items-center gap-1">
+                            <ClipboardEdit className="w-3 h-3" aria-hidden />
+                            Ajustes vinculados ({dayAdjustments.length})
+                          </div>
+                          {dayAdjustments.length === 0 ? (
+                            <span className="text-xs text-muted-foreground">Nenhum ajuste solicitado para este dia.</span>
+                          ) : (
+                            <ul className="space-y-2">
+                              {dayAdjustments.map((a) => {
+                                const statusCls =
+                                  a.status === "pending"
+                                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                                    : a.status === "approved"
+                                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                                      : "bg-destructive/15 text-destructive border-destructive/30";
+                                const statusLabel =
+                                  a.status === "pending" ? "Pendente" : a.status === "approved" ? "Aprovado" : "Rejeitado";
+                                return (
+                                  <li key={a.id} className="text-xs rounded-md border bg-card px-2 py-2">
+                                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                                      <Badge variant="secondary" className={`${statusCls} text-[10px] px-1.5 py-0`}>
+                                        {statusLabel}
+                                      </Badge>
+                                      <span className="text-muted-foreground font-mono">
+                                        {new Date(a.requested_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                                      </span>
+                                    </div>
+                                    {a.reason && (
+                                      <div className="text-foreground/80 break-words">{a.reason}</div>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                </>
+                );
+              })}
             </tbody>
           </table>
         </div>
