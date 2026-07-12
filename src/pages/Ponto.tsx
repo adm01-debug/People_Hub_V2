@@ -443,6 +443,7 @@ const Ponto = () => {
             <div className="space-y-8">
               <ShiftConfigCard />
               <MonthlyReportCard />
+              <SignedMirrorCard />
               <HolidaysCard />
               <Card>
                 <CardHeader>
