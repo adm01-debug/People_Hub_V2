@@ -320,6 +320,7 @@ export function CronJobsTab() {
       />
     </Card>
     <SlowQueriesCard />
+    <DbStorageCard />
     </div>
   );
 }
