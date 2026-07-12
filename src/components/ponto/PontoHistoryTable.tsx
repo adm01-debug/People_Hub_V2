@@ -17,6 +17,7 @@ const DATE_RANGE_LABELS: Record<DateRange, string> = {
 };
 import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
+import { ResponsiveContainer, BarChart, Bar, Tooltip, XAxis, YAxis } from "recharts";
 
 type SortKey = "date" | "total" | "perimeter";
 type SortDir = "asc" | "desc";
@@ -347,6 +348,19 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return { totalMinutes, daysWithWork, daysOutside, daysInside, daysUnknown, avgMinutes, pendingAdjustments };
   }, [filteredRows, adjustmentsByDay]);
 
+  const chartData = useMemo(() => {
+    return [...filteredRows]
+      .sort((a, b) => (a.dateKey < b.dateKey ? -1 : 1))
+      .map((r) => ({
+        dateKey: r.dateKey,
+        label: r.dateLabel.slice(0, 5),
+        hours: Math.round((r.totalMinutes / 60) * 100) / 100,
+        perimeter: r.perimeter ?? "unknown",
+      }));
+  }, [filteredRows]);
+
+
+
   if (loading) {
     return (
       <div className="space-y-2" aria-busy="true" aria-live="polite">
@@ -523,6 +537,52 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
           </div>
         </div>
       )}
+
+      {chartData.length > 1 && (
+        <div className="rounded-xl border bg-card p-3" aria-label="Gráfico de horas trabalhadas por dia">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              Horas por dia
+            </span>
+            <span className="text-[10px] text-muted-foreground tabular-nums">
+              {chartData.length} dias
+            </span>
+          </div>
+          <div className="h-32 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                  interval="preserveStartEnd"
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={28}
+                />
+                <Tooltip
+                  cursor={{ fill: "hsl(var(--muted) / 0.4)" }}
+                  contentStyle={{
+                    background: "hsl(var(--popover))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: 8,
+                    fontSize: 12,
+                  }}
+                  formatter={(v: number) => [`${v.toFixed(2)}h`, "Horas"]}
+                  labelFormatter={(l) => `Dia ${l}`}
+                />
+                <Bar dataKey="hours" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+
 
 
       {filteredRows.length === 0 ? (
