@@ -384,6 +384,30 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     );
   }
 
+  const exportFileBase = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const rangeSuffix = dateRange === "all" ? "todos" : `${dateRange}d`;
+    return `ponto-historico-${rangeSuffix}-${today}`;
+  };
+
+  const buildExportRows = () =>
+    filteredRows.map((r) => {
+      const adj = adjustmentsByDay.get(r.dateKey);
+      return {
+        data: r.dateLabel,
+        entrada: fmtTime(r.check_in),
+        intervalo: fmtTime(r.break_start),
+        retorno: fmtTime(r.break_end),
+        saida: fmtTime(r.check_out),
+        total: fmtDuration(r.totalMinutes),
+        perimetro: r.perimeter ?? "unknown",
+        distancia: typeof r.distanceMeters === "number" ? String(Math.round(r.distanceMeters)) : "",
+        pendentes: adj?.pending ?? 0,
+        aprovados: adj?.approved ?? 0,
+        rejeitados: adj?.rejected ?? 0,
+      };
+    });
+
   const handleExportCsv = () => {
     const header = [
       "Data", "Entrada", "Intervalo", "Retorno", "Saida", "Total",
@@ -392,20 +416,11 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     ];
     const escape = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = [header.join(",")];
-    for (const r of filteredRows) {
-      const adj = adjustmentsByDay.get(r.dateKey);
+    for (const r of buildExportRows()) {
       lines.push([
-        escape(r.dateLabel),
-        escape(fmtTime(r.check_in)),
-        escape(fmtTime(r.break_start)),
-        escape(fmtTime(r.break_end)),
-        escape(fmtTime(r.check_out)),
-        escape(fmtDuration(r.totalMinutes)),
-        escape(r.perimeter ?? "unknown"),
-        escape(typeof r.distanceMeters === "number" ? String(Math.round(r.distanceMeters)) : ""),
-        escape(String(adj?.pending ?? 0)),
-        escape(String(adj?.approved ?? 0)),
-        escape(String(adj?.rejected ?? 0)),
+        escape(r.data), escape(r.entrada), escape(r.intervalo), escape(r.retorno),
+        escape(r.saida), escape(r.total), escape(r.perimetro), escape(r.distancia),
+        escape(String(r.pendentes)), escape(String(r.aprovados)), escape(String(r.rejeitados)),
       ].join(","));
     }
 
@@ -413,11 +428,55 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ponto-historico-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${exportFileBase()}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportPdf = async () => {
+    const [{ default: jsPDF }, autoTableMod] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
+    const autoTable = (autoTableMod as { default: (doc: unknown, opts: unknown) => void }).default;
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    const title = "Histórico de Ponto";
+    const subtitle = `Período: ${DATE_RANGE_LABELS[dateRange]} · Gerado em ${new Date().toLocaleString("pt-BR")}`;
+    doc.setFontSize(14);
+    doc.text(title, 40, 40);
+    doc.setFontSize(10);
+    doc.setTextColor(120);
+    doc.text(subtitle, 40, 58);
+    doc.setTextColor(0);
+
+    doc.setFontSize(9);
+    const totalHoras = fmtDuration(totals.totalMinutes);
+    const mediaHoras = fmtDuration(totals.avgMinutes);
+    doc.text(
+      `Totais — Horas: ${totalHoras} · Média/dia: ${mediaHoras} · Dias trabalhados: ${totals.daysWithWork} · Fora da sede: ${totals.daysOutside} · Ajustes pendentes: ${totals.pendingAdjustments}`,
+      40,
+      76,
+    );
+
+    autoTable(doc, {
+      startY: 92,
+      head: [[
+        "Data", "Entrada", "Intervalo", "Retorno", "Saída", "Total",
+        "Perímetro", "Dist. (m)", "Pend.", "Aprov.", "Rej.",
+      ]],
+      body: buildExportRows().map((r) => [
+        r.data, r.entrada, r.intervalo, r.retorno, r.saida, r.total,
+        r.perimetro, r.distancia, r.pendentes, r.aprovados, r.rejeitados,
+      ]),
+      styles: { fontSize: 8, cellPadding: 4 },
+      headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      margin: { left: 40, right: 40 },
+    });
+
+    doc.save(`${exportFileBase()}.pdf`);
   };
 
   return (
@@ -440,17 +499,30 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
             <span className="ml-1.5 opacity-70 tabular-nums">({counts[key]})</span>
           </Button>
         ))}
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={handleExportCsv}
-          disabled={filteredRows.length === 0}
-          className="h-7 px-3 text-xs ml-auto"
-          aria-label="Exportar histórico filtrado como CSV"
-        >
-          <Download className="w-3.5 h-3.5 mr-1" /> Exportar CSV
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleExportCsv}
+            disabled={filteredRows.length === 0}
+            className="h-7 px-3 text-xs"
+            aria-label="Exportar histórico filtrado como CSV"
+          >
+            <Download className="w-3.5 h-3.5 mr-1" /> CSV
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={handleExportPdf}
+            disabled={filteredRows.length === 0}
+            className="h-7 px-3 text-xs"
+            aria-label="Exportar histórico filtrado como PDF"
+          >
+            <Download className="w-3.5 h-3.5 mr-1" /> PDF
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filtro por ajuste">
