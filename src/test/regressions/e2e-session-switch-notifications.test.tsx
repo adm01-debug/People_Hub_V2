@@ -11,7 +11,7 @@
  *     com o novo `user.id`.
  */
 import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useState, type ReactNode } from "react";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
@@ -27,18 +27,37 @@ const shared = vi.hoisted(() => ({
   handlers: new Map<string, (p: { new?: Record<string, unknown> }) => void>(),
 }));
 
-vi.mock("@/hooks/useAuth", () => ({
-  AuthProvider: ({ children }: { children: ReactNode }) => children,
-  useAuth: () => ({
-    user: { id: shared.user.id, email: shared.user.email, app_metadata: {}, user_metadata: {}, aud: "authenticated", created_at: new Date().toISOString() },
-    session: { user: shared.user, access_token: "x", refresh_token: "x", expires_in: 3600, token_type: "bearer" },
-    profile: { id: shared.user.id, full_name: shared.user.email, email: shared.user.email, department: null, job_title: null, avatar_url: null, manager_id: null },
+// Mock do useAuth — retorna referências ESTÁVEIS para o mesmo user.id.
+// Sem isso, cada render produz um novo objeto `user`, o que faz
+// `useCallback(load, [user])` do useNotifications virar uma nova função a
+// cada render → useEffect(() => load(), [load]) → setState → re-render →
+// loop infinito → o teste nunca alcança um estado estável e estoura o timeout.
+const authRefs = new Map<string, ReturnType<typeof buildAuthValue>>();
+function buildAuthValue(u: { id: string; email: string }) {
+  return {
+    user: { id: u.id, email: u.email, app_metadata: {}, user_metadata: {}, aud: "authenticated", created_at: new Date(0).toISOString() },
+    session: { user: u, access_token: "x", refresh_token: "x", expires_in: 3600, token_type: "bearer" },
+    profile: { id: u.id, full_name: u.email, email: u.email, department: null, job_title: null, avatar_url: null, manager_id: null },
     roles: ["colaborador" as const],
     loading: false,
     signOut: vi.fn(async () => {}),
     hasRole: () => true,
     refreshProfile: vi.fn(async () => {}),
-  }),
+  };
+}
+function getStableAuth() {
+  const key = shared.user.id;
+  let v = authRefs.get(key);
+  if (!v) {
+    v = buildAuthValue(shared.user);
+    authRefs.set(key, v);
+  }
+  return v;
+}
+
+vi.mock("@/hooks/useAuth", () => ({
+  AuthProvider: ({ children }: { children: ReactNode }) => children,
+  useAuth: () => getStableAuth(),
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -126,23 +145,45 @@ async function logout(rerender: () => void) {
   await new Promise((r) => setTimeout(r, 10));
 }
 
+async function flushTimers(ms: number) {
+  // Envolve o avanço do tempo real em act() para que os setState disparados
+  // por setTimeout/requestAnimationFrame (useNotifications 150ms + LiveAnnouncer rAF)
+  // sejam aplicados no commit correto e não gerem warnings de "not wrapped in act".
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, ms));
+  });
+}
+
 async function sendNotification(targetUserId: string, title: string) {
-  const row = { id: `n-${Math.random().toString(36).slice(2, 8)}`, user_id: targetUserId, title, read: false, created_at: new Date().toISOString() };
+  const row = {
+    id: `n-${Math.random().toString(36).slice(2, 8)}`,
+    user_id: targetUserId,
+    title,
+    read: false,
+    created_at: new Date().toISOString(),
+  };
   shared.rows = [row, ...shared.rows];
   const handler = shared.handlers.get(targetUserId);
-  if (!handler) throw new Error(`Sem handler para ${targetUserId}. Handlers: ${[...shared.handlers.keys()].join(",")}`);
-  await act(async () => { handler({ new: row }); });
-  for (let i = 0; i < 20; i++) {
-    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
-    const content = document.querySelector('[role="alert"]')?.textContent;
-    if (content && content.includes(title)) break;
+  if (!handler) {
+    throw new Error(
+      `Sem handler para ${targetUserId}. Handlers: ${[...shared.handlers.keys()].join(",")}`,
+    );
   }
+  await act(async () => {
+    handler({ new: row });
+  });
+  // useNotifications atrasa o announce em 150ms + LiveAnnouncer faz um rAF.
+  // Damos folga para o commit assertivo antes das asserções.
+  await flushTimers(250);
 }
 
 async function expectAnnouncement(text: string) {
   await waitFor(
-    () => { expect(screen.getByRole("alert")).toHaveTextContent(text, { normalizeWhitespace: true }); },
-    { timeout: 1500 },
+    () => {
+      const alert = document.querySelector('[role="alert"]');
+      expect(alert?.textContent ?? "").toContain(text);
+    },
+    { timeout: 3000, interval: 50 },
   );
 }
 
