@@ -27,6 +27,7 @@ import { AdjustmentsList } from "@/components/ponto/AdjustmentsList";
 import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
 import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap";
+import { HoursBankCard } from "@/components/ponto/HoursBankCard";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
@@ -371,15 +372,18 @@ const Ponto = () => {
           </TabsContent>
 
           <TabsContent value="history">
-             <Card>
-                <CardHeader>
-                  <CardTitle>Histórico Detalhado</CardTitle>
-                  <CardDescription>Acompanhe seus registros mais recentes agrupados por dia.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <PontoHistoryTable entries={entries} loading={loadingEntries} adjustments={adjustments} />
-                </CardContent>
-             </Card>
+             <div className="space-y-8">
+               <HoursBankCard entries={entries} />
+               <Card>
+                  <CardHeader>
+                    <CardTitle>Histórico Detalhado</CardTitle>
+                    <CardDescription>Acompanhe seus registros mais recentes agrupados por dia.</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <PontoHistoryTable entries={entries} loading={loadingEntries} adjustments={adjustments} />
+                  </CardContent>
+               </Card>
+             </div>
           </TabsContent>
 
           <TabsContent value="adjustments">
