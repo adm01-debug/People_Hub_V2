@@ -5,7 +5,11 @@ import { createNotification } from "@/hooks/useNotifications";
 import { logger } from "@/lib/logger";
 import type { Database } from "@/integrations/supabase/types";
 
-export type TimeAdjustment = Database["public"]["Tables"]["time_adjustments"]["Row"];
+export type TimeAdjustmentRow = Database["public"]["Tables"]["time_adjustments"]["Row"];
+export type TimeAdjustment = TimeAdjustmentRow & {
+  original_entry_at?: string | null;
+  original_type?: string | null;
+};
 export type AdjustmentType = "check_in" | "break_start" | "break_end" | "check_out";
 
 export interface NewAdjustmentInput {
