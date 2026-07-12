@@ -3,10 +3,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Calendar, Filter, Download } from "lucide-react";
+import { Calendar, Filter, Download, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
+
+type SortKey = "date" | "total" | "perimeter";
+type SortDir = "asc" | "desc";
+const PERIMETER_ORDER: Record<PerimeterStatus, number> = { inside: 0, outside: 1, unknown: 2 };
 
 
 interface Props {
@@ -136,6 +140,41 @@ const ADJ_FILTER_LABELS: Record<AdjustmentFilter, string> = {
   none: "Sem ajuste",
 };
 
+function SortHeader({
+  label,
+  k,
+  sortKey,
+  sortDir,
+  onToggle,
+}: {
+  label: string;
+  k: SortKey;
+  sortKey: SortKey;
+  sortDir: SortDir;
+  onToggle: (k: SortKey) => void;
+}) {
+  const active = sortKey === k;
+  const Icon = !active ? ArrowUpDown : sortDir === "asc" ? ArrowUp : ArrowDown;
+  return (
+    <th
+      scope="col"
+      className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs"
+      aria-sort={!active ? "none" : sortDir === "asc" ? "ascending" : "descending"}
+    >
+      <button
+        type="button"
+        onClick={() => onToggle(k)}
+        className="inline-flex items-center gap-1 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+        aria-label={`Ordenar por ${label}`}
+      >
+        {label}
+        <Icon className={`w-3 h-3 ${active ? "opacity-100" : "opacity-40"}`} />
+      </button>
+    </th>
+  );
+}
+
+
 export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props) {
   const rows = useMemo(() => aggregateByDay(entries), [entries]);
   const adjustmentsByDay = useMemo(() => {
@@ -155,27 +194,45 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   const { values: prefs, setValues: setPrefs } = useViewPreferences<{
     filter: PerimeterFilter;
     adjustment?: AdjustmentFilter;
+    sortKey?: SortKey;
+    sortDir?: SortDir;
   }>(
     "ponto-history:filters",
-    { filter: "all", adjustment: "all" },
+    { filter: "all", adjustment: "all", sortKey: "date", sortDir: "desc" },
     (raw) => {
       if (!raw || typeof raw !== "object") return null;
-      const f = (raw as { filter?: unknown }).filter;
-      const a = (raw as { adjustment?: unknown }).adjustment;
+      const r = raw as Record<string, unknown>;
+      const f = r.filter;
+      const a = r.adjustment;
+      const sk = r.sortKey;
+      const sd = r.sortDir;
       const validF = f === "all" || f === "inside" || f === "outside" || f === "unknown";
       const validA =
         a === undefined || a === "all" || a === "pending" || a === "approved" || a === "rejected" || a === "none";
-      if (!validF || !validA) return null;
+      const validSk = sk === undefined || sk === "date" || sk === "total" || sk === "perimeter";
+      const validSd = sd === undefined || sd === "asc" || sd === "desc";
+      if (!validF || !validA || !validSk || !validSd) return null;
       return {
         filter: f as PerimeterFilter,
         adjustment: (a ?? "all") as AdjustmentFilter,
+        sortKey: (sk ?? "date") as SortKey,
+        sortDir: (sd ?? "desc") as SortDir,
       };
     },
   );
   const filter = prefs.filter;
   const adjFilter: AdjustmentFilter = prefs.adjustment ?? "all";
+  const sortKey: SortKey = prefs.sortKey ?? "date";
+  const sortDir: SortDir = prefs.sortDir ?? "desc";
   const setFilter = (next: PerimeterFilter) => setPrefs({ ...prefs, filter: next });
   const setAdjFilter = (next: AdjustmentFilter) => setPrefs({ ...prefs, adjustment: next });
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setPrefs({ ...prefs, sortKey: key, sortDir: sortDir === "asc" ? "desc" : "asc" });
+    } else {
+      setPrefs({ ...prefs, sortKey: key, sortDir: key === "date" ? "desc" : "asc" });
+    }
+  };
 
   const counts = useMemo(() => {
     const c: Record<PerimeterFilter, number> = { all: rows.length, inside: 0, outside: 0, unknown: 0 };
@@ -201,7 +258,7 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
   }, [rows, adjustmentsByDay]);
 
   const filteredRows = useMemo(() => {
-    return rows.filter((r) => {
+    const filtered = rows.filter((r) => {
       if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) return false;
       if (adjFilter !== "all") {
         const adj = adjustmentsByDay.get(r.dateKey);
@@ -213,7 +270,16 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
       }
       return true;
     });
-  }, [rows, filter, adjFilter, adjustmentsByDay]);
+    const dir = sortDir === "asc" ? 1 : -1;
+    const sorted = [...filtered].sort((a, b) => {
+      if (sortKey === "total") return (a.totalMinutes - b.totalMinutes) * dir;
+      if (sortKey === "perimeter") {
+        return (PERIMETER_ORDER[a.perimeter ?? "unknown"] - PERIMETER_ORDER[b.perimeter ?? "unknown"]) * dir;
+      }
+      return (a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : 0) * dir;
+    });
+    return sorted;
+  }, [rows, filter, adjFilter, adjustmentsByDay, sortKey, sortDir]);
 
   if (loading) {
     return (
@@ -338,13 +404,13 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-b">
               <tr>
-                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Data</th>
+                <SortHeader label="Data" k="date" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} />
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Entrada</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Intervalo</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Retorno</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
-                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
-                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Perímetro</th>
+                <SortHeader label="Total" k="total" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} />
+                <SortHeader label="Perímetro" k="perimeter" sortKey={sortKey} sortDir={sortDir} onToggle={toggleSort} />
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Ajustes</th>
               </tr>
             </thead>
