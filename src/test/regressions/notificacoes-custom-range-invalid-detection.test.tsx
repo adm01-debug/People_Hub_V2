@@ -8,7 +8,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
-import Notificacoes, { sanitizeCustomRange } from "@/pages/Notificacoes";
+import Notificacoes from "@/pages/Notificacoes";
+import { sanitizeCustomRange } from "@/pages/notificacoes/filters";
 
 import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 const STORAGE_KEY = "notificacoes:filters:v1";

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchesDateRange } from "@/pages/Notificacoes";
+import { matchesDateRange } from "@/pages/notificacoes/filters";
 import type { AppNotification } from "@/hooks/useNotifications";
 
 const mk = (created_at: string): AppNotification => ({
