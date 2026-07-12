@@ -27,18 +27,37 @@ const shared = vi.hoisted(() => ({
   handlers: new Map<string, (p: { new?: Record<string, unknown> }) => void>(),
 }));
 
-vi.mock("@/hooks/useAuth", () => ({
-  AuthProvider: ({ children }: { children: ReactNode }) => children,
-  useAuth: () => ({
-    user: { id: shared.user.id, email: shared.user.email, app_metadata: {}, user_metadata: {}, aud: "authenticated", created_at: new Date().toISOString() },
-    session: { user: shared.user, access_token: "x", refresh_token: "x", expires_in: 3600, token_type: "bearer" },
-    profile: { id: shared.user.id, full_name: shared.user.email, email: shared.user.email, department: null, job_title: null, avatar_url: null, manager_id: null },
+// Mock do useAuth — retorna referências ESTÁVEIS para o mesmo user.id.
+// Sem isso, cada render produz um novo objeto `user`, o que faz
+// `useCallback(load, [user])` do useNotifications virar uma nova função a
+// cada render → useEffect(() => load(), [load]) → setState → re-render →
+// loop infinito → o teste nunca alcança um estado estável e estoura o timeout.
+const authRefs = new Map<string, ReturnType<typeof buildAuthValue>>();
+function buildAuthValue(u: { id: string; email: string }) {
+  return {
+    user: { id: u.id, email: u.email, app_metadata: {}, user_metadata: {}, aud: "authenticated", created_at: new Date(0).toISOString() },
+    session: { user: u, access_token: "x", refresh_token: "x", expires_in: 3600, token_type: "bearer" },
+    profile: { id: u.id, full_name: u.email, email: u.email, department: null, job_title: null, avatar_url: null, manager_id: null },
     roles: ["colaborador" as const],
     loading: false,
     signOut: vi.fn(async () => {}),
     hasRole: () => true,
     refreshProfile: vi.fn(async () => {}),
-  }),
+  };
+}
+function getStableAuth() {
+  const key = shared.user.id;
+  let v = authRefs.get(key);
+  if (!v) {
+    v = buildAuthValue(shared.user);
+    authRefs.set(key, v);
+  }
+  return v;
+}
+
+vi.mock("@/hooks/useAuth", () => ({
+  AuthProvider: ({ children }: { children: ReactNode }) => children,
+  useAuth: () => getStableAuth(),
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
