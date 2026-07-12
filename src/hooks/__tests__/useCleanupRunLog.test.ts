@@ -20,7 +20,6 @@ async function loadHook() {
 
 describe("useCleanupRunLog", () => {
   beforeEach(() => {
-    vi.useFakeTimers();
     rpcMock.mockReset();
     hasRoleMock.mockReset();
   });
@@ -28,6 +27,7 @@ describe("useCleanupRunLog", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
+
 
   it("não chama RPC quando usuário não é admin", async () => {
     hasRoleMock.mockReturnValue(false);
