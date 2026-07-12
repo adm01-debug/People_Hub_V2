@@ -320,14 +320,30 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
     return c;
   }, [rows, adjustmentsByDay]);
 
-  const dateCutoffKey = useMemo(() => {
+  const toKey = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  const dateWindow = useMemo(() => {
     if (dateRange === "all") return null;
     const days = Number(dateRange);
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - (days - 1));
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const currStart = new Date(today);
+    currStart.setDate(currStart.getDate() - (days - 1));
+    const prevEnd = new Date(currStart);
+    prevEnd.setDate(prevEnd.getDate() - 1);
+    const prevStart = new Date(prevEnd);
+    prevStart.setDate(prevStart.getDate() - (days - 1));
+    return {
+      days,
+      currStartKey: toKey(currStart),
+      currEndKey: toKey(today),
+      prevStartKey: toKey(prevStart),
+      prevEndKey: toKey(prevEnd),
+    };
   }, [dateRange]);
+
+  const dateCutoffKey = dateWindow?.currStartKey ?? null;
 
   const filteredRows = useMemo(() => {
     const filtered = rows.filter((r) => {
