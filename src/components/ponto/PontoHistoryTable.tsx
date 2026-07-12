@@ -368,14 +368,38 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         <div className="rounded-xl border overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-muted/50 border-b">
+              {(() => {
+                const SortHeader = ({ label, k }: { label: string; k: SortKey }) => {
+                  const active = sortKey === k;
+                  const Icon = !active ? ArrowUpDown : sortDir === "asc" ? ArrowUp : ArrowDown;
+                  return (
+                    <th
+                      scope="col"
+                      className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs"
+                      aria-sort={!active ? "none" : sortDir === "asc" ? "ascending" : "descending"}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSort(k)}
+                        className="inline-flex items-center gap-1 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                        aria-label={`Ordenar por ${label}`}
+                      >
+                        {label}
+                        <Icon className={`w-3 h-3 ${active ? "opacity-100" : "opacity-40"}`} />
+                      </button>
+                    </th>
+                  );
+                };
+                return null;
+              })()}
               <tr>
-                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Data</th>
+                <SortHeader label="Data" k="date" />
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Entrada</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Intervalo</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Retorno</th>
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Saída</th>
-                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Total</th>
-                <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Perímetro</th>
+                <SortHeader label="Total" k="total" />
+                <SortHeader label="Perímetro" k="perimeter" />
                 <th className="px-4 py-3 text-left font-bold uppercase tracking-wider text-xs">Ajustes</th>
               </tr>
             </thead>
