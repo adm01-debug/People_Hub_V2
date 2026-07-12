@@ -136,7 +136,7 @@ export function OneOnOne() {
       onAddAction={(p) => addAction(m.id, p)}
       onToggleAction={(id, c) => toggleActionCompleted(id, c)}
       onDeleteAction={(id) => deleteAction(id)}
-      onSaveNotes={(notes) => updateMeeting(m.id, { notes } as any)}
+      onSaveNotes={(notes) => updateMeeting(m.id, { notes })}
       onComplete={() => completeMeeting(m.id)}
       onCancel={() => cancelMeeting(m.id)}
       onDelete={() => deleteMeeting(m.id)}
