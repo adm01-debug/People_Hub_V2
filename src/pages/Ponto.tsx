@@ -384,7 +384,8 @@ const Ponto = () => {
 
           <TabsContent value="history">
              <div className="space-y-8">
-               <HoursBankCard entries={entries} />
+              <HoursBankCard entries={entries} />
+              <CompensationRulesCard entries={entries} />
                <AnalyticsCard entries={entries} />
                <AiInsightsCard entries={entries} />
                <CltComplianceCard entries={entries} />
