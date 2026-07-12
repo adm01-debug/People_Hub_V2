@@ -56,7 +56,28 @@ export function useTimeAdjustments() {
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
-      return data ?? [];
+      const rows = (data ?? []) as TimeAdjustmentRow[];
+      const entryIds = Array.from(
+        new Set(rows.map((r) => r.time_entry_id).filter((v): v is string => !!v)),
+      );
+      const originals = new Map<string, { entry_at: string; type: string }>();
+      if (entryIds.length > 0) {
+        const { data: entries } = await supabase
+          .from("time_entries")
+          .select("id,entry_at,type")
+          .in("id", entryIds);
+        for (const e of entries ?? []) {
+          originals.set(e.id, { entry_at: e.entry_at, type: e.type });
+        }
+      }
+      return rows.map((r) => {
+        const orig = r.time_entry_id ? originals.get(r.time_entry_id) : undefined;
+        return {
+          ...r,
+          original_entry_at: orig?.entry_at ?? null,
+          original_type: orig?.type ?? null,
+        };
+      });
     },
     enabled: !!user,
     staleTime: 30_000,
