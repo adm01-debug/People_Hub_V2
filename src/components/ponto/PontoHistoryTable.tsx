@@ -6,7 +6,15 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Calendar, Filter, Download, ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 
-const PAGE_SIZE = 30;
+type PageSize = 30 | 50 | 100;
+const PAGE_SIZE_OPTIONS: PageSize[] = [30, 50, 100];
+type DateRange = "all" | "7" | "30" | "90";
+const DATE_RANGE_LABELS: Record<DateRange, string> = {
+  all: "Tudo",
+  "7": "7 dias",
+  "30": "30 dias",
+  "90": "90 dias",
+};
 import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
 
