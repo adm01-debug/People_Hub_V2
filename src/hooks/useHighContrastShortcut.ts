@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/useThemeContext";
 import { useAnnounce } from "@/hooks/useAnnounce";
 
 /**

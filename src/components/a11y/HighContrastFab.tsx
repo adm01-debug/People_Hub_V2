@@ -1,7 +1,7 @@
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/useThemeContext";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { cn } from "@/lib/utils";
 

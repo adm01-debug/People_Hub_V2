@@ -12,7 +12,7 @@ import {
   useResolvedPath,
 } from "react-router-dom";
 
-import { renderWithTestRouter } from "../utils/testRouter";
+import { renderWithTestRouter } from "../utils/renderWithTestRouter";
 
 /**
  * Regressão: comportamento de splat aninhado após `v7_relativeSplatPath: true`.

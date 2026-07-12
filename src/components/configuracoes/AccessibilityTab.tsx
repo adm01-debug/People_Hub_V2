@@ -2,7 +2,7 @@ import { Eye } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/hooks/useThemeContext";
 
 export function AccessibilityTab() {
   const { highContrast, toggleHighContrast } = useTheme();

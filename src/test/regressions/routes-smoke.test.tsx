@@ -6,7 +6,7 @@ import { waitFor } from "@testing-library/react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { renderWithProviders } from "../utils/renderWithProviders";
-import { renderWithTestRouter } from "../utils/testRouter";
+import { renderWithTestRouter } from "../utils/renderWithTestRouter";
 
 import { Dashboard } from "@/pages/Dashboard";
 import { Metas } from "@/pages/Metas";
