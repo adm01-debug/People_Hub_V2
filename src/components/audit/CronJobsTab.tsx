@@ -16,6 +16,7 @@ import { JobDetailsSheet } from "./JobDetailsSheet";
 import { AnalyzeHotTablesCard } from "./AnalyzeHotTablesCard";
 import { SlowQueriesCard } from "./SlowQueriesCard";
 import { DbStorageCard } from "./DbStorageCard";
+import { DbConnectionsCard } from "./DbConnectionsCard";
 
 function statusVariant(status: string | null): "default" | "destructive" | "secondary" | "outline" {
   if (status === "succeeded") return "default";
@@ -321,6 +322,7 @@ export function CronJobsTab() {
     </Card>
     <SlowQueriesCard />
     <DbStorageCard />
+    <DbConnectionsCard />
     </div>
   );
 }
