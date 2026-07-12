@@ -522,15 +522,15 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         </div>
       )}
 
-      {filteredRows.length > PAGE_SIZE && (
+      {filteredRows.length > pageSize && (
         <div
           className="flex items-center justify-between gap-2 pt-2"
           role="navigation"
           aria-label="Paginação do histórico"
         >
           <span className="text-xs text-muted-foreground tabular-nums">
-            Mostrando {(currentPage - 1) * PAGE_SIZE + 1}–
-            {Math.min(currentPage * PAGE_SIZE, filteredRows.length)} de {filteredRows.length}
+            Mostrando {(currentPage - 1) * pageSize + 1}–
+            {Math.min(currentPage * pageSize, filteredRows.length)} de {filteredRows.length}
           </span>
           <div className="flex items-center gap-1">
             <Button
