@@ -30,6 +30,7 @@ import { useAnnounce } from "@/hooks/useAnnounce";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
 // import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
 import { cn } from "@/lib/utils";
+import { SecurityAuditActorDialog } from "./SecurityAuditActorDialog";
 
 const ACTION_META: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
   role_granted: { label: "Papel concedido", variant: "default" },
