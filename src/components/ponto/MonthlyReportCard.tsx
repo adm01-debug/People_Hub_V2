@@ -36,7 +36,7 @@ function csvEscape(v: string): string {
 
 export function MonthlyReportCard() {
   const { user } = useAuth();
-  const { config } = useShiftConfig();
+  const { config } = useShiftConfig(user?.id);
   const now = new Date();
   const [year, setYear] = useState<number>(now.getFullYear());
   const [month, setMonth] = useState<number>(now.getMonth()); // 0-11

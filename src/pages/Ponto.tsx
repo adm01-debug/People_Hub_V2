@@ -27,6 +27,7 @@ import { AdjustmentsList } from "@/components/ponto/AdjustmentsList";
 import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
 import { ManagerAbsencesQueue } from "@/components/ponto/ManagerAbsencesQueue";
+import { MonthlyReportCard } from "@/components/ponto/MonthlyReportCard";
 import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap";
 import { HoursBankCard } from "@/components/ponto/HoursBankCard";
 import { CltComplianceCard } from "@/components/ponto/CltComplianceCard";
@@ -436,6 +437,7 @@ const Ponto = () => {
           <TabsContent value="settings">
             <div className="space-y-8">
               <ShiftConfigCard />
+              <MonthlyReportCard />
               <HolidaysCard />
               <Card>
                 <CardHeader>
