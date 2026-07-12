@@ -10,10 +10,10 @@ import { useHolidays } from "@/hooks/ponto/useHolidays";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { supabase } from "@/integrations/supabase/client";
-import type { PontoEntry } from "@/hooks/ponto/usePonto";
+import type { TimeEntry } from "@/hooks/ponto/usePonto";
 
 interface Props {
-  entries: PontoEntry[];
+  entries: TimeEntry[];
 }
 
 function fmtHM(min: number): string {
