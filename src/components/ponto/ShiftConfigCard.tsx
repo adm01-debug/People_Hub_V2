@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Clock, Coffee, Sun, ShieldAlert } from "lucide-react";
+import { Clock, Coffee, Sun, ShieldAlert, Scale } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { toast } from "@/hooks/use-toast";
