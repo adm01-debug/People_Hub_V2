@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
-import { AlertTriangle, RefreshCw, ShieldAlert } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, Download, RefreshCw, ShieldAlert } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { NativeSelect } from "@/components/ui/native-select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { formatDistanceToNow } from "date-fns";
@@ -22,6 +23,16 @@ interface AlertRow {
   profiles?: { full_name: string | null; email: string | null } | null;
 }
 
+type SeverityFilter = "all" | "critical" | "warning" | "ok";
+type PeriodFilter = "24h" | "7d" | "30d" | "all";
+
+const PERIOD_HOURS: Record<PeriodFilter, number | null> = {
+  "24h": 24,
+  "7d": 24 * 7,
+  "30d": 24 * 30,
+  all: null,
+};
+
 function formatHours(min: number): string {
   const sign = min < 0 ? "-" : "";
   const abs = Math.abs(min);
@@ -30,21 +41,37 @@ function formatHours(min: number): string {
   return `${sign}${h}h${String(m).padStart(2, "0")}`;
 }
 
+function csvEscape(v: unknown): string {
+  const s = v === null || v === undefined ? "" : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 export function CompensationAlertsHistoryCard() {
   const { hasRole } = useAuth();
   const isAdmin = hasRole("admin");
   const [rows, setRows] = useState<AlertRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [severity, setSeverity] = useState<SeverityFilter>("all");
+  const [period, setPeriod] = useState<PeriodFilter>("7d");
 
   const load = async () => {
     setLoading(true);
     setError(null);
-    const { data, error: qErr } = await supabase
+    let q = supabase
       .from("compensation_alert_log")
       .select("id,user_id,balance_min,over_cap_min,under_cap_min,severity,notified,notes,created_at")
       .order("created_at", { ascending: false })
-      .limit(50);
+      .limit(200);
+
+    const hours = PERIOD_HOURS[period];
+    if (hours !== null) {
+      const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
+      q = q.gte("created_at", since);
+    }
+    if (severity !== "all") q = q.eq("severity", severity);
+
+    const { data, error: qErr } = await q;
     if (qErr) {
       setError(qErr.message);
       setLoading(false);
@@ -71,26 +98,100 @@ export function CompensationAlertsHistoryCard() {
   useEffect(() => {
     if (isAdmin) void load();
     else setLoading(false);
-  }, [isAdmin]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, severity, period]);
+
+  const exportCsv = () => {
+    const headers = [
+      "created_at",
+      "user_id",
+      "name",
+      "email",
+      "severity",
+      "notified",
+      "balance_min",
+      "over_cap_min",
+      "under_cap_min",
+      "notes",
+    ];
+    const lines = [headers.join(",")];
+    for (const r of rows) {
+      lines.push(
+        [
+          r.created_at,
+          r.user_id,
+          r.profiles?.full_name ?? "",
+          r.profiles?.email ?? "",
+          r.severity,
+          r.notified,
+          r.balance_min,
+          r.over_cap_min,
+          r.under_cap_min,
+          r.notes ?? "",
+        ]
+          .map(csvEscape)
+          .join(","),
+      );
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `alertas-compensacao-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const counts = useMemo(() => {
+    const c = { critical: 0, warning: 0, ok: 0 };
+    for (const r of rows) c[r.severity]++;
+    return c;
+  }, [rows]);
 
   if (!isAdmin) return null;
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between space-y-0">
+      <CardHeader className="flex flex-row items-start justify-between space-y-0 gap-4 flex-wrap">
         <div>
           <CardTitle className="flex items-center gap-2">
             <ShieldAlert className="w-5 h-5 text-warning" />
             Histórico de alertas de compensação
           </CardTitle>
           <CardDescription>
-            Últimos 50 disparos automáticos do job diário de banco de horas crítico
+            {rows.length} registros — críticos: {counts.critical} · atenção: {counts.warning} · ok: {counts.ok}
           </CardDescription>
         </div>
-        <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-          <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-          Atualizar
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <NativeSelect
+            value={period}
+            onChange={(e) => setPeriod(e.target.value as PeriodFilter)}
+            className="h-9 w-32"
+          >
+            <option value="24h">Últimas 24h</option>
+            <option value="7d">Últimos 7 dias</option>
+            <option value="30d">Últimos 30 dias</option>
+            <option value="all">Tudo</option>
+          </NativeSelect>
+          <NativeSelect
+            value={severity}
+            onChange={(e) => setSeverity(e.target.value as SeverityFilter)}
+            className="h-9 w-36"
+          >
+            <option value="all">Todas severidades</option>
+            <option value="critical">Crítico</option>
+            <option value="warning">Atenção</option>
+            <option value="ok">OK</option>
+          </NativeSelect>
+          <Button variant="outline" size="sm" onClick={load} disabled={loading}>
+            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+            Atualizar
+          </Button>
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={rows.length === 0}>
+            <Download className="w-4 h-4 mr-2" />
+            CSV
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
         {error && (
@@ -107,10 +208,10 @@ export function CompensationAlertsHistoryCard() {
           </div>
         ) : rows.length === 0 ? (
           <p className="text-sm text-muted-foreground py-6 text-center">
-            Nenhum alerta crítico registrado até o momento.
+            Nenhum alerta registrado para o filtro selecionado.
           </p>
         ) : (
-          <div className="divide-y rounded-lg border">
+          <div className="divide-y rounded-lg border max-h-[520px] overflow-auto">
             {rows.map((r) => {
               const name = r.profiles?.full_name || r.profiles?.email || r.user_id.slice(0, 8);
               const when = formatDistanceToNow(new Date(r.created_at), {
