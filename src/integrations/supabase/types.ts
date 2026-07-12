@@ -1639,10 +1639,13 @@ export type Database = {
         Row: {
           allow_overtime: boolean | null
           break_duration: string | null
+          compensation_window_days: number
           created_at: string
           end_time: string | null
           geo_fencing_radius_meters: number | null
           id: string
+          max_negative_balance_hours: number
+          max_positive_balance_hours: number
           office_latitude: number | null
           office_longitude: number | null
           require_location: boolean | null
@@ -1655,10 +1658,13 @@ export type Database = {
         Insert: {
           allow_overtime?: boolean | null
           break_duration?: string | null
+          compensation_window_days?: number
           created_at?: string
           end_time?: string | null
           geo_fencing_radius_meters?: number | null
           id?: string
+          max_negative_balance_hours?: number
+          max_positive_balance_hours?: number
           office_latitude?: number | null
           office_longitude?: number | null
           require_location?: boolean | null
@@ -1671,10 +1677,13 @@ export type Database = {
         Update: {
           allow_overtime?: boolean | null
           break_duration?: string | null
+          compensation_window_days?: number
           created_at?: string
           end_time?: string | null
           geo_fencing_radius_meters?: number | null
           id?: string
+          max_negative_balance_hours?: number
+          max_positive_balance_hours?: number
           office_latitude?: number | null
           office_longitude?: number | null
           require_location?: boolean | null
