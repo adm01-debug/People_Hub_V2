@@ -161,10 +161,10 @@ export function CompensationAlertsHistoryCard() {
   }, [rows]);
 
   const trend = useMemo(() => {
-    const byDay = new Map<string, { critical: number; warning: number; ok: number }>();
+    const byDay = new Map<string, { critical: number; warning: number; ok: number; fullDay: string }>();
     for (const r of rows) {
       const day = r.created_at.slice(0, 10);
-      const cur = byDay.get(day) ?? { critical: 0, warning: 0, ok: 0 };
+      const cur = byDay.get(day) ?? { critical: 0, warning: 0, ok: 0, fullDay: day };
       cur[r.severity]++;
       byDay.set(day, cur);
     }
@@ -172,11 +172,17 @@ export function CompensationAlertsHistoryCard() {
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([day, v]) => ({
         day: day.slice(5),
+        fullDay: v.fullDay,
         critical: v.critical,
         warning: v.warning,
         ok: v.ok,
       }));
   }, [rows]);
+
+  const visibleRows = useMemo(
+    () => (selectedDay ? rows.filter((r) => r.created_at.slice(0, 10) === selectedDay) : rows),
+    [rows, selectedDay],
+  );
 
   if (!isAdmin) return null;
 
@@ -219,7 +225,7 @@ export function CompensationAlertsHistoryCard() {
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Atualizar
           </Button>
-          <Button variant="outline" size="sm" onClick={exportCsv} disabled={rows.length === 0}>
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={visibleRows.length === 0}>
             <Download className="w-4 h-4 mr-2" />
             CSV
           </Button>
@@ -247,7 +253,16 @@ export function CompensationAlertsHistoryCard() {
             {trend.length > 1 && (
               <div className="h-40 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={trend} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <BarChart
+                    data={trend}
+                    margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+                    onClick={(state) => {
+                      const payload = (state as { activePayload?: Array<{ payload?: { fullDay?: string } }> } | null)
+                        ?.activePayload?.[0]?.payload;
+                      if (!payload?.fullDay) return;
+                      setSelectedDay((prev) => (prev === payload.fullDay ? null : payload.fullDay ?? null));
+                    }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                     <XAxis dataKey="day" tick={{ fontSize: 11 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
@@ -259,71 +274,72 @@ export function CompensationAlertsHistoryCard() {
                         fontSize: 12,
                       }}
                     />
-                    <Bar dataKey="critical" stackId="s" fill="hsl(var(--destructive))" name="Crítico" />
-                    <Bar dataKey="warning" stackId="s" fill="hsl(var(--warning))" name="Atenção" />
-                    <Bar dataKey="ok" stackId="s" fill="hsl(var(--muted-foreground))" name="OK" />
+                    <Bar dataKey="critical" stackId="s" fill="hsl(var(--destructive))" name="Crítico" cursor="pointer" />
+                    <Bar dataKey="warning" stackId="s" fill="hsl(var(--warning))" name="Atenção" cursor="pointer" />
+                    <Bar dataKey="ok" stackId="s" fill="hsl(var(--muted-foreground))" name="OK" cursor="pointer" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             )}
-          <div className="space-y-2">
-            {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-16 w-full rounded-lg" />
-            ))}
-          </div>
-        ) : rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-6 text-center">
-            Nenhum alerta registrado para o filtro selecionado.
-          </p>
-        ) : (
-          <div className="divide-y rounded-lg border max-h-[520px] overflow-auto">
-            {rows.map((r) => {
-              const name = r.profiles?.full_name || r.profiles?.email || r.user_id.slice(0, 8);
-              const when = formatDistanceToNow(new Date(r.created_at), {
-                addSuffix: true,
-                locale: ptBR,
-              });
-              const badgeVariant =
-                r.severity === "critical" ? "destructive" : r.severity === "warning" ? "secondary" : "outline";
-              return (
-                <div key={r.id} className="p-3 flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="font-medium truncate">{name}</p>
-                    <p className="text-xs text-muted-foreground">{when}</p>
-                    <p className="text-xs mt-1">
-                      Saldo: <span className="font-mono">{formatHours(r.balance_min)}</span>
-                      {r.over_cap_min > 0 && (
-                        <span className="ml-2 text-destructive">
-                          +{formatHours(r.over_cap_min)} acima do teto
-                        </span>
-                      )}
-                      {r.under_cap_min > 0 && (
-                        <span className="ml-2 text-destructive">
-                          -{formatHours(r.under_cap_min)} abaixo do teto
-                        </span>
-                      )}
-                    </p>
-                    {r.notes && (
-                      <p className="text-xs text-muted-foreground mt-1 truncate" title={r.notes}>
-                        {r.notes}
+            {selectedDay && (
+              <div className="flex items-center justify-between rounded-md border bg-muted/40 px-3 py-2 text-xs">
+                <span>
+                  Filtrando por <span className="font-mono font-semibold">{selectedDay}</span> ({visibleRows.length} registros)
+                </span>
+                <Button variant="ghost" size="sm" className="h-7" onClick={() => setSelectedDay(null)}>
+                  Limpar
+                </Button>
+              </div>
+            )}
+            <div className="divide-y rounded-lg border max-h-[520px] overflow-auto">
+              {visibleRows.map((r) => {
+                const name = r.profiles?.full_name || r.profiles?.email || r.user_id.slice(0, 8);
+                const when = formatDistanceToNow(new Date(r.created_at), {
+                  addSuffix: true,
+                  locale: ptBR,
+                });
+                const badgeVariant =
+                  r.severity === "critical" ? "destructive" : r.severity === "warning" ? "secondary" : "outline";
+                return (
+                  <div key={r.id} className="p-3 flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="font-medium truncate">{name}</p>
+                      <p className="text-xs text-muted-foreground">{when}</p>
+                      <p className="text-xs mt-1">
+                        Saldo: <span className="font-mono">{formatHours(r.balance_min)}</span>
+                        {r.over_cap_min > 0 && (
+                          <span className="ml-2 text-destructive">
+                            +{formatHours(r.over_cap_min)} acima do teto
+                          </span>
+                        )}
+                        {r.under_cap_min > 0 && (
+                          <span className="ml-2 text-destructive">
+                            -{formatHours(r.under_cap_min)} abaixo do teto
+                          </span>
+                        )}
                       </p>
-                    )}
+                      {r.notes && (
+                        <p className="text-xs text-muted-foreground mt-1 truncate" title={r.notes}>
+                          {r.notes}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <Badge variant={badgeVariant as "destructive" | "secondary" | "outline"}>
+                        {r.severity}
+                      </Badge>
+                      <Badge variant={r.notified ? "default" : "outline"} className="text-[10px]">
+                        {r.notified ? "notificado" : "não notificado"}
+                      </Badge>
+                    </div>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <Badge variant={badgeVariant as "destructive" | "secondary" | "outline"}>
-                      {r.severity}
-                    </Badge>
-                    <Badge variant={r.notified ? "default" : "outline"} className="text-[10px]">
-                      {r.notified ? "notificado" : "não notificado"}
-                    </Badge>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
           </>
         )}
       </CardContent>
     </Card>
   );
 }
+
