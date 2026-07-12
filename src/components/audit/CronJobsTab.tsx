@@ -13,6 +13,7 @@ import { safeFormatDistanceToNow } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ptBR } from "date-fns/locale";
 import { JobDetailsSheet } from "./JobDetailsSheet";
+import { AnalyzeHotTablesCard } from "./AnalyzeHotTablesCard";
 
 function statusVariant(status: string | null): "default" | "destructive" | "secondary" | "outline" {
   if (status === "succeeded") return "default";
