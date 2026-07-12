@@ -27,6 +27,7 @@ import { AdjustmentsList } from "@/components/ponto/AdjustmentsList";
 import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
 import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap";
+import { HoursBankCard } from "@/components/ponto/HoursBankCard";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
