@@ -22,6 +22,50 @@ import { ResponsiveContainer, BarChart, Bar, Cell, Tooltip, XAxis, YAxis, Refere
 const DAILY_GOAL_HOURS = 8;
 const GOAL_TOLERANCE_HOURS = 0.25; // ±15min counts as "na meta"
 
+/**
+ * Delta badge — compara valor atual vs período anterior de mesmo tamanho.
+ * `invert=true` para métricas em que "menos é melhor" (fora da sede, pendentes).
+ */
+function DeltaBadge({
+  curr,
+  prev,
+  formatDiff,
+  invert = false,
+}: {
+  curr: number;
+  prev: number | undefined;
+  formatDiff: (diff: number) => string;
+  invert?: boolean;
+}) {
+  if (prev === undefined) return null;
+  const diff = curr - prev;
+  if (diff === 0 && prev === 0) {
+    return <div className="mt-0.5 text-[10px] text-muted-foreground">vs anterior: —</div>;
+  }
+  const pct = prev === 0 ? null : Math.round((diff / prev) * 100);
+  const goodDirection = invert ? diff < 0 : diff > 0;
+  const badDirection = invert ? diff > 0 : diff < 0;
+  const color =
+    diff === 0
+      ? "text-muted-foreground"
+      : goodDirection
+        ? "text-green-600 dark:text-green-400"
+        : badDirection
+          ? "text-destructive"
+          : "text-muted-foreground";
+  const arrow = diff === 0 ? "→" : diff > 0 ? "▲" : "▼";
+  const pctLabel = pct === null ? "novo" : `${Math.abs(pct)}%`;
+  return (
+    <div
+      className={`mt-0.5 text-[10px] tabular-nums ${color}`}
+      title={`Período anterior: ${formatDiff(prev)}`}
+    >
+      {arrow} {formatDiff(diff)} ({pctLabel})
+    </div>
+  );
+}
+
+
 type SortKey = "date" | "total" | "perimeter";
 type SortDir = "asc" | "desc";
 const PERIMETER_ORDER: Record<PerimeterStatus, number> = { inside: 0, outside: 1, unknown: 2 };
