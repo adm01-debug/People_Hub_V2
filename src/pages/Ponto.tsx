@@ -26,6 +26,7 @@ import { PontoHistoryTable } from "@/components/ponto/PontoHistoryTable";
 import { AdjustmentsList } from "@/components/ponto/AdjustmentsList";
 import { NewAdjustmentDialog } from "@/components/ponto/NewAdjustmentDialog";
 import { ManagerAdjustmentsQueue } from "@/components/ponto/ManagerAdjustmentsQueue";
+import { TeamAttendanceHeatmap } from "@/components/ponto/TeamAttendanceHeatmap";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
@@ -409,7 +410,10 @@ const Ponto = () => {
 
           {canReview && (
             <TabsContent value="manager">
-              <ManagerAdjustmentsQueue />
+              <div className="space-y-8">
+                <TeamAttendanceHeatmap />
+                <ManagerAdjustmentsQueue />
+              </div>
             </TabsContent>
           )}
 
