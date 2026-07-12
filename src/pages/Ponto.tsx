@@ -31,6 +31,7 @@ import { HoursBankCard } from "@/components/ponto/HoursBankCard";
 import { CltComplianceCard } from "@/components/ponto/CltComplianceCard";
 import { ShiftConfigCard } from "@/components/ponto/ShiftConfigCard";
 import { HolidaysCard } from "@/components/ponto/HolidaysCard";
+import { AbsencesCard } from "@/components/ponto/AbsencesCard";
 import { LocationCard } from "@/components/ponto/LocationCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useGeolocation } from "@/hooks/useGeolocation";
