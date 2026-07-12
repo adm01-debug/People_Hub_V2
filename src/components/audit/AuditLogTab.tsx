@@ -881,6 +881,12 @@ export function AuditLogTab() {
           )}
         </DialogContent>
       </Dialog>
+      <SecurityAuditActorDialog
+        open={drillActor !== null}
+        onOpenChange={(v) => { if (!v) setDrillActor(null); }}
+        actorId={drillActor?.id ?? null}
+        actorName={drillActor?.name ?? null}
+      />
     </Card>
   );
 }
