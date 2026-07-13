@@ -389,12 +389,12 @@ export function forceReconnectChannel(name: string): boolean {
   // Derruba canal atual sem disparar dispose interceptor
   if (state.channel) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (state.channel as any).unsubscribe?.();
+      (state.channel as unknown as { unsubscribe?: () => void }).unsubscribe?.();
     } catch {
       /* ignore */
     }
   }
+
 
   const subs = state.subscriptions;
   const cb = state.onStatusChange ?? undefined;
