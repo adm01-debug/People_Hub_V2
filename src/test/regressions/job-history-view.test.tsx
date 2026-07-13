@@ -6,8 +6,7 @@ import { screen, waitFor, fireEvent } from "@testing-library/react";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 import { JobHistoryView } from "@/components/audit/JobHistoryView";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const rpcMock = supabaseMock.rpc as unknown as any;
+const rpcMock = supabaseMock.rpc as unknown as import("vitest").Mock;
 
 const HISTORY_ENTRIES = [
   {
