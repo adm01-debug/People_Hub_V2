@@ -71,7 +71,7 @@ export function useSentimentAnalysis(comments: CommentInput[]) {
         if (cancelled) return;
 
         if (error) {
-          const status = (error as any).context?.status;
+          const status = (error as { context?: { status?: number } }).context?.status;
           logger.error(`[SentimentAnalysis] API error status=${status}`, error);
           
           if (status === 429) {
