@@ -21,10 +21,9 @@ interface CronFailure {
   return_message: string | null;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const rpcMock = supabaseMock.rpc as unknown as any;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const fromMock = supabaseMock.from as unknown as any;
+const rpcMock = supabaseMock.rpc as unknown as import("vitest").Mock;
+const fromMock = supabaseMock.from as unknown as import("vitest").Mock;
+
 
 async function runFailureNotifier(opts: {
   failures: CronFailure[];
