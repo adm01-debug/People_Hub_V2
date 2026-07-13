@@ -1,62 +1,160 @@
-import { useEffect, useId, useState, useCallback } from "react";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { createRealtimeChannel } from "@/lib/realtime";
-import type { Objective } from "./objectives.types";
+import type {
+  Objective,
+  KeyResult,
+  ObjectiveScope,
+  ObjectiveStatus,
+} from "./objectives.types";
 
-export type { Objective, KeyResult, KRUpdate, ObjectiveScope, ObjectiveStatus } from "./objectives.types";
+export type {
+  Objective,
+  KeyResult,
+  KRUpdate,
+  ObjectiveScope,
+  ObjectiveStatus,
+} from "./objectives.types";
 
-export function useObjectivesList(filters?: { scope?: "mine" | "team" | "company" | "all"; period?: string }) {
+export interface ObjectivesFilters {
+  scope?: "mine" | "team" | "company" | "all";
+  period?: string;
+}
+
+/** Chaves de cache — evita string-mágica em invalidations distribuídas. */
+export const objectiveKeys = {
+  all: ["objectives"] as const,
+  list: (userId: string | undefined, filters: ObjectivesFilters | undefined) =>
+    [...objectiveKeys.all, "list", userId ?? "anon", filters?.scope ?? "all", filters?.period ?? "all"] as const,
+  periods: () => [...objectiveKeys.all, "periods"] as const,
+};
+
+/**
+ * Linha crua vinda do PostgREST. O join `owner:profiles!...` retorna objeto
+ * (não array) porque é uma FK many-to-one; `key_results` retorna array via
+ * relação reversa. Tipamos explicitamente para eliminar `as unknown as`.
+ */
+type OwnerJoin = { id: string; full_name: string; avatar_url: string | null } | null;
+interface RawObjectiveRow {
+  id: string;
+  title: string;
+  description: string | null;
+  owner_id: string;
+  scope: ObjectiveScope;
+  period: string;
+  team: string | null;
+  status: ObjectiveStatus;
+  progress: number;
+  version: number;
+  start_date: string | null;
+  end_date: string | null;
+  created_at: string;
+  updated_at: string;
+  owner: OwnerJoin | OwnerJoin[];
+  key_results: KeyResult[] | null;
+}
+
+function mapObjective(row: RawObjectiveRow): Objective {
+  const owner = Array.isArray(row.owner) ? (row.owner[0] ?? undefined) : (row.owner ?? undefined);
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    owner_id: row.owner_id,
+    scope: row.scope,
+    period: row.period,
+    team: row.team,
+    status: row.status,
+    progress: row.progress,
+    version: row.version,
+    start_date: row.start_date,
+    end_date: row.end_date,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    owner: owner ?? undefined,
+    key_results: row.key_results ?? [],
+  };
+}
+
+async function fetchObjectives(
+  userId: string,
+  filters: ObjectivesFilters | undefined,
+): Promise<Objective[]> {
+  let query = supabase
+    .from("objectives")
+    .select("*, owner:profiles!objectives_owner_id_fkey(id, full_name, avatar_url), key_results(*)")
+    .order("created_at", { ascending: false });
+
+  if (filters?.scope === "mine") query = query.eq("owner_id", userId);
+  else if (filters?.scope === "team") query = query.eq("scope", "team");
+  else if (filters?.scope === "company") query = query.eq("scope", "company");
+  if (filters?.period) query = query.eq("period", filters.period);
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data as RawObjectiveRow[] | null)?.map(mapObjective) ?? [];
+}
+
+async function fetchPeriods(): Promise<string[]> {
+  const { data, error } = await supabase.from("objectives").select("period");
+  if (error) throw error;
+  const uniq = Array.from(new Set((data ?? []).map((p) => p.period).filter(Boolean)));
+  return uniq.sort().reverse();
+}
+
+export function useObjectivesList(filters?: ObjectivesFilters) {
   const { user } = useAuth();
-  const channelId = useId();
-  const [objectives, setObjectives] = useState<Objective[]>([]);
-  const [periods, setPeriods] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const qc = useQueryClient();
 
-  const fetchAll = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
-    let query = supabase
-      .from("objectives")
-      .select("*, owner:profiles!objectives_owner_id_fkey(id, full_name, avatar_url), key_results(*)")
-      .order("created_at", { ascending: false });
+  const listQuery = useQuery({
+    queryKey: objectiveKeys.list(user?.id, filters),
+    queryFn: () => fetchObjectives(user!.id, filters),
+    enabled: !!user,
+    staleTime: 30_000,
+  });
 
-    if (filters?.scope === "mine") query = query.eq("owner_id", user.id);
-    else if (filters?.scope === "team") query = query.eq("scope", "team");
-    else if (filters?.scope === "company") query = query.eq("scope", "company");
+  const periodsQuery = useQuery({
+    queryKey: objectiveKeys.periods(),
+    queryFn: fetchPeriods,
+    enabled: !!user,
+    staleTime: 5 * 60_000,
+  });
 
-    if (filters?.period) query = query.eq("period", filters.period);
-
-    const { data, error } = await query;
-    if (error) {
-      toast({ title: "Erro ao carregar objetivos", description: error.message, variant: "destructive" });
-      setLoading(false);
-      return;
+  // Toast em falha — TanStack não faz isso sozinho.
+  useEffect(() => {
+    if (listQuery.error) {
+      toast({
+        title: "Erro ao carregar objetivos",
+        description: listQuery.error instanceof Error ? listQuery.error.message : "Erro desconhecido",
+        variant: "destructive",
+      });
     }
-    setObjectives((data ?? []) as unknown as Objective[]);
+  }, [listQuery.error]);
 
-    const { data: periodsData } = await supabase.from("objectives").select("period");
-    const uniq = Array.from(new Set((periodsData ?? []).map((p: any) => p.period))).sort().reverse();
-    setPeriods(uniq);
-    setLoading(false);
-  }, [user, filters?.scope, filters?.period]);
-
-  useEffect(() => {
-    fetchAll();
-  }, [fetchAll]);
-
+  // Realtime → invalidação. Assinatura única por usuário (dedupe pelo próprio
+  // Supabase realtime — múltiplos canais com mesmo nome são reutilizados).
   useEffect(() => {
     if (!user) return;
-    const ch = createRealtimeChannel(`objectives-rt-${user.id}-${channelId}`, [
-      { table: "objectives", onChange: () => fetchAll() },
-      { table: "key_results", onChange: () => fetchAll() },
-      { table: "key_result_updates", onChange: () => fetchAll() },
+    const invalidate = () => {
+      qc.invalidateQueries({ queryKey: objectiveKeys.all });
+    };
+    const ch = createRealtimeChannel(`objectives-rt-${user.id}`, [
+      { table: "objectives", onChange: invalidate },
+      { table: "key_results", onChange: invalidate },
+      { table: "key_result_updates", onChange: invalidate },
     ]);
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [user, filters?.scope, filters?.period, fetchAll, channelId]);
+  }, [user, qc]);
 
-  return { objectives, periods, loading, refetch: fetchAll };
+  return {
+    objectives: listQuery.data ?? [],
+    periods: periodsQuery.data ?? [],
+    loading: listQuery.isPending,
+    refetch: () => qc.invalidateQueries({ queryKey: objectiveKeys.all }),
+  };
 }
