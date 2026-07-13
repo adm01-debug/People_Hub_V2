@@ -67,7 +67,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
       setType((training?.type as TrainingType) ?? "course");
       setHours(training?.duration_minutes ? String(training.duration_minutes / 60) : "4");
       setCover(training?.cover_url ?? "📚");
-      setNotifyBeforeDays(String((training as any)?.notify_before_days ?? "7"));
+      setNotifyBeforeDays(String((training as Training & { notify_before_days?: number | null })?.notify_before_days ?? "7"));
       setDueDate(
         parseLocalDate((training as Training & { due_date?: string | null })?.due_date) ?? undefined
       );

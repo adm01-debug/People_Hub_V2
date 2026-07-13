@@ -54,7 +54,7 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
 
       if (error) throw error;
 
-      const rows = data as any[];
+      const rows = (data ?? []) as { comment: string | null; question_text: string | null; created_at: string }[];
       if (!rows || rows.length === 0) {
         toast.info("Nenhum comentário para exportar.");
         return;
