@@ -90,7 +90,12 @@ async function fetchAll(userId: string) {
     ]);
     if (!cache || cache.userId !== userId) return;
 
-    const qList: SurveyQuestion[] = ((qs ?? []) as any[]).map((q) => ({
+    type QuestionRow = Database["public"]["Tables"]["survey_questions"]["Row"];
+    type SurveyRow = Database["public"]["Tables"]["climate_surveys"]["Row"];
+    type EnpsHistoryRow = { created_at: string; enps: number };
+    type OwnAnswerRow = { survey_id: string };
+
+    const qList: SurveyQuestion[] = ((qs ?? []) as QuestionRow[]).map((q) => ({
       id: q.id,
       survey_id: q.survey_id,
       text: q.text,
@@ -100,7 +105,7 @@ async function fetchAll(userId: string) {
         ? (q.options as unknown[]).filter((o): o is string => typeof o === "string")
         : null,
     }));
-    const surveyList = (srvs ?? []) as any[];
+    const surveyList = (srvs ?? []) as SurveyRow[];
 
     const metricsResults = await Promise.all(
       surveyList
@@ -128,12 +133,13 @@ async function fetchAll(userId: string) {
       };
     });
 
-    const historyPoints = ((history ?? []) as any[]).map((h) => ({
+    const historyPoints = ((history ?? []) as EnpsHistoryRow[]).map((h) => ({
       month: new Date(h.created_at).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }),
       enps: h.enps,
     }));
 
-    const answered = new Set<string>(((ownAnswers ?? []) as any[]).map((r) => r.survey_id));
+    const answered = new Set<string>(((ownAnswers ?? []) as OwnAnswerRow[]).map((r) => r.survey_id));
+
 
     cache.state = {
       surveys: enriched,
