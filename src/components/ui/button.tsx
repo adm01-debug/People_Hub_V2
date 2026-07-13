@@ -41,21 +41,25 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, noRipple = false, ...props }, ref) => {
     if (asChild) {
-      return <Slot className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props as any} />;
+      return <Slot className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />;
     }
 
-    const MotionComp = motion.button;
-    
+    // motion.button aceita props HTML, mas eventos como onDrag/onAnimationStart
+    // colidem em assinatura. Convertemos via `unknown` para preservar segurança
+    // no lado do consumidor (ButtonProps continua sendo o contrato público).
+    const motionProps = props as unknown as React.ComponentPropsWithoutRef<typeof motion.button>;
+
     return (
-      <MotionComp
+      <motion.button
         whileTap={noRipple ? undefined : { scale: 0.98 }}
         className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref as any}
-        {...props as any}
+        ref={ref}
+        {...motionProps}
       />
     );
   },
 );
+
 Button.displayName = "Button";
 
 export { Button, buttonVariants };
