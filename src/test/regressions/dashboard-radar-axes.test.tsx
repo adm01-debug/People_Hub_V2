@@ -113,8 +113,9 @@ describe("Dashboard radar axes regression", () => {
     // Dashboard short-circuits to an empty state instead of mounting the radar
     // when there are no competencies — this is what prevents any axis-id error.
     expect(
-      await screen.findByText(/Sem avaliações submetidas ainda/i),
+      await screen.findByText(/Aguardando as primeiras avaliações/i),
     ).toBeInTheDocument();
+
   });
 
   it("renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay)", async () => {
