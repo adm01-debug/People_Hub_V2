@@ -186,7 +186,7 @@ export function Metas() {
           <KpiCard loading={loading} icon={AlertTriangle} label="Em risco" value={stats.atRisk.toString()} sub="Requer atenção" tone="warning" />
         </div>
 
-        <Tabs value={scope} onValueChange={(v) => setScope(v as any)} className="space-y-6">
+        <Tabs value={scope} onValueChange={(v) => setScope(v as "mine" | "team" | "company" | "all")} className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="all">Todos</TabsTrigger>
             <TabsTrigger value="mine">Meus</TabsTrigger>
