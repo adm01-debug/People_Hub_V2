@@ -400,7 +400,9 @@ export function useClimateMutations() {
         options_value: a.options_value ?? null,
         user_id: survey.is_anonymous ? null : user?.id ?? null,
       }));
-      const { error } = await supabase.from("survey_responses").insert(payload as any);
+      type ResponseInsert = Database["public"]["Tables"]["survey_responses"]["Insert"];
+      const { error } = await supabase.from("survey_responses").insert(payload as ResponseInsert[]);
+
       if (error) {
         toast.error("Erro ao enviar respostas: " + error.message);
         announce("Erro ao registrar resposta", "assertive");
