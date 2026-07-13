@@ -292,7 +292,7 @@ export function useDashboard() {
       weekBuckets[wk] = { week: wk, count: 0 };
     }
     const oneOnOnes = oneOnOnesRes.data ?? [];
-    oneOnOnes.forEach((m: any) => {
+    oneOnOnes.forEach((m: { scheduled_at: string }) => {
       const d = new Date(m.scheduled_at);
       const diffWeeks = Math.floor((now.getTime() - d.getTime()) / (7 * 24 * 3600 * 1000));
       if (diffWeeks >= 0 && diffWeeks <= 7) {
