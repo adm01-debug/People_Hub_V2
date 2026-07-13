@@ -20,8 +20,8 @@ export function RealtimeDebugToggle() {
   if (!import.meta.env.DEV) return null;
 
   const handleToggle = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rt = (supabase as any).realtime;
+    const rt = (supabase as unknown as { realtime?: { disconnect?: () => void; connect?: () => void } }).realtime;
+
     if (!simulatedOffline) {
       try {
         rt?.disconnect?.();
