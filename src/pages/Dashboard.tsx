@@ -506,7 +506,7 @@ function EmptyState({
   link,
   illustration,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
   message: string;
   cta?: string;
   link?: string;
@@ -514,7 +514,8 @@ function EmptyState({
 }) {
   return (
     <SharedEmptyState 
-      icon={icon as any} 
+      icon={icon} 
+
       title={message} 
       cta={cta} 
       link={link} 
