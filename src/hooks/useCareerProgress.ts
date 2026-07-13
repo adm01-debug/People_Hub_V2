@@ -50,7 +50,14 @@ export function useCareerProgress() {
           const diffDays = Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24));
           
           // Busca detalhes do step e do próximo step
-          const { data: steps } = await supabase
+          type StepRow = {
+            level_name: string | null;
+            order_index: number | null;
+            path: { name: string | null } | null;
+          };
+          type NextStepRow = { level_name: string | null };
+
+          const { data: stepsRaw } = await supabase
             .from("career_steps")
             .select(`
               level_name,
@@ -59,22 +66,24 @@ export function useCareerProgress() {
             `)
             .eq("id", progressData.step_id)
             .maybeSingle();
+          const steps = stepsRaw as StepRow | null;
 
-          const { data: nextStep } = await supabase
+          const { data: nextStepRaw } = await supabase
             .from("career_steps")
             .select("level_name")
-            .filter("order_index", "gt", (steps as any)?.order_index || 0)
+            .filter("order_index", "gt", steps?.order_index ?? 0)
             .order("order_index", { ascending: true })
             .limit(1)
             .maybeSingle();
-          
+          const nextStep = nextStepRaw as NextStepRow | null;
+
           setData({
-            currentLevel: (steps as any)?.level_name || "Estagiário",
-            nextLevel: (nextStep as any)?.level_name || "Próximo Nível",
+            currentLevel: steps?.level_name || "Estagiário",
+            nextLevel: nextStep?.level_name || "Próximo Nível",
             progress: 45, // Fallback dinâmico para demo
             daysInLevel: diffDays,
-            requirementsCompleted: 3, 
-            trackName: (steps as any)?.path?.name || "Engenharia de Software",
+            requirementsCompleted: 3,
+            trackName: steps?.path?.name || "Engenharia de Software",
             loading: false,
           });
         } else {
