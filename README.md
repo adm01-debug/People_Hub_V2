@@ -1,15 +1,9 @@
-# RH360 - Ecossistema de Gestão de Pessoas
+# RH360 — Ecossistema de Gestão de Pessoas
 
-Este projeto é uma plataforma de gestão de pessoas focada em **excelência técnica 10/10**, acessibilidade e segurança.
+Plataforma de gestão de pessoas (avaliações, metas/OKRs, 1:1s, PDI, treinamentos, clima, ponto) construída em React + Vite + TypeScript sobre Supabase (Postgres + Auth + Edge Functions + Realtime).
 
-## 📄 Auditoria Enterprise
+Referências técnicas: veja `docs/architecture.md`, os ADRs em `docs/adr/` e o runbook em `docs/runbook-restore.md`.
 
-Para garantir a conformidade e integridade do sistema, mantemos um relatório detalhado de todas as funcionalidades e infraestrutura.
-
-- **[Relatório de Auditoria (Markdown)](./AUDITORIA_ENTERPRISE.md)**: Versão interativa com links diretos para o código-fonte.
-- **[Relatório de Auditoria (PDF)](./AUDITORIA_ENTERPRISE.pdf)**: Versão para distribuição enterprise e impressão (gerada via CI).
-
----
 
 ## Project info
 
