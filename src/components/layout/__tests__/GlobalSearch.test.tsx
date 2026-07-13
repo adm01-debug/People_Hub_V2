@@ -68,7 +68,7 @@ vi.mock("@/hooks/useRecentSearches", async () => {
 });
 
 vi.mock("@/hooks/usePinnedSearches", async (importOriginal) => {
-  const actual = await importOriginal() as any;
+  const actual = await importOriginal<typeof import("@/hooks/usePinnedSearches")>();
   return {
     ...actual,
     MAX_PINNED_ITEMS: 10,

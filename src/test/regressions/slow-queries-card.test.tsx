@@ -6,8 +6,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 import { SlowQueriesCard } from "@/components/audit/SlowQueriesCard";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const rpcMock = supabaseMock.rpc as unknown as any;
+const rpcMock = supabaseMock.rpc as unknown as import("vitest").Mock;
 
 function mockSlow(rows: unknown[] | null, error: { message: string } | null = null) {
   rpcMock.mockReset();

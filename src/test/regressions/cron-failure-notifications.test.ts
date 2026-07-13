@@ -21,10 +21,9 @@ interface CronFailure {
   return_message: string | null;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const rpcMock = supabaseMock.rpc as unknown as any;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const fromMock = supabaseMock.from as unknown as any;
+const rpcMock = supabaseMock.rpc as unknown as import("vitest").Mock;
+const fromMock = supabaseMock.from as unknown as import("vitest").Mock;
+
 
 async function runFailureNotifier(opts: {
   failures: CronFailure[];
@@ -137,18 +136,18 @@ describe("cron failure notifications", () => {
 
     expect(result).toEqual({ sent: 2, skipped: 0 });
 
-    const notifyCalls = rpcMock.mock.calls.filter(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c: any[]) => c[0] === "notify_user",
+    type NotifyCall = [string, { _type: string; _link: string; _title: string }];
+    const notifyCalls = (rpcMock.mock.calls as NotifyCall[]).filter(
+      (c) => c[0] === "notify_user",
     );
     expect(notifyCalls).toHaveLength(2);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    for (const call of notifyCalls as any[][]) {
+    for (const call of notifyCalls) {
       const args = call[1];
       expect(args._type).toBe("system");
       expect(args._link).toMatch(/^\/configuracoes\?tab=audit&runid=42&job=/);
       expect(args._title).toContain("notify-training-due-soon-daily");
     }
+
   });
 
   it("skips notification when link already exists (dedupe)", async () => {

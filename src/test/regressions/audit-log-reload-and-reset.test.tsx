@@ -6,12 +6,13 @@ import { renderWithProviders } from "@/test/utils/renderWithProviders";
 import { AuditLogTab } from "@/components/audit/AuditLogTab";
 
 vi.mock("@/hooks/useAuth", async (importOriginal) => {
-  const actual = await importOriginal() as any;
+  const actual = await importOriginal<typeof import("@/hooks/useAuth")>();
   return {
     ...actual,
     useAuth: () => ({ hasRole: (r: string) => r === "admin", user: { id: "u1" } }),
   };
 });
+
 
 function makeRows(n: number, total: number) {
   return Array.from({ length: n }, (_, i) => ({
@@ -35,9 +36,10 @@ function makeRows(n: number, total: number) {
 describe("AuditLogTab — reload + reset to page 1 on filter change", () => {
   beforeEach(() => {
     supabaseMock.rpc.mockReset();
-    (supabaseMock.rpc as any).mockImplementation(() =>
+    (supabaseMock.rpc as unknown as import("vitest").Mock).mockImplementation(() =>
       Promise.resolve({ data: makeRows(25, 200), error: null }),
     );
+
   });
 
   it("resets _offset to 0 when an audit filter changes after navigating pages", async () => {
