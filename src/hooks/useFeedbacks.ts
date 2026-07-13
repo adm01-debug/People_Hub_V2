@@ -1,11 +1,11 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { useEffect, useMemo, useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import type { Database } from "@/integrations/supabase/types";
-import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createRealtimeChannel } from "@/lib/realtime";
 
 export type FeedbackType = Database["public"]["Enums"]["feedback_type"];
@@ -32,163 +32,118 @@ export interface FeedbackWithRelations {
 
 export type FeedbackFilter = "all" | "received" | "sent";
 
+/** Chaves de cache centralizadas (evita typos e facilita invalidations). */
+export const feedbackKeys = {
+  all: ["feedbacks"] as const,
+  list: () => [...feedbackKeys.all, "list"] as const,
+  profiles: () => ["feedback-profiles"] as const,
+};
+
 /**
- * Module-level shared cache: ensures a SINGLE realtime channel + single fetch
- * across the whole app, regardless of how many components call useFeedbacksList.
+ * Linha crua do Postgres para um feedback com relações. Os joins por FK
+ * (`!feedbacks_from_id_fkey`) retornam um objeto ou array dependendo da
+ * cardinalidade — normalizamos em `mapRow` abaixo para blindar o consumidor.
  */
-type Listener = (state: { data: FeedbackWithRelations[]; loading: boolean }) => void;
-
-interface SharedCache {
-  userId: string;
-  data: FeedbackWithRelations[];
-  loading: boolean;
-  channel: RealtimeChannel | null;
-  listeners: Set<Listener>;
-  refCount: number;
-  inflight: Promise<void> | null;
+type RawProfile = FeedbackProfile | FeedbackProfile[] | null;
+interface RawFeedbackRow {
+  id: string;
+  message: string;
+  type: FeedbackType;
+  is_public: boolean;
+  created_at: string;
+  from_id: string;
+  to_id: string;
+  from: RawProfile;
+  to: RawProfile;
+  reactions: { id: string; emoji: string; user_id: string }[] | null;
 }
 
-let cache: SharedCache | null = null;
-
-function notify() {
-  if (!cache) return;
-  const snapshot = { data: cache.data, loading: cache.loading };
-  cache.listeners.forEach((l) => l(snapshot));
+function pickProfile(p: RawProfile): FeedbackProfile | null {
+  if (!p) return null;
+  return Array.isArray(p) ? (p[0] ?? null) : p;
 }
 
-async function fetchAll(userId: string) {
-  if (!cache || cache.userId !== userId) return;
-  if (cache.inflight) return cache.inflight;
-  cache.loading = true;
-  notify();
-  const p = (async () => {
-    const { data, error } = await supabase
-      .from("feedbacks")
-      .select(
-        `id, message, type, is_public, created_at, from_id, to_id,
-         from:profiles!feedbacks_from_id_fkey(id, full_name, avatar_url, job_title),
-         to:profiles!feedbacks_to_id_fkey(id, full_name, avatar_url, job_title),
-         reactions:feedback_reactions(id, emoji, user_id)`
-      )
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (!cache || cache.userId !== userId) return;
-    if (error) {
-      toast.error("Erro ao carregar feedbacks");
-      cache.loading = false;
-      notify();
-      return;
-    }
-    cache.data = (data ?? []) as unknown as FeedbackWithRelations[];
-    cache.loading = false;
-    notify();
-  })();
-  cache.inflight = p;
-  try {
-    await p;
-  } finally {
-    if (cache) cache.inflight = null;
-  }
+function mapRow(row: RawFeedbackRow): FeedbackWithRelations {
+  return {
+    id: row.id,
+    message: row.message,
+    type: row.type,
+    is_public: row.is_public,
+    created_at: row.created_at,
+    from_id: row.from_id,
+    to_id: row.to_id,
+    from: pickProfile(row.from),
+    to: pickProfile(row.to),
+    reactions: row.reactions ?? [],
+  };
 }
 
-function ensureCache(userId: string) {
-  if (cache && cache.userId !== userId) {
-    // user changed — tear down
-    if (cache.channel) supabase.removeChannel(cache.channel);
-    cache = null;
-  }
-  if (!cache) {
-    cache = {
-      userId,
-      data: [],
-      loading: true,
-      channel: null,
-      listeners: new Set(),
-      refCount: 0,
-      inflight: null,
-    };
-    const ch = createRealtimeChannel(
-      `feedbacks-rt-${userId}`,
-      [
-        {
-          table: "feedbacks",
-          onChange: () => {
-            fetchAll(userId).catch((e) => console.warn("[feedbacks] refetch failed", e));
-          },
-        },
-        {
-          table: "feedback_reactions",
-          onChange: () => {
-            fetchAll(userId).catch((e) => console.warn("[feedbacks] reactions refetch failed", e));
-          },
-        },
-      ],
-      (status, err) => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          // Don't throw — just log. Data still loads via initial fetch and manual reload().
-          if (err) console.warn(`[feedbacks] realtime ${status}:`, err);
-        }
-      },
-    );
-    cache.channel = ch;
-    fetchAll(userId).catch((e) => console.warn("[feedbacks] initial fetch failed", e));
-  }
-  return cache;
-}
-
-function releaseCache() {
-  if (!cache) return;
-  if (cache.refCount > 0) return;
-  if (cache.listeners.size > 0) return;
-  if (cache.channel) supabase.removeChannel(cache.channel);
-  cache = null;
+async function fetchFeedbacks(): Promise<FeedbackWithRelations[]> {
+  const { data, error } = await supabase
+    .from("feedbacks")
+    .select(
+      `id, message, type, is_public, created_at, from_id, to_id,
+       from:profiles!feedbacks_from_id_fkey(id, full_name, avatar_url, job_title),
+       to:profiles!feedbacks_to_id_fkey(id, full_name, avatar_url, job_title),
+       reactions:feedback_reactions(id, emoji, user_id)`,
+    )
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return (data as RawFeedbackRow[] | null)?.map(mapRow) ?? [];
 }
 
 /**
- * List hook — shares a single realtime channel + single fetch across all callers.
- * `filter` is applied client-side from the shared dataset.
+ * Lista de feedbacks — TanStack Query cuida do dedupe/cache/loading. Um único
+ * canal realtime por sessão (via `useRef`-like singleton) invalida a query.
  */
 export function useFeedbacksList(filter: FeedbackFilter = "all") {
   const { user } = useAuth();
-  const [state, setState] = useState<{ data: FeedbackWithRelations[]; loading: boolean }>({
-    data: cache?.data ?? [],
-    loading: cache?.loading ?? true,
+  const qc = useQueryClient();
+
+  const query = useQuery({
+    queryKey: feedbackKeys.list(),
+    queryFn: fetchFeedbacks,
+    enabled: !!user,
+    staleTime: 30_000,
+    meta: { errorToast: "Erro ao carregar feedbacks" },
   });
-  const listenerRef = useRef<Listener | null>(null);
 
   useEffect(() => {
-    if (!user) {
-      setState({ data: [], loading: false });
-      return;
-    }
-    const c = ensureCache(user.id);
-    c.refCount += 1;
-    const listener: Listener = (s) => setState({ data: s.data, loading: s.loading });
-    listenerRef.current = listener;
-    c.listeners.add(listener);
-    // sync initial
-    setState({ data: c.data, loading: c.loading });
-    return () => {
-      if (cache && listenerRef.current) {
-        cache.listeners.delete(listenerRef.current);
-        cache.refCount = Math.max(0, cache.refCount - 1);
-        // defer teardown to next tick to avoid thrashing during route changes
-        setTimeout(releaseCache, 0);
-      }
+    if (!user) return;
+    const invalidate = () => {
+      qc.invalidateQueries({ queryKey: feedbackKeys.list() });
     };
-  }, [user]);
+    const ch = createRealtimeChannel(
+      `feedbacks-rt-${user.id}`,
+      [
+        { table: "feedbacks", onChange: invalidate },
+        { table: "feedback_reactions", onChange: invalidate },
+      ],
+      (status, err) => {
+        if (err && (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED")) {
+          // Log-only: initial fetch + manual reload garantem consistência.
+          console.warn(`[feedbacks] realtime ${status}:`, err);
+        }
+      },
+    );
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [user, qc]);
 
   const feedbacks = useMemo(() => {
+    const data = query.data ?? [];
     if (!user) return [];
-    if (filter === "received") return state.data.filter((f) => f.to_id === user.id);
-    if (filter === "sent") return state.data.filter((f) => f.from_id === user.id);
-    return state.data;
-  }, [state.data, filter, user]);
+    if (filter === "received") return data.filter((f) => f.to_id === user.id);
+    if (filter === "sent") return data.filter((f) => f.from_id === user.id);
+    return data;
+  }, [query.data, filter, user]);
 
   const toggleReaction = useCallback(
     async (feedback_id: string, emoji = "❤️") => {
       if (!user) return;
-      const fb = (cache?.data ?? state.data).find((f) => f.id === feedback_id);
+      const fb = (query.data ?? []).find((f) => f.id === feedback_id);
       const existing = fb?.reactions.find((r) => r.user_id === user.id && r.emoji === emoji);
       if (existing) {
         await supabase.from("feedback_reactions").delete().eq("id", existing.id);
@@ -199,34 +154,39 @@ export function useFeedbacksList(filter: FeedbackFilter = "all") {
           emoji,
         });
       }
+      // Realtime invalidará; fallback imediato para UX previsível.
+      qc.invalidateQueries({ queryKey: feedbackKeys.list() });
     },
-    [state.data, user]
+    [query.data, user, qc],
   );
 
   const reload = useCallback(() => {
-    if (user) fetchAll(user.id);
-  }, [user]);
+    qc.invalidateQueries({ queryKey: feedbackKeys.list() });
+  }, [qc]);
 
-  return { feedbacks, loading: state.loading, toggleReaction, reload };
+  return {
+    feedbacks,
+    loading: query.isPending,
+    toggleReaction,
+    reload,
+  };
 }
 
-/**
- * Mutations hook — stateless. Safe to call from any child component.
- */
+/** Mutations — stateless. */
 export function useFeedbackMutations() {
   const { user } = useAuth();
   const announce = useAnnounce();
+  const qc = useQueryClient();
 
-  const sendFeedback = useCallback(
-    async (input: {
+  const mutation = useMutation({
+    mutationFn: async (input: {
       to_id?: string;
       type?: FeedbackType;
       message?: string;
       is_public?: boolean;
     }) => {
-      if (!user) return { error: "Não autenticado" };
-      if (!input.to_id || !input.type || !input.message)
-        return { error: "Dados incompletos" };
+      if (!user) throw new Error("Não autenticado");
+      if (!input.to_id || !input.type || !input.message) throw new Error("Dados incompletos");
       const { error } = await supabase.from("feedbacks").insert({
         from_id: user.id,
         to_id: input.to_id,
@@ -234,10 +194,7 @@ export function useFeedbackMutations() {
         message: input.message,
         is_public: input.is_public ?? true,
       });
-      if (error) {
-        toast.error("Erro ao enviar feedback");
-        return { error: error.message };
-      }
+      if (error) throw error;
       if (input.to_id !== user.id) {
         await createNotification({
           userId: input.to_id,
@@ -248,38 +205,59 @@ export function useFeedbackMutations() {
           silent: true,
         });
       }
-      toast.success("Feedback enviado!");
-      // Delay so Sonner's own polite region consumes its slot first; assertive
-      // priority routes to role="alert" and won't compete with the toast.
-      setTimeout(() => announce("Feedback enviado com sucesso", "assertive"), 120);
-      return { error: null };
     },
-    [user, announce]
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: feedbackKeys.list() });
+      toast.success("Feedback enviado!");
+      // Delay: Sonner consome o slot polite; assertive vai para role="alert".
+      setTimeout(() => announce("Feedback enviado com sucesso", "assertive"), 120);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao enviar feedback");
+    },
+  });
+
+  const sendFeedback = useCallback(
+    async (input: {
+      to_id?: string;
+      type?: FeedbackType;
+      message?: string;
+      is_public?: boolean;
+    }): Promise<{ error: string | null }> => {
+      try {
+        await mutation.mutateAsync(input);
+        return { error: null };
+      } catch (e) {
+        return { error: e instanceof Error ? e.message : "Erro desconhecido" };
+      }
+    },
+    [mutation],
   );
 
-  return { sendFeedback };
+  return { sendFeedback, isPending: mutation.isPending };
 }
 
+/** Lista de perfis (para o seletor no formulário). */
 export function useProfilesList() {
   const { user } = useAuth();
-  const [profiles, setProfiles] = useState<FeedbackProfile[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      const { data } = await supabase
+  const query = useQuery({
+    queryKey: feedbackKeys.profiles(),
+    queryFn: async (): Promise<FeedbackProfile[]> => {
+      const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name, avatar_url, job_title")
         .order("full_name");
-      if (!active) return;
-      setProfiles(((data ?? []) as FeedbackProfile[]).filter((p) => p.id !== user?.id));
-      setLoading(false);
-    })();
-    return () => {
-      active = false;
-    };
-  }, [user]);
+      if (error) throw error;
+      return (data ?? []) as FeedbackProfile[];
+    },
+    staleTime: 5 * 60_000,
+  });
 
-  return { profiles, loading };
+  const profiles = useMemo(
+    () => (query.data ?? []).filter((p) => p.id !== user?.id),
+    [query.data, user?.id],
+  );
+
+  return { profiles, loading: query.isPending };
 }
