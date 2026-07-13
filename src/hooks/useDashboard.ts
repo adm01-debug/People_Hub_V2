@@ -272,12 +272,16 @@ export function useDashboard() {
         request: 0,
       };
     }
-    (feedbacksTrendRes.data ?? []).forEach((f: any) => {
+    type FeedbackTrendKey = "praise" | "constructive" | "suggestion" | "request";
+    const isTrendKey = (k: string): k is FeedbackTrendKey =>
+      k === "praise" || k === "constructive" || k === "suggestion" || k === "request";
+    (feedbacksTrendRes.data ?? []).forEach((f: { created_at: string; type: string }) => {
       const d = new Date(f.created_at);
       const key = `${d.getFullYear()}-${d.getMonth()}`;
       const bucket = trendBuckets[key];
-      if (bucket && f.type in bucket) (bucket as any)[f.type] += 1;
+      if (bucket && isTrendKey(f.type)) bucket[f.type] += 1;
     });
+
     setFeedbackTrend(Object.values(trendBuckets));
 
     // 1:1 frequency by week (last 8 weeks)
