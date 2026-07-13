@@ -6,12 +6,13 @@ import { renderWithProviders } from "@/test/utils/renderWithProviders";
 import { AuditLogTab } from "@/components/audit/AuditLogTab";
 
 vi.mock("@/hooks/useAuth", async (importOriginal) => {
-  const actual = await importOriginal() as any;
+  const actual = await importOriginal<typeof import("@/hooks/useAuth")>();
   return {
     ...actual,
     useAuth: () => ({ hasRole: (r: string) => r === "admin", user: { id: "u1" } }),
   };
 });
+
 
 function makeRows(n: number, total: number) {
   return Array.from({ length: n }, (_, i) => ({
