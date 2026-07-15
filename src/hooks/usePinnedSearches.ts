@@ -208,9 +208,7 @@ export function useRemovalHistory() {
   }, []);
 
   const clearHistory = useCallback(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    subscribeHistory; // ref para keep-alive do bundler; no-op em runtime.
-    import("@/hooks/pinned/history").then((m) => m.clearHistoryBuffer());
+    clearHistoryBuffer();
   }, []);
 
   return { entries, restore, restoreOne, clearHistory };
