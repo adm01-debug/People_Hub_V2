@@ -1,500 +1,68 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import { toast } from "sonner";
 import type { RecentItem, RecentKind } from "@/hooks/useRecentSearches";
-import { buildStorageKey, LEGACY_KEYS, unwrapEnvelope, wrapEnvelope } from "@/lib/storage-keys";
+import {
+  HISTORY_TTL_MS,
+  MAX_HISTORY_ENTRIES,
+  MAX_PINNED_ITEMS,
+  STORAGE_KEY,
+  type PinnedSyncSource,
+  type PinnedSyncStatus,
+  type RemovedEntry,
+} from "@/hooks/pinned/constants";
+import { generateBatchId } from "@/hooks/pinned/storage";
 import {
   flushPush,
-  schedulePush,
-  startServerSync,
-  type ServerSyncSource,
-} from "@/hooks/pinned/serverSync";
-import { logger } from "@/lib/logger";
+  getPinnedStateRef,
+  getSnapshot,
+  getSyncSnapshot,
+  retryWrite,
+  setPinnedState,
+  subscribe,
+  subscribePinnedDiff,
+  subscribeSync,
+} from "@/hooks/pinned/store";
+import {
+  findHistoryBatch,
+  findHistoryEntry,
+  getHistorySnapshot,
+  pushHistoryEntries,
+  removeHistoryBatch,
+  removeHistoryEntry,
+  subscribeHistory,
+} from "@/hooks/pinned/history";
 
-const STORAGE_KEY = buildStorageKey("pinnedSearches");
 /**
- * Hard storage cap (absolute maximum). The user-facing soft limit is configurable
- * per user via `usePinnedLimit` (5–50). UI consumers gate `pin()` against the soft
- * limit; this constant only protects storage from runaway growth.
+ * Store de "favoritos fixados" (pinned searches) — orquestrador enxuto.
  *
- * Kept exported as `MAX_PINNED_ITEMS` for backward compatibility with existing
- * tests/imports. New consumers should use `usePinnedLimit().limit` instead.
+ * Toda a mecânica ficou em `@/hooks/pinned/*`:
+ * - `constants` — tipos e limites (storage cap, TTLs, poll intervals);
+ * - `storage`   — parse/read/write defensivos + migração de chaves legacy;
+ * - `store`     — singleton reativo (pinned state + sync state + listeners);
+ * - `history`   — buffer in-memory de remoções para undo (TTL 5min).
+ *
+ * A API pública (nomes, assinaturas e tipos) é mantida integralmente para
+ * preservar compatibilidade com consumidores existentes (PinnedShortcuts,
+ * GlobalSearch, testes de regressão etc.).
  */
-export const MAX_PINNED_ITEMS = 50;
-export const MAX_HISTORY_ENTRIES = 50;
-export const HISTORY_TTL_MS = 5 * 60_000;
 
-export type PinnedSyncStatus = "synced" | "syncing" | "local_only" | "error";
-export type PinnedSyncSource =
-  | "local"
-  | "storage-event"
-  | "visibility"
-  | "poll"
-  | ServerSyncSource
-  | null;
-
-interface SyncState {
-  status: PinnedSyncStatus;
-  lastSyncedAt: number | null;
-  lastSyncSource: PinnedSyncSource;
-  /** Monotonic counter — bumped on every notify so consumers can react to repeated events of the same source. */
-  tick: number;
-}
-
-export interface RemovedEntry {
-  item: RecentItem;
-  removedAt: number;
-  originalIndex: number;
-  batchId: string;
-}
-
-function validatePinnedArray(data: unknown): RecentItem[] | null {
-  if (!Array.isArray(data)) return null;
-  const filtered = data.filter(
-    (it): it is RecentItem =>
-      it &&
-      typeof it.id === "string" &&
-      typeof it.kind === "string" &&
-      typeof it.label === "string" &&
-      typeof it.path === "string" &&
-      typeof it.ts === "number",
-  );
-  if (import.meta.env.DEV && filtered.length !== data.length) {
-    // eslint-disable-next-line no-console
-    console.warn(
-      `[pinned] discarded ${data.length - filtered.length} invalid entrie(s) of ${data.length}`,
-    );
-  }
-  return filtered;
-}
+// Reexports de tipos e constantes (API pública preservada).
+export {
+  HISTORY_TTL_MS,
+  MAX_HISTORY_ENTRIES,
+  MAX_PINNED_ITEMS,
+  type PinnedSyncSource,
+  type PinnedSyncStatus,
+  type RemovedEntry,
+};
+export { subscribePinnedDiff };
 
 /**
- * Deferred flag: when storage is corrupted during module init, we cannot call
- * `setSyncState` yet (syncState is declared below). The flag is consumed once
- * the singleton finishes booting to surface the degraded state to the badge.
+ * Hook principal — expõe a lista fixada com mutações CRUD e undo-friendly.
  */
-let pendingCorruptionError = false;
-
-type ParseOutcome =
-  | { kind: "ok"; items: RecentItem[]; migrated: boolean }
-  | { kind: "corrupt" } // unparseable JSON or schema fail → safe to remove
-  | { kind: "future" }; // newer envelope version → preserve untouched
-
-/**
- * Defensively parse a raw localStorage string into a validated pinned array.
- * Distinguishes "corrupt" (remove the key) from "future" (preserve so a newer
- * tab/build can still own the data).
- */
-function parseRawPinned(raw: string, contextKey: string): ParseOutcome {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch (err) {
-    if (import.meta.env.DEV) {
-      // eslint-disable-next-line no-console
-      console.warn(
-        `[pinned] corrupt JSON in ${contextKey}: ${raw.slice(0, 80)}…`,
-        err,
-      );
-    }
-    return { kind: "corrupt" };
-  }
-  // Detect future-version envelope explicitly so we don't delete it.
-  if (
-    parsed &&
-    typeof parsed === "object" &&
-    !Array.isArray(parsed) &&
-    "v" in parsed &&
-    "data" in parsed
-  ) {
-    const env = parsed as { v?: unknown };
-    if (typeof env.v === "number" && env.v > 1) {
-      return { kind: "future" };
-    }
-  }
-  const result = unwrapEnvelope("pinnedSearches", parsed, validatePinnedArray);
-  if (!result) return { kind: "corrupt" };
-  return { kind: "ok", items: result.data, migrated: result.migrated };
-}
-
-function migrateFromLegacyKeys(): RecentItem[] | null {
-  if (typeof window === "undefined") return null;
-  for (const legacyKey of LEGACY_KEYS.pinnedSearches) {
-    let rawLegacy: string | null = null;
-    try {
-      rawLegacy = window.localStorage.getItem(legacyKey);
-    } catch {
-      continue;
-    }
-    if (!rawLegacy) continue;
-    const outcome = parseRawPinned(rawLegacy, legacyKey);
-    if (outcome.kind === "future") {
-      // Don't touch — let the newer build keep ownership.
-      continue;
-    }
-    if (outcome.kind === "corrupt") {
-      try {
-        window.localStorage.removeItem(legacyKey);
-      } catch {
-        // ignore
-      }
-      continue;
-    }
-    logger.debug("[pinned] migrated from legacy key", legacyKey, outcome.items.length);
-    writeStorage(outcome.items);
-    try {
-      window.localStorage.removeItem(legacyKey);
-    } catch {
-      // ignore
-    }
-    return outcome.items;
-  }
-  return null;
-}
-
-function readStorage(): RecentItem[] {
-  if (typeof window === "undefined") return [];
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return [];
-  }
-  if (!raw) {
-    const migrated = migrateFromLegacyKeys();
-    return migrated ?? [];
-  }
-  const outcome = parseRawPinned(raw, STORAGE_KEY);
-  if (outcome.kind === "future") {
-    // Forward-compat: another tab/build owns this payload — leave it alone and
-    // surface an empty list locally without raising an error.
-    return [];
-  }
-  if (outcome.kind === "corrupt") {
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-    pendingCorruptionError = true;
-    return [];
-  }
-  if (outcome.migrated) {
-    writeStorage(outcome.items);
-  }
-  return outcome.items;
-}
-
-function writeStorage(items: RecentItem[]): boolean {
-  if (typeof window === "undefined") return true;
-  try {
-    const envelope = wrapEnvelope("pinnedSearches", items);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
-    logger.debug("[pinned] persisted", items.length);
-    return true;
-  } catch (err) {
-    logger.warn("[pinned] write failed", err);
-    return false;
-  }
-}
-
-// Module-level singleton state shared across all hook instances in the same tab.
-let pinnedState: RecentItem[] = readStorage();
-const subscribers = new Set<() => void>();
-
-let syncState: SyncState = {
-  status: pendingCorruptionError ? "error" : "local_only",
-  lastSyncedAt: null,
-  lastSyncSource: pendingCorruptionError ? "local" : null,
-  tick: 0,
-};
-pendingCorruptionError = false;
-const syncSubscribers = new Set<() => void>();
-
-// In-memory removal buffer (session-scoped, not persisted).
-let removalHistory: RemovedEntry[] = [];
-const historySubscribers = new Set<() => void>();
-let lastHistorySnapshot: RemovedEntry[] = [];
-
-function notify() {
-  subscribers.forEach((fn) => fn());
-}
-
-function notifySync() {
-  syncSubscribers.forEach((fn) => fn());
-}
-
-function notifyHistory() {
-  historySubscribers.forEach((fn) => fn());
-}
-
-function setSyncState(patch: Partial<Omit<SyncState, "tick">>) {
-  syncState = { ...syncState, ...patch, tick: syncState.tick + 1 };
-  notifySync();
-}
-
-function purgeExpired(): boolean {
-  const now = Date.now();
-  const next = removalHistory.filter((e) => now - e.removedAt < HISTORY_TTL_MS);
-  if (next.length === removalHistory.length) return false;
-  removalHistory = next;
-  return true;
-}
-
-function pushHistoryEntries(entries: RemovedEntry[]) {
-  // FIFO: drop oldest if exceeding cap.
-  removalHistory = [...removalHistory, ...entries].slice(-MAX_HISTORY_ENTRIES);
-  // Invalidate snapshot cache so subscribers get a fresh array reference.
-  lastHistorySnapshot = [];
-  notifyHistory();
-}
-
-function generateBatchId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `batch-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function itemsEqual(a: RecentItem[], b: RecentItem[]) {
-  if (a === b) return true;
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i].id !== b[i].id || a[i].kind !== b[i].kind || a[i].ts !== b[i].ts) {
-      return false;
-    }
-  }
-  return true;
-}
-
-function refreshFromStorage(source: Exclude<PinnedSyncSource, "local" | null> = "poll") {
-  const next = readStorage();
-  // If readStorage encountered corrupt data it already cleared the key and
-  // raised the deferred flag — surface it via the sync badge.
-  if (pendingCorruptionError) {
-    pendingCorruptionError = false;
-    setSyncState({ status: "error", lastSyncSource: "local" });
-  }
-  if (itemsEqual(next, pinnedState)) return;
-  pinnedState = next;
-  notify();
-
-  // Mark as syncing briefly to give visual feedback, then flip to synced with timestamp.
-  setSyncState({ status: "syncing", lastSyncSource: source });
-  setTimeout(() => {
-    setSyncState({
-      status: "synced",
-      lastSyncedAt: Date.now(),
-      lastSyncSource: source,
-    });
-  }, 400);
-}
-
-function setPinnedState(updater: (prev: RecentItem[]) => RecentItem[]) {
-  const next = updater(pinnedState);
-  if (next === pinnedState) return;
-  pinnedState = next;
-  const ok = writeStorage(pinnedState);
-  notify();
-  if (ok) {
-    // Local mutations don't change the sync status (no real backend yet),
-    // but we refresh lastSyncedAt so the badge tooltip is accurate.
-    setSyncState({ lastSyncedAt: Date.now(), lastSyncSource: "local" });
-    // Espelha no servidor (debounced) quando há sessão; no-op offline.
-    schedulePush(pinnedState);
-  } else {
-    setSyncState({ status: "error", lastSyncSource: "local" });
-  }
-}
-
-function retryWrite() {
-  const ok = writeStorage(pinnedState);
-  if (ok) {
-    setSyncState({
-      status: "local_only",
-      lastSyncedAt: Date.now(),
-      lastSyncSource: "local",
-    });
-  } else {
-    setSyncState({ status: "error", lastSyncSource: "local" });
-  }
-  return ok;
-}
-
-// Polling fallback: storage events can be swallowed by extensions, private mode,
-// or service worker scopes. A 2s tick acts as a safety net while at least one
-// component is subscribed; idle tabs pay zero cost (interval cleared on last unsub).
-const POLL_INTERVAL_MS = 2000;
-let pollHandle: ReturnType<typeof setInterval> | null = null;
-
-function startPolling() {
-  if (pollHandle !== null) return;
-  if (typeof window === "undefined") return;
-  pollHandle = setInterval(() => {
-    // Skip work while the tab is hidden — visibilitychange will refresh on return.
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-    refreshFromStorage("poll");
-  }, POLL_INTERVAL_MS);
-  logger.debug("[pinned] polling started");
-}
-
-function stopPolling() {
-  if (pollHandle === null) return;
-  clearInterval(pollHandle);
-  pollHandle = null;
-  logger.debug("[pinned] polling stopped");
-}
-
-// Periodic purge of expired history entries while at least one consumer is subscribed.
-const HISTORY_PURGE_INTERVAL_MS = 60_000;
-let historyPurgeHandle: ReturnType<typeof setInterval> | null = null;
-
-function startHistoryPurge() {
-  if (historyPurgeHandle !== null) return;
-  if (typeof window === "undefined") return;
-  historyPurgeHandle = setInterval(() => {
-    if (purgeExpired()) {
-      lastHistorySnapshot = [];
-      notifyHistory();
-    }
-  }, HISTORY_PURGE_INTERVAL_MS);
-}
-
-function stopHistoryPurge() {
-  if (historyPurgeHandle === null) return;
-  clearInterval(historyPurgeHandle);
-  historyPurgeHandle = null;
-}
-
-// Attach the cross-tab storage listener once at module load so it stays active
-// even when no components are subscribed (e.g. user on a route without GlobalSearch).
-if (typeof window !== "undefined") {
-  window.addEventListener("storage", (e: StorageEvent) => {
-    if (e.key !== STORAGE_KEY) return;
-    if (e.storageArea && e.storageArea !== window.localStorage) return;
-    // Defensive peek: if the new value is non-null but unparseable, preserve
-    // current state and only flip the badge to "error" — don't blow away
-    // good local state because another tab wrote garbage.
-    if (e.newValue !== null && e.newValue !== "") {
-      const outcome = parseRawPinned(e.newValue, `${STORAGE_KEY} (storage-event)`);
-      if (outcome.kind === "corrupt") {
-        setSyncState({ status: "error", lastSyncSource: "storage-event" });
-        return;
-      }
-      // "future" or "ok" → fall through to refreshFromStorage which re-reads
-      // and will treat future as empty without removing the key.
-    }
-    refreshFromStorage("storage-event");
-  });
-  // When the tab returns to the foreground, refresh immediately so the user
-  // doesn't have to wait for the next poll tick.
-  if (typeof document !== "undefined") {
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        refreshFromStorage("visibility");
-      }
-    });
-  }
-
-  // Inicializa sincronização server-side (idempotente). Aplica payload remoto
-  // ao state singleton e propaga status/source para o badge.
-  startServerSync({
-    applyRemote: (items, source) => {
-      if (itemsEqual(items, pinnedState)) return;
-      pinnedState = items;
-      writeStorage(pinnedState);
-      notify();
-      setSyncState({ lastSyncedAt: Date.now(), lastSyncSource: source });
-    },
-    snapshot: () => pinnedState,
-    onStatus: (status, source) => {
-      if (status === "syncing") {
-        setSyncState({ status: "syncing", lastSyncSource: source });
-      } else if (status === "synced") {
-        setSyncState({ status: "synced", lastSyncedAt: Date.now(), lastSyncSource: source });
-      } else if (status === "error") {
-        setSyncState({ status: "error", lastSyncSource: source });
-      } else if (status === "idle") {
-        // Logout: limpa state visível.
-        pinnedState = [];
-        notify();
-        setSyncState({ status: "local_only", lastSyncedAt: null, lastSyncSource: null });
-      }
-    },
-    onPersistentFailure: () => {
-      // 5 retries esgotados — comunica ao usuário sem perder dados locais.
-      toast.error(
-        "Não foi possível sincronizar seus favoritos com o servidor.",
-        {
-          description:
-            "Tentaremos novamente quando você fizer outra ação ou reabrir a página.",
-          duration: 8000,
-        },
-      );
-    },
-  });
-}
-
-function subscribe(fn: () => void) {
-  // Defensive refresh on first subscription in case a storage event was missed
-  // (e.g. browser extension interference) before any component mounted.
-  if (subscribers.size === 0) {
-    refreshFromStorage("poll");
-    startPolling();
-  }
-  subscribers.add(fn);
-  return () => {
-    subscribers.delete(fn);
-    if (subscribers.size === 0) {
-      stopPolling();
-    }
-  };
-}
-
-function subscribeSync(fn: () => void) {
-  syncSubscribers.add(fn);
-  return () => {
-    syncSubscribers.delete(fn);
-  };
-}
-
-function subscribeHistory(fn: () => void) {
-  if (historySubscribers.size === 0) {
-    startHistoryPurge();
-  }
-  historySubscribers.add(fn);
-  return () => {
-    historySubscribers.delete(fn);
-    if (historySubscribers.size === 0) {
-      stopHistoryPurge();
-    }
-  };
-}
-
-const getSnapshot = () => pinnedState;
-const getSyncSnapshot = () => syncState;
-const getHistorySnapshot = () => {
-  const changed = purgeExpired();
-  if (changed || lastHistorySnapshot.length !== removalHistory.length) {
-    lastHistorySnapshot = [...removalHistory];
-  } else if (lastHistorySnapshot !== removalHistory) {
-    // Reuse cached array reference when contents are identical to keep
-    // useSyncExternalStore from triggering false re-renders.
-    let identical = true;
-    for (let i = 0; i < removalHistory.length; i++) {
-      if (removalHistory[i] !== lastHistorySnapshot[i]) {
-        identical = false;
-        break;
-      }
-    }
-    if (!identical) lastHistorySnapshot = [...removalHistory];
-  }
-  return lastHistorySnapshot;
-};
-
 export function usePinnedSearches() {
   const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
-  // Keep effect-free; useSyncExternalStore handles subscriptions.
+  // Mantém sem efeitos colaterais — o useSyncExternalStore cuida das subs.
   useEffect(() => undefined, []);
 
   const pin = useCallback((item: Omit<RecentItem, "ts">) => {
@@ -505,9 +73,10 @@ export function usePinnedSearches() {
   }, []);
 
   const unpin = useCallback((id: string, kind: RecentKind): string | undefined => {
-    const idx = pinnedState.findIndex((p) => p.id === id && p.kind === kind);
+    const state = getPinnedStateRef();
+    const idx = state.findIndex((p) => p.id === id && p.kind === kind);
     if (idx === -1) return undefined;
-    const removed = pinnedState[idx];
+    const removed = state[idx];
     const batchId = generateBatchId();
     setPinnedState((prev) => prev.filter((p) => !(p.id === id && p.kind === kind)));
     pushHistoryEntries([
@@ -537,16 +106,17 @@ export function usePinnedSearches() {
   );
 
   const clear = useCallback((): { batchId: string; count: number } | undefined => {
-    if (pinnedState.length === 0) return undefined;
+    const state = getPinnedStateRef();
+    if (state.length === 0) return undefined;
     const batchId = generateBatchId();
     const now = Date.now();
-    const entries: RemovedEntry[] = pinnedState.map((item, originalIndex) => ({
+    const entries: RemovedEntry[] = state.map((item, originalIndex) => ({
       item,
       removedAt: now,
       originalIndex,
       batchId,
     }));
-    const count = pinnedState.length;
+    const count = state.length;
     setPinnedState(() => []);
     pushHistoryEntries(entries);
     if (typeof window !== "undefined") {
@@ -556,7 +126,7 @@ export function usePinnedSearches() {
         // ignore
       }
     }
-    // Flush imediato: clear é uma ação destrutiva, queremos confirmação rápida no servidor.
+    // Flush imediato: clear é destrutivo, queremos confirmação rápida no servidor.
     flushPush();
     return { batchId, count };
   }, []);
@@ -570,33 +140,13 @@ export function usePinnedSearches() {
  * múltiplos `pin/unpin/reorder`. Dispara `schedulePush` normalmente para sync.
  */
 export function setPinnedStateDirect(snapshot: RecentItem[]) {
-  // Clona para evitar aliasing externo do array singleton.
   setPinnedState(() => snapshot.slice(0, MAX_PINNED_ITEMS).map((it) => ({ ...it })));
 }
 
 /**
- * Subscribe diff: notifica com (prev, next) sempre que o estado mudar.
- * Usado pelo undo stack para classificar a mutação automaticamente.
- */
-export function subscribePinnedDiff(fn: (prev: RecentItem[], next: RecentItem[]) => void) {
-  let prev = pinnedState;
-  const handler = () => {
-    const next = pinnedState;
-    if (prev === next) return;
-    const before = prev;
-    prev = next;
-    fn(before, next);
-  };
-  subscribers.add(handler);
-  return () => {
-    subscribers.delete(handler);
-  };
-}
-
-/**
- * Subscribe to sync status transitions for the pinned searches store.
- * Separated from `usePinnedSearches` so the badge/toast layer doesn't
- * re-render the list when only the sync metadata changes.
+ * Subscribe às transições de sync status. Separado do hook principal para que
+ * a camada de badge/toast não re-renderize a lista quando apenas o metadado
+ * de sync muda.
  */
 export function usePinnedSearchesSyncStatus() {
   const state = useSyncExternalStore(subscribeSync, getSyncSnapshot, getSyncSnapshot);
@@ -611,14 +161,14 @@ export function usePinnedSearchesSyncStatus() {
 }
 
 /**
- * Subscribe to the in-memory removal history. Separated from `usePinnedSearches`
- * to avoid re-rendering the main list when only history entries change.
+ * Subscribe ao buffer in-memory de remoções (janela de undo). Separado do hook
+ * principal para evitar re-render da lista quando apenas o histórico muda.
  */
 export function useRemovalHistory() {
   const entries = useSyncExternalStore(subscribeHistory, getHistorySnapshot, getHistorySnapshot);
 
   const restoreOne = useCallback((id: string, kind: RecentKind): boolean => {
-    const entry = removalHistory.find((e) => e.item.id === id && e.item.kind === kind);
+    const entry = findHistoryEntry(id, kind);
     if (!entry) return false;
     if (Date.now() - entry.removedAt >= HISTORY_TTL_MS) return false;
     let inserted = false;
@@ -631,21 +181,17 @@ export function useRemovalHistory() {
       inserted = true;
       return next;
     });
-    removalHistory = removalHistory.filter((e) => !(e.item.id === id && e.item.kind === kind));
-    lastHistorySnapshot = [];
-    notifyHistory();
+    if (inserted) removeHistoryEntry(id, kind);
     return inserted;
   }, []);
 
   const restore = useCallback((batchId: string): number => {
-    const batch = removalHistory.filter(
-      (e) => e.batchId === batchId && Date.now() - e.removedAt < HISTORY_TTL_MS,
-    );
+    const batch = findHistoryBatch(batchId);
     if (batch.length === 0) return 0;
     let restoredCount = 0;
     setPinnedState((prev) => {
       const next = [...prev];
-      // Sort by originalIndex ascending so insertions land in the expected order.
+      // Ordena por originalIndex ascendente para que as inserções caiam na ordem esperada.
       const sorted = [...batch].sort((a, b) => a.originalIndex - b.originalIndex);
       for (const entry of sorted) {
         if (next.some((p) => p.id === entry.item.id && p.kind === entry.item.kind)) continue;
@@ -656,17 +202,14 @@ export function useRemovalHistory() {
       }
       return next;
     });
-    removalHistory = removalHistory.filter((e) => e.batchId !== batchId);
-    lastHistorySnapshot = [];
-    notifyHistory();
+    removeHistoryBatch(batchId);
     return restoredCount;
   }, []);
 
   const clearHistory = useCallback(() => {
-    if (removalHistory.length === 0) return;
-    removalHistory = [];
-    lastHistorySnapshot = [];
-    notifyHistory();
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    subscribeHistory; // ref para keep-alive do bundler; no-op em runtime.
+    import("@/hooks/pinned/history").then((m) => m.clearHistoryBuffer());
   }, []);
 
   return { entries, restore, restoreOne, clearHistory };
