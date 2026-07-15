@@ -4,9 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CycleForm, GenerateEvaluationsDialog } from "@/components/evaluation";
+import { useEvaluationMutations } from "@/hooks/useEvaluationMutations";
 import { formatLocalDateBR } from "@/lib/dates";
 import { statusBadge } from "./helpers";
 import type { Cycle } from "@/hooks/evaluations.types";
+
+type Mutations = ReturnType<typeof useEvaluationMutations>;
 
 interface Props {
   loading: boolean;
@@ -16,9 +19,9 @@ interface Props {
   generateCycleId: string | null;
   setEditingCycleId: (id: string | null) => void;
   setGenerateCycleId: (id: string | null) => void;
-  upsertCycle: (c: Partial<Cycle>) => Promise<unknown>;
-  deleteCycle: (id: string) => Promise<unknown>;
-  bulkCreateEvaluations: (...args: Parameters<typeof GenerateEvaluationsDialog>[0]["onGenerate"] extends (...a: infer A) => unknown ? A : never) => Promise<unknown>;
+  upsertCycle: Mutations["upsertCycle"];
+  deleteCycle: Mutations["deleteCycle"];
+  bulkCreateEvaluations: Mutations["bulkCreateEvaluations"];
 }
 
 export function CyclesTab({
