@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import {
@@ -22,216 +23,89 @@ import {
   ResultsSection,
   UndoBanner,
   buildPinnableMap,
-  normalizeValue,
   type PinnableItem,
 } from "./global-search";
-import { usePinnedUndoStack, describeUndo, describeMutation } from "@/hooks/usePinnedUndoStack";
-import {
-  announceReorderResult,
-  announceReorderNoOp,
-} from "@/components/pinned/pinnedReorderAnnounce";
-import { toast } from "sonner";
-
+import { usePinnedUndoStack, describeUndo } from "@/hooks/usePinnedUndoStack";
 import {
   HEADER_TOOLTIPS,
   getSearchShortcutLabel,
   isMacPlatform,
 } from "@/components/layout/header-tooltips";
 
-function getShortcutDLabel() {
-  return isMacPlatform() ? "⌘D" : "Ctrl D";
-}
+import { useGlobalSearchOpenControls } from "./global-search/hooks/useGlobalSearchOpenControls";
+import { usePendingFocusFirstPin } from "./global-search/hooks/usePendingFocusFirstPin";
+import { useUndoMutationToast } from "./global-search/hooks/useUndoMutationToast";
+import { useCmdKShortcuts } from "./global-search/hooks/useCmdKShortcuts";
+import { usePinnedReorderShortcut } from "./global-search/hooks/usePinnedReorderShortcut";
+import { usePinnedClearShortcut } from "./global-search/hooks/usePinnedClearShortcut";
+import { useManagePinnedShortcut } from "./global-search/hooks/useManagePinnedShortcut";
+import { ClearConfirmingBanner } from "./global-search/ClearConfirmingBanner";
+import { SearchFooterHint } from "./global-search/SearchFooterHint";
 
-function getShortcutPLabel() {
-  return isMacPlatform() ? "⌥P" : "Alt P";
-}
+const getShortcutDLabel = () => (isMacPlatform() ? "⌘D" : "Ctrl D");
+const getShortcutPLabel = () => (isMacPlatform() ? "⌥P" : "Alt P");
 
+/**
+ * Trigger + `CommandDialog` da busca global (Cmd+K).
+ *
+ * Este arquivo é intencionalmente um orquestrador: todos os listeners de
+ * teclado, toasts, foco pós-render e banners auxiliares foram extraídos para
+ * `./global-search/hooks/*` e `./global-search/*.tsx`. Aqui ficam apenas o
+ * estado local, wiring dos hooks e composição das seções.
+ */
 export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const { data, loading } = useGlobalSearchIndex(open);
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
-  const { items: pinnedItems, pin, unpin, isPinned, reorder, clear: clearPinned } = usePinnedSearches();
+  const {
+    items: pinnedItems,
+    pin,
+    unpin,
+    isPinned,
+    reorder,
+    clear: clearPinned,
+  } = usePinnedSearches();
   const announce = useAnnounce();
   const { lastEntry, canUndo, undo } = usePinnedUndoStack();
+  const { limit: pinnedLimit } = usePinnedLimit();
+  const atLimit = pinnedItems.length >= pinnedLimit;
+
   const shortcut = useMemo(getSearchShortcutLabel, []);
   const shortcutD = useMemo(getShortcutDLabel, []);
   const shortcutP = useMemo(getShortcutPLabel, []);
-  // Copy centralizado em header-tooltips.ts (i18n-ready).
   const searchCopy = useMemo(() => HEADER_TOOLTIPS.search(shortcut), [shortcut]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setOpen((v) => !v);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  // Intent capturado quando o evento `hr:open-global-search` é despachado com `focusTarget: "first-pin"`.
-  // Após o dialog abrir e os resultados renderizarem, o foco vai para o botão de pin do primeiro item.
-  // Contrato do evento:
-  //   detail?: { query?: string; focusTarget?: "input" | "first-pin" }
-  const pendingFocusRef = useRef<"first-pin" | null>(null);
-
-  useEffect(() => {
-    const onOpen = (e: Event) => {
-      const detail = (e as CustomEvent<{ query?: string; focusTarget?: "input" | "first-pin" }>).detail;
-      if (detail?.query) setQuery(detail.query);
-      if (detail?.focusTarget === "first-pin") {
-        pendingFocusRef.current = "first-pin";
-      }
-      setOpen(true);
-    };
-    window.addEventListener("hr:open-global-search", onOpen);
-    return () => window.removeEventListener("hr:open-global-search", onOpen);
-  }, []);
-
-  useEffect(() => {
-    if (!open) {
-      setQuery("");
-      pendingFocusRef.current = null;
-    }
-  }, [open]);
-
-  // Foco pós-render no primeiro botão de pin quando aberto via "buscar similar".
-  useEffect(() => {
-    if (!open) return;
-    if (loading) return;
-    if (pendingFocusRef.current !== "first-pin") return;
-    let cancelled = false;
-    let raf2 = 0;
-    const raf1 = requestAnimationFrame(() => {
-      if (cancelled) return;
-      raf2 = requestAnimationFrame(() => {
-        if (cancelled) return;
-        const btn = document.querySelector<HTMLButtonElement>(
-          '[cmdk-list] [data-pin-toggle="true"]',
-        );
-        if (btn) {
-          btn.focus();
-          const label = btn.closest<HTMLElement>("[cmdk-item]")?.textContent?.trim() ?? "";
-          announce(
-            label
-              ? `Resultado encontrado. Pressione Enter para fixar ${label}.`
-              : "Resultado encontrado. Pressione Enter para fixar.",
-          );
-          pendingFocusRef.current = null;
-        } else {
-          // Sem resultados → mantém foco no input. Limpa intent para não roubar foco depois.
-          pendingFocusRef.current = null;
-        }
-      });
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(raf1);
-      if (raf2) cancelAnimationFrame(raf2);
-    };
-  }, [open, loading, data, announce]);
-
-  // Toast efêmero ao detectar nova mutação capturada pelo undo stack.
-  // Usa o timestamp da entry como chave para evitar disparar no mesmo toast em re-renders do tick.
-  // Para mutações `clear` (limpar tudo), dispara o toast mesmo com o dialog fechado e usa
-  // duração estendida (10s) para dar mais tempo de desfazer.
-  const lastToastTsRef = useRef<number | null>(null);
-  useEffect(() => {
-    if (!lastEntry) return;
-    if (lastToastTsRef.current === lastEntry.timestamp) return;
-    const isClear = lastEntry.kind === "clear";
-    // Mutações que não são clear só toastam com o dialog aberto.
-    if (!isClear && !open) {
-      lastToastTsRef.current = lastEntry.timestamp;
-      return;
-    }
-    // Só toasta se a mutação ocorreu nos últimos 2s (evita disparo ao montar).
-    if (Date.now() - lastEntry.timestamp > 2000) {
-      lastToastTsRef.current = lastEntry.timestamp;
-      return;
-    }
-    lastToastTsRef.current = lastEntry.timestamp;
-    toast(describeMutation(lastEntry), {
-      duration: isClear ? 10000 : 6000,
-      action: {
-        label: "Desfazer",
-        onClick: () => {
-          const undone = undo();
-          if (undone) {
-            const total =
-              undone.kind === "remove"
-                ? undone.snapshot.length
-                : undone.snapshot.length;
-            announce(describeUndo(undone, total));
-          }
-        },
-      },
-    });
-  }, [lastEntry, open, undo, announce]);
-
-  // Cmd/Ctrl+Z dentro do Cmd+K: desfaz se input vazio; caso contrário, deixa o browser tratar.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey)) return;
-      if (e.shiftKey || e.altKey) return;
-      if (e.key.toLowerCase() !== "z") return;
-      // Se o usuário está digitando no input, deixa o undo nativo.
-      if (query.trim().length > 0) return;
-      if (!canUndo) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const undone = undo();
-      if (undone) {
-        const total = undone.snapshot.length;
-        announce(describeUndo(undone, total));
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, query, canUndo, undo, announce]);
-
-
+  // ── Handlers de navegação / mutação ──────────────────────────────────────
   const go = (path: string) => {
     setOpen(false);
     navigate(path);
   };
-
   const recordAndGo = (item: PinnableItem) => {
     addRecent(item);
     go(item.path);
   };
-
-  const { limit: pinnedLimit } = usePinnedLimit();
-  const atLimit = pinnedItems.length >= pinnedLimit;
-
   const goManagePinned = () => {
     setOpen(false);
     announce("Abrindo gerenciamento de fixados");
     navigate("/configuracoes/favoritos");
   };
-
   const togglePinItem = (item: PinnableItem) => {
     if (isPinned(item.id, item.kind)) {
       unpin(item.id, item.kind);
-    } else {
-      if (pinnedItems.length >= pinnedLimit) {
-        const message = `Limite de ${pinnedLimit} fixados atingido. Desafixe um item para liberar espaço.`;
-        announce(message, "assertive");
-        toast.warning(message, {
-          duration: 5000,
-          action: {
-            label: "Gerenciar",
-            onClick: goManagePinned,
-          },
-        });
-        return;
-      }
-      pin(item);
+      return;
     }
+    if (pinnedItems.length >= pinnedLimit) {
+      const message = `Limite de ${pinnedLimit} fixados atingido. Desafixe um item para liberar espaço.`;
+      announce(message, "assertive");
+      toast.warning(message, {
+        duration: 5000,
+        action: { label: "Gerenciar", onClick: goManagePinned },
+      });
+      return;
+    }
+    pin(item);
   };
 
   const pinnableMap = useMemo(
@@ -239,158 +113,29 @@ export function GlobalSearch() {
     [pinnedItems, recentItems, data],
   );
 
-  // Cmd/Ctrl+D toggles pin on the currently selected cmdk item
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      const isCmdD = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "d";
-      const isAltP = e.altKey && e.key.toLowerCase() === "p";
-      if (!isCmdD && !isAltP) return;
-      const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
-      if (!selected) return;
-      const value = selected.getAttribute("data-value");
-      if (!value) return;
-      const item = pinnableMap.get(normalizeValue(value));
-      if (!item) return;
-      e.preventDefault();
-      togglePinItem(item);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, pinnableMap]);
+  // ── Hooks de teclado / foco / toast ──────────────────────────────────────
+  const pendingFocusRef = useGlobalSearchOpenControls(setOpen, setQuery);
 
-  // Alt+↑/↓/Home/End reorders the currently selected pinned item within the cmdk dialog.
   useEffect(() => {
-    if (!open) return;
-    if (pinnedItems.length < 2) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (!e.altKey) return;
-      const key = e.key;
-      const isUp = key === "ArrowUp";
-      const isDown = key === "ArrowDown";
-      const isHome = key === "Home";
-      const isEnd = key === "End";
-      if (!isUp && !isDown && !isHome && !isEnd) return;
-      const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
-      if (!selected) return;
-      const value = selected.getAttribute("data-value") ?? "";
-      // Pinned items use value="fixado <label> <sublabel>" (lowercased by cmdk).
-      if (!value.startsWith("fixado ")) return;
-      const all = Array.from(
-        document.querySelectorAll<HTMLElement>('[cmdk-item][data-value^="fixado "]'),
-      );
-      const fromIdx = all.indexOf(selected);
-      if (fromIdx < 0 || fromIdx >= pinnedItems.length) return;
-      const total = pinnedItems.length;
-      let toIdx = fromIdx;
-      if (isUp) toIdx = fromIdx - 1;
-      else if (isDown) toIdx = fromIdx + 1;
-      else if (isHome) toIdx = 0;
-      else if (isEnd) toIdx = total - 1;
-      toIdx = Math.max(0, Math.min(total - 1, toIdx));
-      e.preventDefault();
-      e.stopPropagation();
-      const from = pinnedItems[fromIdx];
-      if (toIdx === fromIdx) {
-        // No-op explícito: usuário pressionou Alt+↑ no topo ou Alt+↓ no fim.
-        if (isUp || isHome) announceReorderNoOp(announce, from.label, "first");
-        else if (isDown || isEnd) announceReorderNoOp(announce, from.label, "last");
-        return;
-      }
-      const to = pinnedItems[toIdx];
-      reorder(from.id, from.kind, to.id, to.kind);
-      announceReorderResult(announce, from.label, toIdx, total, fromIdx);
-      requestAnimationFrame(() => {
-        const next = document.querySelectorAll<HTMLElement>(
-          '[cmdk-item][data-value^="fixado "]',
-        )[toIdx];
-        next?.scrollIntoView({ block: "nearest" });
-      });
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, pinnedItems, reorder, announce]);
-
-  // Shift+Delete / Shift+Backspace → limpar todos os fixados quando o foco está
-  // dentro da seção "Fixados" (item selecionado tem data-value que começa com "fixado ").
-  // Padrão de confirmação: 1ª pressão pede confirmação (3s); 2ª pressão confirma.
-  const clearConfirmRef = useRef<{ timeout: number | null }>({ timeout: null });
-  const [pinnedClearConfirming, setPinnedClearConfirming] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    if (pinnedItems.length === 0) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (!e.shiftKey) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const isDelete = e.key === "Delete" || e.key === "Backspace";
-      if (!isDelete) return;
-      // Defesa: se o foco está no botão "Limpar" da seção fixados, deixa ele
-      // tratar localmente (Enter/Espaço/clique) sem ativar o atalho global.
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('[data-pinned-clear-button="true"]')) return;
-      // Só age se o item selecionado pertencer à seção "Fixados".
-      const selected = document.querySelector<HTMLElement>('[cmdk-item][data-selected="true"]');
-      const value = selected?.getAttribute("data-value") ?? "";
-      if (!value.startsWith("fixado ")) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!pinnedClearConfirming) {
-        setPinnedClearConfirming(true);
-        announce(
-          `Pressione Shift+${e.key === "Backspace" ? "Backspace" : "Delete"} novamente para confirmar a remoção de ${pinnedItems.length} fixados.`,
-          "assertive",
-        );
-        if (clearConfirmRef.current.timeout) {
-          window.clearTimeout(clearConfirmRef.current.timeout);
-        }
-        clearConfirmRef.current.timeout = window.setTimeout(() => {
-          setPinnedClearConfirming(false);
-          clearConfirmRef.current.timeout = null;
-        }, 3000);
-        return;
-      }
-      const n = pinnedItems.length;
-      clearPinned();
-      announce(`${n} favoritos removidos`);
-      setPinnedClearConfirming(false);
-      if (clearConfirmRef.current.timeout) {
-        window.clearTimeout(clearConfirmRef.current.timeout);
-        clearConfirmRef.current.timeout = null;
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, pinnedItems, pinnedClearConfirming, clearPinned, announce]);
-
-  // Reset do estado de confirmação ao fechar o dialog.
-  useEffect(() => {
-    if (open) return;
-    setPinnedClearConfirming(false);
-    if (clearConfirmRef.current.timeout) {
-      window.clearTimeout(clearConfirmRef.current.timeout);
-      clearConfirmRef.current.timeout = null;
+    if (!open) {
+      setQuery("");
+      pendingFocusRef.current = null;
     }
-  }, [open]);
+  }, [open, pendingFocusRef]);
 
-  // Cmd/Ctrl+Shift+P → manage pinned (only when limit reached, inside Cmd+K).
-  useEffect(() => {
-    if (!open) return;
-    if (!atLimit) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey)) return;
-      if (!e.shiftKey) return;
-      if (e.altKey) return;
-      if (e.key.toLowerCase() !== "p") return;
-      e.preventDefault();
-      e.stopPropagation();
-      goManagePinned();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, atLimit]);
+  usePendingFocusFirstPin({ open, loading, data, pendingFocusRef, announce });
+  useUndoMutationToast({ lastEntry, open, undo, announce });
+  useCmdKShortcuts({ open, query, canUndo, undo, announce, pinnableMap, togglePinItem });
+  usePinnedReorderShortcut({ open, pinnedItems, reorder, announce });
+  const { confirming: pinnedClearConfirming, dismissConfirm } = usePinnedClearShortcut({
+    open,
+    pinnedItems,
+    clearPinned,
+    announce,
+  });
+  useManagePinnedShortcut({ open, atLimit, onManage: goManagePinned });
 
+  // ── Derivações de UI ─────────────────────────────────────────────────────
   const trimmed = query.trimStart();
   const isCommandMode = trimmed.startsWith(">");
   const isEmptyQuery = query.trim() === "";
@@ -438,42 +183,9 @@ export function GlobalSearch() {
               : "Buscar colaboradores, objetivos, feedbacks, treinamentos..."
           }
         />
-        {!isCommandMode && pinnedClearConfirming && (() => {
-          const total = pinnedItems.length;
-          const previewCount = Math.min(3, total);
-          const previewLabels = pinnedItems.slice(0, previewCount).map((it) => it.label);
-          const remaining = total - previewCount;
-          const previewText =
-            remaining > 0
-              ? `${previewLabels.join(", ")} e mais ${remaining}`
-              : previewLabels.join(", ");
-          const noun = total === 1 ? "fixado" : "fixados";
-          return (
-            <div
-              role="status"
-              aria-live="assertive"
-              className="flex flex-col gap-1 border-b border-destructive/40 bg-destructive/10 px-3 py-1.5 text-xs text-destructive sm:flex-row sm:items-center sm:justify-between sm:gap-2"
-            >
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <span>
-                  Pressione <kbd className="rounded border border-destructive/40 bg-background/40 px-1 font-mono text-[10px]">Shift+Del</kbd> novamente para limpar <strong className="font-semibold">{total} {noun}</strong>
-                </span>
-                {previewLabels.length > 0 && (
-                  <span className="truncate text-[10px] opacity-80" title={previewText}>
-                    Serão removidos: {previewText}
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setPinnedClearConfirming(false)}
-                className="shrink-0 self-end rounded px-2 py-0.5 text-[10px] font-medium hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive sm:self-auto"
-              >
-                Cancelar
-              </button>
-            </div>
-          );
-        })()}
+        {!isCommandMode && pinnedClearConfirming && (
+          <ClearConfirmingBanner pinnedItems={pinnedItems} onCancel={dismissConfirm} />
+        )}
         {!isCommandMode && canUndo && lastEntry && (
           <UndoBanner
             entry={lastEntry}
@@ -490,10 +202,10 @@ export function GlobalSearch() {
             {isCommandMode
               ? "Nenhum comando encontrado."
               : loading
-              ? "Carregando..."
-              : isEmptyQuery
-              ? "Comece a digitar ou use '>' para comandos."
-              : "Nenhum resultado encontrado."}
+                ? "Carregando..."
+                : isEmptyQuery
+                  ? "Comece a digitar ou use '>' para comandos."
+                  : "Nenhum resultado encontrado."}
           </CommandEmpty>
 
           {isCommandMode ? (
@@ -537,25 +249,15 @@ export function GlobalSearch() {
             </>
           )}
         </CommandList>
-        <div className="flex items-center justify-between border-t px-3 py-2 text-[11px] text-muted-foreground">
-          <span>
-            {isCommandMode ? (
-              "↑↓ navegar · ↵ executar · esc fechar"
-            ) : (
-              <>
-                {`Dica: digite '>' para comandos · ↑↓ navegar · ↵ abrir · ${shortcutD}/${shortcutP} fixar${
-                  showPinned && pinnedItems.length >= 2 ? " · Alt+↑↓ reordenar fixados" : ""
-                }${showPinned ? " · Shift+Del limpar fixados" : ""}`}
-                {atLimit && (
-                  <span className="ml-1 text-amber-600 dark:text-amber-400">
-                    {` · ${shortcut.includes("⌘") ? "⌘" : "Ctrl"}+Shift+P gerenciar fixados`}
-                  </span>
-                )}
-              </>
-            )}
-          </span>
-          <span className="hidden sm:inline">Atalho: {shortcut}</span>
-        </div>
+        <SearchFooterHint
+          isCommandMode={isCommandMode}
+          shortcut={shortcut}
+          shortcutD={shortcutD}
+          shortcutP={shortcutP}
+          showPinnedReorderHint={showPinned && pinnedItems.length >= 2}
+          showPinnedClearHint={showPinned}
+          atLimit={atLimit}
+        />
       </CommandDialog>
     </>
   );
