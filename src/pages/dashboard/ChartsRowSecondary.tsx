@@ -23,7 +23,7 @@ export function ChartsRowSecondary(props: {
   loading: boolean;
   oneOnOneFreq: OneOnOneFreqPoint[];
   competencies: CompetencyAvg[];
-  competenciesError: boolean;
+  competenciesError: string | null;
   competenciesLoading: boolean;
   competenciesPeriod: CompetenciesPeriodDays;
   setCompetenciesPeriod: (period: CompetenciesPeriodDays) => void;
