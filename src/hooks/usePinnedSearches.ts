@@ -22,6 +22,7 @@ import {
   subscribeSync,
 } from "@/hooks/pinned/store";
 import {
+  clearHistoryBuffer,
   findHistoryBatch,
   findHistoryEntry,
   getHistorySnapshot,
