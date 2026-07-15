@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
-import type { EvaluationWithRelations } from "@/hooks/evaluations.types";
+import type { EvaluationRow } from "@/hooks/evaluations.types";
 
 interface Props {
   loading: boolean;
-  items: EvaluationWithRelations[];
+  items: EvaluationRow[];
   onOpen: (id: string) => void;
 }
 
@@ -33,7 +33,7 @@ export function ReceivedTab({ loading, items, onOpen }: Props) {
             <div className="flex items-center gap-3">
               <Avatar>
                 <AvatarFallback className="bg-success-light text-success text-xs">
-                  {ev.evaluator?.full_name?.split(" ").map((n) => n[0]).slice(0, 2).join("")}
+                  {ev.evaluator?.full_name?.split(" ").map((n: string) => n[0]).slice(0, 2).join("")}
                 </AvatarFallback>
               </Avatar>
               <div>

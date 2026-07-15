@@ -6,17 +6,17 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CycleForm, GenerateEvaluationsDialog } from "@/components/evaluation";
 import { formatLocalDateBR } from "@/lib/dates";
 import { statusBadge } from "./helpers";
-import type { EvaluationCycle } from "@/hooks/evaluations.types";
+import type { Cycle } from "@/hooks/evaluations.types";
 
 interface Props {
   loading: boolean;
-  cycles: EvaluationCycle[];
+  cycles: Cycle[];
   isAdmin: boolean;
   editingCycleId: string | null;
   generateCycleId: string | null;
   setEditingCycleId: (id: string | null) => void;
   setGenerateCycleId: (id: string | null) => void;
-  upsertCycle: (c: Partial<EvaluationCycle>) => Promise<unknown>;
+  upsertCycle: (c: Partial<Cycle>) => Promise<unknown>;
   deleteCycle: (id: string) => Promise<unknown>;
   bulkCreateEvaluations: (...args: Parameters<typeof GenerateEvaluationsDialog>[0]["onGenerate"] extends (...a: infer A) => unknown ? A : never) => Promise<unknown>;
 }
