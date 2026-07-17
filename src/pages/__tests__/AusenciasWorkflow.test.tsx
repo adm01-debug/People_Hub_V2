@@ -9,7 +9,7 @@ describe("AusenciasWorkflow", () => {
     renderWithProviders(<AusenciasWorkflow />);
     expect(await screen.findByRole("heading", { name: /Ausências e Aprovações/i })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Solicitar/i })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Aguardando/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Aprovações Pendentes/i })).toBeInTheDocument();
   });
 
   it("mostra formulário de nova solicitação por padrão", async () => {
