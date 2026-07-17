@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { NativeSelect } from "@/components/ui/native-select";
+import { NativeSelect, type NativeSelectOption } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { PIMSection, PIMFormFooter } from "@/components/pim/PIMSection";
@@ -18,7 +18,6 @@ import {
   type WorkExperience, type Education, type EmployeeSkill, type EmployeeLanguage,
 } from "@/hooks/usePIM";
 
-/** Utilidade: extrai um FormData tipado do submit. */
 function fd<T extends Record<string, unknown>>(e: FormEvent<HTMLFormElement>): T {
   const data = new FormData(e.currentTarget);
   const obj: Record<string, unknown> = {};
@@ -26,26 +25,67 @@ function fd<T extends Record<string, unknown>>(e: FormEvent<HTMLFormElement>): T
   return obj as T;
 }
 
+const RELATIONSHIP_OPTIONS: NativeSelectOption[] = [
+  { value: "conjuge", label: "Cônjuge" },
+  { value: "filho", label: "Filho(a)" },
+  { value: "pai", label: "Pai" },
+  { value: "mae", label: "Mãe" },
+  { value: "outro", label: "Outro" },
+];
+
+const ADDRESS_TYPE_OPTIONS: NativeSelectOption[] = [
+  { value: "residential", label: "Residencial" },
+  { value: "commercial", label: "Comercial" },
+  { value: "other", label: "Outro" },
+];
+
+const DOC_TYPE_OPTIONS: NativeSelectOption[] = [
+  "RG","CPF","CNH","Passaporte","Título de Eleitor","PIS/PASEP","CTPS","Reservista","Outro",
+].map((v) => ({ value: v, label: v }));
+
+const DEGREE_OPTIONS: NativeSelectOption[] = [
+  { value: "fundamental", label: "Fundamental" },
+  { value: "medio", label: "Médio" },
+  { value: "tecnico", label: "Técnico" },
+  { value: "graduacao", label: "Graduação" },
+  { value: "pos", label: "Pós-graduação" },
+  { value: "mba", label: "MBA" },
+  { value: "mestrado", label: "Mestrado" },
+  { value: "doutorado", label: "Doutorado" },
+  { value: "outro", label: "Outro" },
+];
+
+const PROFICIENCY_OPTIONS: NativeSelectOption[] = [
+  { value: "1", label: "1 — Iniciante" },
+  { value: "2", label: "2 — Básico" },
+  { value: "3", label: "3 — Intermediário" },
+  { value: "4", label: "4 — Avançado" },
+  { value: "5", label: "5 — Especialista" },
+];
+
+const LANG_LEVELS = [
+  { value: "basico", label: "Básico" },
+  { value: "intermediario", label: "Intermediário" },
+  { value: "avancado", label: "Avançado" },
+  { value: "fluente", label: "Fluente" },
+  { value: "nativo", label: "Nativo" },
+];
+
 /* ============ DEPENDENTES ============ */
 function DependentForm({ item, onDone, uid }: { item: Partial<Dependent> | null; onDone: () => void; uid: string }) {
   const upsert = usePIMUpsert("employee_dependents", uid);
+  const [relationship, setRelationship] = useState(item?.relationship ?? "filho");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = fd<Partial<Dependent>>(e);
-    upsert.mutate({ ...v, id: item?.id }, { onSuccess: onDone });
+    upsert.mutate({ ...v, relationship, id: item?.id }, { onSuccess: onDone });
   };
   return (
     <form onSubmit={submit} className="space-y-3">
       <div><Label>Nome completo</Label><Input name="full_name" required defaultValue={item?.full_name ?? ""} /></div>
       <div className="grid grid-cols-2 gap-3">
         <div><Label>Relação</Label>
-          <NativeSelect name="relationship" required defaultValue={item?.relationship ?? "filho"}>
-            <option value="conjuge">Cônjuge</option>
-            <option value="filho">Filho(a)</option>
-            <option value="pai">Pai</option>
-            <option value="mae">Mãe</option>
-            <option value="outro">Outro</option>
-          </NativeSelect>
+          <NativeSelect options={RELATIONSHIP_OPTIONS} value={relationship} onValueChange={setRelationship} />
         </div>
         <div><Label>Data de nascimento</Label><Input type="date" name="birth_date" defaultValue={item?.birth_date ?? ""} /></div>
       </div>
@@ -90,20 +130,17 @@ function EmergencyForm({ item, onDone, uid }: { item: Partial<EmergencyContact> 
 function AddressForm({ item, onDone, uid }: { item: Partial<Address> | null; onDone: () => void; uid: string }) {
   const upsert = usePIMUpsert("employee_addresses", uid);
   const [isPrimary, setIsPrimary] = useState(item?.is_primary ?? false);
+  const [addressType, setAddressType] = useState<string>(item?.address_type ?? "residential");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = fd<Partial<Address>>(e);
-    upsert.mutate({ ...v, is_primary: isPrimary, id: item?.id }, { onSuccess: onDone });
+    upsert.mutate({ ...v, address_type: addressType, is_primary: isPrimary, id: item?.id }, { onSuccess: onDone });
   };
   return (
     <form onSubmit={submit} className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <div><Label>Tipo</Label>
-          <NativeSelect name="address_type" defaultValue={item?.address_type ?? "residential"}>
-            <option value="residential">Residencial</option>
-            <option value="commercial">Comercial</option>
-            <option value="other">Outro</option>
-          </NativeSelect>
+          <NativeSelect options={ADDRESS_TYPE_OPTIONS} value={addressType} onValueChange={setAddressType} />
         </div>
         <div><Label>País</Label><Input name="country" defaultValue={item?.country ?? "BR"} required /></div>
       </div>
@@ -132,21 +169,17 @@ function AddressForm({ item, onDone, uid }: { item: Partial<Address> | null; onD
 /* ============ DOCUMENTOS ============ */
 function DocumentForm({ item, onDone, uid }: { item: Partial<EmployeeDocument> | null; onDone: () => void; uid: string }) {
   const upsert = usePIMUpsert("employee_documents", uid);
+  const [docType, setDocType] = useState<string>(item?.doc_type ?? "RG");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = fd<Partial<EmployeeDocument>>(e);
-    upsert.mutate({ ...v, id: item?.id }, { onSuccess: onDone });
+    upsert.mutate({ ...v, doc_type: docType, id: item?.id }, { onSuccess: onDone });
   };
   return (
     <form onSubmit={submit} className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <div><Label>Tipo</Label>
-          <NativeSelect name="doc_type" defaultValue={item?.doc_type ?? "RG"}>
-            <option>RG</option><option>CPF</option><option>CNH</option>
-            <option>Passaporte</option><option>Título de Eleitor</option>
-            <option>PIS/PASEP</option><option>CTPS</option><option>Reservista</option>
-            <option>Outro</option>
-          </NativeSelect>
+          <NativeSelect options={DOC_TYPE_OPTIONS} value={docType} onValueChange={setDocType} />
         </div>
         <div><Label>Número</Label><Input name="doc_number" required defaultValue={item?.doc_number ?? ""} /></div>
       </div>
@@ -192,11 +225,13 @@ function ExperienceForm({ item, onDone, uid }: { item: Partial<WorkExperience> |
 function EducationForm({ item, onDone, uid }: { item: Partial<Education> | null; onDone: () => void; uid: string }) {
   const upsert = usePIMUpsert("employee_education", uid);
   const [completed, setCompleted] = useState(item?.is_completed ?? true);
+  const [degreeLevel, setDegreeLevel] = useState<string>(item?.degree_level ?? "graduacao");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const v = fd<Partial<Education> & { start_year?: string; end_year?: string }>(e);
     upsert.mutate({
       ...v,
+      degree_level: degreeLevel,
       start_year: v.start_year ? Number(v.start_year) : null,
       end_year: v.end_year ? Number(v.end_year) : null,
       is_completed: completed,
@@ -209,17 +244,7 @@ function EducationForm({ item, onDone, uid }: { item: Partial<Education> | null;
       <div><Label>Curso</Label><Input name="course" required defaultValue={item?.course ?? ""} /></div>
       <div className="grid grid-cols-3 gap-3">
         <div><Label>Nível</Label>
-          <NativeSelect name="degree_level" defaultValue={item?.degree_level ?? "graduacao"}>
-            <option value="fundamental">Fundamental</option>
-            <option value="medio">Médio</option>
-            <option value="tecnico">Técnico</option>
-            <option value="graduacao">Graduação</option>
-            <option value="pos">Pós-graduação</option>
-            <option value="mba">MBA</option>
-            <option value="mestrado">Mestrado</option>
-            <option value="doutorado">Doutorado</option>
-            <option value="outro">Outro</option>
-          </NativeSelect>
+          <NativeSelect options={DEGREE_OPTIONS} value={degreeLevel} onValueChange={setDegreeLevel} />
         </div>
         <div><Label>Ano início</Label><Input type="number" min={1950} max={2100} name="start_year" defaultValue={item?.start_year ?? ""} /></div>
         <div><Label>Ano fim</Label><Input type="number" min={1950} max={2100} name="end_year" defaultValue={item?.end_year ?? ""} /></div>
@@ -237,12 +262,19 @@ function EducationForm({ item, onDone, uid }: { item: Partial<Education> | null;
 function SkillForm({ item, onDone, uid }: { item: Partial<EmployeeSkill> | null; onDone: () => void; uid: string }) {
   const upsert = usePIMUpsert("employee_skills", uid);
   const catalog = useSkillsCatalog();
+  const [skillId, setSkillId] = useState<string>(item?.skill_id ?? "");
+  const [level, setLevel] = useState<string>(String(item?.proficiency_level ?? 3));
+  const skillOptions: NativeSelectOption[] = useMemo(
+    () => (catalog.data ?? []).map((s) => ({ value: s.id, label: s.category ? `${s.category} · ${s.name}` : s.name })),
+    [catalog.data],
+  );
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const v = fd<Partial<EmployeeSkill> & { proficiency_level?: string; years_of_experience?: string }>(e);
+    const v = fd<{ years_of_experience?: string }>(e);
+    if (!skillId) return;
     upsert.mutate({
-      skill_id: v.skill_id,
-      proficiency_level: Number(v.proficiency_level ?? 3),
+      skill_id: skillId,
+      proficiency_level: Number(level),
       years_of_experience: v.years_of_experience ? Number(v.years_of_experience) : null,
       id: item?.id,
     }, { onSuccess: onDone });
@@ -250,20 +282,11 @@ function SkillForm({ item, onDone, uid }: { item: Partial<EmployeeSkill> | null;
   return (
     <form onSubmit={submit} className="space-y-3">
       <div><Label>Habilidade</Label>
-        <NativeSelect name="skill_id" required defaultValue={item?.skill_id ?? ""}>
-          <option value="" disabled>Selecione</option>
-          {catalog.data?.map((s) => <option key={s.id} value={s.id}>{s.category ? `${s.category} · ${s.name}` : s.name}</option>)}
-        </NativeSelect>
+        <NativeSelect options={skillOptions} placeholder="Selecione" value={skillId} onValueChange={setSkillId} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div><Label>Nível (1-5)</Label>
-          <NativeSelect name="proficiency_level" defaultValue={String(item?.proficiency_level ?? 3)}>
-            <option value="1">1 — Iniciante</option>
-            <option value="2">2 — Básico</option>
-            <option value="3">3 — Intermediário</option>
-            <option value="4">4 — Avançado</option>
-            <option value="5">5 — Especialista</option>
-          </NativeSelect>
+          <NativeSelect options={PROFICIENCY_OPTIONS} value={level} onValueChange={setLevel} />
         </div>
         <div><Label>Anos de experiência</Label><Input type="number" step="0.5" min="0" name="years_of_experience" defaultValue={item?.years_of_experience ?? ""} /></div>
       </div>
@@ -273,36 +296,36 @@ function SkillForm({ item, onDone, uid }: { item: Partial<EmployeeSkill> | null;
 }
 
 /* ============ IDIOMAS ============ */
-const LANG_LEVELS = [
-  { v: "basico", l: "Básico" }, { v: "intermediario", l: "Intermediário" },
-  { v: "avancado", l: "Avançado" }, { v: "fluente", l: "Fluente" }, { v: "nativo", l: "Nativo" },
-];
-
 function LanguageForm({ item, onDone, uid }: { item: Partial<EmployeeLanguage> | null; onDone: () => void; uid: string }) {
   const upsert = usePIMUpsert("employee_languages", uid);
   const catalog = useLanguagesCatalog();
   const [isNative, setIsNative] = useState(item?.is_native ?? false);
+  const [languageId, setLanguageId] = useState<string>(item?.language_id ?? "");
+  const [reading, setReading] = useState<string>(item?.reading_level ?? "intermediario");
+  const [writing, setWriting] = useState<string>(item?.writing_level ?? "intermediario");
+  const [speaking, setSpeaking] = useState<string>(item?.speaking_level ?? "intermediario");
+  const langOptions: NativeSelectOption[] = useMemo(
+    () => (catalog.data ?? []).map((l) => ({ value: l.id, label: l.name })),
+    [catalog.data],
+  );
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const v = fd<Partial<EmployeeLanguage>>(e);
-    upsert.mutate({ ...v, is_native: isNative, id: item?.id }, { onSuccess: onDone });
+    if (!languageId) return;
+    upsert.mutate({
+      language_id: languageId,
+      reading_level: reading, writing_level: writing, speaking_level: speaking,
+      is_native: isNative, id: item?.id,
+    }, { onSuccess: onDone });
   };
   return (
     <form onSubmit={submit} className="space-y-3">
       <div><Label>Idioma</Label>
-        <NativeSelect name="language_id" required defaultValue={item?.language_id ?? ""}>
-          <option value="" disabled>Selecione</option>
-          {catalog.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-        </NativeSelect>
+        <NativeSelect options={langOptions} placeholder="Selecione" value={languageId} onValueChange={setLanguageId} />
       </div>
       <div className="grid grid-cols-3 gap-3">
-        {(["reading_level","writing_level","speaking_level"] as const).map((f, i) => (
-          <div key={f}><Label>{["Leitura","Escrita","Fala"][i]}</Label>
-            <NativeSelect name={f} defaultValue={(item?.[f] as string) ?? "intermediario"}>
-              {LANG_LEVELS.map((lv) => <option key={lv.v} value={lv.v}>{lv.l}</option>)}
-            </NativeSelect>
-          </div>
-        ))}
+        <div><Label>Leitura</Label><NativeSelect options={LANG_LEVELS} value={reading} onValueChange={setReading} /></div>
+        <div><Label>Escrita</Label><NativeSelect options={LANG_LEVELS} value={writing} onValueChange={setWriting} /></div>
+        <div><Label>Fala</Label><NativeSelect options={LANG_LEVELS} value={speaking} onValueChange={setSpeaking} /></div>
       </div>
       <div className="flex items-center gap-2">
         <Switch checked={isNative} onCheckedChange={setIsNative} id="lang-native" />
@@ -327,17 +350,16 @@ export default function MeuPerfil() {
   const skills = useEmployeeSkills(uid);
   const langs = useEmployeeLanguages(uid);
 
-  const del = (table: Parameters<typeof usePIMDelete>[0]) => usePIMDelete(table, uid);
-  const delDep = del("employee_dependents");
-  const delEmerg = del("employee_emergency_contacts");
-  const delAddr = del("employee_addresses");
-  const delDoc = del("employee_documents");
-  const delExp = del("employee_work_experience");
-  const delEdu = del("employee_education");
-  const delSkill = del("employee_skills");
-  const delLang = del("employee_languages");
+  const delDep = usePIMDelete("employee_dependents", uid);
+  const delEmerg = usePIMDelete("employee_emergency_contacts", uid);
+  const delAddr = usePIMDelete("employee_addresses", uid);
+  const delDoc = usePIMDelete("employee_documents", uid);
+  const delExp = usePIMDelete("employee_work_experience", uid);
+  const delEdu = usePIMDelete("employee_education", uid);
+  const delSkill = usePIMDelete("employee_skills", uid);
+  const delLang = usePIMDelete("employee_languages", uid);
 
-  const langLabel = useMemo(() => Object.fromEntries(LANG_LEVELS.map(l => [l.v, l.l])), []);
+  const langLabel = useMemo(() => Object.fromEntries(LANG_LEVELS.map((l) => [l.value, l.label])), []);
 
   if (!uid) return null;
 
