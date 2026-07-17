@@ -140,13 +140,16 @@ const queryKeyByTable: Record<OrgTable, string[]> = {
   employment_statuses: ["org", "employment_statuses"],
 };
 
-export function useOrgUpsert<T extends { id?: string }>(table: OrgTable) {
+export function useOrgUpsert(table: OrgTable) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: T) => {
+    mutationFn: async (payload: Record<string, unknown> & { id?: string }) => {
       const { id, ...rest } = payload;
       if (id) {
-        const { error } = await supabase.from(table).update(rest).eq("id", id);
+        const { error } = await supabase
+          .from(table)
+          .update(rest as never)
+          .eq("id", id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from(table).insert(rest as never);
