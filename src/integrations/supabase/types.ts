@@ -3191,6 +3191,98 @@ export type Database = {
           },
         ]
       }
+      report_definitions: {
+        Row: {
+          allowed_roles: string[]
+          category: string
+          code: string
+          columns_config: Json
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          parameters: Json
+          query_view: string
+          updated_at: string
+        }
+        Insert: {
+          allowed_roles?: string[]
+          category?: string
+          code: string
+          columns_config?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          parameters?: Json
+          query_view: string
+          updated_at?: string
+        }
+        Update: {
+          allowed_roles?: string[]
+          category?: string
+          code?: string
+          columns_config?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          parameters?: Json
+          query_view?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      report_executions: {
+        Row: {
+          created_at: string
+          definition_id: string
+          duration_ms: number | null
+          error_message: string | null
+          executed_by: string
+          id: string
+          parameters: Json
+          row_count: number | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          definition_id: string
+          duration_ms?: number | null
+          error_message?: string | null
+          executed_by: string
+          id?: string
+          parameters?: Json
+          row_count?: number | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          definition_id?: string
+          duration_ms?: number | null
+          error_message?: string | null
+          executed_by?: string
+          id?: string
+          parameters?: Json
+          row_count?: number | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_executions_definition_id_fkey"
+            columns: ["definition_id"]
+            isOneToOne: false
+            referencedRelation: "report_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       security_alert_last_fired: {
         Row: {
           actor_id: string
@@ -4243,6 +4335,256 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      workflow_definitions: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          entity_type: string
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          entity_type: string
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          entity_type?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      workflow_history: {
+        Row: {
+          action_code: string | null
+          actor_id: string | null
+          comment: string | null
+          created_at: string
+          data: Json | null
+          from_state_id: string | null
+          id: string
+          instance_id: string
+          to_state_id: string | null
+        }
+        Insert: {
+          action_code?: string | null
+          actor_id?: string | null
+          comment?: string | null
+          created_at?: string
+          data?: Json | null
+          from_state_id?: string | null
+          id?: string
+          instance_id: string
+          to_state_id?: string | null
+        }
+        Update: {
+          action_code?: string | null
+          actor_id?: string | null
+          comment?: string | null
+          created_at?: string
+          data?: Json | null
+          from_state_id?: string | null
+          id?: string
+          instance_id?: string
+          to_state_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_history_from_state_id_fkey"
+            columns: ["from_state_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_states"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workflow_history_instance_id_fkey"
+            columns: ["instance_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_instances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workflow_history_to_state_id_fkey"
+            columns: ["to_state_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_states"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workflow_instances: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          current_state_id: string | null
+          data: Json
+          definition_id: string
+          entity_id: string
+          entity_type: string
+          id: string
+          initiator_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          current_state_id?: string | null
+          data?: Json
+          definition_id: string
+          entity_id: string
+          entity_type: string
+          id?: string
+          initiator_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          current_state_id?: string | null
+          data?: Json
+          definition_id?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          initiator_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_instances_current_state_id_fkey"
+            columns: ["current_state_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_states"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workflow_instances_definition_id_fkey"
+            columns: ["definition_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workflow_states: {
+        Row: {
+          code: string
+          color: string
+          created_at: string
+          definition_id: string
+          id: string
+          name: string
+          order_index: number
+          state_type: string
+        }
+        Insert: {
+          code: string
+          color?: string
+          created_at?: string
+          definition_id: string
+          id?: string
+          name: string
+          order_index?: number
+          state_type?: string
+        }
+        Update: {
+          code?: string
+          color?: string
+          created_at?: string
+          definition_id?: string
+          id?: string
+          name?: string
+          order_index?: number
+          state_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_states_definition_id_fkey"
+            columns: ["definition_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_definitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workflow_transitions: {
+        Row: {
+          action_code: string
+          action_label: string
+          created_at: string
+          definition_id: string
+          from_state_id: string
+          id: string
+          required_role: string | null
+          requires_comment: boolean
+          to_state_id: string
+        }
+        Insert: {
+          action_code: string
+          action_label: string
+          created_at?: string
+          definition_id: string
+          from_state_id: string
+          id?: string
+          required_role?: string | null
+          requires_comment?: boolean
+          to_state_id: string
+        }
+        Update: {
+          action_code?: string
+          action_label?: string
+          created_at?: string
+          definition_id?: string
+          from_state_id?: string
+          id?: string
+          required_role?: string | null
+          requires_comment?: boolean
+          to_state_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workflow_transitions_definition_id_fkey"
+            columns: ["definition_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_definitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workflow_transitions_from_state_id_fkey"
+            columns: ["from_state_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_states"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workflow_transitions_to_state_id_fkey"
+            columns: ["to_state_id"]
+            isOneToOne: false
+            referencedRelation: "workflow_states"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
