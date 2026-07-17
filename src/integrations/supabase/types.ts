@@ -3322,6 +3322,13 @@ export type Database = {
             referencedRelation: "pdi_plans"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "pdi_actions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "v_pdi_progresso"
+            referencedColumns: ["plan_id"]
+          },
         ]
       }
       pdi_plans: {
@@ -5277,6 +5284,25 @@ export type Database = {
           status: Database["public"]["Enums"]["objective_status"] | null
           time: string | null
           total_key_results: number | null
+        }
+        Relationships: []
+      }
+      v_pdi_progresso: {
+        Row: {
+          acoes_atrasadas: number | null
+          acoes_concluidas: number | null
+          acoes_pendentes: number | null
+          colaborador: string | null
+          email: string | null
+          end_date: string | null
+          foco: string | null
+          plan_id: string | null
+          plano: string | null
+          progresso_calculado: number | null
+          progresso_registrado: number | null
+          start_date: string | null
+          status: string | null
+          total_acoes: number | null
         }
         Relationships: []
       }
