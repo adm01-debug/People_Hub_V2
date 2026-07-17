@@ -2350,6 +2350,13 @@ export type Database = {
             referencedRelation: "objectives"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "key_results_objective_id_fkey"
+            columns: ["objective_id"]
+            isOneToOne: false
+            referencedRelation: "v_okr_progresso"
+            referencedColumns: ["objetivo_id"]
+          },
         ]
       }
       languages_catalog: {
@@ -5132,6 +5139,24 @@ export type Database = {
         Row: {
           departamento: string | null
           total_colaboradores: number | null
+        }
+        Relationships: []
+      }
+      v_okr_progresso: {
+        Row: {
+          dono: string | null
+          end_date: string | null
+          escopo: Database["public"]["Enums"]["objective_scope"] | null
+          krs_concluidos: number | null
+          objetivo: string | null
+          objetivo_id: string | null
+          periodo: string | null
+          progresso_medio_krs: number | null
+          progresso_objetivo: number | null
+          start_date: string | null
+          status: Database["public"]["Enums"]["objective_status"] | null
+          time: string | null
+          total_key_results: number | null
         }
         Relationships: []
       }
