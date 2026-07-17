@@ -5287,6 +5287,47 @@ export type Database = {
         }
         Relationships: []
       }
+      v_one_on_ones_por_gestor: {
+        Row: {
+          acoes_concluidas: number | null
+          agendadas: number | null
+          canceladas: number | null
+          gestor_nome: string | null
+          liderados_com_1on1: number | null
+          manager_id: string | null
+          proxima_reuniao: string | null
+          realizadas: number | null
+          total_acoes: number | null
+          total_reunioes: number | null
+          total_topicos: number | null
+          ultima_reuniao: string | null
+          ultimos_30_dias: number | null
+          ultimos_90_dias: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "one_on_ones_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "one_on_ones_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "one_on_ones_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
+        ]
+      }
       v_pdi_progresso: {
         Row: {
           acoes_atrasadas: number | null
