@@ -5160,6 +5160,23 @@ export type Database = {
         }
         Relationships: []
       }
+      v_feedbacks_por_periodo: {
+        Row: {
+          construtivos: number | null
+          destinatarios_unicos: number | null
+          elogios: number | null
+          emissores_unicos: number | null
+          mes: string | null
+          pedidos: number | null
+          percentual_publico: number | null
+          periodo: string | null
+          privados: number | null
+          publicos: number | null
+          sugestoes: number | null
+          total_feedbacks: number | null
+        }
+        Relationships: []
+      }
       v_headcount_por_departamento: {
         Row: {
           departamento: string | null
