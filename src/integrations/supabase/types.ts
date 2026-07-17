@@ -3729,6 +3729,13 @@ export type Database = {
             referencedRelation: "climate_surveys"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "survey_participants_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "v_clima_por_pesquisa"
+            referencedColumns: ["survey_id"]
+          },
         ]
       }
       survey_questions: {
@@ -3766,6 +3773,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "climate_surveys"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_questions_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "v_clima_por_pesquisa"
+            referencedColumns: ["survey_id"]
           },
         ]
       }
@@ -3814,6 +3828,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "climate_surveys"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "survey_responses_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "v_clima_por_pesquisa"
+            referencedColumns: ["survey_id"]
           },
           {
             foreignKeyName: "survey_responses_user_id_fkey"
@@ -5157,6 +5178,63 @@ export type Database = {
           start_date: string | null
           submetidas: number | null
           total_avaliacoes: number | null
+        }
+        Relationships: []
+      }
+      v_clima_por_pesquisa: {
+        Row: {
+          anonima: boolean | null
+          convidados: number | null
+          end_date: string | null
+          media_numerica: number | null
+          notas_1: number | null
+          notas_2: number | null
+          notas_3: number | null
+          notas_4: number | null
+          notas_5: number | null
+          pesquisa: string | null
+          respondentes_identificados: number | null
+          start_date: string | null
+          status: string | null
+          survey_id: string | null
+          taxa_participacao: number | null
+          total_respostas: number | null
+        }
+        Insert: {
+          anonima?: boolean | null
+          convidados?: never
+          end_date?: string | null
+          media_numerica?: never
+          notas_1?: never
+          notas_2?: never
+          notas_3?: never
+          notas_4?: never
+          notas_5?: never
+          pesquisa?: string | null
+          respondentes_identificados?: never
+          start_date?: string | null
+          status?: never
+          survey_id?: string | null
+          taxa_participacao?: never
+          total_respostas?: never
+        }
+        Update: {
+          anonima?: boolean | null
+          convidados?: never
+          end_date?: string | null
+          media_numerica?: never
+          notas_1?: never
+          notas_2?: never
+          notas_3?: never
+          notas_4?: never
+          notas_5?: never
+          pesquisa?: string | null
+          respondentes_identificados?: never
+          start_date?: string | null
+          status?: never
+          survey_id?: string | null
+          taxa_participacao?: never
+          total_respostas?: never
         }
         Relationships: []
       }
