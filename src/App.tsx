@@ -40,6 +40,7 @@ const AjudaRealtime = lazy(() => import("./pages/AjudaRealtime"));
 const DemoFeedbackAnnounce = lazy(() => import("./pages/DemoFeedbackAnnounce"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Ponto = lazy(() => import("./pages/Ponto"));
+const Organizacao = lazy(() => import("./pages/Organizacao"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -105,6 +106,7 @@ const App = () => (
                     <Route path="/ajuda/realtime" element={<Protected><AjudaRealtime /></Protected>} />
                     <Route path="/demo/feedback-announce" element={<Protected><DemoFeedbackAnnounce /></Protected>} />
                     <Route path="/ponto" element={<Protected><Ponto /></Protected>} />
+                    <Route path="/configuracoes/organizacao" element={<Protected><Organizacao /></Protected>} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
