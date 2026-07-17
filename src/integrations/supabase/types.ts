@@ -70,6 +70,124 @@ export type Database = {
           },
         ]
       }
+      asset_assignments: {
+        Row: {
+          asset_id: string
+          assigned_at: string
+          assigned_by: string | null
+          condition_at_assignment: string | null
+          condition_at_return: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          responsibility_signed: boolean
+          returned_at: string | null
+          signed_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          asset_id: string
+          assigned_at?: string
+          assigned_by?: string | null
+          condition_at_assignment?: string | null
+          condition_at_return?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          responsibility_signed?: boolean
+          returned_at?: string | null
+          signed_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          asset_id?: string
+          assigned_at?: string
+          assigned_by?: string | null
+          condition_at_assignment?: string | null
+          condition_at_return?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          responsibility_signed?: boolean
+          returned_at?: string | null
+          signed_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asset_assignments_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assets: {
+        Row: {
+          asset_tag: string
+          brand: string | null
+          category: string
+          created_at: string
+          id: string
+          location_id: string | null
+          model: string | null
+          name: string
+          notes: string | null
+          purchase_date: string | null
+          purchase_price: number | null
+          serial_number: string | null
+          status: string
+          updated_at: string
+          warranty_until: string | null
+        }
+        Insert: {
+          asset_tag: string
+          brand?: string | null
+          category: string
+          created_at?: string
+          id?: string
+          location_id?: string | null
+          model?: string | null
+          name: string
+          notes?: string | null
+          purchase_date?: string | null
+          purchase_price?: number | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          warranty_until?: string | null
+        }
+        Update: {
+          asset_tag?: string
+          brand?: string | null
+          category?: string
+          created_at?: string
+          id?: string
+          location_id?: string | null
+          model?: string | null
+          name?: string
+          notes?: string | null
+          purchase_date?: string | null
+          purchase_price?: number | null
+          serial_number?: string | null
+          status?: string
+          updated_at?: string
+          warranty_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assets_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       benefits: {
         Row: {
           created_at: string | null
@@ -594,6 +712,41 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_acknowledgments: {
+        Row: {
+          acknowledged_at: string
+          document_id: string
+          id: string
+          ip_address: string | null
+          user_id: string
+          version_at_ack: string
+        }
+        Insert: {
+          acknowledged_at?: string
+          document_id: string
+          id?: string
+          ip_address?: string | null
+          user_id: string
+          version_at_ack: string
+        }
+        Update: {
+          acknowledged_at?: string
+          document_id?: string
+          id?: string
+          ip_address?: string | null
+          user_id?: string
+          version_at_ack?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_acknowledgments_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "organization_documents"
             referencedColumns: ["id"]
           },
         ]
@@ -2682,6 +2835,66 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      organization_documents: {
+        Row: {
+          archived_at: string | null
+          audience: string
+          category: string
+          content: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          document_type: string
+          external_url: string | null
+          file_url: string | null
+          id: string
+          is_active: boolean
+          published_at: string | null
+          requires_acknowledgment: boolean
+          title: string
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          archived_at?: string | null
+          audience?: string
+          category?: string
+          content?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          document_type?: string
+          external_url?: string | null
+          file_url?: string | null
+          id?: string
+          is_active?: boolean
+          published_at?: string | null
+          requires_acknowledgment?: boolean
+          title: string
+          updated_at?: string
+          version?: string
+        }
+        Update: {
+          archived_at?: string | null
+          audience?: string
+          category?: string
+          content?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          document_type?: string
+          external_url?: string | null
+          file_url?: string | null
+          id?: string
+          is_active?: boolean
+          published_at?: string | null
+          requires_acknowledgment?: boolean
+          title?: string
+          updated_at?: string
+          version?: string
+        }
+        Relationships: []
       }
       pay_grades: {
         Row: {
