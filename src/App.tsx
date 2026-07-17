@@ -116,6 +116,7 @@ const App = () => (
                     <Route path="/ponto" element={<Protected><Ponto /></Protected>} />
                    <Route path="/configuracoes/organizacao" element={<Protected><Organizacao /></Protected>} />
                    <Route path="/admin/integracoes" element={<Protected role="admin"><AdminIntegracoes /></Protected>} />
+                   <Route path="/admin/relatorios/:code" element={<Protected role="admin"><ReportRunner /></Protected>} />
                    <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
