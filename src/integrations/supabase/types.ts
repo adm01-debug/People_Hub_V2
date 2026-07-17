@@ -70,6 +70,101 @@ export type Database = {
           },
         ]
       }
+      api_audit_log: {
+        Row: {
+          created_at: string
+          duration_ms: number | null
+          endpoint: string
+          id: string
+          ip_address: string | null
+          method: string
+          request_id: string | null
+          status_code: number | null
+          token_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          duration_ms?: number | null
+          endpoint: string
+          id?: string
+          ip_address?: string | null
+          method: string
+          request_id?: string | null
+          status_code?: number | null
+          token_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          duration_ms?: number | null
+          endpoint?: string
+          id?: string
+          ip_address?: string | null
+          method?: string
+          request_id?: string | null
+          status_code?: number | null
+          token_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_audit_log_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "api_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_tokens: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          revoked_by: string | null
+          scopes: string[]
+          token_hash: string
+          token_prefix: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          scopes?: string[]
+          token_hash: string
+          token_prefix: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          scopes?: string[]
+          token_hash?: string
+          token_prefix?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       asset_assignments: {
         Row: {
           asset_id: string
@@ -4288,6 +4383,101 @@ export type Database = {
           },
         ]
       }
+      webhook_deliveries: {
+        Row: {
+          attempt_count: number
+          created_at: string
+          delivered_at: string | null
+          event_type: string
+          id: string
+          last_response_body: string | null
+          last_response_code: number | null
+          next_retry_at: string | null
+          payload: Json
+          status: string
+          subscription_id: string
+          updated_at: string
+        }
+        Insert: {
+          attempt_count?: number
+          created_at?: string
+          delivered_at?: string | null
+          event_type: string
+          id?: string
+          last_response_body?: string | null
+          last_response_code?: number | null
+          next_retry_at?: string | null
+          payload: Json
+          status?: string
+          subscription_id: string
+          updated_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          created_at?: string
+          delivered_at?: string | null
+          event_type?: string
+          id?: string
+          last_response_body?: string | null
+          last_response_code?: number | null
+          next_retry_at?: string | null
+          payload?: Json
+          status?: string
+          subscription_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_subscriptions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          events: string[]
+          headers: Json
+          id: string
+          is_active: boolean
+          max_retries: number
+          name: string
+          secret: string
+          target_url: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          events: string[]
+          headers?: Json
+          id?: string
+          is_active?: boolean
+          max_retries?: number
+          name: string
+          secret: string
+          target_url: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          events?: string[]
+          headers?: Json
+          id?: string
+          is_active?: boolean
+          max_retries?: number
+          name?: string
+          secret?: string
+          target_url?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       work_shifts: {
         Row: {
           break_minutes: number
@@ -4680,9 +4870,17 @@ export type Database = {
           out_window_days: number
         }[]
       }
+      create_api_token: {
+        Args: { _expires_at?: string; _name: string; _scopes?: string[] }
+        Returns: Json
+      }
       decide_leave_approval: {
         Args: { _approval_id: string; _comment?: string; _decision: string }
         Returns: undefined
+      }
+      enqueue_webhook: {
+        Args: { _event_type: string; _payload: Json }
+        Returns: number
       }
       explain_cleanup_rate_limits: {
         Args: { _table?: string }
@@ -5153,6 +5351,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      verify_api_token: {
+        Args: { _token: string }
+        Returns: {
+          owner_id: string
+          scopes: string[]
+          token_id: string
+        }[]
       }
     }
     Enums: {
