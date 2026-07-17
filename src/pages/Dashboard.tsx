@@ -3,6 +3,7 @@ import { AppLayout } from "@/components/layout";
 import { PinnedShortcuts } from "@/components/dashboard/PinnedShortcuts";
 import { EvolutionCard } from "@/components/dashboard/EvolutionCard";
 import { FeatureCard } from "@/components/dashboard/FeatureCard";
+import { HeadcountWidget } from "@/components/dashboard/HeadcountWidget";
 import { useDashboard } from "@/hooks/useDashboard";
 import { DashboardHeader } from "./dashboard/DashboardHeader";
 import { KpiGrid } from "./dashboard/KpiGrid";
@@ -110,6 +111,7 @@ export function Dashboard() {
         </section>
 
         <KpiGrid loading={loading} kpis={kpis} />
+        <HeadcountWidget />
         <SentimentScoreCards loading={loading} kpis={kpis} />
         <ChartsRowPrimary
           loading={loading}
