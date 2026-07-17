@@ -117,6 +117,7 @@ const App = () => (
                   </Routes>
                 </Suspense>
               </LiveAnnouncer>
+              </I18nProvider>
             </TooltipProvider>
           </AuthProvider>
         </AppRouter>
