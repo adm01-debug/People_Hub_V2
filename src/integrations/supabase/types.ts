@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           end_date: string
           id: string
+          leave_type_id: string | null
           notes: string | null
           reason: string | null
           reviewed_at: string | null
@@ -33,6 +34,7 @@ export type Database = {
           created_at?: string
           end_date: string
           id?: string
+          leave_type_id?: string | null
           notes?: string | null
           reason?: string | null
           reviewed_at?: string | null
@@ -47,6 +49,7 @@ export type Database = {
           created_at?: string
           end_date?: string
           id?: string
+          leave_type_id?: string | null
           notes?: string | null
           reason?: string | null
           reviewed_at?: string | null
@@ -57,7 +60,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "absences_leave_type_id_fkey"
+            columns: ["leave_type_id"]
+            isOneToOne: false
+            referencedRelation: "leave_types"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       benefits: {
         Row: {
@@ -415,6 +426,89 @@ export type Database = {
           },
         ]
       }
+      email_configurations: {
+        Row: {
+          created_at: string
+          description: string | null
+          is_secret: boolean
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          is_secret?: boolean
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          is_secret?: boolean
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: string
+        }
+        Relationships: []
+      }
+      email_templates: {
+        Row: {
+          body_html: string
+          body_text: string | null
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          locale: string
+          subject: string
+          updated_at: string
+          updated_by: string | null
+          variables: Json
+        }
+        Insert: {
+          body_html: string
+          body_text?: string | null
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          locale?: string
+          subject: string
+          updated_at?: string
+          updated_by?: string | null
+          variables?: Json
+        }
+        Update: {
+          body_html?: string
+          body_text?: string | null
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          locale?: string
+          subject?: string
+          updated_at?: string
+          updated_by?: string | null
+          variables?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_templates_locale_fkey"
+            columns: ["locale"]
+            isOneToOne: false
+            referencedRelation: "i18n_languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       evaluation_cycles: {
         Row: {
           created_at: string
@@ -757,6 +851,80 @@ export type Database = {
         }
         Relationships: []
       }
+      i18n_languages: {
+        Row: {
+          code: string
+          created_at: string
+          is_active: boolean
+          is_default: boolean
+          name: string
+          native_name: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          is_active?: boolean
+          is_default?: boolean
+          name: string
+          native_name: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          is_active?: boolean
+          is_default?: boolean
+          name?: string
+          native_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      i18n_translations: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          key: string
+          language_code: string
+          namespace: string
+          updated_at: string
+          updated_by: string | null
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          key: string
+          language_code: string
+          namespace?: string
+          updated_at?: string
+          updated_by?: string | null
+          value: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          key?: string
+          language_code?: string
+          namespace?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "i18n_translations_language_code_fkey"
+            columns: ["language_code"]
+            isOneToOne: false
+            referencedRelation: "i18n_languages"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       key_result_updates: {
         Row: {
           comment: string | null
@@ -858,6 +1026,136 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      leave_entitlements: {
+        Row: {
+          carried_over_days: number
+          created_at: string
+          created_by: string | null
+          entitled_days: number
+          id: string
+          leave_type_id: string
+          notes: string | null
+          period_year: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          carried_over_days?: number
+          created_at?: string
+          created_by?: string | null
+          entitled_days?: number
+          id?: string
+          leave_type_id: string
+          notes?: string | null
+          period_year: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          carried_over_days?: number
+          created_at?: string
+          created_by?: string | null
+          entitled_days?: number
+          id?: string
+          leave_type_id?: string
+          notes?: string | null
+          period_year?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leave_entitlements_leave_type_id_fkey"
+            columns: ["leave_type_id"]
+            isOneToOne: false
+            referencedRelation: "leave_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leave_request_comments: {
+        Row: {
+          absence_id: string
+          author_id: string
+          comment: string
+          created_at: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          absence_id: string
+          author_id: string
+          comment: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          absence_id?: string
+          author_id?: string
+          comment?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leave_request_comments_absence_id_fkey"
+            columns: ["absence_id"]
+            isOneToOne: false
+            referencedRelation: "absences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leave_types: {
+        Row: {
+          code: string
+          color: string
+          counts_as_worked: boolean
+          created_at: string
+          default_annual_days: number
+          description: string | null
+          id: string
+          is_active: boolean
+          is_paid: boolean
+          name: string
+          requires_approval: boolean
+          requires_attachment: boolean
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          color?: string
+          counts_as_worked?: boolean
+          created_at?: string
+          default_annual_days?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_paid?: boolean
+          name: string
+          requires_approval?: boolean
+          requires_attachment?: boolean
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          color?: string
+          counts_as_worked?: boolean
+          created_at?: string
+          default_annual_days?: number
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_paid?: boolean
+          name?: string
+          requires_approval?: boolean
+          requires_attachment?: boolean
+          updated_at?: string
+        }
+        Relationships: []
       }
       notification_rate_limit_hits: {
         Row: {
