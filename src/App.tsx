@@ -44,6 +44,7 @@ const Ponto = lazy(() => import("./pages/Ponto"));
 const Organizacao = lazy(() => import("./pages/Organizacao"));
 const AusenciasWorkflow = lazy(() => import("./pages/AusenciasWorkflow"));
 const MeuPerfil = lazy(() => import("./pages/MeuPerfil"));
+const AdminIntegracoes = lazy(() => import("./pages/AdminIntegracoes"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
