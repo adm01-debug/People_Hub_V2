@@ -15,7 +15,9 @@ import {
   CalendarClock,
   Activity,
   ExternalLink,
-  Clock4
+  Clock4,
+  UserCircle,
+  CalendarX
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -94,6 +96,18 @@ const menuItems = [
     url: "/agenda",
     icon: CalendarClock,
     description: "Treinamentos + 1:1"
+  },
+  {
+    title: "Ausências",
+    url: "/ausencias",
+    icon: CalendarX,
+    description: "Solicitações e aprovações"
+  },
+  {
+    title: "Meu Perfil",
+    url: "/meu-perfil",
+    icon: UserCircle,
+    description: "Dados pessoais e documentos"
   },
 ];
 
