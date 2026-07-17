@@ -9,6 +9,7 @@ import { AppRouter } from "@/components/router/AppRouter";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
+import { I18nProvider } from "@/hooks/useI18n";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AppRole } from "@/hooks/useAuth";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -41,6 +42,7 @@ const DemoFeedbackAnnounce = lazy(() => import("./pages/DemoFeedbackAnnounce"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Ponto = lazy(() => import("./pages/Ponto"));
 const Organizacao = lazy(() => import("./pages/Organizacao"));
+const AusenciasWorkflow = lazy(() => import("./pages/AusenciasWorkflow"));
 const MeuPerfil = lazy(() => import("./pages/MeuPerfil"));
 
 const queryClient = new QueryClient({
@@ -76,6 +78,7 @@ const App = () => (
         <AppRouter>
           <AuthProvider>
             <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+              <I18nProvider>
               <LiveAnnouncer>
                 <Toaster />
                 <Sonner />
@@ -86,6 +89,7 @@ const App = () => (
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/" element={<Protected><Dashboard /></Protected>} />
                     <Route path="/meu-perfil" element={<Protected><MeuPerfil /></Protected>} />
+                    <Route path="/ausencias" element={<Protected><AusenciasWorkflow /></Protected>} />
                     <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
                     <Route path="/avaliacao/*" element={<Protected><Avaliacao /></Protected>} />
                     <Route path="/metas/*" element={<Protected><Metas /></Protected>} />
@@ -113,6 +117,7 @@ const App = () => (
                   </Routes>
                 </Suspense>
               </LiveAnnouncer>
+              </I18nProvider>
             </TooltipProvider>
           </AuthProvider>
         </AppRouter>
