@@ -396,6 +396,13 @@ export type Database = {
             foreignKeyName: "candidate_applications_vacancy_id_fkey"
             columns: ["vacancy_id"]
             isOneToOne: false
+            referencedRelation: "v_recrutamento_pipeline"
+            referencedColumns: ["vacancy_id"]
+          },
+          {
+            foreignKeyName: "candidate_applications_vacancy_id_fkey"
+            columns: ["vacancy_id"]
+            isOneToOne: false
             referencedRelation: "vacancies"
             referencedColumns: ["id"]
           },
@@ -5344,6 +5351,29 @@ export type Database = {
           start_date: string | null
           status: string | null
           total_acoes: number | null
+        }
+        Relationships: []
+      }
+      v_recrutamento_pipeline: {
+        Row: {
+          aplicados: number | null
+          closes_at: string | null
+          contratados: number | null
+          departamento: string | null
+          desistentes: number | null
+          dias_medios_no_processo: number | null
+          em_entrevista: number | null
+          em_oferta: number | null
+          em_triagem: number | null
+          localidade: string | null
+          posicoes: number | null
+          published_at: string | null
+          rejeitados: number | null
+          status_vaga: string | null
+          taxa_conversao_pct: number | null
+          total_candidaturas: number | null
+          vacancy_id: string | null
+          vaga: string | null
         }
         Relationships: []
       }
