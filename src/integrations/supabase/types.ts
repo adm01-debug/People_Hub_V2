@@ -4092,6 +4092,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "training_enrollments_training_id_fkey"
+            columns: ["training_id"]
+            isOneToOne: false
+            referencedRelation: "v_treinamentos_por_status"
+            referencedColumns: ["treinamento_id"]
+          },
+          {
             foreignKeyName: "training_enrollments_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
@@ -4149,6 +4156,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "trainings"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_reviews_training_id_fkey"
+            columns: ["training_id"]
+            isOneToOne: false
+            referencedRelation: "v_treinamentos_por_status"
+            referencedColumns: ["treinamento_id"]
           },
           {
             foreignKeyName: "training_reviews_user_id_fkey"
@@ -5118,6 +5132,20 @@ export type Database = {
         Row: {
           departamento: string | null
           total_colaboradores: number | null
+        }
+        Relationships: []
+      }
+      v_treinamentos_por_status: {
+        Row: {
+          concluidas: number | null
+          em_andamento: number | null
+          nao_iniciadas: number | null
+          prazo: string | null
+          progresso_medio: number | null
+          tipo: Database["public"]["Enums"]["training_type"] | null
+          total_matriculas: number | null
+          treinamento: string | null
+          treinamento_id: string | null
         }
         Relationships: []
       }
