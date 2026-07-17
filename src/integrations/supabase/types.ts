@@ -332,6 +332,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "benefits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       candidate_applications: {
@@ -649,6 +656,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "climate_surveys_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       compensation_alert_log: {
@@ -758,6 +772,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "departments_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
+          {
             foreignKeyName: "departments_parent_id_fkey"
             columns: ["parent_id"]
             isOneToOne: false
@@ -808,6 +829,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disciplinary_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -993,6 +1021,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "employee_addresses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       employee_dependents: {
@@ -1043,6 +1078,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_dependents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -1101,6 +1143,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "employee_documents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       employee_education: {
@@ -1154,6 +1203,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_education_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -1212,6 +1268,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "employee_emergency_contacts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       employee_languages: {
@@ -1269,6 +1332,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_languages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -1438,6 +1508,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "employee_skills_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       employee_work_experience: {
@@ -1491,6 +1568,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "employee_work_experience_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -1614,6 +1698,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "evaluation_cycles_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       evaluation_ratings: {
@@ -1724,6 +1815,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "evaluations_evaluator_id_fkey"
+            columns: ["evaluator_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
+          {
             foreignKeyName: "evaluations_evaluee_id_fkey"
             columns: ["evaluee_id"]
             isOneToOne: false
@@ -1736,6 +1834,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "evaluations_evaluee_id_fkey"
+            columns: ["evaluee_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -1813,6 +1918,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "feedback_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       feedbacks: {
@@ -1859,6 +1971,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "feedbacks_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
+          {
             foreignKeyName: "feedbacks_to_id_fkey"
             columns: ["to_id"]
             isOneToOne: false
@@ -1871,6 +1990,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feedbacks_to_id_fkey"
+            columns: ["to_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -2166,6 +2292,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "key_result_updates_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -2597,6 +2730,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       objectives: {
@@ -2662,6 +2802,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "objectives_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -2806,6 +2953,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "one_on_one_actions_assignee_id_fkey"
+            columns: ["assignee_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
+          {
             foreignKeyName: "one_on_one_actions_meeting_id_fkey"
             columns: ["meeting_id"]
             isOneToOne: false
@@ -2853,6 +3007,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "one_on_one_topics_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
           {
             foreignKeyName: "one_on_one_topics_meeting_id_fkey"
@@ -2916,6 +3077,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "one_on_ones_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
+          {
             foreignKeyName: "one_on_ones_report_id_fkey"
             columns: ["report_id"]
             isOneToOne: false
@@ -2928,6 +3096,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "one_on_ones_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -3073,6 +3248,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "payroll_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       pdi_actions: {
@@ -3183,6 +3365,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "pdi_plans_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       profiles: {
@@ -3276,6 +3465,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
           {
             foreignKeyName: "profiles_pay_grade_id_fkey"
@@ -3619,6 +3815,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "survey_responses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       time_adjustments: {
@@ -3837,6 +4040,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "time_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       training_enrollments: {
@@ -3895,6 +4105,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "training_enrollments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       training_reviews: {
@@ -3946,6 +4163,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "training_reviews_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -4034,6 +4258,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "transportation_vouchers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       user_career_progress: {
@@ -4088,6 +4319,13 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_career_progress_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -4333,6 +4571,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "vacation_records_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       variable_compensation: {
@@ -4380,6 +4625,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "variable_compensation_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
@@ -4824,6 +5076,13 @@ export type Database = {
             referencedRelation: "public_profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "profiles_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       v_ausencias_mensal: {
@@ -4833,6 +5092,18 @@ export type Database = {
           tipo: string | null
           total_dias: number | null
           total_solicitacoes: number | null
+        }
+        Relationships: []
+      }
+      v_ausencias_por_colaborador: {
+        Row: {
+          ausencias_aprovadas: number | null
+          ausencias_pendentes: number | null
+          ausencias_rejeitadas: number | null
+          colaborador: string | null
+          colaborador_id: string | null
+          departamento: string | null
+          dias_totais_aprovados: number | null
         }
         Relationships: []
       }
