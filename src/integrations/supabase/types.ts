@@ -1801,6 +1801,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "evaluations_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "v_avaliacoes_por_ciclo"
+            referencedColumns: ["cycle_id"]
+          },
+          {
             foreignKeyName: "evaluations_evaluator_id_fkey"
             columns: ["evaluator_id"]
             isOneToOne: false
@@ -5132,6 +5139,24 @@ export type Database = {
         Row: {
           status: string | null
           total: number | null
+        }
+        Relationships: []
+      }
+      v_avaliacoes_por_ciclo: {
+        Row: {
+          avaliadores_ativos: number | null
+          ciclo: string | null
+          ciclo_status: string | null
+          colaboradores_avaliados: number | null
+          cycle_id: string | null
+          em_andamento: number | null
+          end_date: string | null
+          pendentes: number | null
+          percentual_conclusao: number | null
+          score_medio: number | null
+          start_date: string | null
+          submetidas: number | null
+          total_avaliacoes: number | null
         }
         Relationships: []
       }
