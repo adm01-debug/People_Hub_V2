@@ -9,6 +9,7 @@ import { AppRouter } from "@/components/router/AppRouter";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "@/hooks/useTheme";
+import { I18nProvider } from "@/hooks/useI18n";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AppRole } from "@/hooks/useAuth";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -77,6 +78,7 @@ const App = () => (
         <AppRouter>
           <AuthProvider>
             <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+              <I18nProvider>
               <LiveAnnouncer>
                 <Toaster />
                 <Sonner />
