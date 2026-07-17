@@ -41,6 +41,7 @@ const DemoFeedbackAnnounce = lazy(() => import("./pages/DemoFeedbackAnnounce"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Ponto = lazy(() => import("./pages/Ponto"));
 const Organizacao = lazy(() => import("./pages/Organizacao"));
+const MeuPerfil = lazy(() => import("./pages/MeuPerfil"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
