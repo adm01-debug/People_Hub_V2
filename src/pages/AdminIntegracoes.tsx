@@ -395,13 +395,18 @@ function ReportsTab() {
                     <code>{r.code}</code> → view <code>{r.query_view}</code>
                   </div>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => toggleMut.mutate({ id: r.id, is_active: !r.is_active })}
-                >
-                  {r.is_active ? "Desativar" : "Ativar"}
-                </Button>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" asChild disabled={!r.is_active}>
+                    <a href={`/admin/relatorios/${r.code}`}>Executar</a>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => toggleMut.mutate({ id: r.id, is_active: !r.is_active })}
+                  >
+                    {r.is_active ? "Desativar" : "Ativar"}
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
