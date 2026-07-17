@@ -1,4 +1,4 @@
-import { Building, ArrowRight } from "lucide-react";
+import { Building, ArrowRight, Plug } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,28 @@ export function OrganizationTab() {
           </Button>
         </CardContent>
       </Card>
+
+      {isAdmin && (
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Plug className="h-5 w-5" />
+              Integrações & API
+            </CardTitle>
+            <CardDescription>
+              Tokens de API, webhooks e definições de relatórios (apenas administradores).
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline">
+              <Link to="/admin/integracoes">
+                Abrir integrações
+                <ArrowRight className="h-4 w-4 ml-1" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="shadow-card">
         <CardHeader>
