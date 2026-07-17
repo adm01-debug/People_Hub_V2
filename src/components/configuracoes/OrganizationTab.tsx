@@ -1,4 +1,4 @@
-import { Building, ArrowRight } from "lucide-react";
+import { Building, ArrowRight, Plug } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
