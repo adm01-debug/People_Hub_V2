@@ -97,6 +97,18 @@ const menuItems = [
     icon: CalendarClock,
     description: "Treinamentos + 1:1"
   },
+  {
+    title: "Ausências",
+    url: "/ausencias",
+    icon: CalendarX,
+    description: "Solicitações e aprovações"
+  },
+  {
+    title: "Meu Perfil",
+    url: "/meu-perfil",
+    icon: UserCircle,
+    description: "Dados pessoais e documentos"
+  },
 ];
 
 const bottomMenuItems = [
