@@ -4826,6 +4826,30 @@ export type Database = {
           },
         ]
       }
+      v_ausencias_mensal: {
+        Row: {
+          mes: string | null
+          status: string | null
+          tipo: string | null
+          total_dias: number | null
+          total_solicitacoes: number | null
+        }
+        Relationships: []
+      }
+      v_ausencias_por_status: {
+        Row: {
+          status: string | null
+          total: number | null
+        }
+        Relationships: []
+      }
+      v_headcount_por_departamento: {
+        Row: {
+          departamento: string | null
+          total_colaboradores: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       _cleanup_index_created_at: { Args: never; Returns: string }
