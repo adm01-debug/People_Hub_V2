@@ -103,6 +103,26 @@ export default function ReportRunner() {
     ? columns
     : Object.keys(rows[0] ?? {}).map((k) => ({ key: k, label: k }));
 
+  // Filtros parametrizáveis (client-side): busca textual + paginação.
+  const [search, setSearch] = useState("");
+  const [pageSize, setPageSize] = useState(25);
+  const [page, setPage] = useState(1);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter((r) =>
+      cols.some((c) => String(r[c.key] ?? "").toLowerCase().includes(q)),
+    );
+  }, [rows, search, cols]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const paged = useMemo(
+    () => filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filtered, currentPage, pageSize],
+  );
+
   return (
     <div className="container mx-auto max-w-6xl space-y-4 p-6">
       <Button variant="ghost" size="sm" asChild>
@@ -124,13 +144,39 @@ export default function ReportRunner() {
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
               <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Atualizar
             </Button>
-            <Button size="sm" onClick={handleExport} disabled={!rows.length}>
+            <Button size="sm" onClick={handleExport} disabled={!filtered.length}>
               <Download className="mr-2 h-4 w-4" /> Exportar CSV
             </Button>
           </div>
         </CardHeader>
         <CardContent>
-          {rows.length === 0 ? (
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-xs">
+              <Search className="text-muted-foreground absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2" />
+              <Input
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                placeholder="Buscar em todas as colunas..."
+                className="pl-8"
+                aria-label="Filtrar linhas"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-muted-foreground text-xs">Por página:</span>
+              <NativeSelect
+                value={String(pageSize)}
+                onValueChange={(v) => { setPageSize(Number(v)); setPage(1); }}
+                options={[
+                  { value: "25", label: "25" },
+                  { value: "50", label: "50" },
+                  { value: "100", label: "100" },
+                ]}
+                triggerClassName="h-9 w-[90px]"
+              />
+            </div>
+          </div>
+
+          {filtered.length === 0 ? (
             <p className="text-muted-foreground text-sm">Sem dados para exibir.</p>
           ) : (
             <div className="overflow-x-auto">
@@ -143,7 +189,7 @@ export default function ReportRunner() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {rows.map((r, i) => (
+                  {paged.map((r, i) => (
                     <TableRow key={i}>
                       {cols.map((c) => (
                         <TableCell key={c.key}>{String(r[c.key] ?? "")}</TableCell>
@@ -154,9 +200,35 @@ export default function ReportRunner() {
               </Table>
             </div>
           )}
-          <p className="text-muted-foreground mt-3 text-xs">
-            {rows.length} linha(s) · fonte <code>{def.query_view}</code>
-          </p>
+
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-muted-foreground text-xs">
+              {filtered.length} de {rows.length} linha(s) · fonte <code>{def.query_view}</code>
+            </p>
+            {totalPages > 1 && (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                >
+                  Anterior
+                </Button>
+                <span className="text-xs">
+                  {currentPage} / {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  Próxima
+                </Button>
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>
