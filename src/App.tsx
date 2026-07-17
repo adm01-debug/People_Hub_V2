@@ -113,8 +113,9 @@ const App = () => (
                     <Route path="/ajuda/realtime" element={<Protected><AjudaRealtime /></Protected>} />
                     <Route path="/demo/feedback-announce" element={<Protected><DemoFeedbackAnnounce /></Protected>} />
                     <Route path="/ponto" element={<Protected><Ponto /></Protected>} />
-                    <Route path="/configuracoes/organizacao" element={<Protected><Organizacao /></Protected>} />
-                    <Route path="*" element={<NotFound />} />
+                   <Route path="/configuracoes/organizacao" element={<Protected><Organizacao /></Protected>} />
+                   <Route path="/admin/integracoes" element={<Protected role="admin"><AdminIntegracoes /></Protected>} />
+                   <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
               </LiveAnnouncer>
