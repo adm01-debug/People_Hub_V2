@@ -176,6 +176,15 @@ export function ProfileTab() {
             )}
           </Button>
         </div>
+
+        <div className="pt-4 mt-4 border-t">
+          <a
+            href="/meu-perfil"
+            className="text-sm font-medium text-primary hover:underline"
+          >
+            Gerenciar informações pessoais completas (dependentes, endereços, documentos, habilidades…)
+          </a>
+        </div>
       </CardContent>
     </Card>
   );
