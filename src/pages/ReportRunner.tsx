@@ -40,7 +40,7 @@ export default function ReportRunner() {
       const { data, error } = await supabase
         .from("report_definitions")
         .select("id,code,name,description,category,query_view,columns_config")
-        .eq("code", code)
+        .eq("code", code ?? "")
         .maybeSingle();
       if (error) throw error;
       return data as ReportDefinition | null;
