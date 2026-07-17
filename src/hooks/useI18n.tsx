@@ -71,7 +71,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (key: string, vars?: Record<string, string | number>) => {
-      const [ns, ...rest] = key.includes(":") ? key.split(":") : ["common", key];
+      const [, ...rest] = key.includes(":") ? key.split(":") : ["common", key];
       const fullKey = key.includes(":") ? key : `common:${rest.join(":") || key}`;
       const val = translations[fullKey] ?? translations[`common:${key}`] ?? key;
       return interpolate(val, vars);
