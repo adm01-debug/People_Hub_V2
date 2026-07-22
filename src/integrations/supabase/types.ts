@@ -1457,6 +1457,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "employee_onboarding_tasks_employee_onboarding_id_fkey"
+            columns: ["employee_onboarding_id"]
+            isOneToOne: false
+            referencedRelation: "v_onboarding_progresso"
+            referencedColumns: ["onboarding_id"]
+          },
+          {
             foreignKeyName: "employee_onboarding_tasks_task_id_fkey"
             columns: ["task_id"]
             isOneToOne: false
@@ -5293,6 +5300,42 @@ export type Database = {
           total_key_results: number | null
         }
         Relationships: []
+      }
+      v_onboarding_progresso: {
+        Row: {
+          buddy: string | null
+          buddy_id: string | null
+          checklist_id: string | null
+          checklist_nome: string | null
+          colaborador: string | null
+          colaborador_email: string | null
+          completed_at: string | null
+          created_at: string | null
+          departamento: string | null
+          onboarding_id: string | null
+          process_type: string | null
+          progresso_pct: number | null
+          start_date: string | null
+          status: string | null
+          tarefas_atrasadas: number | null
+          tarefas_concluidas: number | null
+          tarefas_em_andamento: number | null
+          tarefas_pendentes: number | null
+          tarefas_puladas: number | null
+          tarefas_total: number | null
+          target_end_date: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employee_onboarding_checklist_id_fkey"
+            columns: ["checklist_id"]
+            isOneToOne: false
+            referencedRelation: "onboarding_checklists"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_one_on_ones_por_gestor: {
         Row: {
