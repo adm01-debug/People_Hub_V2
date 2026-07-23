@@ -5680,6 +5680,21 @@ export type Database = {
         }
         Relationships: []
       }
+      v_ponto_horas_trabalhadas: {
+        Row: {
+          check_ins: number | null
+          department: string | null
+          dias_trabalhados: number | null
+          full_name: string | null
+          horas_trabalhadas: number | null
+          media_horas_dia: number | null
+          mes: string | null
+          minutos_trabalhados: number | null
+          total_batidas: number | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
       v_recrutamento_pipeline: {
         Row: {
           aplicados: number | null
