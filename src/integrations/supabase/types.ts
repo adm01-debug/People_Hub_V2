@@ -5786,6 +5786,22 @@ export type Database = {
         }
         Relationships: []
       }
+      v_treinamentos_conclusao_por_area: {
+        Row: {
+          atrasados: number | null
+          colaboradores: number | null
+          concluidos: number | null
+          departamento: string | null
+          em_andamento: number | null
+          media_dias_para_concluir: number | null
+          nao_iniciados: number | null
+          progresso_medio: number | null
+          taxa_conclusao_pct: number | null
+          total_matriculas: number | null
+          treinamentos_distintos: number | null
+        }
+        Relationships: []
+      }
       v_treinamentos_por_status: {
         Row: {
           concluidas: number | null
