@@ -46,7 +46,7 @@ vi.mock("@/hooks/usePinnedSearches", () => ({
     reorder: reorderMock,
     clear: vi.fn(),
   }),
-  usePinnedSearchesSyncStatus: () => ({ status: "idle", lastSyncedAt: null, error: null }),
+  usePinnedSearchesSyncStatus: () => ({ status: "synced", lastSyncedAt: null, lastSyncSource: null, tick: 0, retry: vi.fn() }),
   setPinnedStateDirect: vi.fn(),
   subscribePinnedDiff: () => () => {},
 }));
