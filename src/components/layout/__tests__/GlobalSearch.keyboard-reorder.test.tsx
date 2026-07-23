@@ -113,6 +113,7 @@ describe("GlobalSearch keyboard reorder", () => {
     expect(reorderMock).toHaveBeenCalledWith("p3", "profile", "p1", "profile");
     expect(announceMock).toHaveBeenCalledWith(
       expect.stringMatching(/posição 1 de 3/),
+      "polite",
     );
   });
 
