@@ -5,7 +5,7 @@
  */
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { within } from "@testing-library/react";
+import { within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@/test/mocks/supabase";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
@@ -111,7 +111,7 @@ describe("Dashboard PinnedShortcuts — ordem espelha o singleton (Cmd+K)", () =
     const unpinBruno = within(container).getByRole("button", { name: /desafixar bruno/i });
     await user.click(unpinBruno);
 
-    expect(getCardLabels(container)).toEqual(["Alice", "Carla"]);
+    await waitFor(() => expect(getCardLabels(container)).toEqual(["Alice", "Carla"]));
   });
 
   it("pin via API externa (Cmd+K) com widget montado: novo card aparece no topo", async () => {

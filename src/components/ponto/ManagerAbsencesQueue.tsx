@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
+import { formatLocalDateBR, parseLocalDate } from "@/lib/dates";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,8 +22,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 function daysBetween(startISO: string, endISO: string): number {
-  const s = new Date(startISO + "T00:00:00").getTime();
-  const e = new Date(endISO + "T00:00:00").getTime();
+  const s = (parseLocalDate(startISO) ?? new Date()).getTime(); // allow-raw-date-parsing
+  const e = (parseLocalDate(endISO) ?? new Date()).getTime(); // allow-raw-date-parsing
   return Math.round((e - s) / 86_400_000) + 1;
 }
 
@@ -123,13 +122,7 @@ export function ManagerAbsencesQueue() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {ABSENCE_TYPE_LABEL[a.type]} —{" "}
-                        {format(new Date(a.startDate + "T00:00:00"), "dd/MM/yyyy", {
-                          locale: ptBR,
-                        })}{" "}
-                        até{" "}
-                        {format(new Date(a.endDate + "T00:00:00"), "dd/MM/yyyy", {
-                          locale: ptBR,
-                        })}{" "}
+                        {formatLocalDateBR(a.startDate)} até {formatLocalDateBR(a.endDate)}{" "}
                         · {dias} {dias === 1 ? "dia" : "dias"}
                       </p>
                     </div>

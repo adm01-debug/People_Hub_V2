@@ -17,6 +17,7 @@ import {
   type AbsenceStatus,
 } from "@/hooks/ponto/useAbsences";
 import { toast } from "@/hooks/use-toast";
+import { formatLocalDateBR } from "@/lib/dates";
 
 const STATUS_VARIANTS: Record<AbsenceStatus, { label: string; className: string }> = {
   pendente: { label: "Pendente", className: "bg-amber-500/10 text-amber-600 border-amber-500/30" },
@@ -170,8 +171,7 @@ export function AbsencesCard() {
                       <Badge variant="outline" className={badge.className}>{badge.label}</Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(a.startDate + "T12:00:00").toLocaleDateString("pt-BR")} –{" "}
-                      {new Date(a.endDate + "T12:00:00").toLocaleDateString("pt-BR")}
+                      {formatLocalDateBR(a.startDate)} – {formatLocalDateBR(a.endDate)}
                     </p>
                     {a.reason && (
                       <p className="text-sm mt-2 text-muted-foreground italic">"{a.reason}"</p>
