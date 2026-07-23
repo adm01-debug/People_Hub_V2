@@ -46,7 +46,7 @@ export function useCareerProgress() {
         if (progressError) throw progressError;
 
         if (progressData) {
-          const startDate = new Date(progressData.started_at || progressData.created_at || new Date());
+          const startDate = new Date(progressData.started_at || progressData.created_at || new Date()); // allow-raw-date-parsing
           const diffDays = Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24));
           
           // Busca detalhes do step e do próximo step
