@@ -2585,6 +2585,13 @@ export type Database = {
             referencedRelation: "absences"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "leave_approvals_absence_id_fkey"
+            columns: ["absence_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_calendar"
+            referencedColumns: ["absence_id"]
+          },
         ]
       }
       leave_entitlements: {
@@ -2667,6 +2674,13 @@ export type Database = {
             referencedRelation: "absences"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "leave_request_comments_absence_id_fkey"
+            columns: ["absence_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_calendar"
+            referencedColumns: ["absence_id"]
+          },
         ]
       }
       leave_request_days: {
@@ -2704,6 +2718,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "absences"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leave_request_days_absence_id_fkey"
+            columns: ["absence_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_calendar"
+            referencedColumns: ["absence_id"]
           },
         ]
       }
@@ -5446,6 +5467,37 @@ export type Database = {
           valor_total: number | null
         }
         Relationships: []
+      }
+      v_ausencias_calendar: {
+        Row: {
+          absence_id: string | null
+          color: string | null
+          department: string | null
+          dia: string | null
+          dia_semana: number | null
+          eh_fim_de_semana: boolean | null
+          end_date: string | null
+          full_name: string | null
+          is_paid: boolean | null
+          leave_type_code: string | null
+          leave_type_id: string | null
+          leave_type_name: string | null
+          mes: string | null
+          start_date: string | null
+          status: string | null
+          total_dias: number | null
+          type: string | null
+          user_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "absences_leave_type_id_fkey"
+            columns: ["leave_type_id"]
+            isOneToOne: false
+            referencedRelation: "leave_types"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_ausencias_mensal: {
         Row: {
