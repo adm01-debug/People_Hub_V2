@@ -90,7 +90,8 @@ describe("GlobalSearch keyboard reorder", () => {
     fireEvent.keyDown(window, { key: "ArrowDown", altKey: true });
     expect(reorderMock).toHaveBeenCalledWith("p2", "profile", "p3", "profile");
     expect(announceMock).toHaveBeenCalledWith(
-      expect.stringMatching(/Bruno Lima movido para posição 3 de 3/),
+      expect.stringMatching(/Bruno Lima movido.*para posição 3 de 3/),
+      "polite",
     );
   });
 
