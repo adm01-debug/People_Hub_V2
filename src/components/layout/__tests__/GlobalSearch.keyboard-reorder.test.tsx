@@ -101,7 +101,8 @@ describe("GlobalSearch keyboard reorder", () => {
     fireEvent.keyDown(window, { key: "ArrowUp", altKey: true });
     expect(reorderMock).toHaveBeenCalledWith("p3", "profile", "p2", "profile");
     expect(announceMock).toHaveBeenCalledWith(
-      expect.stringMatching(/Carla Souza movido para posição 2 de 3/),
+      expect.stringMatching(/Carla Souza movido.*para posição 2 de 3/),
+      "polite",
     );
   });
 
