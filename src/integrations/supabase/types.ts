@@ -5414,6 +5414,22 @@ export type Database = {
           },
         ]
       }
+      v_ajustes_ponto_por_status: {
+        Row: {
+          aprovados: number | null
+          cancelados: number | null
+          colaborador: string | null
+          email: string | null
+          media_horas_revisao: number | null
+          mes: string | null
+          pendentes: number | null
+          rejeitados: number | null
+          taxa_aprovacao_pct: number | null
+          total_ajustes: number | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
       v_ativos_por_colaborador: {
         Row: {
           categorias: string | null
