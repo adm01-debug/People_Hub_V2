@@ -46,6 +46,7 @@ vi.mock("@/hooks/usePinnedSearches", () => ({
     reorder: reorderMock,
     clear: vi.fn(),
   }),
+  usePinnedSearchesSyncStatus: () => ({ status: "synced", lastSyncedAt: null, lastSyncSource: null, tick: 0, retry: vi.fn() }),
   setPinnedStateDirect: vi.fn(),
   subscribePinnedDiff: () => () => {},
 }));
@@ -89,7 +90,8 @@ describe("GlobalSearch keyboard reorder", () => {
     fireEvent.keyDown(window, { key: "ArrowDown", altKey: true });
     expect(reorderMock).toHaveBeenCalledWith("p2", "profile", "p3", "profile");
     expect(announceMock).toHaveBeenCalledWith(
-      expect.stringMatching(/Bruno Lima movido para posição 3 de 3/),
+      expect.stringMatching(/Bruno Lima movido.*para posição 3 de 3/),
+      "polite",
     );
   });
 
@@ -99,7 +101,8 @@ describe("GlobalSearch keyboard reorder", () => {
     fireEvent.keyDown(window, { key: "ArrowUp", altKey: true });
     expect(reorderMock).toHaveBeenCalledWith("p3", "profile", "p2", "profile");
     expect(announceMock).toHaveBeenCalledWith(
-      expect.stringMatching(/Carla Souza movido para posição 2 de 3/),
+      expect.stringMatching(/Carla Souza movido.*para posição 2 de 3/),
+      "polite",
     );
   });
 
@@ -110,6 +113,7 @@ describe("GlobalSearch keyboard reorder", () => {
     expect(reorderMock).toHaveBeenCalledWith("p3", "profile", "p1", "profile");
     expect(announceMock).toHaveBeenCalledWith(
       expect.stringMatching(/posição 1 de 3/),
+      "polite",
     );
   });
 
