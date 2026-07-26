@@ -182,8 +182,8 @@ export default function ReportRunner() {
             <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
               <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Atualizar
             </Button>
-            <Button size="sm" onClick={handleExport} disabled={!filtered.length}>
-              <Download className="mr-2 h-4 w-4" /> Exportar CSV
+            <Button size="sm" onClick={handleExport} disabled={exporting || total === 0}>
+              <Download className="mr-2 h-4 w-4" /> {exporting ? "Exportando..." : "Exportar CSV"}
             </Button>
           </div>
         </CardHeader>
