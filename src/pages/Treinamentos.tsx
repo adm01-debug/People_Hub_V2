@@ -136,6 +136,15 @@ export function Treinamentos() {
                   />
                 </TabsContent>
 
+                <TabsContent value="trilhas" className="mt-4">
+                  <TrilhasTab trainings={trainings} />
+                </TabsContent>
+
+                <TabsContent value="ranking" className="mt-4">
+                  <RankingAprendizagemTab />
+                </TabsContent>
+
+
                 <TabsContent value="analytics" className="mt-4">
                   <TreinamentosAnalyticsTab
                     loading={loading}
