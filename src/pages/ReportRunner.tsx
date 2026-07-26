@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { ArrowLeft, Download, RefreshCw, Search } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
+import { asArray } from "@/lib/rpc";
 
 interface Column { key: string; label: string }
 interface ReportDefinition {
