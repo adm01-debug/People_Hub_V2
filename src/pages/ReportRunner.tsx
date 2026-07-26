@@ -152,22 +152,6 @@ export default function ReportRunner() {
     );
   }
 
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((r) =>
-      cols.some((c) => String(r[c.key] ?? "").toLowerCase().includes(q)),
-    );
-  }, [rows, search, cols]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const currentPage = Math.min(page, totalPages);
-  const paged = useMemo(
-    () => filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [filtered, currentPage, pageSize],
-  );
-
   return (
     <div className="container mx-auto max-w-6xl space-y-4 p-6">
       <Button variant="ghost" size="sm" asChild>
