@@ -4309,6 +4309,95 @@ export type Database = {
         }
         Relationships: []
       }
+      succession_candidates: {
+        Row: {
+          created_at: string
+          gaps: string | null
+          id: string
+          impact_of_loss: string
+          plan_id: string
+          position: number
+          readiness: string
+          risk_of_loss: string
+          strengths: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          gaps?: string | null
+          id?: string
+          impact_of_loss?: string
+          plan_id: string
+          position?: number
+          readiness?: string
+          risk_of_loss?: string
+          strengths?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          gaps?: string | null
+          id?: string
+          impact_of_loss?: string
+          plan_id?: string
+          position?: number
+          readiness?: string
+          risk_of_loss?: string
+          strengths?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "succession_candidates_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "succession_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      succession_plans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          criticality: string
+          department: string | null
+          id: string
+          incumbent_id: string | null
+          incumbent_risk: string
+          notes: string | null
+          position_title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          criticality?: string
+          department?: string | null
+          id?: string
+          incumbent_id?: string | null
+          incumbent_risk?: string
+          notes?: string | null
+          position_title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          criticality?: string
+          department?: string | null
+          id?: string
+          incumbent_id?: string | null
+          incumbent_risk?: string
+          notes?: string | null
+          position_title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       survey_participants: {
         Row: {
           created_at: string
@@ -4472,6 +4561,80 @@ export type Database = {
             referencedColumns: ["colaborador_id"]
           },
         ]
+      }
+      talent_pool_members: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          id: string
+          joined_at: string
+          notes: string | null
+          pool_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          joined_at?: string
+          notes?: string | null
+          pool_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          id?: string
+          joined_at?: string
+          notes?: string | null
+          pool_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "talent_pool_members_pool_id_fkey"
+            columns: ["pool_id"]
+            isOneToOne: false
+            referencedRelation: "talent_pools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      talent_pools: {
+        Row: {
+          color: string
+          created_at: string
+          created_by: string | null
+          criteria: string | null
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          criteria?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          criteria?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       time_adjustments: {
         Row: {

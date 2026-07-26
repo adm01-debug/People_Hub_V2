@@ -17,7 +17,8 @@ import {
   ExternalLink,
   Clock4,
   UserCircle,
-  CalendarX
+  CalendarX,
+  Crown
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -54,6 +55,12 @@ const menuItems = [
     url: "/avaliacao", 
     icon: ClipboardCheck,
     description: "Ciclos e avaliações"
+  },
+  { 
+    title: "Sucessão e Talentos", 
+    url: "/sucessao", 
+    icon: Crown,
+    description: "Cargos-chave e talent pools"
   },
   { 
     title: "Metas e OKRs", 
