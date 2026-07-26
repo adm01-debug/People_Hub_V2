@@ -160,15 +160,23 @@ export function useOneOnOnesList() {
     staleTime: 5 * 60_000,
   });
 
+  // KPIs agregados no banco (evita contar sobre a lista paginada/filtrada por RLS).
+  const metricsQuery = useQuery({
+    queryKey: oneOnOneKeys.metrics(user?.id),
+    queryFn: fetchMetrics,
+    enabled: !!user,
+    staleTime: 30_000,
+  });
+
   // Erro → toast (uma vez por transição de error). Sonner deduplica strings.
   useEffect(() => {
-    const err = meetingsQuery.error ?? reportsQuery.error;
+    const err = meetingsQuery.error ?? reportsQuery.error ?? metricsQuery.error;
     if (err) {
       toast.error("Erro ao carregar 1:1s", {
         description: err instanceof Error ? err.message : "Erro desconhecido",
       });
     }
-  }, [meetingsQuery.error, reportsQuery.error]);
+  }, [meetingsQuery.error, reportsQuery.error, metricsQuery.error]);
 
   // Realtime → invalida a raiz (lista + reports quando manager_id muda).
   useEffect(() => {
@@ -186,32 +194,14 @@ export function useOneOnOnesList() {
 
   const meetings = meetingsQuery.data ?? [];
   const directReports = reportsQuery.data ?? [];
-
-  const stats = useMemo(() => {
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const scheduled = meetings.filter(
-      (m) => m.status === "scheduled" && new Date(m.scheduled_at) >= now,
-    ).length;
-    const completedThisMonth = meetings.filter(
-      (m) => m.status === "completed" && new Date(m.scheduled_at) >= startOfMonth,
-    ).length;
-    const overdue = meetings.filter(
-      (m) => m.status === "scheduled" && new Date(m.scheduled_at) < now,
-    ).length;
-    return {
-      scheduled,
-      completedThisMonth,
-      overdue,
-      reportsCount: directReports.length,
-    };
-  }, [meetings, directReports]);
+  const stats = metricsQuery.data ?? EMPTY_METRICS;
 
   return {
     meetings,
     directReports,
     loading: meetingsQuery.isPending || reportsQuery.isPending,
     stats,
+    metricsLoading: metricsQuery.isPending,
     reload: () => qc.invalidateQueries({ queryKey: oneOnOneKeys.all }),
   };
 }
