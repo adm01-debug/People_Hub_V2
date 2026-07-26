@@ -56,6 +56,12 @@ const menuItems = [
     description: "Ciclos e avaliações"
   },
   { 
+    title: "Sucessão e Talentos", 
+    url: "/sucessao", 
+    icon: Crown,
+    description: "Cargos-chave e talent pools"
+  },
+  { 
     title: "Metas e OKRs", 
     url: "/metas", 
     icon: BarChart3,
