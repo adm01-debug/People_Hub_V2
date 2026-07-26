@@ -102,8 +102,8 @@ export function ProfileTab() {
                 <User className="h-12 w-12 text-muted-foreground" />
               )}
               {uploadingAvatar && (
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                  <Loader2 className="h-8 w-8 text-white animate-spin" />
+                <div className="absolute inset-0 bg-foreground/40 flex items-center justify-center">
+                  <Loader2 className="h-8 w-8 text-background animate-spin" />
                 </div>
               )}
             </div>

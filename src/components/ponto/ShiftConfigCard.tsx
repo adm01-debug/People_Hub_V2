@@ -96,7 +96,7 @@ export function ShiftConfigCard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label htmlFor="start-time" className="flex items-center gap-2">
-                <Sun className="w-4 h-4 text-amber-500" /> Início do turno
+                <Sun className="w-4 h-4 text-warning" /> Início do turno
               </Label>
               <Input
                 id="start-time"
@@ -108,7 +108,7 @@ export function ShiftConfigCard() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="end-time" className="flex items-center gap-2">
-                <Sun className="w-4 h-4 text-orange-500" /> Fim do turno
+                <Sun className="w-4 h-4 text-warning" /> Fim do turno
               </Label>
               <Input
                 id="end-time"
@@ -133,7 +133,7 @@ export function ShiftConfigCard() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="break-min" className="flex items-center gap-2">
-                <Coffee className="w-4 h-4 text-orange-500" /> Intervalo (minutos)
+                <Coffee className="w-4 h-4 text-warning" /> Intervalo (minutos)
               </Label>
               <Input
                 id="break-min"

@@ -93,7 +93,7 @@ export function CertificateDialog({ training, learnerName, open, onOpenChange }:
         <DialogHeader>
           <DialogTitle>Certificado de Conclusão</DialogTitle>
         </DialogHeader>
-        <div className="rounded-lg border-4 border-primary/30 bg-gradient-to-br from-background to-primary/5 p-10 text-center space-y-4 print:border-primary print:bg-white">
+        <div className="rounded-lg border-4 border-primary/30 bg-gradient-to-br from-background to-primary/5 p-10 text-center space-y-4 print:border-primary print:bg-card">
           <div className="flex justify-center">
             <div className="p-4 rounded-full bg-primary/10">
               <Award className="h-12 w-12 text-primary" />

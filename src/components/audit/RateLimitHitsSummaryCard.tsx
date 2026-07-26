@@ -224,7 +224,7 @@ function computeChecks(topRecipient: ReturnType<typeof useRateLimitHitsSummary>[
 }
 
 function StatusIcon({ status }: { status: CheckStatus }) {
-  if (status === "ok") return <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />;
+  if (status === "ok") return <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />;
   if (status === "fail") return <XCircle className="h-4 w-4 text-destructive" aria-hidden="true" />;
   return <MinusCircle className="h-4 w-4 text-muted-foreground" aria-hidden="true" />;
 }

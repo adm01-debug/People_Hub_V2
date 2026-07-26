@@ -227,7 +227,7 @@ export function ResultsSection({
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400"
+          className="flex items-center gap-2 border-b border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning"
         >
           <PinOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="flex-1 min-w-0">
@@ -238,7 +238,7 @@ export function ResultsSection({
               type="button"
               size="sm"
               variant="ghost"
-              className="h-6 px-2 text-xs text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
+              className="h-6 px-2 text-xs text-warning hover:bg-warning/20"
               onClick={onViewPinned}
               aria-label="Ver itens fixados na busca"
             >
@@ -250,7 +250,7 @@ export function ResultsSection({
               type="button"
               size="sm"
               variant="outline"
-              className="h-6 px-2 text-xs border-amber-500/40 text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
+              className="h-6 px-2 text-xs border-warning/40 text-warning hover:bg-warning/20"
               onClick={onManagePinned}
               aria-label="Abrir página de favoritos para gerenciar fixados"
             >

@@ -21,7 +21,7 @@ interface Props {
 function StatusBadge({ status }: { status: string }) {
   if (status === "approved")
     return (
-      <Badge variant="outline" className="gap-1 bg-green-500/10 text-green-600 border-green-500/20">
+      <Badge variant="outline" className="gap-1 bg-success/10 text-success border-success/20">
         <CheckCircle2 className="w-3 h-3" /> Aprovado
       </Badge>
     );
@@ -32,7 +32,7 @@ function StatusBadge({ status }: { status: string }) {
       </Badge>
     );
   return (
-    <Badge variant="outline" className="gap-1 bg-amber-500/10 text-amber-600 border-amber-500/20">
+    <Badge variant="outline" className="gap-1 bg-warning/10 text-warning border-warning/20">
       <Clock className="w-3 h-3" /> Pendente
     </Badge>
   );
