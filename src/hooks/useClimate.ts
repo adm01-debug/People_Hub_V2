@@ -10,6 +10,9 @@ import { createRealtimeChannel } from "@/lib/realtime";
 export type SurveyStatus = Database["public"]["Enums"]["survey_status"];
 export type QuestionType = Database["public"]["Enums"]["question_type"];
 
+export type SurveyKind = "full" | "pulse";
+export type SurveyRecurrence = "none" | "weekly" | "biweekly" | "monthly";
+
 export interface Survey {
   id: string;
   name: string;
@@ -18,6 +21,8 @@ export interface Survey {
   end_date: string;
   status: SurveyStatus;
   is_anonymous: boolean;
+  survey_kind: SurveyKind;
+  recurrence: SurveyRecurrence;
   created_by: string | null;
   created_at: string;
   question_count: number;
@@ -32,6 +37,7 @@ export interface SurveyQuestion {
   type: QuestionType;
   position: number;
   options: string[] | null;
+  dimension: string | null;
 }
 
 export interface ClimateMetrics {
