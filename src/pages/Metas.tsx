@@ -80,18 +80,23 @@ export function Metas() {
     }
   }, [searchParams, setSearchParams]);
 
-  const { objectives, periods, loading } = useObjectivesList({
+  const { objectives, periods, metrics, loading } = useObjectivesList({
     scope,
     period: period === "all" ? undefined : period,
   });
 
-  const stats = useMemo(() => {
-    const total = objectives.length;
-    const avg = total ? objectives.reduce((s, o) => s + Number(o.progress), 0) / total : 0;
-    const completed = objectives.filter((o) => o.status === "completed").length;
-    const atRisk = objectives.filter((o) => o.status === "at_risk").length;
-    return { total, avg: Math.round(avg), completed, atRisk };
-  }, [objectives]);
+  // KPIs vêm agregados do banco (RPC `get_okr_metrics`) — não são derivados da
+  // lista carregada, evitando divergência quando a lista é truncada/paginada.
+  const stats = useMemo(
+    () => ({
+      total: metrics.total,
+      avg: Math.round(metrics.avgProgress),
+      completed: metrics.completed,
+      atRisk: metrics.atRisk,
+    }),
+    [metrics],
+  );
+
 
   const groupedByStatus = useMemo(() => {
     const groups: Record<string, typeof objectives> = {

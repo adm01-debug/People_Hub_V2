@@ -30,7 +30,47 @@ export const objectiveKeys = {
   list: (userId: string | undefined, filters: ObjectivesFilters | undefined) =>
     [...objectiveKeys.all, "list", userId ?? "anon", filters?.scope ?? "all", filters?.period ?? "all"] as const,
   periods: () => [...objectiveKeys.all, "periods"] as const,
+  metrics: (filters: ObjectivesFilters | undefined) =>
+    [...objectiveKeys.all, "metrics", filters?.scope ?? "all", filters?.period ?? "all"] as const,
 };
+
+/** Métricas agregadas em SQL — nunca derivadas de uma lista paginada/filtrada. */
+export interface OkrMetrics {
+  total: number;
+  avgProgress: number;
+  completed: number;
+  atRisk: number;
+  notStarted: number;
+  inProgress: number;
+}
+
+const EMPTY_METRICS: OkrMetrics = {
+  total: 0,
+  avgProgress: 0,
+  completed: 0,
+  atRisk: 0,
+  notStarted: 0,
+  inProgress: 0,
+};
+
+async function fetchOkrMetrics(filters: ObjectivesFilters | undefined): Promise<OkrMetrics> {
+  const res = await supabase.rpc("get_okr_metrics", {
+    _period: filters?.period ?? undefined,
+    _scope: filters?.scope ?? "all",
+  });
+  if (res?.error) throw res.error;
+  const row = Array.isArray(res?.data) ? res.data[0] : null;
+  if (!row) return EMPTY_METRICS;
+  return {
+    total: Number(row.total ?? 0),
+    avgProgress: Number(row.avg_progress ?? 0),
+    completed: Number(row.completed ?? 0),
+    atRisk: Number(row.at_risk ?? 0),
+    notStarted: Number(row.not_started ?? 0),
+    inProgress: Number(row.in_progress ?? 0),
+  };
+}
+
 
 /**
  * Linha crua vinda do PostgREST. O join `owner:profiles!...` retorna objeto
@@ -98,12 +138,14 @@ async function fetchObjectives(
   return (data as RawObjectiveRow[] | null)?.map(mapObjective) ?? [];
 }
 
+/** Períodos distintos vêm agregados do banco (antes: SELECT de todas as linhas). */
 async function fetchPeriods(): Promise<string[]> {
-  const { data, error } = await supabase.from("objectives").select("period");
-  if (error) throw error;
-  const uniq = Array.from(new Set((data ?? []).map((p) => p.period).filter(Boolean)));
-  return uniq.sort().reverse();
+  const res = await supabase.rpc("get_okr_periods");
+  if (res?.error) throw res.error;
+  const rows = Array.isArray(res?.data) ? res.data : [];
+  return rows.map((r) => r.period).filter(Boolean);
 }
+
 
 export function useObjectivesList(filters?: ObjectivesFilters) {
   const { user } = useAuth();
@@ -122,6 +164,14 @@ export function useObjectivesList(filters?: ObjectivesFilters) {
     enabled: !!user,
     staleTime: 5 * 60_000,
   });
+
+  const metricsQuery = useQuery({
+    queryKey: objectiveKeys.metrics(filters),
+    queryFn: () => fetchOkrMetrics(filters),
+    enabled: !!user,
+    staleTime: 30_000,
+  });
+
 
   // Toast em falha — TanStack não faz isso sozinho.
   useEffect(() => {
@@ -154,7 +204,10 @@ export function useObjectivesList(filters?: ObjectivesFilters) {
   return {
     objectives: listQuery.data ?? [],
     periods: periodsQuery.data ?? [],
+    metrics: metricsQuery.data ?? EMPTY_METRICS,
+    metricsLoading: metricsQuery.isPending,
     loading: listQuery.isPending,
     refetch: () => qc.invalidateQueries({ queryKey: objectiveKeys.all }),
+
   };
 }

@@ -7080,6 +7080,23 @@ export type Database = {
           out_user_id: string
         }[]
       }
+      get_okr_metrics: {
+        Args: { _period?: string; _scope?: string }
+        Returns: {
+          at_risk: number
+          avg_progress: number
+          completed: number
+          in_progress: number
+          not_started: number
+          total: number
+        }[]
+      }
+      get_okr_periods: {
+        Args: never
+        Returns: {
+          period: string
+        }[]
+      }
       get_people_analytics: { Args: { p_days?: number }; Returns: Json }
       get_rate_limit_hit_types: { Args: never; Returns: string[] }
       get_rate_limit_hits: {
