@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { ActiveCycleBanner } from "./avaliacao/ActiveCycleBanner";
 import { AnalyticsTab } from "./avaliacao/AnalyticsTab";
 import { CyclesTab } from "./avaliacao/CyclesTab";
+import { NineBoxTab } from "./avaliacao/NineBoxTab";
 import { ReceivedTab } from "./avaliacao/ReceivedTab";
 import { StatsGrid } from "./avaliacao/StatsGrid";
 import { TodoTab } from "./avaliacao/TodoTab";
@@ -68,6 +69,7 @@ export default function Avaliacao() {
             <TabsTrigger value="todo">Para avaliar ({myToDo.length})</TabsTrigger>
             <TabsTrigger value="received">Recebidas ({myReceived.length})</TabsTrigger>
             <TabsTrigger value="cycles">Ciclos</TabsTrigger>
+            <TabsTrigger value="ninebox">Nine Box</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
@@ -93,6 +95,12 @@ export default function Avaliacao() {
               bulkCreateEvaluations={bulkCreateEvaluations}
             />
           </TabsContent>
+
+          <TabsContent value="ninebox" className="space-y-3">
+            <NineBoxTab cycles={cycles} loading={loading} />
+          </TabsContent>
+
+
 
           <TabsContent value="analytics" className="space-y-6">
             <AnalyticsTab
