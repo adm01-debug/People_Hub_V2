@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { createRealtimeChannel } from "@/lib/realtime";
+import { asArray } from "@/lib/rpc";
 import type { PDIAction, PDIPlan } from "./pdi.types";
 
 export type { PDIAction, PDIPlan };
