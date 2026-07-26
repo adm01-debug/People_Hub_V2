@@ -17,7 +17,8 @@ import {
   ExternalLink,
   Clock4,
   UserCircle,
-  CalendarX
+  CalendarX,
+  Crown
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
