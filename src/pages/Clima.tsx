@@ -16,6 +16,7 @@ import {
   ClimaMetricCard,
   SurveysTab,
   DimensionsTab,
+  HeatmapTab,
 } from "@/components/clima";
 
 /**
