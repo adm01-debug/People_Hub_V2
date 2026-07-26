@@ -204,7 +204,10 @@ export function useObjectivesList(filters?: ObjectivesFilters) {
   return {
     objectives: listQuery.data ?? [],
     periods: periodsQuery.data ?? [],
+    metrics: metricsQuery.data ?? EMPTY_METRICS,
+    metricsLoading: metricsQuery.isPending,
     loading: listQuery.isPending,
     refetch: () => qc.invalidateQueries({ queryKey: objectiveKeys.all }),
+
   };
 }
