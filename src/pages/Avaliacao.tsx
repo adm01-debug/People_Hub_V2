@@ -6,6 +6,7 @@ import { useEvaluationMutations } from "@/hooks/useEvaluationMutations";
 import { useAuth } from "@/hooks/useAuth";
 import { ActiveCycleBanner } from "./avaliacao/ActiveCycleBanner";
 import { AnalyticsTab } from "./avaliacao/AnalyticsTab";
+import { CalibrationTab } from "./avaliacao/CalibrationTab";
 import { CyclesTab } from "./avaliacao/CyclesTab";
 import { NineBoxTab } from "./avaliacao/NineBoxTab";
 import { ReceivedTab } from "./avaliacao/ReceivedTab";
