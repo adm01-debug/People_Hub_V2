@@ -728,23 +728,81 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          is_active: boolean
           name: string
+          position: number
         }
         Insert: {
           category?: string | null
           created_at?: string
           description?: string | null
           id?: string
+          is_active?: boolean
           name: string
+          position?: number
         }
         Update: {
           category?: string | null
           created_at?: string
           description?: string | null
           id?: string
+          is_active?: boolean
           name?: string
+          position?: number
         }
         Relationships: []
+      }
+      cycle_competencies: {
+        Row: {
+          competency_id: string
+          created_at: string
+          cycle_id: string
+          id: string
+          position: number
+          updated_at: string
+          weight: number
+        }
+        Insert: {
+          competency_id: string
+          created_at?: string
+          cycle_id: string
+          id?: string
+          position?: number
+          updated_at?: string
+          weight?: number
+        }
+        Update: {
+          competency_id?: string
+          created_at?: string
+          cycle_id?: string
+          id?: string
+          position?: number
+          updated_at?: string
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cycle_competencies_competency_id_fkey"
+            columns: ["competency_id"]
+            isOneToOne: false
+            referencedRelation: "competencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cycle_competencies_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "evaluation_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cycle_competencies_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "v_avaliacoes_por_ciclo"
+            referencedColumns: ["cycle_id"]
+          },
+        ]
       }
       departments: {
         Row: {
@@ -1749,37 +1807,70 @@ export type Database = {
       }
       evaluation_cycles: {
         Row: {
+          anonymous_peer: boolean
+          anonymous_subordinate: boolean
           created_at: string
           created_by: string | null
+          cycle_kind: string
           description: string | null
           end_date: string
           id: string
+          max_peers: number
           name: string
+          scale_max: number
+          scale_min: number
           start_date: string
           status: Database["public"]["Enums"]["cycle_status"]
+          submission_deadline: string | null
           updated_at: string
+          weight_manager: number
+          weight_peer: number
+          weight_self: number
+          weight_subordinate: number
         }
         Insert: {
+          anonymous_peer?: boolean
+          anonymous_subordinate?: boolean
           created_at?: string
           created_by?: string | null
+          cycle_kind?: string
           description?: string | null
           end_date: string
           id?: string
+          max_peers?: number
           name: string
+          scale_max?: number
+          scale_min?: number
           start_date: string
           status?: Database["public"]["Enums"]["cycle_status"]
+          submission_deadline?: string | null
           updated_at?: string
+          weight_manager?: number
+          weight_peer?: number
+          weight_self?: number
+          weight_subordinate?: number
         }
         Update: {
+          anonymous_peer?: boolean
+          anonymous_subordinate?: boolean
           created_at?: string
           created_by?: string | null
+          cycle_kind?: string
           description?: string | null
           end_date?: string
           id?: string
+          max_peers?: number
           name?: string
+          scale_max?: number
+          scale_min?: number
           start_date?: string
           status?: Database["public"]["Enums"]["cycle_status"]
+          submission_deadline?: string | null
           updated_at?: string
+          weight_manager?: number
+          weight_peer?: number
+          weight_self?: number
+          weight_subordinate?: number
         }
         Relationships: [
           {
@@ -1862,6 +1953,7 @@ export type Database = {
           evaluee_id: string
           general_comment: string | null
           id: string
+          is_anonymous: boolean
           overall_score: number | null
           status: Database["public"]["Enums"]["evaluation_status"]
           submitted_at: string | null
@@ -1876,6 +1968,7 @@ export type Database = {
           evaluee_id: string
           general_comment?: string | null
           id?: string
+          is_anonymous?: boolean
           overall_score?: number | null
           status?: Database["public"]["Enums"]["evaluation_status"]
           submitted_at?: string | null
@@ -1890,6 +1983,7 @@ export type Database = {
           evaluee_id?: string
           general_comment?: string | null
           id?: string
+          is_anonymous?: boolean
           overall_score?: number | null
           status?: Database["public"]["Enums"]["evaluation_status"]
           submitted_at?: string | null
@@ -5889,6 +5983,13 @@ export type Database = {
           out_triggered_by: string
         }[]
       }
+      generate_cycle_assignments: {
+        Args: { _cycle_id: string }
+        Returns: {
+          out_created: number
+          out_skipped: number
+        }[]
+      }
       get_cleanup_explain_log: {
         Args: { _limit?: number }
         Returns: {
@@ -6053,6 +6154,17 @@ export type Database = {
           shift_id: string
           start_time: string
           tolerance_minutes: number
+        }[]
+      }
+      get_cycle_progress: {
+        Args: { _cycle_id: string }
+        Returns: {
+          out_completion_pct: number
+          out_in_progress: number
+          out_pending: number
+          out_submitted: number
+          out_total: number
+          out_type: string
         }[]
       }
       get_db_connections_stats: {
@@ -6228,6 +6340,20 @@ export type Database = {
         }[]
       }
       get_user_email: { Args: { _user_id: string }; Returns: string }
+      get_weighted_scores: {
+        Args: { _cycle_id: string }
+        Returns: {
+          out_department: string
+          out_evaluations_submitted: number
+          out_evaluee_id: string
+          out_evaluee_name: string
+          out_final_score: number
+          out_score_manager: number
+          out_score_peer: number
+          out_score_self: number
+          out_score_subordinate: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
