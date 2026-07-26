@@ -348,6 +348,166 @@ export type Database = {
           },
         ]
       }
+      calibration_items: {
+        Row: {
+          calibrated_perf_box: number | null
+          calibrated_pot_box: number | null
+          calibrated_score: number | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          evaluee_id: string
+          id: string
+          original_perf_box: number | null
+          original_pot_box: number | null
+          original_score: number | null
+          rationale: string | null
+          session_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          calibrated_perf_box?: number | null
+          calibrated_pot_box?: number | null
+          calibrated_score?: number | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          evaluee_id: string
+          id?: string
+          original_perf_box?: number | null
+          original_pot_box?: number | null
+          original_score?: number | null
+          rationale?: string | null
+          session_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          calibrated_perf_box?: number | null
+          calibrated_pot_box?: number | null
+          calibrated_score?: number | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          evaluee_id?: string
+          id?: string
+          original_perf_box?: number | null
+          original_pot_box?: number | null
+          original_score?: number | null
+          rationale?: string | null
+          session_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calibration_items_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "calibration_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calibration_participants: {
+        Row: {
+          created_at: string
+          id: string
+          role: string
+          session_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: string
+          session_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: string
+          session_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calibration_participants_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "calibration_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      calibration_sessions: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          created_by: string | null
+          cycle_id: string
+          department: string | null
+          description: string | null
+          facilitator_id: string
+          id: string
+          name: string
+          notes: string | null
+          scheduled_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          cycle_id: string
+          department?: string | null
+          description?: string | null
+          facilitator_id: string
+          id?: string
+          name: string
+          notes?: string | null
+          scheduled_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          cycle_id?: string
+          department?: string | null
+          description?: string | null
+          facilitator_id?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          scheduled_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calibration_sessions_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "evaluation_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "calibration_sessions_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "v_avaliacoes_por_ciclo"
+            referencedColumns: ["cycle_id"]
+          },
+        ]
+      }
       candidate_applications: {
         Row: {
           applied_at: string
@@ -6493,6 +6653,14 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_calibration_participant: {
+        Args: { _session_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_calibration_session_closed: {
+        Args: { _session_id: string }
         Returns: boolean
       }
       is_manager_of: {
