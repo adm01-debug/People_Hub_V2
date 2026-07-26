@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
 export type AbsenceType = "ferias" | "atestado" | "licenca" | "folga" | "home_office" | "outro";
@@ -50,58 +51,83 @@ export function enumerateDates(startISO: string, endISO: string): string[] {
  * Retorna também `approvedDates` — set de datas cobertas por ausências
  * aprovadas — para descontar meta do banco de horas.
  */
+/** Chaves de cache do módulo de ausências. */
+export const absenceKeys = {
+  all: ["absences"] as const,
+  byUser: (userId: string) => [...absenceKeys.all, "user", userId] as const,
+  manager: (status: string) => [...absenceKeys.all, "manager", status] as const,
+};
+
+function mapAbsenceRow(r: {
+  id: string;
+  user_id: string;
+  type: string;
+  start_date: string;
+  end_date: string;
+  reason: string | null;
+  status: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  notes: string | null;
+  created_at: string;
+}): Absence {
+  return {
+    id: r.id,
+    userId: r.user_id,
+    type: r.type as AbsenceType,
+    startDate: r.start_date,
+    endDate: r.end_date,
+    reason: r.reason,
+    status: r.status as AbsenceStatus,
+    reviewedBy: r.reviewed_by,
+    reviewedAt: r.reviewed_at,
+    notes: r.notes,
+    createdAt: r.created_at,
+  };
+}
+
+/**
+ * Carrega ausências do usuário. Usa TanStack Query para deduplicar: cinco
+ * componentes do módulo de Ponto consomem este hook simultaneamente e antes
+ * disparavam cinco requisições idênticas por render.
+ */
 export function useAbsences(userId: string | null | undefined) {
-  const [absences, setAbsences] = useState<Absence[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [reloadKey, setReloadKey] = useState(0);
+  const qc = useQueryClient();
 
-  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
-
-  useEffect(() => {
-    if (!userId) {
-      setAbsences([]);
-      setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      const { data } = await supabase
+  const query = useQuery({
+    queryKey: absenceKeys.byUser(userId ?? "anon"),
+    enabled: !!userId,
+    staleTime: 60_000,
+    queryFn: async (): Promise<Absence[]> => {
+      const { data, error } = await supabase
         .from("absences")
         .select("*")
         .eq("user_id", userId!)
         .order("start_date", { ascending: false });
-      if (cancelled) return;
-      setAbsences(
-        (data ?? []).map((r) => ({
-          id: r.id,
-          userId: r.user_id,
-          type: r.type as AbsenceType,
-          startDate: r.start_date,
-          endDate: r.end_date,
-          reason: r.reason,
-          status: r.status as AbsenceStatus,
-          reviewedBy: r.reviewed_by,
-          reviewedAt: r.reviewed_at,
-          notes: r.notes,
-          createdAt: r.created_at,
-        })),
-      );
-      setLoading(false);
+      if (error) throw error;
+      return (data ?? []).map(mapAbsenceRow);
+    },
+  });
+
+  const absences = useMemo(() => query.data ?? [], [query.data]);
+
+  const approvedDates = useMemo(() => {
+    const set = new Set<string>();
+    for (const a of absences) {
+      if (a.status !== "aprovada") continue;
+      for (const d of enumerateDates(a.startDate, a.endDate)) set.add(d);
     }
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [userId, reloadKey]);
+    return set;
+  }, [absences]);
 
-  const approvedDates = new Set<string>();
-  for (const a of absences) {
-    if (a.status !== "aprovada") continue;
-    for (const d of enumerateDates(a.startDate, a.endDate)) approvedDates.add(d);
-  }
+  const reload = useMemo(
+    () => () => {
+      qc.invalidateQueries({ queryKey: absenceKeys.all });
+    },
+    [qc],
+  );
 
-  return { absences, approvedDates, loading, reload };
+  return { absences, approvedDates, loading: !!userId && query.isPending, reload };
 }
 
 export async function requestAbsence(input: {
