@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
-import { useFeedbacksList, type FeedbackWithRelations } from "@/hooks/useFeedbacks";
+import { useFeedbacksList, useFeedbackMetrics, type FeedbackWithRelations } from "@/hooks/useFeedbacks";
 import { useAuth } from "@/hooks/useAuth";
 import { useHighlightFromQuery } from "@/hooks/useHighlightFromQuery";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
