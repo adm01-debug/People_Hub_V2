@@ -56,6 +56,26 @@ const EMPTY_METRICS: TrainingsMetrics = {
   completions_by_month: [],
 };
 
+/**
+ * A RPC devolve JSONB — o cast direto para `TrainingsMetrics` é uma promessa
+ * que o runtime não garante (payload parcial, RPC ausente no ambiente de teste,
+ * erro silencioso ⇒ `null`). Normalizamos campo a campo para que nenhum consumidor
+ * possa esbarrar em `undefined.map(...)` durante o render.
+ */
+function normalizeMetrics(raw: unknown): TrainingsMetrics {
+  if (!raw || typeof raw !== "object") return EMPTY_METRICS;
+  const m = raw as Partial<TrainingsMetrics>;
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return {
+    total_enrollments: num(m.total_enrollments),
+    unique_learners: num(m.unique_learners),
+    completed_total: num(m.completed_total),
+    active_total: num(m.active_total),
+    per_training: Array.isArray(m.per_training) ? m.per_training : [],
+    completions_by_month: Array.isArray(m.completions_by_month) ? m.completions_by_month : [],
+  };
+}
+
 export interface TrainingWithEnrollment extends Training {
   enrollment?: Enrollment;
   enrolled_count?: number;
@@ -109,7 +129,7 @@ async function fetchAll(userId: string) {
     cache.state = {
       trainings: (tr ?? []) as Training[],
       myEnrollments: (myEnr ?? []) as Enrollment[],
-      metrics: (metricsData as unknown as TrainingsMetrics | null) ?? EMPTY_METRICS,
+      metrics: normalizeMetrics(metricsData),
       myReviews: (myRev ?? []) as TrainingReview[],
       loading: false,
     };
