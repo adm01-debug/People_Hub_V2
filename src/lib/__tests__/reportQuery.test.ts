@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  resolveSort,
   resolveViewName,
   sanitizeSearchTerm,
   buildSearchOr,
@@ -72,5 +73,28 @@ describe("pickTextColumns", () => {
 
   it("retorna vazio sem amostra", () => {
     expect(pickTextColumns(undefined)).toEqual([]);
+  });
+});
+
+describe("resolveSort", () => {
+  it("retorna null quando não há coluna", () => {
+    expect(resolveSort(null, ["a"])).toBeNull();
+    expect(resolveSort({ column: "", ascending: true }, ["a"])).toBeNull();
+  });
+
+  it("rejeita identificadores inválidos", () => {
+    expect(resolveSort({ column: "a;drop", ascending: true }, [])).toBeNull();
+    expect(resolveSort({ column: "1col", ascending: true }, [])).toBeNull();
+  });
+
+  it("rejeita coluna inexistente na view", () => {
+    expect(resolveSort({ column: "nome", ascending: true }, ["id", "total"])).toBeNull();
+  });
+
+  it("aceita coluna válida e normaliza a direção", () => {
+    expect(resolveSort({ column: "nome", ascending: false }, ["nome"])).toEqual({
+      column: "nome",
+      ascending: false,
+    });
   });
 });
