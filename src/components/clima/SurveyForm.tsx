@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { NativeSelect } from "@/components/ui/native-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
@@ -20,6 +21,8 @@ const surveyFormSchema = z.object({
   start_date: z.date({ required_error: "Data de início é obrigatória" }),
   end_date: z.date({ required_error: "Data de término é obrigatória" }),
   is_anonymous: z.boolean().default(true),
+  survey_kind: z.enum(["full", "pulse"]).default("full"),
+  recurrence: z.enum(["none", "weekly", "biweekly", "monthly"]).default("none"),
 }).refine((data) => data.end_date >= data.start_date, {
   message: "A data de término deve ser igual ou posterior ao início.",
   path: ["end_date"],
@@ -34,6 +37,8 @@ interface SurveySeed {
   start_date: string;
   end_date: string;
   is_anonymous: boolean;
+  survey_kind?: string | null;
+  recurrence?: string | null;
 }
 
 interface Props {
@@ -46,6 +51,8 @@ interface Props {
     start_date: string;
     end_date: string;
     is_anonymous: boolean;
+    survey_kind?: "full" | "pulse";
+    recurrence?: "none" | "weekly" | "biweekly" | "monthly";
   }) => Promise<unknown>;
   onUpdate?: (
     id: string,
@@ -55,6 +62,8 @@ interface Props {
       start_date: string;
       end_date: string;
       is_anonymous: boolean;
+      survey_kind?: "full" | "pulse";
+      recurrence?: "none" | "weekly" | "biweekly" | "monthly";
     },
   ) => Promise<unknown>;
 }
@@ -75,6 +84,8 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       start_date: new Date(), // allow-raw-date-parsing
       end_date: new Date(Date.now() + 30 * 86400000), // allow-raw-date-parsing
       is_anonymous: true,
+      survey_kind: "full",
+      recurrence: "none",
     },
   });
 
@@ -90,6 +101,10 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
         start_date: parsedStart || new Date(), // allow-raw-date-parsing
         end_date: parsedEnd || new Date(Date.now() + 30 * 86400000), // allow-raw-date-parsing
         is_anonymous: !!survey.is_anonymous,
+        survey_kind: survey.survey_kind === "pulse" ? "pulse" : "full",
+        recurrence: (["weekly", "biweekly", "monthly"].includes(survey.recurrence ?? "")
+          ? survey.recurrence
+          : "none") as SurveyFormValues["recurrence"],
       });
 
       setSeedInvalid({
@@ -111,6 +126,8 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
         start_date: new Date(), // allow-raw-date-parsing
         end_date: new Date(Date.now() + 30 * 86400000), // allow-raw-date-parsing
         is_anonymous: true,
+        survey_kind: "full",
+        recurrence: "none",
       });
       setSeedInvalid({ start: false, end: false });
     }
@@ -124,6 +141,8 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       start_date: dateToDb(values.start_date)!,
       end_date: dateToDb(values.end_date)!,
       is_anonymous: values.is_anonymous,
+      survey_kind: values.survey_kind,
+      recurrence: values.recurrence,
     };
 
     const res = isEdit && survey && onUpdate
@@ -223,6 +242,52 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
                         Data de término inválida no banco. Selecione uma nova data.
                       </p>
                     )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="survey_kind"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo de pesquisa</FormLabel>
+                    <FormControl>
+                      <NativeSelect
+                        aria-label="Tipo de pesquisa"
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        options={[
+                          { value: "full", label: "Completa" },
+                          { value: "pulse", label: "Pulse (rápida)" },
+                        ]}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="recurrence"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Recorrência</FormLabel>
+                    <FormControl>
+                      <NativeSelect
+                        aria-label="Recorrência"
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        options={[
+                          { value: "none", label: "Sem recorrência" },
+                          { value: "weekly", label: "Semanal" },
+                          { value: "biweekly", label: "Quinzenal" },
+                          { value: "monthly", label: "Mensal" },
+                        ]}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
