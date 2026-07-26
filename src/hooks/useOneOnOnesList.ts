@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createRealtimeChannel } from "@/lib/realtime";
+import { asNumber, asObject } from "@/lib/rpc";
 import type {
   OneOnOne,
   ProfileLite,
