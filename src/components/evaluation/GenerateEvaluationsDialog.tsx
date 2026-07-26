@@ -12,6 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Search, ClipboardCheck, Loader2, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCycleConfig } from "@/hooks/useCycleConfig";
 import { toast } from "sonner";
 
 interface Profile {
