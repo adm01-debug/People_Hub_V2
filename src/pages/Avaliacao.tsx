@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { ActiveCycleBanner } from "./avaliacao/ActiveCycleBanner";
 import { AnalyticsTab } from "./avaliacao/AnalyticsTab";
 import { CyclesTab } from "./avaliacao/CyclesTab";
+import { NineBoxTab } from "./avaliacao/NineBoxTab";
 import { ReceivedTab } from "./avaliacao/ReceivedTab";
 import { StatsGrid } from "./avaliacao/StatsGrid";
 import { TodoTab } from "./avaliacao/TodoTab";
