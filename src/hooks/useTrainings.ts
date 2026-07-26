@@ -14,6 +14,21 @@ export type TrainingType = Database["public"]["Enums"]["training_type"];
 export type EnrollmentStatus = Database["public"]["Enums"]["enrollment_status"];
 export type TrainingReview = Database["public"]["Tables"]["training_reviews"]["Row"];
 
+/**
+ * Projeção mínima usada para métricas organizacionais.
+ *
+ * A consulta de matrículas de TODA a organização cresce linearmente com o
+ * headcount; trazer `select("*")` transferia colunas irrelevantes para os
+ * agregados (ex.: `certificate_url`, `notify_before_days`). Restringimos às
+ * cinco colunas efetivamente consumidas por contagens e séries temporais.
+ */
+export type EnrollmentSummary = Pick<
+  Enrollment,
+  "id" | "training_id" | "user_id" | "status" | "completed_at"
+>;
+
+const ENROLLMENT_SUMMARY_COLUMNS = "id, training_id, user_id, status, completed_at";
+
 export interface TrainingWithEnrollment extends Training {
   enrollment?: Enrollment;
   enrolled_count?: number;
@@ -23,7 +38,7 @@ export interface TrainingWithEnrollment extends Training {
 interface SharedState {
   trainings: Training[];
   myEnrollments: Enrollment[];
-  allEnrollments: Enrollment[];
+  allEnrollments: EnrollmentSummary[];
   myReviews: TrainingReview[];
   loading: boolean;
 }
