@@ -84,6 +84,15 @@ export function GenerateEvaluationsDialog({
   };
 
   const handleGenerate = async () => {
+    // Modo automático: delega ao banco a montagem da matriz de avaliadores
+    // conforme o tipo do ciclo (90/180/360), ignorando a seleção manual.
+    if (type === "auto") {
+      setSubmitting(true);
+      const res = await generateAssignments();
+      setSubmitting(false);
+      if (res) onOpenChange(false);
+      return;
+    }
     if (selectedIds.size === 0) return;
     setSubmitting(true);
 
