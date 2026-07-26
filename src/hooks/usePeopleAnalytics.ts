@@ -115,7 +115,7 @@ export function usePeopleAnalytics(periodDays = 90) {
       setError(rpcError.message);
       setData(null);
     } else {
-      setData((raw as unknown as PeopleAnalytics) ?? null);
+      setData(normalizeAnalytics(raw));
     }
     setLoading(false);
   }, [allowed, periodDays]);
