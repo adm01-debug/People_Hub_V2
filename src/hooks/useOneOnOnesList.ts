@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -26,7 +26,54 @@ export const oneOnOneKeys = {
   list: (userId: string | undefined) => [...oneOnOneKeys.all, "list", userId ?? "anon"] as const,
   reports: (userId: string | undefined) =>
     [...oneOnOneKeys.all, "direct-reports", userId ?? "anon"] as const,
+  metrics: (userId: string | undefined) =>
+    [...oneOnOneKeys.all, "metrics", userId ?? "anon"] as const,
 };
+
+/** Contrato de retorno da RPC `get_one_on_one_metrics` (agregação server-side). */
+export interface OneOnOneMetrics {
+  scheduled: number;
+  overdue: number;
+  completedThisMonth: number;
+  completedTotal: number;
+  cancelledTotal: number;
+  total: number;
+  pendingActions: number;
+  reportsCount: number;
+}
+
+const EMPTY_METRICS: OneOnOneMetrics = {
+  scheduled: 0,
+  overdue: 0,
+  completedThisMonth: 0,
+  completedTotal: 0,
+  cancelledTotal: 0,
+  total: 0,
+  pendingActions: 0,
+  reportsCount: 0,
+};
+
+function toNumber(value: unknown): number {
+  const n = typeof value === "number" ? value : Number(value ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+async function fetchMetrics(): Promise<OneOnOneMetrics> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const res = await (supabase as any).rpc("get_one_on_one_metrics");
+  if (res?.error) throw res.error;
+  const raw = (res?.data ?? {}) as Record<string, unknown>;
+  return {
+    scheduled: toNumber(raw.scheduled),
+    overdue: toNumber(raw.overdue),
+    completedThisMonth: toNumber(raw.completedThisMonth),
+    completedTotal: toNumber(raw.completedTotal),
+    cancelledTotal: toNumber(raw.cancelledTotal),
+    total: toNumber(raw.total),
+    pendingActions: toNumber(raw.pendingActions),
+    reportsCount: toNumber(raw.reportsCount),
+  };
+}
 
 type ProfileJoin = ProfileLite | ProfileLite[] | null;
 
@@ -113,15 +160,23 @@ export function useOneOnOnesList() {
     staleTime: 5 * 60_000,
   });
 
+  // KPIs agregados no banco (evita contar sobre a lista paginada/filtrada por RLS).
+  const metricsQuery = useQuery({
+    queryKey: oneOnOneKeys.metrics(user?.id),
+    queryFn: fetchMetrics,
+    enabled: !!user,
+    staleTime: 30_000,
+  });
+
   // Erro → toast (uma vez por transição de error). Sonner deduplica strings.
   useEffect(() => {
-    const err = meetingsQuery.error ?? reportsQuery.error;
+    const err = meetingsQuery.error ?? reportsQuery.error ?? metricsQuery.error;
     if (err) {
       toast.error("Erro ao carregar 1:1s", {
         description: err instanceof Error ? err.message : "Erro desconhecido",
       });
     }
-  }, [meetingsQuery.error, reportsQuery.error]);
+  }, [meetingsQuery.error, reportsQuery.error, metricsQuery.error]);
 
   // Realtime → invalida a raiz (lista + reports quando manager_id muda).
   useEffect(() => {
@@ -139,32 +194,14 @@ export function useOneOnOnesList() {
 
   const meetings = meetingsQuery.data ?? [];
   const directReports = reportsQuery.data ?? [];
-
-  const stats = useMemo(() => {
-    const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const scheduled = meetings.filter(
-      (m) => m.status === "scheduled" && new Date(m.scheduled_at) >= now,
-    ).length;
-    const completedThisMonth = meetings.filter(
-      (m) => m.status === "completed" && new Date(m.scheduled_at) >= startOfMonth,
-    ).length;
-    const overdue = meetings.filter(
-      (m) => m.status === "scheduled" && new Date(m.scheduled_at) < now,
-    ).length;
-    return {
-      scheduled,
-      completedThisMonth,
-      overdue,
-      reportsCount: directReports.length,
-    };
-  }, [meetings, directReports]);
+  const stats = metricsQuery.data ?? EMPTY_METRICS;
 
   return {
     meetings,
     directReports,
     loading: meetingsQuery.isPending || reportsQuery.isPending,
     stats,
+    metricsLoading: metricsQuery.isPending,
     reload: () => qc.invalidateQueries({ queryKey: oneOnOneKeys.all }),
   };
 }

@@ -7097,6 +7097,7 @@ export type Database = {
           period: string
         }[]
       }
+      get_one_on_one_metrics: { Args: never; Returns: Json }
       get_people_analytics: { Args: { p_days?: number }; Returns: Json }
       get_rate_limit_hit_types: { Args: never; Returns: string[] }
       get_rate_limit_hits: {
