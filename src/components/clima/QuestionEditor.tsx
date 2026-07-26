@@ -64,6 +64,7 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
       type,
       position: surveyQuestions.length,
       options: isMC ? cleanOptions : null,
+      dimension: dimension.trim() || null,
     });
     setText("");
     setOptions(["", ""]);
@@ -95,7 +96,12 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
               <span className="text-xs text-muted-foreground mt-1">{i + 1}.</span>
               <div className="flex-1">
                 <p className="text-sm font-medium">{q.text}</p>
-                <Badge variant="outline" className="mt-1 text-xs">{TYPE_LABEL[q.type]}</Badge>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  <Badge variant="outline" className="text-xs">{TYPE_LABEL[q.type]}</Badge>
+                  {q.dimension && (
+                    <Badge variant="secondary" className="text-xs">{q.dimension}</Badge>
+                  )}
+                </div>
               </div>
               <Button variant="ghost" size="icon" onClick={() => onRemove(q.id)} aria-label={`Remover pergunta ${i + 1}`}>
                 <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
@@ -108,6 +114,21 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
           <div className="space-y-2">
             <Label htmlFor="question-text">Nova pergunta</Label>
             <Input id="question-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: Você se sente reconhecido pelo seu trabalho?" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="question-dimension">Dimensão (opcional)</Label>
+            <Input
+              id="question-dimension"
+              list="clima-dimension-suggestions"
+              value={dimension}
+              onChange={(e) => setDimension(e.target.value)}
+              placeholder="Ex.: Liderança, Carreira, Reconhecimento"
+            />
+            <datalist id="clima-dimension-suggestions">
+              {knownDimensions.map((d) => (
+                <option key={d} value={d} />
+              ))}
+            </datalist>
           </div>
           <div className="flex gap-2">
             <NativeSelect
