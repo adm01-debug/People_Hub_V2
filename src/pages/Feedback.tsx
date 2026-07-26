@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AppLayout } from "@/components/layout";
-import { useFeedbacksList, type FeedbackWithRelations } from "@/hooks/useFeedbacks";
+import { useFeedbacksList, useFeedbackMetrics, type FeedbackWithRelations } from "@/hooks/useFeedbacks";
 import { useAuth } from "@/hooks/useAuth";
 import { useHighlightFromQuery } from "@/hooks/useHighlightFromQuery";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
@@ -117,20 +117,10 @@ export function Feedback() {
     [allFeedbacks, user]
   );
 
-  const stats = useMemo(() => {
-    const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
-    const thisMonth = allFeedbacks.filter((f) => new Date(f.created_at).getTime() >= monthAgo);
-    const sentByMe = allFeedbacks.filter((f) => f.from_id === user?.id);
-    const receivedByMe = allFeedbacks.filter((f) => f.to_id === user?.id);
-    const praises = thisMonth.filter((f) => f.type === "praise").length;
-    const praisePct = thisMonth.length ? Math.round((praises / thisMonth.length) * 100) : 0;
-    return {
-      monthCount: thisMonth.length,
-      sent: sentByMe.length,
-      received: receivedByMe.length,
-      praisePct,
-    };
-  }, [allFeedbacks, user]);
+  // KPIs vêm agregados do banco (RPC) — o cálculo local via lista paginada
+  // subestimava os totais por causa dos filtros de RLS.
+  const { metrics: stats } = useFeedbackMetrics();
+
 
   return (
     <AppLayout>
