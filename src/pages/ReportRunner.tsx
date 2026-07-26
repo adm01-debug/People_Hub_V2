@@ -11,7 +11,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { ArrowLeft, Download, RefreshCw, Search } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
-import { asArray } from "@/lib/rpc";
+import { useDebounce } from "@/hooks/useDebounce";
+import {
+  REPORT_EXPORT_MAX_ROWS,
+  fetchReportExport,
+  fetchReportPage,
+  fetchReportSample,
+  pickTextColumns,
+  resolveViewName,
+} from "@/lib/reportQuery";
 
 interface Column { key: string; label: string }
 interface ReportDefinition {
@@ -35,16 +43,6 @@ function toCSV(rows: Record<string, unknown>[], cols: Column[]): string {
   return `${header}\n${body}`;
 }
 
-/**
- * Allowlist de identificadores de fonte de dados.
- *
- * `query_view` vem do banco (`report_definitions`) e é interpolado num
- * `.from()` dinâmico. Restringir ao prefixo `v_` garante que apenas views
- * analíticas — nunca tabelas operacionais — sejam legíveis por esta tela,
- * mesmo que uma definição de relatório seja adulterada.
- */
-const SAFE_VIEW_RE = /^v_[a-z0-9_]{1,60}$/;
-
 export default function ReportRunner() {
   const { code } = useParams<{ code: string }>();
 
@@ -52,6 +50,7 @@ export default function ReportRunner() {
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(1);
+  const debouncedSearch = useDebounce(search, 350);
 
   const { data: def, isLoading: loadingDef } = useQuery({
     queryKey: ["report_def", code],
@@ -67,34 +66,35 @@ export default function ReportRunner() {
     enabled: !!code,
   });
 
-  const viewName = useMemo(() => {
-    if (!def?.query_view) return "";
-    const bare = def.query_view.includes(".")
-      ? def.query_view.split(".").pop()!
-      : def.query_view;
-    return SAFE_VIEW_RE.test(bare) ? bare : "";
-  }, [def]);
-
+  const viewName = useMemo(() => resolveViewName(def?.query_view), [def]);
   const viewRejected = !!def?.query_view && !viewName;
 
-  const { data: rows = [], isFetching, refetch } = useQuery({
-    queryKey: ["report_rows", viewName],
-    queryFn: async () => {
-      // View dinâmica validada pela allowlist acima; o client não tem tipo
-      // estático para nomes computados, daí o cast pontual e explícito.
-      const client = supabase as unknown as {
-        from: (v: string) => {
-          select: (c: string) => {
-            limit: (n: number) => Promise<{ data: unknown; error: { message: string } | null }>;
-          };
-        };
-      };
-      const { data, error } = await client.from(viewName).select("*").limit(1000);
-      if (error) throw error;
-      return asArray<Record<string, unknown>>(data);
-    },
+  // Amostra de uma linha: define as colunas quando não há `columns_config` e
+  // identifica quais delas aceitam `ilike` na busca server-side.
+  const { data: sample } = useQuery({
+    queryKey: ["report_sample", viewName],
+    queryFn: () => fetchReportSample(viewName),
     enabled: !!viewName,
+    staleTime: 5 * 60 * 1000,
   });
+
+  const textColumns = useMemo(() => pickTextColumns(sample), [sample]);
+
+  const {
+    data: pageData,
+    isFetching,
+    refetch,
+  } = useQuery({
+    queryKey: ["report_rows", viewName, page, pageSize, debouncedSearch, textColumns.join(",")],
+    queryFn: () =>
+      fetchReportPage({ view: viewName, page, pageSize, search: debouncedSearch, textColumns }),
+    enabled: !!viewName,
+    placeholderData: (prev) => prev,
+    staleTime: 30 * 1000,
+  });
+
+  const rows = pageData?.rows ?? [];
+  const total = pageData?.total ?? 0;
 
   const logExec = useMutation({
     mutationFn: async (row_count: number) => {
@@ -103,7 +103,7 @@ export default function ReportRunner() {
       await supabase.from("report_executions").insert({
         definition_id: def.id,
         executed_by: user.id,
-        parameters: {},
+        parameters: { search: debouncedSearch },
         row_count,
         status: "success",
       });
@@ -116,32 +116,40 @@ export default function ReportRunner() {
     () =>
       columns.length
         ? columns
-        : Object.keys(rows[0] ?? {}).map((k) => ({ key: k, label: k })),
-    [columns, rows],
+        : Object.keys(sample ?? rows[0] ?? {}).map((k) => ({ key: k, label: k })),
+    [columns, sample, rows],
   );
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter((r) =>
-      cols.some((c) => String(r[c.key] ?? "").toLowerCase().includes(q)),
-    );
-  }, [rows, search, cols]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const currentPage = Math.min(page, totalPages);
-  const paged = useMemo(
-    () => filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [filtered, currentPage, pageSize],
-  );
 
-  const handleExport = () => {
-    if (!def) return;
-    const csv = toCSV(rows, cols);
-    downloadCsv(`${def.code}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
-    logExec.mutate(rows.length);
-    toast.success("CSV exportado");
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async () => {
+    if (!def || !viewName) return;
+    setExporting(true);
+    try {
+      // Exporta o conjunto filtrado inteiro (não apenas a página visível).
+      const all = await fetchReportExport({
+        view: viewName,
+        search: debouncedSearch,
+        textColumns,
+      });
+      const csv = toCSV(all, cols);
+      downloadCsv(`${def.code}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+      logExec.mutate(all.length);
+      toast.success(
+        all.length >= REPORT_EXPORT_MAX_ROWS
+          ? `CSV exportado (limitado a ${REPORT_EXPORT_MAX_ROWS} linhas)`
+          : `CSV exportado (${all.length} linhas)`,
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Falha ao exportar CSV");
+    } finally {
+      setExporting(false);
+    }
   };
+
 
   if (loadingDef) return <div className="p-6 text-muted-foreground">Carregando definição...</div>;
   if (!def) return <div className="p-6">Relatório não encontrado.</div>;
