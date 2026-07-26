@@ -506,3 +506,80 @@ export function useClimateComments({ surveyId, search, page, pageSize }: UseClim
 
   return { comments, total, loading };
 }
+
+export interface HeatmapCell {
+  department: string;
+  dimension: string;
+  avg_score: number | null;
+  respondents: number;
+  responses: number;
+  suppressed: boolean;
+}
+
+interface HeatmapRow {
+  out_department: string;
+  out_dimension: string;
+  out_avg_score: number | string | null;
+  out_respondents: number;
+  out_responses: number;
+  out_suppressed: boolean;
+}
+
+/**
+ * Admin-only: mapa de calor por departamento x dimensão de uma pesquisa.
+ * O RPC aplica k-anonimato (mínimo 3 respondentes) — células suprimidas
+ * chegam com `avg_score = null` e `suppressed = true`.
+ */
+export function useClimateHeatmap(surveyId: string | null, minN = 3) {
+  const [cells, setCells] = useState<HeatmapCell[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!surveyId) {
+      setCells([]);
+      setError(null);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    (async () => {
+      const { data, error: rpcError } = await supabase.rpc("get_climate_heatmap", {
+        _survey_id: surveyId,
+        _min_n: minN,
+      });
+      if (cancelled) return;
+      if (rpcError) {
+        setError(rpcError.message);
+        setCells([]);
+      } else {
+        setError(null);
+        setCells(
+          ((data ?? []) as HeatmapRow[]).map((r) => ({
+            department: r.out_department,
+            dimension: r.out_dimension,
+            avg_score: r.out_avg_score === null ? null : Number(r.out_avg_score),
+            respondents: r.out_respondents ?? 0,
+            responses: r.out_responses ?? 0,
+            suppressed: !!r.out_suppressed,
+          })),
+        );
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [surveyId, minN]);
+
+  const departments = useMemo(
+    () => Array.from(new Set(cells.map((c) => c.department))).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [cells],
+  );
+  const dimensions = useMemo(
+    () => Array.from(new Set(cells.map((c) => c.dimension))).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [cells],
+  );
+
+  return { cells, departments, dimensions, loading, error };
+}
