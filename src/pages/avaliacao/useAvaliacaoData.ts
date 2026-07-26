@@ -1,7 +1,25 @@
-import { useEffect, useMemo, useState } from "react";
-import { fetchEvaluationRatings, useEvaluationsList } from "@/hooks/useEvaluationsList";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEvaluationsList } from "@/hooks/useEvaluationsList";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { daysUntil } from "./helpers";
+
+/**
+ * Radar de competências agregado no servidor (RPC `get_my_competency_radar`).
+ * Antes: N+1 sequencial — uma consulta de ratings por avaliação recebida.
+ * Agora: uma única chamada, com a média calculada em SQL e escopo garantido
+ * pela RLS (SECURITY INVOKER + filtro `evaluee_id = auth.uid()`).
+ */
+async function fetchCompetencyRadar(): Promise<{ subject: string; score: number }[]> {
+  const { data, error } = await supabase.rpc("get_my_competency_radar");
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    subject: row.competency_name,
+    score: Number(row.avg_score),
+  }));
+}
+
 
 export function useAvaliacaoData() {
   const { user } = useAuth();
