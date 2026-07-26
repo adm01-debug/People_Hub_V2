@@ -95,6 +95,12 @@ export default function Avaliacao() {
             />
           </TabsContent>
 
+          <TabsContent value="ninebox" className="space-y-3">
+            <NineBoxTab cycles={cycles} loading={loading} />
+          </TabsContent>
+
+
+
           <TabsContent value="analytics" className="space-y-6">
             <AnalyticsTab
               radarData={radarData}
