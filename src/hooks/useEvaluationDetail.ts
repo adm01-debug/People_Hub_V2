@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { createNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { asArray } from "@/lib/rpc";
 import type { Competency, EvaluationRow, Rating } from "./evaluations.types";
 
 export type { Competency, EvaluationRow, Rating };
@@ -35,9 +36,13 @@ export function useEvaluationDetail(evaluationId: string | null) {
       supabase.from("competencies").select("*").order("name"),
     ]);
 
-    setEvaluation((evalRes.data as unknown as EvaluationRow) ?? null);
-    setRatings((ratingsRes.data || []) as Rating[]);
-    setCompetencies((compsRes.data || []) as Competency[]);
+    // Fronteira banco → UI: só aceitamos um objeto real; joins podem vir nulos.
+    const evalRow = evalRes.data && typeof evalRes.data === "object" && !Array.isArray(evalRes.data)
+      ? (evalRes.data as unknown as EvaluationRow)
+      : null;
+    setEvaluation(evalRow);
+    setRatings(asArray<Rating>(ratingsRes.data));
+    setCompetencies(asArray<Competency>(compsRes.data));
     setLoading(false);
   }, [evaluationId]);
 

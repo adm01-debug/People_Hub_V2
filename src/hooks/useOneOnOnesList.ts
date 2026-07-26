@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { createRealtimeChannel } from "@/lib/realtime";
+import { asNumber, asObject } from "@/lib/rpc";
 import type {
   OneOnOne,
   ProfileLite,
@@ -53,26 +54,28 @@ const EMPTY_METRICS: OneOnOneMetrics = {
   reportsCount: 0,
 };
 
-function toNumber(value: unknown): number {
-  const n = typeof value === "number" ? value : Number(value ?? 0);
-  return Number.isFinite(n) ? n : 0;
+/**
+ * Normaliza o JSONB devolvido pela RPC. Contadores ausentes, `null`, strings ou
+ * `NaN` colapsam para 0 — a UI nunca recebe `undefined` em um KPI numérico.
+ */
+function normalizeMetrics(raw: unknown): OneOnOneMetrics {
+  const o = asObject<Record<string, unknown>>(raw);
+  return {
+    scheduled: asNumber(o.scheduled),
+    overdue: asNumber(o.overdue),
+    completedThisMonth: asNumber(o.completedThisMonth),
+    completedTotal: asNumber(o.completedTotal),
+    cancelledTotal: asNumber(o.cancelledTotal),
+    total: asNumber(o.total),
+    pendingActions: asNumber(o.pendingActions),
+    reportsCount: asNumber(o.reportsCount),
+  };
 }
 
 async function fetchMetrics(): Promise<OneOnOneMetrics> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const res = await (supabase as any).rpc("get_one_on_one_metrics");
-  if (res?.error) throw res.error;
-  const raw = (res?.data ?? {}) as Record<string, unknown>;
-  return {
-    scheduled: toNumber(raw.scheduled),
-    overdue: toNumber(raw.overdue),
-    completedThisMonth: toNumber(raw.completedThisMonth),
-    completedTotal: toNumber(raw.completedTotal),
-    cancelledTotal: toNumber(raw.cancelledTotal),
-    total: toNumber(raw.total),
-    pendingActions: toNumber(raw.pendingActions),
-    reportsCount: toNumber(raw.reportsCount),
-  };
+  const { data, error } = await supabase.rpc("get_one_on_one_metrics");
+  if (error) throw error;
+  return normalizeMetrics(data);
 }
 
 type ProfileJoin = ProfileLite | ProfileLite[] | null;
