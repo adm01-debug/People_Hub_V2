@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { createNotification } from "@/hooks/useNotifications";
 import { useAnnounce } from "@/hooks/useAnnounce";
+import { asArray } from "@/lib/rpc";
 import type { Competency, EvaluationRow, Rating } from "./evaluations.types";
 
 export type { Competency, EvaluationRow, Rating };
