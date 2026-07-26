@@ -15,8 +15,10 @@ export default defineConfig({
     // dezenas de workers jsdom. Elevamos os timeouts e limitamos os workers.
     testTimeout: 20000,
     hookTimeout: 20000,
+    // Vitest 4 removeu `poolOptions`: as opções passaram a ser top-level.
     pool: "threads",
-    poolOptions: { threads: { minThreads: 1, maxThreads: 8 } },
+    minWorkers: 1,
+    maxWorkers: 8,
     // Retry policy: localmente nenhum retry (ajuda a flagrar flakes durante o
     // desenvolvimento). Em CI, até 2 retries por teste reduzem ruído de
     // flakes de timing/realtime/animação sem mascarar regressões reais —
