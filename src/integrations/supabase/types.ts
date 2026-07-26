@@ -2909,6 +2909,121 @@ export type Database = {
         }
         Relationships: []
       }
+      nine_box_configs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_default: boolean
+          name: string
+          perf_axis_label: string
+          perf_low_max: number
+          perf_mid_max: number
+          pot_axis_label: string
+          pot_low_max: number
+          pot_mid_max: number
+          quadrant_labels: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_default?: boolean
+          name: string
+          perf_axis_label?: string
+          perf_low_max?: number
+          perf_mid_max?: number
+          pot_axis_label?: string
+          pot_low_max?: number
+          pot_mid_max?: number
+          quadrant_labels?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          perf_axis_label?: string
+          perf_low_max?: number
+          perf_mid_max?: number
+          pot_axis_label?: string
+          pot_low_max?: number
+          pot_mid_max?: number
+          quadrant_labels?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      nine_box_placements: {
+        Row: {
+          config_id: string | null
+          created_at: string
+          cycle_id: string
+          id: string
+          notes: string | null
+          perf_box: number
+          perf_score: number | null
+          placed_by: string | null
+          pot_box: number
+          pot_score: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          config_id?: string | null
+          created_at?: string
+          cycle_id: string
+          id?: string
+          notes?: string | null
+          perf_box: number
+          perf_score?: number | null
+          placed_by?: string | null
+          pot_box: number
+          pot_score?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          config_id?: string | null
+          created_at?: string
+          cycle_id?: string
+          id?: string
+          notes?: string | null
+          perf_box?: number
+          perf_score?: number | null
+          placed_by?: string | null
+          pot_box?: number
+          pot_score?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nine_box_placements_config_id_fkey"
+            columns: ["config_id"]
+            isOneToOne: false
+            referencedRelation: "nine_box_configs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nine_box_placements_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "evaluation_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nine_box_placements_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "v_avaliacoes_por_ciclo"
+            referencedColumns: ["cycle_id"]
+          },
+        ]
+      }
       notification_rate_limit_hits: {
         Row: {
           actor_id: string | null
@@ -6195,6 +6310,25 @@ export type Database = {
       }
       get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
+      get_nine_box_matrix: {
+        Args: { _config_id?: string; _cycle_id: string }
+        Returns: {
+          out_avatar_url: string
+          out_config_id: string
+          out_department: string
+          out_final_perf_box: number
+          out_final_pot_box: number
+          out_full_name: string
+          out_job_title: string
+          out_notes: string
+          out_perf_score: number
+          out_placed_by: string
+          out_pot_score: number
+          out_suggested_perf_box: number
+          out_suggested_pot_box: number
+          out_user_id: string
+        }[]
+      }
       get_rate_limit_hit_types: { Args: never; Returns: string[] }
       get_rate_limit_hits: {
         Args: {
