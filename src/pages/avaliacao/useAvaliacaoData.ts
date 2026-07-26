@@ -12,13 +12,15 @@ import { daysUntil } from "./helpers";
  * pela RLS (SECURITY INVOKER + filtro `evaluee_id = auth.uid()`).
  */
 async function fetchCompetencyRadar(): Promise<{ subject: string; score: number }[]> {
-  const { data, error } = await supabase.rpc("get_my_competency_radar");
-  if (error) throw error;
-  return (data ?? []).map((row) => ({
+  const res = await supabase.rpc("get_my_competency_radar");
+  if (res?.error) throw res.error;
+  const rows = Array.isArray(res?.data) ? res.data : [];
+  return rows.map((row) => ({
     subject: row.competency_name,
     score: Number(row.avg_score),
   }));
 }
+
 
 
 export function useAvaliacaoData() {
