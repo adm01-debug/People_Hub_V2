@@ -55,7 +55,7 @@ const EMPTY_METRICS: OkrMetrics = {
 
 async function fetchOkrMetrics(filters: ObjectivesFilters | undefined): Promise<OkrMetrics> {
   const res = await supabase.rpc("get_okr_metrics", {
-    _period: filters?.period ?? null,
+    _period: filters?.period ?? undefined,
     _scope: filters?.scope ?? "all",
   });
   if (res?.error) throw res.error;
