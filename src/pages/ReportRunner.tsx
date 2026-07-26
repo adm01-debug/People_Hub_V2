@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { ArrowLeft, Download, RefreshCw, Search } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
+import { asArray } from "@/lib/rpc";
 
 interface Column { key: string; label: string }
 interface ReportDefinition {
@@ -34,8 +35,23 @@ function toCSV(rows: Record<string, unknown>[], cols: Column[]): string {
   return `${header}\n${body}`;
 }
 
+/**
+ * Allowlist de identificadores de fonte de dados.
+ *
+ * `query_view` vem do banco (`report_definitions`) e é interpolado num
+ * `.from()` dinâmico. Restringir ao prefixo `v_` garante que apenas views
+ * analíticas — nunca tabelas operacionais — sejam legíveis por esta tela,
+ * mesmo que uma definição de relatório seja adulterada.
+ */
+const SAFE_VIEW_RE = /^v_[a-z0-9_]{1,60}$/;
+
 export default function ReportRunner() {
   const { code } = useParams<{ code: string }>();
+
+  // Estado de filtros declarado antes de qualquer early return (Rules of Hooks).
+  const [search, setSearch] = useState("");
+  const [pageSize, setPageSize] = useState(25);
+  const [page, setPage] = useState(1);
 
   const { data: def, isLoading: loadingDef } = useQuery({
     queryKey: ["report_def", code],
@@ -53,16 +69,29 @@ export default function ReportRunner() {
 
   const viewName = useMemo(() => {
     if (!def?.query_view) return "";
-    return def.query_view.includes(".") ? def.query_view.split(".").pop()! : def.query_view;
+    const bare = def.query_view.includes(".")
+      ? def.query_view.split(".").pop()!
+      : def.query_view;
+    return SAFE_VIEW_RE.test(bare) ? bare : "";
   }, [def]);
+
+  const viewRejected = !!def?.query_view && !viewName;
 
   const { data: rows = [], isFetching, refetch } = useQuery({
     queryKey: ["report_rows", viewName],
     queryFn: async () => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).from(viewName).select("*").limit(1000);
+      // View dinâmica validada pela allowlist acima; o client não tem tipo
+      // estático para nomes computados, daí o cast pontual e explícito.
+      const client = supabase as unknown as {
+        from: (v: string) => {
+          select: (c: string) => {
+            limit: (n: number) => Promise<{ data: unknown; error: { message: string } | null }>;
+          };
+        };
+      };
+      const { data, error } = await client.from(viewName).select("*").limit(1000);
       if (error) throw error;
-      return (data ?? []) as Record<string, unknown>[];
+      return asArray<Record<string, unknown>>(data);
     },
     enabled: !!viewName,
   });
@@ -83,25 +112,13 @@ export default function ReportRunner() {
 
   const columns: Column[] = def?.columns_config?.columns ?? [];
 
-  const handleExport = () => {
-    if (!def) return;
-    const csv = toCSV(rows, columns.length ? columns : Object.keys(rows[0] ?? {}).map((k) => ({ key: k, label: k })));
-    downloadCsv(`${def.code}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
-    logExec.mutate(rows.length);
-    toast.success("CSV exportado");
-  };
-
-  if (loadingDef) return <div className="p-6 text-muted-foreground">Carregando definição...</div>;
-  if (!def) return <div className="p-6">Relatório não encontrado.</div>;
-
-  const cols: Column[] = columns.length
-    ? columns
-    : Object.keys(rows[0] ?? {}).map((k) => ({ key: k, label: k }));
-
-  // Filtros parametrizáveis (client-side): busca textual + paginação.
-  const [search, setSearch] = useState("");
-  const [pageSize, setPageSize] = useState(25);
-  const [page, setPage] = useState(1);
+  const cols: Column[] = useMemo(
+    () =>
+      columns.length
+        ? columns
+        : Object.keys(rows[0] ?? {}).map((k) => ({ key: k, label: k })),
+    [columns, rows],
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -117,6 +134,24 @@ export default function ReportRunner() {
     () => filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize),
     [filtered, currentPage, pageSize],
   );
+
+  const handleExport = () => {
+    if (!def) return;
+    const csv = toCSV(rows, cols);
+    downloadCsv(`${def.code}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+    logExec.mutate(rows.length);
+    toast.success("CSV exportado");
+  };
+
+  if (loadingDef) return <div className="p-6 text-muted-foreground">Carregando definição...</div>;
+  if (!def) return <div className="p-6">Relatório não encontrado.</div>;
+  if (viewRejected) {
+    return (
+      <div className="p-6 text-sm text-destructive">
+        Fonte de dados inválida para este relatório.
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto max-w-6xl space-y-4 p-6">
