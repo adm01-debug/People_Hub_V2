@@ -19,6 +19,7 @@ import { SentimentBadge } from "@/components/clima/SentimentBadge";
 import { useSentimentAnalysis } from "@/hooks/useSentimentAnalysis";
 import { KeywordCloud } from "@/components/clima/KeywordCloud";
 import { useKeywordCloud } from "@/hooks/useKeywordCloud";
+import { buildCsv, downloadCsv } from "@/lib/csv";
 
 const PAGE_SIZE = 10;
 
@@ -61,25 +62,20 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
       }
 
       const surveyName = eligibleSurveys.find((s) => s.id === surveyId)?.name || "pesquisa";
-      const headers = ["Pergunta", "Comentário", "Data"];
-      const csvContent = [
-        headers.join(","),
-        ...rows.map((r) => {
-          const comment = (r.comment || "").replace(/"/g, '""');
-          const question = (r.question_text || "").replace(/"/g, '""');
-          const date = new Date(r.created_at).toLocaleDateString("pt-BR");
-          return `"${question}","${comment}","${date}"`;
-        }),
-      ].join("\n");
+      const csvContent = buildCsv(
+        rows,
+        [
+          { header: "Pergunta", value: (r) => r.question_text || "" },
+          { header: "Comentário", value: (r) => r.comment || "" },
+          { header: "Data", value: (r) => new Date(r.created_at).toLocaleDateString("pt-BR") },
+        ],
+        { separator: "," },
+      );
 
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `comentarios_${surveyName.toLowerCase().replace(/\s+/g, "_")}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      downloadCsv(
+        `comentarios_${surveyName.toLowerCase().replace(/\s+/g, "_")}.csv`,
+        csvContent,
+      );
       toast.success("Exportação concluída!");
     } catch (error: any) {
       console.error("Export error:", error);

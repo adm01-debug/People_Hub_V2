@@ -33,6 +33,7 @@ import { PontoHistoryTotals } from "./history/PontoHistoryTotals";
 import { PontoHistoryChart } from "./history/PontoHistoryChart";
 import { PontoHistoryTableView } from "./history/PontoHistoryTable";
 import { PontoHistoryPagination } from "./history/PontoHistoryPagination";
+import { downloadCsv } from "@/lib/csv";
 
 interface Props {
   entries: TimeEntry[];
@@ -184,15 +185,7 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         ].join(","),
       );
     }
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${exportFileBase(dateRange)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadCsv(`${exportFileBase(dateRange)}.csv`, lines.join("\n"));
   };
 
   const handleExportPdf = async () => {
