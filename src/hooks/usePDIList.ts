@@ -33,11 +33,13 @@ async function fetchPlans(): Promise<PDIPlan[]> {
 
   if (error) throw error;
 
-  const rows = (data as unknown as RawPlanRow[] | null) ?? [];
+  const rows = asArray<RawPlanRow>(data);
   return rows.map((p) => ({
     ...(p as unknown as PDIPlan),
     // Ordenação estável das ações (o embed não garante ordem).
-    actions: [...(p.actions ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    actions: asArray<PDIAction>(p.actions)
+      .slice()
+      .sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "")),
   }));
 }
 

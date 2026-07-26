@@ -99,8 +99,8 @@ export function useDevelopmentReport(filters: DevReportFilters): DevReportData {
         .limit(1000),
     ]);
 
-    setEnrollments((enrollRes.data ?? []) as unknown as EnrollmentRow[]);
-    setActions((actionsRes.data ?? []) as unknown as PdiActionRow[]);
+    setEnrollments(asArray<EnrollmentRow>(enrollRes.data));
+    setActions(asArray<PdiActionRow>(actionsRes.data));
     setLoading(false);
   }, []);
 
