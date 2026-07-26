@@ -15,11 +15,11 @@ import {
 } from "recharts";
 import { CartesianGrid } from "@/components/charts/recharts-fixes";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Enrollment, TrainingWithEnrollment } from "@/hooks/useTrainings";
+import type { EnrollmentSummary, TrainingWithEnrollment } from "@/hooks/useTrainings";
 
 interface Props {
   trainings: TrainingWithEnrollment[];
-  enrollments: Enrollment[];
+  enrollments: EnrollmentSummary[];
 }
 
 const TYPE_LABEL: Record<string, string> = {
