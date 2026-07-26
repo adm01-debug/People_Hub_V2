@@ -138,12 +138,14 @@ async function fetchObjectives(
   return (data as RawObjectiveRow[] | null)?.map(mapObjective) ?? [];
 }
 
+/** Períodos distintos vêm agregados do banco (antes: SELECT de todas as linhas). */
 async function fetchPeriods(): Promise<string[]> {
-  const { data, error } = await supabase.from("objectives").select("period");
-  if (error) throw error;
-  const uniq = Array.from(new Set((data ?? []).map((p) => p.period).filter(Boolean)));
-  return uniq.sort().reverse();
+  const res = await supabase.rpc("get_okr_periods");
+  if (res?.error) throw res.error;
+  const rows = Array.isArray(res?.data) ? res.data : [];
+  return rows.map((r) => r.period).filter(Boolean);
 }
+
 
 export function useObjectivesList(filters?: ObjectivesFilters) {
   const { user } = useAuth();
