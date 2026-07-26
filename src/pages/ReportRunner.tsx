@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
-import { ArrowLeft, Download, RefreshCw, Search } from "lucide-react";
+import { ArrowLeft, ArrowUpDown, ChevronDown, ChevronUp, Download, RefreshCw, Search } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
@@ -19,6 +19,7 @@ import {
   fetchReportSample,
   pickTextColumns,
   resolveViewName,
+  type ReportSort,
 } from "@/lib/reportQuery";
 
 interface Column { key: string; label: string }
@@ -50,6 +51,7 @@ export default function ReportRunner() {
   const [search, setSearch] = useState("");
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<ReportSort | null>(null);
   const debouncedSearch = useDebounce(search, 350);
 
   const { data: def, isLoading: loadingDef } = useQuery({
@@ -79,15 +81,34 @@ export default function ReportRunner() {
   });
 
   const textColumns = useMemo(() => pickTextColumns(sample), [sample]);
+  // Colunas reais da view: usadas para validar a ordenação antes de ir ao banco.
+  const allColumns = useMemo(() => Object.keys(sample ?? {}), [sample]);
 
   const {
     data: pageData,
     isFetching,
     refetch,
   } = useQuery({
-    queryKey: ["report_rows", viewName, page, pageSize, debouncedSearch, textColumns.join(",")],
+    queryKey: [
+      "report_rows",
+      viewName,
+      page,
+      pageSize,
+      debouncedSearch,
+      textColumns.join(","),
+      sort?.column ?? "",
+      sort?.ascending ?? true,
+    ],
     queryFn: () =>
-      fetchReportPage({ view: viewName, page, pageSize, search: debouncedSearch, textColumns }),
+      fetchReportPage({
+        view: viewName,
+        page,
+        pageSize,
+        search: debouncedSearch,
+        textColumns,
+        sort,
+        allColumns,
+      }),
     enabled: !!viewName,
     placeholderData: (prev) => prev,
     staleTime: 30 * 1000,
@@ -125,6 +146,20 @@ export default function ReportRunner() {
 
   const [exporting, setExporting] = useState(false);
 
+  /**
+   * Ciclo de ordenação por coluna: asc -> desc -> sem ordenação. Só colunas
+   * presentes na view são ordenáveis (as demais não existem no PostgREST).
+   */
+  const toggleSort = (key: string) => {
+    if (allColumns.length > 0 && !allColumns.includes(key)) return;
+    setPage(1);
+    setSort((prev) => {
+      if (!prev || prev.column !== key) return { column: key, ascending: true };
+      if (prev.ascending) return { column: key, ascending: false };
+      return null;
+    });
+  };
+
   const handleExport = async () => {
     if (!def || !viewName) return;
     setExporting(true);
@@ -134,6 +169,8 @@ export default function ReportRunner() {
         view: viewName,
         search: debouncedSearch,
         textColumns,
+        sort,
+        allColumns,
       });
       const csv = toCSV(all, cols);
       downloadCsv(`${def.code}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
@@ -221,9 +258,35 @@ export default function ReportRunner() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    {cols.map((c) => (
-                      <TableHead key={c.key}>{c.label}</TableHead>
-                    ))}
+                    {cols.map((c) => {
+                      const sortable = allColumns.length === 0 || allColumns.includes(c.key);
+                      const active = sort?.column === c.key;
+                      return (
+                        <TableHead key={c.key} className={sortable ? "p-0" : undefined}>
+                          {sortable ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleSort(c.key)}
+                              className="hover:text-foreground flex w-full items-center gap-1 px-4 py-3 text-left font-medium"
+                              aria-label={`Ordenar por ${c.label}`}
+                            >
+                              {c.label}
+                              {active ? (
+                                sort?.ascending ? (
+                                  <ChevronUp className="h-3.5 w-3.5" />
+                                ) : (
+                                  <ChevronDown className="h-3.5 w-3.5" />
+                                )
+                              ) : (
+                                <ArrowUpDown className="h-3 w-3 opacity-40" />
+                              )}
+                            </button>
+                          ) : (
+                            c.label
+                          )}
+                        </TableHead>
+                      );
+                    })}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
