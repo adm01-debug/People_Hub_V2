@@ -317,10 +317,18 @@ export function useClimateMutations() {
       start_date: string;
       end_date: string;
       is_anonymous: boolean;
+      survey_kind?: SurveyKind;
+      recurrence?: SurveyRecurrence;
     }) => {
       const { data, error } = await supabase
         .from("climate_surveys")
-        .insert({ ...input, status: "draft", created_by: user?.id ?? null })
+        .insert({
+          ...input,
+          survey_kind: input.survey_kind ?? "full",
+          recurrence: input.recurrence ?? "none",
+          status: "draft",
+          created_by: user?.id ?? null,
+        })
         .select()
         .single();
       if (error) {
@@ -342,6 +350,8 @@ export function useClimateMutations() {
         start_date: string;
         end_date: string;
         is_anonymous: boolean;
+        survey_kind?: SurveyKind;
+        recurrence?: SurveyRecurrence;
       },
     ) => {
       const { data, error } = await supabase
@@ -367,10 +377,12 @@ export function useClimateMutations() {
       type: QuestionType;
       position: number;
       options?: string[] | null;
+      dimension?: string | null;
     }) => {
-      const { options, ...rest } = input;
+      const { options, dimension, ...rest } = input;
       const payload = {
         ...rest,
+        dimension: dimension?.trim() ? dimension.trim() : null,
         options: input.type === "multiple_choice" && options && options.length > 0 ? options : null,
       };
       const { error } = await supabase.from("survey_questions").insert(payload);
