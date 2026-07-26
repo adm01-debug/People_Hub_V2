@@ -1,11 +1,14 @@
-import { BookOpen, CheckCircle2, Circle, GraduationCap, Sparkles, Trophy } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, CheckCircle2, Circle, GraduationCap, Pencil, Plus, Sparkles, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { useLearningPaths } from "@/hooks/useLearningPaths";
+import { useAuth } from "@/hooks/useAuth";
+import { useLearningPaths, type PathWithProgress } from "@/hooks/useLearningPaths";
+import { PathFormDialog } from "./PathFormDialog";
 import type { TrainingWithEnrollment } from "@/hooks/useTrainings";
 
 interface TrilhasTabProps {
@@ -19,7 +22,22 @@ const badgeIcons: Record<string, typeof Sparkles> = {
 };
 
 export function TrilhasTab({ trainings }: TrilhasTabProps) {
-  const { loading, paths, badges, totalPoints, enrollInPath, leavePath } = useLearningPaths();
+  const { loading, paths, badges, totalPoints, enrollInPath, leavePath, savePath } =
+    useLearningPaths();
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole("admin");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<PathWithProgress | null>(null);
+
+  const openNew = () => {
+    setEditing(null);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (path: PathWithProgress) => {
+    setEditing(path);
+    setDialogOpen(true);
+  };
 
   const trainingById = new Map(trainings.map((t) => [t.id, t]));
 
@@ -62,6 +80,14 @@ export function TrilhasTab({ trainings }: TrilhasTabProps) {
         </CardContent>
       </Card>
 
+      {isAdmin && (
+        <div className="flex justify-end">
+          <Button size="sm" onClick={openNew}>
+            <Plus className="mr-1.5 h-4 w-4" aria-hidden /> Nova trilha
+          </Button>
+        </div>
+      )}
+
       {paths.length === 0 ? (
         <div className="py-12 text-center text-muted-foreground">
           <BookOpen className="mx-auto mb-3 h-10 w-10 opacity-50" aria-hidden />
@@ -77,7 +103,20 @@ export function TrilhasTab({ trainings }: TrilhasTabProps) {
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
                     <CardTitle className="text-base">{path.title}</CardTitle>
-                    {!path.is_published && <Badge variant="outline">Rascunho</Badge>}
+                    <div className="flex items-center gap-1">
+                      {!path.is_published && <Badge variant="outline">Rascunho</Badge>}
+                      {isAdmin && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7"
+                          aria-label={`Editar trilha ${path.title}`}
+                          onClick={() => openEdit(path)}
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden />
+                        </Button>
+                      )}
+                    </div>
                   </div>
                   {path.description && (
                     <p className="text-sm text-muted-foreground">{path.description}</p>
@@ -140,6 +179,16 @@ export function TrilhasTab({ trainings }: TrilhasTabProps) {
             );
           })}
         </div>
+      )}
+
+      {isAdmin && (
+        <PathFormDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          path={editing}
+          trainings={trainings}
+          onSave={savePath}
+        />
       )}
     </div>
   );
