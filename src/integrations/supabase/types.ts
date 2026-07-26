@@ -787,8 +787,10 @@ export type Database = {
           id: string
           is_anonymous: boolean
           name: string
+          recurrence: string
           start_date: string
           status: Database["public"]["Enums"]["survey_status"]
+          survey_kind: string
           updated_at: string
         }
         Insert: {
@@ -799,8 +801,10 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           name: string
+          recurrence?: string
           start_date: string
           status?: Database["public"]["Enums"]["survey_status"]
+          survey_kind?: string
           updated_at?: string
         }
         Update: {
@@ -811,8 +815,10 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           name?: string
+          recurrence?: string
           start_date?: string
           status?: Database["public"]["Enums"]["survey_status"]
+          survey_kind?: string
           updated_at?: string
         }
         Relationships: [
@@ -4549,6 +4555,7 @@ export type Database = {
       survey_questions: {
         Row: {
           created_at: string
+          dimension: string | null
           id: string
           options: Json | null
           position: number
@@ -4558,6 +4565,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          dimension?: string | null
           id?: string
           options?: Json | null
           position?: number
@@ -4567,6 +4575,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          dimension?: string | null
           id?: string
           options?: Json | null
           position?: number
@@ -6605,6 +6614,17 @@ export type Database = {
           enps: number
           name: string
           survey_id: string
+        }[]
+      }
+      get_climate_heatmap: {
+        Args: { _min_n?: number; _survey_id: string }
+        Returns: {
+          out_avg_score: number
+          out_department: string
+          out_dimension: string
+          out_respondents: number
+          out_responses: number
+          out_suppressed: boolean
         }[]
       }
       get_climate_metrics: {

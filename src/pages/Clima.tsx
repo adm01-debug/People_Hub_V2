@@ -16,6 +16,7 @@ import {
   ClimaMetricCard,
   SurveysTab,
   DimensionsTab,
+  HeatmapTab,
 } from "@/components/clima";
 
 /**
@@ -112,6 +113,7 @@ export function Clima() {
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="surveys">Pesquisas</TabsTrigger>
             <TabsTrigger value="dimensions">Dimensões</TabsTrigger>
+            {isAdmin && <TabsTrigger value="heatmap">Mapa de calor</TabsTrigger>}
             {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
           </TabsList>
 
@@ -167,6 +169,13 @@ export function Clima() {
           <TabsContent value="dimensions">
             <DimensionsTab surveys={surveys} metricsBySurvey={metricsBySurvey} />
           </TabsContent>
+
+          {isAdmin && (
+            <TabsContent value="heatmap">
+              <HeatmapTab surveys={surveys} />
+            </TabsContent>
+          )}
+
 
           {isAdmin && (
             <TabsContent value="comments" className="space-y-4">

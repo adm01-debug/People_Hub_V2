@@ -10,6 +10,9 @@ import { createRealtimeChannel } from "@/lib/realtime";
 export type SurveyStatus = Database["public"]["Enums"]["survey_status"];
 export type QuestionType = Database["public"]["Enums"]["question_type"];
 
+export type SurveyKind = "full" | "pulse";
+export type SurveyRecurrence = "none" | "weekly" | "biweekly" | "monthly";
+
 export interface Survey {
   id: string;
   name: string;
@@ -18,6 +21,8 @@ export interface Survey {
   end_date: string;
   status: SurveyStatus;
   is_anonymous: boolean;
+  survey_kind: SurveyKind;
+  recurrence: SurveyRecurrence;
   created_by: string | null;
   created_at: string;
   question_count: number;
@@ -32,6 +37,7 @@ export interface SurveyQuestion {
   type: QuestionType;
   position: number;
   options: string[] | null;
+  dimension: string | null;
 }
 
 export interface ClimateMetrics {
@@ -101,6 +107,7 @@ async function fetchAll(userId: string) {
       text: q.text,
       type: q.type,
       position: q.position,
+      dimension: q.dimension ?? null,
       options: Array.isArray(q.options)
         ? (q.options as unknown[]).filter((o): o is string => typeof o === "string")
         : null,
@@ -127,6 +134,10 @@ async function fetchAll(userId: string) {
       const m = metricsMap[s.id];
       return {
         ...s,
+        survey_kind: (s.survey_kind === "pulse" ? "pulse" : "full") as SurveyKind,
+        recurrence: (["weekly", "biweekly", "monthly"].includes(s.recurrence)
+          ? s.recurrence
+          : "none") as SurveyRecurrence,
         question_count: sQs.length,
         response_count: m?.response_count ?? 0,
         respondent_count: m?.respondent_count ?? 0,
@@ -306,10 +317,18 @@ export function useClimateMutations() {
       start_date: string;
       end_date: string;
       is_anonymous: boolean;
+      survey_kind?: SurveyKind;
+      recurrence?: SurveyRecurrence;
     }) => {
       const { data, error } = await supabase
         .from("climate_surveys")
-        .insert({ ...input, status: "draft", created_by: user?.id ?? null })
+        .insert({
+          ...input,
+          survey_kind: input.survey_kind ?? "full",
+          recurrence: input.recurrence ?? "none",
+          status: "draft",
+          created_by: user?.id ?? null,
+        })
         .select()
         .single();
       if (error) {
@@ -331,6 +350,8 @@ export function useClimateMutations() {
         start_date: string;
         end_date: string;
         is_anonymous: boolean;
+        survey_kind?: SurveyKind;
+        recurrence?: SurveyRecurrence;
       },
     ) => {
       const { data, error } = await supabase
@@ -356,10 +377,12 @@ export function useClimateMutations() {
       type: QuestionType;
       position: number;
       options?: string[] | null;
+      dimension?: string | null;
     }) => {
-      const { options, ...rest } = input;
+      const { options, dimension, ...rest } = input;
       const payload = {
         ...rest,
+        dimension: dimension?.trim() ? dimension.trim() : null,
         options: input.type === "multiple_choice" && options && options.length > 0 ? options : null,
       };
       const { error } = await supabase.from("survey_questions").insert(payload);
@@ -482,4 +505,81 @@ export function useClimateComments({ surveyId, search, page, pageSize }: UseClim
   }, [surveyId, search, page, pageSize]);
 
   return { comments, total, loading };
+}
+
+export interface HeatmapCell {
+  department: string;
+  dimension: string;
+  avg_score: number | null;
+  respondents: number;
+  responses: number;
+  suppressed: boolean;
+}
+
+interface HeatmapRow {
+  out_department: string;
+  out_dimension: string;
+  out_avg_score: number | string | null;
+  out_respondents: number;
+  out_responses: number;
+  out_suppressed: boolean;
+}
+
+/**
+ * Admin-only: mapa de calor por departamento x dimensão de uma pesquisa.
+ * O RPC aplica k-anonimato (mínimo 3 respondentes) — células suprimidas
+ * chegam com `avg_score = null` e `suppressed = true`.
+ */
+export function useClimateHeatmap(surveyId: string | null, minN = 3) {
+  const [cells, setCells] = useState<HeatmapCell[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!surveyId) {
+      setCells([]);
+      setError(null);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    (async () => {
+      const { data, error: rpcError } = await supabase.rpc("get_climate_heatmap", {
+        _survey_id: surveyId,
+        _min_n: minN,
+      });
+      if (cancelled) return;
+      if (rpcError) {
+        setError(rpcError.message);
+        setCells([]);
+      } else {
+        setError(null);
+        setCells(
+          ((data ?? []) as HeatmapRow[]).map((r) => ({
+            department: r.out_department,
+            dimension: r.out_dimension,
+            avg_score: r.out_avg_score === null ? null : Number(r.out_avg_score),
+            respondents: r.out_respondents ?? 0,
+            responses: r.out_responses ?? 0,
+            suppressed: !!r.out_suppressed,
+          })),
+        );
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [surveyId, minN]);
+
+  const departments = useMemo(
+    () => Array.from(new Set(cells.map((c) => c.department))).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [cells],
+  );
+  const dimensions = useMemo(
+    () => Array.from(new Set(cells.map((c) => c.dimension))).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [cells],
+  );
+
+  return { cells, departments, dimensions, loading, error };
 }
