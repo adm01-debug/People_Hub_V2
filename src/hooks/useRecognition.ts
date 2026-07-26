@@ -74,7 +74,47 @@ export const recognitionKeys = {
   feed: (scope: string, valueId: string | null) =>
     [...recognitionKeys.all, "feed", scope, valueId ?? "any"] as const,
   people: () => [...recognitionKeys.all, "people"] as const,
+  metrics: () => [...recognitionKeys.all, "metrics"] as const,
 };
+
+export interface RecognitionStats {
+  total: number;
+  received: number;
+  sent: number;
+  points: number;
+}
+
+export interface RecognitionMetrics {
+  leaderboard: LeaderboardEntry[];
+  stats: RecognitionStats;
+}
+
+const EMPTY_METRICS: RecognitionMetrics = {
+  leaderboard: [],
+  stats: { total: 0, received: 0, sent: 0, points: 0 },
+};
+
+/**
+ * Métricas agregadas no servidor (RPC SECURITY DEFINER): o ranking e os
+ * totais consideram TODOS os reconhecimentos da organização, e não apenas
+ * as linhas que a RLS expõe no mural do usuário atual.
+ */
+async function fetchMetrics(): Promise<RecognitionMetrics> {
+  const { data, error } = await supabase.rpc("get_recognition_metrics", {
+    _limit: 10,
+
+  });
+  if (error) {
+    logger.error("[Recognition] Erro ao carregar métricas", error);
+    return EMPTY_METRICS;
+  }
+  const payload = (data ?? {}) as Partial<RecognitionMetrics>;
+  return {
+    leaderboard: Array.isArray(payload.leaderboard) ? payload.leaderboard : [],
+    stats: payload.stats ?? EMPTY_METRICS.stats,
+  };
+}
+
 
 const FEED_LIMIT = 100;
 
@@ -207,6 +247,14 @@ export function useRecognition(filters: RecognitionFilters) {
     staleTime: 300_000,
   });
 
+  const metricsQuery = useQuery({
+    queryKey: recognitionKeys.metrics(),
+    queryFn: fetchMetrics,
+    enabled: !!user,
+    staleTime: 30_000,
+  });
+
+
   const invalidate = useCallback(() => {
     qc.invalidateQueries({ queryKey: recognitionKeys.all });
   }, [qc]);
@@ -314,33 +362,11 @@ export function useRecognition(filters: RecognitionFilters) {
 
   const feed = useMemo(() => feedQuery.data ?? [], [feedQuery.data]);
 
-  /** Ranking dos mais reconhecidos, derivado do feed carregado. */
-  const leaderboard = useMemo<LeaderboardEntry[]>(() => {
-    const map = new Map<string, LeaderboardEntry>();
-    feed.forEach((r) => {
-      const entry = map.get(r.receiver_id) ?? {
-        userId: r.receiver_id,
-        name: r.receiverName,
-        received: 0,
-        points: 0,
-      };
-      entry.received += 1;
-      entry.points += r.points;
-      map.set(r.receiver_id, entry);
-    });
-    return [...map.values()]
-      .sort((a, b) => b.points - a.points || b.received - a.received)
-      .slice(0, 10);
-  }, [feed]);
+  /** Ranking e totais agregados no servidor (independentes do filtro do mural). */
+  const metrics = metricsQuery.data ?? EMPTY_METRICS;
+  const leaderboard = metrics.leaderboard;
+  const stats = metrics.stats;
 
-  const stats = useMemo(() => {
-    const received = feed.filter((r) => r.receiver_id === userId).length;
-    const sent = feed.filter((r) => r.sender_id === userId).length;
-    const points = feed
-      .filter((r) => r.receiver_id === userId)
-      .reduce((acc, r) => acc + r.points, 0);
-    return { total: feed.length, received, sent, points };
-  }, [feed, userId]);
 
   return {
     values: valuesQuery.data ?? [],
