@@ -48,12 +48,16 @@ export function CyclesTab({
   return (
     <>
       {cycles.map((c) => (
-        <Card key={c.id} className="shadow-card hover:shadow-md transition-all hover:bg-muted/5">
+        <div key={c.id} className="space-y-3">
+        <Card className="shadow-card hover:shadow-md transition-all hover:bg-muted/5">
           <CardContent className="p-4 flex items-center justify-between gap-4 flex-wrap">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <h3 className="font-semibold">{c.name}</h3>
                 {statusBadge(c.status)}
+                <Badge variant="outline" className="text-[10px]">
+                  {c.cycle_kind}º
+                </Badge>
               </div>
               <p className="text-sm text-muted-foreground flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
