@@ -20,6 +20,7 @@ import {
 } from "recharts";
 import { AppLayout } from "@/components/layout";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -27,6 +28,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { usePeopleAnalytics } from "@/hooks/usePeopleAnalytics";
+import { exportPeopleAnalyticsCsv } from "@/pages/people-analytics/exportAnalytics";
 
 const PERIOD_OPTIONS = [
   { value: "30", label: "Últimos 30 dias" },
