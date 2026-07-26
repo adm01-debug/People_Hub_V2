@@ -1,7 +1,27 @@
-import { useEffect, useMemo, useState } from "react";
-import { fetchEvaluationRatings, useEvaluationsList } from "@/hooks/useEvaluationsList";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useEvaluationsList } from "@/hooks/useEvaluationsList";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { daysUntil } from "./helpers";
+
+/**
+ * Radar de competências agregado no servidor (RPC `get_my_competency_radar`).
+ * Antes: N+1 sequencial — uma consulta de ratings por avaliação recebida.
+ * Agora: uma única chamada, com a média calculada em SQL e escopo garantido
+ * pela RLS (SECURITY INVOKER + filtro `evaluee_id = auth.uid()`).
+ */
+async function fetchCompetencyRadar(): Promise<{ subject: string; score: number }[]> {
+  const res = await supabase.rpc("get_my_competency_radar");
+  if (res?.error) throw res.error;
+  const rows = Array.isArray(res?.data) ? res.data : [];
+  return rows.map((row) => ({
+    subject: row.competency_name,
+    score: Number(row.avg_score),
+  }));
+}
+
+
 
 export function useAvaliacaoData() {
   const { user } = useAuth();
@@ -32,34 +52,14 @@ export function useAvaliacaoData() {
     overdue: activeCycle ? myToDo.filter(() => daysUntil(activeCycle.end_date) < 0).length : 0,
   };
 
-  const [radarData, setRadarData] = useState<{ subject: string; score: number }[]>([]);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!myReceived.length || !competencies.length) {
-        if (!cancelled) setRadarData([]);
-        return;
-      }
-      const all: Record<string, number[]> = {};
-      for (const ev of myReceived) {
-        const ratings = await fetchEvaluationRatings(ev.id);
-        ratings.forEach((r) => {
-          all[r.competency_id] ??= [];
-          all[r.competency_id].push(r.rating);
-        });
-      }
-      const data = competencies
-        .filter((c) => all[c.id])
-        .map((c) => ({
-          subject: c.name,
-          score: all[c.id].reduce((a, b) => a + b, 0) / all[c.id].length,
-        }));
-      if (!cancelled) setRadarData(data);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [myReceived, competencies]);
+  const radarQuery = useQuery({
+    queryKey: ["evaluations", "competency-radar", user?.id ?? "anon"],
+    queryFn: fetchCompetencyRadar,
+    enabled: !!user,
+    staleTime: 60_000,
+  });
+  const radarData = radarQuery.data ?? [];
+
 
   const distribution = useMemo(() => {
     const buckets = [1, 2, 3, 4, 5].map((v) => ({ rating: `${v}`, count: 0 }));
