@@ -111,8 +111,7 @@ async function fetchFeed(
   let query = supabase
     .from("recognitions")
     .select(
-      "id, sender_id, receiver_id, value_id, message, points, visibility, created_at, " +
-        "company_values(name, icon), recognition_reactions(id, recognition_id, user_id, emoji)",
+      "id, sender_id, receiver_id, value_id, message, points, visibility, created_at",
     )
     .order("created_at", { ascending: false })
     .limit(FEED_LIMIT);
@@ -125,11 +124,31 @@ async function fetchFeed(
   if (error) throw new Error(error.message);
 
   const rows = data ?? [];
-  const names = await fetchNames(rows.flatMap((r) => [r.sender_id, r.receiver_id]));
+  if (rows.length === 0) return [];
+
+  // Consultas auxiliares em lote: evita joins aninhados e mantém tipagem estrita.
+  const [names, values, reactions] = await Promise.all([
+    fetchNames(rows.flatMap((r) => [r.sender_id, r.receiver_id])),
+    fetchValues().catch(() => [] as CompanyValue[]),
+    supabase
+      .from("recognition_reactions")
+      .select("id, recognition_id, user_id, emoji")
+      .in(
+        "recognition_id",
+        rows.map((r) => r.id),
+      ),
+  ]);
+
+  const valueMap = new Map(values.map((v) => [v.id, v]));
+  const reactionMap = new Map<string, RecognitionReaction[]>();
+  (reactions.data ?? []).forEach((x) => {
+    const list = reactionMap.get(x.recognition_id) ?? [];
+    list.push(x);
+    reactionMap.set(x.recognition_id, list);
+  });
 
   return rows.map((r) => {
-    const value = (r as { company_values?: { name: string; icon: string } | null })
-      .company_values;
+    const value = r.value_id ? valueMap.get(r.value_id) : undefined;
     return {
       id: r.id,
       sender_id: r.sender_id,
@@ -143,10 +162,11 @@ async function fetchFeed(
       receiverName: names.get(r.receiver_id) ?? "—",
       valueName: value?.name ?? null,
       valueIcon: value?.icon ?? null,
-      reactions: (r.recognition_reactions ?? []) as RecognitionReaction[],
+      reactions: reactionMap.get(r.id) ?? [],
     };
   });
 }
+
 
 async function fetchPeople(): Promise<PersonOption[]> {
   const { data, error } = await supabase
