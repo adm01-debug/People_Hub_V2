@@ -218,7 +218,10 @@ export function GenerateEvaluationsDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button onClick={handleGenerate} disabled={submitting || selectedIds.size === 0}>
+          <Button
+            onClick={handleGenerate}
+            disabled={submitting || (type !== "auto" && selectedIds.size === 0)}
+          >
             {submitting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
             Gerar Avaliações
           </Button>
