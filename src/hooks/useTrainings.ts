@@ -129,7 +129,7 @@ async function fetchAll(userId: string) {
     cache.state = {
       trainings: (tr ?? []) as Training[],
       myEnrollments: (myEnr ?? []) as Enrollment[],
-      metrics: (metricsData as unknown as TrainingsMetrics | null) ?? EMPTY_METRICS,
+      metrics: normalizeMetrics(metricsData),
       myReviews: (myRev ?? []) as TrainingReview[],
       loading: false,
     };
