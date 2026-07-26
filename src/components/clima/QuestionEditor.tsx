@@ -38,8 +38,22 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
   const [options, setOptions] = useState<string[]>(["", ""]);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [dimension, setDimension] = useState("");
 
   const surveyQuestions = questions.filter((q) => q.survey_id === surveyId).sort((a, b) => a.position - b.position);
+
+  /** Dimensões já usadas em qualquer pesquisa — sugestões de autocomplete. */
+  const knownDimensions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          questions
+            .map((q) => q.dimension?.trim())
+            .filter((d): d is string => !!d),
+        ),
+      ).sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [questions],
+  );
 
   const cleanOptions = useMemo(
     () => options.map((o) => o.trim()).filter((o) => o.length > 0),
