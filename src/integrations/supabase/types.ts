@@ -7038,6 +7038,7 @@ export type Database = {
           out_total_pretty: string
         }[]
       }
+      get_feedback_metrics: { Args: never; Returns: Json }
       get_learning_leaderboard: {
         Args: { _limit?: number }
         Returns: {
