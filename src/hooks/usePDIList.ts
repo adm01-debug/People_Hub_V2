@@ -1,4 +1,5 @@
-import { useEffect, useId, useState, useCallback } from "react";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
@@ -7,62 +8,74 @@ import type { PDIAction, PDIPlan } from "./pdi.types";
 
 export type { PDIAction, PDIPlan };
 
+/** Chaves de cache centralizadas do módulo de PDI. */
+export const pdiKeys = {
+  all: ["pdi"] as const,
+  list: (userId: string | undefined) => [...pdiKeys.all, "list", userId ?? "anon"] as const,
+};
+
+type RawPlanRow = Omit<PDIPlan, "actions"> & { actions: PDIAction[] | null };
+
+/**
+ * Busca planos + ações em UMA única query (embed do PostgREST), eliminando o
+ * round-trip sequencial `pdi_plans` → `pdi_actions` (padrão N+1 de latência).
+ */
+async function fetchPlans(): Promise<PDIPlan[]> {
+  const { data, error } = await supabase
+    .from("pdi_plans")
+    .select(
+      `*,
+      employee:profiles!pdi_plans_employee_id_fkey(id, full_name, avatar_url, job_title),
+      actions:pdi_actions(*)`,
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  const rows = (data as unknown as RawPlanRow[] | null) ?? [];
+  return rows.map((p) => ({
+    ...(p as unknown as PDIPlan),
+    // Ordenação estável das ações (o embed não garante ordem).
+    actions: [...(p.actions ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at)),
+  }));
+}
+
 export function usePDIList() {
   const { user } = useAuth();
-  const channelId = useId();
-  const [plans, setPlans] = useState<PDIPlan[]>([]);
-  const [loading, setLoading] = useState(true);
+  const qc = useQueryClient();
 
-  const fetchAll = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
-    const { data: plansData, error } = await supabase
-      .from("pdi_plans")
-      .select(
-        `*, employee:profiles!pdi_plans_employee_id_fkey(id, full_name, avatar_url, job_title)`
-      )
-      .order("created_at", { ascending: false });
+  const query = useQuery({
+    queryKey: pdiKeys.list(user?.id),
+    queryFn: fetchPlans,
+    enabled: !!user,
+    staleTime: 30_000,
+  });
 
-    if (error) {
-      toast({ title: "Erro ao carregar PDIs", description: error.message, variant: "destructive" });
-      setLoading(false);
-      return;
-    }
-
-    const ids = (plansData || []).map((p) => p.id);
-    const actionsByPlan: Record<string, PDIAction[]> = {};
-    if (ids.length > 0) {
-      const { data: actions } = await supabase
-        .from("pdi_actions")
-        .select("*")
-        .in("plan_id", ids)
-        .order("created_at", { ascending: true });
-      (actions || []).forEach((a) => {
-        actionsByPlan[a.plan_id] = actionsByPlan[a.plan_id] || [];
-        actionsByPlan[a.plan_id].push(a as PDIAction);
+  useEffect(() => {
+    if (query.error) {
+      toast({
+        title: "Erro ao carregar PDIs",
+        description: query.error instanceof Error ? query.error.message : "Erro desconhecido",
+        variant: "destructive",
       });
     }
-
-    setPlans(
-      (plansData || []).map((p) => ({ ...(p as unknown as PDIPlan), actions: actionsByPlan[p.id] || [] }))
-    );
-    setLoading(false);
-  }, [user]);
-
-  useEffect(() => {
-    fetchAll();
-  }, [fetchAll]);
+  }, [query.error]);
 
   useEffect(() => {
     if (!user) return;
-    const channel = createRealtimeChannel(`pdi-list-rt-${user.id}-${channelId}`, [
-      { table: "pdi_plans", onChange: () => fetchAll() },
-      { table: "pdi_actions", onChange: () => fetchAll() },
+    const invalidate = () => qc.invalidateQueries({ queryKey: pdiKeys.all });
+    const channel = createRealtimeChannel(`pdi-list-rt-${user.id}`, [
+      { table: "pdi_plans", onChange: invalidate },
+      { table: "pdi_actions", onChange: invalidate },
     ]);
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, fetchAll, channelId]);
+  }, [user, qc]);
 
-  return { plans, loading, refetch: fetchAll };
+  return {
+    plans: query.data ?? [],
+    loading: query.isPending,
+    refetch: () => qc.invalidateQueries({ queryKey: pdiKeys.all }),
+  };
 }
