@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatLocalDateBR } from "@/lib/date-utils";
+import { formatLocalDateBR } from "@/lib/dates";
 import type { Recognition } from "@/hooks/useRecognition";
 
 const EMOJIS = ["👏", "🎉", "💜", "🚀"] as const;
