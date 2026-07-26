@@ -68,6 +68,7 @@ export default function Avaliacao() {
             <TabsTrigger value="todo">Para avaliar ({myToDo.length})</TabsTrigger>
             <TabsTrigger value="received">Recebidas ({myReceived.length})</TabsTrigger>
             <TabsTrigger value="cycles">Ciclos</TabsTrigger>
+            <TabsTrigger value="ninebox">Nine Box</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
