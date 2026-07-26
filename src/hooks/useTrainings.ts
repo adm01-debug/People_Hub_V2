@@ -71,14 +71,14 @@ async function fetchAll(userId: string) {
     const [{ data: tr }, { data: myEnr }, { data: allEnr }, { data: myRev }] = await Promise.all([
       supabase.from("trainings").select("*").order("created_at", { ascending: false }),
       supabase.from("training_enrollments").select("*").eq("user_id", userId),
-      supabase.from("training_enrollments").select("*"),
+      supabase.from("training_enrollments").select(ENROLLMENT_SUMMARY_COLUMNS),
       supabase.from("training_reviews").select("*").eq("user_id", userId),
     ]);
     if (!cache || cache.userId !== userId) return;
     cache.state = {
       trainings: (tr ?? []) as Training[],
       myEnrollments: (myEnr ?? []) as Enrollment[],
-      allEnrollments: (allEnr ?? []) as Enrollment[],
+      allEnrollments: (allEnr ?? []) as EnrollmentSummary[],
       myReviews: (myRev ?? []) as TrainingReview[],
       loading: false,
     };
