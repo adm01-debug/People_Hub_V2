@@ -261,3 +261,54 @@ export function useProfilesList() {
 
   return { profiles, loading: query.isPending };
 }
+
+/** Métricas agregadas de feedbacks (server-side, imunes a filtros de RLS). */
+export interface FeedbackMetrics {
+  monthCount: number;
+  sent: number;
+  received: number;
+  praisePct: number;
+}
+
+interface RawFeedbackMetrics {
+  month_count?: number | string | null;
+  sent_by_me?: number | string | null;
+  received_by_me?: number | string | null;
+  praise_pct?: number | string | null;
+}
+
+const EMPTY_METRICS: FeedbackMetrics = { monthCount: 0, sent: 0, received: 0, praisePct: 0 };
+
+function toNum(v: unknown): number {
+  const n = typeof v === "string" ? Number(v) : typeof v === "number" ? v : 0;
+  return Number.isFinite(n) ? n : 0;
+}
+
+/**
+ * KPIs do módulo de Feedback calculados no banco via RPC `get_feedback_metrics`.
+ * Motivo: o cálculo no cliente só enxergava as 200 linhas visíveis pela RLS,
+ * subestimando os totais da organização.
+ */
+export function useFeedbackMetrics() {
+  const { user } = useAuth();
+
+  const query = useQuery({
+    queryKey: [...feedbackKeys.all, "metrics"] as const,
+    enabled: !!user,
+    staleTime: 60_000,
+    meta: { errorToast: "Erro ao carregar métricas de feedback" },
+    queryFn: async (): Promise<FeedbackMetrics> => {
+      const { data, error } = await supabase.rpc("get_feedback_metrics");
+      if (error) throw error;
+      const raw = (data ?? {}) as RawFeedbackMetrics;
+      return {
+        monthCount: toNum(raw.month_count),
+        sent: toNum(raw.sent_by_me),
+        received: toNum(raw.received_by_me),
+        praisePct: toNum(raw.praise_pct),
+      };
+    },
+  });
+
+  return { metrics: query.data ?? EMPTY_METRICS, loading: query.isPending };
+}
