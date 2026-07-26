@@ -45,8 +45,10 @@ export function useRateLimitHitsSummary() {
       setTopRecipient(null);
       setHourlyBuckets([]);
     } else {
-      const payload = (data ?? null) as unknown as SummaryPayload | null;
-      setTopRecipient(payload?.top_recipient ?? null);
+      const payload = asObject<SummaryPayload>(data);
+      const top = payload.top_recipient;
+      setTopRecipient(top && typeof top === "object" ? top : null);
+      setHourlyBuckets(asArray<HourlyBucket>(payload.hourly_buckets));
       setHourlyBuckets(payload?.hourly_buckets ?? []);
     }
     setLoading(false);
