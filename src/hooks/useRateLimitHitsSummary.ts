@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { asArray, asObject } from "@/lib/rpc";
 
 export type TopRecipient = {
   recipient_id: string | null;
@@ -45,8 +46,10 @@ export function useRateLimitHitsSummary() {
       setTopRecipient(null);
       setHourlyBuckets([]);
     } else {
-      const payload = (data ?? null) as unknown as SummaryPayload | null;
-      setTopRecipient(payload?.top_recipient ?? null);
+      const payload = asObject<SummaryPayload>(data);
+      const top = payload.top_recipient;
+      setTopRecipient(top && typeof top === "object" ? top : null);
+      setHourlyBuckets(asArray<HourlyBucket>(payload.hourly_buckets));
       setHourlyBuckets(payload?.hourly_buckets ?? []);
     }
     setLoading(false);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { asArray, asNumber, asObject } from "@/lib/rpc";
 
 export interface HeadcountRow {
   departamento: string | null;
@@ -52,6 +53,44 @@ export interface PeopleAnalytics {
 }
 
 /**
+ * Normaliza o JSONB da RPC. Toda coleção iterada pela UI é forçada a array e
+ * todo contador a número finito, de modo que um payload parcial degrade o
+ * gráfico em "sem dados" em vez de derrubar a página.
+ */
+function normalizeAnalytics(raw: unknown): PeopleAnalytics | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const src = raw as Record<string, unknown>;
+  const okrs = asObject<PeopleAnalytics["okrs"]>(src.okrs);
+  const pdi = asObject<PeopleAnalytics["pdi"]>(src.pdi);
+  const rec = asObject<PeopleAnalytics["reconhecimentos"]>(src.reconhecimentos);
+
+  return {
+    generated_at: typeof src.generated_at === "string" ? src.generated_at : "",
+    period_days: asNumber(src.period_days),
+    headcount: asArray<HeadcountRow>(src.headcount),
+    okrs: {
+      total: asNumber(okrs.total),
+      progresso_medio: okrs.progresso_medio ?? null,
+      concluidos: asNumber(okrs.concluidos),
+    },
+    avaliacoes: asArray<CicloRow>(src.avaliacoes),
+    clima: asArray<ClimaRow>(src.clima),
+    treinamentos: asArray<TreinamentoRow>(src.treinamentos),
+    pdi: {
+      total_planos: asNumber(pdi.total_planos),
+      progresso_medio: pdi.progresso_medio ?? null,
+      acoes_atrasadas: asNumber(pdi.acoes_atrasadas),
+    },
+    nine_box: asArray<NineBoxRow>(src.nine_box),
+    reconhecimentos: {
+      total_periodo: asNumber(rec.total_periodo),
+      pontos_periodo: asNumber(rec.pontos_periodo),
+      colaboradores_reconhecidos: asNumber(rec.colaboradores_reconhecidos),
+    },
+  };
+}
+
+/**
  * Carrega os indicadores consolidados de People Analytics.
  * A RPC valida o perfil no servidor; aqui apenas evitamos chamadas inúteis.
  */
@@ -76,7 +115,7 @@ export function usePeopleAnalytics(periodDays = 90) {
       setError(rpcError.message);
       setData(null);
     } else {
-      setData((raw as unknown as PeopleAnalytics) ?? null);
+      setData(normalizeAnalytics(raw));
     }
     setLoading(false);
   }, [allowed, periodDays]);
