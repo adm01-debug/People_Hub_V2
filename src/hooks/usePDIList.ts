@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { createRealtimeChannel } from "@/lib/realtime";
+import { asArray } from "@/lib/rpc";
 import type { PDIAction, PDIPlan } from "./pdi.types";
 
 export type { PDIAction, PDIPlan };
@@ -32,11 +33,13 @@ async function fetchPlans(): Promise<PDIPlan[]> {
 
   if (error) throw error;
 
-  const rows = (data as unknown as RawPlanRow[] | null) ?? [];
+  const rows = asArray<RawPlanRow>(data);
   return rows.map((p) => ({
     ...(p as unknown as PDIPlan),
     // Ordenação estável das ações (o embed não garante ordem).
-    actions: [...(p.actions ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    actions: asArray<PDIAction>(p.actions)
+      .slice()
+      .sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "")),
   }));
 }
 

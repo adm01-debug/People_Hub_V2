@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { asArray } from "@/lib/rpc";
 
 /**
  * Hooks para o módulo PIM Expandido (Etapa 2).
@@ -136,7 +137,7 @@ function useList<T>(table: PIMTable, userId: string | undefined, select = "*") {
         .eq("user_id", userId!)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as unknown as T[];
+      return asArray<T>(data);
     },
   });
 }
@@ -162,7 +163,7 @@ export function useEmployeeSkills(uid?: string) {
         .eq("user_id", uid!)
         .order("proficiency_level", { ascending: false });
       if (error) throw error;
-      return (data ?? []) as unknown as EmployeeSkill[];
+      return asArray<EmployeeSkill>(data);
     },
   });
 }
@@ -177,7 +178,7 @@ export function useEmployeeLanguages(uid?: string) {
         .select("id,user_id,language_id,reading_level,writing_level,speaking_level,is_native,language:languages_catalog(id,code,name,is_active)")
         .eq("user_id", uid!);
       if (error) throw error;
-      return (data ?? []) as unknown as EmployeeLanguage[];
+      return asArray<EmployeeLanguage>(data);
     },
   });
 }

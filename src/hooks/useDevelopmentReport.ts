@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { parseLocalDate } from "@/lib/dates";
+import { asArray } from "@/lib/rpc";
 
 export interface DevReportFilters {
   from: string; // ISO date YYYY-MM-DD
@@ -98,8 +99,8 @@ export function useDevelopmentReport(filters: DevReportFilters): DevReportData {
         .limit(1000),
     ]);
 
-    setEnrollments((enrollRes.data ?? []) as unknown as EnrollmentRow[]);
-    setActions((actionsRes.data ?? []) as unknown as PdiActionRow[]);
+    setEnrollments(asArray<EnrollmentRow>(enrollRes.data));
+    setActions(asArray<PdiActionRow>(actionsRes.data));
     setLoading(false);
   }, []);
 
