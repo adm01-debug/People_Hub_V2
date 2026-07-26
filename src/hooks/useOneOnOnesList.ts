@@ -118,6 +118,21 @@ function mapMeeting(row: RawMeetingRow): OneOnOne {
   };
 }
 
+/**
+ * Janela de histórico carregada no cliente (meses). Os KPIs completos vêm da RPC
+ * agregada, então a lista só precisa cobrir o horizonte útil de leitura/gráficos.
+ */
+export const ONE_ON_ONE_HISTORY_MONTHS = 12;
+/** Teto defensivo de linhas para evitar payloads ilimitados com embeds. */
+export const ONE_ON_ONE_MAX_ROWS = 500;
+
+function historyWindowStartISO(months = ONE_ON_ONE_HISTORY_MONTHS): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() - months);
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
 async function fetchMeetings(): Promise<OneOnOne[]> {
   const { data, error } = await supabase
     .from("one_on_ones")
@@ -128,10 +143,13 @@ async function fetchMeetings(): Promise<OneOnOne[]> {
       topics:one_on_one_topics(*),
       actions:one_on_one_actions(*)`,
     )
-    .order("scheduled_at", { ascending: true });
+    .gte("scheduled_at", historyWindowStartISO())
+    .order("scheduled_at", { ascending: true })
+    .limit(ONE_ON_ONE_MAX_ROWS);
   if (error) throw error;
   return (data as RawMeetingRow[] | null)?.map(mapMeeting) ?? [];
 }
+
 
 async function fetchDirectReports(managerId: string): Promise<ProfileLite[]> {
   const { data, error } = await supabase
