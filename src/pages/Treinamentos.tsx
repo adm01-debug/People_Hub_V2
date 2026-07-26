@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Award, TrendingUp } from "lucide-react";
+import { Award, Route, TrendingUp, Trophy } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,6 +20,8 @@ import { MyCoursesTab } from "./treinamentos/MyCoursesTab";
 import { TrainingsList } from "./treinamentos/TrainingsList";
 import { TreinamentosAnalyticsTab } from "./treinamentos/TreinamentosAnalyticsTab";
 import { TreinamentosDialogs } from "./treinamentos/TreinamentosDialogs";
+import { TrilhasTab } from "./treinamentos/TrilhasTab";
+import { RankingAprendizagemTab } from "./treinamentos/RankingAprendizagemTab";
 import type { CatalogFilter } from "./treinamentos/types";
 
 export function Treinamentos() {
@@ -99,10 +101,17 @@ export function Treinamentos() {
                   <TabsTrigger value="catalog">Catálogo ({trainings.length})</TabsTrigger>
                   <TabsTrigger value="my">Meus Cursos ({enrolled.length})</TabsTrigger>
                   <TabsTrigger value="certs">Certificados ({completed.length})</TabsTrigger>
+                  <TabsTrigger value="trilhas" className="gap-1">
+                    <Route className="h-3.5 w-3.5" /> Trilhas
+                  </TabsTrigger>
+                  <TabsTrigger value="ranking" className="gap-1">
+                    <Trophy className="h-3.5 w-3.5" /> Ranking
+                  </TabsTrigger>
                   <TabsTrigger value="analytics" className="gap-1">
                     <TrendingUp className="h-3.5 w-3.5" /> Analytics
                   </TabsTrigger>
                 </TabsList>
+
 
                 <TabsContent value="catalog" className="mt-4">
                   <CatalogTab
@@ -126,6 +135,15 @@ export function Treinamentos() {
                     {...listActions}
                   />
                 </TabsContent>
+
+                <TabsContent value="trilhas" className="mt-4">
+                  <TrilhasTab trainings={trainings} />
+                </TabsContent>
+
+                <TabsContent value="ranking" className="mt-4">
+                  <RankingAprendizagemTab />
+                </TabsContent>
+
 
                 <TabsContent value="analytics" className="mt-4">
                   <TreinamentosAnalyticsTab
