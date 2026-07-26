@@ -95,31 +95,21 @@ export function NineBoxPlacementDialog({
               <Label htmlFor="nb-perf">{config?.perf_axis_label ?? "Desempenho"}</Label>
               <NativeSelect
                 id="nb-perf"
+                options={BOX_OPTIONS}
                 value={perfBox}
-                onChange={(e) => setPerfBox(e.target.value)}
+                onValueChange={setPerfBox}
                 disabled={!canEdit}
-              >
-                {BOX_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </NativeSelect>
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="nb-pot">{config?.pot_axis_label ?? "Potencial"}</Label>
               <NativeSelect
                 id="nb-pot"
+                options={BOX_OPTIONS}
                 value={potBox}
-                onChange={(e) => setPotBox(e.target.value)}
+                onValueChange={setPotBox}
                 disabled={!canEdit}
-              >
-                {BOX_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </NativeSelect>
+              />
             </div>
           </div>
 
