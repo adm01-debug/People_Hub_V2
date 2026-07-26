@@ -11,10 +11,10 @@ interface Props {
   loading: boolean;
   stats: ReturnType<typeof useTrainingsList>["stats"];
   trainings: TrainingWithEnrollment[];
-  allEnrollments: ReturnType<typeof useTrainingsList>["allEnrollments"];
+  metrics: ReturnType<typeof useTrainingsList>["metrics"];
 }
 
-export function TreinamentosAnalyticsTab({ loading, stats, trainings, allEnrollments }: Props) {
+export function TreinamentosAnalyticsTab({ loading, stats, trainings, metrics }: Props) {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2 mb-2">
@@ -35,7 +35,7 @@ export function TreinamentosAnalyticsTab({ loading, stats, trainings, allEnrollm
               <BookOpen className="h-5 w-5 text-primary" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{allEnrollments.length}</p>
+              <p className="text-2xl font-bold">{metrics.total_enrollments}</p>
               <p className="text-sm text-muted-foreground">Matrículas totais</p>
             </div>
           </CardContent>
@@ -44,7 +44,7 @@ export function TreinamentosAnalyticsTab({ loading, stats, trainings, allEnrollm
       {loading ? (
         <Skeleton className="h-64 w-full" />
       ) : (
-        <TrainingsAnalytics trainings={trainings} enrollments={allEnrollments} />
+        <TrainingsAnalytics trainings={trainings} metrics={metrics} />
       )}
     </div>
   );
