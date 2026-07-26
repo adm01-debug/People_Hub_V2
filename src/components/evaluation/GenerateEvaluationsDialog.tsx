@@ -146,12 +146,20 @@ export function GenerateEvaluationsDialog({
         <div className="space-y-4 py-4">
           <div className="flex bg-muted p-1 rounded-md">
             <Button
+              variant={type === "auto" ? "default" : "ghost"}
+              size="sm"
+              className="flex-1 text-xs"
+              onClick={() => setType("auto")}
+            >
+              Matriz automática
+            </Button>
+            <Button
               variant={type === "manager" ? "default" : "ghost"}
               size="sm"
               className="flex-1 text-xs"
               onClick={() => setType("manager")}
             >
-              Gestor avalia Liderado
+              Gestor → Liderado
             </Button>
             <Button
               variant={type === "self" ? "default" : "ghost"}
