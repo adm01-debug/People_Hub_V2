@@ -12,7 +12,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -95,15 +94,10 @@ export default function PeopleAnalytics() {
           <NativeSelect
             aria-label="Período de análise"
             className="w-48"
+            options={PERIOD_OPTIONS}
             value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-          >
-            {PERIOD_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </NativeSelect>
+            onValueChange={setPeriod}
+          />
         </header>
 
         {error && (
