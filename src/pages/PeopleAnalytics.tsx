@@ -94,6 +94,15 @@ export default function PeopleAnalytics() {
               Indicadores consolidados de pessoas, desempenho e desenvolvimento.
             </p>
           </div>
+          <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!data || loading}
+            onClick={() => data && exportPeopleAnalyticsCsv(data, Number(period))}
+          >
+            <Download className="mr-2 h-4 w-4" aria-hidden /> Exportar CSV
+          </Button>
           <NativeSelect
             aria-label="Período de análise"
             className="w-48"
