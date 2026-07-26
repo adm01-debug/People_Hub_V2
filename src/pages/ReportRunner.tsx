@@ -227,7 +227,7 @@ export default function ReportRunner() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {paged.map((r, i) => (
+                  {rows.map((r, i) => (
                     <TableRow key={i}>
                       {cols.map((c) => (
                         <TableCell key={c.key}>{String(r[c.key] ?? "")}</TableCell>
