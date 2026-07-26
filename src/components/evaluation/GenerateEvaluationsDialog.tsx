@@ -41,7 +41,8 @@ export function GenerateEvaluationsDialog({
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [type, setType] = useState<"self" | "manager">("manager");
+  const [type, setType] = useState<"self" | "manager" | "auto">("auto");
+  const { generateAssignments } = useCycleConfig(cycleId);
 
   useEffect(() => {
     if (open) {
