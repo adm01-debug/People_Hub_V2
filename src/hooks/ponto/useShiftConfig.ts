@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useTimeConfiguration } from "./useTimeConfiguration";
 
 export interface ShiftConfig {
   id: string | null;
@@ -21,6 +22,20 @@ export interface ShiftConfig {
   /** Teto de horas negativas (débito) permitidas. */
   maxNegativeHours: number;
 }
+
+export const DEFAULT_SHIFT_CONFIG: ShiftConfig = {
+  id: null,
+  userId: null,
+  startTime: null,
+  endTime: null,
+  workMinutesPerDay: 480,
+  breakMinutes: 60,
+  allowOvertime: true,
+  requirePhoto: false,
+  compensationWindowDays: 180,
+  maxPositiveHours: 40,
+  maxNegativeHours: 20,
+};
 
 function parseInterval(raw: string | null | undefined): number {
   if (!raw) return 0;
@@ -48,64 +63,29 @@ function formatTime(t: string | null): string | null {
 /**
  * Configuração de turno efetiva para o usuário: prioriza a linha específica
  * (user_id = uid) e, na ausência, cai para a configuração global (user_id NULL).
- * Persiste alterações com upsert idempotente.
+ * Persiste alterações com upsert idempotente e invalida o cache compartilhado.
  */
 export function useShiftConfig(userId: string | null | undefined) {
-  const [config, setConfig] = useState<ShiftConfig | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { row, loading, invalidate } = useTimeConfiguration(userId);
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const { data } = await supabase
-      .from("time_configurations")
-      .select(
-        "id, user_id, start_time, end_time, work_hours_per_day, break_duration, allow_overtime, require_photo, compensation_window_days, max_positive_balance_hours, max_negative_balance_hours",
-      )
-      .or(userId ? `user_id.eq.${userId},user_id.is.null` : "user_id.is.null")
-      .limit(2);
-
-    const rows = data ?? [];
-    const chosen =
-      rows.find((r) => r.user_id === userId) ??
-      rows.find((r) => r.user_id === null) ??
-      null;
-
-    setConfig(
-      chosen
-        ? {
-            id: chosen.id,
-            userId: chosen.user_id,
-            startTime: formatTime(chosen.start_time as string | null),
-            endTime: formatTime(chosen.end_time as string | null),
-            workMinutesPerDay: parseInterval(chosen.work_hours_per_day as string) || 480,
-            breakMinutes: parseInterval(chosen.break_duration as string) || 60,
-            allowOvertime: chosen.allow_overtime ?? true,
-            requirePhoto: chosen.require_photo ?? false,
-            compensationWindowDays: chosen.compensation_window_days ?? 180,
-            maxPositiveHours: chosen.max_positive_balance_hours ?? 40,
-            maxNegativeHours: chosen.max_negative_balance_hours ?? 20,
-          }
-        : {
-            id: null,
-            userId: null,
-            startTime: null,
-            endTime: null,
-            workMinutesPerDay: 480,
-            breakMinutes: 60,
-            allowOvertime: true,
-            requirePhoto: false,
-            compensationWindowDays: 180,
-            maxPositiveHours: 40,
-            maxNegativeHours: 20,
-          },
-    );
-    setLoading(false);
-  }, [userId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const config = useMemo<ShiftConfig | null>(() => {
+    if (loading) return null;
+    if (!row) return DEFAULT_SHIFT_CONFIG;
+    return {
+      id: row.id,
+      userId: row.user_id,
+      startTime: formatTime(row.start_time),
+      endTime: formatTime(row.end_time),
+      workMinutesPerDay: parseInterval(row.work_hours_per_day) || 480,
+      breakMinutes: parseInterval(row.break_duration) || 60,
+      allowOvertime: row.allow_overtime ?? true,
+      requirePhoto: row.require_photo ?? false,
+      compensationWindowDays: row.compensation_window_days ?? 180,
+      maxPositiveHours: row.max_positive_balance_hours ?? 40,
+      maxNegativeHours: row.max_negative_balance_hours ?? 20,
+    };
+  }, [row, loading]);
 
   const save = useCallback(
     async (patch: Partial<ShiftConfig>): Promise<{ ok: boolean; error?: string }> => {
@@ -130,11 +110,11 @@ export function useShiftConfig(userId: string | null | undefined) {
         .upsert(payload, { onConflict: "id" });
       setSaving(false);
       if (error) return { ok: false, error: error.message };
-      await load();
+      await invalidate();
       return { ok: true };
     },
-    [config, load],
+    [config, invalidate],
   );
 
-  return { config, loading, saving, save, reload: load };
+  return { config, loading, saving, save, reload: invalidate };
 }

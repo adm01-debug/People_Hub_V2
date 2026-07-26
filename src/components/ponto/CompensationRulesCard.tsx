@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -9,7 +9,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
-import { supabase } from "@/integrations/supabase/client";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 
 interface Props {
@@ -26,41 +25,23 @@ function fmtHM(min: number): string {
 
 export function CompensationRulesCard({ entries }: Props) {
   const { user } = useAuth();
+  // Fonte única: mesma query cacheada de `time_configurations`.
   const { config } = useShiftConfig(user?.id);
   const today = new Date();
   const fromISO = new Date(today.getFullYear(), today.getMonth() - 6, 1).toISOString().slice(0, 10);
   const toISO = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().slice(0, 10);
   const { nonWorkingDates: holidayNonWorking } = useHolidays(fromISO, toISO);
   const { approvedDates } = useAbsences(user?.id);
-  const [rules, setRules] = useState<CompensationRules>({
-    windowDays: 180,
-    maxPositiveHours: 40,
-    maxNegativeHours: 20,
-  });
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!user) return;
-      const { data } = await supabase
-        .from("time_configurations")
-        .select(
-          "user_id, compensation_window_days, max_positive_balance_hours, max_negative_balance_hours",
-        )
-        .or(`user_id.eq.${user.id},user_id.is.null`)
-        .limit(2);
-      const chosen =
-        (data ?? []).find((r) => r.user_id === user.id) ??
-        (data ?? []).find((r) => r.user_id === null);
-      if (cancelled || !chosen) return;
-      setRules({
-        windowDays: chosen.compensation_window_days ?? 180,
-        maxPositiveHours: chosen.max_positive_balance_hours ?? 40,
-        maxNegativeHours: chosen.max_negative_balance_hours ?? 20,
-      });
-    })();
-    return () => { cancelled = true; };
-  }, [user]);
+  const rules = useMemo<CompensationRules>(
+    () => ({
+      windowDays: config?.compensationWindowDays ?? 180,
+      maxPositiveHours: config?.maxPositiveHours ?? 40,
+      maxNegativeHours: config?.maxNegativeHours ?? 20,
+    }),
+    [config],
+  );
+
 
   const evaluation = useMemo(() => {
     const nonWorkingDates = new Set<string>([...holidayNonWorking, ...approvedDates]);
