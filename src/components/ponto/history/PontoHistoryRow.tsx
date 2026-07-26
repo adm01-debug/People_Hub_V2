@@ -16,8 +16,8 @@ const EVENT_META: Record<
   TimeEntry["type"],
   { label: string; Icon: typeof LogIn; cls: string }
 > = {
-  check_in: { label: "Entrada", Icon: LogIn, cls: "text-emerald-600 dark:text-emerald-400" },
-  break_start: { label: "Início do intervalo", Icon: Coffee, cls: "text-amber-600 dark:text-amber-400" },
+  check_in: { label: "Entrada", Icon: LogIn, cls: "text-success" },
+  break_start: { label: "Início do intervalo", Icon: Coffee, cls: "text-warning" },
   break_end: { label: "Fim do intervalo", Icon: Play, cls: "text-sky-600 dark:text-sky-400" },
   check_out: { label: "Saída", Icon: LogOut, cls: "text-destructive" },
 };
@@ -72,7 +72,7 @@ export function PontoHistoryRow({
           {row.perimeter === "inside" && (
             <Badge
               variant="secondary"
-              className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+              className="bg-success/15 text-success border-success/30"
             >
               Na sede{typeof row.distanceMeters === "number" ? ` · ${Math.round(row.distanceMeters)}m` : ""}
             </Badge>
@@ -137,14 +137,14 @@ function AdjustmentChips({
         chip(
           "pending",
           "pendente",
-          "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+          "bg-warning/15 text-warning border-warning/30",
           summary.pending,
         )}
       {summary.approved > 0 &&
         chip(
           "approved",
           "aprovado",
-          "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+          "bg-success/15 text-success border-success/30",
           summary.approved,
         )}
       {summary.rejected > 0 &&
@@ -181,7 +181,7 @@ function DayTimeline({ entries }: { entries: TimeEntry[] }) {
                     {peri.status === "inside" && (
                       <Badge
                         variant="secondary"
-                        className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] px-1.5 py-0"
+                        className="bg-success/15 text-success border-success/30 text-[10px] px-1.5 py-0"
                       >
                         Na sede{typeof peri.distance === "number" ? ` · ${Math.round(peri.distance)}m` : ""}
                       </Badge>
@@ -219,9 +219,9 @@ function DayAdjustments({ adjustments }: { adjustments: TimeAdjustment[] }) {
           {adjustments.map((a) => {
             const statusCls =
               a.status === "pending"
-                ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                ? "bg-warning/15 text-warning border-warning/30"
                 : a.status === "approved"
-                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                  ? "bg-success/15 text-success border-success/30"
                   : "bg-destructive/15 text-destructive border-destructive/30";
             const statusLabel =
               a.status === "pending" ? "Pendente" : a.status === "approved" ? "Aprovado" : "Rejeitado";

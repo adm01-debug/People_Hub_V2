@@ -70,7 +70,7 @@ export function RecentEventsCard({ entries, loading, lastEntry }: RecentEventsCa
               animate={{ height: "auto", opacity: 1 }}
               className="flex items-center gap-4 px-6 py-4 bg-primary/5 border-b last:border-0"
             >
-              <div className="p-2 rounded-lg bg-primary text-white shadow-sm">
+              <div className="p-2 rounded-lg bg-primary text-primary-foreground shadow-sm">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
               <div className="flex-1">

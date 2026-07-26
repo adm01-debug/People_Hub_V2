@@ -301,19 +301,19 @@ export function PlanoCarreira() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-card border-none bg-slate-900 text-white overflow-hidden relative">
+            <Card className="shadow-card border-none bg-foreground text-background overflow-hidden relative">
               <div className="absolute -right-8 -top-8 w-32 h-32 bg-primary/20 rounded-full blur-3xl" />
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Lightbulb className="h-5 w-5 text-yellow-400" />
+                  <Lightbulb className="h-5 w-5 text-warning" />
                   Dica de Evolução
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-slate-300 leading-relaxed mb-4 italic">
+                <p className="text-sm text-background/70 leading-relaxed mb-4 italic">
                   "{nextLevel?.evolution_tips || currentLevel?.evolution_tips || "Continue focado em seu desenvolvimento e peça feedbacks constantes para seu gestor."}"
                 </p>
-                <Button variant="outline" className="w-full border-slate-700 hover:bg-slate-800 text-white" asChild>
+                <Button variant="outline" className="w-full border-background/20 hover:bg-background/10 text-background" asChild>
                   <Link to="/treinamentos">Explorar Cursos Recomendados</Link>
                 </Button>
               </CardContent>

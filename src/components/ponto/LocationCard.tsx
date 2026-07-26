@@ -78,21 +78,21 @@ export function LocationCard({ geo }: LocationCardProps = {}) {
         perimeter.status === "inside" ? (
           <Badge
             variant="outline"
-            className="bg-green-500/10 text-green-600 border-green-500/20 gap-1 shrink-0"
+            className="bg-success/10 text-success border-success/20 gap-1 shrink-0"
           >
             <CheckCircle2 className="w-3 h-3" /> Em Perímetro
           </Badge>
         ) : perimeter.status === "outside" ? (
           <Badge
             variant="outline"
-            className="bg-amber-500/10 text-amber-600 border-amber-500/20 gap-1 shrink-0"
+            className="bg-warning/10 text-warning border-warning/20 gap-1 shrink-0"
           >
             <ShieldAlert className="w-3 h-3" /> Fora da Sede
           </Badge>
         ) : (
           <Badge
             variant="outline"
-            className="bg-green-500/10 text-green-600 border-green-500/20 gap-1 shrink-0"
+            className="bg-success/10 text-success border-success/20 gap-1 shrink-0"
           >
             <CheckCircle2 className="w-3 h-3" /> Ativa
           </Badge>

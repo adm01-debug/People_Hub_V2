@@ -93,7 +93,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           type="button"
           aria-label="Fechar menu"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-black/50 md:hidden animate-in fade-in"
+          className="fixed inset-0 z-30 bg-foreground/50 md:hidden animate-in fade-in"
         />
       )}
 

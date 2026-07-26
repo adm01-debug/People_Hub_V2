@@ -31,7 +31,7 @@ export function CltComplianceCard({ entries, className }: CltComplianceCardProps
             <div
               className={cn(
                 "p-2 rounded-lg border",
-                clean ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : "bg-amber-500/10 text-amber-600 border-amber-500/20",
+                clean ? "bg-success/10 text-success border-success/20" : "bg-warning/10 text-warning border-warning/20",
               )}
             >
               <Scale className="w-5 h-5" />
@@ -48,12 +48,12 @@ export function CltComplianceCard({ entries, className }: CltComplianceCardProps
               <Badge variant="destructive" className="font-bold">{critical} crítica{critical > 1 ? "s" : ""}</Badge>
             )}
             {warnings > 0 && (
-              <Badge variant="outline" className="border-amber-500/40 text-amber-600 font-bold">
+              <Badge variant="outline" className="border-warning/40 text-warning font-bold">
                 {warnings} alerta{warnings > 1 ? "s" : ""}
               </Badge>
             )}
             {clean && (
-              <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 font-bold gap-1">
+              <Badge variant="outline" className="border-success/40 text-success font-bold gap-1">
                 <ShieldCheck className="w-3 h-3" /> Em dia
               </Badge>
             )}
@@ -63,7 +63,7 @@ export function CltComplianceCard({ entries, className }: CltComplianceCardProps
       <CardContent className="p-0">
         {clean ? (
           <div className="p-8 text-center space-y-2">
-            <ShieldCheck className="w-10 h-10 text-emerald-500 mx-auto" />
+            <ShieldCheck className="w-10 h-10 text-success mx-auto" />
             <p className="text-sm font-semibold">Nenhuma violação de jornada detectada.</p>
             <p className="text-xs text-muted-foreground">
               Seus registros atendem aos parâmetros da CLT no período analisado.
@@ -78,7 +78,7 @@ export function CltComplianceCard({ entries, className }: CltComplianceCardProps
                     "p-2 rounded-lg border shrink-0",
                     v.severity === "critical"
                       ? "bg-destructive/10 text-destructive border-destructive/20"
-                      : "bg-amber-500/10 text-amber-600 border-amber-500/20",
+                      : "bg-warning/10 text-warning border-warning/20",
                   )}
                 >
                   <AlertTriangle className="w-4 h-4" />

@@ -33,7 +33,7 @@ export function SearchFooterHint({
               showPinnedReorderHint ? " · Alt+↑↓ reordenar fixados" : ""
             }${showPinnedClearHint ? " · Shift+Del limpar fixados" : ""}`}
             {atLimit && (
-              <span className="ml-1 text-amber-600 dark:text-amber-400">
+              <span className="ml-1 text-warning">
                 {` · ${shortcut.includes("⌘") ? "⌘" : "Ctrl"}+Shift+P gerenciar fixados`}
               </span>
             )}
