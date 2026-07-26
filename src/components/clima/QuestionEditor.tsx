@@ -14,7 +14,14 @@ interface Props {
   surveyId: string;
   surveyName: string;
   questions: SurveyQuestion[];
-  onAdd: (input: { survey_id: string; text: string; type: QuestionType; position: number; options?: string[] | null }) => Promise<void>;
+  onAdd: (input: {
+    survey_id: string;
+    text: string;
+    type: QuestionType;
+    position: number;
+    options?: string[] | null;
+    dimension?: string | null;
+  }) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
 }
 
