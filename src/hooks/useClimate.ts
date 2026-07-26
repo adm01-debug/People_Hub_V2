@@ -107,6 +107,7 @@ async function fetchAll(userId: string) {
       text: q.text,
       type: q.type,
       position: q.position,
+      dimension: q.dimension ?? null,
       options: Array.isArray(q.options)
         ? (q.options as unknown[]).filter((o): o is string => typeof o === "string")
         : null,
@@ -133,6 +134,10 @@ async function fetchAll(userId: string) {
       const m = metricsMap[s.id];
       return {
         ...s,
+        survey_kind: (s.survey_kind === "pulse" ? "pulse" : "full") as SurveyKind,
+        recurrence: (["weekly", "biweekly", "monthly"].includes(s.recurrence)
+          ? s.recurrence
+          : "none") as SurveyRecurrence,
         question_count: sQs.length,
         response_count: m?.response_count ?? 0,
         respondent_count: m?.respondent_count ?? 0,
