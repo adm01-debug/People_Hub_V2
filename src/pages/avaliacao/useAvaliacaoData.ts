@@ -50,34 +50,14 @@ export function useAvaliacaoData() {
     overdue: activeCycle ? myToDo.filter(() => daysUntil(activeCycle.end_date) < 0).length : 0,
   };
 
-  const [radarData, setRadarData] = useState<{ subject: string; score: number }[]>([]);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (!myReceived.length || !competencies.length) {
-        if (!cancelled) setRadarData([]);
-        return;
-      }
-      const all: Record<string, number[]> = {};
-      for (const ev of myReceived) {
-        const ratings = await fetchEvaluationRatings(ev.id);
-        ratings.forEach((r) => {
-          all[r.competency_id] ??= [];
-          all[r.competency_id].push(r.rating);
-        });
-      }
-      const data = competencies
-        .filter((c) => all[c.id])
-        .map((c) => ({
-          subject: c.name,
-          score: all[c.id].reduce((a, b) => a + b, 0) / all[c.id].length,
-        }));
-      if (!cancelled) setRadarData(data);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [myReceived, competencies]);
+  const radarQuery = useQuery({
+    queryKey: ["evaluations", "competency-radar", user?.id ?? "anon"],
+    queryFn: fetchCompetencyRadar,
+    enabled: !!user,
+    staleTime: 60_000,
+  });
+  const radarData = radarQuery.data ?? [];
+
 
   const distribution = useMemo(() => {
     const buckets = [1, 2, 3, 4, 5].map((v) => ({ rating: `${v}`, count: 0 }));
