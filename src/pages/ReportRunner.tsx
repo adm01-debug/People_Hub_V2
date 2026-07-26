@@ -10,6 +10,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
 import { ArrowLeft, Download, RefreshCw, Search } from "lucide-react";
+import { downloadCsv } from "@/lib/csv";
 
 interface Column { key: string; label: string }
 interface ReportDefinition {
@@ -85,13 +86,7 @@ export default function ReportRunner() {
   const handleExport = () => {
     if (!def) return;
     const csv = toCSV(rows, columns.length ? columns : Object.keys(rows[0] ?? {}).map((k) => ({ key: k, label: k })));
-    const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${def.code}-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(`${def.code}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
     logExec.mutate(rows.length);
     toast.success("CSV exportado");
   };

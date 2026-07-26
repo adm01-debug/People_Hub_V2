@@ -7,7 +7,8 @@ import { useTrainingsList } from "@/hooks/useTrainings";
 import { HistoricoFilters } from "./notificacoes-historico/HistoricoFilters";
 import { HistoricoHeader } from "./notificacoes-historico/HistoricoHeader";
 import { HistoricoList } from "./notificacoes-historico/HistoricoList";
-import { csvEscape, extractTrainingId } from "./notificacoes-historico/helpers";
+import { csvEscape, downloadCsv } from "@/lib/csv";
+import { extractTrainingId } from "./notificacoes-historico/helpers";
 import type { ProfileLite, ReadFilter } from "./notificacoes-historico/types";
 import { useHistoryData } from "./notificacoes-historico/useHistoryData";
 
@@ -78,13 +79,10 @@ export default function NotificacoesHistorico() {
         ].join(","),
       );
     }
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `historico-notificacoes-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(
+      `historico-notificacoes-${new Date().toISOString().slice(0, 10)}.csv`,
+      lines.join("\n"),
+    );
   }
 
   function clearFilters() {

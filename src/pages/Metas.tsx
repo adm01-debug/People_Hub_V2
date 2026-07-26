@@ -36,6 +36,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 import { KpiCard } from "@/components/dashboard/KpiCard";
+import { buildCsv, downloadCsv } from "@/lib/csv";
 
 export function Metas() {
   const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
@@ -48,27 +49,19 @@ export function Metas() {
     if (objectives.length === 0) return;
     setExporting(true);
     try {
-      const headers = ["Título", "Responsável", "Período", "Progresso (%)", "Status"];
-      const csvContent = [
-        headers.join(","),
-        ...objectives.map((o) => {
-          const title = o.title.replace(/"/g, '""');
-          const owner = (o.owner?.full_name || "Sem responsável").replace(/"/g, '""');
-          const p = o.period || "Sem período";
-          const progress = o.progress;
-          const status = STATUS_LABEL[o.status] || o.status;
-          return `"${title}","${owner}","${p}",${progress},"${status}"`;
-        }),
-      ].join("\n");
+      const csvContent = buildCsv(
+        objectives,
+        [
+          { header: "Título", value: (o) => o.title },
+          { header: "Responsável", value: (o) => o.owner?.full_name || "Sem responsável" },
+          { header: "Período", value: (o) => o.period || "Sem período" },
+          { header: "Progresso (%)", value: (o) => o.progress },
+          { header: "Status", value: (o) => STATUS_LABEL[o.status] || o.status },
+        ],
+        { separator: "," },
+      );
 
-      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `objetivos_okrs_${new Date().toISOString().slice(0, 10)}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      downloadCsv(`objetivos_okrs_${new Date().toISOString().slice(0, 10)}.csv`, csvContent);
       toast.success("Exportação concluída!");
     } catch (e: any) {
       toast.error("Erro ao exportar: " + e.message);

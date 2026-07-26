@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { todaysWorkedMinutes } from "@/lib/ponto/workedMinutes";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { ABSENCE_TYPE_LABEL, enumerateDates, type AbsenceType } from "@/hooks/ponto/useAbsences";
+import { csvEscape, downloadCsv } from "@/lib/csv";
 
 const MONTHS = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
@@ -29,10 +30,6 @@ function minutesToHHMM(min: number): string {
   return `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
 }
 
-function csvEscape(v: string): string {
-  if (/[",;\n\r]/.test(v)) return `"${v.replace(/"/g, '""')}"`;
-  return v;
-}
 
 export function MonthlyReportCard() {
   const { user } = useAuth();
@@ -208,16 +205,8 @@ export function MonthlyReportCard() {
       ]);
 
       const csv = rows.map((r) => r.map((c) => csvEscape(c ?? "")).join(";")).join("\r\n");
-      const bom = "\uFEFF"; // UTF-8 BOM para Excel PT-BR
-      const blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `relatorio-ponto-${year}-${pad(month + 1)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      downloadCsv(`relatorio-ponto-${year}-${pad(month + 1)}.csv`, csv);
+
 
       toast({
         title: "Relatório gerado",

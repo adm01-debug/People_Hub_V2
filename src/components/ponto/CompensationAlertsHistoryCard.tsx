@@ -22,6 +22,7 @@ import {
   YAxis,
 } from "recharts";
 import { CartesianGrid } from "@/components/charts/recharts-fixes";
+import { csvEscape, downloadCsv } from "@/lib/csv";
 
 interface AlertRow {
   id: string;
@@ -80,10 +81,7 @@ function formatHours(min: number): string {
   return `${sign}${h}h${String(m).padStart(2, "0")}`;
 }
 
-function csvEscape(v: unknown): string {
-  const s = v === null || v === undefined ? "" : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+
 
 export function CompensationAlertsHistoryCard() {
   const { hasRole } = useAuth();
@@ -217,13 +215,10 @@ export function CompensationAlertsHistoryCard() {
           .join(","),
       );
     }
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `alertas-compensacao-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(
+      `alertas-compensacao-${new Date().toISOString().slice(0, 10)}.csv`,
+      lines.join("\n"),
+    );
   };
 
   const counts = useMemo(() => {
