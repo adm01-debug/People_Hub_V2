@@ -95,6 +95,7 @@ const App = () => (
                     <Route path="/ausencias" element={<Protected><AusenciasWorkflow /></Protected>} />
                     <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
                     <Route path="/avaliacao/*" element={<Protected><Avaliacao /></Protected>} />
+                    <Route path="/sucessao" element={<Protected><Sucessao /></Protected>} />
                     <Route path="/metas/*" element={<Protected><Metas /></Protected>} />
                     <Route path="/pdi" element={<Protected><PDI /></Protected>} />
                     <Route path="/pdi/employee/:employeeId" element={<Protected><PDIEmployee /></Protected>} />
