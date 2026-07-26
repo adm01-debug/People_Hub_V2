@@ -100,6 +100,12 @@ export default function Avaliacao() {
             <NineBoxTab cycles={cycles} loading={loading} />
           </TabsContent>
 
+          <TabsContent value="calibration" className="space-y-3">
+            <CalibrationTab cycles={cycles} loading={loading} />
+          </TabsContent>
+
+
+
 
 
           <TabsContent value="analytics" className="space-y-6">
