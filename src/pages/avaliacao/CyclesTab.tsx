@@ -115,6 +115,8 @@ export function CyclesTab({
             )}
           </CardContent>
         </Card>
+        {isAdmin && c.status === "active" && <CycleProgressPanel cycleId={c.id} />}
+        </div>
       ))}
     </>
   );
