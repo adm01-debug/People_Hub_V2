@@ -7071,6 +7071,7 @@ export type Database = {
           out_user_id: string
         }[]
       }
+      get_people_analytics: { Args: { p_days?: number }; Returns: Json }
       get_rate_limit_hit_types: { Args: never; Returns: string[] }
       get_rate_limit_hits: {
         Args: {
