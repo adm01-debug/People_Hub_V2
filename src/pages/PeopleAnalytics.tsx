@@ -110,6 +110,7 @@ export default function PeopleAnalytics() {
             value={period}
             onValueChange={setPeriod}
           />
+          </div>
         </header>
 
         {error && (
