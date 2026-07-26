@@ -15,30 +15,59 @@ export type EnrollmentStatus = Database["public"]["Enums"]["enrollment_status"];
 export type TrainingReview = Database["public"]["Tables"]["training_reviews"]["Row"];
 
 /**
- * Projeção mínima usada para métricas organizacionais.
+ * Métricas organizacionais agregadas de treinamentos.
  *
- * A consulta de matrículas de TODA a organização cresce linearmente com o
- * headcount; trazer `select("*")` transferia colunas irrelevantes para os
- * agregados (ex.: `certificate_url`, `notify_before_days`). Restringimos às
- * cinco colunas efetivamente consumidas por contagens e séries temporais.
+ * Antes buscávamos TODAS as matrículas no cliente para contar. Isso tinha dois
+ * defeitos graves:
+ *
+ * 1. **Correção** — a RLS de `training_enrollments` só expõe as próprias
+ *    matrículas (e as da equipe, para gestores). Logo, um colaborador via
+ *    "matrículas totais = 1" e taxa de conclusão calculada sobre a própria
+ *    amostra, e não sobre a organização.
+ * 2. **Escala** — o payload crescia linearmente com o headcount para produzir
+ *    apenas alguns números.
+ *
+ * A RPC `get_trainings_metrics` (SECURITY DEFINER, autenticada) resolve ambos:
+ * agrega no banco e devolve payload O(nº de cursos).
  */
-export type EnrollmentSummary = Pick<
-  Enrollment,
-  "id" | "training_id" | "user_id" | "status" | "completed_at"
->;
+export interface TrainingCounts {
+  training_id: string;
+  enrolled: number;
+  active: number;
+  completed: number;
+}
 
-const ENROLLMENT_SUMMARY_COLUMNS = "id, training_id, user_id, status, completed_at";
+export interface TrainingsMetrics {
+  total_enrollments: number;
+  unique_learners: number;
+  completed_total: number;
+  active_total: number;
+  per_training: TrainingCounts[];
+  /** Conclusões dos últimos 6 meses, chave `YYYY-MM`. */
+  completions_by_month: { month: string; count: number }[];
+}
+
+const EMPTY_METRICS: TrainingsMetrics = {
+  total_enrollments: 0,
+  unique_learners: 0,
+  completed_total: 0,
+  active_total: 0,
+  per_training: [],
+  completions_by_month: [],
+};
 
 export interface TrainingWithEnrollment extends Training {
   enrollment?: Enrollment;
   enrolled_count?: number;
+  /** Matrículas não concluídas do curso, em toda a organização. */
+  active_count?: number;
   my_review?: TrainingReview;
 }
 
 interface SharedState {
   trainings: Training[];
   myEnrollments: Enrollment[];
-  allEnrollments: EnrollmentSummary[];
+  metrics: TrainingsMetrics;
   myReviews: TrainingReview[];
   loading: boolean;
 }
