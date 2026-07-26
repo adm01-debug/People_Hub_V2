@@ -165,6 +165,14 @@ export function useObjectivesList(filters?: ObjectivesFilters) {
     staleTime: 5 * 60_000,
   });
 
+  const metricsQuery = useQuery({
+    queryKey: objectiveKeys.metrics(filters),
+    queryFn: () => fetchOkrMetrics(filters),
+    enabled: !!user,
+    staleTime: 30_000,
+  });
+
+
   // Toast em falha — TanStack não faz isso sozinho.
   useEffect(() => {
     if (listQuery.error) {
