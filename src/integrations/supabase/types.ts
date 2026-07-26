@@ -68,6 +68,34 @@ export type Database = {
             referencedRelation: "leave_types"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "absences_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "absences_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "absences_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ativos_por_colaborador"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "absences_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
+          },
         ]
       }
       api_audit_log: {
@@ -6424,6 +6452,34 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "leave_types"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "absences_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "absences_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "absences_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ativos_por_colaborador"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "absences_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "v_ausencias_por_colaborador"
+            referencedColumns: ["colaborador_id"]
           },
         ]
       }
