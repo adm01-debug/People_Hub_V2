@@ -846,6 +846,42 @@ export type Database = {
           },
         ]
       }
+      company_values: {
+        Row: {
+          color: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          icon: string
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          icon?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          icon?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       compensation_alert_log: {
         Row: {
           balance_min: number
@@ -4099,6 +4135,82 @@ export type Database = {
             columns: ["pay_grade_id"]
             isOneToOne: false
             referencedRelation: "pay_grades"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recognition_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          id: string
+          recognition_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          recognition_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          recognition_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recognition_reactions_recognition_id_fkey"
+            columns: ["recognition_id"]
+            isOneToOne: false
+            referencedRelation: "recognitions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recognitions: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          points: number
+          receiver_id: string
+          sender_id: string
+          updated_at: string
+          value_id: string | null
+          visibility: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          points?: number
+          receiver_id: string
+          sender_id: string
+          updated_at?: string
+          value_id?: string | null
+          visibility?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          points?: number
+          receiver_id?: string
+          sender_id?: string
+          updated_at?: string
+          value_id?: string | null
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recognitions_value_id_fkey"
+            columns: ["value_id"]
+            isOneToOne: false
+            referencedRelation: "company_values"
             referencedColumns: ["id"]
           },
         ]
