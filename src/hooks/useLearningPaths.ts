@@ -125,6 +125,99 @@ export function useLearningPaths() {
     [userId, fetchAll],
   );
 
+  /** Cria ou atualiza uma trilha e sincroniza seus itens (admin). */
+  const savePath = useCallback(
+    async (
+      input: {
+        id?: string;
+        title: string;
+        description: string | null;
+        category: string | null;
+        points_reward: number;
+        is_published: boolean;
+      },
+      trainingIds: string[],
+    ) => {
+      if (!userId) return false;
+      const payload = {
+        title: input.title,
+        description: input.description,
+        category: input.category,
+        points_reward: input.points_reward,
+        is_published: input.is_published,
+        created_by: userId,
+      };
+
+      let pathId = input.id;
+      if (pathId) {
+        const { error } = await supabase
+          .from("learning_paths")
+          .update(payload)
+          .eq("id", pathId);
+        if (error) {
+          toast.error(error.message);
+          return false;
+        }
+      } else {
+        const { data, error } = await supabase
+          .from("learning_paths")
+          .insert(payload)
+          .select("id")
+          .single();
+        if (error || !data) {
+          toast.error(error?.message ?? "Falha ao criar a trilha");
+          return false;
+        }
+        pathId = data.id;
+      }
+
+      // Sincroniza itens: remove os que saíram, insere/atualiza a ordem dos demais.
+      const { error: delError } = await supabase
+        .from("learning_path_items")
+        .delete()
+        .eq("path_id", pathId)
+        .not("training_id", "in", `(${trainingIds.length ? trainingIds.join(",") : "00000000-0000-0000-0000-000000000000"})`);
+      if (delError) {
+        toast.error(delError.message);
+        return false;
+      }
+
+      if (trainingIds.length > 0) {
+        const { error: upError } = await supabase.from("learning_path_items").upsert(
+          trainingIds.map((tid, index) => ({
+            path_id: pathId!,
+            training_id: tid,
+            position: index,
+            is_required: true,
+          })),
+          { onConflict: "path_id,training_id" },
+        );
+        if (upError) {
+          toast.error(upError.message);
+          return false;
+        }
+      }
+
+      toast.success(input.id ? "Trilha atualizada" : "Trilha criada");
+      await fetchAll();
+      return true;
+    },
+    [userId, fetchAll],
+  );
+
+  const deletePath = useCallback(
+    async (pathId: string) => {
+      const { error } = await supabase.from("learning_paths").delete().eq("id", pathId);
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      toast.success("Trilha excluída");
+      await fetchAll();
+    },
+    [fetchAll],
+  );
+
   return {
     loading,
     paths: pathsWithProgress,
@@ -133,6 +226,9 @@ export function useLearningPaths() {
     totalPoints,
     enrollInPath,
     leavePath,
+    savePath,
+    deletePath,
+
     refresh: fetchAll,
   };
 }
