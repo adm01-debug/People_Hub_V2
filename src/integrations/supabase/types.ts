@@ -7050,6 +7050,15 @@ export type Database = {
           out_user_id: string
         }[]
       }
+      get_my_competency_radar: {
+        Args: never
+        Returns: {
+          avg_score: number
+          competency_id: string
+          competency_name: string
+          samples: number
+        }[]
+      }
       get_my_email: { Args: never; Returns: string }
       get_my_manager_id: { Args: never; Returns: string }
       get_nine_box_matrix: {
