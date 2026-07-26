@@ -6,6 +6,7 @@ import { useEvaluationMutations } from "@/hooks/useEvaluationMutations";
 import { useAuth } from "@/hooks/useAuth";
 import { ActiveCycleBanner } from "./avaliacao/ActiveCycleBanner";
 import { AnalyticsTab } from "./avaliacao/AnalyticsTab";
+import { CalibrationTab } from "./avaliacao/CalibrationTab";
 import { CyclesTab } from "./avaliacao/CyclesTab";
 import { NineBoxTab } from "./avaliacao/NineBoxTab";
 import { ReceivedTab } from "./avaliacao/ReceivedTab";
@@ -70,6 +71,7 @@ export default function Avaliacao() {
             <TabsTrigger value="received">Recebidas ({myReceived.length})</TabsTrigger>
             <TabsTrigger value="cycles">Ciclos</TabsTrigger>
             <TabsTrigger value="ninebox">Nine Box</TabsTrigger>
+            <TabsTrigger value="calibration">Calibração</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
@@ -99,6 +101,12 @@ export default function Avaliacao() {
           <TabsContent value="ninebox" className="space-y-3">
             <NineBoxTab cycles={cycles} loading={loading} />
           </TabsContent>
+
+          <TabsContent value="calibration" className="space-y-3">
+            <CalibrationTab cycles={cycles} loading={loading} />
+          </TabsContent>
+
+
 
 
 
