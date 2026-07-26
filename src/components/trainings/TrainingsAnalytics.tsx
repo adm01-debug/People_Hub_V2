@@ -15,11 +15,11 @@ import {
 } from "recharts";
 import { CartesianGrid } from "@/components/charts/recharts-fixes";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { EnrollmentSummary, TrainingWithEnrollment } from "@/hooks/useTrainings";
+import type { TrainingsMetrics, TrainingWithEnrollment } from "@/hooks/useTrainings";
 
 interface Props {
   trainings: TrainingWithEnrollment[];
-  enrollments: EnrollmentSummary[];
+  metrics: TrainingsMetrics;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -31,7 +31,7 @@ const TYPE_LABEL: Record<string, string> = {
 
 const PIE_COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--warning))", "hsl(var(--muted-foreground))"];
 
-export function TrainingsAnalytics({ trainings, enrollments }: Props) {
+export function TrainingsAnalytics({ trainings, metrics }: Props) {
   const topCourses = useMemo(() => {
     return [...trainings]
       .map((t) => ({ name: t.title.length > 22 ? t.title.slice(0, 22) + "…" : t.title, matriculas: t.enrolled_count ?? 0 }))
@@ -46,24 +46,22 @@ export function TrainingsAnalytics({ trainings, enrollments }: Props) {
   }, [trainings]);
 
   const completionsByMonth = useMemo(() => {
+    // A série vem agregada do banco (`YYYY-MM`); aqui apenas garantimos que os
+    // 6 meses existam na ordem correta, inclusive os meses sem conclusões.
+    const byKey = new Map(metrics.completions_by_month.map((m) => [m.month, m.count]));
     const months: { key: string; label: string; concluidos: number }[] = [];
     const now = new Date();
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      const label = d.toLocaleDateString("pt-BR", { month: "short" });
-      months.push({ key, label, concluidos: 0 });
-    }
-    enrollments
-      .filter((e) => e.completed_at)
-      .forEach((e) => {
-        const d = new Date(e.completed_at!);
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        const m = months.find((x) => x.key === key);
-        if (m) m.concluidos += 1;
+      months.push({
+        key,
+        label: d.toLocaleDateString("pt-BR", { month: "short" }),
+        concluidos: byKey.get(key) ?? 0,
       });
+    }
     return months;
-  }, [enrollments]);
+  }, [metrics]);
 
   const empty = trainings.length === 0;
 

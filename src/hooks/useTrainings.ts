@@ -15,30 +15,59 @@ export type EnrollmentStatus = Database["public"]["Enums"]["enrollment_status"];
 export type TrainingReview = Database["public"]["Tables"]["training_reviews"]["Row"];
 
 /**
- * Projeção mínima usada para métricas organizacionais.
+ * Métricas organizacionais agregadas de treinamentos.
  *
- * A consulta de matrículas de TODA a organização cresce linearmente com o
- * headcount; trazer `select("*")` transferia colunas irrelevantes para os
- * agregados (ex.: `certificate_url`, `notify_before_days`). Restringimos às
- * cinco colunas efetivamente consumidas por contagens e séries temporais.
+ * Antes buscávamos TODAS as matrículas no cliente para contar. Isso tinha dois
+ * defeitos graves:
+ *
+ * 1. **Correção** — a RLS de `training_enrollments` só expõe as próprias
+ *    matrículas (e as da equipe, para gestores). Logo, um colaborador via
+ *    "matrículas totais = 1" e taxa de conclusão calculada sobre a própria
+ *    amostra, e não sobre a organização.
+ * 2. **Escala** — o payload crescia linearmente com o headcount para produzir
+ *    apenas alguns números.
+ *
+ * A RPC `get_trainings_metrics` (SECURITY DEFINER, autenticada) resolve ambos:
+ * agrega no banco e devolve payload O(nº de cursos).
  */
-export type EnrollmentSummary = Pick<
-  Enrollment,
-  "id" | "training_id" | "user_id" | "status" | "completed_at"
->;
+export interface TrainingCounts {
+  training_id: string;
+  enrolled: number;
+  active: number;
+  completed: number;
+}
 
-const ENROLLMENT_SUMMARY_COLUMNS = "id, training_id, user_id, status, completed_at";
+export interface TrainingsMetrics {
+  total_enrollments: number;
+  unique_learners: number;
+  completed_total: number;
+  active_total: number;
+  per_training: TrainingCounts[];
+  /** Conclusões dos últimos 6 meses, chave `YYYY-MM`. */
+  completions_by_month: { month: string; count: number }[];
+}
+
+const EMPTY_METRICS: TrainingsMetrics = {
+  total_enrollments: 0,
+  unique_learners: 0,
+  completed_total: 0,
+  active_total: 0,
+  per_training: [],
+  completions_by_month: [],
+};
 
 export interface TrainingWithEnrollment extends Training {
   enrollment?: Enrollment;
   enrolled_count?: number;
+  /** Matrículas não concluídas do curso, em toda a organização. */
+  active_count?: number;
   my_review?: TrainingReview;
 }
 
 interface SharedState {
   trainings: Training[];
   myEnrollments: Enrollment[];
-  allEnrollments: EnrollmentSummary[];
+  metrics: TrainingsMetrics;
   myReviews: TrainingReview[];
   loading: boolean;
 }
@@ -68,17 +97,19 @@ async function fetchAll(userId: string) {
   cache.state = { ...cache.state, loading: true };
   notify();
   const p = (async () => {
-    const [{ data: tr }, { data: myEnr }, { data: allEnr }, { data: myRev }] = await Promise.all([
-      supabase.from("trainings").select("*").order("created_at", { ascending: false }),
-      supabase.from("training_enrollments").select("*").eq("user_id", userId),
-      supabase.from("training_enrollments").select(ENROLLMENT_SUMMARY_COLUMNS),
-      supabase.from("training_reviews").select("*").eq("user_id", userId),
-    ]);
+    const [{ data: tr }, { data: myEnr }, { data: metricsData }, { data: myRev }] =
+      await Promise.all([
+        supabase.from("trainings").select("*").order("created_at", { ascending: false }),
+        supabase.from("training_enrollments").select("*").eq("user_id", userId),
+        // Agregação server-side: payload O(nº de cursos), imune à RLS por linha.
+        supabase.rpc("get_trainings_metrics"),
+        supabase.from("training_reviews").select("*").eq("user_id", userId),
+      ]);
     if (!cache || cache.userId !== userId) return;
     cache.state = {
       trainings: (tr ?? []) as Training[],
       myEnrollments: (myEnr ?? []) as Enrollment[],
-      allEnrollments: (allEnr ?? []) as EnrollmentSummary[],
+      metrics: (metricsData as unknown as TrainingsMetrics | null) ?? EMPTY_METRICS,
       myReviews: (myRev ?? []) as TrainingReview[],
       loading: false,
     };
@@ -103,7 +134,7 @@ function ensureCache(userId: string) {
       state: {
         trainings: [],
         myEnrollments: [],
-        allEnrollments: [],
+        metrics: EMPTY_METRICS,
         myReviews: [],
         loading: true,
       },
@@ -138,7 +169,7 @@ export function useTrainingsList() {
     cache?.state ?? {
       trainings: [],
       myEnrollments: [],
-      allEnrollments: [],
+      metrics: EMPTY_METRICS,
       myReviews: [],
       loading: true,
     }
@@ -166,10 +197,14 @@ export function useTrainingsList() {
   }, [user]);
 
   const trainings = useMemo<TrainingWithEnrollment[]>(() => {
+    const counts = new Map<string, TrainingCounts>(
+      state.metrics.per_training.map((c) => [c.training_id, c]),
+    );
     return state.trainings.map((t) => ({
       ...t,
       enrollment: state.myEnrollments.find((e) => e.training_id === t.id),
-      enrolled_count: state.allEnrollments.filter((e) => e.training_id === t.id).length,
+      enrolled_count: counts.get(t.id)?.enrolled ?? 0,
+      active_count: counts.get(t.id)?.active ?? 0,
       my_review: state.myReviews.find((r) => r.training_id === t.id),
     }));
   }, [state]);
@@ -177,10 +212,10 @@ export function useTrainingsList() {
   const stats = useMemo(() => {
     const totalCourses = state.trainings.length;
     const totalMinutes = state.trainings.reduce((s, t) => s + (t.duration_minutes ?? 0), 0);
-    const uniqueLearners = new Set(state.allEnrollments.map((e) => e.user_id)).size;
-    const certificates = state.allEnrollments.filter((e) => e.status === "completed").length;
-    const completionRate = state.allEnrollments.length
-      ? (certificates / state.allEnrollments.length) * 100
+    const uniqueLearners = state.metrics.unique_learners;
+    const certificates = state.metrics.completed_total;
+    const completionRate = state.metrics.total_enrollments
+      ? (certificates / state.metrics.total_enrollments) * 100
       : 0;
     return {
       totalCourses,
@@ -193,7 +228,7 @@ export function useTrainingsList() {
 
   return {
     trainings,
-    allEnrollments: state.allEnrollments,
+    metrics: state.metrics,
     loading: state.loading,
     stats,
     isAdmin,

@@ -7216,6 +7216,7 @@ export type Database = {
           total_count: number
         }[]
       }
+      get_trainings_metrics: { Args: never; Returns: Json }
       get_user_email: { Args: { _user_id: string }; Returns: string }
       get_weighted_scores: {
         Args: { _cycle_id: string }

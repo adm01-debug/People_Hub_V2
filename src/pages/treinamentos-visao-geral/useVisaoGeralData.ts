@@ -4,7 +4,7 @@ import { useTrainingsList, type TrainingWithEnrollment } from "@/hooks/useTraini
 import { classifyDue, type AlertBucket } from "./types";
 
 export function useVisaoGeralData() {
-  const { trainings, allEnrollments, loading, stats } = useTrainingsList();
+  const { trainings, metrics, loading, stats } = useTrainingsList();
 
   const myItems = useMemo(
     () =>
@@ -17,22 +17,16 @@ export function useVisaoGeralData() {
   const myAlerts = useMemo(() => myItems.filter((i) => i.bucket !== null), [myItems]);
   const myInProgress = myItems.length;
 
-  const activeEnrollmentsByCourse = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const e of allEnrollments) {
-      if (e.status === "completed") continue;
-      map.set(e.training_id, (map.get(e.training_id) ?? 0) + 1);
-    }
-    return trainings
-      .map((t) => ({ training: t, active: map.get(t.id) ?? 0 }))
-      .filter((x) => x.active > 0)
-      .sort((a, b) => b.active - a.active);
-  }, [allEnrollments, trainings]);
-
-  const totalActiveEnrollments = useMemo(
-    () => allEnrollments.filter((e) => e.status !== "completed").length,
-    [allEnrollments],
+  const activeEnrollmentsByCourse = useMemo(
+    () =>
+      trainings
+        .map((t) => ({ training: t, active: t.active_count ?? 0 }))
+        .filter((x) => x.active > 0)
+        .sort((a, b) => b.active - a.active),
+    [trainings],
   );
+
+  const totalActiveEnrollments = metrics.active_total;
 
   const orgAlerts = useMemo(() => {
     const buckets: Record<AlertBucket, TrainingWithEnrollment[]> = {

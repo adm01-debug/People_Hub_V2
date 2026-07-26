@@ -26,7 +26,7 @@ import type { CatalogFilter } from "./treinamentos/types";
 
 export function Treinamentos() {
   const { profile } = useAuth();
-  const { trainings, allEnrollments, loading, stats, isAdmin } = useTrainingsList();
+  const { trainings, metrics, loading, stats, isAdmin } = useTrainingsList();
   useHighlightFromQuery(["id", "highlight"]);
   const {
     enroll,
@@ -150,7 +150,7 @@ export function Treinamentos() {
                     loading={loading}
                     stats={stats}
                     trainings={trainings}
-                    allEnrollments={allEnrollments}
+                    metrics={metrics}
                   />
                 </TabsContent>
               </Tabs>
