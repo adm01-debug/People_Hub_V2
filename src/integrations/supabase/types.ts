@@ -7112,6 +7112,10 @@ export type Database = {
           last_at: string
         }[]
       }
+      get_recognition_metrics: {
+        Args: { _days?: number; _limit?: number }
+        Returns: Json
+      }
       get_security_audit_by_actor: {
         Args: {
           _action?: string
