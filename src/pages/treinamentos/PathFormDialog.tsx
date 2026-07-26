@@ -16,14 +16,14 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import type { LearningPathWithProgress } from "@/hooks/useLearningPaths";
+import type { PathWithProgress } from "@/hooks/useLearningPaths";
 import type { TrainingWithEnrollment } from "@/hooks/useTrainings";
 
 export interface PathFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Trilha em edição; ausente significa criação. */
-  path?: LearningPathWithProgress | null;
+  path?: PathWithProgress | null;
   trainings: TrainingWithEnrollment[];
   onSave: (
     input: {
