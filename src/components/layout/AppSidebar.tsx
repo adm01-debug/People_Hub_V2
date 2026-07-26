@@ -18,7 +18,8 @@ import {
   Clock4,
   UserCircle,
   CalendarX,
-  Crown
+  Crown,
+  Sparkles
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -73,6 +74,12 @@ const menuItems = [
     url: "/one-on-one", 
     icon: Users,
     description: "Reuniões individuais"
+  },
+  { 
+    title: "Reconhecimento", 
+    url: "/reconhecimento", 
+    icon: Sparkles,
+    description: "Elogios e valores"
   },
   { 
     title: "Feedback", 
