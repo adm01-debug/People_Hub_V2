@@ -30,7 +30,47 @@ export const objectiveKeys = {
   list: (userId: string | undefined, filters: ObjectivesFilters | undefined) =>
     [...objectiveKeys.all, "list", userId ?? "anon", filters?.scope ?? "all", filters?.period ?? "all"] as const,
   periods: () => [...objectiveKeys.all, "periods"] as const,
+  metrics: (filters: ObjectivesFilters | undefined) =>
+    [...objectiveKeys.all, "metrics", filters?.scope ?? "all", filters?.period ?? "all"] as const,
 };
+
+/** Métricas agregadas em SQL — nunca derivadas de uma lista paginada/filtrada. */
+export interface OkrMetrics {
+  total: number;
+  avgProgress: number;
+  completed: number;
+  atRisk: number;
+  notStarted: number;
+  inProgress: number;
+}
+
+const EMPTY_METRICS: OkrMetrics = {
+  total: 0,
+  avgProgress: 0,
+  completed: 0,
+  atRisk: 0,
+  notStarted: 0,
+  inProgress: 0,
+};
+
+async function fetchOkrMetrics(filters: ObjectivesFilters | undefined): Promise<OkrMetrics> {
+  const res = await supabase.rpc("get_okr_metrics", {
+    _period: filters?.period ?? null,
+    _scope: filters?.scope ?? "all",
+  });
+  if (res?.error) throw res.error;
+  const row = Array.isArray(res?.data) ? res.data[0] : null;
+  if (!row) return EMPTY_METRICS;
+  return {
+    total: Number(row.total ?? 0),
+    avgProgress: Number(row.avg_progress ?? 0),
+    completed: Number(row.completed ?? 0),
+    atRisk: Number(row.at_risk ?? 0),
+    notStarted: Number(row.not_started ?? 0),
+    inProgress: Number(row.in_progress ?? 0),
+  };
+}
+
 
 /**
  * Linha crua vinda do PostgREST. O join `owner:profiles!...` retorna objeto
