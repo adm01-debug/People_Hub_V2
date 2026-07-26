@@ -3,7 +3,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatLocalDateBR } from "@/lib/dates";
+import { safeFormatDistanceToNow } from "@/lib/dates";
+import { ptBR } from "date-fns/locale";
 import type { Recognition } from "@/hooks/useRecognition";
 
 const EMOJIS = ["👏", "🎉", "💜", "🚀"] as const;
@@ -42,7 +43,7 @@ export function RecognitionCard({
               {recognition.receiverName}
             </p>
             <p className="text-xs text-muted-foreground">
-              {formatLocalDateBR(recognition.created_at)}
+              há {safeFormatDistanceToNow(recognition.created_at, { locale: ptBR })}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
