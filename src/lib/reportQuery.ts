@@ -74,6 +74,7 @@ interface PostgrestLike {
 
 interface QueryBuilderLike extends PromiseLike<PostgrestLike> {
   or: (filter: string) => QueryBuilderLike;
+  order: (column: string, opts: { ascending: boolean; nullsFirst?: boolean }) => QueryBuilderLike;
   range: (from: number, to: number) => QueryBuilderLike;
   limit: (n: number) => QueryBuilderLike;
 }
@@ -96,12 +97,36 @@ export interface ReportPage {
   total: number;
 }
 
+/** Estado de ordenação server-side. `column` vazio = ordem natural da view. */
+export interface ReportSort {
+  column: string;
+  ascending: boolean;
+}
+
+/**
+ * Valida a coluna de ordenação contra as colunas realmente existentes na view
+ * (derivadas da linha de amostra). Sem esse cruzamento, um `order=` arbitrário
+ * vindo da URL/estado produziria 400 no PostgREST — ou pior, vazaria a
+ * estrutura interna via mensagens de erro.
+ */
+export function resolveSort(
+  sort: ReportSort | null | undefined,
+  availableColumns: string[],
+): ReportSort | null {
+  if (!sort?.column) return null;
+  if (!SAFE_COLUMN_RE.test(sort.column)) return null;
+  if (availableColumns.length > 0 && !availableColumns.includes(sort.column)) return null;
+  return { column: sort.column, ascending: !!sort.ascending };
+}
+
 export interface ReportPageParams {
   view: string;
   page: number;
   pageSize: number;
   search?: string;
   textColumns?: string[];
+  sort?: ReportSort | null;
+  allColumns?: string[];
 }
 
 /** Busca uma página do relatório com contagem exata do total filtrado. */
@@ -111,6 +136,8 @@ export async function fetchReportPage({
   pageSize,
   search = "",
   textColumns = [],
+  sort = null,
+  allColumns = [],
 }: ReportPageParams): Promise<ReportPage> {
   if (!view) return { rows: [], total: 0 };
   const safePage = Math.max(1, Math.floor(page) || 1);
@@ -120,6 +147,8 @@ export async function fetchReportPage({
   let query = dynamicFrom(view).select("*", { count: "exact" });
   const orFilter = buildSearchOr(textColumns, search);
   if (orFilter) query = query.or(orFilter);
+  const safeSort = resolveSort(sort, allColumns);
+  if (safeSort) query = query.order(safeSort.column, { ascending: safeSort.ascending, nullsFirst: false });
 
   const res = await query.range(from, from + safeSize - 1);
   if (res.error) throw new Error(res.error.message);
@@ -139,6 +168,8 @@ export async function fetchReportExport({
   view,
   search = "",
   textColumns = [],
+  sort = null,
+  allColumns = [],
   maxRows = REPORT_EXPORT_MAX_ROWS,
 }: Omit<ReportPageParams, "page" | "pageSize"> & { maxRows?: number }): Promise<
   Record<string, unknown>[]
@@ -147,6 +178,8 @@ export async function fetchReportExport({
   let query = dynamicFrom(view).select("*");
   const orFilter = buildSearchOr(textColumns, search);
   if (orFilter) query = query.or(orFilter);
+  const safeSort = resolveSort(sort, allColumns);
+  if (safeSort) query = query.order(safeSort.column, { ascending: safeSort.ascending, nullsFirst: false });
   const res = await query.range(0, maxRows - 1);
   if (res.error) throw new Error(res.error.message);
   return asArray<Record<string, unknown>>(res.data);
