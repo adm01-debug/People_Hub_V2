@@ -21,6 +21,7 @@ const Auth = lazy(() => import("./pages/Auth"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Dashboard = lazy(() => import("./pages/Dashboard").then(m => ({ default: m.Dashboard })));
 const Avaliacao = lazy(() => import("./pages/Avaliacao"));
+const Sucessao = lazy(() => import("./pages/Sucessao"));
 const Metas = lazy(() => import("./pages/Metas").then(m => ({ default: m.Metas })));
 const PDI = lazy(() => import("./pages/PDI").then(m => ({ default: m.PDI })));
 const PDIEmployee = lazy(() => import("./pages/PDIEmployee"));
