@@ -241,7 +241,7 @@ export default function ReportRunner() {
 
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-muted-foreground text-xs">
-              {filtered.length} de {rows.length} linha(s) · fonte <code>{def.query_view}</code>
+              Página {currentPage} · {rows.length} de {total} linha(s){debouncedSearch ? " (filtrado)" : ""} · fonte <code>{def.query_view}</code>
             </p>
             {totalPages > 1 && (
               <div className="flex items-center gap-2">
