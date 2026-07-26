@@ -12,6 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { Search, ClipboardCheck, Loader2, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useCycleConfig } from "@/hooks/useCycleConfig";
 import { toast } from "sonner";
 
 interface Profile {
@@ -41,7 +42,8 @@ export function GenerateEvaluationsDialog({
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [type, setType] = useState<"self" | "manager">("manager");
+  const [type, setType] = useState<"self" | "manager" | "auto">("auto");
+  const { generateAssignments } = useCycleConfig(cycleId);
 
   useEffect(() => {
     if (open) {
@@ -82,6 +84,15 @@ export function GenerateEvaluationsDialog({
   };
 
   const handleGenerate = async () => {
+    // Modo automático: delega ao banco a montagem da matriz de avaliadores
+    // conforme o tipo do ciclo (90/180/360), ignorando a seleção manual.
+    if (type === "auto") {
+      setSubmitting(true);
+      const res = await generateAssignments();
+      setSubmitting(false);
+      if (res) onOpenChange(false);
+      return;
+    }
     if (selectedIds.size === 0) return;
     setSubmitting(true);
 
@@ -135,12 +146,20 @@ export function GenerateEvaluationsDialog({
         <div className="space-y-4 py-4">
           <div className="flex bg-muted p-1 rounded-md">
             <Button
+              variant={type === "auto" ? "default" : "ghost"}
+              size="sm"
+              className="flex-1 text-xs"
+              onClick={() => setType("auto")}
+            >
+              Matriz automática
+            </Button>
+            <Button
               variant={type === "manager" ? "default" : "ghost"}
               size="sm"
               className="flex-1 text-xs"
               onClick={() => setType("manager")}
             >
-              Gestor avalia Liderado
+              Gestor → Liderado
             </Button>
             <Button
               variant={type === "self" ? "default" : "ghost"}
@@ -152,62 +171,82 @@ export function GenerateEvaluationsDialog({
             </Button>
           </div>
 
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Buscar colaborador..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-
-          <div className="flex items-center justify-between px-2">
-            <span className="text-xs font-medium text-muted-foreground">
-              {selectedIds.size} selecionados
-            </span>
-            <Button variant="ghost" size="sm" onClick={toggleAll} className="h-7 text-xs">
-              {selectedIds.size === filteredProfiles.length ? "Desmarcar todos" : "Selecionar todos"}
-            </Button>
-          </div>
-
-          <ScrollArea className="h-[250px] border rounded-md p-2">
-            {loading ? (
-              <div className="flex items-center justify-center h-full">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          {type === "auto" ? (
+            <p className="rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+              A matriz de avaliadores será montada automaticamente pelo banco conforme o tipo do
+              ciclo (90º, 180º ou 360º), respeitando hierarquia, limite de pares e avaliações já
+              existentes. Nenhuma duplicata é criada.
+            </p>
+          ) : (
+            <>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar colaborador..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-9"
+                />
               </div>
-            ) : filteredProfiles.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full text-center p-4">
-                <Users className="h-8 w-8 text-muted-foreground/40 mb-2" />
-                <p className="text-sm text-muted-foreground">Nenhum colaborador encontrado.</p>
+
+              <div className="flex items-center justify-between px-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  {selectedIds.size} selecionados
+                </span>
+                <Button variant="ghost" size="sm" onClick={toggleAll} className="h-7 text-xs">
+                  {selectedIds.size === filteredProfiles.length
+                    ? "Desmarcar todos"
+                    : "Selecionar todos"}
+                </Button>
               </div>
-            ) : (
-              <div className="space-y-1">
-                {filteredProfiles.map((p) => (
-                  <div
-                    key={p.id}
-                    className="flex items-center gap-3 p-2 rounded-sm hover:bg-muted/50 cursor-pointer"
-                    onClick={() => toggleOne(p.id)}
-                  >
-                    <Checkbox checked={selectedIds.has(p.id)} onCheckedChange={() => toggleOne(p.id)} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium leading-none truncate">{p.full_name}</p>
-                      {p.job_title && (
-                        <p className="text-[10px] text-muted-foreground truncate">{p.job_title}</p>
-                      )}
-                    </div>
+
+              <ScrollArea className="h-[250px] border rounded-md p-2">
+                {loading ? (
+                  <div className="flex items-center justify-center h-full">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
-                ))}
-              </div>
-            )}
-          </ScrollArea>
+                ) : filteredProfiles.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full text-center p-4">
+                    <Users className="h-8 w-8 text-muted-foreground/40 mb-2" />
+                    <p className="text-sm text-muted-foreground">Nenhum colaborador encontrado.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    {filteredProfiles.map((p) => (
+                      <div
+                        key={p.id}
+                        className="flex items-center gap-3 p-2 rounded-sm hover:bg-muted/50 cursor-pointer"
+                        onClick={() => toggleOne(p.id)}
+                      >
+                        <Checkbox
+                          checked={selectedIds.has(p.id)}
+                          onCheckedChange={() => toggleOne(p.id)}
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium leading-none truncate">{p.full_name}</p>
+                          {p.job_title && (
+                            <p className="text-[10px] text-muted-foreground truncate">
+                              {p.job_title}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </ScrollArea>
+            </>
+          )}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button onClick={handleGenerate} disabled={submitting || selectedIds.size === 0}>
+          <Button
+            onClick={handleGenerate}
+            disabled={submitting || (type !== "auto" && selectedIds.size === 0)}
+          >
             {submitting && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
             Gerar Avaliações
           </Button>
