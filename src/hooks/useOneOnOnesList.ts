@@ -26,7 +26,54 @@ export const oneOnOneKeys = {
   list: (userId: string | undefined) => [...oneOnOneKeys.all, "list", userId ?? "anon"] as const,
   reports: (userId: string | undefined) =>
     [...oneOnOneKeys.all, "direct-reports", userId ?? "anon"] as const,
+  metrics: (userId: string | undefined) =>
+    [...oneOnOneKeys.all, "metrics", userId ?? "anon"] as const,
 };
+
+/** Contrato de retorno da RPC `get_one_on_one_metrics` (agregação server-side). */
+export interface OneOnOneMetrics {
+  scheduled: number;
+  overdue: number;
+  completedThisMonth: number;
+  completedTotal: number;
+  cancelledTotal: number;
+  total: number;
+  pendingActions: number;
+  reportsCount: number;
+}
+
+const EMPTY_METRICS: OneOnOneMetrics = {
+  scheduled: 0,
+  overdue: 0,
+  completedThisMonth: 0,
+  completedTotal: 0,
+  cancelledTotal: 0,
+  total: 0,
+  pendingActions: 0,
+  reportsCount: 0,
+};
+
+function toNumber(value: unknown): number {
+  const n = typeof value === "number" ? value : Number(value ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+async function fetchMetrics(): Promise<OneOnOneMetrics> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const res = await (supabase as any).rpc("get_one_on_one_metrics");
+  if (res?.error) throw res.error;
+  const raw = (res?.data ?? {}) as Record<string, unknown>;
+  return {
+    scheduled: toNumber(raw.scheduled),
+    overdue: toNumber(raw.overdue),
+    completedThisMonth: toNumber(raw.completedThisMonth),
+    completedTotal: toNumber(raw.completedTotal),
+    cancelledTotal: toNumber(raw.cancelledTotal),
+    total: toNumber(raw.total),
+    pendingActions: toNumber(raw.pendingActions),
+    reportsCount: toNumber(raw.reportsCount),
+  };
+}
 
 type ProfileJoin = ProfileLite | ProfileLite[] | null;
 
