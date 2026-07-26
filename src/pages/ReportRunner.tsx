@@ -214,7 +214,7 @@ export default function ReportRunner() {
             </div>
           </div>
 
-          {filtered.length === 0 ? (
+          {rows.length === 0 ? (
             <p className="text-muted-foreground text-sm">Sem dados para exibir.</p>
           ) : (
             <div className="overflow-x-auto">
