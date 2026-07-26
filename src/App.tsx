@@ -22,6 +22,7 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Dashboard = lazy(() => import("./pages/Dashboard").then(m => ({ default: m.Dashboard })));
 const Avaliacao = lazy(() => import("./pages/Avaliacao"));
 const Sucessao = lazy(() => import("./pages/Sucessao"));
+const PeopleAnalytics = lazy(() => import("./pages/PeopleAnalytics"));
 const Reconhecimento = lazy(() => import("./pages/Reconhecimento"));
 const Metas = lazy(() => import("./pages/Metas").then(m => ({ default: m.Metas })));
 const PDI = lazy(() => import("./pages/PDI").then(m => ({ default: m.PDI })));
@@ -97,6 +98,7 @@ const App = () => (
                     <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
                     <Route path="/avaliacao/*" element={<Protected><Avaliacao /></Protected>} />
                     <Route path="/sucessao" element={<Protected><Sucessao /></Protected>} />
+                    <Route path="/analytics" element={<Protected><PeopleAnalytics /></Protected>} />
                     <Route path="/reconhecimento" element={<Protected><Reconhecimento /></Protected>} />
                     <Route path="/metas/*" element={<Protected><Metas /></Protected>} />
                     <Route path="/pdi" element={<Protected><PDI /></Protected>} />

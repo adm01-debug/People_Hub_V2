@@ -1,4 +1,5 @@
-import { 
+import {
+  PieChart, 
   LayoutDashboard, 
   ClipboardCheck, 
   Target, 
@@ -133,6 +134,13 @@ const bottomMenuItems = [
 
 
 
+const analyticsMenuItem = {
+  title: "People Analytics",
+  url: "/analytics",
+  icon: PieChart,
+  description: "Indicadores consolidados",
+};
+
 const reportMenuItem = {
   title: "Relatórios",
   url: "/relatorios/desenvolvimento",
@@ -161,7 +169,9 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     ? "Gestor"
     : "Colaborador";
   const canSeeReports = roles.includes("admin") || roles.includes("gestor");
-  const mainNavItems = canSeeReports ? [...menuItems, reportMenuItem] : menuItems;
+  const mainNavItems = canSeeReports
+    ? [...menuItems, analyticsMenuItem, reportMenuItem]
+    : menuItems;
   const navItems = [
     ...mainNavItems,
     { 
