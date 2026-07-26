@@ -171,6 +171,13 @@ export function Clima() {
           </TabsContent>
 
           {isAdmin && (
+            <TabsContent value="heatmap">
+              <HeatmapTab surveys={surveys} />
+            </TabsContent>
+          )}
+
+
+          {isAdmin && (
             <TabsContent value="comments" className="space-y-4">
               <CommentsTab surveys={surveys} />
             </TabsContent>
