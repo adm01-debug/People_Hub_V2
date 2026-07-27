@@ -168,12 +168,27 @@ export function SurveyCard({
             </>
           )}
 
+          {isPulse && isAdmin && onGenerateNext && survey.status !== "draft" && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleGenerateNext}
+              disabled={generating}
+              className="gap-1"
+              aria-label="Gerar próxima rodada do pulso"
+            >
+              <RefreshCw className={generating ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+              {generating ? "Gerando..." : "Próxima rodada"}
+            </Button>
+          )}
+
           {survey.status === "closed" && (
             <Badge variant="outline" className="gap-1">
               <FileText className="h-3 w-3" />
               {survey.response_count} respostas
             </Badge>
           )}
+
         </div>
       </CardContent>
     </Card>
