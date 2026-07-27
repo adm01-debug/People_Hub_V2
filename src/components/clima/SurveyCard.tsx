@@ -1,8 +1,19 @@
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, FileText, Play, Lock, ListChecks, Pencil } from "lucide-react";
+import {
+  CheckCircle2,
+  FileText,
+  Play,
+  Lock,
+  ListChecks,
+  Pencil,
+  Activity,
+  RefreshCw,
+  Repeat,
+} from "lucide-react";
 import type { Survey } from "@/hooks/useClimate";
 import { formatLocalDateBR } from "@/lib/dates";
 
@@ -16,12 +27,20 @@ interface Props {
   onEditSurvey?: () => void;
   onActivate: () => void;
   onClose: () => void;
+  /** Gera manualmente a próxima ocorrência de uma série de pulso (admin). */
+  onGenerateNext?: () => Promise<unknown>;
 }
 
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   draft: { label: "Rascunho", className: "bg-muted text-muted-foreground" },
   active: { label: "Ativa", className: "bg-success text-success-foreground" },
   closed: { label: "Encerrada", className: "bg-secondary text-secondary-foreground" },
+};
+
+const RECURRENCE_LABEL: Record<string, string> = {
+  weekly: "Semanal",
+  biweekly: "Quinzenal",
+  monthly: "Mensal",
 };
 
 export function SurveyCard({
@@ -34,9 +53,23 @@ export function SurveyCard({
   onEditSurvey,
   onActivate,
   onClose,
+  onGenerateNext,
 }: Props) {
   const badge = STATUS_BADGE[survey.status];
   const responseRate = totalProfiles > 0 ? Math.round((survey.respondent_count / totalProfiles) * 100) : 0;
+  const isPulse = survey.survey_kind === "pulse";
+  const recurrenceLabel = RECURRENCE_LABEL[survey.recurrence];
+  const [generating, setGenerating] = useState(false);
+
+  const handleGenerateNext = async () => {
+    if (!onGenerateNext || generating) return;
+    setGenerating(true);
+    try {
+      await onGenerateNext();
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   return (
     <Card className="shadow-card">
@@ -45,6 +78,19 @@ export function SurveyCard({
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="font-semibold truncate">{survey.name}</h3>
             <Badge className={badge.className}>{badge.label}</Badge>
+            {isPulse && (
+              <Badge variant="outline" className="gap-1">
+                <Activity className="h-3 w-3" />
+                Pulso #{survey.occurrence_number}
+              </Badge>
+            )}
+            {isPulse && recurrenceLabel && (
+              <Badge variant="outline" className="gap-1">
+                <Repeat className="h-3 w-3" />
+                {recurrenceLabel}
+                {survey.auto_recur ? " · automático" : ""}
+              </Badge>
+            )}
             {survey.is_anonymous && (
               <Badge variant="outline" className="gap-1">
                 <Lock className="h-3 w-3" />
@@ -52,6 +98,7 @@ export function SurveyCard({
               </Badge>
             )}
           </div>
+
           {survey.description && (
             <p className="text-sm text-muted-foreground mt-1 line-clamp-1">{survey.description}</p>
           )}
