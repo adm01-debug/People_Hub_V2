@@ -25,10 +25,19 @@ export interface Survey {
   recurrence: SurveyRecurrence;
   created_by: string | null;
   created_at: string;
+  /** Série de pulso: id da primeira ocorrência (null na própria origem). */
+  parent_survey_id: string | null;
+  /** Percentual da audiência sorteado na amostragem rotativa (1–100). */
+  sample_percent: number;
+  /** Quando true, a rotina agendada gera a próxima ocorrência automaticamente. */
+  auto_recur: boolean;
+  /** Índice da ocorrência dentro da série (1 = primeira). */
+  occurrence_number: number;
   question_count: number;
   response_count: number;
   respondent_count: number;
 }
+
 
 export interface SurveyQuestion {
   id: string;
