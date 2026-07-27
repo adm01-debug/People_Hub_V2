@@ -493,7 +493,16 @@ export function useClimateMutations() {
     [user, announce]
   );
 
-  return { createSurvey, updateSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses };
+  return {
+    createSurvey,
+    updateSurvey,
+    addQuestion,
+    removeQuestion,
+    setSurveyStatus,
+    submitResponses,
+    generatePulseOccurrence,
+  };
+
 }
 
 export interface ClimateComment {
