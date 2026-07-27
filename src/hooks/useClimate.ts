@@ -65,6 +65,12 @@ export interface ClimateMetrics {
 
 const ANSWERED_KEY = (sid: string) => `clima_answered_${sid}`;
 
+/** Mantém o percentual de amostragem dentro do CHECK do banco (1–100). */
+function clampPercent(value: number | undefined): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 100;
+  return Math.min(100, Math.max(1, Math.round(value)));
+}
+
 interface SharedState {
   surveys: Survey[];
   questions: SurveyQuestion[];
