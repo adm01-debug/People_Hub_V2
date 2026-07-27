@@ -106,6 +106,8 @@ export function SurveyCard({
             <span>{survey.question_count} perguntas</span>
             <span>{survey.respondent_count} respondentes</span>
             <span>Encerra em {formatLocalDateBR(survey.end_date)}</span>
+            {isPulse && survey.sample_percent < 100 && <span>Amostra de {survey.sample_percent}%</span>}
+
           </div>
         </div>
 
