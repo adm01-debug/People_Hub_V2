@@ -38,6 +38,8 @@ export interface SurveyQuestion {
   position: number;
   options: string[] | null;
   dimension: string | null;
+  /** Vínculo com a taxonomia normalizada de engajamento (pilar → fator). */
+  factor_id: string | null;
 }
 
 export interface ClimateMetrics {
@@ -108,6 +110,7 @@ async function fetchAll(userId: string) {
       type: q.type,
       position: q.position,
       dimension: q.dimension ?? null,
+      factor_id: q.factor_id ?? null,
       options: Array.isArray(q.options)
         ? (q.options as unknown[]).filter((o): o is string => typeof o === "string")
         : null,
@@ -378,11 +381,13 @@ export function useClimateMutations() {
       position: number;
       options?: string[] | null;
       dimension?: string | null;
+      factor_id?: string | null;
     }) => {
-      const { options, dimension, ...rest } = input;
+      const { options, dimension, factor_id, ...rest } = input;
       const payload = {
         ...rest,
         dimension: dimension?.trim() ? dimension.trim() : null,
+        factor_id: factor_id || null,
         options: input.type === "multiple_choice" && options && options.length > 0 ? options : null,
       };
       const { error } = await supabase.from("survey_questions").insert(payload);

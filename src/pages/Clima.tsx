@@ -11,6 +11,7 @@ import { useClimateList, useClimateMutations, type Survey } from "@/hooks/useCli
 import {
   SurveyForm,
   QuestionEditor,
+  PillarsTab,
   SurveyResponseDialog,
   CommentsTab,
   ClimaMetricCard,
@@ -113,6 +114,7 @@ export function Clima() {
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="surveys">Pesquisas</TabsTrigger>
             <TabsTrigger value="dimensions">Dimensões</TabsTrigger>
+            <TabsTrigger value="pillars">Pilares</TabsTrigger>
             {isAdmin && <TabsTrigger value="heatmap">Mapa de calor</TabsTrigger>}
             {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
           </TabsList>
@@ -164,6 +166,10 @@ export function Clima() {
               onActivate={(id) => setSurveyStatus(id, "active")}
               onClose={(id) => setSurveyStatus(id, "closed")}
             />
+          </TabsContent>
+
+          <TabsContent value="pillars">
+            <PillarsTab surveys={surveys} />
           </TabsContent>
 
           <TabsContent value="dimensions">
