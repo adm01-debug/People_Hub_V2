@@ -49,8 +49,15 @@ export function Clima() {
     enpsHistory,
     hasAnswered,
   } = useClimateList();
-  const { createSurvey, updateSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses } =
-    useClimateMutations();
+  const {
+    createSurvey,
+    updateSurvey,
+    addQuestion,
+    removeQuestion,
+    setSurveyStatus,
+    submitResponses,
+    generatePulseOccurrence,
+  } = useClimateMutations();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editingSurvey, setEditingSurvey] = useState<Survey | null>(null);
@@ -165,6 +172,7 @@ export function Clima() {
               onEditSurvey={isAdmin ? setEditingSurveyMeta : undefined}
               onActivate={(id) => setSurveyStatus(id, "active")}
               onClose={(id) => setSurveyStatus(id, "closed")}
+              onGenerateNext={isAdmin ? generatePulseOccurrence : undefined}
             />
           </TabsContent>
 

@@ -16,6 +16,8 @@ interface SurveysTabProps {
   onEditSurvey?: (s: Survey) => void;
   onActivate: (id: string) => void;
   onClose: (id: string) => void;
+  /** Admin: gera manualmente a próxima ocorrência de uma série de pulso. */
+  onGenerateNext?: (id: string) => Promise<unknown>;
 }
 
 export function SurveysTab({
@@ -29,6 +31,7 @@ export function SurveysTab({
   onEditSurvey,
   onActivate,
   onClose,
+  onGenerateNext,
 }: SurveysTabProps) {
   const [statusFilter, setStatusFilter] = useState<SurveyStatus | "all">("all");
   const filtered = statusFilter === "all" ? surveys : surveys.filter((s) => s.status === statusFilter);
@@ -76,6 +79,7 @@ export function SurveysTab({
               onEditSurvey={onEditSurvey ? () => onEditSurvey(s) : undefined}
               onActivate={() => onActivate(s.id)}
               onClose={() => onClose(s.id)}
+              onGenerateNext={onGenerateNext ? () => onGenerateNext(s.id) : undefined}
             />
           ))}
         </div>
