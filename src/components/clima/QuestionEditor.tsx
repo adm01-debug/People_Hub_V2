@@ -7,6 +7,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { Trash2, Plus, X } from "lucide-react";
 import type { SurveyQuestion, QuestionType } from "@/hooks/useClimate";
+import { useEngagementTaxonomy } from "@/hooks/useEngagement";
 
 interface Props {
   open: boolean;
@@ -21,6 +22,7 @@ interface Props {
     position: number;
     options?: string[] | null;
     dimension?: string | null;
+    factor_id?: string | null;
   }) => Promise<void>;
   onRemove: (id: string) => Promise<void>;
 }
@@ -46,6 +48,29 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [dimension, setDimension] = useState("");
+  const [factorId, setFactorId] = useState("");
+
+  const { pillars, factors } = useEngagementTaxonomy();
+
+  /**
+   * Opções agrupadas visualmente por pilar. `NativeSelect` recebe uma lista
+   * plana, então o nome do pilar entra como prefixo do rótulo — isso mantém a
+   * leitura hierárquica sem depender de `optgroup`.
+   */
+  const factorOptions = useMemo(
+    () => [
+      { value: "", label: "Sem fator vinculado" },
+      ...pillars.flatMap((p) =>
+        p.factors.map((f) => ({ value: f.id, label: `${p.name} › ${f.name}` })),
+      ),
+    ],
+    [pillars],
+  );
+
+  const factorLabel = useMemo(() => {
+    const map = new Map(factors.map((f) => [f.id, f.name]));
+    return (id: string | null) => (id ? map.get(id) ?? null : null);
+  }, [factors]);
 
   const surveyQuestions = questions.filter((q) => q.survey_id === surveyId).sort((a, b) => a.position - b.position);
 
@@ -86,6 +111,7 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
       position: surveyQuestions.length,
       options: isMC ? cleanOptions : null,
       dimension: dimension.trim() || null,
+      factor_id: factorId || null,
     });
     setText("");
     setOptions(["", ""]);
@@ -119,6 +145,9 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
                 <p className="text-sm font-medium">{q.text}</p>
                 <div className="mt-1 flex flex-wrap gap-1">
                   <Badge variant="outline" className="text-xs">{TYPE_LABEL[q.type]}</Badge>
+                  {factorLabel(q.factor_id) && (
+                    <Badge className="text-xs">{factorLabel(q.factor_id)}</Badge>
+                  )}
                   {q.dimension && (
                     <Badge variant="secondary" className="text-xs">{q.dimension}</Badge>
                   )}
@@ -137,7 +166,20 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
             <Input id="question-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="Ex.: Você se sente reconhecido pelo seu trabalho?" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="question-dimension">Dimensão (opcional)</Label>
+            <Label htmlFor="question-factor">Fator de engajamento</Label>
+            <NativeSelect
+              id="question-factor"
+              aria-label="Fator de engajamento"
+              value={factorId}
+              onValueChange={setFactorId}
+              options={factorOptions}
+            />
+            <p className="text-xs text-muted-foreground">
+              Vincular a um fator habilita a análise por pilares e a comparação entre ciclos.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="question-dimension">Dimensão (texto livre, opcional)</Label>
             <Input
               id="question-dimension"
               list="clima-dimension-suggestions"

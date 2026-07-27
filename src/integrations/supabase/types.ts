@@ -2035,6 +2035,86 @@ export type Database = {
         }
         Relationships: []
       }
+      engagement_factors: {
+        Row: {
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          pillar_id: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          pillar_id: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          pillar_id?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "engagement_factors_pillar_id_fkey"
+            columns: ["pillar_id"]
+            isOneToOne: false
+            referencedRelation: "engagement_pillars"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      engagement_pillars: {
+        Row: {
+          code: string
+          color: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          color?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       evaluation_cycles: {
         Row: {
           anonymous_peer: boolean
@@ -4859,6 +4939,7 @@ export type Database = {
         Row: {
           created_at: string
           dimension: string | null
+          factor_id: string | null
           id: string
           options: Json | null
           position: number
@@ -4869,6 +4950,7 @@ export type Database = {
         Insert: {
           created_at?: string
           dimension?: string | null
+          factor_id?: string | null
           id?: string
           options?: Json | null
           position?: number
@@ -4879,6 +4961,7 @@ export type Database = {
         Update: {
           created_at?: string
           dimension?: string | null
+          factor_id?: string | null
           id?: string
           options?: Json | null
           position?: number
@@ -4887,6 +4970,13 @@ export type Database = {
           type?: Database["public"]["Enums"]["question_type"]
         }
         Relationships: [
+          {
+            foreignKeyName: "survey_questions_factor_id_fkey"
+            columns: ["factor_id"]
+            isOneToOne: false
+            referencedRelation: "engagement_factors"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "survey_questions_survey_id_fkey"
             columns: ["survey_id"]
@@ -7094,6 +7184,7 @@ export type Database = {
           out_total_pretty: string
         }[]
       }
+      get_engagement_scores: { Args: { _survey_id: string }; Returns: Json }
       get_feedback_metrics: { Args: never; Returns: Json }
       get_learning_leaderboard: {
         Args: { _limit?: number }
