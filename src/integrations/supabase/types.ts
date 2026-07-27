@@ -808,42 +808,57 @@ export type Database = {
       }
       climate_surveys: {
         Row: {
+          auto_recur: boolean
           created_at: string
           created_by: string | null
           description: string | null
           end_date: string
           id: string
           is_anonymous: boolean
+          last_generated_at: string | null
           name: string
+          occurrence_number: number
+          parent_survey_id: string | null
           recurrence: string
+          sample_percent: number
           start_date: string
           status: Database["public"]["Enums"]["survey_status"]
           survey_kind: string
           updated_at: string
         }
         Insert: {
+          auto_recur?: boolean
           created_at?: string
           created_by?: string | null
           description?: string | null
           end_date: string
           id?: string
           is_anonymous?: boolean
+          last_generated_at?: string | null
           name: string
+          occurrence_number?: number
+          parent_survey_id?: string | null
           recurrence?: string
+          sample_percent?: number
           start_date: string
           status?: Database["public"]["Enums"]["survey_status"]
           survey_kind?: string
           updated_at?: string
         }
         Update: {
+          auto_recur?: boolean
           created_at?: string
           created_by?: string | null
           description?: string | null
           end_date?: string
           id?: string
           is_anonymous?: boolean
+          last_generated_at?: string | null
           name?: string
+          occurrence_number?: number
+          parent_survey_id?: string | null
           recurrence?: string
+          sample_percent?: number
           start_date?: string
           status?: Database["public"]["Enums"]["survey_status"]
           survey_kind?: string
@@ -877,6 +892,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_ausencias_por_colaborador"
             referencedColumns: ["colaborador_id"]
+          },
+          {
+            foreignKeyName: "climate_surveys_parent_survey_id_fkey"
+            columns: ["parent_survey_id"]
+            isOneToOne: false
+            referencedRelation: "climate_surveys"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "climate_surveys_parent_survey_id_fkey"
+            columns: ["parent_survey_id"]
+            isOneToOne: false
+            referencedRelation: "v_clima_por_pesquisa"
+            referencedColumns: ["survey_id"]
           },
         ]
       }
@@ -6969,6 +6998,17 @@ export type Database = {
           out_created: number
           out_skipped: number
         }[]
+      }
+      generate_due_pulse_occurrences: {
+        Args: never
+        Returns: {
+          new_survey_id: string
+          source_survey_id: string
+        }[]
+      }
+      generate_pulse_occurrence: {
+        Args: { _force?: boolean; _survey_id: string }
+        Returns: string
       }
       get_cleanup_explain_log: {
         Args: { _limit?: number }

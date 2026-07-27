@@ -25,10 +25,19 @@ export interface Survey {
   recurrence: SurveyRecurrence;
   created_by: string | null;
   created_at: string;
+  /** Série de pulso: id da primeira ocorrência (null na própria origem). */
+  parent_survey_id: string | null;
+  /** Percentual da audiência sorteado na amostragem rotativa (1–100). */
+  sample_percent: number;
+  /** Quando true, a rotina agendada gera a próxima ocorrência automaticamente. */
+  auto_recur: boolean;
+  /** Índice da ocorrência dentro da série (1 = primeira). */
+  occurrence_number: number;
   question_count: number;
   response_count: number;
   respondent_count: number;
 }
+
 
 export interface SurveyQuestion {
   id: string;
@@ -55,6 +64,12 @@ export interface ClimateMetrics {
 }
 
 const ANSWERED_KEY = (sid: string) => `clima_answered_${sid}`;
+
+/** Mantém o percentual de amostragem dentro do CHECK do banco (1–100). */
+function clampPercent(value: number | undefined): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 100;
+  return Math.min(100, Math.max(1, Math.round(value)));
+}
 
 interface SharedState {
   surveys: Survey[];
@@ -322,13 +337,20 @@ export function useClimateMutations() {
       is_anonymous: boolean;
       survey_kind?: SurveyKind;
       recurrence?: SurveyRecurrence;
+      sample_percent?: number;
+      auto_recur?: boolean;
     }) => {
+      const kind = input.survey_kind ?? "full";
+      const recurrence = input.recurrence ?? "none";
       const { data, error } = await supabase
         .from("climate_surveys")
         .insert({
           ...input,
-          survey_kind: input.survey_kind ?? "full",
-          recurrence: input.recurrence ?? "none",
+          survey_kind: kind,
+          recurrence,
+          // Amostragem e auto-recorrência só fazem sentido em pulso recorrente.
+          sample_percent: kind === "pulse" ? clampPercent(input.sample_percent) : 100,
+          auto_recur: kind === "pulse" && recurrence !== "none" ? !!input.auto_recur : false,
           status: "draft",
           created_by: user?.id ?? null,
         })
@@ -355,11 +377,19 @@ export function useClimateMutations() {
         is_anonymous: boolean;
         survey_kind?: SurveyKind;
         recurrence?: SurveyRecurrence;
+        sample_percent?: number;
+        auto_recur?: boolean;
       },
     ) => {
+      const kind = input.survey_kind ?? "full";
+      const recurrence = input.recurrence ?? "none";
       const { data, error } = await supabase
         .from("climate_surveys")
-        .update(input)
+        .update({
+          ...input,
+          sample_percent: kind === "pulse" ? clampPercent(input.sample_percent) : 100,
+          auto_recur: kind === "pulse" && recurrence !== "none" ? !!input.auto_recur : false,
+        })
         .eq("id", id)
         .select()
         .single();
@@ -372,6 +402,29 @@ export function useClimateMutations() {
     },
     [],
   );
+
+  /**
+   * Gera manualmente a próxima ocorrência de uma série de pulso.
+   * O servidor é a única fonte de verdade da janela, do clone de perguntas
+   * e da amostragem rotativa — o cliente apenas dispara e reporta.
+   */
+  const generatePulseOccurrence = useCallback(async (surveyId: string) => {
+    const { data, error } = await supabase.rpc("generate_pulse_occurrence", {
+      _survey_id: surveyId,
+      _force: false,
+    });
+    if (error) {
+      toast.error("Erro ao gerar próxima rodada: " + error.message);
+      return null;
+    }
+    if (!data) {
+      toast.info("A próxima rodada dessa série já existe.");
+      return null;
+    }
+    toast.success("Próxima rodada do pulso criada e ativada");
+    return data as string;
+  }, []);
+
 
   const addQuestion = useCallback(
     async (input: {
@@ -446,7 +499,16 @@ export function useClimateMutations() {
     [user, announce]
   );
 
-  return { createSurvey, updateSurvey, addQuestion, removeQuestion, setSurveyStatus, submitResponses };
+  return {
+    createSurvey,
+    updateSurvey,
+    addQuestion,
+    removeQuestion,
+    setSurveyStatus,
+    submitResponses,
+    generatePulseOccurrence,
+  };
+
 }
 
 export interface ClimateComment {
