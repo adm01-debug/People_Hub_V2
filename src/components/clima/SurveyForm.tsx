@@ -315,6 +315,59 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
                 )}
               />
             </div>
+
+            {isPulse && (
+              <div className="space-y-4 rounded-lg border border-dashed p-3">
+                <FormField
+                  control={form.control}
+                  name="sample_percent"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Amostragem rotativa (%)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={1}
+                          max={100}
+                          step={1}
+                          inputMode="numeric"
+                          value={field.value ?? 100}
+                          onChange={(e) => field.onChange(e.target.valueAsNumber)}
+                        />
+                      </FormControl>
+                      <p className="text-xs text-muted-foreground">
+                        Percentual da equipe convidada em cada rodada. Quem foi menos convidado entra primeiro.
+                      </p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="auto_recur"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border p-3">
+                      <div>
+                        <Label className="text-sm font-medium">Gerar rodadas automaticamente</Label>
+                        <p className="text-xs text-muted-foreground">
+                          {canAutoRecur
+                            ? "Ao encerrar a janela, a próxima rodada é criada e ativada sozinha."
+                            : "Selecione uma recorrência para habilitar."}
+                        </p>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={canAutoRecur && field.value}
+                          disabled={!canAutoRecur}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            )}
+
             <FormField
               control={form.control}
               name="is_anonymous"
