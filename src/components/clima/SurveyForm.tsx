@@ -47,33 +47,28 @@ interface SurveySeed {
   is_anonymous: boolean;
   survey_kind?: string | null;
   recurrence?: string | null;
+  sample_percent?: number | null;
+  auto_recur?: boolean | null;
+}
+
+interface SurveyPayload {
+  name: string;
+  description?: string;
+  start_date: string;
+  end_date: string;
+  is_anonymous: boolean;
+  survey_kind?: "full" | "pulse";
+  recurrence?: "none" | "weekly" | "biweekly" | "monthly";
+  sample_percent?: number;
+  auto_recur?: boolean;
 }
 
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   survey?: SurveySeed | null;
-  onSubmit: (data: {
-    name: string;
-    description?: string;
-    start_date: string;
-    end_date: string;
-    is_anonymous: boolean;
-    survey_kind?: "full" | "pulse";
-    recurrence?: "none" | "weekly" | "biweekly" | "monthly";
-  }) => Promise<unknown>;
-  onUpdate?: (
-    id: string,
-    data: {
-      name: string;
-      description?: string;
-      start_date: string;
-      end_date: string;
-      is_anonymous: boolean;
-      survey_kind?: "full" | "pulse";
-      recurrence?: "none" | "weekly" | "biweekly" | "monthly";
-    },
-  ) => Promise<unknown>;
+  onSubmit: (data: SurveyPayload) => Promise<unknown>;
+  onUpdate?: (id: string, data: SurveyPayload) => Promise<unknown>;
 }
 
 export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: Props) {
@@ -94,8 +89,16 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       is_anonymous: true,
       survey_kind: "full",
       recurrence: "none",
+      sample_percent: 100,
+      auto_recur: false,
     },
   });
+
+  // Campos de pulso só têm sentido quando o tipo é "pulse".
+  const kind = form.watch("survey_kind");
+  const recurrence = form.watch("recurrence");
+  const isPulse = kind === "pulse";
+  const canAutoRecur = isPulse && recurrence !== "none";
 
   useEffect(() => {
     if (!open) return;
@@ -113,6 +116,11 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
         recurrence: (["weekly", "biweekly", "monthly"].includes(survey.recurrence ?? "")
           ? survey.recurrence
           : "none") as SurveyFormValues["recurrence"],
+        sample_percent:
+          typeof survey.sample_percent === "number" && survey.sample_percent >= 1 && survey.sample_percent <= 100
+            ? survey.sample_percent
+            : 100,
+        auto_recur: !!survey.auto_recur,
       });
 
       setSeedInvalid({
@@ -136,6 +144,8 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
         is_anonymous: true,
         survey_kind: "full",
         recurrence: "none",
+        sample_percent: 100,
+        auto_recur: false,
       });
       setSeedInvalid({ start: false, end: false });
     }
@@ -143,7 +153,7 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
 
   const handleSubmit = async (values: SurveyFormValues) => {
     setSaving(true);
-    const payload = {
+    const payload: SurveyPayload = {
       name: values.name.trim(),
       description: values.description?.trim() || undefined,
       start_date: dateToDb(values.start_date)!,
@@ -151,7 +161,11 @@ export function SurveyForm({ open, onOpenChange, onSubmit, onUpdate, survey }: P
       is_anonymous: values.is_anonymous,
       survey_kind: values.survey_kind,
       recurrence: values.recurrence,
+      // Normalização defensiva: o servidor também zera esses campos fora do pulso.
+      sample_percent: values.survey_kind === "pulse" ? values.sample_percent : 100,
+      auto_recur: values.survey_kind === "pulse" && values.recurrence !== "none" ? values.auto_recur : false,
     };
+
 
     const res = isEdit && survey && onUpdate
       ? await onUpdate(survey.id, payload)
