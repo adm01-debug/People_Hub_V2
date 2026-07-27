@@ -23,10 +23,18 @@ const surveyFormSchema = z.object({
   is_anonymous: z.boolean().default(true),
   survey_kind: z.enum(["full", "pulse"]).default("full"),
   recurrence: z.enum(["none", "weekly", "biweekly", "monthly"]).default("none"),
+  sample_percent: z.coerce
+    .number({ invalid_type_error: "Informe um percentual entre 1 e 100" })
+    .int("Use um número inteiro")
+    .min(1, "Mínimo de 1%")
+    .max(100, "Máximo de 100%")
+    .default(100),
+  auto_recur: z.boolean().default(false),
 }).refine((data) => data.end_date >= data.start_date, {
   message: "A data de término deve ser igual ou posterior ao início.",
   path: ["end_date"],
 });
+
 
 type SurveyFormValues = z.infer<typeof surveyFormSchema>;
 
