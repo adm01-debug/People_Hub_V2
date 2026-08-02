@@ -2,7 +2,7 @@
 // Cole em: Cloud > Edge Functions > migrate-helper > View code
 // Após a migração, remova esta função.
 
-const ACCESS_KEY = "d3c8902a5aefafdf9fde958651646e2e418d239346380d83";
+const ACCESS_KEY = "c6df990fc9563131d51c87cb948755ceb2a4e805b7f2b74e";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-access-key",
