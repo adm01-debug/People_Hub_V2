@@ -62,7 +62,9 @@ funcional). Tudo já corrigido no corpo do documento.
 **Ressalva de honestidade sobre este número:** as 296 unidades são heterogêneas — rotas,
 hooks, funcionalidades de negócio, capacidades transversais, utilitários e Edge Functions.
 Somá-las dá a ordem de grandeza certa, não uma métrica exata. A leitura por dimensão abaixo
-é mais informativa que o total.
+é mais informativa que o total. A recontagem adversarial confirmou as 28 células das duas
+tabelas, com uma imprecisão conhecida: `useI18n` é contado duas vezes (🟨 no doc 02, 🟦 no
+doc 05) — a classificação correta é 🟦, pelo motivo no risco nº 11.
 
 | Dimensão | Unidade | ✅ | 🟨 | 🟦 | ⬛ | Detalhe |
 |---|---|---:|---:|---:|---:|---|
@@ -286,6 +288,16 @@ para o projeto de produção durante o CI.
 Também: 18 módulos sem consumidor algum (`useFeatureFlag.ts`, `src/schemas/index.ts`,
 `NavLink.tsx`, `OKRProgressChart.tsx`, 14 componentes shadcn/ui gerados) e um `INSERT`
 hardcoded concedendo `admin` a um UUID fixo (`20260419142059…:1`).
+
+### 11. 🟡 MÉDIO — Achados menores da verificação adversarial
+
+| Achado | Evidência | Por que importa |
+|---|---|---|
+| **Dois grafos de dependência divergentes** | `ci.yml:16` usa `bun install` (`bun.lock`, último commit **23/07**); `a11y.yml:18` e `regressions.yml:30` usam `npm ci` (`package-lock.json`, **16/08**). O `dependabot.yml` só cobre `npm` | Os PRs do Dependabot — que dominam o histórico recente — atualizam um lockfile que o job `build` **não lê**. Ele testa um grafo 24 dias defasado |
+| **i18n montado e sem um único consumidor** | `I18nProvider` em `src/App.tsx:12,86`; `grep useI18n` fora do próprio hook devolve **só esse import**. Nenhum componente chama `t()`; há seed de idiomas, nenhum de `i18n_translations` | Duas consultas ao Supabase a cada boot cujo resultado ninguém lê. Classificação correta: 🟦 SUGERIDO |
+| **`robots.txt` libera indexação total** | `public/robots.txt` — `User-agent: *` / `Allow: /`, com `Allow` explícito para Googlebot, Bingbot, Twitterbot e facebookexternalhit; `index.html` sem `<meta name="robots" content="noindex">` | Sistema interno de RH indexável, se o domínio for público |
+| **CSP com `unsafe-inline` e sem `frame-ancestors`** | `index.html:27` | `script-src 'self' 'unsafe-inline'` neutraliza boa parte da proteção contra XSS; sem `frame-ancestors` não há defesa contra clickjacking por essa via |
+| **`reports/*.json` defasados** | último commit em `reports/` foi **23/07**, 24 dias atrás; `protected-routes-report.json` declara `totalRoutes: 22` contra 28 casadas hoje | São artefatos gerados pelo job de regressão que não roda desde então |
 
 ---
 
