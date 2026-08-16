@@ -39,6 +39,15 @@ aplicado, uma consulta trivial em tabela com RLS falha com `permission denied fo
 has_role`. Ou o banco vivo divergiu do repositório, ou o repositório não reconstrói o banco.
 Qualquer uma das duas exige resposta.
 
+Depois de fechada, esta auditoria foi **submetida a verificadores adversariais encarregados de
+derrubá-la** (docs [10](docs/estado/10-verificacao-codigo-morto.md),
+[11](docs/estado/11-verificacao-banco.md), [12](docs/estado/12-lacunas-e-contradicoes.md)). O
+diagnóstico acima sobreviveu, mas a rodada revelou **três superfícies que a primeira passagem não
+olhou** — o bucket de arquivos em uso não tem policy, três assinaturas realtime apontam para
+tabelas não publicadas, e há 18 vulnerabilidades de dependência com 2 críticas — e **um erro meu**:
+eu havia afirmado que não existe autenticação externa, e existe (login com Google, ligado e
+funcional). Tudo já corrigido no corpo do documento.
+
 ---
 
 ## Contagem por classificação
@@ -106,21 +115,48 @@ quebradas em produção. `NAO_VERIFICADO` — é o primeiro item a testar no ban
 |---|---|
 | `notify-training-deadlines` | cron aponta para **outro projeto** (`ylwiaaelvwkdaocpojke`) e manda `Bearer <anon>`; a função exige `SERVICE_ROLE_KEY` ou `x-cron-secret` (`index.ts:139-144`) → **401** |
 | `notify-one-on-one-reminders` | idem (`20260422111634_…:37-50`) → **401** |
-| `notify-compensation-alerts` | **nunca agendada** — nenhum `cron.schedule` a referencia |
-| `notify-cron-failures` | **nunca agendada** (o nome do job só existe em fixture de teste) |
-| `notify-sensitive-action-bursts` | **nunca agendada** |
-| `ponto-reminders` | comentário diz "via pg_cron a cada 5 min"; **nenhum `cron.schedule` existe** |
+| `notify-compensation-alerts` | **nenhum `cron.schedule` versionado** a referencia |
+| `notify-cron-failures` | **nenhum `cron.schedule` versionado** — mas a fixture `job-history-view.test.tsx:44-54` descreve um job `*/5 * * * *` com `net.http_post`, indício de **cron existente fora do versionamento** |
+| `notify-sensitive-action-bursts` | **nenhum `cron.schedule` versionado** |
+| `ponto-reminders` | o docblock `:2` afirma execução por pg_cron a cada 5 min; **nenhum `cron.schedule` versionado** — mesmo indício de cron fora do versionamento |
 | `send-email` (Resend) | **nenhum chamador** em todo o repositório |
-| Webhooks | `enqueue_webhook` **não é chamada por nada**; **nada drena** `webhook_deliveries` |
+| Webhooks | `enqueue_webhook` **não é chamada por nada** e **nada drena** `webhook_deliveries` — a tabela só é **lida** pela UI (`AdminIntegracoes.tsx:174-186`) |
 
 Confirmei o JWT embutido nas migrations decodificando o payload: `{"ref":"ylwiaaelvwkdaocpojke",
 "role":"anon"}`. **Não é vazamento de `service_role`** — chave `anon` é pública por construção.
 O defeito é o alvo errado somado à autorização incompatível.
 
-Efeito prático: **nenhuma notificação automática do sistema é entregue.** Prazo de treinamento,
-lembrete de 1:1, alerta de banco de horas, alerta de falha de cron, rajada de ação sensível,
-lembrete de bater ponto — nada dispara. E falha em silêncio: como ninguém recebe erro, nada
-disso vira chamado.
+Efeito prático: **nenhuma notificação automática do sistema é entregue por caminho versionado.**
+Prazo de treinamento, lembrete de 1:1, alerta de banco de horas, alerta de falha de cron, rajada
+de ação sensível, lembrete de bater ponto — nada dispara a partir do que está no repositório. E
+falha em silêncio: como ninguém recebe erro, nada disso vira chamado.
+
+> **Ressalva de precisão** (verificação adversarial, [doc 10](docs/estado/10-verificacao-codigo-morto.md)):
+> para `notify-cron-failures` e `ponto-reminders` há indício de que o job **existe no banco sem
+> estar versionado**. Se for o caso, essas duas podem estar rodando — e o problema deixa de ser
+> "automação morta" e passa a ser "ambiente não reconstruível", que é o mesmo risco da seção 1.
+> Uma consulta resolve: `SELECT jobname, schedule, active FROM cron.job;`.
+
+### 2b. 🟠 ALTO — Autorização quebrada em `notify-sensitive-action-bursts`
+
+`supabase/functions/notify-sensitive-action-bursts/index.ts:59-74`: quando o bearer não é o
+`CRON_SECRET` nem a `SERVICE_ROLE_KEY`, a função **sonda** `/rest/v1/user_roles?select=user_id&limit=1`
+com esse bearer e, **se a resposta for HTTP 200, conclui que o chamador é `service_role`**. Mas o
+PostgREST responde **200 com `[]`** quando a RLS filtra tudo — então qualquer JWT válido passa no
+teste. Edge Functions do Supabase são alcançáveis por URL, logo qualquer usuário autenticado pode
+invocá-la.
+
+Impacto medido, sem exagero: o corpo devolvido ao chamador traz metadado
+(`bursts_detected`, `admins_notified`, `threshold`, `window_minutes`, `cooldown_minutes`), **não**
+as linhas sensíveis. O dano concreto é poder disparar notificações a administradores à vontade e
+descobrir os limiares de alerta. A lógica de autorização, essa, está simplesmente errada.
+
+### 2c. 🟡 MÉDIO — MFA não pode ser concluído pela interface
+
+`src/components/configuracoes/SecurityTab.tsx:30-46` chama `supabase.auth.mfa.enroll({factorType:'totp'})`
+e exibe um toast pedindo para escanear o QR Code — **mas o QR Code nunca é renderizado**. O próprio
+código admite em comentário (`:37-38`) e joga o payload do enrollment no `console.log` (`:40`).
+Faltam `mfa.challenge` e `mfa.verify`: é impossível ativar MFA pela UI, embora a tela ofereça.
 
 ### 3. 🟠 ALTO — O CI está vermelho há duas semanas, e três dos quatro gates não protegem nada
 
@@ -200,14 +236,54 @@ runner nenhum.
 | `docs/slo.md:22,28` | >70% de cobertura por build; 0 vulnerabilidades semanais | **nenhum gate** verifica: sem `thresholds` no vitest, sem `audit` em workflow |
 | `README.md:10,19,163` | link do projeto | placeholder `REPLACE_WITH_PROJECT_ID` |
 
-### 7. 🟢 BAIXO — Higiene
+### 7. 🟠 ALTO — O bucket de arquivos em uso não tem uma única policy
+
+Descoberto na verificação adversarial, depois de a auditoria principal ter fechado: **o Supabase
+Storage nunca foi coberto**. Medindo agora:
+
+- `src/components/configuracoes/ProfileTab.tsx:35-44` sobe avatar para o bucket **`avatars`**.
+- **Nenhum bucket é declarado em migration** (`grep "storage.buckets|INSERT INTO storage"` → 0).
+- As **10 policies de storage** que existem (`20260717115558_…:3-24`) protegem
+  `candidate-resumes` e `organization-docs` — **buckets que nenhuma linha de código toca**.
+- O bucket `avatars`, o único em uso, **não tem policy alguma** no repositório. E o caminho do
+  arquivo é `${user.id}-${Math.random()}.${ext}` (`:33`), sem prefixo de pasta — então o padrão
+  usual `foldername(name)[1] = auth.uid()` nem seria aplicável.
+- Quatro dessas policies chamam `has_role`, o que estende o **risco crítico nº 1** ao Storage.
+
+Isso também qualifica a afirmação de reconstrutibilidade: o esquema nasce do repositório, o
+**Storage não**.
+
+### 8. 🟠 ALTO — Três assinaturas realtime que nunca receberão evento
+
+22 tabelas estão em `ALTER PUBLICATION supabase_realtime` (6 literais mais 16 publicadas dentro
+de um bloco `DO $$ ... EXECUTE format` em `20260418163614:19-38`, invisível a grep literal).
+O código de produção assina 23. As três que faltam:
+
+| Tabela assinada | Assinada em | Publicada? |
+|---|---|---|
+| `time_entries` | `src/hooks/ponto/usePonto.ts` | ❌ |
+| `training_reviews` | `src/hooks/useTrainings.ts` | ❌ |
+| `notification_rate_limits` | `src/hooks/useCleanupDiagnostics.ts` | ❌ |
+
+O canal sobe e reporta `SUBSCRIBED`; o evento simplesmente nunca chega. Falha silenciosa
+clássica. **Corrige a classificação anterior**: Realtime não é ✅ TOTAL, é 🟨 PARCIAL.
+
+### 9. 🟠 ALTO — 18 vulnerabilidades de dependência, 2 críticas
+
+`npm audit --omit=dev` (executado por mim, nunca antes rodado nesta auditoria):
+**18 vulnerabilidades — 2 críticas, 14 altas, 2 moderadas**, incluindo `react-router`, `dompurify`
+e `ws`. O `docs/slo.md:28` fixa a meta de **0 vulnerabilidades críticas/altas**, medida semanal.
+A meta não está só sem gate — está **violada hoje, por 16**. `npm audit fix` resolve, segundo o
+próprio relatório.
+
+### 10. 🟢 BAIXO — Higiene
 
 `.env` está versionado (`git ls-files .env` → presente; `.gitignore` só cobre `*.local`).
 Decodifiquei a chave: `role: anon` — **pública por construção** num app Vite, então não é
 vazamento. O custo real é indireto: é esse `.env` commitado que faz o teste de RLS apontar
 para o projeto de produção durante o CI.
 
-Também: 9 módulos sem consumidor algum (`useFeatureFlag.ts`, `src/schemas/index.ts`,
+Também: 18 módulos sem consumidor algum (`useFeatureFlag.ts`, `src/schemas/index.ts`,
 `NavLink.tsx`, `OKRProgressChart.tsx`, 14 componentes shadcn/ui gerados) e um `INSERT`
 hardcoded concedendo `admin` a um UUID fixo (`20260419142059…:1`).
 
@@ -222,13 +298,18 @@ Não é um sistema frágil, e distorcer isso para parecer rigoroso seria desones
   `CREATE TABLE`**, interseção perfeita nos dois sentidos, zero drift. Funções: 70 no contrato
   × 87 nas migrations, e a diferença são **exatamente as 17 funções de trigger**, que por
   definição não entram no PostgREST. Nenhuma tabela órfã, nenhum `DROP TABLE`. Isso costuma
-  ser o achado mais grave de uma auditoria; aqui é um ponto forte.
+  ser o achado mais grave de uma auditoria; aqui é um ponto forte. **Ressalva:** vale para o
+  esquema (tabelas, funções, views, enums) — **não para o Storage**, que não tem bucket algum
+  versionado (risco nº 7).
 - **RLS declarada em 121 de 121 tabelas (100%)**, 310 policies, e **99 statements
   `SECURITY DEFINER` — nenhum sem `SET search_path`**. É melhor que a média do mercado.
 - **Nenhuma RPC fantasma no frontend.** As 49 RPCs chamadas (por `supabase.rpc` e pelo
   wrapper `typedRpc`) têm `CREATE FUNCTION` versionado. Cruzamento fechado.
 - **Praticamente não há código morto no produto.** Zero componentes de negócio órfãos em
-  74 arquivos; zero páginas órfãs em 119; 1 hook morto em 90.
+  74 arquivos; zero páginas órfãs em 119; 1 hook morto em 90. O que existe de órfão é periférico
+  (biblioteca shadcn/ui gerada, um wrapper de `NavLink`, um gráfico de OKR).
+- **O build de produção passa** (`vite build`, 26s), com aviso de chunk de 668 kB no entry —
+  há code-splitting por rota (`App.tsx` usa `lazy`), não há splitting de vendor.
 - **Praticamente não há dado fictício.** Fora de `useCareerProgress`, os `Math.random()` do
   código são legítimos (jitter de backoff em `realtime.ts:78`, nome de arquivo, largura de
   skeleton). Zero `TODO`/`FIXME` reais.
@@ -263,14 +344,16 @@ pelo plano era A → C → B → D → E → G → F → H; o que andou foi A e 
 
 | Integração | Onde está | Estado |
 |---|---|---|
-| **Supabase** (Postgres, Auth, Realtime, Storage, Edge) | núcleo do sistema | ✅ **TOTAL** — 13 canais realtime, todos com `removeChannel` no cleanup |
+| **Supabase** (Postgres, Auth, Realtime, Edge) | núcleo do sistema | 🟨 **PARCIAL** — canais realtime sempre com `removeChannel` no cleanup, mas **3 assinaturas apontam para tabelas não publicadas** (risco nº 8) |
 | **Lovable AI Gateway** (`ai.gateway.lovable.dev`) | `analyze-sentiment`, `ponto-insights` | ✅ **TOTAL** — validação de entrada, CORS, trata 429/402, sem `service_role` |
 | **Resend** (`api.resend.com`) | `send-email` | ⬛ **MORTA** — nenhum chamador; opera com `service_role` **sem autorização própria** |
 | **pg_cron + pg_net** | 5 jobs declarados | 🟨 **PARCIAL** — 3 chamam SQL local; os 2 que chamam Edge Function apontam para outro projeto e bateriam 401 |
 | **API pública** (tokens Bearer) | `public-api`, `AdminIntegracoes.tsx` | 🟨 **PARCIAL** — emissão/revogação de token funcionam; `/employees` consulta coluna `profiles.user_id` **inexistente** e devolve `{"data":null}` com **status 200** |
 | **Webhooks de saída** | tabelas + aba na UI | 🟦 **SUGERIDO** — `enqueue_webhook` não é chamada por nada e nada drena `webhook_deliveries` |
 | **LGPD/GDPR** (exportar e excluir dados) | `gdpr-export-user-data`, `gdpr-delete-user` | ⬛ **MORTAS** — implementadas e corretas, sem nenhuma UI que as invoque |
-| **SSO / SAML / OAuth externo** | — | **não existe.** Registro para evitar falso positivo: `grep sso` devolve 241 ocorrências, todas substring de palavras em português (a**sso**ciado, proce**sso**) |
+| **OAuth externo (Google)** | `src/pages/Auth.tsx:45-60`, `src/integrations/lovable/index.ts:14` | ✅ **TOTAL** — botão "Entrar com Google" ligado a `lovable.auth.signInWithOAuth("google")`, com tratamento de erro. O wrapper também aceita `apple` e `microsoft`, mas só `google` tem UI |
+| **SSO corporativo / SAML / LDAP** | — | **não existe** |
+| **Supabase Storage** | `ProfileTab.tsx:35-44` (bucket `avatars`) | 🟨 **PARCIAL e sem policy** — ver risco nº 7 |
 
 ---
 
@@ -294,6 +377,25 @@ Declarado, não escondido.
 contra a árvore real do repositório. Só 2 citações não existem — e ambas são **provas
 negativas** (agentes demonstrando que um barrel `index.ts` **não** existe). Nenhuma evidência
 fabricada. Nenhum arquivo caiu entre dois escopos.
+
+**Verificação adversarial da própria auditoria.** Depois de fechada, a auditoria foi submetida a
+três verificadores encarregados de **refutá-la**, não de confirmá-la. Resultados em
+[doc 10](docs/estado/10-verificacao-codigo-morto.md), [doc 11](docs/estado/11-verificacao-banco.md)
+e [doc 12](docs/estado/12-lacunas-e-contradicoes.md). O que isso derrubou já está incorporado
+acima. Um resultado merece destaque, porque é o erro mais perigoso que uma auditoria pode
+cometer:
+
+> **Não existe lista de código SQL morto neste sistema.** Uma leitura intermediária apontou "38
+> funções declaradas e nunca chamadas pelo frontend". O número está certo e é inofensivo enquanto
+> lido como "não chamadas **pelo frontend**" — mas seria desastroso como lista de remoção: **32
+> das 38 estão vivas**, por trigger, policy, cron ou Edge Function. `has_role` sozinha é
+> referenciada em **170 linhas de `CREATE POLICY`/`USING`**. Apagá-las derrubaria a RLS do
+> sistema inteiro. Só 5 são comprovadamente inalcançáveis.
+
+Também foi corrigido o método de detecção de órfãos em `src/components/ui/`: o teste original
+usava **um símbolo por arquivo** (testando `Sidebar` num arquivo com 24 exports) e excluía a
+própria pasta `ui/` do grep. Refeito com 110 símbolos e sem a exclusão, a conclusão se manteve —
+mas o método, como estava documentado, produziria falso-positivo numa próxima rodada.
 
 **Correções aplicadas durante a auditoria** (registradas em voz alta, como o método exige):
 meu primeiro cruzamento de RPCs contou 37 chamadas porque meu regex só via `supabase.rpc(` e
@@ -325,6 +427,11 @@ migrations como "segredo hardcoded" foi rebaixado após eu decodificar o payload
    antes de responder 200.
 9. **Tirar `.env` do versionamento** e apontar o teste de RLS para um projeto de teste — ou
    removê-lo, já que hoje ele passa por acidente.
+10. **`npm audit fix`** — resolve as 18 vulnerabilidades (2 críticas, 14 altas) segundo o próprio
+    relatório do npm. Verificar a suíte depois, já que `react-router` está entre os pacotes.
+11. **Corrigir a lógica de autorização de `notify-sensitive-action-bursts`** (`:59-74`): trocar a
+    sonda "HTTP 200 = service_role" por comparação direta de segredo. Enquanto a função não tem
+    cron, o risco é contido — mas o conserto é de poucas linhas.
 
 ### Exige decisão sua — toca produção ou muda escopo
 
@@ -341,3 +448,8 @@ migrations como "segredo hardcoded" foi rebaixado após eu decodificar o payload
    ou remover é decisão de conformidade, não técnica.
 5. **Retomar ou arquivar as Etapas C–H** do roadmap de engajamento. Seis etapas planejadas há
    meses, com o plano ainda versionado em `.lovable/plan.md`.
+6. **Criar policy para o bucket `avatars`** e versionar os buckets em migration. Hoje o único
+   bucket em uso não tem regra de acesso declarada no repositório, e as policies existentes
+   protegem buckets que ninguém usa. Exige migration, logo é decisão sua.
+7. **Publicar `time_entries`, `training_reviews` e `notification_rate_limits`** em
+   `supabase_realtime`, ou remover as três assinaturas do código. Também exige migration.
