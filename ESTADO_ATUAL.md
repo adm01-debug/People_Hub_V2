@@ -119,10 +119,16 @@ O defeito é o alvo errado somado à autorização incompatível.
 
 Efeito prático: **nenhuma notificação automática do sistema é entregue.** Prazo de treinamento,
 lembrete de 1:1, alerta de banco de horas, alerta de falha de cron, rajada de ação sensível,
-lembrete de bater ponto — nada dispara. É a categoria que "falha sem erro visível", exatamente
-onde o prompt manda procurar.
+lembrete de bater ponto — nada dispara. E falha em silêncio: como ninguém recebe erro, nada
+disso vira chamado.
 
-### 3. 🟠 ALTO — Três dos quatro gates de CI não protegem nada
+### 3. 🟠 ALTO — O CI está vermelho há duas semanas, e três dos quatro gates não protegem nada
+
+**29 das 30 últimas execuções de workflow em `main` falharam**, de 02/08 a 16/08/2026
+(consultado via API do GitHub Actions). Nesse período, `CI`, `Accessibility Tests` e
+`Route + Smoke Regressions` tiveram **zero execuções bem-sucedidas** — o único verde da janela
+é uma execução de configuração do Dependabot. Os gates não estão só quebrados: estão quebrados
+sem ninguém olhando.
 
 Executado por mim neste commit, não lido do YAML:
 
@@ -152,6 +158,20 @@ runner nenhum.
   `null`. Nunca reprova por RLS quebrada.
 - **Teste-espelho já divergente:** `src/test/regressions/cron-failure-notifications.test.ts:28-113`
   reimplementa a Edge Function e usa `.eq()` onde a produção usa `.like()`. Verde testando a si mesmo.
+- **Um teste trava e impede a suíte de terminar.** Rodei os 114 arquivos **um a um**, com
+  timeout de 90s cada, porque `npx vitest run` estourou 25 minutos duas vezes sem concluir.
+  O culpado é `src/test/regressions/audit-log-reload-and-reset.test.tsx`, que nunca retorna —
+  consistente com o `useEffect` de `AuditLogTab.tsx:78-88`, cuja dependência é um objeto
+  recriado a cada render, chamando `setSearchParams` em laço.
+
+**Resultado real da execução** (114 de 114 arquivos, individualmente):
+
+| | |
+|---|---:|
+| Arquivos verdes | **112** |
+| Arquivos vermelhos | **1** (`src/test/a11y/pages.test.tsx` — 2 falhas, 6 passes) |
+| Arquivos travados | **1** (`audit-log-reload-and-reset.test.tsx`) |
+| Testes passando | **1.077** |
 
 ### 5. 🟡 MÉDIO — Bypass de papel e dado fictício no Dashboard
 
@@ -265,12 +285,10 @@ Declarado, não escondido.
    runtime produziria uma auditoria inteiramente falsa. Logo: **nenhuma afirmação sobre
    tabela vazia, volume de dados, migration aplicada, ou drift real** entre repositório e banco.
 2. **Execução de crons e Edge Functions.** Se rodaram, se falharam, com que frequência.
-3. **Histórico real de conclusão do CI.** Medi os comandos localmente neste commit; não vi
-   o histórico de execuções do GitHub Actions.
-4. **Comportamento em navegador.** Nenhum teste E2E, nenhuma verificação visual.
-5. **Segurança em profundidade.** As policies RLS foram inventariadas, não testadas contra
+3. **Comportamento em navegador.** Nenhum teste E2E, nenhuma verificação visual.
+4. **Segurança em profundidade.** As policies RLS foram inventariadas, não testadas contra
    tentativas de bypass.
-6. `src/vite-env.d.ts` (1 linha de diretiva de tipos) ficou fora de todos os lotes.
+5. `src/vite-env.d.ts` (1 linha de diretiva de tipos) ficou fora de todos os lotes.
 
 **Confiabilidade da cobertura:** a recontagem cruzou os 401 arquivos citados nos 9 documentos
 contra a árvore real do repositório. Só 2 citações não existem — e ambas são **provas
