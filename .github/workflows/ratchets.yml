@@ -65,8 +65,9 @@ jobs:
         run: node --test scripts/ci/*.unit.mjs scripts/lib/*.test.mjs
 
       - name: Ratchet de ESLint
-        run: node scripts/ci/lint-ratchet.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        # 2>&1: a lista de arquivo:linha sai por stderr; sem isto o resumo tem so a contagem.
+        run: node scripts/ci/lint-ratchet.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Ratchet de typecheck (tsc -b --force)
         if: ${{ !cancelled() }} # os dois resultados importam no mesmo run
-        run: node scripts/ci/typecheck-ratchet.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node scripts/ci/typecheck-ratchet.mjs 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

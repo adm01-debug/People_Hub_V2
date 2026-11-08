@@ -16,7 +16,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const DEFAULT_BASELINE = "scripts/ci/typecheck-baseline.json";
 const COMMAND = "tsc -b --force";
 const MAX_REPORTED_ISSUES = 50;
@@ -205,9 +205,37 @@ function diffMultisets(baselineIssues, currentIssues) {
   return { added, removed };
 }
 
+/** Arquivos que definem O QUE o `tsc -b` checa: afrouxar qualquer um deles muda o resultado. */
+const TSCONFIGS = ["tsconfig.json", "tsconfig.app.json", "tsconfig.node.json"];
+
+/** Versao do TypeScript instalado, para o baseline nao valer entre versoes diferentes do tsc. */
+function tscVersion(root) {
+  try {
+    return JSON.parse(readFileSync(path.join(root, "node_modules", "typescript", "package.json"), "utf8")).version;
+  } catch {
+    return "";
+  }
+}
+
+/** sha256 de cada tsconfig presente — `exclude` novo ou `strict: false` invalida o baseline. */
+function tsconfigHashes(root) {
+  const out = {};
+  for (const nome of TSCONFIGS) {
+    const alvo = path.join(root, nome);
+    if (existsSync(alvo)) out[nome] = sha256(readFileSync(alvo, "utf8"));
+  }
+  return out;
+}
+
 export function createBaseline(output, root = process.cwd()) {
   const issues = parseTscOutput(output, root);
-  return { schemaVersion: SCHEMA_VERSION, command: COMMAND, issues };
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    command: COMMAND,
+    tscVersion: tscVersion(root),
+    tsconfigSha256: tsconfigHashes(root),
+    issues,
+  };
 }
 
 function validateBaseline(baseline) {
@@ -216,8 +244,33 @@ function validateBaseline(baseline) {
   }
 }
 
+/**
+ * Fail-closed, como o lint-ratchet faz com o ESLint: sem isto, uma PR que acrescentasse
+ * `exclude` no tsconfig.app.json tirava arquivos do escopo e o ratchet saia VERDE com a
+ * divida "resolvida" — medido: 20 erros viravam 3 e o check passava.
+ */
+function validarAmbiente(baseline, root) {
+  const tscAtual = tscVersion(root);
+  if ((baseline.tscVersion ?? "") !== tscAtual) {
+    throw new Error(
+      `O TypeScript mudou de ${baseline.tscVersion || "(nao registrado)"} para ${tscAtual || "(ausente)"} ` +
+        "desde a geracao do baseline. Revise a mudanca e regenere o baseline.",
+    );
+  }
+  const atual = tsconfigHashes(root);
+  const antes = baseline.tsconfigSha256 ?? {};
+  const mudou = [...new Set([...Object.keys(antes), ...Object.keys(atual)])].filter((f) => antes[f] !== atual[f]);
+  if (mudou.length > 0) {
+    throw new Error(
+      `Mudou o escopo do typecheck (${mudou.join(", ")}) desde a geracao do baseline. ` +
+        "Revise a mudanca e regenere o baseline.",
+    );
+  }
+}
+
 export function compareBaseline(baseline, output, root = process.cwd()) {
   validateBaseline(baseline);
+  validarAmbiente(baseline, root);
   const current = parseTscOutput(output, root);
   const { added, removed } = diffMultisets(baseline.issues, current);
   return {
@@ -344,6 +397,13 @@ Opcoes de teste: --output <tsc.txt> --baseline <arquivo> --root <diretorio>`);
       `Typecheck ratchet: baseline=${comparison.baselineCount}, atual=${comparison.currentCount}, ` +
         `removidas=${comparison.removed.length}, novas=${comparison.added.length}`,
     );
+
+    if (comparison.removed.length > 0) {
+      console.log(
+        `AVISO: ${comparison.removed.length} ocorrencia(s) do baseline nao existem mais — divida ja paga ` +
+          "que o registro ainda conta. Baixe o baseline (--update-baseline) para travar o novo piso.",
+      );
+    }
 
     if (comparison.added.length === 0) {
       console.log("OK: nenhum novo erro de tipo foi introduzido.");

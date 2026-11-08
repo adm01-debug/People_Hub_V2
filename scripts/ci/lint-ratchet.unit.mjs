@@ -729,8 +729,4 @@ test("nao avisa quando o baseline bate com a varredura", (t) => {
   }
 });
 
-// E39 parte 1: em 16/10 o baseline ainda contava 105 ocorrencias ja pagas (152.956 caracteres de diff,
-// acima do teto de 90.000 do fechar, porque as 79 do Inbox sao 75% do total). Esta parte tira do
-// registro as 26 obsoletas de FORA do Inbox; as do Inbox ficam para os proximos cartoes.
-const BASELINE_LINT = path.join(import.meta.dirname, "eslint-baseline.json");
 
