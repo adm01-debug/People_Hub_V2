@@ -31,7 +31,10 @@ export const RAIZ_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url
  * commitados) e os diretorios temporarios (saida fresca do psql, diretorio do
  * proxy local). Qualquer outra origem e recusada.
  */
-export const RAIZES_PERMITIDAS = [RAIZ_REPO, path.resolve(os.tmpdir()), path.resolve('/tmp')];
+// `/tmp` fixo tornava a guarda inerte quando o repo e clonado sob /tmp (worktree de agente,
+// sandbox): `../../etc/passwd` continuava 'dentro' de uma raiz permitida. Fica so o tmpdir
+// efetivo do processo, que e onde os scripts escrevem saida temporaria.
+export const RAIZES_PERMITIDAS = [RAIZ_REPO, path.resolve(os.tmpdir())];
 
 /**
  * Caminho absoluto de `comando`, resolvido pelo PATH de quem chamou.

@@ -2,8 +2,20 @@
   "schemaVersion": 1,
   "command": "eslint . --format json",
   "eslintVersion": "9.32.0",
-  "eslintConfigSha256": "1f1a67d0028a572df5e0b0e58f2795533bd85e8af02b5f1155a5c7343fa7d1e8",
+  "eslintConfigSha256": "bb47ecc75d05e94e0599c905c400e0b2064f3eec6c6f47d8dc22d6309c5abaaf",
   "files": [
+    {
+      "path": "scripts/ai-context/cenarios.mjs",
+      "sha256": "964204274085f20b0d4ef505e349c5d1b5e4ed6486f5d0e1c6b95e40de59c8ec"
+    },
+    {
+      "path": "scripts/ai-context/gerar.mjs",
+      "sha256": "fc0d624060ebd3c47ddf26f79d65451729794408240b791e2e8b797d3f9c2b25"
+    },
+    {
+      "path": "scripts/ci/lint-ratchet.unit.mjs",
+      "sha256": "7b917aca72ab0726ebde703989db83928c5b82337f240189e0103489609d85eb"
+    },
     {
       "path": "scripts/protected-routes-report.mjs",
       "sha256": "a6d351d8d3884ceec83d9b618ba07c6bbab8c3ca1ca17fda0ab78586ef1b1c1c"
@@ -210,6 +222,118 @@
     }
   ],
   "issues": [
+    {
+      "file": "scripts/ai-context/cenarios.mjs",
+      "line": 126,
+      "column": 29,
+      "endLine": 126,
+      "endColumn": 30,
+      "severity": 2,
+      "ruleId": "no-unused-vars",
+      "messageId": "unusedVar",
+      "message": "'r' is defined but never used.",
+      "spanHash": "454349e422f05297191ead13e21d3db520e5abef52055e4964b82fb213f593a1",
+      "lineHash": "9d51ed116e8d5cbfe580ed958e998c4b3900c607acd081032e4227294f9a7f52",
+      "contextHash": "26976748fb0752b03f7ec15445a4377f61d1e35b386054b62608ef6d3a3d4cd4"
+    },
+    {
+      "file": "scripts/ai-context/cenarios.mjs",
+      "line": 132,
+      "column": 155,
+      "endLine": 132,
+      "endColumn": 157,
+      "severity": 2,
+      "ruleId": "no-empty",
+      "messageId": "unexpected",
+      "message": "Empty block statement.",
+      "spanHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "lineHash": "c52bb33c7ca7ea5bb178251f1ba459646824eb82ce05f6b11c726393ee68ee30",
+      "contextHash": "c71110363cdb80db16a6edca9f180a0f6a335f94560e60551cedc21cd4f1af8b"
+    },
+    {
+      "file": "scripts/ai-context/cenarios.mjs",
+      "line": 20,
+      "column": 303,
+      "endLine": 20,
+      "endColumn": 305,
+      "severity": 2,
+      "ruleId": "no-empty",
+      "messageId": "unexpected",
+      "message": "Empty block statement.",
+      "spanHash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "lineHash": "696f8283951e21eb990ff9d34e36c4a225b755971f81cea6312846d0d522d033",
+      "contextHash": "101a465eadf740893c9a61b847a5a37f59f06e539798b16373d9d9eadfe4d05b"
+    },
+    {
+      "file": "scripts/ai-context/cenarios.mjs",
+      "line": 59,
+      "column": 94,
+      "endLine": 59,
+      "endColumn": 95,
+      "severity": 2,
+      "ruleId": "no-unused-vars",
+      "messageId": "unusedVar",
+      "message": "'b' is defined but never used.",
+      "spanHash": "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d",
+      "lineHash": "48c252f35e9a35fd7cdd544403386a89264e247c52a26eebd32cc94a25305a07",
+      "contextHash": "7b685e5594e74054a5e085d3fa850bb8ae7dceff7b7d942e25054e98288f35eb"
+    },
+    {
+      "file": "scripts/ai-context/gerar.mjs",
+      "line": 220,
+      "column": 223,
+      "endLine": 220,
+      "endColumn": 224,
+      "severity": 2,
+      "ruleId": "no-sparse-arrays",
+      "messageId": "unexpectedSparseArray",
+      "message": "Unexpected comma in middle of array.",
+      "spanHash": "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+      "lineHash": "e2f582fdca6041ee3073b87f0cbe0f87ffd462106ac082f2d0234f9df7b40fba",
+      "contextHash": "704e456c992a76dfb0c4dd9fb1e15d3d619849fbb20195b9fda6544005b7b69f"
+    },
+    {
+      "file": "scripts/ai-context/gerar.mjs",
+      "line": 41,
+      "column": 73,
+      "endLine": 41,
+      "endColumn": 74,
+      "severity": 2,
+      "ruleId": "no-irregular-whitespace",
+      "messageId": "noIrregularWhitespace",
+      "message": "Irregular whitespace not allowed.",
+      "spanHash": null,
+      "lineHash": "ab62140f8df109a5f958660f32fb65558c6f4f24f824ddbb6846e698a41f3c14",
+      "contextHash": "fed0076bc9ee96db73e2f26ef94edb03aee32677f643a187b8cdf17255e048fa"
+    },
+    {
+      "file": "scripts/ai-context/gerar.mjs",
+      "line": 610,
+      "column": 129,
+      "endLine": 610,
+      "endColumn": 130,
+      "severity": 2,
+      "ruleId": "no-sparse-arrays",
+      "messageId": "unexpectedSparseArray",
+      "message": "Unexpected comma in middle of array.",
+      "spanHash": "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+      "lineHash": "f804451ced0ededb8d859ccc2f2a15bb132c245d3576d19ef47f09a2b4d7ef5d",
+      "contextHash": "e50cedd95bbcefa5595e997d764e55e3b827ca742fe1472a480838a4068adaf9"
+    },
+    {
+      "file": "scripts/ci/lint-ratchet.unit.mjs",
+      "line": 3,
+      "column": 34,
+      "endLine": 3,
+      "endColumn": 46,
+      "severity": 2,
+      "ruleId": "no-unused-vars",
+      "messageId": "unusedVar",
+      "message": "'readFileSync' is defined but never used.",
+      "spanHash": "3b39c73917e54cc522dc0e9e595cafb1f783e8487a5782ba0278e794c88f393d",
+      "lineHash": "d4253041d2a7e0615e6f7d08bb3898683ed81e9163d6b294d617aabad78c945f",
+      "contextHash": "6fb18a586a19cbec595bfe56879fc788f8bb5ffdf4dbf2f49bce305a067bfcea"
+    },
     {
       "file": "scripts/protected-routes-report.mjs",
       "line": 2,

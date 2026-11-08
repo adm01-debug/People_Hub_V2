@@ -23,7 +23,8 @@ const SAMPLE_OUTPUT = [
 
 test("createBaseline extrai issues com arquivo/linha/codigo/mensagem normalizada", () => {
   const baseline = createBaseline(SAMPLE_OUTPUT, ROOT);
-  assert.equal(baseline.schemaVersion, 2);
+  assert.equal(baseline.schemaVersion, 3);
+  assert.equal(typeof baseline.tsconfigSha256, "object");
   assert.equal(baseline.issues.length, 2);
   assert.equal(baseline.issues[0].code, "TS2322");
   assert.match(
@@ -239,9 +240,12 @@ function fakeTsc(root, { status, stdout = "", stderr = "" }) {
 }
 
 function writeBaseline(filePath, issues) {
+  // createBaseline registra tscVersion + sha dos tsconfig da raiz; reusa-os para que o baseline
+  // sintetico passe pelo guard de ambiente em vez de testar o guard por acidente.
+  const { tscVersion, tsconfigSha256 } = createBaseline("", path.dirname(filePath));
   writeFileSync(
     filePath,
-    `${JSON.stringify({ schemaVersion: 2, command: "tsc -b --force", issues }, null, 2)}\n`,
+    `${JSON.stringify({ schemaVersion: 3, command: "tsc -b --force", tscVersion, tsconfigSha256, issues }, null, 2)}\n`,
     "utf8",
   );
 }
@@ -272,10 +276,13 @@ test("main() falha (2) e nao sobrescreve o baseline quando o tsc falha sem diagn
       stderr: "error TS5083: Cannot read file '/repo/tsconfig.app.json'.\n",
     });
     const baselinePath = path.join(root, "typecheck-baseline.json");
+    const ambiente = createBaseline("", root);
     const originalBaseline = `${JSON.stringify(
       {
-        schemaVersion: 2,
+        schemaVersion: 3,
         command: "tsc -b --force",
+        tscVersion: ambiente.tscVersion,
+        tsconfigSha256: ambiente.tsconfigSha256,
         issues: [
           {
             file: "src/lib/audit.ts",
@@ -395,4 +402,47 @@ test("main() acusa erro novo quando o tsc sai com exit 1 e ha diagnostico parsea
   } finally {
     cleanup();
   }
+});
+
+// Pino de ambiente: sem ele, uma PR que afrouxa o tsconfig tira arquivos do escopo e o ratchet
+// sai VERDE com a divida "resolvida" (medido no repo: 20 erros viravam 3, exit 0).
+function raizComTsconfig(t) {
+  const { root, cleanup } = fixture();
+  t.after(cleanup);
+  writeFileSync(path.join(root, "tsconfig.json"), '{ "files": [], "references": [{ "path": "./tsconfig.app.json" }] }\n');
+  writeFileSync(path.join(root, "tsconfig.app.json"), '{ "compilerOptions": { "strict": true } }\n');
+  return root;
+}
+
+test("baseline e recusado quando o escopo do typecheck muda (tsconfig afrouxado)", (t) => {
+  const root = raizComTsconfig(t);
+  const baselinePath = path.join(root, "typecheck-baseline.json");
+  writeBaseline(baselinePath, []);
+  const alvo = path.join(root, "tsconfig.app.json");
+  writeFileSync(alvo, '{ "compilerOptions": { "strict": true }, "exclude": ["src/test"] }\n');
+  assert.throws(
+    () => compareBaseline(JSON.parse(readFileSync(baselinePath, "utf8")), "", root),
+    /Mudou o escopo do typecheck \(tsconfig\.app\.json\)/,
+  );
+});
+
+test("baseline e recusado quando a versao do TypeScript muda", (t) => {
+  const root = raizComTsconfig(t);
+  const baselinePath = path.join(root, "typecheck-baseline.json");
+  writeBaseline(baselinePath, []);
+  const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
+  baseline.tscVersion = "4.0.0";
+  assert.throws(() => compareBaseline(baseline, "", root), /O TypeScript mudou de 4\.0\.0/);
+});
+
+test("avisa quando a divida registrada no baseline nao existe mais", (t) => {
+  const root = raizComTsconfig(t);
+  fakeTsc(root, { status: 0, stdout: "" });
+  const baselinePath = path.join(root, "typecheck-baseline.json");
+  writeBaseline(baselinePath, [
+    { file: "src/lib/audit.ts", line: 31, column: 7, severity: "error", code: "TS2322", message: "divida paga" },
+  ]);
+  const saida = captureConsole(() => main(["--baseline", baselinePath, "--root", root]));
+  assert.equal(saida.exitCode, 0, saida.errors.join("\n"));
+  assert.match(saida.logs.join("\n"), /AVISO: 1 ocorrencia\(s\) do baseline nao existem mais/);
 });
