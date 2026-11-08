@@ -23,7 +23,7 @@ Ler quando precisar saber onde fica algo antes de buscar por texto.
 |---|---|
 | `src/pages/` | 32 páginas de topo + subpastas por domínio (`avaliacao/`, `dashboard/`, `ponto/`, `notificacoes/`, `people-analytics/`, `status/`, `treinamentos/`…) |
 | `src/components/` | UI por domínio: `agenda/`, `audit/`, `auth/`, `calibration/`, `charts/`, `clima/`, `dashboard/`, `evaluation/`, `feedback/`, `nine-box/`, `objectives/`, `oneonone/`, `pdi/`, `pim/`, `ponto/`, `recognition/`, `reports/`, `router/`, `succession/`, `trainings/` + `ui/` (shadcn) |
-| `src/hooks/` | 76 hooks de dados/negócio (TanStack Query) + `pinned/`, `ponto/`, `__tests__/` |
+| `src/hooks/` | 72 hooks de dados/negócio (TanStack Query) + 4 arquivos de tipo (`*.types.ts`) + `pinned/`, `ponto/`, `__tests__/` |
 | `src/lib/` | funções puras: `dates.ts` (parse de coluna `date`), `dashboard/`, `evaluation/`, `ponto/`, `routerFutureFlags.ts` |
 | `src/schemas/` | schemas zod de formulário |
 | `src/integrations/supabase/` | `client.ts` e `types.ts` — **gerados, não editar** |
@@ -32,7 +32,7 @@ Ler quando precisar saber onde fica algo antes de buscar por texto.
 | `supabase/functions/` | 13 edge functions Deno (`analyze-sentiment`, `gdpr-*`, `migrate-helper`, `notify-*`, `ponto-insights`, `ponto-reminders`, `public-api`, `send-email`) + testes `*.test.ts` em Deno |
 | `supabase/migrations/` | 164 `.sql` com nome gerado pelo Lovable (`<timestamp>_<uuid>.sql`) — fonte do schema declarado |
 | `scripts/` | `protected-routes-report.mjs`, `stderr-warnings-report.mjs`, `qa-clima-end-date.sh` (soltos na raiz, legado), `ci/` (guardas), `graphify/` (grafo) |
-| `.github/workflows/` | `ci.yml`, `a11y.yml`, `regressions.yml` (ver `docs/agentes/github-ci.md`) |
+| `.github/workflows/` | `ci.yml`, `a11y.yml`, `regressions.yml`, `contexto.yml` (ver `docs/agentes/github-ci.md`) |
 | `docs/estado/` | auditoria em 12 documentos — leitura de contexto; o inventário vivo é o código |
 
 ## Automações (`scripts/`)

@@ -107,7 +107,9 @@ Detalhe em `docs/agentes/<tema>.md`; divergiu da realidade → corrija no mesmo 
   Supabase (`supabase/functions/` com 13 edge functions Deno, `supabase/migrations/`), Vitest + Testing
   Library + jest-axe (114 arquivos de teste).
 - `bun install` (há `bun.lock`, `bun.lockb` **e** `package-lock.json`; `ci.yml` usa bun, `a11y.yml` e
-  `regressions.yml` usam `npm ci` — mexer em um lockfile sem o outro quebra metade do CI).
+  `regressions.yml` usam `npm ci` — mexer em um lockfile sem o outro quebra metade do CI). 4 workflows em
+  `.github/workflows/` (o 4º, `contexto.yml`, veio depois desta seção ter sido escrita — detalhe em
+  `docs/agentes/github-ci.md`).
 - `bun run dev` (porta 8080) · `bun run lint` (`eslint .`) · `npx tsc --noEmit -p tsconfig.app.json`
   (o `tsc --noEmit` do `ci.yml` roda no tsconfig raiz, que é só `references` — não cobre `src/`) ·
   `bun run test` / `npx vitest run <caminho>` · `bun run test:coverage`.
