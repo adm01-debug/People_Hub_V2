@@ -15,12 +15,20 @@ name: types-sync
 #           commitado, abre/atualiza a PR `automation/types-sync`. Nunca da push na main.
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - 'src/integrations/supabase/types.ts'
+      - 'scripts/ci/types-drift*.mjs'
+      - 'scripts/regras_negocio/**'
+      - '.github/workflows/types-sync.yml'
   push:
     branches: [main]
     paths:
       - 'supabase/migrations/**'
       - 'src/integrations/supabase/types.ts'
-      - 'scripts/ci/types-drift.mjs'
+      - 'scripts/ci/types-drift*.mjs'
       - 'scripts/regras_negocio/**'
       - '.github/workflows/types-sync.yml'
   schedule:
@@ -28,8 +36,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: types-sync
-  cancel-in-progress: false
+  group: types-sync-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -45,7 +53,6 @@ env:
 jobs:
   drift:
     name: Drift migrations x types.ts (sem credencial)
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -63,11 +70,20 @@ jobs:
       - name: Testar o guard
         run: node --test scripts/ci/types-drift.unit.mjs
 
-      - name: Reconstruir o schema das migrations
+      - name: Reconstruir o schema SO das migrations
         run: |
-          python3 scripts/regras_negocio/generate.py --repo . --out "$RUNNER_TEMP/regras" \
-            --profile regras --no-pointer >/dev/null
+          # generate.py usa o proprio types.ts como fonte secundaria de schema: rodar sobre o repo
+          # inteiro faria o guard comparar o arquivo consigo mesmo (tabela/view/enum que existe no
+          # tipo e nao existe em migration nenhuma passaria batido). O worktree sem o arquivo
+          # garante que `schema` vem apenas de supabase/migrations/.
+          git worktree add -q --detach "$RUNNER_TEMP/so-migrations" HEAD
+          rm -f "$RUNNER_TEMP/so-migrations/$TYPES_FILE"
+          python3 scripts/regras_negocio/generate.py --repo "$RUNNER_TEMP/so-migrations" \
+            --out "$RUNNER_TEMP/regras" --profile regras --no-pointer >/dev/null
           test -s "$RUNNER_TEMP/regras/context.json"
+          # o guard tambem recusa contexto contaminado, mas falhar aqui diz onde foi o erro
+          python3 -c "import json,sys; f=json.load(open(sys.argv[1]))['schema']['types_file']; sys.exit(0 if not f else f'types_file={f}')" \
+            "$RUNNER_TEMP/regras/context.json"
 
       - name: Conferir types.ts
         run: |
@@ -123,10 +139,11 @@ jobs:
         id: diff
         if: steps.gen.outputs.pulado == '0'
         run: |
-          # Comparacao tolerante a espaco em branco no fim das linhas e a linha final ausente.
+          # Tolera espaco em branco no fim das linhas e colapsa runs de linha em branco (`cat -s`).
+          # O `echo` no diff cobre a falta de newline final, que sozinha abriria PR em todo run.
           normalizar() { sed -e 's/[[:space:]]*$//' "$1" | sed -e '/^$/N;/^\n$/D'; }
-          normalizar "$TYPES_FILE" > "$RUNNER_TEMP/atual.norm"
-          normalizar "$RUNNER_TEMP/types.new.ts" > "$RUNNER_TEMP/novo.norm"
+          { normalizar "$TYPES_FILE"; echo; } > "$RUNNER_TEMP/atual.norm"
+          { normalizar "$RUNNER_TEMP/types.new.ts"; echo; } > "$RUNNER_TEMP/novo.norm"
           if diff -q "$RUNNER_TEMP/atual.norm" "$RUNNER_TEMP/novo.norm" >/dev/null; then
             echo "mudou=0" >> "$GITHUB_OUTPUT"
             echo "types.ts em dia com o banco oficial." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -164,7 +181,9 @@ jobs:
             "" \
             "Gerado por \`.github/workflows/types-sync.yml\` (\`supabase gen types typescript --db-url\`)." \
             "Revise o diff antes de mergear: \`types.ts\` tambem e gerado pelo editor do Lovable.")
-          if gh pr view "$SYNC_BRANCH" --json number --jq .number >/dev/null 2>&1; then
+          # `gh pr view <branch>` nao filtra por estado: com uma PR fechada nessa branch ele teria
+          # sucesso e o fluxo nunca abriria a PR nova.
+          if [ -n "$(gh pr list --state open --head "$SYNC_BRANCH" --json number --jq '.[0].number // empty')" ]; then
             gh pr edit "$SYNC_BRANCH" --body "$corpo"
             echo "PR de sync atualizada: $(gh pr view "$SYNC_BRANCH" --json url --jq .url)"
           else
