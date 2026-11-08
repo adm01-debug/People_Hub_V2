@@ -1,0 +1,173 @@
+# docs:
+#   gatilho: push em main que toque migrations ou types.ts; agendado (seg 05:49 UTC); dispatch
+#   prova: `src/integrations/supabase/types.ts` bate com o schema das migrations e, quando ha credencial, com o banco oficial
+#   falha: o job de drift fica vermelho com a lista de tabelas/enums divergentes
+#   avisa: PR `automation/types-sync` com os tipos regerados; sem credencial, so o Job Summary
+# nao-e-bug:
+#   - banco-pulado: sem o secret SUPABASE_DB_URL o job `banco` sai verde com aviso e nenhum PR e aberto
+#   - lovable: `types.ts` e gerado pelo Lovable; este workflow nao escreve na main, so abre PR
+name: types-sync
+
+# Duas provas independentes, da mais barata para a mais cara:
+#   drift/  (sem credencial) reconstroi o schema das migrations do repo (scripts/regras_negocio/
+#           generate.py) e confere os conjuntos de tabelas, views e enums contra o types.ts.
+#   banco/  (precisa SUPABASE_DB_URL) gera os tipos do banco OFICIAL e, se divergirem do arquivo
+#           commitado, abre/atualiza a PR `automation/types-sync`. Nunca da push na main.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+      - 'src/integrations/supabase/types.ts'
+      - 'scripts/ci/types-drift.mjs'
+      - 'scripts/regras_negocio/**'
+      - '.github/workflows/types-sync.yml'
+  schedule:
+    - cron: '49 5 * * 1' # segunda, 05:49 UTC (02:49 BRT), fora do minuto 0 e do cron do contexto.yml
+  workflow_dispatch:
+
+concurrency:
+  group: types-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+env:
+  TYPES_FILE: src/integrations/supabase/types.ts
+  SYNC_BRANCH: automation/types-sync
+
+jobs:
+  drift:
+    name: Drift migrations x types.ts (sem credencial)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Testar o guard
+        run: node --test scripts/ci/types-drift.unit.mjs
+
+      - name: Reconstruir o schema das migrations
+        run: |
+          python3 scripts/regras_negocio/generate.py --repo . --out "$RUNNER_TEMP/regras" \
+            --profile regras --no-pointer >/dev/null
+          test -s "$RUNNER_TEMP/regras/context.json"
+
+      - name: Conferir types.ts
+        run: |
+          node scripts/ci/types-drift.mjs --context "$RUNNER_TEMP/regras/context.json" --types "$TYPES_FILE" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+  banco:
+    name: Tipos do banco oficial -> PR de sync
+    needs: drift
+    # roda mesmo com drift vermelho: o PR com os tipos do banco e justamente a correcao
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: # zizmor: ignore[excessive-permissions]
+      contents: write # push na branch gerada automation/types-sync
+      pull-requests: write # abrir/atualizar a PR de sync
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Gerar tipos do banco oficial
+        id: gen
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          EVENTO: ${{ github.event_name }}
+          SUPABASE_CLI_VERSION: '2.116.0'
+        run: |
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            # Mesma politica do contexto.yml: no agendamento sai verde com aviso; no dispatch falha
+            # para quem disparou ver. Receita do secret em scripts/supabase_snapshot/README.md.
+            echo "::warning::Secret SUPABASE_DB_URL nao definido — tipos do banco nao foram gerados"
+            echo "pulado=1" >> "$GITHUB_OUTPUT"
+            if [ "$EVENTO" = "workflow_dispatch" ]; then exit 1; fi
+            exit 0
+          fi
+          npx --yes "supabase@${SUPABASE_CLI_VERSION}" gen types typescript \
+            --db-url "$SUPABASE_DB_URL" > "$RUNNER_TEMP/types.new.ts"
+          test -s "$RUNNER_TEMP/types.new.ts"
+          grep -q 'Database = {' "$RUNNER_TEMP/types.new.ts"
+          echo "pulado=0" >> "$GITHUB_OUTPUT"
+
+      - name: Guard — nenhuma credencial no arquivo gerado
+        if: steps.gen.outputs.pulado == '0'
+        run: |
+          if grep -nIE 'postgres(ql)?://[^ ]*:[^ @]+@|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}' "$RUNNER_TEMP/types.new.ts"; then
+            echo "::error::arquivo gerado contem credencial — nada sera publicado"; exit 1
+          fi
+
+      - name: Comparar com o arquivo commitado
+        id: diff
+        if: steps.gen.outputs.pulado == '0'
+        run: |
+          # Comparacao tolerante a espaco em branco no fim das linhas e a linha final ausente.
+          normalizar() { sed -e 's/[[:space:]]*$//' "$1" | sed -e '/^$/N;/^\n$/D'; }
+          normalizar "$TYPES_FILE" > "$RUNNER_TEMP/atual.norm"
+          normalizar "$RUNNER_TEMP/types.new.ts" > "$RUNNER_TEMP/novo.norm"
+          if diff -q "$RUNNER_TEMP/atual.norm" "$RUNNER_TEMP/novo.norm" >/dev/null; then
+            echo "mudou=0" >> "$GITHUB_OUTPUT"
+            echo "types.ts em dia com o banco oficial." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "mudou=1" >> "$GITHUB_OUTPUT"
+            {
+              echo '### Drift entre o banco oficial e o types.ts commitado'
+              echo '```diff'
+              diff -u "$RUNNER_TEMP/atual.norm" "$RUNNER_TEMP/novo.norm" | head -200 || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Abrir ou atualizar a PR de sync
+        if: steps.diff.outputs.mudou == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_MAIN: ${{ github.sha }}
+          HUSKY: '0'
+        run: |
+          cp "$RUNNER_TEMP/types.new.ts" "$TYPES_FILE"
+          git config user.name 'types-sync[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -q -B "$SYNC_BRANCH"
+          git add -- "$TYPES_FILE"
+          if git diff --cached --quiet; then echo "nada a comitar."; exit 0; fi
+          git commit -q -m "chore(types): sincroniza types.ts com o banco oficial @ main ${HEAD_MAIN:0:7}"
+          # Branch 100% gerada por este workflow (um commit sobre a main): reescrever e o comportamento
+          # desejado, nunca ha trabalho humano nela.
+          git push --quiet --force \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:refs/heads/$SYNC_BRANCH"
+          corpo=$(printf '%s\n' \
+            "Os tipos gerados do banco oficial divergem de \`$TYPES_FILE\` na main (\`${HEAD_MAIN:0:7}\`)." \
+            "" \
+            "Gerado por \`.github/workflows/types-sync.yml\` (\`supabase gen types typescript --db-url\`)." \
+            "Revise o diff antes de mergear: \`types.ts\` tambem e gerado pelo editor do Lovable.")
+          if gh pr view "$SYNC_BRANCH" --json number --jq .number >/dev/null 2>&1; then
+            gh pr edit "$SYNC_BRANCH" --body "$corpo"
+            echo "PR de sync atualizada: $(gh pr view "$SYNC_BRANCH" --json url --jq .url)"
+          else
+            gh pr create --base main --head "$SYNC_BRANCH" \
+              --title 'chore(types): sincroniza types.ts com o banco oficial' --body "$corpo"
+          fi

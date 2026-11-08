@@ -55,9 +55,13 @@ dono para conectar um MCP deste project ref é o caminho para parar de depender 
 2. **Nome de arquivo:** o padrão do repo é o gerado pelo Lovable, `<timestamp>_<uuid>.sql`
    (164 arquivos hoje). Mantenha o formato e o timestamp crescente; nunca renomeie nem edite migration já
    aplicada — rename = delete + create em commits separados.
-3. **Não há ledger, guard de drift nem workflow de migration neste repo** (ao contrário do Zapp Web V2): a
-   verdade do schema é o banco ao vivo + `src/integrations/supabase/types.ts` (gerado). Depois de qualquer
-   DDL, peça a regeração de `types.ts` pelo Lovable e confira na PR.
+3. **Não há ledger nem workflow de migration neste repo** (ao contrário do Zapp Web V2): a verdade do schema
+   é o banco ao vivo + `src/integrations/supabase/types.ts` (gerado). Depois de qualquer DDL, peça a regeração
+   de `types.ts` pelo Lovable e confira na PR. O que existe de guard é o `.github/workflows/types-sync.yml`:
+   o job `drift` reconstrói o schema das migrations (`scripts/regras_negocio/generate.py`) e compara os
+   conjuntos de tabelas, views e enums com o `types.ts` (`node scripts/ci/types-drift.mjs --context <ctx>`);
+   o job `banco` só funciona com o secret `SUPABASE_DB_URL` e, quando os tipos do banco oficial divergem do
+   arquivo commitado, abre/atualiza a PR `automation/types-sync` — nunca dá push na `main`.
 4. `CREATE INDEX CONCURRENTLY` não roda dentro de transação — em gateway que envolve tudo numa transação, use
    `CREATE INDEX` simples (as tabelas são pequenas).
 5. RLS é obrigatória em tabela nova, com `GRANT` explícito e política por papel (`has_role`), no padrão das

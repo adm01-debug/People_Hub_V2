@@ -83,9 +83,11 @@ Detalhe em `docs/agentes/<tema>.md`; divergiu da realidade → corrija no mesmo 
   rodar qualquer SQL.
 - **`.env` está versionado e aponta para a produção**: `bun run dev`, `bun run test` e o build do Vercel falam
   com o banco real. Diagnóstico = somente leitura; teste que escreve = Postgres descartável, nunca o oficial.
-- 164 migrations em `supabase/migrations/`, nome gerado pelo Lovable (`<timestamp>_<uuid>.sql`). Não há ledger,
-  guard de drift nem workflow de migration: DDL entra pelo Lovable/painel do Supabase e volta como arquivo.
-  Nunca editar nem renomear migration já aplicada; nunca aplicar DDL a partir de branch aberta.
+- 164 migrations em `supabase/migrations/`, nome gerado pelo Lovable (`<timestamp>_<uuid>.sql`). Não há ledger
+  nem workflow de migration: DDL entra pelo Lovable/painel do Supabase e volta como arquivo. O único guard é
+  o `types-sync.yml` (tabelas/views/enums das migrations × `types.ts`; com `SUPABASE_DB_URL`, também abre PR
+  com os tipos do banco oficial). Nunca editar nem renomear migration já aplicada; nunca aplicar DDL a partir
+  de branch aberta.
 - Destrutivo, segredos e rotação de chave: só com o dono.
 
 ## Serviços
