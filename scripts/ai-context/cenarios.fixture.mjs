@@ -1,7 +1,7 @@
 // Simulação de cenários do gerador: monta centenas de repositórios sintéticos (variantes de SQL,
 // rotas, menus, edges, workflows, monorepo, Python, arquivos corrompidos, fuzz) e confere:
 // não trava, erros_do_gerador vazio, saída determinística e extração esperada.
-// Rodar: node scripts/ai-context/cenarios.mjs  [--only <trecho>] [--keep]
+// Rodar: node scripts/ai-context/cenarios.fixture.mjs  [--only <trecho>] [--keep]
 
 import fs from 'node:fs';
 import os from 'node:os';

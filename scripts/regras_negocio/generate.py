@@ -761,6 +761,20 @@ def parse_sql_schema(root: Path, files: list[Path]) -> dict:
         for kind, target, comment in SQL_COMMENT_RE.findall(txt):
             tgt = target.replace('"', "").replace("public.", "")
             schema["comments"][f"{kind.lower()}:{tgt}"] = comment.replace("''", "'")
+        # DDL dinamica: `DO $$ ... FOREACH t IN ARRAY ARRAY['a','b'] LOOP EXECUTE format(... %I ...)`.
+        # O parser de statements nao ve o que esta dentro do format(), entao tabela com RLS, policy e
+        # trigger criados assim era publicada como "sem RLS" — afirmacao falsa no doc de seguranca.
+        # Aqui so a RLS e recuperada (o que evita a mentira); policy/trigger/grant ficam declarados
+        # como nao verificaveis em vez de ausentes.
+        for bloco in re.findall(r"(?is)\bDO\s*\$(?:\w*)\$(.*?)\$(?:\w*)\$", txt):
+            if not re.search(r"(?i)enable\s+row\s+level\s+security", bloco):
+                continue
+            for lista in re.findall(r"(?is)ARRAY\s*\[([^\]]+)\]", bloco):
+                for nome in re.findall(r"'([A-Za-z_][\w]*)'", lista):
+                    # a tabela pode ser criada mais abaixo no mesmo arquivo, entao nao se exige que
+                    # ela ja exista em T: a lista vem de um DO que roda ENABLE ROW LEVEL SECURITY.
+                    schema["rls"][tkey("public", nome)] = "enabled"
+                    schema["rls_ddl_dinamica"] = sorted(set(schema.get("rls_ddl_dinamica", []) + [nome]))
         for st in split_sql_statements(txt_nc):
             low = st.lower().lstrip()
             # ---- CREATE TABLE
