@@ -37,3 +37,4 @@ docs/contexto/regras/*
 
 # bytecode do Python dos scripts de automacao
 __pycache__/
+tsconfig*.tsbuildinfo

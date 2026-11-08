@@ -111,8 +111,11 @@ Detalhe em `docs/agentes/<tema>.md`; divergiu da realidade → corrija no mesmo 
 - `bun run dev` (porta 8080) · `bun run lint` (`eslint .`) · `npx tsc --noEmit -p tsconfig.app.json`
   (o `tsc --noEmit` do `ci.yml` roda no tsconfig raiz, que é só `references` — não cobre `src/`) ·
   `bun run test` / `npx vitest run <caminho>` · `bun run test:coverage`.
-- Guardas locais antes do PR: `node --test scripts/ci/*.unit.mjs` e
-  `node scripts/ci/check-claude-md-integrity.mjs` (vigia `AGENTS.md` + `docs/agentes/`).
+- Guardas locais antes do PR: `node --test scripts/ci/*.unit.mjs scripts/lib/*.test.mjs`,
+  `node scripts/ci/check-claude-md-integrity.mjs` (vigia `AGENTS.md` + `docs/agentes/`) e os ratchets
+  `node scripts/ci/lint-ratchet.mjs` / `node scripts/ci/typecheck-ratchet.mjs` (dívida legada congelada:
+  72 ocorrências de ESLint e 20 erros de `tsc -b`; pagar é sempre aceito, `--update-baseline` registra o
+  novo piso; o `ratchets.yml` roda os dois em PR e na `main`).
 - Antes de qualquer tarefa: `git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md`
   (estado real regerado a cada 10 min pelo `contexto.yml`: `codigo/` do código, `supabase/` do banco oficial,
   `regras/` das regras de negócio — detalhe em `docs/agentes/contexto-ia.md`) e `docs/agentes/mapa-repo.md`.
