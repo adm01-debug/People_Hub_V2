@@ -5,12 +5,12 @@
   "eslintConfigSha256": "bb47ecc75d05e94e0599c905c400e0b2064f3eec6c6f47d8dc22d6309c5abaaf",
   "files": [
     {
-      "path": "scripts/ai-context/cenarios.mjs",
-      "sha256": "964204274085f20b0d4ef505e349c5d1b5e4ed6486f5d0e1c6b95e40de59c8ec"
+      "path": "scripts/ai-context/cenarios.fixture.mjs",
+      "sha256": "9697a4025e3f256cb492553310a3cf6480c05955e02da50997c4f7a6faff2027"
     },
     {
       "path": "scripts/ai-context/gerar.mjs",
-      "sha256": "fc0d624060ebd3c47ddf26f79d65451729794408240b791e2e8b797d3f9c2b25"
+      "sha256": "49d7538ab4334560377fdf05d4e54ef3740f5da904576c4a7d4fcaafa46c0be2"
     },
     {
       "path": "scripts/ci/lint-ratchet.unit.mjs",
@@ -223,7 +223,7 @@
   ],
   "issues": [
     {
-      "file": "scripts/ai-context/cenarios.mjs",
+      "file": "scripts/ai-context/cenarios.fixture.mjs",
       "line": 126,
       "column": 29,
       "endLine": 126,
@@ -237,7 +237,7 @@
       "contextHash": "26976748fb0752b03f7ec15445a4377f61d1e35b386054b62608ef6d3a3d4cd4"
     },
     {
-      "file": "scripts/ai-context/cenarios.mjs",
+      "file": "scripts/ai-context/cenarios.fixture.mjs",
       "line": 132,
       "column": 155,
       "endLine": 132,
@@ -251,7 +251,7 @@
       "contextHash": "c71110363cdb80db16a6edca9f180a0f6a335f94560e60551cedc21cd4f1af8b"
     },
     {
-      "file": "scripts/ai-context/cenarios.mjs",
+      "file": "scripts/ai-context/cenarios.fixture.mjs",
       "line": 20,
       "column": 303,
       "endLine": 20,
@@ -265,7 +265,7 @@
       "contextHash": "101a465eadf740893c9a61b847a5a37f59f06e539798b16373d9d9eadfe4d05b"
     },
     {
-      "file": "scripts/ai-context/cenarios.mjs",
+      "file": "scripts/ai-context/cenarios.fixture.mjs",
       "line": 59,
       "column": 94,
       "endLine": 59,
@@ -280,9 +280,9 @@
     },
     {
       "file": "scripts/ai-context/gerar.mjs",
-      "line": 220,
+      "line": 222,
       "column": 223,
-      "endLine": 220,
+      "endLine": 222,
       "endColumn": 224,
       "severity": 2,
       "ruleId": "no-sparse-arrays",
@@ -308,9 +308,9 @@
     },
     {
       "file": "scripts/ai-context/gerar.mjs",
-      "line": 610,
+      "line": 615,
       "column": 129,
-      "endLine": 610,
+      "endLine": 615,
       "endColumn": 130,
       "severity": 2,
       "ruleId": "no-sparse-arrays",
