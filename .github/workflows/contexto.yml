@@ -90,10 +90,14 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           FORCE: ${{ inputs.force }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           head="$(git rev-parse HEAD)"
           last_codigo=""; last_regras=""
-          if git fetch -q --depth=1 origin "$CONTEXTO_BRANCH" 2>/dev/null; then
+          # Repo PRIVADO + checkout com persist-credentials: false => `origin` nao tem credencial e o
+          # fetch anonimo falha. Sem isto o gate le vazio e nunca pula trabalho (144 runs/dia a mais).
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth=1 "$REMOTE" "$CONTEXTO_BRANCH" 2>/dev/null; then
             last_codigo="$(git show "FETCH_HEAD:$CONTEXTO_DIR/codigo/manifest.json" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' 2>/dev/null || echo "")"
             last_regras="$(git show "FETCH_HEAD:$CONTEXTO_DIR/regras/manifest.json" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' 2>/dev/null || echo "")"
           fi
@@ -194,9 +198,11 @@ jobs:
       - name: Recuperar snapshot anterior da branch contexto (CHANGELOG precisa do estado anterior)
         env:
           FORCE: ${{ inputs.force }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$SNAPSHOT_DIR"
-          if git fetch --quiet --depth 1 origin "$CONTEXTO_BRANCH" 2>/dev/null; then
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch --quiet --depth 1 "$REMOTE" "$CONTEXTO_BRANCH" 2>/dev/null; then
             git archive FETCH_HEAD -- "$SNAPSHOT_DIR" 2>/dev/null | tar -x || echo "::warning::branch existe mas sem $SNAPSHOT_DIR — recomeçando do zero"
           else
             echo "Branch $CONTEXTO_BRANCH ainda não existe: primeira coleta."
@@ -225,14 +231,13 @@ jobs:
       - name: Gerar supabase/
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          EVENTO: ${{ github.event_name }}
         run: |
           if [ -z "${SUPABASE_DB_URL:-}" ]; then
-            # Sem o secret não há o que coletar. No agendamento sai verde com aviso para não pintar
-            # 144 runs/dia de vermelho; no dispatch manual falha para a pessoa ver.
+            # Secret ainda nao configurado neste repo: sai verde com aviso em QUALQUER evento. Falhar no
+            # dispatch pintaria de vermelho um run cujos outros dois produtores foram bem e esconderia
+            # se a regeneracao manual (force=true) funcionou. O aviso aparece no Job Summary.
             echo "::warning::Secret SUPABASE_DB_URL não definido — snapshot pulado (ver scripts/supabase_snapshot/README.md)"
             echo "SNAPSHOT_SKIPPED=1" >> "$GITHUB_ENV"
-            if [ "$EVENTO" = "workflow_dispatch" ]; then exit 1; fi
             exit 0
           fi
           python3 scripts/supabase_snapshot/snapshot.py
@@ -342,9 +347,14 @@ jobs:
           git worktree remove --force "$PUB" 2>/dev/null || true
           rm -rf "$PUB"; git worktree prune
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git fetch --quiet --depth 1 origin "$CONTEXTO_BRANCH" 2>/dev/null; then
+          if git fetch --quiet --depth 1 "$REMOTE" "$CONTEXTO_BRANCH" 2>/dev/null; then
             git worktree add --quiet --detach "$PUB" FETCH_HEAD
             ( cd "$PUB" && git checkout --quiet -B "$CONTEXTO_BRANCH" )
+          elif git ls-remote --exit-code --heads "$REMOTE" "$CONTEXTO_BRANCH" >/dev/null 2>&1; then
+            # A branch existe mas o fetch nao trouxe: recomecar do zero geraria historico nao
+            # relacionado e o push seria rejeitado. Falhar aqui diz a verdade em vez de tentar.
+            echo "::error::$CONTEXTO_BRANCH existe no remoto mas o fetch falhou — abortando para não reescrever o histórico"
+            exit 1
           else
             mkdir -p "$PUB"
             ( cd "$PUB" && git init --quiet -b "$CONTEXTO_BRANCH" )
