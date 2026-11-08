@@ -69,3 +69,24 @@ test("falha quando o AGENTS.md foi apagado", () => {
   assert.equal(r.code, 1);
   assert.match(r.saida, /AGENTS\.md nao encontrado/);
 });
+
+test("recusa AGENTS.md com o bloco de pointer injetado pelo generate.py", () => {
+  const dir = sandbox();
+  const alvo = join(dir, "AGENTS.md");
+  writeFileSync(
+    alvo,
+    `${readFileSync(alvo, "utf8")}\n<!-- ai-context-sync:start -->\nveja /tmp/x/00-INDEX.md\n<!-- ai-context-sync:end -->\n`,
+  );
+  const r = rodar(dir);
+  assert.equal(r.code, 1, r.saida);
+  assert.match(r.saida, /ai-context-sync:start.*injetado pelo generate\.py/);
+});
+
+test("recusa CLAUDE.md com o bloco de pointer injetado pelo generate.py", () => {
+  const dir = sandbox();
+  const alvo = join(dir, "CLAUDE.md");
+  writeFileSync(alvo, `@AGENTS.md\n\n<!-- ai-context-sync:start -->\nveja /tmp/x\n<!-- ai-context-sync:end -->\n`);
+  const r = rodar(dir);
+  assert.equal(r.code, 1, r.saida);
+  assert.match(r.saida, /CLAUDE\.md tem o bloco/);
+});
