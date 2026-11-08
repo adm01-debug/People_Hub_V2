@@ -80,6 +80,44 @@ DB_URL = os.environ.get("SUPABASE_DB_URL", "").strip()
 PROJECT_REF = os.environ.get("SUPABASE_PROJECT_REF", "").strip()
 ACCESS_TOKEN = os.environ.get("SUPABASE_ACCESS_TOKEN", "").strip()
 OUT = pathlib.Path(os.environ.get("SNAPSHOT_DIR", "docs/supabase")).resolve()
+EXPECTED_REF = os.environ.get("SUPABASE_EXPECTED_REF", "").strip()
+
+
+def _ref_do_url(url: str) -> str:
+    """Project ref embutido na connection string, sem expor a URL. Vazio se não for Supabase."""
+    m = re.search(r"@db\.([a-z0-9]{20})\.supabase\.(?:co|com)", url)
+    if m:
+        return m.group(1)
+    m = re.search(r"//postgres\.([a-z0-9]{20})[:@]", url)  # session/transaction pooler
+    return m.group(1) if m else ""
+
+
+def _ref_esperado(raiz: pathlib.Path) -> str:
+    """`SUPABASE_EXPECTED_REF` ou o `project_id` de supabase/config.toml."""
+    if EXPECTED_REF:
+        return EXPECTED_REF
+    cfg = raiz / "supabase" / "config.toml"
+    if not cfg.is_file():
+        return ""
+    m = re.search(r'(?m)^\s*project_id\s*=\s*"([a-z0-9]+)"', cfg.read_text(encoding="utf-8", errors="replace"))
+    return m.group(1) if m else ""
+
+
+def conferir_identidade_do_banco(raiz: pathlib.Path) -> str:
+    """
+    Recusa coletar de outro projeto Supabase. Sem isto, um `SUPABASE_DB_URL` colado
+    errado publicaria o schema de OUTRO sistema em docs/contexto/supabase/ — a pasta
+    que todo agente lê como verdade deste repo. O ref esperado vem de
+    `SUPABASE_EXPECTED_REF` ou de `supabase/config.toml`.
+    Devolve mensagem de erro (sem nunca ecoar a URL) ou string vazia se está OK.
+    """
+    esperado = _ref_esperado(raiz)
+    atual = _ref_do_url(DB_URL)
+    # Postgres descartavel (sem ref identificavel) e caso de uso legitimo para teste: nao bloqueia.
+    # O que se recusa e o erro real: apontar para OUTRO projeto Supabase.
+    if esperado and atual and atual != esperado:
+        return f"banco não confere: o repo declara {esperado} e a conexão aponta para {atual}"
+    return ""
 PGDUMP_SCHEMAS = [s.strip() for s in os.environ.get("PGDUMP_SCHEMAS", "public").split(",") if s.strip()]
 GEN_TYPES = os.environ.get("GEN_TYPES", "true").lower() in ("1", "true", "yes")
 PGDUMP = os.environ.get("PGDUMP", "true").lower() in ("1", "true", "yes")
@@ -1707,6 +1745,10 @@ def main() -> int:
         return 2
     if not DB_URL:
         print("SUPABASE_DB_URL não definido", file=sys.stderr)
+        return 2
+    erro_identidade = conferir_identidade_do_banco(pathlib.Path(REPO_ROOT or "."))
+    if erro_identidade:
+        print(erro_identidade, file=sys.stderr)
         return 2
     try:
         prepare_output_directory()
