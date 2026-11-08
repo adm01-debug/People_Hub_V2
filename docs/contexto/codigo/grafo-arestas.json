@@ -1,0 +1,3122 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "arestas": {
+  "src/App.tsx": [
+   "src/components/ErrorBoundary.tsx",
+   "src/components/a11y/LiveAnnouncer.tsx",
+   "src/components/auth/ProtectedRoute.tsx",
+   "src/components/layout/PageLoader.tsx",
+   "src/components/router/AppRouter.tsx",
+   "src/components/ui/sonner.tsx",
+   "src/components/ui/toaster.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useI18n.tsx",
+   "src/hooks/useTheme.tsx",
+   "src/pages/AdminIntegracoes.tsx",
+   "src/pages/Agenda.tsx",
+   "src/pages/AjudaRealtime.tsx",
+   "src/pages/AusenciasWorkflow.tsx",
+   "src/pages/Auth.tsx",
+   "src/pages/Avaliacao.tsx",
+   "src/pages/Clima.tsx",
+   "src/pages/Configuracoes.tsx",
+   "src/pages/Dashboard.tsx",
+   "src/pages/DemoFeedbackAnnounce.tsx",
+   "src/pages/Feedback.tsx",
+   "src/pages/Metas.tsx",
+   "src/pages/MeuPerfil.tsx",
+   "src/pages/NotFound.tsx",
+   "src/pages/Notificacoes.tsx",
+   "src/pages/NotificacoesHistorico.tsx",
+   "src/pages/OneOnOne.tsx",
+   "src/pages/Organizacao.tsx",
+   "src/pages/PDI.tsx",
+   "src/pages/PDIEmployee.tsx",
+   "src/pages/PeopleAnalytics.tsx",
+   "src/pages/PinnedSearches.tsx",
+   "src/pages/PlanoCarreira.tsx",
+   "src/pages/Ponto.tsx",
+   "src/pages/Reconhecimento.tsx",
+   "src/pages/RelatorioDesenvolvimento.tsx",
+   "src/pages/ReportRunner.tsx",
+   "src/pages/ResetPassword.tsx",
+   "src/pages/Status.tsx",
+   "src/pages/Sucessao.tsx",
+   "src/pages/Treinamentos.tsx",
+   "src/pages/TreinamentosVisaoGeral.tsx"
+  ],
+  "src/components/ErrorBoundary.tsx": [
+   "src/components/ui/button.tsx",
+   "src/lib/logger.ts"
+  ],
+  "src/components/NavLink.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/a11y/HighContrastFab.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useThemeContext.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/a11y/LiveAnnouncer.tsx": [
+   "src/components/a11y/live-announcer-context.ts"
+  ],
+  "src/components/agenda/AgendaGroup.tsx": [
+   "src/components/agenda/AgendaItem.tsx",
+   "src/hooks/useAgenda.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/agenda/AgendaItem.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/useAgenda.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/AnalyzeHotTablesCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useCronJobs.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/AuditLogTab.tsx": [
+   "src/components/audit/SecurityAuditActorDialog.tsx",
+   "src/components/audit/audit-log/AuditDetailsDialog.tsx",
+   "src/components/audit/audit-log/AuditFiltersBar.tsx",
+   "src/components/audit/audit-log/AuditPagination.tsx",
+   "src/components/audit/audit-log/AuditTable.tsx",
+   "src/components/audit/audit-log/useAuditLogFilters.ts",
+   "src/components/audit/audit-log/useDebounced.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useSecurityAuditLog.ts"
+  ],
+  "src/components/audit/CleanupDiagnosticsView.tsx": [
+   "src/components/audit/CleanupHealthCard.tsx",
+   "src/components/audit/CleanupIndexComparisonCard.tsx",
+   "src/components/audit/CleanupRecentDurationCard.tsx",
+   "src/components/audit/cleanup-diagnostics/CompareView.tsx",
+   "src/components/audit/cleanup-diagnostics/ExplainCaptureCard.tsx",
+   "src/components/audit/cleanup-diagnostics/ExplainHistoryCard.tsx",
+   "src/components/audit/cleanup-diagnostics/PlanSummary.tsx",
+   "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx",
+   "src/components/audit/cleanup-diagnostics/format.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/sheet.tsx",
+   "src/hooks/useCleanupDiagnostics.ts"
+  ],
+  "src/components/audit/CleanupHealthCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useCleanupRunLog.ts"
+  ],
+  "src/components/audit/CleanupIndexComparisonCard.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/collapsible.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useCleanupIndexComparison.ts"
+  ],
+  "src/components/audit/CleanupRecentDurationCard.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/sheet.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useCleanupDiagnostics.ts",
+   "src/hooks/useCleanupRecentRuns.ts"
+  ],
+  "src/components/audit/CronJobsTab.tsx": [
+   "src/components/audit/AnalyzeHotTablesCard.tsx",
+   "src/components/audit/DbConnectionsCard.tsx",
+   "src/components/audit/DbStorageCard.tsx",
+   "src/components/audit/JobDetailsSheet.tsx",
+   "src/components/audit/SlowQueriesCard.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useCronJobs.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/CronRunsTab.tsx": [
+   "src/components/filters/ClearFiltersAction.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useCronRuns.ts",
+   "src/hooks/useViewPreferences.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/DbConnectionsCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useDbConnectionsStats.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/DbStorageCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useDbStorageStats.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/JobDetailsSheet.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/sheet.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useCronJobHistory.ts",
+   "src/hooks/useCronJobs.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/JobHistoryView.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useCronJobHistory.ts",
+   "src/hooks/useCronJobs.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/RateLimitHitsSummaryCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useRateLimitHitsSummary.ts"
+  ],
+  "src/components/audit/RateLimitHitsTab.tsx": [
+   "src/components/audit/RateLimitHitsSummaryCard.tsx",
+   "src/components/audit/rate-limit-hits/AlertSinceBanner.tsx",
+   "src/components/audit/rate-limit-hits/RateLimitFiltersBar.tsx",
+   "src/components/audit/rate-limit-hits/RateLimitPagination.tsx",
+   "src/components/audit/rate-limit-hits/RateLimitTable.tsx",
+   "src/components/audit/rate-limit-hits/constants.ts",
+   "src/components/audit/rate-limit-hits/useRateLimitFilters.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useRateLimitHitTypes.ts",
+   "src/hooks/useRateLimitHits.ts"
+  ],
+  "src/components/audit/SecurityAlertSettingsCard.tsx": [
+   "src/components/ui/alert.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useSecurityAlertSettings.ts"
+  ],
+  "src/components/audit/SecurityAuditActorDialog.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useSecurityAuditByActor.ts"
+  ],
+  "src/components/audit/SlowQueriesCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useSlowQueries.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/SurveyDateDiagnosticsView.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useSurveyDateDiagnostics.ts"
+  ],
+  "src/components/audit/audit-log/AuditDetailsDialog.tsx": [
+   "src/components/audit/audit-log/ChangeSummary.tsx",
+   "src/components/audit/audit-log/PersonCells.tsx",
+   "src/components/audit/audit-log/constants.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/hooks/useSecurityAuditLog.ts"
+  ],
+  "src/components/audit/audit-log/AuditFiltersBar.tsx": [
+   "src/components/audit/audit-log/constants.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx"
+  ],
+  "src/components/audit/audit-log/AuditPagination.tsx": [
+   "src/components/audit/audit-log/constants.ts",
+   "src/components/ui/pagination.tsx"
+  ],
+  "src/components/audit/audit-log/AuditTable.tsx": [
+   "src/components/audit/audit-log/PersonCells.tsx",
+   "src/components/ui/table.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useSecurityAuditLog.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/audit/audit-log/ChangeSummary.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/lib/auditDiff.ts"
+  ],
+  "src/components/audit/audit-log/PersonCells.tsx": [
+   "src/components/audit/audit-log/constants.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/tooltip.tsx"
+  ],
+  "src/components/audit/audit-log/useAuditLogFilters.ts": [
+   "src/components/audit/audit-log/constants.ts",
+   "src/hooks/useViewPreferences.ts"
+  ],
+  "src/components/audit/cleanup-diagnostics/CompareView.tsx": [
+   "src/components/audit/cleanup-diagnostics/format.ts",
+   "src/components/ui/table.tsx",
+   "src/hooks/useCleanupDiagnostics.ts"
+  ],
+  "src/components/audit/cleanup-diagnostics/ExplainCaptureCard.tsx": [
+   "src/components/audit/cleanup-diagnostics/PlanSummary.tsx",
+   "src/components/audit/cleanup-diagnostics/format.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/useCleanupDiagnostics.ts"
+  ],
+  "src/components/audit/cleanup-diagnostics/ExplainHistoryCard.tsx": [
+   "src/components/audit/cleanup-diagnostics/format.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useCleanupDiagnostics.ts"
+  ],
+  "src/components/audit/cleanup-diagnostics/PlanSummary.tsx": [
+   "src/components/audit/cleanup-diagnostics/format.ts",
+   "src/components/ui/button.tsx",
+   "src/hooks/useCleanupDiagnostics.ts"
+  ],
+  "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx": [
+   "src/components/audit/cleanup-diagnostics/format.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useCleanupDiagnostics.ts"
+  ],
+  "src/components/audit/rate-limit-hits/AlertSinceBanner.tsx": [
+   "src/components/ui/button.tsx"
+  ],
+  "src/components/audit/rate-limit-hits/RateLimitFiltersBar.tsx": [
+   "src/components/audit/rate-limit-hits/constants.ts",
+   "src/components/filters/ClearFiltersAction.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/useRateLimitHits.ts"
+  ],
+  "src/components/audit/rate-limit-hits/RateLimitPagination.tsx": [
+   "src/components/audit/rate-limit-hits/constants.ts",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/pagination.tsx"
+  ],
+  "src/components/audit/rate-limit-hits/RateLimitTable.tsx": [
+   "src/components/audit/audit-log/PersonCells.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/table.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useRateLimitHits.ts"
+  ],
+  "src/components/audit/rate-limit-hits/constants.ts": [
+   "src/hooks/useRateLimitHits.ts"
+  ],
+  "src/components/audit/rate-limit-hits/useRateLimitFilters.ts": [
+   "src/components/audit/rate-limit-hits/constants.ts",
+   "src/hooks/useRateLimitHits.ts",
+   "src/hooks/useViewPreferences.ts"
+  ],
+  "src/components/auth/ProtectedRoute.tsx": [
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useAuth.tsx"
+  ],
+  "src/components/calibration/CalibrationItemsTable.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useCalibration.ts"
+  ],
+  "src/components/calibration/CalibrationSessionForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useCalibration.ts"
+  ],
+  "src/components/charts/ChartsMountIndicator.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/charts/ENPSTrendChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx"
+  ],
+  "src/components/charts/FeedbackCharts.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useFeedbacks.ts"
+  ],
+  "src/components/charts/FeedbackTrendChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx"
+  ],
+  "src/components/charts/OKRProgressChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx"
+  ],
+  "src/components/charts/OneOnOneFrequencyChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx"
+  ],
+  "src/components/charts/PerformanceRadarChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx"
+  ],
+  "src/components/charts/TeamProgressChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx"
+  ],
+  "src/components/charts/index.ts": [
+   "src/components/charts/ENPSTrendChart.tsx",
+   "src/components/charts/EngagementPieChart.tsx",
+   "src/components/charts/FeedbackCharts.tsx",
+   "src/components/charts/FeedbackTrendChart.tsx",
+   "src/components/charts/OKRProgressChart.tsx",
+   "src/components/charts/OneOnOneFrequencyChart.tsx",
+   "src/components/charts/PerformanceRadarChart.tsx",
+   "src/components/charts/TeamProgressChart.tsx"
+  ],
+  "src/components/clima/ClimaMetricCard.tsx": [
+   "src/components/ui/card.tsx"
+  ],
+  "src/components/clima/CommentsTab.tsx": [
+   "src/components/clima/KeywordCloud.tsx",
+   "src/components/clima/SentimentBadge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/pagination.tsx",
+   "src/hooks/useClimate.ts",
+   "src/hooks/useKeywordCloud.ts",
+   "src/hooks/useSentimentAnalysis.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/csv.ts"
+  ],
+  "src/components/clima/DimensionsTab.tsx": [
+   "src/components/ui/card.tsx",
+   "src/hooks/useClimate.ts"
+  ],
+  "src/components/clima/HeatmapTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useClimate.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/clima/KeywordCloud.tsx": [
+   "src/hooks/useKeywordCloud.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/clima/PillarsTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useClimate.ts",
+   "src/hooks/useEngagement.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/clima/QuestionEditor.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/useClimate.ts",
+   "src/hooks/useEngagement.ts"
+  ],
+  "src/components/clima/SentimentBadge.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/clima/SurveyCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/useClimate.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/clima/SurveyForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/form.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/lib/dates.ts",
+   "src/lib/logger.ts",
+   "src/lib/surveyDates.ts"
+  ],
+  "src/components/clima/SurveyResponseDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/radio-group.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useClimate.ts"
+  ],
+  "src/components/clima/SurveysTab.tsx": [
+   "src/components/clima/SurveyCard.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/hooks/useClimate.ts"
+  ],
+  "src/components/clima/index.ts": [
+   "src/components/clima/ClimaMetricCard.tsx",
+   "src/components/clima/CommentsTab.tsx",
+   "src/components/clima/DimensionsTab.tsx",
+   "src/components/clima/HeatmapTab.tsx",
+   "src/components/clima/PillarsTab.tsx",
+   "src/components/clima/QuestionEditor.tsx",
+   "src/components/clima/SurveyCard.tsx",
+   "src/components/clima/SurveyForm.tsx",
+   "src/components/clima/SurveyResponseDialog.tsx",
+   "src/components/clima/SurveysTab.tsx"
+  ],
+  "src/components/configuracoes/AccessibilityTab.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/switch.tsx",
+   "src/hooks/useThemeContext.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/configuracoes/FavoritesTab.tsx": [
+   "src/pages/PinnedSearches.tsx"
+  ],
+  "src/components/configuracoes/NotificationsTab.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/switch.tsx"
+  ],
+  "src/components/configuracoes/OrganizationTab.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/hooks/useAuth.tsx"
+  ],
+  "src/components/configuracoes/ProfileTab.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/components/configuracoes/SecurityTab.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/components/dashboard/ActivityList.tsx": [
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useDashboard.ts"
+  ],
+  "src/components/dashboard/EvolutionCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useCareerProgress.ts"
+  ],
+  "src/components/dashboard/FeatureCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx"
+  ],
+  "src/components/dashboard/HeadcountWidget.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useHeadcount.ts"
+  ],
+  "src/components/dashboard/KpiCard.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx"
+  ],
+  "src/components/dashboard/PinnedShortcuts.tsx": [
+   "src/components/pinned/DndErrorBoundary.tsx",
+   "src/components/pinned/DndFallbackBanner.tsx",
+   "src/components/pinned/PinnedActionsMenu.tsx",
+   "src/components/pinned/PinnedReorderControls.tsx",
+   "src/components/pinned/SyncStatusBadge.tsx",
+   "src/components/pinned/dndA11y.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useDndFallbackDetection.ts",
+   "src/hooks/usePinnedSearches.ts",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/evaluation/CycleConfigFields.tsx": [
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/switch.tsx",
+   "src/hooks/evaluations.types.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/evaluation/CycleForm.tsx": [
+   "src/components/evaluation/CycleConfigFields.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/evaluations.types.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/evaluation/CycleProgressPanel.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/evaluations.types.ts",
+   "src/hooks/useCycleConfig.ts"
+  ],
+  "src/components/evaluation/EvaluationForm.tsx": [
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useDebounce.ts",
+   "src/hooks/useEvaluationDetail.ts",
+   "src/hooks/useUnsavedChangesWarning.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/evaluation/GenerateEvaluationsDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/hooks/useCycleConfig.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/components/evaluation/index.ts": [
+   "src/components/evaluation/CycleForm.tsx",
+   "src/components/evaluation/EvaluationForm.tsx",
+   "src/components/evaluation/GenerateEvaluationsDialog.tsx"
+  ],
+  "src/components/feedback/FeedbackCard.tsx": [
+   "src/components/pinned/PinEmployeeButton.tsx",
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useFeedbacks.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/feedback/FeedbackForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/form.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useFeedbacks.ts"
+  ],
+  "src/components/filters/ClearFiltersAction.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAnnounce.ts"
+  ],
+  "src/components/layout/AppHeader.tsx": [
+   "src/components/layout/GlobalSearch.tsx",
+   "src/components/layout/RealtimeDebugToggle.tsx",
+   "src/components/layout/RealtimeStatusDot.tsx",
+   "src/components/layout/header-tooltips.ts",
+   "src/components/layout/keyboard-shortcuts-context.ts",
+   "src/components/notifications/index.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dropdown-menu.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useThemeContext.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/AppLayout.tsx": [
+   "src/components/a11y/HighContrastFab.tsx",
+   "src/components/layout/AppHeader.tsx",
+   "src/components/layout/AppSidebar.tsx",
+   "src/components/layout/KeyboardShortcutsDialog.tsx",
+   "src/components/layout/MobileNav.tsx",
+   "src/hooks/useHighContrastShortcut.ts",
+   "src/hooks/useRealtimeInstabilityToast.ts",
+   "src/lib/animations.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/AppSidebar.tsx": [
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/GlobalSearch.tsx": [
+   "src/components/layout/global-search/ClearConfirmingBanner.tsx",
+   "src/components/layout/global-search/SearchFooterHint.tsx",
+   "src/components/layout/global-search/hooks/useCmdKShortcuts.ts",
+   "src/components/layout/global-search/hooks/useGlobalSearchOpenControls.ts",
+   "src/components/layout/global-search/hooks/useManagePinnedShortcut.ts",
+   "src/components/layout/global-search/hooks/usePendingFocusFirstPin.ts",
+   "src/components/layout/global-search/hooks/usePinnedClearShortcut.ts",
+   "src/components/layout/global-search/hooks/usePinnedReorderShortcut.ts",
+   "src/components/layout/global-search/hooks/useUndoMutationToast.ts",
+   "src/components/layout/global-search/index.ts",
+   "src/components/layout/header-tooltips.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/command.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useGlobalSearchIndex.ts",
+   "src/hooks/usePinnedLimit.ts",
+   "src/hooks/usePinnedSearches.ts",
+   "src/hooks/usePinnedUndoStack.ts",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/components/layout/KeyboardShortcutsDialog.tsx": [
+   "src/components/layout/keyboard-shortcuts-context.ts",
+   "src/components/ui/dialog.tsx"
+  ],
+  "src/components/layout/MobileNav.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/RealtimeDebugToggle.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/components/layout/RealtimeStatusDot.tsx": [
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useRealtimeStatus.ts",
+   "src/lib/realtime.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/global-search/ClearConfirmingBanner.tsx": [
+   "src/components/layout/global-search/types.ts"
+  ],
+  "src/components/layout/global-search/PinToggleButton.tsx": [
+   "src/components/layout/global-search/types.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/global-search/PinnedSection.tsx": [
+   "src/components/layout/global-search/SortablePinnedRow.tsx",
+   "src/components/layout/global-search/types.ts",
+   "src/components/pinned/DndErrorBoundary.tsx",
+   "src/components/pinned/SyncStatusBadge.tsx",
+   "src/components/pinned/dndA11y.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/command.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useDndFallbackDetection.ts",
+   "src/hooks/usePinnedLimit.ts",
+   "src/hooks/usePinnedSearches.ts",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/global-search/QuickCommandsList.tsx": [
+   "src/components/layout/global-search/types.ts",
+   "src/components/ui/command.tsx"
+  ],
+  "src/components/layout/global-search/RecentsSection.tsx": [
+   "src/components/layout/global-search/PinToggleButton.tsx",
+   "src/components/layout/global-search/buildPinnableMap.ts",
+   "src/components/layout/global-search/icons.ts",
+   "src/components/layout/global-search/types.ts",
+   "src/components/ui/command.tsx",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/components/layout/global-search/ResultsSection.tsx": [
+   "src/components/layout/global-search/PinToggleButton.tsx",
+   "src/components/layout/global-search/buildPinnableMap.ts",
+   "src/components/layout/global-search/types.ts",
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/command.tsx",
+   "src/hooks/useGlobalSearchIndex.ts",
+   "src/hooks/usePinnedLimit.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/global-search/SortablePinnedRow.tsx": [
+   "src/components/layout/global-search/PinToggleButton.tsx",
+   "src/components/layout/global-search/buildPinnableMap.ts",
+   "src/components/layout/global-search/icons.ts",
+   "src/components/layout/global-search/types.ts",
+   "src/components/pinned/PinnedReorderControls.tsx",
+   "src/components/ui/command.tsx",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/layout/global-search/UndoBanner.tsx": [
+   "src/hooks/usePinnedUndoStack.ts"
+  ],
+  "src/components/layout/global-search/buildPinnableMap.ts": [
+   "src/components/layout/global-search/types.ts",
+   "src/hooks/useGlobalSearchIndex.ts",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/components/layout/global-search/hooks/useCmdKShortcuts.ts": [
+   "src/components/layout/global-search/buildPinnableMap.ts",
+   "src/components/layout/global-search/types.ts",
+   "src/hooks/usePinnedUndoStack.ts"
+  ],
+  "src/components/layout/global-search/hooks/usePinnedClearShortcut.ts": [
+   "src/components/layout/global-search/types.ts"
+  ],
+  "src/components/layout/global-search/hooks/usePinnedReorderShortcut.ts": [
+   "src/components/layout/global-search/types.ts",
+   "src/components/pinned/pinnedReorderAnnounce.ts",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/components/layout/global-search/hooks/useUndoMutationToast.ts": [
+   "src/hooks/usePinnedUndoStack.ts"
+  ],
+  "src/components/layout/global-search/icons.ts": [
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/components/layout/global-search/index.ts": [
+   "src/components/layout/global-search/PinToggleButton.tsx",
+   "src/components/layout/global-search/PinnedSection.tsx",
+   "src/components/layout/global-search/QuickCommandsList.tsx",
+   "src/components/layout/global-search/RecentsSection.tsx",
+   "src/components/layout/global-search/ResultsSection.tsx",
+   "src/components/layout/global-search/SortablePinnedRow.tsx",
+   "src/components/layout/global-search/UndoBanner.tsx",
+   "src/components/layout/global-search/buildPinnableMap.ts",
+   "src/components/layout/global-search/icons.ts",
+   "src/components/layout/global-search/types.ts"
+  ],
+  "src/components/layout/global-search/types.ts": [
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/components/layout/index.ts": [
+   "src/components/layout/AppHeader.tsx",
+   "src/components/layout/AppLayout.tsx",
+   "src/components/layout/AppSidebar.tsx",
+   "src/components/layout/GlobalSearch.tsx",
+   "src/components/layout/KeyboardShortcutsDialog.tsx",
+   "src/components/layout/RealtimeDebugToggle.tsx",
+   "src/components/layout/RealtimeStatusDot.tsx",
+   "src/components/layout/keyboard-shortcuts-context.ts"
+  ],
+  "src/components/nine-box/NineBoxGrid.tsx": [
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useNineBox.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/nine-box/NineBoxPlacementDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useNineBox.ts"
+  ],
+  "src/components/notifications/NotificationsBell.tsx": [
+   "src/components/layout/header-tooltips.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/popover.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/separator.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useNotifications.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/notifications/index.ts": [
+   "src/components/notifications/NotificationsBell.tsx"
+  ],
+  "src/components/objectives/KRProgressDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/objectives.types.ts",
+   "src/hooks/useObjectiveMutations.ts"
+  ],
+  "src/components/objectives/KeyResultForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/useObjectiveMutations.ts"
+  ],
+  "src/components/objectives/ObjectiveCard.tsx": [
+   "src/components/objectives/KRProgressDialog.tsx",
+   "src/components/objectives/KeyResultForm.tsx",
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/collapsible.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/objectives.types.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useObjectiveMutations.ts",
+   "src/lib/dates.ts",
+   "src/lib/okr.ts"
+  ],
+  "src/components/objectives/ObjectiveForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/objectives.types.ts",
+   "src/hooks/useObjectiveMutations.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/objectives/index.ts": [
+   "src/components/objectives/KRProgressDialog.tsx",
+   "src/components/objectives/KeyResultForm.tsx",
+   "src/components/objectives/ObjectiveCard.tsx",
+   "src/components/objectives/ObjectiveForm.tsx"
+  ],
+  "src/components/oneonone/ActionsList.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/input.tsx",
+   "src/hooks/oneonone.types.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/oneonone/AgendaDayList.tsx": [
+   "src/components/oneonone/AgendaMeetingChip.tsx",
+   "src/components/oneonone/ConfirmAttendanceButton.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/oneonone.types.ts"
+  ],
+  "src/components/oneonone/AgendaMeetingChip.tsx": [
+   "src/hooks/oneonone.types.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/oneonone/AgendaView.tsx": [
+   "src/components/oneonone/AgendaDayList.tsx",
+   "src/components/oneonone/AgendaWeekGrid.tsx",
+   "src/components/oneonone/OneOnOneForm.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/oneonone.types.ts",
+   "src/hooks/useViewPreferences.ts"
+  ],
+  "src/components/oneonone/AgendaWeekGrid.tsx": [
+   "src/components/oneonone/AgendaMeetingChip.tsx",
+   "src/hooks/oneonone.types.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/oneonone/ConfirmAttendanceButton.tsx": [
+   "src/components/ui/button.tsx"
+  ],
+  "src/components/oneonone/MeetingNotesEditor.tsx": [
+   "src/components/ui/textarea.tsx"
+  ],
+  "src/components/oneonone/OneOnOneCard.tsx": [
+   "src/components/oneonone/ActionsList.tsx",
+   "src/components/oneonone/MeetingNotesEditor.tsx",
+   "src/components/oneonone/TopicsList.tsx",
+   "src/components/pinned/PinEmployeeButton.tsx",
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/collapsible.tsx",
+   "src/components/ui/dropdown-menu.tsx",
+   "src/hooks/oneonone.types.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/oneonone/OneOnOneForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/form.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/oneonone.types.ts"
+  ],
+  "src/components/oneonone/TopicsList.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/input.tsx",
+   "src/hooks/oneonone.types.ts"
+  ],
+  "src/components/oneonone/index.ts": [
+   "src/components/oneonone/ActionsList.tsx",
+   "src/components/oneonone/AgendaDayList.tsx",
+   "src/components/oneonone/AgendaMeetingChip.tsx",
+   "src/components/oneonone/AgendaView.tsx",
+   "src/components/oneonone/AgendaWeekGrid.tsx",
+   "src/components/oneonone/ConfirmAttendanceButton.tsx",
+   "src/components/oneonone/MeetingNotesEditor.tsx",
+   "src/components/oneonone/OneOnOneCard.tsx",
+   "src/components/oneonone/OneOnOneForm.tsx",
+   "src/components/oneonone/TopicsList.tsx"
+  ],
+  "src/components/pdi/PDIActionForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/pdi.types.ts",
+   "src/hooks/usePDIMutations.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/pdi/PDIEmployeeHeader.tsx": [
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/usePDIByEmployee.ts"
+  ],
+  "src/components/pdi/PDIPlanCard.tsx": [
+   "src/components/pdi/PDIActionForm.tsx",
+   "src/components/pdi/PDITimeline.tsx",
+   "src/components/pinned/PinEmployeeButton.tsx",
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dropdown-menu.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/toggle-group.tsx",
+   "src/hooks/pdi.types.ts",
+   "src/hooks/usePDIMutations.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/pdi/PDIPlanForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/usePDIMutations.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/pdi/PDIProgressSummary.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/usePDIByEmployee.ts"
+  ],
+  "src/components/pdi/PDITimeline.tsx": [
+   "src/components/ui/checkbox.tsx",
+   "src/hooks/pdi.types.ts",
+   "src/hooks/usePDIMutations.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/pdi/index.ts": [
+   "src/components/pdi/PDIActionForm.tsx",
+   "src/components/pdi/PDIEmployeeHeader.tsx",
+   "src/components/pdi/PDIPlanCard.tsx",
+   "src/components/pdi/PDIPlanForm.tsx",
+   "src/components/pdi/PDIProgressSummary.tsx",
+   "src/components/pdi/PDITimeline.tsx"
+  ],
+  "src/components/pim/PIMSection.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/skeleton.tsx"
+  ],
+  "src/components/pinned/DndFallbackBanner.tsx": [
+   "src/components/ui/alert.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/useDndFallbackDetection.ts"
+  ],
+  "src/components/pinned/PinEmployeeButton.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/pinned/PinnedActionsMenu.tsx": [
+   "src/components/pinned/pinnedReorderAnnounce.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/popover.tsx",
+   "src/components/ui/separator.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/pinned/PinnedFilters.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/pinned/PinnedLimitCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/slider.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/usePinnedLimit.ts"
+  ],
+  "src/components/pinned/PinnedListItem.tsx": [
+   "src/components/layout/global-search/index.ts",
+   "src/components/pinned/PinnedReorderControls.tsx",
+   "src/components/pinned/highlightMatch.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/pinned/PinnedReorderControls.tsx": [
+   "src/components/pinned/pinnedReorderAnnounce.ts",
+   "src/components/ui/button.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/pinned/RemovalHistoryPanel.tsx": [
+   "src/components/layout/global-search/index.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/usePinnedSearches.ts",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/components/pinned/SyncStatusBadge.tsx": [
+   "src/components/ui/tooltip.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/pinned/dndA11y.ts": [
+   "src/components/a11y/live-announcer-context.ts",
+   "src/components/pinned/pinnedReorderAnnounce.ts",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/components/pinned/highlightMatch.tsx": [
+   "src/components/pinned/normalize.ts"
+  ],
+  "src/components/pinned/pinnedReorderAnnounce.ts": [
+   "src/components/a11y/live-announcer-context.ts"
+  ],
+  "src/components/ponto/AbsencesCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/lib/dates.ts"
+  ],
+  "src/components/ponto/AdjustmentsList.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/ponto/useTimeAdjustments.ts"
+  ],
+  "src/components/ponto/AiInsightsCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/ponto/useHolidays.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/ponto/hoursBank.ts",
+   "src/lib/ponto/workedMinutes.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ponto/AnalyticsCard.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/ponto/useHolidays.ts",
+   "src/hooks/useAuth.tsx",
+   "src/lib/ponto/hoursBank.ts",
+   "src/lib/ponto/workedMinutes.ts"
+  ],
+  "src/components/ponto/CltComplianceCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/ponto/usePonto.ts",
+   "src/lib/ponto/cltCompliance.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ponto/CompensationAlertsHistoryCard.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ponto/CompensationAlertsUserDialog.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useViewPreferences.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/csv.ts"
+  ],
+  "src/components/ponto/CompensationAlertsUserDialog.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useCompensationAlertsByUser.ts"
+  ],
+  "src/components/ponto/CompensationRulesCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/ponto/useHolidays.ts",
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/ponto/useShiftConfig.ts",
+   "src/hooks/useAuth.tsx",
+   "src/lib/ponto/compensation.ts",
+   "src/lib/ponto/hoursBank.ts"
+  ],
+  "src/components/ponto/HolidaysCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/ponto/useHolidays.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx"
+  ],
+  "src/components/ponto/HoursBankCard.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/ponto/useHolidays.ts",
+   "src/hooks/useAuth.tsx",
+   "src/lib/ponto/hoursBank.ts",
+   "src/lib/ponto/workedMinutes.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ponto/LocationCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/ponto/usePerimeterConfig.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useGeolocation.ts",
+   "src/lib/ponto/perimeter.ts"
+  ],
+  "src/components/ponto/ManagerAbsencesQueue.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/ponto/useManagerAbsences.ts",
+   "src/hooks/use-toast.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/ponto/ManagerAdjustmentsQueue.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/ponto/useTimeAdjustments.ts",
+   "src/hooks/use-toast.ts"
+  ],
+  "src/components/ponto/MirrorVerifierCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/components/ponto/MonthlyReportCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/ponto/useShiftConfig.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/csv.ts",
+   "src/lib/ponto/workedMinutes.ts"
+  ],
+  "src/components/ponto/NewAdjustmentDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/ponto/useTimeAdjustments.ts",
+   "src/hooks/use-toast.ts"
+  ],
+  "src/components/ponto/PontoHistoryTable.tsx": [
+   "src/components/ponto/history/PontoHistoryChart.tsx",
+   "src/components/ponto/history/PontoHistoryFilters.tsx",
+   "src/components/ponto/history/PontoHistoryPagination.tsx",
+   "src/components/ponto/history/PontoHistoryTable.tsx",
+   "src/components/ponto/history/PontoHistoryTotals.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/ponto/useTimeAdjustments.ts",
+   "src/hooks/useViewPreferences.ts",
+   "src/lib/csv.ts",
+   "src/lib/ponto/history.ts"
+  ],
+  "src/components/ponto/ShiftConfigCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/switch.tsx",
+   "src/hooks/ponto/useShiftConfig.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx"
+  ],
+  "src/components/ponto/SignedMirrorCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/ponto/useShiftConfig.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/ponto/workedMinutes.ts"
+  ],
+  "src/components/ponto/TeamAttendanceHeatmap.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/ponto/useTeamAttendance.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ponto/history/PontoHistoryChart.tsx": [
+   "src/lib/ponto/history.ts"
+  ],
+  "src/components/ponto/history/PontoHistoryFilters.tsx": [
+   "src/components/ui/button.tsx",
+   "src/lib/ponto/history.ts"
+  ],
+  "src/components/ponto/history/PontoHistoryPagination.tsx": [
+   "src/components/ui/button.tsx"
+  ],
+  "src/components/ponto/history/PontoHistoryRow.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/ponto/useTimeAdjustments.ts",
+   "src/lib/ponto/history.ts"
+  ],
+  "src/components/ponto/history/PontoHistoryTable.tsx": [
+   "src/components/ponto/history/PontoHistoryRow.tsx",
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/ponto/useTimeAdjustments.ts",
+   "src/lib/ponto/history.ts"
+  ],
+  "src/components/ponto/history/PontoHistoryTotals.tsx": [
+   "src/lib/ponto/history.ts"
+  ],
+  "src/components/recognition/CompanyValuesPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useRecognition.ts"
+  ],
+  "src/components/recognition/RecognitionCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useRecognition.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/recognition/RecognitionForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/slider.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useRecognition.ts"
+  ],
+  "src/components/recognition/RecognitionLeaderboard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/hooks/useRecognition.ts"
+  ],
+  "src/components/reports/CompletionsTrendChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/card.tsx"
+  ],
+  "src/components/reports/DepartmentBreakdownChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/card.tsx"
+  ],
+  "src/components/reports/DevDashboardFilters.tsx": [
+   "src/components/filters/ClearFiltersAction.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useDevelopmentReport.ts",
+   "src/hooks/useViewPreferences.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/reports/DevDashboardKPIs.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useDevelopmentReport.ts"
+  ],
+  "src/components/reports/PdiActionStatusPieChart.tsx": [
+   "src/components/ui/card.tsx"
+  ],
+  "src/components/reports/TopOwnersChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/card.tsx"
+  ],
+  "src/components/reports/index.ts": [
+   "src/components/reports/CompletionsTrendChart.tsx",
+   "src/components/reports/DepartmentBreakdownChart.tsx",
+   "src/components/reports/DevDashboardFilters.tsx",
+   "src/components/reports/DevDashboardKPIs.tsx",
+   "src/components/reports/PdiActionStatusPieChart.tsx",
+   "src/components/reports/TopOwnersChart.tsx"
+  ],
+  "src/components/router/AppRouter.tsx": [
+   "src/lib/routerFutureFlags.ts"
+  ],
+  "src/components/status/RealtimeTestChecklist.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/succession/SuccessionCandidateForm.tsx": [
+   "src/components/succession/labels.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useSuccession.ts"
+  ],
+  "src/components/succession/SuccessionCandidatesList.tsx": [
+   "src/components/succession/labels.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useSuccession.ts"
+  ],
+  "src/components/succession/SuccessionPlanForm.tsx": [
+   "src/components/succession/labels.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useSuccession.ts"
+  ],
+  "src/components/succession/TalentPoolsPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useSuccession.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/succession/labels.ts": [
+   "src/hooks/useSuccession.ts"
+  ],
+  "src/components/trainings/BulkEnrollDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/components/trainings/CertificateDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/hooks/useTrainings.ts"
+  ],
+  "src/components/trainings/EnrollmentProgressDialog.tsx": [
+   "src/components/trainings/StarRating.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/separator.tsx",
+   "src/components/ui/slider.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useTrainings.ts"
+  ],
+  "src/components/trainings/StarRating.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/trainings/TrainingCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/useTrainings.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/components/trainings/TrainingForm.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useTrainings.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/components/trainings/TrainingsAnalytics.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useTrainings.ts"
+  ],
+  "src/components/trainings/index.ts": [
+   "src/components/trainings/BulkEnrollDialog.tsx",
+   "src/components/trainings/CertificateDialog.tsx",
+   "src/components/trainings/EnrollmentProgressDialog.tsx",
+   "src/components/trainings/StarRating.tsx",
+   "src/components/trainings/TrainingCard.tsx",
+   "src/components/trainings/TrainingForm.tsx",
+   "src/components/trainings/TrainingsAnalytics.tsx"
+  ],
+  "src/components/ui/accordion.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/alert-dialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/alert.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/avatar.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/badge.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/breadcrumb.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/button.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/calendar.tsx": [
+   "src/components/ui/button.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/card.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/carousel.tsx": [
+   "src/components/ui/button.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/chart.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/checkbox.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/command.tsx": [
+   "src/components/ui/dialog.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/context-menu.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/date-picker.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/calendar.tsx",
+   "src/components/ui/popover.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/dialog.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/drawer.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/dropdown-menu.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/empty-state.tsx": [
+   "src/components/ui/button.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/form.tsx": [
+   "src/components/ui/label.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/hover-card.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/input-otp.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/input.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/label.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/menubar.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/motion-card.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/native-select.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/navigation-menu.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/pagination.tsx": [
+   "src/components/ui/button.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/popover.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/progress.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/radio-group.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/resizable.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/scroll-area.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/separator.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/sheet.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/sidebar.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/separator.tsx",
+   "src/components/ui/sheet.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/use-mobile.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/skeleton.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/skeletons.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/slider.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/switch.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/table.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/tabs.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/textarea.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/toast.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/toaster.tsx": [
+   "src/components/ui/toast.tsx",
+   "src/hooks/use-toast.ts"
+  ],
+  "src/components/ui/toggle-group.tsx": [
+   "src/components/ui/toggle.tsx",
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/toggle.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/tooltip.tsx": [
+   "src/lib/utils.ts"
+  ],
+  "src/components/ui/use-toast.ts": [
+   "src/hooks/use-toast.ts"
+  ],
+  "src/hooks/pinned/constants.ts": [
+   "src/hooks/pinned/serverSync.ts",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/storage-keys.ts"
+  ],
+  "src/hooks/pinned/history.ts": [
+   "src/hooks/pinned/constants.ts"
+  ],
+  "src/hooks/pinned/serverSync.ts": [
+   "src/hooks/useRecentSearches.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts",
+   "src/lib/pendingMutationMarker.ts",
+   "src/lib/storage-keys.ts"
+  ],
+  "src/hooks/pinned/storage.ts": [
+   "src/hooks/pinned/constants.ts",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/logger.ts",
+   "src/lib/storage-keys.ts"
+  ],
+  "src/hooks/pinned/store.ts": [
+   "src/hooks/pinned/constants.ts",
+   "src/hooks/pinned/serverSync.ts",
+   "src/hooks/pinned/storage.ts",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/ponto/useAbsences.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/ponto/useHolidays.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/ponto/useManagerAbsences.ts": [
+   "src/hooks/ponto/useAbsences.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/ponto/usePerimeterConfig.ts": [
+   "src/hooks/ponto/useTimeConfiguration.ts"
+  ],
+  "src/hooks/ponto/usePonto.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/ponto/buildPontoInsert.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/ponto/useShiftConfig.ts": [
+   "src/hooks/ponto/useTimeConfiguration.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/ponto/useTeamAttendance.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/ponto/teamAttendance.ts"
+  ],
+  "src/hooks/ponto/useTimeAdjustments.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNotifications.ts",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/ponto/useTimeConfiguration.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/use-toast.ts": [
+   "src/components/ui/toast.tsx"
+  ],
+  "src/hooks/useAgenda.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/dates.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useAnnounce.ts": [
+   "src/components/a11y/live-announcer-context.ts"
+  ],
+  "src/hooks/useAuth.tsx": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useCalibration.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/useCareerProgress.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useCleanupDiagnostics.ts": [
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/lib/typedRpc.ts"
+  ],
+  "src/hooks/useCleanupIndexComparison.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/lib/typedRpc.ts"
+  ],
+  "src/hooks/useCleanupRecentRuns.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useCleanupRunLog.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useClimate.ts": [
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useCompensationAlertsByUser.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useCronJobHistory.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useCronJobs.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useCronRuns.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useCycleConfig.ts": [
+   "src/hooks/evaluations.types.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts",
+   "src/lib/typedRpc.ts"
+  ],
+  "src/hooks/useDashboard.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/dashboard/aggregate.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useDbConnectionsStats.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/lib/logger.ts",
+   "src/lib/typedRpc.ts"
+  ],
+  "src/hooks/useDbStorageStats.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/lib/logger.ts",
+   "src/lib/typedRpc.ts"
+  ],
+  "src/hooks/useDevelopmentReport.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/dates.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/hooks/useDndFallbackDetection.ts": [
+   "src/lib/storage-keys.ts"
+  ],
+  "src/hooks/useEngagement.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/hooks/useEvaluationDetail.ts": [
+   "src/hooks/evaluations.types.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNotifications.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/hooks/useEvaluationMutations.ts": [
+   "src/hooks/evaluations.types.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/useEvaluationsList.ts": [
+   "src/hooks/evaluations.types.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useFeatureFlag.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useFeedbacks.ts": [
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNotifications.ts",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useGlobalSearchIndex.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useHeadcount.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useHighContrastShortcut.ts": [
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useThemeContext.ts"
+  ],
+  "src/hooks/useI18n.tsx": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useKeywordCloud.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useLearningPaths.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts"
+  ],
+  "src/hooks/useLeaveWorkflow.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useNineBox.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts",
+   "src/lib/typedRpc.ts"
+  ],
+  "src/hooks/useNotifications.ts": [
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useObjectiveMutations.ts": [
+   "src/hooks/objectives.types.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/useObjectivesList.ts": [
+   "src/hooks/objectives.types.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useOneOnOneMutations.ts": [
+   "src/hooks/oneonone.types.ts",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNotifications.ts",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/useOneOnOnesList.ts": [
+   "src/hooks/oneonone.types.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/realtime.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/hooks/useOrganization.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/usePDIByEmployee.ts": [
+   "src/hooks/pdi.types.ts",
+   "src/hooks/usePDIList.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/hooks/usePDIList.ts": [
+   "src/hooks/pdi.types.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/realtime.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/hooks/usePDIMutations.ts": [
+   "src/hooks/pdi.types.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/usePIM.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/hooks/usePeopleAnalytics.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/hooks/usePinnedLimit.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/usePinnedSearches.ts": [
+   "src/hooks/pinned/constants.ts",
+   "src/hooks/pinned/history.ts",
+   "src/hooks/pinned/storage.ts",
+   "src/hooks/pinned/store.ts",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/hooks/usePinnedUndoStack.ts": [
+   "src/hooks/usePinnedSearches.ts",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/hooks/useRateLimitHitTypes.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useRateLimitHits.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useRateLimitHitsSummary.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/hooks/useRealtimeInstabilityToast.ts": [
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useRealtimeStatus.ts": [
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useRecentSearches.ts": [
+   "src/lib/logger.ts",
+   "src/lib/storage-keys.ts"
+  ],
+  "src/hooks/useRecognition.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNotifications.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/useSecurityAlertSettings.ts": [
+   "src/hooks/useAnnounce.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useSecurityAuditByActor.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useSecurityAuditLog.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/useSentimentAnalysis.ts": [
+   "src/components/clima/SentimentBadge.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts",
+   "src/lib/resilience.ts"
+  ],
+  "src/hooks/useSlowQueries.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/lib/logger.ts",
+   "src/lib/typedRpc.ts"
+  ],
+  "src/hooks/useSuccession.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/useSurveyDateDiagnostics.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts",
+   "src/lib/surveyDates.ts"
+  ],
+  "src/hooks/useTheme.tsx": [
+   "src/hooks/useThemeContext.ts"
+  ],
+  "src/hooks/useTrainings.ts": [
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNotifications.ts",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/realtime.ts"
+  ],
+  "src/hooks/useViewPreferences.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/integrations/lovable/index.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/integrations/supabase/client.ts": [
+   "src/integrations/supabase/types.ts"
+  ],
+  "src/lib/pendingMutationMarker.ts": [
+   "src/lib/storage-keys.ts"
+  ],
+  "src/lib/ponto/cltCompliance.ts": [
+   "src/hooks/ponto/usePonto.ts"
+  ],
+  "src/lib/ponto/compensation.ts": [
+   "src/lib/ponto/hoursBank.ts"
+  ],
+  "src/lib/ponto/history.ts": [
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/ponto/useTimeAdjustments.ts"
+  ],
+  "src/lib/ponto/hoursBank.ts": [
+   "src/lib/ponto/workedMinutes.ts"
+  ],
+  "src/lib/ponto/pontoGuard.ts": [
+   "src/lib/ponto/perimeter.ts"
+  ],
+  "src/lib/ponto/teamAttendance.ts": [
+   "src/lib/ponto/workedMinutes.ts"
+  ],
+  "src/lib/realtime.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/lib/reportQuery.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/rpc.ts"
+  ],
+  "src/lib/resilience.ts": [
+   "src/lib/logger.ts"
+  ],
+  "src/lib/surveyDates.ts": [
+   "src/lib/dates.ts"
+  ],
+  "src/lib/typedRpc.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts"
+  ],
+  "src/main.tsx": [
+   "src/App.tsx",
+   "src/index.css"
+  ],
+  "src/pages/AdminIntegracoes.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/pages/Agenda.tsx": [
+   "src/components/agenda/AgendaGroup.tsx",
+   "src/components/layout/index.ts",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useAgenda.ts"
+  ],
+  "src/pages/AjudaRealtime.tsx": [
+   "src/components/layout/AppLayout.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/separator.tsx",
+   "src/lib/realtime.ts"
+  ],
+  "src/pages/AusenciasWorkflow.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useLeaveWorkflow.ts"
+  ],
+  "src/pages/Auth.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/lovable/index.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/pages/Avaliacao.tsx": [
+   "src/components/evaluation/index.ts",
+   "src/components/layout/index.ts",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useEvaluationMutations.ts",
+   "src/pages/avaliacao/ActiveCycleBanner.tsx",
+   "src/pages/avaliacao/AnalyticsTab.tsx",
+   "src/pages/avaliacao/CalibrationTab.tsx",
+   "src/pages/avaliacao/CyclesTab.tsx",
+   "src/pages/avaliacao/NineBoxTab.tsx",
+   "src/pages/avaliacao/ReceivedTab.tsx",
+   "src/pages/avaliacao/StatsGrid.tsx",
+   "src/pages/avaliacao/TodoTab.tsx",
+   "src/pages/avaliacao/useAvaliacaoData.ts"
+  ],
+  "src/pages/Clima.tsx": [
+   "src/components/charts/ChartsMountIndicator.tsx",
+   "src/components/charts/index.ts",
+   "src/components/clima/index.ts",
+   "src/components/layout/index.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useClimate.ts"
+  ],
+  "src/pages/Configuracoes.tsx": [
+   "src/components/audit/AuditLogTab.tsx",
+   "src/components/audit/CleanupDiagnosticsView.tsx",
+   "src/components/audit/CronJobsTab.tsx",
+   "src/components/audit/CronRunsTab.tsx",
+   "src/components/audit/JobHistoryView.tsx",
+   "src/components/audit/RateLimitHitsTab.tsx",
+   "src/components/audit/SecurityAlertSettingsCard.tsx",
+   "src/components/audit/SurveyDateDiagnosticsView.tsx",
+   "src/components/configuracoes/AccessibilityTab.tsx",
+   "src/components/configuracoes/FavoritesTab.tsx",
+   "src/components/configuracoes/NotificationsTab.tsx",
+   "src/components/configuracoes/OrganizationTab.tsx",
+   "src/components/configuracoes/ProfileTab.tsx",
+   "src/components/configuracoes/SecurityTab.tsx",
+   "src/components/layout/index.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx"
+  ],
+  "src/pages/Dashboard.tsx": [
+   "src/components/dashboard/EvolutionCard.tsx",
+   "src/components/dashboard/FeatureCard.tsx",
+   "src/components/dashboard/HeadcountWidget.tsx",
+   "src/components/dashboard/PinnedShortcuts.tsx",
+   "src/components/layout/index.ts",
+   "src/hooks/useDashboard.ts",
+   "src/pages/dashboard/ActivitiesAndUpcoming.tsx",
+   "src/pages/dashboard/ChartsRowPrimary.tsx",
+   "src/pages/dashboard/ChartsRowSecondary.tsx",
+   "src/pages/dashboard/DashboardHeader.tsx",
+   "src/pages/dashboard/KpiGrid.tsx",
+   "src/pages/dashboard/SentimentScoreCards.tsx"
+  ],
+  "src/pages/DemoFeedbackAnnounce.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/separator.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNotifications.ts"
+  ],
+  "src/pages/Feedback.tsx": [
+   "src/components/charts/index.ts",
+   "src/components/feedback/FeedbackCard.tsx",
+   "src/components/feedback/FeedbackForm.tsx",
+   "src/components/layout/index.ts",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useFeedbacks.ts",
+   "src/hooks/useHighlightFromQuery.ts"
+  ],
+  "src/pages/Metas.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/dashboard/KpiCard.tsx",
+   "src/components/layout/index.ts",
+   "src/components/objectives/index.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeletons.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useHighlightFromQuery.ts",
+   "src/hooks/useObjectivesList.ts",
+   "src/lib/csv.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/pages/MeuPerfil.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/pim/PIMSection.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/usePIM.ts"
+  ],
+  "src/pages/NotFound.tsx": [
+   "src/components/ui/button.tsx"
+  ],
+  "src/pages/Notificacoes.tsx": [
+   "src/components/layout/AppLayout.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNotifications.ts",
+   "src/pages/notificacoes/components/AuditPanel.tsx",
+   "src/pages/notificacoes/components/CategoryTabs.tsx",
+   "src/pages/notificacoes/components/NotificacoesFiltersBar.tsx",
+   "src/pages/notificacoes/components/NotificacoesHeader.tsx",
+   "src/pages/notificacoes/components/NotificationsList.tsx",
+   "src/pages/notificacoes/filters.ts",
+   "src/pages/notificacoes/helpers.ts",
+   "src/pages/notificacoes/types.ts",
+   "src/pages/notificacoes/useNotificacoesFilters.ts"
+  ],
+  "src/pages/NotificacoesHistorico.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/ui/empty-state.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useTrainings.ts",
+   "src/lib/csv.ts",
+   "src/pages/notificacoes-historico/HistoricoFilters.tsx",
+   "src/pages/notificacoes-historico/HistoricoHeader.tsx",
+   "src/pages/notificacoes-historico/HistoricoList.tsx",
+   "src/pages/notificacoes-historico/helpers.ts",
+   "src/pages/notificacoes-historico/types.ts",
+   "src/pages/notificacoes-historico/useHistoryData.ts"
+  ],
+  "src/pages/OneOnOne.tsx": [
+   "src/components/charts/index.ts",
+   "src/components/layout/index.ts",
+   "src/components/oneonone/index.ts",
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useOneOnOneMutations.ts",
+   "src/hooks/useOneOnOnesList.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/pages/Organizacao.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useOrganization.ts"
+  ],
+  "src/pages/PDI.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/layout/index.ts",
+   "src/components/pdi/index.ts",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/usePDIList.ts"
+  ],
+  "src/pages/PDIEmployee.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/pdi/index.ts",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/usePDIByEmployee.ts",
+   "src/hooks/useViewPreferences.ts"
+  ],
+  "src/pages/PeopleAnalytics.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/usePeopleAnalytics.ts",
+   "src/lib/utils.ts",
+   "src/pages/people-analytics/exportAnalytics.ts"
+  ],
+  "src/pages/PinnedSearches.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/pinned/PinnedFilters.tsx",
+   "src/components/pinned/PinnedLimitCard.tsx",
+   "src/components/pinned/RemovalHistoryPanel.tsx",
+   "src/components/pinned/normalize.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/input.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useDndFallbackDetection.ts",
+   "src/hooks/usePinnedLimit.ts",
+   "src/hooks/usePinnedSearches.ts",
+   "src/hooks/useRecentSearches.ts",
+   "src/lib/utils.ts",
+   "src/pages/pinned-searches/PinnedPageHeader.tsx",
+   "src/pages/pinned-searches/PinnedPagination.tsx",
+   "src/pages/pinned-searches/PinnedSortableList.tsx",
+   "src/pages/pinned-searches/constants.ts",
+   "src/pages/pinned-searches/useSearchShortcut.ts",
+   "src/pages/pinned-searches/useSyncToasts.ts"
+  ],
+  "src/pages/PlanoCarreira.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts"
+  ],
+  "src/pages/Ponto.tsx": [
+   "src/components/layout/AppLayout.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/ponto/usePerimeterConfig.ts",
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/ponto/useTimeAdjustments.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useGeolocation.ts",
+   "src/lib/ponto/workedMinutes.ts",
+   "src/pages/ponto/AdjustmentsTab.tsx",
+   "src/pages/ponto/HistoryTab.tsx",
+   "src/pages/ponto/ManagerTab.tsx",
+   "src/pages/ponto/PontoHeader.tsx",
+   "src/pages/ponto/PontoTabsBar.tsx",
+   "src/pages/ponto/RegisterTab.tsx",
+   "src/pages/ponto/SettingsTab.tsx",
+   "src/pages/ponto/useCurrentTime.ts",
+   "src/pages/ponto/useGuardedPontoAction.ts"
+  ],
+  "src/pages/Reconhecimento.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/recognition/CompanyValuesPanel.tsx",
+   "src/components/recognition/RecognitionCard.tsx",
+   "src/components/recognition/RecognitionForm.tsx",
+   "src/components/recognition/RecognitionLeaderboard.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useRecognition.ts"
+  ],
+  "src/pages/RelatorioDesenvolvimento.tsx": [
+   "src/components/layout/AppLayout.tsx",
+   "src/components/reports/index.ts",
+   "src/components/ui/button.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useDevelopmentReport.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/pages/ReportRunner.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useDebounce.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/csv.ts",
+   "src/lib/reportQuery.ts"
+  ],
+  "src/pages/ResetPassword.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/use-toast.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/pages/Status.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/status/RealtimeTestChecklist.tsx",
+   "src/pages/status/ChannelsCard.tsx",
+   "src/pages/status/EventLogCard.tsx",
+   "src/pages/status/StatusHeader.tsx",
+   "src/pages/status/SummaryGrid.tsx",
+   "src/pages/status/helpers.ts",
+   "src/pages/status/types.ts",
+   "src/pages/status/useRealtimeMonitor.ts"
+  ],
+  "src/pages/Sucessao.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/succession/SuccessionCandidateForm.tsx",
+   "src/components/succession/SuccessionCandidatesList.tsx",
+   "src/components/succession/SuccessionPlanForm.tsx",
+   "src/components/succession/TalentPoolsPanel.tsx",
+   "src/components/succession/labels.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useSuccession.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/pages/Treinamentos.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useHighlightFromQuery.ts",
+   "src/hooks/useTrainings.ts",
+   "src/pages/treinamentos/CatalogTab.tsx",
+   "src/pages/treinamentos/MyCoursesTab.tsx",
+   "src/pages/treinamentos/RankingAprendizagemTab.tsx",
+   "src/pages/treinamentos/TrainingsList.tsx",
+   "src/pages/treinamentos/TreinamentosAnalyticsTab.tsx",
+   "src/pages/treinamentos/TreinamentosDialogs.tsx",
+   "src/pages/treinamentos/TreinamentosHeader.tsx",
+   "src/pages/treinamentos/TreinamentosKpis.tsx",
+   "src/pages/treinamentos/TrilhasTab.tsx",
+   "src/pages/treinamentos/types.ts"
+  ],
+  "src/pages/TreinamentosVisaoGeral.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/pages/treinamentos-visao-geral/OrgTab.tsx",
+   "src/pages/treinamentos-visao-geral/PersonalTab.tsx",
+   "src/pages/treinamentos-visao-geral/SummaryGrid.tsx",
+   "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx",
+   "src/pages/treinamentos-visao-geral/useFireAlerts.ts",
+   "src/pages/treinamentos-visao-geral/useVisaoGeralData.ts"
+  ],
+  "src/pages/avaliacao/ActiveCycleBanner.tsx": [
+   "src/components/ui/card.tsx",
+   "src/lib/dates.ts",
+   "src/pages/avaliacao/helpers.tsx"
+  ],
+  "src/pages/avaliacao/AnalyticsTab.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx"
+  ],
+  "src/pages/avaliacao/CalibrationTab.tsx": [
+   "src/components/calibration/CalibrationItemsTable.tsx",
+   "src/components/calibration/CalibrationSessionForm.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/evaluations.types.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useCalibration.ts",
+   "src/hooks/useCycleConfig.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/pages/avaliacao/CyclesTab.tsx": [
+   "src/components/evaluation/CycleProgressPanel.tsx",
+   "src/components/evaluation/index.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/evaluations.types.ts",
+   "src/hooks/useEvaluationMutations.ts",
+   "src/lib/dates.ts",
+   "src/pages/avaliacao/helpers.tsx"
+  ],
+  "src/pages/avaliacao/NineBoxTab.tsx": [
+   "src/components/nine-box/NineBoxGrid.tsx",
+   "src/components/nine-box/NineBoxPlacementDialog.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/evaluations.types.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useNineBox.ts"
+  ],
+  "src/pages/avaliacao/ReceivedTab.tsx": [
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/evaluations.types.ts"
+  ],
+  "src/pages/avaliacao/StatsGrid.tsx": [
+   "src/components/dashboard/KpiCard.tsx"
+  ],
+  "src/pages/avaliacao/TodoTab.tsx": [
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/evaluations.types.ts",
+   "src/pages/avaliacao/helpers.tsx"
+  ],
+  "src/pages/avaliacao/helpers.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/lib/dates.ts"
+  ],
+  "src/pages/avaliacao/useAvaliacaoData.ts": [
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useEvaluationsList.ts",
+   "src/integrations/supabase/client.ts",
+   "src/pages/avaliacao/helpers.tsx"
+  ],
+  "src/pages/dashboard/ActivitiesAndUpcoming.tsx": [
+   "src/components/dashboard/ActivityList.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useDashboard.ts",
+   "src/pages/dashboard/constants.ts"
+  ],
+  "src/pages/dashboard/ChartsRowPrimary.tsx": [
+   "src/components/charts/index.ts",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useDashboard.ts"
+  ],
+  "src/pages/dashboard/ChartsRowSecondary.tsx": [
+   "src/components/charts/index.ts",
+   "src/components/ui/alert.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useDashboard.ts"
+  ],
+  "src/pages/dashboard/KpiGrid.tsx": [
+   "src/components/dashboard/KpiCard.tsx",
+   "src/components/ui/progress.tsx",
+   "src/hooks/useDashboard.ts"
+  ],
+  "src/pages/dashboard/SentimentScoreCards.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useDashboard.ts"
+  ],
+  "src/pages/notificacoes-historico/HistoricoFilters.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/pages/notificacoes-historico/types.ts"
+  ],
+  "src/pages/notificacoes-historico/HistoricoHeader.tsx": [
+   "src/components/ui/button.tsx"
+  ],
+  "src/pages/notificacoes-historico/HistoricoList.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/pages/notificacoes-historico/helpers.ts",
+   "src/pages/notificacoes-historico/types.ts"
+  ],
+  "src/pages/notificacoes-historico/useHistoryData.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/pages/notificacoes-historico/types.ts"
+  ],
+  "src/pages/notificacoes/components/AuditPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/pages/notificacoes/types.ts"
+  ],
+  "src/pages/notificacoes/components/CategoryTabs.tsx": [
+   "src/components/ui/tabs.tsx",
+   "src/pages/notificacoes/components/CountBadge.tsx",
+   "src/pages/notificacoes/types.ts"
+  ],
+  "src/pages/notificacoes/components/CountBadge.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/skeleton.tsx"
+  ],
+  "src/pages/notificacoes/components/NotificacoesFiltersBar.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/date-picker.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/tooltip.tsx",
+   "src/lib/dates.ts",
+   "src/pages/notificacoes/components/CountBadge.tsx",
+   "src/pages/notificacoes/types.ts"
+  ],
+  "src/pages/notificacoes/components/NotificacoesHeader.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/skeleton.tsx"
+  ],
+  "src/pages/notificacoes/components/NotificationsList.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useNotifications.ts",
+   "src/lib/utils.ts",
+   "src/pages/notificacoes/helpers.ts"
+  ],
+  "src/pages/notificacoes/filters.ts": [
+   "src/hooks/useNotifications.ts",
+   "src/lib/dates.ts"
+  ],
+  "src/pages/notificacoes/helpers.ts": [
+   "src/hooks/useNotifications.ts",
+   "src/pages/notificacoes/types.ts"
+  ],
+  "src/pages/notificacoes/persistence.ts": [
+   "src/pages/notificacoes/filters.ts",
+   "src/pages/notificacoes/types.ts"
+  ],
+  "src/pages/notificacoes/types.ts": [
+   "src/lib/dates.ts"
+  ],
+  "src/pages/notificacoes/useNotificacoesFilters.ts": [
+   "src/lib/dates.ts",
+   "src/pages/notificacoes/persistence.ts",
+   "src/pages/notificacoes/types.ts"
+  ],
+  "src/pages/people-analytics/exportAnalytics.ts": [
+   "src/hooks/usePeopleAnalytics.ts",
+   "src/lib/csv.ts"
+  ],
+  "src/pages/pinned-searches/PinnedPageHeader.tsx": [
+   "src/components/pinned/SyncStatusBadge.tsx",
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/hooks/useDndFallbackDetection.ts",
+   "src/hooks/usePinnedSearches.ts"
+  ],
+  "src/pages/pinned-searches/PinnedPagination.tsx": [
+   "src/components/ui/pagination.tsx",
+   "src/lib/utils.ts",
+   "src/pages/pinned-searches/constants.ts"
+  ],
+  "src/pages/pinned-searches/PinnedSortableList.tsx": [
+   "src/components/pinned/DndErrorBoundary.tsx",
+   "src/components/pinned/DndFallbackBanner.tsx",
+   "src/components/pinned/PinnedListItem.tsx",
+   "src/components/pinned/dndA11y.ts",
+   "src/hooks/useDndFallbackDetection.ts",
+   "src/hooks/useRecentSearches.ts"
+  ],
+  "src/pages/pinned-searches/constants.ts": [
+   "src/components/pinned/PinnedFilters.tsx"
+  ],
+  "src/pages/pinned-searches/useSyncToasts.ts": [
+   "src/hooks/useAnnounce.ts",
+   "src/hooks/usePinnedSearches.ts"
+  ],
+  "src/pages/ponto/AdjustmentsTab.tsx": [
+   "src/components/ponto/AbsencesCard.tsx",
+   "src/components/ponto/AdjustmentsList.tsx",
+   "src/components/ponto/NewAdjustmentDialog.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/ponto/useTimeAdjustments.ts"
+  ],
+  "src/pages/ponto/HistoryTab.tsx": [
+   "src/components/ponto/AiInsightsCard.tsx",
+   "src/components/ponto/AnalyticsCard.tsx",
+   "src/components/ponto/CltComplianceCard.tsx",
+   "src/components/ponto/CompensationRulesCard.tsx",
+   "src/components/ponto/HoursBankCard.tsx",
+   "src/components/ponto/PontoHistoryTable.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/ponto/useTimeAdjustments.ts"
+  ],
+  "src/pages/ponto/ManagerTab.tsx": [
+   "src/components/ponto/ManagerAbsencesQueue.tsx",
+   "src/components/ponto/ManagerAdjustmentsQueue.tsx",
+   "src/components/ponto/TeamAttendanceHeatmap.tsx"
+  ],
+  "src/pages/ponto/PontoHeader.tsx": [
+   "src/components/ui/badge.tsx"
+  ],
+  "src/pages/ponto/PontoTabsBar.tsx": [
+   "src/components/ui/tabs.tsx"
+  ],
+  "src/pages/ponto/PunchCard.tsx": [
+   "src/components/ponto/LocationCard.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/useGeolocation.ts"
+  ],
+  "src/pages/ponto/RecentEventsCard.tsx": [
+   "src/components/ui/card.tsx",
+   "src/hooks/ponto/usePonto.ts",
+   "src/lib/utils.ts",
+   "src/pages/ponto/constants.ts"
+  ],
+  "src/pages/ponto/RegisterTab.tsx": [
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/useGeolocation.ts",
+   "src/pages/ponto/PunchCard.tsx",
+   "src/pages/ponto/RecentEventsCard.tsx",
+   "src/pages/ponto/TodayStatusCard.tsx"
+  ],
+  "src/pages/ponto/SettingsTab.tsx": [
+   "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+   "src/components/ponto/HolidaysCard.tsx",
+   "src/components/ponto/MirrorVerifierCard.tsx",
+   "src/components/ponto/MonthlyReportCard.tsx",
+   "src/components/ponto/ShiftConfigCard.tsx",
+   "src/components/ponto/SignedMirrorCard.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx"
+  ],
+  "src/pages/ponto/TodayStatusCard.tsx": [
+   "src/components/ui/card.tsx",
+   "src/pages/ponto/constants.ts"
+  ],
+  "src/pages/ponto/useGuardedPontoAction.ts": [
+   "src/hooks/ponto/usePerimeterConfig.ts",
+   "src/hooks/ponto/usePonto.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useGeolocation.ts",
+   "src/lib/ponto/perimeter.ts",
+   "src/lib/ponto/pontoGuard.ts"
+  ],
+  "src/pages/status/ChannelRow.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/lib/realtime.ts",
+   "src/lib/utils.ts",
+   "src/pages/status/constants.tsx",
+   "src/pages/status/helpers.ts"
+  ],
+  "src/pages/status/ChannelsCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/lib/realtime.ts",
+   "src/pages/status/ChannelRow.tsx"
+  ],
+  "src/pages/status/EventLogCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/lib/utils.ts",
+   "src/pages/status/constants.tsx",
+   "src/pages/status/types.ts"
+  ],
+  "src/pages/status/StatusHeader.tsx": [
+   "src/components/layout/RealtimeDebugToggle.tsx",
+   "src/components/ui/button.tsx"
+  ],
+  "src/pages/status/SummaryGrid.tsx": [
+   "src/components/ui/card.tsx",
+   "src/lib/utils.ts",
+   "src/pages/status/constants.tsx",
+   "src/pages/status/types.ts"
+  ],
+  "src/pages/status/constants.tsx": [
+   "src/lib/realtime.ts",
+   "src/pages/status/types.ts"
+  ],
+  "src/pages/status/helpers.ts": [
+   "src/lib/realtime.ts",
+   "src/pages/status/types.ts"
+  ],
+  "src/pages/status/types.ts": [
+   "src/lib/realtime.ts"
+  ],
+  "src/pages/status/useRealtimeMonitor.ts": [
+   "src/lib/realtime.ts",
+   "src/pages/status/types.ts"
+  ],
+  "src/pages/treinamentos-visao-geral/BucketCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useTrainings.ts",
+   "src/lib/dates.ts",
+   "src/pages/treinamentos-visao-geral/types.ts"
+  ],
+  "src/pages/treinamentos-visao-geral/OrgTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useTrainings.ts",
+   "src/pages/treinamentos-visao-geral/BucketCard.tsx"
+  ],
+  "src/pages/treinamentos-visao-geral/PersonalTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useTrainings.ts",
+   "src/lib/dates.ts",
+   "src/pages/treinamentos-visao-geral/types.ts"
+  ],
+  "src/pages/treinamentos-visao-geral/SummaryCard.tsx": [
+   "src/components/ui/card.tsx"
+  ],
+  "src/pages/treinamentos-visao-geral/SummaryGrid.tsx": [
+   "src/pages/treinamentos-visao-geral/SummaryCard.tsx"
+  ],
+  "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx": [
+   "src/components/ui/button.tsx"
+  ],
+  "src/pages/treinamentos-visao-geral/types.ts": [
+   "src/lib/dates.ts"
+  ],
+  "src/pages/treinamentos-visao-geral/useFireAlerts.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/pages/treinamentos-visao-geral/useVisaoGeralData.ts": [
+   "src/hooks/useTrainings.ts",
+   "src/lib/dates.ts",
+   "src/pages/treinamentos-visao-geral/types.ts"
+  ],
+  "src/pages/treinamentos/CatalogTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/skeletons.tsx",
+   "src/hooks/useTrainings.ts",
+   "src/lib/dates.ts",
+   "src/lib/utils.ts",
+   "src/pages/treinamentos/TrainingsList.tsx",
+   "src/pages/treinamentos/helpers.ts",
+   "src/pages/treinamentos/types.ts"
+  ],
+  "src/pages/treinamentos/MyCoursesTab.tsx": [
+   "src/hooks/useTrainings.ts",
+   "src/pages/treinamentos/TrainingsList.tsx"
+  ],
+  "src/pages/treinamentos/PathFormDialog.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/switch.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useLearningPaths.ts",
+   "src/hooks/useTrainings.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/pages/treinamentos/RankingAprendizagemTab.tsx": [
+   "src/components/ui/avatar.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useLearningPaths.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/pages/treinamentos/TrainingsList.tsx": [
+   "src/components/trainings/index.ts",
+   "src/components/ui/empty-state.tsx",
+   "src/hooks/useTrainings.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/pages/treinamentos/TreinamentosAnalyticsTab.tsx": [
+   "src/components/trainings/index.ts",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useTrainings.ts"
+  ],
+  "src/pages/treinamentos/TreinamentosDialogs.tsx": [
+   "src/components/trainings/index.ts",
+   "src/hooks/useTrainings.ts"
+  ],
+  "src/pages/treinamentos/TreinamentosHeader.tsx": [
+   "src/components/trainings/index.ts",
+   "src/components/ui/button.tsx",
+   "src/hooks/useTrainings.ts"
+  ],
+  "src/pages/treinamentos/TreinamentosKpis.tsx": [
+   "src/components/dashboard/KpiCard.tsx",
+   "src/hooks/useTrainings.ts"
+  ],
+  "src/pages/treinamentos/TrilhasTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useLearningPaths.ts",
+   "src/hooks/useTrainings.ts",
+   "src/lib/utils.ts",
+   "src/pages/treinamentos/PathFormDialog.tsx"
+  ],
+  "src/pages/treinamentos/helpers.ts": [
+   "src/hooks/useTrainings.ts",
+   "src/lib/dates.ts",
+   "src/pages/treinamentos/types.ts"
+  ]
+ }
+}

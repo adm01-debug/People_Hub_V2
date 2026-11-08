@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (32)"
+  ],
+  "componentes": [
+   "src/components (233)",
+   "src/pages (89)",
+   "src/hooks (3)"
+  ],
+  "hooks": [
+   "src/hooks (81)",
+   "src/components (15)",
+   "src/pages (10)"
+  ],
+  "servicos_logica": [
+   "src/lib (27)",
+   "src/integrations (3)",
+   "scripts/regras_negocio (2)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (76)",
+   "co-localizado (__tests__) (41)",
+   "outro (17)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/regras_negocio (3)",
+   "scripts/ai-context (2)",
+   "scripts/ci (2)"
+  ],
+  "docs": [
+   "docs (8)",
+   "(raiz) (5)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (84%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (97%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (84%)"
+ },
+ "barrels_index": 11,
+ "extensao_componentes": [
+  ".tsx (326)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "livre",
+  "exemplos": [
+   "feat(contexto): publica estado real do repo na branch contexto a cada 10 min (#35)",
+   "fix(deps): resincroniza package-lock.json com o package.json (#33)",
+   "chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)",
+   "Merge pull request #22 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-menubar-1.1.24",
+   "Merge pull request #19 from adm01-debug/dependabot/npm_and_yarn/react-router-dom-7.18.2"
+  ]
+ },
+ "pr_template": null,
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": false,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json",
+   "tsconfig.strict.json"
+  ]
+ }
+}

@@ -1,0 +1,620 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "0251655a173b0e6dc74eb92a3c29a0529d019167",
+  "branch": "main",
+  "data_commit": "2026-11-08T19:56:55-03:00",
+  "remote": "https://github.com/adm01-debug/People_Hub_V2",
+  "ultimos_commits": [
+   {
+    "sha": "0251655",
+    "data": "2026-11-08",
+    "assunto": "feat(contexto): publica estado real do repo na branch contexto a cada 10 min (#35)"
+   },
+   {
+    "sha": "cf67584",
+    "data": "2026-11-08",
+    "assunto": "fix(deps): resincroniza package-lock.json com o package.json (#33)"
+   },
+   {
+    "sha": "e8b9bf5",
+    "data": "2026-11-08",
+    "assunto": "chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)"
+   },
+   {
+    "sha": "6b3fe9a",
+    "data": "2026-10-03",
+    "assunto": "Merge pull request #22 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-menubar-1.1.24"
+   },
+   {
+    "sha": "00296f3",
+    "data": "2026-10-03",
+    "assunto": "Merge pull request #19 from adm01-debug/dependabot/npm_and_yarn/react-router-dom-7.18.2"
+   },
+   {
+    "sha": "d009065",
+    "data": "2026-10-03",
+    "assunto": "Merge pull request #18 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-dialog-1.1.23"
+   },
+   {
+    "sha": "7f97743",
+    "data": "2026-08-28",
+    "assunto": "Visual edit in Lovable"
+   },
+   {
+    "sha": "e2e0532",
+    "data": "2026-08-28",
+    "assunto": "Visual edit in Lovable"
+   },
+   {
+    "sha": "83c4274",
+    "data": "2026-08-19",
+    "assunto": "chore(deps): bump @radix-ui/react-menubar from 1.1.16 to 1.1.24"
+   },
+   {
+    "sha": "61ed166",
+    "data": "2026-08-19",
+    "assunto": "chore(deps): bump react-router-dom from 6.30.1 to 7.18.2"
+   },
+   {
+    "sha": "f69a0fc",
+    "data": "2026-08-19",
+    "assunto": "chore(deps): bump @radix-ui/react-dialog from 1.1.15 to 1.1.23"
+   },
+   {
+    "sha": "68f6ee2",
+    "data": "2026-08-18",
+    "assunto": "Merge pull request #17 from adm01-debug/claude/system-status-roadmap-5plfjn"
+   },
+   {
+    "sha": "04bdf3c",
+    "data": "2026-08-18",
+    "assunto": "chore(hermes): adiciona .hermes.md (regras da casa Hermes)"
+   },
+   {
+    "sha": "79950ec",
+    "data": "2026-08-18",
+    "assunto": "chore(agents): adiciona AGENTS.md padrao (contexto multi-agente)"
+   },
+   {
+    "sha": "08a1b78",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): verificação adversarial das afirmações sobre o banco"
+   },
+   {
+    "sha": "d9cf3ca",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): achados menores da verificação adversarial"
+   },
+   {
+    "sha": "522aab3",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): verificação adversarial da própria auditoria"
+   },
+   {
+    "sha": "e841df6",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): números reais da suíte e histórico de CI"
+   },
+   {
+    "sha": "7b15c08",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): auditoria de UI/infra, testes e documento executivo"
+   },
+   {
+    "sha": "233ee04",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): auditoria de edge functions, CI e documentação"
+   },
+   {
+    "sha": "7e43506",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): auditoria do banco declarado nas migrations"
+   },
+   {
+    "sha": "a973297",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): auditoria da camada de hooks (90 arquivos, 49 RPCs mapeadas)"
+   },
+   {
+    "sha": "52ab203",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): auditoria de auditoria/ponto, negócio e lib/config"
+   },
+   {
+    "sha": "9a682b2",
+    "data": "2026-08-16",
+    "assunto": "docs(estado): auditoria de páginas e rotas"
+   },
+   {
+    "sha": "14ef1b9",
+    "data": "2026-08-16",
+    "assunto": "Merge pull request #16 from adm01-debug/dependabot/github_actions/actions/setup-node-7"
+   }
+  ],
+  "arquivos_mudados_7d": 54,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": ".agents/skills/people-hub-v2",
+    "mudancas": 2
+   },
+   {
+    "pasta": ".gitignore",
+    "mudancas": 2
+   },
+   {
+    "pasta": "AGENTS.md",
+    "mudancas": 2
+   },
+   {
+    "pasta": "docs/contexto/regras",
+    "mudancas": 2
+   },
+   {
+    "pasta": ".claude/ecc-tools.json",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".claude/homunculus/instincts",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".claude/hooks/session-start.sh",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".claude/identity.json",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".claude/settings.json",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".claude/skills/people-hub-v2",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".codex/AGENTS.md",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".codex/agents/docs-researcher.toml",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".codex/agents/explorer.toml",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".codex/agents/reviewer.toml",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".codex/config.toml",
+    "mudancas": 1
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "ESTADO_ATUAL.md",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 2
+   },
+   {
+    "arquivo": "supabase/functions/migrate-helper/index.ts",
+    "mudancas": 2
+   },
+   {
+    "arquivo": ".claude/ecc-tools.json",
+    "mudancas": 1
+   },
+   {
+    "arquivo": ".claude/homunculus/instincts/inherited/people-hub-v2-instincts.yaml",
+    "mudancas": 1
+   },
+   {
+    "arquivo": ".claude/hooks/session-start.sh",
+    "mudancas": 1
+   },
+   {
+    "arquivo": ".claude/identity.json",
+    "mudancas": 1
+   },
+   {
+    "arquivo": ".claude/settings.json",
+    "mudancas": 1
+   },
+   {
+    "arquivo": ".claude/skills/people-hub-v2/SKILL.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 1
+   },
+   {
+    "arquivo": ".husky/commit-msg",
+    "mudancas": 1
+   },
+   {
+    "arquivo": ".husky/pre-push",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "CLAUDE.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "ai-context.config.json",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "bun.lock",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/agentes/banco.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/agentes/contexto-ia.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/agentes/github-ci.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/agentes/lovable.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/agentes/mapa-repo.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/agentes/regras-dominio.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/agentes/vercel-deploy.md",
+    "mudancas": 1
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 3
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 919,
+  "arquivos_codigo": 673,
+  "linhas_codigo": 95341,
+  "rotas": 34,
+  "rotas_http_backend": 12,
+  "vistas_por_id": 0,
+  "itens_menu": 24,
+  "modulos": 54,
+  "componentes": 326,
+  "hooks": 107,
+  "edge_functions": 13,
+  "tabelas": 124,
+  "migrations": 164,
+  "cron_jobs": 5,
+  "testes": 134,
+  "workflows": 4,
+  "scripts": 12,
+  "docs_md": 44
+ },
+ "por_pasta": {
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 118
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 7
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 1458
+  },
+  "scripts/ci": {
+   "arquivos": 8,
+   "linhas": 803
+  },
+  "scripts/protected-routes-report.mjs": {
+   "arquivos": 1,
+   "linhas": 184
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 3,
+   "linhas": 2539
+  },
+  "scripts/stderr-warnings-report.mjs": {
+   "arquivos": 1,
+   "linhas": 167
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 2,
+   "linhas": 2669
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 140
+  },
+  "src/components": {
+   "arquivos": 284,
+   "linhas": 33955
+  },
+  "src/hooks": {
+   "arquivos": 99,
+   "linhas": 14155
+  },
+  "src/integrations": {
+   "arquivos": 3,
+   "linhas": 7809
+  },
+  "src/lib": {
+   "arquivos": 49,
+   "linhas": 5419
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 6
+  },
+  "src/pages": {
+   "arquivos": 119,
+   "linhas": 13262
+  },
+  "src/schemas": {
+   "arquivos": 1,
+   "linhas": 45
+  },
+  "src/test": {
+   "arquivos": 77,
+   "linhas": 9789
+  },
+  "supabase/functions": {
+   "arquivos": 16,
+   "linhas": 2610
+  },
+  "tailwind.config.ts": {
+   "arquivos": 1,
+   "linhas": 148
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 19
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 39
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 7753
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2138
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1791
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 924
+  },
+  {
+   "arquivo": "src/hooks/useClimate.ts",
+   "linhas": 653
+  },
+  {
+   "arquivo": "src/components/ui/sidebar.tsx",
+   "linhas": 638
+  },
+  {
+   "arquivo": "src/pages/Organizacao.tsx",
+   "linhas": 626
+  },
+  {
+   "arquivo": "src/pages/MeuPerfil.tsx",
+   "linhas": 532
+  },
+  {
+   "arquivo": "src/pages/AdminIntegracoes.tsx",
+   "linhas": 490
+  },
+  {
+   "arquivo": "src/lib/ponto/history.ts",
+   "linhas": 486
+  },
+  {
+   "arquivo": "src/components/dashboard/PinnedShortcuts.tsx",
+   "linhas": 464
+  },
+  {
+   "arquivo": "src/components/audit/CleanupIndexComparisonCard.tsx",
+   "linhas": 460
+  },
+  {
+   "arquivo": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+   "linhas": 440
+  },
+  {
+   "arquivo": "src/hooks/useDashboard.ts",
+   "linhas": 435
+  },
+  {
+   "arquivo": "src/lib/realtime.ts",
+   "linhas": 433
+  },
+  {
+   "arquivo": "src/hooks/useTrainings.ts",
+   "linhas": 427
+  },
+  {
+   "arquivo": "src/components/layout/AppSidebar.tsx",
+   "linhas": 415
+  },
+  {
+   "arquivo": "src/components/audit/CleanupRecentDurationCard.tsx",
+   "linhas": 414
+  },
+  {
+   "arquivo": "src/components/audit/JobHistoryView.tsx",
+   "linhas": 405
+  },
+  {
+   "arquivo": "src/hooks/pinned/serverSync.ts",
+   "linhas": 404
+  },
+  {
+   "arquivo": "src/components/clima/SurveyForm.tsx",
+   "linhas": 398
+  },
+  {
+   "arquivo": "src/hooks/useRecognition.ts",
+   "linhas": 386
+  },
+  {
+   "arquivo": "src/hooks/useSuccession.ts",
+   "linhas": 359
+  },
+  {
+   "arquivo": "supabase/functions/notify-training-deadlines/index.ts",
+   "linhas": 355
+  },
+  {
+   "arquivo": "src/components/audit/JobDetailsSheet.tsx",
+   "linhas": 354
+  }
+ ],
+ "qualidade": {
+  "any": 47,
+  "console_log": 16,
+  "ts_ignore": 0,
+  "eslint_disable": 1,
+  "todos": 3,
+  "arquivos_acima_500_linhas": 8
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 188,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 222,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linha": 570,
+   "tipo": "TODO",
+   "texto": "\", \"http\", \"import\")) and \"://\" not in c:"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [
+   "1:1 -> /one-on-one",
+   "Avaliação de Desempenho -> /avaliacao",
+   "Configurações -> /configuracoes",
+   "Feedback -> /feedback",
+   "Metas -> /metas",
+   "Metas e OKRs -> /metas",
+   "Multiplique-se -> https://multiplique-se.com",
+   "Pesquisa de Clima -> /clima",
+   "Treinamentos -> /treinamentos"
+  ],
+  "edges_orfas": [
+   "gdpr-delete-user",
+   "gdpr-export-user-data",
+   "notify-compensation-alerts",
+   "notify-cron-failures",
+   "notify-sensitive-action-bursts",
+   "ponto-reminders",
+   "public-api",
+   "send-email"
+  ],
+  "edges_chamadas_sem_pasta": [],
+  "tabelas_sem_rls": [
+   "employee_addresses",
+   "employee_dependents",
+   "employee_documents",
+   "employee_education",
+   "employee_emergency_contacts",
+   "employee_languages",
+   "employee_skills",
+   "employee_work_experience"
+  ],
+  "tabelas_usadas_sem_definicao": [
+   "avatars"
+  ],
+  "tabelas_com_drift_migration_vs_types": [
+   "email_configurations",
+   "feature_flags",
+   "i18n_translations"
+  ],
+  "rpcs_sem_definicao": [],
+  "componentes_orfaos": [
+   "src/components/NavLink.tsx",
+   "src/components/ui/accordion.tsx",
+   "src/components/ui/breadcrumb.tsx",
+   "src/components/ui/carousel.tsx",
+   "src/components/ui/chart.tsx",
+   "src/components/ui/context-menu.tsx",
+   "src/components/ui/drawer.tsx",
+   "src/components/ui/hover-card.tsx",
+   "src/components/ui/input-otp.tsx",
+   "src/components/ui/menubar.tsx",
+   "src/components/ui/motion-card.tsx",
+   "src/components/ui/navigation-menu.tsx",
+   "src/components/ui/resizable.tsx",
+   "src/components/ui/sidebar.tsx"
+  ],
+  "componentes_com_nome_duplicado": [
+   "SummaryGrid"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "DEV",
+   "TZ",
+   "VITE_SUPABASE_PUBLISHABLE_KEY",
+   "VITE_SUPABASE_URL"
+  ],
+  "ciclos_de_import": 0,
+  "possiveis_segredos_no_codigo": [
+   "scripts/ai-context/cenarios.mjs:102"
+  ]
+ },
+ "erros_do_gerador": []
+}
