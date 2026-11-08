@@ -873,5 +873,60 @@ for _auth_error in (False, True):
                 db_stats_case("exercise_recovery", _auth_error, _empty))
 
 
+class SnapshotIdentityTests(unittest.TestCase):
+    """Guard de identidade: recusa coletar de um projeto que nao e o declarado no repo."""
+
+    def carregar(self, env):
+        driver = types.ModuleType("psycopg")
+        driver.connect = mock.Mock(side_effect=AssertionError("Conexão real proibida no teste"))
+        rows = types.ModuleType("psycopg.rows")
+        rows.dict_row = object()
+        spec = importlib.util.spec_from_file_location(
+            "snapshot_identity", pathlib.Path(__file__).with_name("snapshot.py"))
+        mod = importlib.util.module_from_spec(spec)
+        base = {"PGDUMP": "false", "GEN_TYPES": "false", "REPO_ROOT": "."}
+        with mock.patch.dict(sys.modules, {"psycopg": driver, "psycopg.rows": rows}):
+            with mock.patch.dict(os.environ, {**base, **env}, clear=True):
+                spec.loader.exec_module(mod)
+        return mod
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="snapshot-identity-")
+        self.addCleanup(self.temp.cleanup)
+        self.raiz = pathlib.Path(self.temp.name)
+        (self.raiz / "supabase").mkdir()
+        (self.raiz / "supabase" / "config.toml").write_text('project_id = "aaaaaaaaaaaaaaaaaaaa"\n', encoding="utf-8")
+
+    def conferir(self, url, **env):
+        mod = self.carregar({"SUPABASE_DB_URL": url, **env})
+        return mod.conferir_identidade_do_banco(self.raiz)
+
+    def test_pooler_e_host_direto_do_projeto_declarado_passam(self):
+        for url in ("postgresql://postgres.aaaaaaaaaaaaaaaaaaaa:s@aws-0-sa-east-1.pooler.supabase.com:5432/postgres",
+                    "postgresql://postgres:s@db.aaaaaaaaaaaaaaaaaaaa.supabase.co:5432/postgres"):
+            self.assertEqual(self.conferir(url), "")
+
+    def test_outro_projeto_e_recusado_sem_ecoar_a_url(self):
+        erro = self.conferir("postgresql://postgres.bbbbbbbbbbbbbbbbbbbb:senha@aws-0-sa-east-1.pooler.supabase.com:5432/postgres")
+        self.assertIn("banco não confere", erro)
+        self.assertIn("bbbbbbbbbbbbbbbbbbbb", erro)
+        self.assertNotIn("senha", erro)
+        self.assertNotIn("postgresql://", erro)
+
+    def test_postgres_descartavel_sem_ref_nao_e_bloqueado(self):
+        # O AGENTS.md manda testar em Postgres descartavel: so o erro identificavel bloqueia.
+        self.assertEqual(self.conferir("postgresql://u:senha@127.0.0.1:5432/postgres"), "")
+
+    def test_expected_ref_tem_precedencia_sobre_o_config_toml(self):
+        url = "postgresql://postgres.bbbbbbbbbbbbbbbbbbbb:s@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"
+        self.assertEqual(self.conferir(url, SUPABASE_EXPECTED_REF="bbbbbbbbbbbbbbbbbbbb"), "")
+
+    def test_repo_sem_config_toml_nao_bloqueia(self):
+        vazio = pathlib.Path(self.temp.name) / "vazio"
+        vazio.mkdir()
+        mod = self.carregar({"SUPABASE_DB_URL": "postgresql://postgres.cccccccccccccccccccc:s@aws-0-sa-east-1.pooler.supabase.com:5432/postgres"})
+        self.assertEqual(mod.conferir_identidade_do_banco(vazio), "")
+
+
 if __name__ == "__main__":
     unittest.main()
