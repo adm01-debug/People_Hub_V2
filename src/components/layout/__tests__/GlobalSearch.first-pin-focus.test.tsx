@@ -2,6 +2,7 @@ import "@/test/mocks/auth";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
+import type { SearchIndex } from "@/hooks/useGlobalSearchIndex";
 
 const announceMock = vi.fn();
 
@@ -10,7 +11,7 @@ vi.mock("react-router-dom", async () => {
   return { ...actual, useNavigate: () => vi.fn() };
 });
 
-let mockData: any = {
+let mockData: SearchIndex = {
   profiles: [
     { id: "p1", full_name: "João Silva", job_title: "Dev", department: "Tech", avatar_url: null },
   ],

@@ -31,7 +31,7 @@ function makeFakeChannel(name: string): FakeChannel {
 }
 
 function flatten(spy: ReturnType<typeof vi.spyOn>): string {
-  return spy.mock.calls.map((c: any) => c.map(String).join(" ")).join("\n");
+  return spy.mock.calls.map((c: unknown[]) => c.map(String).join(" ")).join("\n");
 }
 
 describe("createRealtimeChannel — throttle de warns suprimidos", () => {

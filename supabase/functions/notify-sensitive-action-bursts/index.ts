@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
   const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
-  let okBySecret = !!(cronSecret && headerSecret === cronSecret);
+  const okBySecret = !!(cronSecret && headerSecret === cronSecret);
   let okByService = !!(bearer && bearer === serviceRoleKey);
 
   if (!okBySecret && !okByService && bearer) {

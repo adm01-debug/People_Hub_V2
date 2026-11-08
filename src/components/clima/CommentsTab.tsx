@@ -77,9 +77,9 @@ export function CommentsTab({ surveys }: CommentsTabProps) {
         csvContent,
       );
       toast.success("Exportação concluída!");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Export error:", error);
-      toast.error("Erro ao exportar: " + error.message);
+      toast.error("Erro ao exportar: " + (error instanceof Error ? error.message : "erro desconhecido"));
     } finally {
       setExporting(false);
     }

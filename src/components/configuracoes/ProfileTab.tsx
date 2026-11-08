@@ -51,8 +51,8 @@ export function ProfileTab() {
 
       await refreshProfile();
       toast.success("Foto de perfil atualizada!");
-    } catch (error: any) {
-      toast.error("Erro ao subir imagem: " + error.message);
+    } catch (error) {
+      toast.error("Erro ao subir imagem: " + (error instanceof Error ? error.message : "erro desconhecido"));
     } finally {
       setUploadingAvatar(false);
     }
@@ -75,8 +75,8 @@ export function ProfileTab() {
       await refreshProfile();
       if ('vibrate' in navigator) navigator.vibrate([10, 30, 10]);
       toast.success("Perfil atualizado com sucesso!");
-    } catch (error: any) {
-      toast.error("Erro ao atualizar perfil: " + error.message);
+    } catch (error) {
+      toast.error("Erro ao atualizar perfil: " + (error instanceof Error ? error.message : "erro desconhecido"));
     } finally {
       setSavingProfile(false);
     }

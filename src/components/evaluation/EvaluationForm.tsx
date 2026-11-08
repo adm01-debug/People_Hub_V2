@@ -30,7 +30,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
     useEvaluationDetail(evaluationId);
   const [ratings, setRatings] = useState<Record<string, { rating: number; comment: string }>>({});
   const [generalComment, setGeneralComment] = useState("");
-  const [lastSavedState, setLastSavedState] = useState<{ ratings: any; comment: string } | null>(null);
+  const [lastSavedState, setLastSavedState] = useState<{ ratings: Record<string, { rating: number; comment: string }>; comment: string } | null>(null);
 
   const debouncedRatings = useDebounce(ratings, 2000);
   const debouncedComment = useDebounce(generalComment, 2000);

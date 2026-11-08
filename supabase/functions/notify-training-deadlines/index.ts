@@ -275,7 +275,7 @@ Deno.serve(async (req) => {
     const offset = getOffset(t.due_date as string);
 
     // Determine the user's specific notify window
-    const userNotifyDays = (enr as any).notify_before_days ?? (t as any).notify_before_days ?? 7;
+    const userNotifyDays = enr.notify_before_days ?? t.notify_before_days ?? 7;
 
     // Notifica no D-user, nos offsets secundários configuráveis, e em D+7 (vencido).
     const activeOffsets = new Set<number>([userNotifyDays, ...secondaryOffsets]);

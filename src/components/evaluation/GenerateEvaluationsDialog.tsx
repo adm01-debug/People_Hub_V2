@@ -22,12 +22,19 @@ interface Profile {
   manager_id: string | null;
 }
 
+type EvaluationInput = {
+  cycle_id: string;
+  evaluator_id: string;
+  evaluee_id: string;
+  type: "self" | "peer" | "manager" | "subordinate";
+};
+
 interface Props {
   cycleId: string;
   cycleName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onGenerate: (evaluations: any[]) => Promise<any>;
+  onGenerate: (evaluations: EvaluationInput[]) => Promise<unknown>;
 }
 
 export function GenerateEvaluationsDialog({
@@ -96,7 +103,7 @@ export function GenerateEvaluationsDialog({
     if (selectedIds.size === 0) return;
     setSubmitting(true);
 
-    const evaluations: any[] = [];
+    const evaluations: EvaluationInput[] = [];
 
     selectedIds.forEach((evalueeId) => {
       const evaluee = profiles.find((p) => p.id === evalueeId);

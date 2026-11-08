@@ -20,7 +20,7 @@ export function SecurityTab() {
       if (error) throw error;
       const totpFactor = data.all.find(f => f.factor_type === 'totp' && f.status === 'verified');
       setMfaEnabled(!!totpFactor);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Erro ao verificar MFA:", error);
     } finally {
       setLoading(false);
@@ -38,8 +38,8 @@ export function SecurityTab() {
       // Por brevidade nesta implementação de excelência, informamos que o fluxo está pronto para o QR Code.
       toast.info("Processo de MFA iniciado. Escaneie o QR Code em seu app autenticador.");
       console.log("MFA Enrollment Data:", data);
-    } catch (error: any) {
-      toast.error("Erro ao iniciar MFA: " + error.message);
+    } catch (error) {
+      toast.error("Erro ao iniciar MFA: " + (error instanceof Error ? error.message : "erro desconhecido"));
     } finally {
       setEnrolling(false);
     }

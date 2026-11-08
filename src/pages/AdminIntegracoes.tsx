@@ -45,7 +45,7 @@ function TokensTab() {
       setName("");
       qc.invalidateQueries({ queryKey: ["api_tokens"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const revokeMut = useMutation({
@@ -60,7 +60,7 @@ function TokensTab() {
       toast.success("Token revogado");
       qc.invalidateQueries({ queryKey: ["api_tokens"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   return (
@@ -78,7 +78,7 @@ function TokensTab() {
           <p className="text-muted-foreground text-sm">Nenhum token cadastrado.</p>
         ) : (
           <div className="space-y-2">
-            {tokens.map((t: any) => (
+            {tokens.map((t) => (
               <div key={t.id} className="flex items-center justify-between rounded-md border p-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -204,7 +204,7 @@ function WebhooksTab() {
       setForm({ name: "", target_url: "", events: "employee.created", secret: "" });
       qc.invalidateQueries({ queryKey: ["webhook_subscriptions"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const toggleMut = useMutation({
@@ -229,7 +229,7 @@ function WebhooksTab() {
             <p className="text-muted-foreground text-sm">Nenhum webhook cadastrado.</p>
           ) : (
             <div className="space-y-2">
-              {subs.map((w: any) => (
+              {subs.map((w) => (
                 <div key={w.id} className="rounded-md border p-3">
                   <div className="flex items-center justify-between">
                     <div>
@@ -270,7 +270,7 @@ function WebhooksTab() {
             <p className="text-muted-foreground text-sm">Nenhuma entrega registrada.</p>
           ) : (
             <div className="space-y-1">
-              {deliveries.map((d: any) => (
+              {deliveries.map((d) => (
                 <div key={d.id} className="flex items-center justify-between rounded border p-2 text-sm">
                   <span className="font-mono text-xs">{d.event_type}</span>
                   <div className="flex items-center gap-2">
@@ -357,7 +357,7 @@ function ReportsTab() {
       setForm({ code: "", name: "", category: "geral", query_view: "", description: "" });
       qc.invalidateQueries({ queryKey: ["report_definitions"] });
     },
-    onError: (e: any) => toast.error(e.message),
+    onError: (e: Error) => toast.error(e.message),
   });
 
   const toggleMut = useMutation({
@@ -381,7 +381,7 @@ function ReportsTab() {
           <p className="text-muted-foreground text-sm">Nenhum relatório cadastrado.</p>
         ) : (
           <div className="space-y-2">
-            {defs.map((r: any) => (
+            {defs.map((r) => (
               <div key={r.id} className="flex items-center justify-between rounded-md border p-3">
                 <div>
                   <div className="flex items-center gap-2">

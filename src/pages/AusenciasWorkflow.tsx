@@ -126,7 +126,7 @@ export default function AusenciasWorkflow() {
               {pending.length === 0 && (
                 <p className="text-muted-foreground">Nenhuma aprovação pendente.</p>
               )}
-              {pending.map((p: any) => (
+              {pending.map((p) => (
                 <div key={p.id} className="border rounded-lg p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <div>

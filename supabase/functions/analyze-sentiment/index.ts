@@ -47,8 +47,8 @@ Deno.serve(async (req) => {
     const comments: InputComment[] = raw
       .filter((c): c is { id: unknown; text: unknown } => typeof c === "object" && c !== null)
       .map((c) => ({
-        id: String((c as any).id ?? "").slice(0, 200),
-        text: String((c as any).text ?? "").slice(0, MAX_TEXT_LEN),
+        id: String(c.id ?? "").slice(0, 200),
+        text: String(c.text ?? "").slice(0, MAX_TEXT_LEN),
       }))
       .filter((c) => c.id && c.text.trim().length > 0)
       .slice(0, MAX_BATCH);
