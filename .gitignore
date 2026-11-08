@@ -28,3 +28,12 @@ graphify-out/
 # Gerados por `graphify hook install` com o caminho do Python da maquina
 .husky/post-commit
 .husky/post-checkout
+
+# gerado pelo contexto.yml na branch contexto (nunca em main); manual/ e texto humano e fica em main
+docs/contexto/*
+!docs/contexto/regras/
+docs/contexto/regras/*
+!docs/contexto/regras/manual/
+
+# bytecode do Python dos scripts de automacao
+__pycache__/

@@ -113,8 +113,11 @@ Detalhe em `docs/agentes/<tema>.md`; divergiu da realidade → corrija no mesmo 
   `bun run test` / `npx vitest run <caminho>` · `bun run test:coverage`.
 - Guardas locais antes do PR: `node --test scripts/ci/*.unit.mjs` e
   `node scripts/ci/check-claude-md-integrity.mjs` (vigia `AGENTS.md` + `docs/agentes/`).
-- Antes de qualquer tarefa: `docs/agentes/mapa-repo.md`. `ESTADO_ATUAL.md` + `docs/estado/` são a auditoria
-  do commit `14ef1b9` (16/08/2026) — contexto rico, **não** estado de hoje.
+- Antes de qualquer tarefa: `git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md`
+  (estado real regerado a cada 10 min pelo `contexto.yml`: `codigo/` do código, `supabase/` do banco oficial,
+  `regras/` das regras de negócio — detalhe em `docs/agentes/contexto-ia.md`) e `docs/agentes/mapa-repo.md`.
+  `ESTADO_ATUAL.md` + `docs/estado/` são a auditoria do commit `14ef1b9` (16/08/2026) — contexto rico,
+  **não** estado de hoje.
 - Automação em `scripts/<nome>/` com `README.md` (leia antes de alterar); nunca em `supabase/` nem `src/`.
 
 ## Grafo de código (graphify)
