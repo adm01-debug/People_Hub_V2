@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Grafo de codigo (graphify): ~dezenas de MB, gerado por clone
+graphify-out/
+# Gerados por `graphify hook install` com o caminho do Python da maquina
+.husky/post-commit
+.husky/post-checkout

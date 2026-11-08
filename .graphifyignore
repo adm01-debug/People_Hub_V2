@@ -1,0 +1,17 @@
+# .graphifyignore — People Hub V2 (RH360)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*-report.json
+node_modules/
+dist/
+coverage/
+reports/
+graphify-out/graph.json
+graphify-out/graph.html
+
+# Auditoria de estado: ~13 mil linhas de prosa que poluem a busca do grafo.
+ESTADO_ATUAL.md
+docs/estado/

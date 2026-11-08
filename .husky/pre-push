@@ -1,0 +1,5 @@
+#!/bin/sh
+# Pega localmente o wipe das instrucoes de agente (AGENTS.md + docs/agentes/) antes de sair da
+# maquina: sessoes paralelas ja apagaram instrucao de agente sem ninguem ver.
+set -e
+node scripts/ci/check-claude-md-integrity.mjs
