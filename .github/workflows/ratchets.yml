@@ -1,0 +1,72 @@
+# docs:
+#   gatilho: pull_request e push em main
+#   prova: nenhum erro NOVO de ESLint ou de tipo entrou; a divida legada fica congelada no baseline
+#   falha: o check fica vermelho listando arquivo, linha e regra de cada ocorrencia nova
+#   avisa: autor do PR, pelo check do GitHub
+# nao-e-bug:
+#   - baseline-folgado: baseline maior que o atual nao falha (pagar divida e sempre permitido); rode
+#     `node scripts/ci/<lint|typecheck>-ratchet.mjs --update-baseline` para registrar o novo piso
+#   - tsc-do-ci: o `bunx tsc --noEmit` do ci.yml e no-op neste repo (tsconfig.json raiz so tem
+#     `references`); o typecheck de verdade e o `tsc -b --force` deste workflow
+name: Ratchets (lint + typecheck)
+
+# Dois gates incrementais sobre a divida legada da main, medida no commit 0251655:
+#   ESLint   — 72 ocorrencias (35 erros + 37 avisos) em scripts/ci/eslint-baseline.json
+#   tsc -b   — 20 erros de tipo em scripts/ci/typecheck-baseline.json
+# O ratchet nao exige zerar nada: ele falha so quando aparece ocorrencia NOVA, ou quando uma
+# conhecida muda de severidade/regra. Reduzir e sempre aceito.
+#
+# Workflow separado de proposito: nao toca ci.yml, a11y.yml nem regressions.yml (a PR #15 mexe nos
+# tres) e nao precisa de script no package.json (10 PRs do Dependabot mexem nele).
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ratchets-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  ratchets:
+    name: Sem divida nova de lint ou de tipo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      # npm, nao bun: o `a11y.yml` e o `regressions.yml` tambem usam `npm ci`, e o
+      # package-lock.json voltou a bater com o package.json na PR #33.
+      - name: Instalar dependencias
+        env:
+          HUSKY: '0'
+        run: npm ci --no-audit --no-fund
+
+      - name: Testar os proprios guards
+        run: node --test scripts/ci/*.unit.mjs scripts/lib/*.test.mjs
+
+      - name: Ratchet de ESLint
+        run: node scripts/ci/lint-ratchet.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Ratchet de typecheck (tsc -b --force)
+        if: ${{ !cancelled() }} # os dois resultados importam no mesmo run
+        run: node scripts/ci/typecheck-ratchet.mjs | tee -a "$GITHUB_STEP_SUMMARY"

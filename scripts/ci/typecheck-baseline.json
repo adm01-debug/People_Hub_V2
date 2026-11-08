@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 2,
+  "command": "tsc -b --force",
+  "issues": [
+    {
+      "file": "src/components/router/AppRouter.tsx",
+      "line": 19,
+      "column": 18,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: ReactNode; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & BrowserRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & BrowserRouterProps'.",
+      "contextHash": "93e979a438b924081ccb9ca08408c7b7f3c8a6a12a589980b59a35c89e8fb53c"
+    },
+    {
+      "file": "src/test/regressions/e2e-session-switch-notifications.test.tsx",
+      "line": 120,
+      "column": 21,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "0de992f9d8d60c1d9359e9be4241ab01df11486a5f466afb47b47795677acace"
+    },
+    {
+      "file": "src/test/regressions/high-contrast-bootstrap.test.tsx",
+      "line": 63,
+      "column": 48,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "5b911ca41c4943bdf6ed7c3c3ed3f40720252f86c4b42bfa1aff4b55f624896a"
+    },
+    {
+      "file": "src/test/regressions/mutations-announce.test.tsx",
+      "line": 93,
+      "column": 21,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "bb1f65c8010378251ebde2d52cac9bcdbbf2fc61b72fee41577951d447dd9026"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-corrupted-storage.test.tsx",
+      "line": 21,
+      "column": 25,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "913e41489c5d3a66287552799987308d199d0f5a67d8d18bc638e57d010526c6"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx",
+      "line": 22,
+      "column": 57,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "cbc1fac758434da98823b6a5790de7f65684a9ef202fb3625d4252892596b76a"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx",
+      "line": 23,
+      "column": 57,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "cbc1fac758434da98823b6a5790de7f65684a9ef202fb3625d4252892596b76a"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-custom-range-persistence.test.tsx",
+      "line": 39,
+      "column": 57,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "cbc1fac758434da98823b6a5790de7f65684a9ef202fb3625d4252892596b76a"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-custom-range-url-sync.test.tsx",
+      "line": 25,
+      "column": 57,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "cbc1fac758434da98823b6a5790de7f65684a9ef202fb3625d4252892596b76a"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-default-filters-not-in-url.test.tsx",
+      "line": 32,
+      "column": 57,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "cbc1fac758434da98823b6a5790de7f65684a9ef202fb3625d4252892596b76a"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-invalid-url-params.test.tsx",
+      "line": 24,
+      "column": 57,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "cbc1fac758434da98823b6a5790de7f65684a9ef202fb3625d4252892596b76a"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-search-and-unread-combined.test.tsx",
+      "line": 78,
+      "column": 60,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "a47ac94bbc9d9e180124925ebdeb843ee731b97e981a194db1ed3d861beb7935"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-search-and-unread-persisted.test.tsx",
+      "line": 39,
+      "column": 57,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "cbc1fac758434da98823b6a5790de7f65684a9ef202fb3625d4252892596b76a"
+    },
+    {
+      "file": "src/test/regressions/notificacoes-url-precedence.test.tsx",
+      "line": 21,
+      "column": 57,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; initialEntries: string[]; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "cbc1fac758434da98823b6a5790de7f65684a9ef202fb3625d4252892596b76a"
+    },
+    {
+      "file": "src/test/regressions/notifications-announce.test.tsx",
+      "line": 35,
+      "column": 21,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "c17f93ae995ddac60f5185d050d5c7ba476c74e71fc7cc75920a671994aa9716"
+    },
+    {
+      "file": "src/test/regressions/notifications-bell-unread-and-announce.test.tsx",
+      "line": 83,
+      "column": 19,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "0e025641fc71e358db70771934b669fcc2e267eb5c46916a5868f5b2649237fc"
+    },
+    {
+      "file": "src/test/regressions/pdi-mutations-error-announce.test.tsx",
+      "line": 80,
+      "column": 21,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "bb1f65c8010378251ebde2d52cac9bcdbbf2fc61b72fee41577951d447dd9026"
+    },
+    {
+      "file": "src/test/regressions/pdi-update-plan-status-announce.test.tsx",
+      "line": 68,
+      "column": 21,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "bb1f65c8010378251ebde2d52cac9bcdbbf2fc61b72fee41577951d447dd9026"
+    },
+    {
+      "file": "src/test/utils/authSessionSwitch.tsx",
+      "line": 114,
+      "column": 21,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: Element; future: { readonly v7_startTransition: true; readonly v7_relativeSplatPath: true; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "0de992f9d8d60c1d9359e9be4241ab01df11486a5f466afb47b47795677acace"
+    },
+    {
+      "file": "src/test/utils/testRouter.tsx",
+      "line": 32,
+      "column": 7,
+      "severity": "error",
+      "code": "TS2322",
+      "message": "Type '{ children: ReactNode; basename?: string | undefined; initialIndex?: number | undefined; useTransitions?: boolean | undefined; initialEntries: InitialEntry[]; future: { ...; }; }' is not assignable to type 'IntrinsicAttributes & MemoryRouterProps'. Property 'future' does not exist on type 'IntrinsicAttributes & MemoryRouterProps'.",
+      "contextHash": "94b02c09d76028d4c51b22e8fff56de362c81a02a2c98c52bd19aca6ea927fca"
+    }
+  ]
+}
