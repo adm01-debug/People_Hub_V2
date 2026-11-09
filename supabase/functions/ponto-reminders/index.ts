@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
       .eq("status", "approved")
       .lte("start_date", dateISO)
       .gte("end_date", dateISO);
-    const absentUsers = new Set((absences ?? []).map((a: any) => a.user_id));
+    const absentUsers = new Set((absences ?? []).map((a) => a.user_id));
 
     // Feriados nacionais/pessoais hoje
     const { data: holidays } = await supabase
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
       .in("user_id", userIds)
       .eq("type", "system")
       .gte("created_at", dayStart.toISOString());
-    const sentSet = new Set((sentToday ?? []).map((n: any) => `${n.user_id}|${n.title}`));
+    const sentSet = new Set((sentToday ?? []).map((n) => `${n.user_id}|${n.title}`));
 
     // Agrupar entradas por usuário
     const entriesByUser = new Map<string, TimeEntry[]>();

@@ -1,4 +1,5 @@
 import * as React from "react";
+// eslint-disable-next-line no-restricted-imports -- só usa ResponsiveContainer/Tooltip/Legend/LegendProps deste namespace; nunca CartesianGrid/PolarGrid.
 import * as RechartsPrimitive from "recharts";
 
 import { cn } from "@/lib/utils";

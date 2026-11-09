@@ -43,7 +43,7 @@ function makeFakeChannel(name: string): FakeChannel {
 function flatten(spy: ReturnType<typeof vi.spyOn>): string {
   return spy.mock.calls
     .flat()
-    .map((c: any) => (typeof c === "string" ? c : String(c)))
+    .map((c: unknown) => (typeof c === "string" ? c : String(c)))
     .join("\n");
 }
 

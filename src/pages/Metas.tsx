@@ -63,8 +63,8 @@ export function Metas() {
 
       downloadCsv(`objetivos_okrs_${new Date().toISOString().slice(0, 10)}.csv`, csvContent);
       toast.success("Exportação concluída!");
-    } catch (e: any) {
-      toast.error("Erro ao exportar: " + e.message);
+    } catch (e) {
+      toast.error("Erro ao exportar: " + (e instanceof Error ? e.message : "erro desconhecido"));
     } finally {
       setExporting(false);
     }

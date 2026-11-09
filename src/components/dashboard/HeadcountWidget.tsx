@@ -9,8 +9,8 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  CartesianGrid,
 } from "recharts";
+import { CartesianGrid } from "@/components/charts/recharts-fixes";
 
 /**
  * Widget de headcount por departamento — consome a view agregada
