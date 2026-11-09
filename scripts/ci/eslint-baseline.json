@@ -41,36 +41,12 @@
       "sha256": "7df7dc2d66211d9f9a236e76bfe4642fcbc5b6407b23ccc99ff0468a9dcf4261"
     },
     {
-      "path": "src/components/clima/CommentsTab.tsx",
-      "sha256": "22181ce817683fcc3c897e8730a1ca6d273bddea807a8c8ae86d6e7d1ad0c860"
-    },
-    {
-      "path": "src/components/configuracoes/ProfileTab.tsx",
-      "sha256": "3c7fd4c175e7e51de41f78a5bc5dacbda7f021c765e627ccec106e5aaf780c3b"
-    },
-    {
-      "path": "src/components/configuracoes/SecurityTab.tsx",
-      "sha256": "d4b9902abf9f11688f6dd2507be76c09b430ddade60c1dfdc4090a16cb078f8f"
-    },
-    {
-      "path": "src/components/dashboard/HeadcountWidget.tsx",
-      "sha256": "e32ee3d1a1dfdae1a681d4ae4100a74f3547cc7e534e5155a173e8bac5e7f779"
-    },
-    {
       "path": "src/components/evaluation/CycleConfigFields.tsx",
       "sha256": "350c583eaa1412b6847c30a2dfb6cf7be4a1278cd9a9cbceff177f17f94b39bc"
     },
     {
       "path": "src/components/evaluation/EvaluationForm.tsx",
-      "sha256": "ae3f63a0177204dee1367704fd691c2bcf7b5cb11e5c50730416c418ab4b5bed"
-    },
-    {
-      "path": "src/components/evaluation/GenerateEvaluationsDialog.tsx",
-      "sha256": "64a961617a07b91aa61efee7f3b567e3bc8115774a8ad4ce0f5de273fc007b15"
-    },
-    {
-      "path": "src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx",
-      "sha256": "d1f4ed0825f8723fddaca4d08f3b4963b11174e1b7f9f489c30db5ee55d9cc7e"
+      "sha256": "653ed2847770d3fc5c73add41afd9f231ee7addddce157e67ac0df187fc3a234"
     },
     {
       "path": "src/components/layout/global-search/QuickCommandsList.tsx",
@@ -101,14 +77,6 @@
       "sha256": "ea47065ce446ab1955ebefbbec714b465c321572f518d679ede6968b9f998975"
     },
     {
-      "path": "src/components/ui/chart.tsx",
-      "sha256": "a759d32aa240fa6e929f204b04252e45d6ae458558eebd37dccf4ae9e05ab5e2"
-    },
-    {
-      "path": "src/components/ui/command.tsx",
-      "sha256": "2b640fee593528d494ca19b2888db68a396a96950ea0bb6f1b50536e26e26019"
-    },
-    {
       "path": "src/components/ui/form.tsx",
       "sha256": "7f6f3b157f0c08880937ae41d5e61647703c7163c3d8444656de711fb0576faf"
     },
@@ -123,10 +91,6 @@
     {
       "path": "src/components/ui/sonner.tsx",
       "sha256": "39db0f3ae28e391dd1bc2c22f08dba062a37c3788b8edb726a12e93d0d265599"
-    },
-    {
-      "path": "src/components/ui/textarea.tsx",
-      "sha256": "2f5b24d28dc5c41817ca69653a396adcb2fe495200f8184777d086a62fc70461"
     },
     {
       "path": "src/components/ui/toggle.tsx",
@@ -157,56 +121,12 @@
       "sha256": "fd3801f16dc4ed0a094c0bf91629b811f432e5f7fff9ad75f4a36ea40e751402"
     },
     {
-      "path": "src/pages/AdminIntegracoes.tsx",
-      "sha256": "09d180877cb529c8014463d93c3fd0460afca2da6ff4e1866a9f46b5ad9da5b9"
-    },
-    {
-      "path": "src/pages/AusenciasWorkflow.tsx",
-      "sha256": "964109d3466abebb37acc7b7c21cd36e66914a33f1f9a12e55efc66cd758a4e5"
-    },
-    {
-      "path": "src/pages/Metas.tsx",
-      "sha256": "9d32aaf696d5cd8fc727d287627036535f6270975bf21ce8bddefe69eb340a5a"
-    },
-    {
-      "path": "src/pages/PeopleAnalytics.tsx",
-      "sha256": "b3e4ce7c1d4428d08b6683875cb94d131f2e0e9f638bb3a9f06e9dba0398d595"
-    },
-    {
       "path": "src/pages/ponto/useGuardedPontoAction.ts",
       "sha256": "548253b4a03a0129e9324231aa9fd9566a09b5d61f1ec174436b38249378db2d"
     },
     {
       "path": "src/pages/ReportRunner.tsx",
       "sha256": "cc0828a158639af36d84bc8248ddfcd79db569a5f3832bf58d99c8ef5fcf0f43"
-    },
-    {
-      "path": "src/test/regressions/realtime-subscribed-logs.test.ts",
-      "sha256": "eae449dd15eac395bb09c2cf1ea22b1c8a6eb491f5550f2a61061166dd6ffb9a"
-    },
-    {
-      "path": "src/test/regressions/realtime-suppressed-warns.test.ts",
-      "sha256": "e9b0a2fbf87de19e36890ef48d4f7b9de7efffeaaa03bab5dc19b466c62c9041"
-    },
-    {
-      "path": "supabase/functions/analyze-sentiment/index.ts",
-      "sha256": "ec4fefbe8223b6253412ee97ddd2ef19001a528475f6439b5f693e287eec95e7"
-    },
-    {
-      "path": "supabase/functions/notify-sensitive-action-bursts/index.ts",
-      "sha256": "37e4637831b7f19f5a78a9d1b2328ec1e88157de9090e1adfeb65303488f9c05"
-    },
-    {
-      "path": "supabase/functions/notify-training-deadlines/index.ts",
-      "sha256": "e2d57b249ec4139796e6ff6df5a7a03a4a65947d5c77ba1274875044526e832d"
-    },
-    {
-      "path": "supabase/functions/ponto-reminders/index.ts",
-      "sha256": "7f83afe7397a9def0c39161c950f7dba8d6e8dcaedd469f7422b269eb0f6043c"
-    },
-    {
-      "path": "tailwind.config.ts",
-      "sha256": "9230fb5c24dee403e105ce9c1bb1f653c9afe87b70a57079dc329aabcfb21adb"
     }
   ],
   "issues": [
@@ -365,90 +285,6 @@
       "contextHash": "cee875b7f44a6212c90a146f46437b5fd4e7bce0fdec8cfd12c30e494655132e"
     },
     {
-      "file": "src/components/clima/CommentsTab.tsx",
-      "line": 80,
-      "column": 21,
-      "endLine": 80,
-      "endColumn": 24,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
-      "contextHash": "d6be9f904b16466443c9f3128e4e2d646a97a081470a4330a97870f59b232d37"
-    },
-    {
-      "file": "src/components/configuracoes/ProfileTab.tsx",
-      "line": 54,
-      "column": 21,
-      "endLine": 54,
-      "endColumn": 24,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
-      "contextHash": "17177fb3a7e6697e33f0adb15a874315b3ede542dca8dea938d2a8507c778680"
-    },
-    {
-      "file": "src/components/configuracoes/ProfileTab.tsx",
-      "line": 78,
-      "column": 21,
-      "endLine": 78,
-      "endColumn": 24,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
-      "contextHash": "681e113c49d7b06fb1ee4b9e7b3e3dcdffab9f95bd99b904ed65a3774616e1ad"
-    },
-    {
-      "file": "src/components/configuracoes/SecurityTab.tsx",
-      "line": 23,
-      "column": 21,
-      "endLine": 23,
-      "endColumn": 24,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
-      "contextHash": "7a4094c6e64370d4d866ced146d5a02a80221657c783651dea08adfd0ee67c95"
-    },
-    {
-      "file": "src/components/configuracoes/SecurityTab.tsx",
-      "line": 41,
-      "column": 21,
-      "endLine": 41,
-      "endColumn": 24,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
-      "contextHash": "1ed03967abd39c9d4585acbbd4cb34b6b38923b492df8ecf3e87373a5e2d3ef6"
-    },
-    {
-      "file": "src/components/dashboard/HeadcountWidget.tsx",
-      "line": 12,
-      "column": 3,
-      "endLine": 12,
-      "endColumn": 16,
-      "severity": 2,
-      "ruleId": "no-restricted-imports",
-      "messageId": "importNameWithCustomMessage",
-      "message": "'CartesianGrid' import from 'recharts' is restricted. Import CartesianGrid/PolarGrid from '@/components/charts/recharts-fixes' instead — the wrappers silence the React 'Function components cannot be given refs' warning. Axes (XAxis/YAxis/PolarAngleAxis/PolarRadiusAxis) must still be imported directly from 'recharts'.",
-      "spanHash": "771c882fc98b47419e62e86d80e9ccc6a08407f3b30076a5c97bedf239f266f0",
-      "lineHash": "89cd224a679250d33d1dc95a6521f06bdccde20475407f2af0a83235b430b049",
-      "contextHash": "08f80edf3e71e5a57e22b4596a452f4fe84e759e0cffd6296f82a9bc7067befd"
-    },
-    {
       "file": "src/components/evaluation/CycleConfigFields.tsx",
       "line": 28,
       "column": 17,
@@ -475,76 +311,6 @@
       "spanHash": "dc44632c3e574a6b79e78ed7f5af446204ce01fca5dfd8a0851d2904dfc65ac1",
       "lineHash": "03464567863fe88686e2e462ceea5403062fd808e57051324fe3ee179f9fafe5",
       "contextHash": "c08ab1d1363cc72c4b11dbdea995a4c1b011acb0c4dabf29f9ac5457b945c2c5"
-    },
-    {
-      "file": "src/components/evaluation/EvaluationForm.tsx",
-      "line": 33,
-      "column": 67,
-      "endLine": 33,
-      "endColumn": 70,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "6cc5ad518010cd7db303f05a10016c8a8c3ddb16872bb63bcf0dc88f2c09ca4e",
-      "contextHash": "f75798a895489dd5db8d08d96e70d6869d9cf09a4e8d865a3ad906972c0600c4"
-    },
-    {
-      "file": "src/components/evaluation/GenerateEvaluationsDialog.tsx",
-      "line": 30,
-      "column": 29,
-      "endLine": 30,
-      "endColumn": 32,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "8b0556429564ad7fee8697a50cd474bc3fabe910b9318df5c49ef6a2925f0b4e",
-      "contextHash": "a755facb1bca9f61d271bf3b544fa3c072b1b92ba2ca7e09a110675e255d3f7b"
-    },
-    {
-      "file": "src/components/evaluation/GenerateEvaluationsDialog.tsx",
-      "line": 30,
-      "column": 47,
-      "endLine": 30,
-      "endColumn": 50,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "8b0556429564ad7fee8697a50cd474bc3fabe910b9318df5c49ef6a2925f0b4e",
-      "contextHash": "a755facb1bca9f61d271bf3b544fa3c072b1b92ba2ca7e09a110675e255d3f7b"
-    },
-    {
-      "file": "src/components/evaluation/GenerateEvaluationsDialog.tsx",
-      "line": 99,
-      "column": 24,
-      "endLine": 99,
-      "endColumn": 27,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "88c72859c2648866c9201d2ceb0193017e524c23f6d7805e847bbe97eee33aa1",
-      "contextHash": "7a550dc93878a51bf982c03207fc70cb3663cb21a66a7950832309adb6ea1229"
-    },
-    {
-      "file": "src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx",
-      "line": 13,
-      "column": 15,
-      "endLine": 13,
-      "endColumn": 18,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "662f6e2d71bf75aee5405624661175964d1e8e4d8c8f5e5ced2d00cc4b9ec30a",
-      "contextHash": "1255a8c7b2f435030ed97841fb4ed29e12820d754a7b1796c1b32263cd0724f2"
     },
     {
       "file": "src/components/layout/global-search/QuickCommandsList.tsx",
@@ -645,34 +411,6 @@
       "contextHash": "00fc313a1d56b78977acb695202b3be3ac97c54ccc0d8086e80def170cbacc50"
     },
     {
-      "file": "src/components/ui/chart.tsx",
-      "line": 2,
-      "column": 8,
-      "endLine": 2,
-      "endColumn": 30,
-      "severity": 2,
-      "ruleId": "no-restricted-imports",
-      "messageId": "everythingWithCustomMessage",
-      "message": "* import is invalid because 'CartesianGrid,PolarGrid' from 'recharts' is restricted. Import CartesianGrid/PolarGrid from '@/components/charts/recharts-fixes' instead — the wrappers silence the React 'Function components cannot be given refs' warning. Axes (XAxis/YAxis/PolarAngleAxis/PolarRadiusAxis) must still be imported directly from 'recharts'.",
-      "spanHash": "43ad6f26cb5ce6c51641c450ba6079d162789faedf18f92bd6b1061ed940bfda",
-      "lineHash": "100e67afaf4d90edc94760d8a9aa65901e3c9589973f1d751fe17bc8f6d7914a",
-      "contextHash": "8111a0e5bb5a8d463ab083c43c168e77889b81773db85ad6c158a045e57f9f3c"
-    },
-    {
-      "file": "src/components/ui/command.tsx",
-      "line": 24,
-      "column": 11,
-      "endLine": 24,
-      "endColumn": 29,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-empty-object-type",
-      "messageId": "noEmptyInterfaceWithSuper",
-      "message": "An interface declaring no members is equivalent to its supertype.",
-      "spanHash": "e46548a216df909c1a333bc2cb9c7b44631882f7a2dc550d14bd337c5f1c3da8",
-      "lineHash": "132c67484863b5ee4f93be968f7643640775c9f053b234351542c50b89e85317",
-      "contextHash": "13d7566b89a3282a1cf3734de3008c39cec9d50f3dc49a2ae55f0c5e0ca39f89"
-    },
-    {
       "file": "src/components/ui/form.tsx",
       "line": 129,
       "column": 10,
@@ -727,20 +465,6 @@
       "spanHash": "a60ec1cf58f49cd2fab6d9e760ff1365f6a25dca50c09e9cfc553ce737a2af60",
       "lineHash": "ca406597cecc31d9dee264a79fac5e7e9907bda4428d20cd8c516766630033f8",
       "contextHash": "f0e3024d03f5db2fc7e3d43c78789fb734e49432bc75464b02c0010dc54d0503"
-    },
-    {
-      "file": "src/components/ui/textarea.tsx",
-      "line": 5,
-      "column": 18,
-      "endLine": 5,
-      "endColumn": 31,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-empty-object-type",
-      "messageId": "noEmptyInterfaceWithSuper",
-      "message": "An interface declaring no members is equivalent to its supertype.",
-      "spanHash": "ba412bf529f12b908960fc9402c7d38db556a3972fa69b64c3edf1542786b924",
-      "lineHash": "06708b9335218f9e0b707edbe609da5d1fd380f48bbcccc78c4ac3fcb760684b",
-      "contextHash": "47eca4e4c2015e940a0a3c4c2af06e368f5d5ba9d7ebf3664e4b151c06895ff7"
     },
     {
       "file": "src/components/ui/toggle.tsx",
@@ -883,160 +607,6 @@
       "contextHash": "e81de1dad370d18d845a4daaec2d99219f11612695217a66ecfef00dbb23c576"
     },
     {
-      "file": "src/pages/AdminIntegracoes.tsx",
-      "line": 207,
-      "column": 18,
-      "endLine": 207,
-      "endColumn": 21,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "11562066c9235cf787f6dcd5a3751ef46d04bb6fd48c18ba09096c3420a71a75",
-      "contextHash": "6ad27c3c7af79c8c78aeaab2ac5cc4b18816491e3769c644fecf97f7aa141014"
-    },
-    {
-      "file": "src/pages/AdminIntegracoes.tsx",
-      "line": 232,
-      "column": 29,
-      "endLine": 232,
-      "endColumn": 32,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "2f651e67490bd963bc0c8bdb55c12899490ccf01fc577433f825d86a6f5f00f5",
-      "contextHash": "d9daf5db1abcf4e0539cbd3448bd8fcfba7b8a9c4c9748ed49fa7137dfa412fb"
-    },
-    {
-      "file": "src/pages/AdminIntegracoes.tsx",
-      "line": 273,
-      "column": 35,
-      "endLine": 273,
-      "endColumn": 38,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "962f0b50a7c08cc593a200e4b64fe0b4cb0ade51a6abf95ff0bc42e0802cd1a5",
-      "contextHash": "3f025ff2b698ced9ab42b2851df415e958a0965c9d561306d774c1cf0c206893"
-    },
-    {
-      "file": "src/pages/AdminIntegracoes.tsx",
-      "line": 360,
-      "column": 18,
-      "endLine": 360,
-      "endColumn": 21,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "11562066c9235cf787f6dcd5a3751ef46d04bb6fd48c18ba09096c3420a71a75",
-      "contextHash": "6ad27c3c7af79c8c78aeaab2ac5cc4b18816491e3769c644fecf97f7aa141014"
-    },
-    {
-      "file": "src/pages/AdminIntegracoes.tsx",
-      "line": 384,
-      "column": 27,
-      "endLine": 384,
-      "endColumn": 30,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "53f6f848b444d6baa1316fc7031cc852f2cd9b78c01fed4b16d90d12e11768f0",
-      "contextHash": "838fb8b86b726f3fd2fba268267c583f5d32b200e80c3ac7713abed91f7467c4"
-    },
-    {
-      "file": "src/pages/AdminIntegracoes.tsx",
-      "line": 48,
-      "column": 18,
-      "endLine": 48,
-      "endColumn": 21,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "11562066c9235cf787f6dcd5a3751ef46d04bb6fd48c18ba09096c3420a71a75",
-      "contextHash": "6ad27c3c7af79c8c78aeaab2ac5cc4b18816491e3769c644fecf97f7aa141014"
-    },
-    {
-      "file": "src/pages/AdminIntegracoes.tsx",
-      "line": 63,
-      "column": 18,
-      "endLine": 63,
-      "endColumn": 21,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "11562066c9235cf787f6dcd5a3751ef46d04bb6fd48c18ba09096c3420a71a75",
-      "contextHash": "6ad27c3c7af79c8c78aeaab2ac5cc4b18816491e3769c644fecf97f7aa141014"
-    },
-    {
-      "file": "src/pages/AdminIntegracoes.tsx",
-      "line": 81,
-      "column": 29,
-      "endLine": 81,
-      "endColumn": 32,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "778b83c634719242144641e5e948580e68ce3b36780137e3963f26b0bfc07a0d",
-      "contextHash": "73256a3f2d2d0445d02d479a3418f3582fa5afc646b928ee795050beaed4f562"
-    },
-    {
-      "file": "src/pages/AusenciasWorkflow.tsx",
-      "line": 129,
-      "column": 32,
-      "endLine": 129,
-      "endColumn": 35,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "c9216a348d9791fded2f8040414c7fb76998659a4ebc81fd971e1f37fbbf208b",
-      "contextHash": "aa5bda7c0b573fc68ea995dfe55e4a24a212e998a4a88b78eb70c2bd4d820201"
-    },
-    {
-      "file": "src/pages/Metas.tsx",
-      "line": 66,
-      "column": 17,
-      "endLine": 66,
-      "endColumn": 20,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "3869298a4657284d7b05d6f4173ed60b4ada61afbce01ea292d93a2b0508b064",
-      "contextHash": "30fe9030f5043f0861d90f4277c54596cd50f18fedb27c2e85b190811531c067"
-    },
-    {
-      "file": "src/pages/PeopleAnalytics.tsx",
-      "line": 15,
-      "column": 3,
-      "endLine": 15,
-      "endColumn": 16,
-      "severity": 2,
-      "ruleId": "no-restricted-imports",
-      "messageId": "importNameWithCustomMessage",
-      "message": "'CartesianGrid' import from 'recharts' is restricted. Import CartesianGrid/PolarGrid from '@/components/charts/recharts-fixes' instead — the wrappers silence the React 'Function components cannot be given refs' warning. Axes (XAxis/YAxis/PolarAngleAxis/PolarRadiusAxis) must still be imported directly from 'recharts'.",
-      "spanHash": "771c882fc98b47419e62e86d80e9ccc6a08407f3b30076a5c97bedf239f266f0",
-      "lineHash": "89cd224a679250d33d1dc95a6521f06bdccde20475407f2af0a83235b430b049",
-      "contextHash": "99881f3f2d23fb27898a4759dec4faca9fd569868bcf0ba2c8352a8a2accd821"
-    },
-    {
       "file": "src/pages/ponto/useGuardedPontoAction.ts",
       "line": 40,
       "column": 9,
@@ -1077,146 +647,6 @@
       "spanHash": "56f6e406de5f916ec5ffe2a33780e28f2d77857f31ba847c0615f57b5cfe4dfd",
       "lineHash": "1c23e0d6526a54787a21144db1327f9225ea9284eb8cc20061a70a46a1301787",
       "contextHash": "1387c2696bec3ea96e9a41c4920bcc116057753b4ace921406c7a7a34b7c9ca2"
-    },
-    {
-      "file": "src/test/regressions/realtime-subscribed-logs.test.ts",
-      "line": 46,
-      "column": 14,
-      "endLine": 46,
-      "endColumn": 17,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "e983d2d704a944b3322e61373854fde93f73aafa7dd4500a6442e3c6e6650985",
-      "contextHash": "87b70e5777bd8aea720a4b22a82cda40ac5376c47cf11d8e4468b29a0027c4ba"
-    },
-    {
-      "file": "src/test/regressions/realtime-suppressed-warns.test.ts",
-      "line": 34,
-      "column": 33,
-      "endLine": 34,
-      "endColumn": 36,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "1f494782e4a99d81f52172c266cba2f611a2d3a3d0c2993a2c1a059f0785d85a",
-      "contextHash": "cc1f1b0638e686aaf670cbd4505fbf700bf772c63da7764f0f95024836ab2be1"
-    },
-    {
-      "file": "supabase/functions/analyze-sentiment/index.ts",
-      "line": 50,
-      "column": 26,
-      "endLine": 50,
-      "endColumn": 29,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "9241cf08ea7d6fe697d30922562c44e3f23c68d581fd35c5007342c92625afb1",
-      "contextHash": "2fc85f7d7aa2fc02366b04dd045ea1fad5cdc16e5f0c9c67e9b9fb0624c2fac6"
-    },
-    {
-      "file": "supabase/functions/analyze-sentiment/index.ts",
-      "line": 51,
-      "column": 28,
-      "endLine": 51,
-      "endColumn": 31,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "715646242c8b4da97bc5742c7222b0c067df2a313d69a3d31ae568ef679c25f8",
-      "contextHash": "d7b053dc21a922dba10e709845120fc26f5c693e35694c064f26b48d96ad6648"
-    },
-    {
-      "file": "supabase/functions/notify-sensitive-action-bursts/index.ts",
-      "line": 56,
-      "column": 7,
-      "endLine": 56,
-      "endColumn": 17,
-      "severity": 2,
-      "ruleId": "prefer-const",
-      "messageId": "useConst",
-      "message": "'okBySecret' is never reassigned. Use 'const' instead.",
-      "spanHash": "104ac3cd6a11ff08972dcbcd593d6f134d56be4578bc2560643a36a714e07789",
-      "lineHash": "4e5419e2788dfc7a04040d216470793cfbd2bdddf8ce15351c2506d77cd956d8",
-      "contextHash": "e7e62cd6c155d5f6fbf2b0934601d8d2080125eed9f71b4851f1c085048388a9"
-    },
-    {
-      "file": "supabase/functions/notify-training-deadlines/index.ts",
-      "line": 278,
-      "column": 36,
-      "endLine": 278,
-      "endColumn": 39,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "d36c4d262408101828f795b84a8d3aad33298008ffd1dbd121d96f39a4191420",
-      "contextHash": "e9c5906a3d73e26f754d5e102c51da0f1717af512c07966aaf5624a6b78b6720"
-    },
-    {
-      "file": "supabase/functions/notify-training-deadlines/index.ts",
-      "line": 278,
-      "column": 69,
-      "endLine": 278,
-      "endColumn": 72,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "d36c4d262408101828f795b84a8d3aad33298008ffd1dbd121d96f39a4191420",
-      "contextHash": "e9c5906a3d73e26f754d5e102c51da0f1717af512c07966aaf5624a6b78b6720"
-    },
-    {
-      "file": "supabase/functions/ponto-reminders/index.ts",
-      "line": 123,
-      "column": 55,
-      "endLine": 123,
-      "endColumn": 58,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "f16d76d07f9264a8df9e5014960a2363c780753b03fac9b6d16141e4a93e202d",
-      "contextHash": "db956fd4fa190ce393134419dacb41e61cac5e42dbcab1b2e1da7fa494ce166d"
-    },
-    {
-      "file": "supabase/functions/ponto-reminders/index.ts",
-      "line": 97,
-      "column": 58,
-      "endLine": 97,
-      "endColumn": 61,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-explicit-any",
-      "messageId": "unexpectedAny",
-      "message": "Unexpected any. Specify a different type.",
-      "spanHash": "d6a7cd2a7371b1a15d543196979ff74fdb027023ebf187d5d329be11055c77fd",
-      "lineHash": "96a3c518e83ff740f441595f0c43f78e0fa15327d61ea36ab0da8c53f2b1eb51",
-      "contextHash": "1fab8700581f255ff20b2d77542ab4016454bfc9de8589316b3d682a7f2f8f8a"
-    },
-    {
-      "file": "tailwind.config.ts",
-      "line": 146,
-      "column": 13,
-      "endLine": 146,
-      "endColumn": 43,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-require-imports",
-      "messageId": "noRequireImports",
-      "message": "A `require()` style import is forbidden.",
-      "spanHash": "290c6d6331892851796afe8e0bb146cd7bfc69d6bcadd90dabac6637578341aa",
-      "lineHash": "ad2cf92e670ae291fcebc8e5eba416d4bec7023e47979eca755ee1ee4a2c218b",
-      "contextHash": "9e17e7bfc4b49569a3005aefb1bfc0644199d3c6d3abe81a85e963d46de59312"
     }
   ]
 }
