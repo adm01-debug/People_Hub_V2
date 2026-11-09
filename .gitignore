@@ -37,3 +37,6 @@ docs/contexto/regras/*
 
 # bytecode do Python dos scripts de automacao
 __pycache__/
+
+# Worktrees isolados de subagentes (ferramenta Agent, isolation: "worktree") — estado local da sessão
+.claude/worktrees/
