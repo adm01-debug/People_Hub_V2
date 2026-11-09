@@ -53,11 +53,12 @@ Consequências práticas, porque nada disso é imposto pela plataforma:
   `package-lock.json`. **Não mexa nesses dois arquivos** sem combinar com o dono; #20 e #23 já estão
   `CONFLICTING`.
 
-## Workflows (3 arquivos em `.github/workflows/`)
+## Workflows (4 arquivos em `.github/workflows/`)
 
 | Workflow | Gatilho | O que roda | Pegadinha |
 |---|---|---|---|
 | `ci.yml` (`CI`) | push/PR em `main` e `master` | `bun install` → `bun run lint` → `bunx tsc --noEmit` → `bun run test` | o `tsc --noEmit` roda no `tsconfig.json` raiz (`files: []` + `references`): **não checa `src/`**. Typecheck real = `tsc --noEmit -p tsconfig.app.json` |
+| `contexto.yml` | push em `main`, agendado (10 min), `workflow_dispatch` | publica estado gerado do repo na branch `contexto` (código/banco/regras) | adicionado pela PR #35 (depois desta auditoria original); detalhe em `docs/agentes/contexto-ia.md` — arquivo de outra sessão, não desta |
 | `a11y.yml` (`Accessibility Tests`) | push/PR em `main` | `npm ci` → `npx vitest run src/test/a11y` | usa **npm**, não bun: depende de `package-lock.json` |
 | `regressions.yml` (`Route + Smoke Regressions`) | push/PR em `main` + `workflow_dispatch` | matriz Node 18/20, `npm ci`, guard inline de `new Date(start_date\|end_date\|due_date)`, suíte `src/test/regressions` com cobertura, `scripts/protected-routes-report.mjs`, `scripts/stderr-warnings-report.mjs`, artifacts (só no Node 20) | o guard inline é `grep` em `src/` com lista de exclusão fixa; já deu **falso positivo em comentário** (`docs/estado/08`). Os passos seguintes não têm `if: always()` no gate inicial — um falso positivo impede a suíte de rodar |
 
