@@ -94,9 +94,10 @@
   {
    "arquivo": "src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx",
    "tipo": "unit",
-   "linhas": 143,
+   "linhas": 144,
    "testa": [
     "src/components/layout/GlobalSearch.tsx",
+    "src/hooks/useGlobalSearchIndex.ts",
     "src/hooks/useRecentSearches.ts"
    ],
    "casos": 5
@@ -1393,7 +1394,7 @@
   "src/hooks/useClimate.ts": 1,
   "src/hooks/useCompensationAlertsByUser.ts": 1,
   "src/hooks/useDndFallbackDetection.ts": 2,
-  "src/hooks/useGlobalSearchIndex.ts": 2,
+  "src/hooks/useGlobalSearchIndex.ts": 3,
   "src/hooks/useHighContrastShortcut.ts": 2,
   "src/hooks/useNotifications.ts": 7,
   "src/hooks/useObjectiveMutations.ts": 1,

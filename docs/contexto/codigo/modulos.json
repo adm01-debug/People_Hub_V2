@@ -386,6 +386,7 @@
    },
    "importado_por_outros_modulos": [
     "components/audit",
+    "components/dashboard",
     "components/ponto",
     "components/reports",
     "components/trainings",
@@ -670,6 +671,7 @@
     "pages/treinamentos"
    ],
    "depende_de_modulos": [
+    "components/charts",
     "components/pinned",
     "components/ui",
     "hooks",
@@ -690,7 +692,7 @@
    "modulo": "components/evaluation",
    "arquivos": 6,
    "testes": 0,
-   "linhas": 1015,
+   "linhas": 1022,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1807,7 +1809,7 @@
    "modulo": "components/ui",
    "arquivos": 53,
    "testes": 0,
-   "linhas": 4298,
+   "linhas": 4299,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

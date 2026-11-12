@@ -765,7 +765,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 18,
+   "usado_por": 20,
    "orfao": false
   },
   {
@@ -1234,7 +1234,7 @@
     "GenerateEvaluationsDialog"
    ],
    "export_default": null,
-   "linhas": 258,
+   "linhas": 265,
    "dominio": "components/evaluation",
    "hooks_locais": [
     "useCycleConfig"
@@ -3045,7 +3045,7 @@
     "ChartTooltipContent"
    ],
    "export_default": null,
-   "linhas": 304,
+   "linhas": 305,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [],

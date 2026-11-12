@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "livre",
   "exemplos": [
+   "fix(lint): elimina os 35 erros de eslint herdados da main",
+   "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)",
    "feat(contexto): publica estado real do repo na branch contexto a cada 10 min (#35)",
    "fix(deps): resincroniza package-lock.json com o package.json (#33)",
-   "chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)",
-   "Merge pull request #22 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-menubar-1.1.24",
-   "Merge pull request #19 from adm01-debug/dependabot/npm_and_yarn/react-router-dom-7.18.2"
+   "chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)"
   ]
  },
  "pr_template": null,

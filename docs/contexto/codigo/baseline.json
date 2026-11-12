@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0251655a173b0e6dc74eb92a3c29a0529d019167",
+  "commit": "d9886ff0acc6f942f714ce378fad2e7eb443b9a9",
   "branch": "main",
-  "data_commit": "2026-11-08T19:56:55-03:00",
+  "data_commit": "2026-11-08T22:16:04-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "d9886ff",
+    "data": "2026-11-08",
+    "assunto": "fix(lint): elimina os 35 erros de eslint herdados da main"
+   },
+   {
+    "sha": "304853e",
+    "data": "2026-11-08",
+    "assunto": "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)"
+   },
    {
     "sha": "0251655",
     "data": "2026-11-08",
@@ -121,34 +131,52 @@
     "sha": "52ab203",
     "data": "2026-08-16",
     "assunto": "docs(estado): auditoria de auditoria/ponto, negócio e lib/config"
-   },
-   {
-    "sha": "9a682b2",
-    "data": "2026-08-16",
-    "assunto": "docs(estado): auditoria de páginas e rotas"
-   },
-   {
-    "sha": "14ef1b9",
-    "data": "2026-08-16",
-    "assunto": "Merge pull request #16 from adm01-debug/dependabot/github_actions/actions/setup-node-7"
    }
   ],
-  "arquivos_mudados_7d": 54,
+  "arquivos_mudados_7d": 75,
   "pastas_mais_mudadas_30d": [
+   {
+    "pasta": ".gitignore",
+    "mudancas": 3
+   },
+   {
+    "pasta": "AGENTS.md",
+    "mudancas": 3
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 3
+   },
    {
     "pasta": ".agents/skills/people-hub-v2",
     "mudancas": 2
    },
    {
-    "pasta": ".gitignore",
+    "pasta": "docs/agentes/github-ci.md",
     "mudancas": 2
    },
    {
-    "pasta": "AGENTS.md",
+    "pasta": "docs/agentes/mapa-repo.md",
+    "mudancas": 2
+   },
+   {
+    "pasta": "docs/agentes/regras-dominio.md",
     "mudancas": 2
    },
    {
     "pasta": "docs/contexto/regras",
+    "mudancas": 2
+   },
+   {
+    "pasta": "src/components/configuracoes",
+    "mudancas": 2
+   },
+   {
+    "pasta": "src/components/evaluation",
+    "mudancas": 2
+   },
+   {
+    "pasta": "src/test/regressions",
     "mudancas": 2
    },
    {
@@ -166,37 +194,13 @@
    {
     "pasta": ".claude/identity.json",
     "mudancas": 1
-   },
-   {
-    "pasta": ".claude/settings.json",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".claude/skills/people-hub-v2",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".codex/AGENTS.md",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".codex/agents/docs-researcher.toml",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".codex/agents/explorer.toml",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".codex/agents/reviewer.toml",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".codex/config.toml",
-    "mudancas": 1
    }
   ],
   "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 4
+   },
    {
     "arquivo": "ESTADO_ATUAL.md",
     "mudancas": 4
@@ -206,19 +210,19 @@
     "mudancas": 4
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 3
-   },
-   {
     "arquivo": "package.json",
     "mudancas": 3
    },
    {
-    "arquivo": "supabase/config.toml",
+    "arquivo": "docs/agentes/github-ci.md",
     "mudancas": 2
    },
    {
-    "arquivo": "supabase/functions/migrate-helper/index.ts",
+    "arquivo": "docs/agentes/mapa-repo.md",
+    "mudancas": 2
+   },
+   {
+    "arquivo": "docs/agentes/regras-dominio.md",
     "mudancas": 2
    },
    {
@@ -278,37 +282,33 @@
     "mudancas": 1
    },
    {
-    "arquivo": "docs/agentes/github-ci.md",
-    "mudancas": 1
-   },
-   {
     "arquivo": "docs/agentes/lovable.md",
     "mudancas": 1
    },
    {
-    "arquivo": "docs/agentes/mapa-repo.md",
-    "mudancas": 1
-   },
-   {
-    "arquivo": "docs/agentes/regras-dominio.md",
-    "mudancas": 1
-   },
-   {
     "arquivo": "docs/agentes/vercel-deploy.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/contexto/regras/manual/README.md",
+    "mudancas": 1
+   },
+   {
+    "arquivo": "docs/contexto/regras/manual/TEMPLATE-regras-de-negocio.md",
     "mudancas": 1
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 3
+    "commits": 5
    }
   ]
  },
  "contagens": {
   "arquivos_total": 919,
   "arquivos_codigo": 673,
-  "linhas_codigo": 95341,
+  "linhas_codigo": 95351,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -364,7 +364,7 @@
   },
   "src/components": {
    "arquivos": 284,
-   "linhas": 33955
+   "linhas": 33964
   },
   "src/hooks": {
    "arquivos": 99,
@@ -400,7 +400,7 @@
   },
   "tailwind.config.ts": {
    "arquivos": 1,
-   "linhas": 148
+   "linhas": 149
   },
   "vite.config.ts": {
    "arquivos": 1,
@@ -514,7 +514,7 @@
   }
  ],
  "qualidade": {
-  "any": 47,
+  "any": 19,
   "console_log": 16,
   "ts_ignore": 0,
   "eslint_disable": 1,

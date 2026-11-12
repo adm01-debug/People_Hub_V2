@@ -595,6 +595,7 @@
    "src/components/ui/skeleton.tsx"
   ],
   "src/components/dashboard/HeadcountWidget.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/hooks/useHeadcount.ts"
@@ -2477,6 +2478,7 @@
    "src/hooks/useViewPreferences.ts"
   ],
   "src/pages/PeopleAnalytics.tsx": [
+   "src/components/charts/recharts-fixes.tsx",
    "src/components/layout/index.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",

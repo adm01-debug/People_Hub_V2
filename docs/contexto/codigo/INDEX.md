@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0251655a173b0e6dc74eb92a3c29a0529d019167` (2026-11-08T19:56:55-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d9886ff0acc6f942f714ce378fad2e7eb443b9a9` (2026-11-08T22:16:04-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 919 |
 | arquivos_codigo | 673 |
-| linhas_codigo | 95341 |
+| linhas_codigo | 95351 |
 | rotas | 34 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -206,18 +206,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:102
 
 ## Grafo de código (graphify)
-- 5211 nós · 14367 arestas · 418 comunidades · grafo do commit `0251655a`
-- comunidades maiores: lucide-react (177), react (149), snapshot.py (102), cn (100), react-router-dom (83), dates.ts (82), gerar.mjs (81), vitest (81), RateLimitHitsTab.tsx (78), useTrainings.ts (78), useAuth.tsx (77), generate.py (73)
+- 5212 nós · 14375 arestas · 415 comunidades · grafo do commit `d9886ff0`
+- comunidades maiores: utils.ts (111), lucide-react (109), snapshot.py (100), native-select.tsx (93), skeleton.tsx (82), PinnedShortcuts.tsx (82), react (82), gerar.mjs (81), react-router-dom (74), cn (72), MeuPerfil.tsx (72), vitest (71)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), .metadata() (scripts/supabase_snapshot/test_snapshot.py), formatLocalDateBR() (src/lib/dates.ts), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs), asArray() (src/lib/rpc.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
+- AGENTS.md (4)
 - ESTADO_ATUAL.md (4)
 - package-lock.json (4)
-- AGENTS.md (3)
 - package.json (3)
-- supabase/config.toml (2)
-- supabase/functions/migrate-helper/index.ts (2)
+- docs/agentes/github-ci.md (2)
+- docs/agentes/mapa-repo.md (2)
+- docs/agentes/regras-dominio.md (2)
 - .claude/ecc-tools.json (1)
 - .claude/homunculus/instincts/inherited/people-hub-v2-instincts.yaml (1)
 - .claude/hooks/session-start.sh (1)
@@ -226,7 +227,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .claude/skills/people-hub-v2/SKILL.md (1)
 - .github/workflows/contexto.yml (1)
 - .husky/commit-msg (1)
-- .husky/pre-push (1)
 
 ## Workflows
 - `a11y.yml` — Accessibility Tests (pull_request, push)
@@ -246,7 +246,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `prepare`: `husky`
 
 ## Documentos (raiz e docs/)
-- `AGENTS.md` — AGENTS.md — People Hub V2 (RH360) (129 linhas)
+- `AGENTS.md` — AGENTS.md — People Hub V2 (RH360) (131 linhas)
 - `CHANGELOG.md` — Changelog (70 linhas)
 - `CLAUDE.md` (2 linhas)
 - `ESTADO_ATUAL.md` — ESTADO ATUAL — RH360 (468 linhas)
@@ -263,6 +263,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-11-08 `d9886ff` fix(lint): elimina os 35 erros de eslint herdados da main
+- 2026-11-08 `304853e` docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)
 - 2026-11-08 `0251655` feat(contexto): publica estado real do repo na branch contexto a cada 10 min (#35)
 - 2026-11-08 `cf67584` fix(deps): resincroniza package-lock.json com o package.json (#33)
 - 2026-11-08 `e8b9bf5` chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)
@@ -276,8 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-08-19 `f69a0fc` chore(deps): bump @radix-ui/react-dialog from 1.1.15 to 1.1.23
 - 2026-08-18 `68f6ee2` Merge pull request #17 from adm01-debug/claude/system-status-roadmap-5plfjn
 - 2026-08-18 `04bdf3c` chore(hermes): adiciona .hermes.md (regras da casa Hermes)
-- 2026-08-18 `79950ec` chore(agents): adiciona AGENTS.md padrao (contexto multi-agente)
-- 2026-08-16 `08a1b78` docs(estado): verificação adversarial das afirmações sobre o banco
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

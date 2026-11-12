@@ -1533,7 +1533,7 @@
     "src/components/layout/global-search/ResultsSection.tsx",
     "src/components/layout/global-search/buildPinnableMap.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/useHeadcount.ts",
