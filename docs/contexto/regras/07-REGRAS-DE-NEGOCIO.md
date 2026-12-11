@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d9886ff0ac` · branch `main` · 2026-11-12 12:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03d8d49c69` · branch `main` · 2026-12-11 17:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1562,6 +1562,8 @@ _nenhum item encontrado_
 | Mensagem | Arquivo |
 |---|---|
 | ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
+| context.json contaminado: generate.py leu ${schema.types_file} como fonte de schema.  | `scripts/ci/types-drift.mjs` |
+| context.json sem a chave  | `scripts/ci/types-drift.mjs` |
 | O teste offline não permite consultas ao banco | `scripts/supabase_snapshot/test_snapshot.py` |
 | banco indisponível na fixture | `scripts/supabase_snapshot/test_snapshot.py` |
 | catálogo indisponível na fixture | `scripts/supabase_snapshot/test_snapshot.py` |

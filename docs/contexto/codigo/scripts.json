@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 12,
+ "total": 13,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -59,6 +59,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/types-drift.mjs",
+   "descricao": "* Guarda de drift entre o schema das migrations e `src/integrations/supabase/types.ts`.",
+   "linhas": 184,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "types-sync.yml"
+   ],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/graphify/setup.sh",
    "descricao": "Instala o graphify (grafo de conhecimento do código) e o configura neste clone. Uso: bash scripts/graphify/setup.sh   (Linux, macOS ou WSL; precisa de uv ou pipx)",
    "linhas": 43,
@@ -96,7 +107,8 @@
    "env": [],
    "npm_scripts": [],
    "workflows": [
-    "contexto.yml"
+    "contexto.yml",
+    "types-sync.yml"
    ],
    "orfao": false
   },

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d9886ff0acc6f942f714ce378fad2e7eb443b9a9",
+  "sha": "03d8d49c69b88ee1296775dd1d920bdde265e4ff",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-11-12 12:37 UTC",
-  "files_total": 925,
-  "code_files": 838,
-  "code_lines": 106810
+  "generated_at": "2026-12-11 17:02 UTC",
+  "files_total": 928,
+  "code_files": 840,
+  "code_lines": 107171
  },
  "version": "1.3.2",
- "facts_hash": "fc2349f491bc6902",
+ "facts_hash": "c5014d5f1af2de59",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -138,6 +138,16 @@
      "push",
      "workflow_dispatch"
     ]
+   },
+   {
+    "file": ".github/workflows/types-sync.yml",
+    "name": "types-sync",
+    "triggers": [
+     "pull_request",
+     "push",
+     "schedule",
+     "workflow_dispatch"
+    ]
    }
   ],
   "package_manager": "bun",
@@ -145,7 +155,7 @@
    ".tsx": 408,
    ".ts": 246,
    ".sql": 164,
-   ".mjs": 13,
+   ".mjs": 15,
    ".py": 5,
    ".js": 2
   },
@@ -23073,6 +23083,11 @@
     "kind": "GitHub Actions cron",
     "detail": "7-59/10 * * * *",
     "file": ".github/workflows/contexto.yml"
+   },
+   {
+    "kind": "GitHub Actions cron",
+    "detail": "49 5 * * 1",
+    "file": ".github/workflows/types-sync.yml"
    }
   ],
   "components_count": 290,
@@ -23846,8 +23861,8 @@
   },
   {
    "module": "scripts",
-   "files": 18,
-   "lines": 7820,
+   "files": 20,
+   "lines": 8181,
    "tables": [
     "a",
     "contacts",
@@ -23867,6 +23882,8 @@
    "exports": [
     "gerar.unit.mjs: AppRoutes, useContacts",
     "commit-msg-lint.mjs: TIPOS, SUBJECT_MIN_LENGTH, cabecalhoDaMensagem, validarMensagem, main",
+    "types-drift.mjs: extrairPublic, extrairBloco, lerTypes, lerContexto, comparar, relatorio",
+    "types-drift.unit.mjs: Database, Constants",
     "generate.py: is_app_code, log, read_text, redact, rel, is_archived_sql",
     "indice.py: git, parse_dt, read_manifest, producer_health, entry_file, main",
     "test_generate.py: CurrentSqlSourcesTests",
@@ -23927,6 +23944,8 @@
     "scripts/ci/contexto-indice.unit.mjs",
     "scripts/ci/regras-negocio.unit.mjs",
     "scripts/ci/supabase-snapshot.unit.mjs",
+    "scripts/ci/types-drift.mjs",
+    "scripts/ci/types-drift.unit.mjs",
     "scripts/regras_negocio/generate.py",
     "scripts/regras_negocio/indice.py",
     "scripts/regras_negocio/test_generate.py",
@@ -27841,6 +27860,14 @@
    {
     "file": "scripts/ai-context/cenarios.mjs",
     "msg": "${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)}"
+   },
+   {
+    "file": "scripts/ci/types-drift.mjs",
+    "msg": "context.json contaminado: generate.py leu ${schema.types_file} como fonte de schema. "
+   },
+   {
+    "file": "scripts/ci/types-drift.mjs",
+    "msg": "context.json sem a chave "
    },
    {
     "file": "scripts/supabase_snapshot/test_snapshot.py",
@@ -54421,6 +54448,31 @@
     "timeout: 25_000,"
    ]
   },
+  "scripts/ci/types-drift.mjs": {
+   "path": "scripts/ci/types-drift.mjs",
+   "lines": 184,
+   "exports": [
+    "function extrairPublic",
+    "function extrairBloco",
+    "function lerTypes",
+    "function lerContexto",
+    "function comparar",
+    "function relatorio"
+   ],
+   "errors": [
+    "context.json contaminado: generate.py leu ${schema.types_file} como fonte de schema. ",
+    "context.json sem a chave "
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/ci/types-drift.unit.mjs": {
+   "path": "scripts/ci/types-drift.unit.mjs",
+   "lines": 177,
+   "exports": [
+    "type Database",
+    "const Constants"
+   ]
+  },
   "scripts/regras_negocio/generate.py": {
    "path": "scripts/regras_negocio/generate.py",
    "lines": 2138,
@@ -69804,10 +69856,17 @@
   }
  },
  "git": {
-  "sha": "d9886ff0acc6f942f714ce378fad2e7eb443b9a9",
+  "sha": "03d8d49c69b88ee1296775dd1d920bdde265e4ff",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "03d8d49",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "Merge pull request #36 from adm01-debug/claude/feat-types-sync-261108-2250",
+    "files": []
+   },
    {
     "sha": "d9886ff",
     "date": "2026-11-08",
@@ -69848,6 +69907,30 @@
      "docs/agentes/github-ci.md",
      "docs/agentes/mapa-repo.md",
      "docs/agentes/regras-dominio.md"
+    ]
+   },
+   {
+    "sha": "c94cb71",
+    "date": "2026-11-08",
+    "author": "Claude",
+    "subject": "fix(types): tira a circularidade do guard e compara valor de enum e RPC",
+    "files": [
+     ".github/workflows/types-sync.yml",
+     "scripts/ci/types-drift.mjs",
+     "scripts/ci/types-drift.unit.mjs"
+    ]
+   },
+   {
+    "sha": "bcef29d",
+    "date": "2026-11-08",
+    "author": "Claude",
+    "subject": "feat(types): guard de drift entre migrations e types.ts com PR de sincronizacao",
+    "files": [
+     ".github/workflows/types-sync.yml",
+     "AGENTS.md",
+     "docs/agentes/banco.md",
+     "scripts/ci/types-drift.mjs",
+     "scripts/ci/types-drift.unit.mjs"
     ]
    },
    {
@@ -70127,33 +70210,12 @@
     "author": "adm01-debug",
     "subject": "Merge pull request #16 from adm01-debug/dependabot/github_actions/actions/setup-node-7",
     "files": []
-   },
-   {
-    "sha": "615b154",
-    "date": "2026-08-16",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #11 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-menubar-1.1.16",
-    "files": []
-   },
-   {
-    "sha": "137f810",
-    "date": "2026-08-16",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #7 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-dialog-1.1.15",
-    "files": []
-   },
-   {
-    "sha": "969cd61",
-    "date": "2026-08-16",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #4 from adm01-debug/dependabot/github_actions/oven-sh/setup-bun-2",
-    "files": []
    }
   ],
   "hot_files": [
    [
     "AGENTS.md",
-    4
+    5
    ],
    [
     "package-lock.json",
@@ -70181,6 +70243,22 @@
    ],
    [
     "docs/agentes/regras-dominio.md",
+    2
+   ],
+   [
+    ".github/workflows/types-sync.yml",
+    2
+   ],
+   [
+    "scripts/ci/types-drift.mjs",
+    2
+   ],
+   [
+    "scripts/ci/types-drift.unit.mjs",
+    2
+   ],
+   [
+    "docs/agentes/banco.md",
     2
    ],
    [
@@ -70213,22 +70291,6 @@
    ],
    [
     "src/components/ui/chart.tsx",
-    1
-   ],
-   [
-    "src/components/ui/command.tsx",
-    1
-   ],
-   [
-    "src/components/ui/textarea.tsx",
-    1
-   ],
-   [
-    "src/pages/AdminIntegracoes.tsx",
-    1
-   ],
-   [
-    "src/pages/AusenciasWorkflow.tsx",
     1
    ]
   ]

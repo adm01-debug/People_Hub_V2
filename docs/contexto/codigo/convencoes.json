@@ -23,14 +23,14 @@
   "testes": [
    "co-localizado (*.test) (76)",
    "co-localizado (__tests__) (41)",
-   "outro (17)"
+   "outro (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
+   "scripts/ci (3)",
    "scripts/regras_negocio (3)",
-   "scripts/ai-context (2)",
-   "scripts/ci (2)"
+   "scripts/ai-context (2)"
   ],
   "docs": [
    "docs (8)",
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "livre",
   "exemplos": [
+   "Merge pull request #36 from adm01-debug/claude/feat-types-sync-261108-2250",
    "fix(lint): elimina os 35 erros de eslint herdados da main",
    "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)",
-   "feat(contexto): publica estado real do repo na branch contexto a cada 10 min (#35)",
-   "fix(deps): resincroniza package-lock.json com o package.json (#33)",
-   "chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)"
+   "fix(types): tira a circularidade do guard e compara valor de enum e RPC",
+   "feat(types): guard de drift entre migrations e types.ts com PR de sincronizacao"
   ]
  },
  "pr_template": null,

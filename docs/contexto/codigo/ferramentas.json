@@ -6,9 +6,9 @@
    "TypeScript (654)",
    "SQL (164)",
    "Markdown (44)",
-   "JavaScript (15)",
+   "JavaScript (17)",
    "JSON (14)",
-   "YAML (6)",
+   "YAML (7)",
    "Python (5)",
    "Shell (4)"
   ],
@@ -218,6 +218,41 @@
     "actions/setup-node",
     "actions/upload-artifact"
    ]
+  },
+  {
+   "arquivo": ".github/workflows/types-sync.yml",
+   "nome": "types-sync",
+   "gatilhos": [
+    "pull_request",
+    "push",
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "49 5 * * 1"
+   ],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "drift",
+    "banco"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/ci/types-drift.mjs",
+    "scripts/regras_negocio/generate.py"
+   ],
+   "npm_scripts": [],
+   "secrets": [
+    "SUPABASE_DB_URL"
+   ],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node"
+   ]
   }
  ],
  "hooks_git": [
@@ -239,7 +274,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — People Hub V2 (RH360)",
-   "linhas": 131
+   "linhas": 133
   },
   {
    "arquivo": "CHANGELOG.md",

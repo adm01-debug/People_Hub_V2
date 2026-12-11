@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d9886ff0acc6f942f714ce378fad2e7eb443b9a9",
+  "commit": "03d8d49c69b88ee1296775dd1d920bdde265e4ff",
   "branch": "main",
-  "data_commit": "2026-11-08T22:16:04-03:00",
+  "data_commit": "2026-12-08T20:18:01-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "03d8d49",
+    "data": "2026-12-08",
+    "assunto": "Merge pull request #36 from adm01-debug/claude/feat-types-sync-261108-2250"
+   },
    {
     "sha": "d9886ff",
     "data": "2026-11-08",
@@ -16,6 +21,16 @@
     "sha": "304853e",
     "data": "2026-11-08",
     "assunto": "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)"
+   },
+   {
+    "sha": "c94cb71",
+    "data": "2026-11-08",
+    "assunto": "fix(types): tira a circularidade do guard e compara valor de enum e RPC"
+   },
+   {
+    "sha": "bcef29d",
+    "data": "2026-11-08",
+    "assunto": "feat(types): guard de drift entre migrations e types.ts com PR de sincronizacao"
    },
    {
     "sha": "0251655",
@@ -116,102 +131,22 @@
     "sha": "233ee04",
     "data": "2026-08-16",
     "assunto": "docs(estado): auditoria de edge functions, CI e documentação"
-   },
-   {
-    "sha": "7e43506",
-    "data": "2026-08-16",
-    "assunto": "docs(estado): auditoria do banco declarado nas migrations"
-   },
-   {
-    "sha": "a973297",
-    "data": "2026-08-16",
-    "assunto": "docs(estado): auditoria da camada de hooks (90 arquivos, 49 RPCs mapeadas)"
-   },
-   {
-    "sha": "52ab203",
-    "data": "2026-08-16",
-    "assunto": "docs(estado): auditoria de auditoria/ponto, negócio e lib/config"
    }
   ],
-  "arquivos_mudados_7d": 75,
-  "pastas_mais_mudadas_30d": [
-   {
-    "pasta": ".gitignore",
-    "mudancas": 3
-   },
-   {
-    "pasta": "AGENTS.md",
-    "mudancas": 3
-   },
-   {
-    "pasta": "src/components/ui",
-    "mudancas": 3
-   },
-   {
-    "pasta": ".agents/skills/people-hub-v2",
-    "mudancas": 2
-   },
-   {
-    "pasta": "docs/agentes/github-ci.md",
-    "mudancas": 2
-   },
-   {
-    "pasta": "docs/agentes/mapa-repo.md",
-    "mudancas": 2
-   },
-   {
-    "pasta": "docs/agentes/regras-dominio.md",
-    "mudancas": 2
-   },
-   {
-    "pasta": "docs/contexto/regras",
-    "mudancas": 2
-   },
-   {
-    "pasta": "src/components/configuracoes",
-    "mudancas": 2
-   },
-   {
-    "pasta": "src/components/evaluation",
-    "mudancas": 2
-   },
-   {
-    "pasta": "src/test/regressions",
-    "mudancas": 2
-   },
-   {
-    "pasta": ".claude/ecc-tools.json",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".claude/homunculus/instincts",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".claude/hooks/session-start.sh",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".claude/identity.json",
-    "mudancas": 1
-   }
-  ],
+  "arquivos_mudados_7d": 0,
+  "pastas_mais_mudadas_30d": [],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "AGENTS.md",
     "mudancas": 4
    },
    {
-    "arquivo": "ESTADO_ATUAL.md",
-    "mudancas": 4
+    "arquivo": ".github/workflows/types-sync.yml",
+    "mudancas": 2
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 3
+    "arquivo": "docs/agentes/banco.md",
+    "mudancas": 2
    },
    {
     "arquivo": "docs/agentes/github-ci.md",
@@ -223,6 +158,14 @@
    },
    {
     "arquivo": "docs/agentes/regras-dominio.md",
+    "mudancas": 2
+   },
+   {
+    "arquivo": "scripts/ci/types-drift.mjs",
+    "mudancas": 2
+   },
+   {
+    "arquivo": "scripts/ci/types-drift.unit.mjs",
     "mudancas": 2
    },
    {
@@ -270,14 +213,6 @@
     "mudancas": 1
    },
    {
-    "arquivo": "bun.lock",
-    "mudancas": 1
-   },
-   {
-    "arquivo": "docs/agentes/banco.md",
-    "mudancas": 1
-   },
-   {
     "arquivo": "docs/agentes/contexto-ia.md",
     "mudancas": 1
    },
@@ -296,19 +231,23 @@
    {
     "arquivo": "docs/contexto/regras/manual/TEMPLATE-regras-de-negocio.md",
     "mudancas": 1
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 1
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 5
+    "commits": 1
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 919,
-  "arquivos_codigo": 673,
-  "linhas_codigo": 95351,
+  "arquivos_total": 922,
+  "arquivos_codigo": 675,
+  "linhas_codigo": 95712,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -320,9 +259,9 @@
   "tabelas": 124,
   "migrations": 164,
   "cron_jobs": 5,
-  "testes": 134,
-  "workflows": 4,
-  "scripts": 12,
+  "testes": 135,
+  "workflows": 5,
+  "scripts": 13,
   "docs_md": 44
  },
  "por_pasta": {
@@ -339,8 +278,8 @@
    "linhas": 1458
   },
   "scripts/ci": {
-   "arquivos": 8,
-   "linhas": 803
+   "arquivos": 10,
+   "linhas": 1164
   },
   "scripts/protected-routes-report.mjs": {
    "arquivos": 1,
@@ -515,7 +454,7 @@
  ],
  "qualidade": {
   "any": 19,
-  "console_log": 16,
+  "console_log": 17,
   "ts_ignore": 0,
   "eslint_disable": 1,
   "todos": 3,
