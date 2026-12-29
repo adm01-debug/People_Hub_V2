@@ -7,6 +7,7 @@ import { computeHoursBank } from "@/lib/ponto/hoursBank";
 import type { WorkedMinutesEntry } from "@/lib/ponto/workedMinutes";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
+import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { useAuth } from "@/hooks/useAuth";
 
 const DAILY_TARGET_MIN = 480;

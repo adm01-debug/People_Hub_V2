@@ -15,7 +15,6 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 
-import { ROUTER_FUTURE_FLAGS } from "./routerFutureFlags";
 export type MockUser = { id: string; email: string };
 export type Row = {
   id: string;
@@ -111,7 +110,7 @@ export function renderSession(ui: ReactNode) {
     const [n, setN] = useState(0);
     bumpFn = () => setN((v) => v + 1);
     return (
-      <MemoryRouter future={ROUTER_FUTURE_FLAGS}>
+      <MemoryRouter>
         <LiveAnnouncer>
           <div key={`session-${sessionState.user?.id ?? "anon"}-${n}`}>{ui}</div>
         </LiveAnnouncer>
