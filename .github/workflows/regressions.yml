@@ -16,13 +16,16 @@ jobs:
       # específico de uma versão de Node ou afeta ambas.
       fail-fast: false
       matrix:
-        node-version: ["18", "20"]
+        # Vitest 4 depende de `node:util.styleText` (Node ≥ 20.12) — Node 18
+        # não consegue nem iniciar a suíte. 20 = mínimo real do projeto,
+        # 22 = versão que o runner e o deploy usam.
+        node-version: ["20", "22"]
     name: Route + smoke regressions (Node ${{ matrix.node-version }})
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Setup Node ${{ matrix.node-version }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
@@ -31,9 +34,18 @@ jobs:
       - name: Lint — no raw date parsing on Postgres date columns
         run: |
           set -e
+          # Espelha src/test/regressions/no-raw-date-parsing.test.ts:
+          #  - ignora arquivos de teste, __tests__ e os arquivos canônicos;
+          #  - aceita o opt-out por linha `// allow-raw-date-parsing`
+          #    (SurveyForm.tsx usa `new Date()` legítimo para defaults).
           PATTERN='new Date\([^)]*\b(start_date|end_date|due_date)\b[^)]*\)'
-          EXCLUDE='^(src/lib/dates\.ts|src/lib/__tests__/dates\.test\.ts|src/test/regressions/no-raw-date-parsing\.test\.ts|src/integrations/supabase/types\.ts):'
-          MATCHES=$(grep -RnE --include='*.ts' --include='*.tsx' "$PATTERN" src/ | grep -vE "$EXCLUDE" || true)
+          EXCLUDE='^(src/lib/dates\.ts|src/lib/surveyDates\.ts|src/lib/__tests__/|src/test/|src/integrations/supabase/types\.ts):'
+          ALLOW='//[[:space:]]*allow-raw-date-parsing'
+          MATCHES=$(grep -RnE --include='*.ts' --include='*.tsx' "$PATTERN" src/ \
+            | grep -vE "$EXCLUDE" \
+            | grep -vE '\.(test|spec)\.tsx?:' \
+            | grep -vE "$ALLOW" \
+            || true)
           if [ -n "$MATCHES" ]; then
             echo "::error::Found raw 'new Date(...)' on date columns (start_date/end_date/due_date). Use parseLocalDate() from @/lib/dates."
             echo "$MATCHES"
@@ -74,14 +86,14 @@ jobs:
         # Apenas a versão "primária" sobe o artifact para evitar conflito de
         # nomes entre jobs do matrix (mesmo nome de artifact = erro no upload).
         if: always() && matrix.node-version == '20'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: route-smoke-regressions-coverage
           path: coverage/
           retention-days: 30
       - name: Upload regression reports (protected routes + stderr warnings)
         if: always() && matrix.node-version == '20'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: regression-reports
           path: reports/
