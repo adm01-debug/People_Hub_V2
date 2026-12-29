@@ -61,6 +61,7 @@ export default function ReportRunner() {
         .from("report_definitions")
         .select("id,code,name,description,category,query_view,columns_config")
         .eq("code", code ?? "")
+        .eq("is_active", true)
         .maybeSingle();
       if (error) throw error;
       return data as ReportDefinition | null;

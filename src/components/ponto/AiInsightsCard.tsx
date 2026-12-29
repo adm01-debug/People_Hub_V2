@@ -72,6 +72,7 @@ export function AiInsightsCard({ entries }: Props) {
 
   const { nonWorkingDates } = useHolidays(fromISO, toISO);
   const { approvedDates } = useAbsences(user?.id);
+  const { config: shiftConfig } = useShiftConfig(user?.id);
 
   const mergedNonWorking = useMemo(() => {
     const set = new Set<string>(nonWorkingDates);
@@ -83,7 +84,7 @@ export function AiInsightsCard({ entries }: Props) {
     () =>
       computeHoursBank({
         entries,
-        targetMinPerDay: DAILY_TARGET_MIN,
+        targetMinPerDay: shiftConfig?.workMinutesPerDay ?? DAILY_TARGET_MIN,
         windowDays: WINDOW_DAYS,
         nonWorkingDates: mergedNonWorking,
       }),

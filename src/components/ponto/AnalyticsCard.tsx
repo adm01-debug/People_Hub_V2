@@ -56,6 +56,7 @@ export function AnalyticsCard({ entries }: Props) {
 
   const { nonWorkingDates } = useHolidays(fromISO, toISO);
   const { approvedDates } = useAbsences(user?.id);
+  const { config: shiftConfig } = useShiftConfig(user?.id);
 
   const mergedNonWorking = useMemo(() => {
     const set = new Set<string>(nonWorkingDates);
@@ -67,7 +68,7 @@ export function AnalyticsCard({ entries }: Props) {
     () =>
       computeHoursBank({
         entries,
-        targetMinPerDay: DAILY_TARGET_MIN,
+        targetMinPerDay: shiftConfig?.workMinutesPerDay ?? DAILY_TARGET_MIN,
         windowDays,
         nonWorkingDates: mergedNonWorking,
       }),

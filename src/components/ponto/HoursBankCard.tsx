@@ -49,6 +49,7 @@ export function HoursBankCard({ entries }: Props) {
   const { nonWorkingDates } = useHolidays(fromISO, toISO);
   const { user } = useAuth();
   const { approvedDates } = useAbsences(user?.id);
+  const { config: shiftConfig } = useShiftConfig(user?.id);
 
   const mergedNonWorking = useMemo(() => {
     const set = new Set<string>(nonWorkingDates);
@@ -57,7 +58,7 @@ export function HoursBankCard({ entries }: Props) {
   }, [nonWorkingDates, approvedDates]);
 
   const summary = useMemo(
-    () => computeHoursBank({ entries, targetMinPerDay: DAILY_TARGET_MIN, windowDays, nonWorkingDates: mergedNonWorking }),
+    () => computeHoursBank({ entries, targetMinPerDay: shiftConfig?.workMinutesPerDay ?? DAILY_TARGET_MIN, windowDays, nonWorkingDates: mergedNonWorking }),
     [entries, windowDays, mergedNonWorking],
   );
 
