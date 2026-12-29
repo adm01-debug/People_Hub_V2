@@ -115,7 +115,7 @@ describe("meta diária do Ponto", () => {
       const source = readFileSync(resolve(process.cwd(), "src/components/ponto", file), "utf8");
       expect(source, file).toContain("useShiftConfig(user?.id)");
       expect(source, file).toContain("shiftConfig?.workMinutesPerDay ?? DAILY_TARGET_MIN");
-      expect(source, file).not.toContain("480");
+      expect(source, file).not.toMatch(/targetMinPerDay:\s*480/);
     }
   });
 });

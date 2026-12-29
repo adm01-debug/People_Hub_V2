@@ -89,7 +89,7 @@ export function AiInsightsCard({ entries }: Props) {
         windowDays: WINDOW_DAYS,
         nonWorkingDates: mergedNonWorking,
       }),
-    [entries, mergedNonWorking],
+    [entries, mergedNonWorking, shiftConfig?.workMinutesPerDay],
   );
 
   const handleGenerate = async () => {

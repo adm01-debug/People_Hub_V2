@@ -60,7 +60,7 @@ export function HoursBankCard({ entries }: Props) {
 
   const summary = useMemo(
     () => computeHoursBank({ entries, targetMinPerDay: shiftConfig?.workMinutesPerDay ?? DAILY_TARGET_MIN, windowDays, nonWorkingDates: mergedNonWorking }),
-    [entries, windowDays, mergedNonWorking],
+    [entries, windowDays, mergedNonWorking, shiftConfig?.workMinutesPerDay],
   );
 
   const isPositive = summary.balanceMin >= 0;

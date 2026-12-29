@@ -73,7 +73,7 @@ export function AnalyticsCard({ entries }: Props) {
         windowDays,
         nonWorkingDates: mergedNonWorking,
       }),
-    [entries, windowDays, mergedNonWorking],
+    [entries, windowDays, mergedNonWorking, shiftConfig?.workMinutesPerDay],
   );
 
   const dailyData = useMemo(
