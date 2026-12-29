@@ -18,6 +18,7 @@ import {
   SurveysTab,
   DimensionsTab,
   HeatmapTab,
+  PulseSurveysTab,
 } from "@/components/clima";
 
 /**
@@ -122,6 +123,7 @@ export function Clima() {
             <TabsTrigger value="surveys">Pesquisas</TabsTrigger>
             <TabsTrigger value="dimensions">Dimensões</TabsTrigger>
             <TabsTrigger value="pillars">Pilares</TabsTrigger>
+            {isAdmin && <TabsTrigger value="pulse">Pesquisa contínua</TabsTrigger>}
             {isAdmin && <TabsTrigger value="heatmap">Mapa de calor</TabsTrigger>}
             {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
           </TabsList>
@@ -187,6 +189,16 @@ export function Clima() {
           {isAdmin && (
             <TabsContent value="heatmap">
               <HeatmapTab surveys={surveys} />
+            </TabsContent>
+          )}
+
+          {isAdmin && (
+            <TabsContent value="pulse">
+              <PulseSurveysTab
+                surveys={surveys}
+                loading={loading}
+                onGenerateNext={generatePulseOccurrence}
+              />
             </TabsContent>
           )}
 
