@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03d8d49c69` · branch `main` · 2026-12-11 17:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c27fd23f85` · branch `main` · 2026-12-29 22:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1797,7 +1797,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260717114943_8932512b-64ff-4d18-b7d0-f6de7163768a.sql` |
 | `admin` | `supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql` |
 
-## K. Testes como especificação (752 testes em 117 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (755 testes em 118 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1890,6 +1890,7 @@ _nenhum item encontrado_
 | `src/components/layout/AppSidebar.test.tsx` | 3 | AppSidebar · renderiza itens do rodapé disponíveis para qualquer usuário · oculta  |
 | `src/lib/resilience.test.ts` | 3 | Circuit Breaker · should return result on success · should open after failures |
 | `src/pages/__tests__/AusenciasWorkflow.test.tsx` | 3 | AusenciasWorkflow · renderiza título e abas de solicitação/aprovação · mostra formulário de nova solicitação por padrão |
+| `src/test/regressions/a11y-aria-roles.test.tsx` | 3 | a11y: estrutura ARIA · ListSkeleton expõe role=status junto do aria-label · AgendaWeekGrid tem cabeçalho e linhas dentro do grid |
 | `src/test/regressions/announce-noop-without-provider.test.tsx` | 3 | useAnnounce* — no-op fora do LiveAnnouncer · não lança exceção e não altera o DOM ao chamar os helpers sem provider · contraprova: dentro do <LiveAnnouncer> o anúncio chega ao role= |
 | `src/test/regressions/audit-log-reload-and-reset.test.tsx` | 3 | AuditLogTab — reload + reset to page 1 on filter change · resets _offset to 0 when an audit filter changes after navigating pages · clicking Recarregar refetches with the same params |
 | `src/test/regressions/clima-no-ref-warning.test.tsx` | 3 | regressão: /clima sem warning de refs em function components · não emite  · sanity-check: o detector reconhece o formato real do warning do React |

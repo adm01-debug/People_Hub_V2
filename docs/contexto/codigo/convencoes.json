@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (76)",
+   "co-localizado (*.test) (77)",
    "co-localizado (__tests__) (41)",
    "outro (18)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "livre",
   "exemplos": [
+   "fix(a11y): corrige roles ARIA do skeleton e da agenda semanal (#42)",
    "Merge pull request #36 from adm01-debug/claude/feat-types-sync-261108-2250",
    "fix(lint): elimina os 35 erros de eslint herdados da main",
    "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)",
-   "fix(types): tira a circularidade do guard e compara valor de enum e RPC",
-   "feat(types): guard de drift entre migrations e types.ts com PR de sincronizacao"
+   "fix(types): tira a circularidade do guard e compara valor de enum e RPC"
   ]
  },
  "pr_template": null,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "03d8d49c69b88ee1296775dd1d920bdde265e4ff",
+  "sha": "c27fd23f857fa76c9d16b1bac066a22370e9de72",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-11 17:02 UTC",
-  "files_total": 928,
-  "code_files": 840,
-  "code_lines": 107171
+  "generated_at": "2026-12-29 22:56 UTC",
+  "files_total": 929,
+  "code_files": 841,
+  "code_lines": 107226
  },
  "version": "1.3.2",
- "facts_hash": "c5014d5f1af2de59",
+ "facts_hash": "dc687e2387869533",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -152,7 +152,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 408,
+   ".tsx": 409,
    ".ts": 246,
    ".sql": 164,
    ".mjs": 15,
@@ -23986,7 +23986,7 @@
   {
    "module": "src/components",
    "files": 284,
-   "lines": 33964,
+   "lines": 33971,
    "tables": [
     "absences",
     "avatars",
@@ -24693,8 +24693,8 @@
   },
   {
    "module": "src/test",
-   "files": 77,
-   "lines": 9789,
+   "files": 78,
+   "lines": 9837,
    "tables": [
     "feature_flags",
     "notifications",
@@ -24708,12 +24708,12 @@
     "testRouter.tsx: TestMemoryRouter"
    ],
    "docs": [
+    "a11y-aria-roles.test.tsx: Regressão de ARIA: a suíte de a11y (src/test/a11y/pages.test.tsx) pegava dois erros estruturais que quebravam o CI: - ListSkeleton usava aria-label num <div> sem role permitido (aria-prohibited-attr); - AgendaWeekGrid usava role=\"grid\" sem role=\"row\" (aria-required-children/parent). Guardamos a estr …",
     "clima-comments-no-pii.test.tsx: E2E (component-level): a aba Comentários do /clima exibe APENAS o texto livre do respondente — nunca user_id, nome ou email. Regressão aqui = vazamento de PII com impacto LGPD direto.",
     "dashboard-cmdk-same-tab-reorder-sync.test.tsx: Regressão: ao reordenar um favorito no Dashboard (PinnedShortcuts), a lista renderizada pelo Cmd+K (PinnedSection) deve refletir a nova ordem IMEDIATAMENTE na mesma aba — sem reload, sem storage event, sem polling. Isso valida o contrato do singleton em `usePinnedSearches`: ambos os consumidores ass …",
     "dashboard-pinned-fallback-reorder.test.tsx: Regressão: fallback de DnD no Dashboard PinnedShortcuts. Cobre: - Banner aparece quando fallback está ativo (manual). - 3 falhas consecutivas de drag ativam fallback automaticamente. - Menu MoreVertical sempre disponível e exibe ações de reordenação. - Clique em \"Mover para cima\" no menu altera a or …",
     "dashboard-pinned-keyboard-nav.test.tsx: Regressão: navegação por teclado nos cards de \"Meus favoritos\" no Dashboard. - Tab atinge o link e os controles de cada card. - Enter no link navega; Enter/Espaço no botão \"Desafixar\" remove o item. - Foco em qualquer descendente revela os controles (group-focus-within).",
-    "dashboard-pinned-keyboard-reorder.test.tsx: Regressão: cards de \"Meus favoritos\" suportam reordenação por teclado a partir do link focado, usando Alt+Setas / Alt+Home / Alt+End. Também valida que a alça de arrastar é Tab-acessível e tem aria-label rico com aria-keyshortcuts para a ativação do drag por teclado (dnd-kit).",
-    "dashboard-pinned-order-sync.test.tsx: Regressão: o widget \"Meus favoritos\" do Dashboard renderiza os cards na mesma ordem do singleton compartilhado por `usePinnedSearches` (a mesma fonte do Cmd+K), e reage imediatamente a `pin`, `reorder` e `unpin`."
+    "dashboard-pinned-keyboard-reorder.test.tsx: Regressão: cards de \"Meus favoritos\" suportam reordenação por teclado a partir do link focado, usando Alt+Setas / Alt+Home / Alt+End. Também valida que a alça de arrastar é Tab-acessível e tem aria-label rico com aria-keyshortcuts para a ativação do drag por teclado (dnd-kit)."
    ],
    "deps": [
     "@tanstack/react-query",
@@ -24740,6 +24740,7 @@
     "src/test/a11y/pages.test.tsx",
     "src/test/mocks/auth.tsx",
     "src/test/mocks/supabase.ts",
+    "src/test/regressions/a11y-aria-roles.test.tsx",
     "src/test/regressions/analyze-hot-tables-card.test.tsx",
     "src/test/regressions/announce-noop-without-provider.test.tsx",
     "src/test/regressions/announce-success-delay-param.test.tsx",
@@ -38910,6 +38911,18 @@
    {
     "file": "src/test/a11y/pages.test.tsx",
     "name": "não tem violações WCAG 2 A/AA"
+   },
+   {
+    "file": "src/test/regressions/a11y-aria-roles.test.tsx",
+    "name": "a11y: estrutura ARIA"
+   },
+   {
+    "file": "src/test/regressions/a11y-aria-roles.test.tsx",
+    "name": "ListSkeleton expõe role=status junto do aria-label"
+   },
+   {
+    "file": "src/test/regressions/a11y-aria-roles.test.tsx",
+    "name": "AgendaWeekGrid tem cabeçalho e linhas dentro do grid"
    },
    {
     "file": "src/test/regressions/analyze-hot-tables-card.test.tsx",
@@ -57281,7 +57294,7 @@
   },
   "src/components/oneonone/AgendaWeekGrid.tsx": {
    "path": "src/components/oneonone/AgendaWeekGrid.tsx",
-   "lines": 125,
+   "lines": 131,
    "exports": [
     "function AgendaWeekGrid"
    ]
@@ -58957,7 +58970,7 @@
   },
   "src/components/ui/skeletons.tsx": {
    "path": "src/components/ui/skeletons.tsx",
-   "lines": 74,
+   "lines": 75,
    "exports": [
     "const CardSkeleton",
     "const ListSkeleton",
@@ -66770,6 +66783,20 @@
     "const supabaseMock"
    ]
   },
+  "src/test/regressions/a11y-aria-roles.test.tsx": {
+   "path": "src/test/regressions/a11y-aria-roles.test.tsx",
+   "lines": 48,
+   "is_test": true,
+   "rule_comments": [
+    "- AgendaWeekGrid usava role=\"grid\" sem role=\"row\" (aria-required-children/parent)."
+   ],
+   "doc": "Regressão de ARIA: a suíte de a11y (src/test/a11y/pages.test.tsx) pegava dois erros estruturais que quebravam o CI: - ListSkeleton usava aria-label num <div> sem role permitido (aria-prohibited-attr); - AgendaWeekGrid usava role=\"grid\" sem role=\"row\" (aria-required-children/parent). Guardamos a estr …",
+   "tests": [
+    "a11y: estrutura ARIA",
+    "ListSkeleton expõe role=status junto do aria-label",
+    "AgendaWeekGrid tem cabeçalho e linhas dentro do grid"
+   ]
+  },
   "src/test/regressions/analyze-hot-tables-card.test.tsx": {
    "path": "src/test/regressions/analyze-hot-tables-card.test.tsx",
    "lines": 102,
@@ -69856,10 +69883,21 @@
   }
  },
  "git": {
-  "sha": "03d8d49c69b88ee1296775dd1d920bdde265e4ff",
+  "sha": "c27fd23f857fa76c9d16b1bac066a22370e9de72",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "c27fd23",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): corrige roles ARIA do skeleton e da agenda semanal (#42)",
+    "files": [
+     "src/components/oneonone/AgendaWeekGrid.tsx",
+     "src/components/ui/skeletons.tsx",
+     "src/test/regressions/a11y-aria-roles.test.tsx"
+    ]
+   },
    {
     "sha": "03d8d49",
     "date": "2026-12-08",
@@ -70203,13 +70241,6 @@
      "docs/estado/01-paginas-e-rotas.md",
      "docs/estado/06-lib-integracoes-e-config.md"
     ]
-   },
-   {
-    "sha": "14ef1b9",
-    "date": "2026-08-16",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #16 from adm01-debug/dependabot/github_actions/actions/setup-node-7",
-    "files": []
    }
   ],
   "hot_files": [
@@ -70262,6 +70293,18 @@
     2
    ],
    [
+    "src/components/oneonone/AgendaWeekGrid.tsx",
+    1
+   ],
+   [
+    "src/components/ui/skeletons.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/a11y-aria-roles.test.tsx",
+    1
+   ],
+   [
     "src/components/clima/CommentsTab.tsx",
     1
    ],
@@ -70279,18 +70322,6 @@
    ],
    [
     "src/components/evaluation/EvaluationForm.tsx",
-    1
-   ],
-   [
-    "src/components/evaluation/GenerateEvaluationsDialog.tsx",
-    1
-   ],
-   [
-    "src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx",
-    1
-   ],
-   [
-    "src/components/ui/chart.tsx",
     1
    ]
   ]

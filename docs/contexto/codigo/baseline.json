@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "03d8d49c69b88ee1296775dd1d920bdde265e4ff",
+  "commit": "c27fd23f857fa76c9d16b1bac066a22370e9de72",
   "branch": "main",
-  "data_commit": "2026-12-08T20:18:01-03:00",
+  "data_commit": "2026-12-29T19:56:15-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "c27fd23",
+    "data": "2026-12-29",
+    "assunto": "fix(a11y): corrige roles ARIA do skeleton e da agenda semanal (#42)"
+   },
    {
     "sha": "03d8d49",
     "data": "2026-12-08",
@@ -126,15 +131,23 @@
     "sha": "7b15c08",
     "data": "2026-08-16",
     "assunto": "docs(estado): auditoria de UI/infra, testes e documento executivo"
-   },
-   {
-    "sha": "233ee04",
-    "data": "2026-08-16",
-    "assunto": "docs(estado): auditoria de edge functions, CI e documentação"
    }
   ],
-  "arquivos_mudados_7d": 0,
-  "pastas_mais_mudadas_30d": [],
+  "arquivos_mudados_7d": 3,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "src/components/oneonone",
+    "mudancas": 1
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 1
+   },
+   {
+    "pasta": "src/test/regressions",
+    "mudancas": 1
+   }
+  ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "AGENTS.md",
@@ -240,14 +253,14 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 1
+    "commits": 2
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 922,
-  "arquivos_codigo": 675,
-  "linhas_codigo": 95712,
+  "arquivos_total": 923,
+  "arquivos_codigo": 676,
+  "linhas_codigo": 95767,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -259,7 +272,7 @@
   "tabelas": 124,
   "migrations": 164,
   "cron_jobs": 5,
-  "testes": 135,
+  "testes": 136,
   "workflows": 5,
   "scripts": 13,
   "docs_md": 44
@@ -303,7 +316,7 @@
   },
   "src/components": {
    "arquivos": 284,
-   "linhas": 33964
+   "linhas": 33971
   },
   "src/hooks": {
    "arquivos": 99,
@@ -330,8 +343,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 77,
-   "linhas": 9789
+   "arquivos": 78,
+   "linhas": 9837
   },
   "supabase/functions": {
    "arquivos": 16,

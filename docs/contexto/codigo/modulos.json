@@ -1145,7 +1145,7 @@
    "modulo": "components/oneonone",
    "arquivos": 11,
    "testes": 0,
-   "linhas": 1071,
+   "linhas": 1077,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1181,6 +1181,7 @@
     "columnheader",
     "grid",
     "gridcell",
+    "row",
     "rowheader"
    ],
    "diretos": {
@@ -1809,7 +1810,7 @@
    "modulo": "components/ui",
    "arquivos": 53,
    "testes": 0,
-   "linhas": 4299,
+   "linhas": 4300,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1840,7 +1841,8 @@
     "navigation",
     "presentation",
     "region",
-    "separator"
+    "separator",
+    "status"
    ],
    "diretos": {
     "edges": [],
@@ -3267,6 +3269,7 @@
     "radio",
     "radiogroup",
     "region",
+    "row",
     "rowheader",
     "search",
     "searchbox",
@@ -4100,7 +4103,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 77,
+   "testes": 78,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
