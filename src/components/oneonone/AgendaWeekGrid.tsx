@@ -44,39 +44,45 @@ export function AgendaWeekGrid({
 
   return (
     <div
-      role="grid"
-      aria-label="Agenda semanal de reuniões 1:1"
       className="overflow-x-auto rounded-lg border bg-card"
     >
-      <div className="grid min-w-[720px]" style={{ gridTemplateColumns: "60px repeat(5, 1fr)" }}>
-        {/* Header */}
-        <div role="columnheader" className="border-b border-r bg-muted/30 p-2 text-xs font-medium text-muted-foreground">
-          Hora
+      <div
+        role="grid"
+        aria-label="Agenda semanal de reuniões 1:1"
+        aria-readonly="true"
+        className="grid min-w-[720px]"
+        style={{ gridTemplateColumns: "60px repeat(5, 1fr)" }}
+      >
+        {/* Cabeçalho */}
+        <div role="row" className="contents">
+          <div role="columnheader" className="border-b border-r bg-muted/30 p-2 text-xs font-medium text-muted-foreground">
+            Hora
+          </div>
+          {days.map((day) => {
+            const isToday = isSameDay(day, today);
+            return (
+              <div
+                key={day.toISOString()}
+                role="columnheader"
+                className={cn(
+                  "border-b border-r last:border-r-0 p-2 text-center",
+                  isToday && "bg-primary-light/50",
+                )}
+              >
+                <p className="text-xs font-medium uppercase text-muted-foreground">
+                  {format(day, "EEE", { locale: ptBR })}
+                </p>
+                <p className={cn("text-sm font-semibold", isToday && "text-primary")}>
+                  {format(day, "d 'de' MMM", { locale: ptBR })}
+                </p>
+              </div>
+            );
+          })}
         </div>
-        {days.map((day) => {
-          const isToday = isSameDay(day, today);
-          return (
-            <div
-              key={day.toISOString()}
-              role="columnheader"
-              className={cn(
-                "border-b border-r last:border-r-0 p-2 text-center",
-                isToday && "bg-primary-light/50",
-              )}
-            >
-              <p className="text-xs font-medium uppercase text-muted-foreground">
-                {format(day, "EEE", { locale: ptBR })}
-              </p>
-              <p className={cn("text-sm font-semibold", isToday && "text-primary")}>
-                {format(day, "d 'de' MMM", { locale: ptBR })}
-              </p>
-            </div>
-          );
-        })}
 
         {/* Linhas de hora */}
         {HOURS.map((hour) => (
-          <div key={`row-${hour}`} className="contents">
+          <div key={`row-${hour}`} role="row" className="contents">
             <div
               role="rowheader"
               className="border-b border-r bg-muted/20 p-2 text-xs text-muted-foreground"
