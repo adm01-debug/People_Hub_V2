@@ -19,6 +19,9 @@ import {
   DimensionsTab,
   HeatmapTab,
   OpinionChannelTab,
+  ActionPlansTab,
+  GroupComparisonTab,
+  PulseSurveysTab,
 } from "@/components/clima";
 
 /**
@@ -89,6 +92,14 @@ export function Clima() {
     setChartsMounted((n) => Math.min(EXPECTED_CHARTS, n + 1));
   }, []);
 
+  // Deep-link "Pilares" -> "Planos de ação" com pesquisa/fator pré-selecionados.
+  const [planSeed, setPlanSeed] = useState<{ surveyId?: string; factorId?: string }>({});
+  const [activeTab, setActiveTab] = useState("overview");
+  const handleCreatePlan = useCallback((surveyId: string, factorId: string) => {
+    setPlanSeed({ surveyId, factorId });
+    setActiveTab("plans");
+  }, []);
+
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
@@ -117,13 +128,16 @@ export function Clima() {
           <ClimaMetricCard label="Respondentes" value={stats.totalRespondents} icon={Users} suffix="" />
         </div>
 
-        <Tabs defaultValue="overview" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="surveys">Pesquisas</TabsTrigger>
             <TabsTrigger value="dimensions">Dimensões</TabsTrigger>
             <TabsTrigger value="pillars">Pilares</TabsTrigger>
+            <TabsTrigger value="plans">Planos de ação</TabsTrigger>
+            {isAdmin && <TabsTrigger value="pulse">Pesquisa contínua</TabsTrigger>}
             {isAdmin && <TabsTrigger value="heatmap">Mapa de calor</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="groups">Comparacao de grupos</TabsTrigger>}
             {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
             {isAdmin && <TabsTrigger value="opinions">Opiniões</TabsTrigger>}
           </TabsList>
@@ -179,7 +193,16 @@ export function Clima() {
           </TabsContent>
 
           <TabsContent value="pillars">
-            <PillarsTab surveys={surveys} />
+            <PillarsTab surveys={surveys} onCreatePlan={handleCreatePlan} />
+          </TabsContent>
+
+          <TabsContent value="plans">
+            <ActionPlansTab
+              surveys={surveys}
+              initialSurveyId={planSeed.surveyId}
+              initialFactorId={planSeed.factorId}
+              onSeedConsumed={() => setPlanSeed({})}
+            />
           </TabsContent>
 
           <TabsContent value="dimensions">
@@ -190,6 +213,22 @@ export function Clima() {
             <TabsContent value="heatmap">
               <HeatmapTab surveys={surveys} />
             </TabsContent>
+          )}
+
+          {isAdmin && (
+            <>
+            <TabsContent value="pulse">
+              <PulseSurveysTab
+                surveys={surveys}
+                loading={loading}
+                onGenerateNext={generatePulseOccurrence}
+              />
+            </TabsContent>
+
+            <TabsContent value="groups">
+              <GroupComparisonTab surveys={surveys} />
+            </TabsContent>
+            </>
           )}
 
 
