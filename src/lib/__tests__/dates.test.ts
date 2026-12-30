@@ -67,10 +67,14 @@ describe("parseLocalDate — entradas problemáticas", () => {
 
   describe("formatos parciais", () => {
     it("retorna Date válida para apenas ano '2099' (interpretado pelo construtor)", () => {
-      // `new Date("2099")` é válido em JS — equivale a 2099-01-01T00:00:00Z.
+      // `new Date("2099")` em V8 equivale a 2099-01-01T00:00:00Z, ou seja, meia-noite UTC.
+      // Em fusos negativos (Brasil, UTC-3) a data LOCAL resultante é 2098-12-31 — por isso
+      // travamos os componentes em UTC: o contrato aqui é o do construtor, não o fuso da máquina.
       const result = parseLocalDate("2099");
       expect(result).not.toBeNull();
-      expect(result!.getFullYear()).toBe(2099);
+      expect(result!.getUTCFullYear()).toBe(2099);
+      expect(result!.getUTCMonth()).toBe(0);
+      expect(result!.getUTCDate()).toBe(1);
     });
 
     it("retorna Date válida para 'YYYY-MM' (não casa regex date-only, vai pro construtor)", () => {
@@ -230,6 +234,9 @@ type ValidCase = {
   month: number; // 1-indexed pra legibilidade
   day: number;
   hours?: number; // só checa quando definido (date-only força 0)
+  // Entradas que caem no construtor nativo são meia-noite UTC; em fuso negativo
+  // (Brasil) o dia local recua. Nessas travamos os componentes em UTC.
+  utc?: boolean;
 };
 
 type InvalidCase = {
@@ -279,8 +286,10 @@ const PARSE_LOCAL_DATE_CASES: Case[] = [
 
   // ── Construtor permissivo (cai fora do regex date-only) ────────────────
   { category: "construtor permissivo", label: "'2099/06/22' (separador '/')", input: "2099/06/22", expect: "valid", year: 2099, month: 6, day: 22 },
-  { category: "construtor permissivo", label: "apenas ano '2099'", input: "2099", expect: "valid", year: 2099, month: 1, day: 1 },
-  { category: "construtor permissivo", label: "ano-mês '2099-06'", input: "2099-06", expect: "valid", year: 2099, month: 6, day: 1 },
+  // "2099" e "2099-06" caem no construtor nativo = meia-noite UTC; validamos em UTC para
+  // não depender do fuso da máquina (em UTC-3 o ano local viraria 2098).
+  { category: "construtor permissivo", label: "apenas ano '2099'", input: "2099", expect: "valid", year: 2099, month: 1, day: 1, utc: true },
+  { category: "construtor permissivo", label: "ano-mês '2099-06'", input: "2099-06", expect: "valid", year: 2099, month: 6, day: 1, utc: true },
 
   // ── Timestamptz (passa direto pro construtor) ──────────────────────────
   // Não checamos `day` aqui: a conversão UTC→local pode shiftar em fusos
@@ -300,6 +309,12 @@ describe("parseLocalDate — table-driven (matriz consolidada)", () => {
       return;
     }
     expect(result).not.toBeNull();
+    if (c.utc) {
+      expect(result!.getUTCFullYear()).toBe(c.year);
+      expect(result!.getUTCMonth()).toBe(c.month - 1);
+      expect(result!.getUTCDate()).toBe(c.day);
+      return;
+    }
     expect(result!.getFullYear()).toBe(c.year);
     expect(result!.getMonth()).toBe(c.month - 1);
     expect(result!.getDate()).toBe(c.day);
