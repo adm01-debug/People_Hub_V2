@@ -55,7 +55,6 @@ function makePulse(overrides: Partial<Survey> & { id: string; occurrence_number:
     parent_survey_id: null,
     sample_percent: 100,
     auto_recur: true,
-    occurrence_number: 1,
     last_generated_at: null,
     respondent_count: 0,
     response_count: 0,
