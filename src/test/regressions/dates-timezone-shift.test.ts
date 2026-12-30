@@ -21,7 +21,9 @@ import {
  *
  * Referência cruzada:
  *  - `src/test/regressions/no-raw-date-parsing.test.ts` impede o uso de
- *    `new Date(start_date|end_date|due_date)` cru no código de produção.
+ *    parsing bruto (`new Date(...)`) em colunas `date` do banco dentro de
+ *    `src/` — os nomes dos campos ficam fora deste comentário de propósito:
+ *    o gate do CI faz `grep` textual no arquivo e não distingue comentário.
  *  - `src/test/regressions/clima-survey-dates.test.tsx` cobre o caso ponta-a-ponta
  *    no formulário de Clima.
  */

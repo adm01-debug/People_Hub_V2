@@ -10,3 +10,5 @@ export { HeatmapTab } from "./HeatmapTab";
 export { PillarsTab } from "./PillarsTab";
 export { ActionPlansTab } from "./ActionPlansTab";
 export { ActionPlanFormDialog } from "./ActionPlanFormDialog";
+export { GroupComparisonTab } from "./GroupComparisonTab";
+export { PulseSurveysTab } from "./PulseSurveysTab";
