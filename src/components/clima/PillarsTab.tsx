@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import type { Survey } from "@/hooks/useClimate";
 import { useEngagementScores, type FactorScore } from "@/hooks/useEngagement";
+import { FactorsHeatmap } from "./FactorsHeatmap";
 
 interface Props {
   surveys: Survey[];
@@ -21,12 +22,27 @@ function toPercent(score: number): number {
   return Math.max(0, Math.min(100, Math.round(((score - 1) / 4) * 100)));
 }
 
+/** Limiares de leitura usados em pesquisas de clima (crítico → forte). */
+const BENCHMARK = {
+  forte: 4.2,
+  saudavel: 3.6,
+  atencao: 3.0,
+} as const;
+
 /** Faixas de leitura usadas em pesquisas de clima (crítico → forte). */
 function toneClass(score: number): string {
-  if (score >= 4.2) return "bg-success";
-  if (score >= 3.6) return "bg-success/70";
-  if (score >= 3.0) return "bg-warning";
+  if (score >= BENCHMARK.forte) return "bg-success";
+  if (score >= BENCHMARK.saudavel) return "bg-success/70";
+  if (score >= BENCHMARK.atencao) return "bg-warning";
   return "bg-destructive";
+}
+
+/** Rótulo curto da faixa em que o score caiu — lido pelo leitor de tela e por tooltip. */
+function benchmarkLabel(score: number): string {
+  if (score >= BENCHMARK.forte) return "Forte";
+  if (score >= BENCHMARK.saudavel) return "Saudável";
+  if (score >= BENCHMARK.atencao) return "Atenção";
+  return "Crítico";
 }
 
 export function PillarsTab({ surveys, onCreatePlan }: Props) {
@@ -84,6 +100,26 @@ export function PillarsTab({ surveys, onCreatePlan }: Props) {
           Resultados com menos de {scores.minN} respostas ficam ocultos para preservar o anonimato.
         </p>
 
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+          <li className="font-medium text-foreground">Faixas de referência:</li>
+          <li className="flex items-center gap-1.5">
+            <span className="h-2 w-4 rounded-full bg-success" aria-hidden="true" />
+            Forte ≥ {BENCHMARK.forte.toFixed(1)}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="h-2 w-4 rounded-full bg-success/70" aria-hidden="true" />
+            Saudável ≥ {BENCHMARK.saudavel.toFixed(1)}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="h-2 w-4 rounded-full bg-warning" aria-hidden="true" />
+            Atenção ≥ {BENCHMARK.atencao.toFixed(1)}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span className="h-2 w-4 rounded-full bg-destructive" aria-hidden="true" />
+            Crítico &lt; {BENCHMARK.atencao.toFixed(1)}
+          </li>
+        </ul>
+
         {error && (
           <p role="alert" className="text-sm text-destructive">
             Não foi possível carregar os pilares: {error}
@@ -135,9 +171,16 @@ export function PillarsTab({ surveys, onCreatePlan }: Props) {
                       {p.n} resposta{p.n === 1 ? "" : "s"}
                     </Badge>
                   </div>
-                  <span className="text-sm font-bold tabular-nums">
-                    {p.suppressed || p.score === null ? "—" : p.score.toFixed(2)}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {!p.suppressed && p.score !== null && (
+                      <Badge variant="outline" className="text-[10px] font-normal">
+                        {benchmarkLabel(p.score)}
+                      </Badge>
+                    )}
+                    <span className="text-sm font-bold tabular-nums">
+                      {p.suppressed || p.score === null ? "—" : p.score.toFixed(2)}
+                    </span>
+                  </div>
                 </header>
 
                 {p.suppressed || p.score === null ? (
@@ -145,11 +188,25 @@ export function PillarsTab({ surveys, onCreatePlan }: Props) {
                     Amostra insuficiente para exibir a média.
                   </p>
                 ) : (
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="relative h-2 w-full overflow-hidden rounded-full bg-muted"
+                    role="img"
+                    aria-label={`${p.pillar_name}: ${p.score.toFixed(2)} de 5 — faixa ${benchmarkLabel(p.score)}`}
+                    title={`Faixa ${benchmarkLabel(p.score)}`}
+                  >
                     <div
                       className={cn("h-full rounded-full transition-all", toneClass(p.score))}
                       style={{ width: `${toPercent(p.score)}%` }}
                     />
+                    {/* Marcas das faixas de referência: 3,0 · 3,6 · 4,2 em escala 1–5. */}
+                    {[BENCHMARK.atencao, BENCHMARK.saudavel, BENCHMARK.forte].map((m) => (
+                      <span
+                        key={m}
+                        className="absolute top-0 h-full w-px bg-background/80"
+                        style={{ left: `${toPercent(m)}%` }}
+                        aria-hidden="true"
+                      />
+                    ))}
                   </div>
                 )}
 
@@ -190,6 +247,11 @@ export function PillarsTab({ surveys, onCreatePlan }: Props) {
             );
           })}
       </CardContent>
+      {hasData && (
+        <div className="px-6 pb-6">
+          <FactorsHeatmap scores={scores} />
+        </div>
+      )}
     </Card>
   );
 }

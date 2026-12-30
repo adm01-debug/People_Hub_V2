@@ -7376,6 +7376,21 @@ export type Database = {
           survey_id: string
         }[]
       }
+      get_engagement_risk_scores: {
+        Args: { _min_n?: number; _period_end?: string; _period_start?: string }
+        Returns: {
+          delta_enps: number
+          department_id: string
+          department_name: string
+          dias_ausencia: number
+          enps_anterior: number
+          enps_atual: number
+          one_on_ones: number
+          respondentes: number
+          risco: string
+          score_risco: number
+        }[]
+      }
       get_climate_heatmap: {
         Args: { _min_n?: number; _survey_id: string }
         Returns: {
@@ -7411,6 +7426,19 @@ export type Database = {
           response_rate: number
           satisfaction: number
           total_audience: number
+        }[]
+      }
+      get_leadership_scores: {
+        Args: { _period_end?: string; _period_start?: string }
+        Returns: {
+          department: string
+          feedbacks_enviados: number
+          liderados: number
+          manager_id: string
+          manager_name: string
+          media_clima: number
+          one_on_ones_realizados: number
+          score_lideranca: number
         }[]
       }
       get_compensation_alerts_by_user: {
