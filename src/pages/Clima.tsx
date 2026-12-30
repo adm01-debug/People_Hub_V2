@@ -18,6 +18,8 @@ import {
   SurveysTab,
   DimensionsTab,
   HeatmapTab,
+  EngagementRiskTab,
+  LeadershipScoreTab,
 } from "@/components/clima";
 
 /**
@@ -123,6 +125,8 @@ export function Clima() {
             <TabsTrigger value="dimensions">Dimensões</TabsTrigger>
             <TabsTrigger value="pillars">Pilares</TabsTrigger>
             {isAdmin && <TabsTrigger value="heatmap">Mapa de calor</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="risk">Risco de engajamento</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="leadership">Liderança</TabsTrigger>}
             {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
           </TabsList>
 
@@ -190,6 +194,18 @@ export function Clima() {
             </TabsContent>
           )}
 
+
+          {isAdmin && (
+            <TabsContent value="risk" className="space-y-4">
+              <EngagementRiskTab />
+            </TabsContent>
+          )}
+
+          {isAdmin && (
+            <TabsContent value="leadership" className="space-y-4">
+              <LeadershipScoreTab />
+            </TabsContent>
+          )}
 
           {isAdmin && (
             <TabsContent value="comments" className="space-y-4">
