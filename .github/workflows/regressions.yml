@@ -29,8 +29,10 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
+      # `--ignore-scripts` evita o hook `prepare` (husky), que roda antes
+      # de devDependencies estarem no lugar e derruba o `npm ci`.
       - name: Install dependencies (npm ci)
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Lint — no raw date parsing on Postgres date columns
         run: |
           set -e
