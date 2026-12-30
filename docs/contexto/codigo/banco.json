@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 165,
+ "migrations": 166,
  "seeds": [],
  "avisos": [
   "2 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -167,6 +167,7 @@
   "get_okr_periods",
   "get_one_on_one_metrics",
   "get_people_analytics",
+  "get_pulse_trend",
   "get_rate_limit_hit_types",
   "get_rate_limit_hits",
   "get_rate_limit_hits_summary",
@@ -856,6 +857,11 @@
    "nome": "cleanup-rate-limits-every-15min",
    "agenda": "*/15 * * * *",
    "migration": "20260712212750_f23eb44b-c268-4ab6-af6a-84f35c231398.sql"
+  },
+  {
+   "nome": "generate-pulse-occurrences-daily",
+   "agenda": "15 6 * * *",
+   "migration": "20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
   },
   {
    "nome": "notify-one-on-one-reminders-hourly",
@@ -15875,6 +15881,11 @@
   },
   {
    "nome": "get_people_analytics",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "get_pulse_trend",
    "definida": true,
    "usada_em": 1
   },

@@ -154,7 +154,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 112
+   "arquivos_puxados": 113
   },
   {
    "protegida": false,
@@ -909,6 +909,7 @@
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
     "useProfilesList",
+    "usePulseTrend",
     "useQuery",
     "useQueryClient",
     "useRealtimeInstabilityToast",
@@ -959,6 +960,7 @@
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
     "useProfilesList",
+    "usePulseTrend",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -991,6 +993,7 @@
     "get_engagement_scores",
     "get_feedback_metrics",
     "get_my_email",
+    "get_pulse_trend",
     "get_survey_keyword_cloud",
     "get_survey_text_responses",
     "notify_user",
@@ -1016,7 +1019,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 129
+   "arquivos_puxados": 132
   },
   {
    "protegida": true,
@@ -1611,7 +1614,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 112
+   "arquivos_puxados": 113
   },
   {
    "protegida": true,
@@ -1801,7 +1804,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 101
+   "arquivos_puxados": 102
   },
   {
    "protegida": true,
@@ -2474,7 +2477,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 118
+   "arquivos_puxados": 119
   },
   {
    "protegida": true,

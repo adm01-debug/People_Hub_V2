@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2d36db80201b556314e2125950db24ae6c821863",
+  "sha": "f9109ea123535b619a18d9fa31b0ca2fcd3e3cda",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 14:53 UTC",
-  "files_total": 935,
-  "code_files": 847,
-  "code_lines": 108004
+  "generated_at": "2026-12-30 15:16 UTC",
+  "files_total": 940,
+  "code_files": 852,
+  "code_lines": 108639
  },
  "version": "1.3.2",
- "facts_hash": "5878e7a839cf9b8a",
+ "facts_hash": "082f78f838556c1f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -152,9 +152,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 411,
-   ".ts": 249,
-   ".sql": 165,
+   ".tsx": 414,
+   ".ts": 250,
+   ".sql": 166,
    ".mjs": 15,
    ".py": 5,
    ".js": 2
@@ -15842,6 +15842,25 @@
      "climate_surveys"
     ]
    },
+   "get_pulse_trend": {
+    "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
+    "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_min_n integer := 3; v_months integer := GREATEST(1, LEAST(COALESCE(_months, 12), 60)); BEGIN IF auth.uid() IS NOT NULL AND NOT public.has_role(auth.uid(), 'admin'::app_role) THEN RAISE EXCEPTION 'not authorized'; END IF; RETURN QUERY WITH base AS ( SELECT s.id, s.name, COALESCE(s.parent_survey_id, s.id) AS root, s.occurrence_number, s.start_date, s.end_date, CASE WHEN r.numeric_value IS NULL THEN NULL WHEN q.type = 'enps'::public.question_type THEN 1 + LEAST(GREATEST(r.numeric_value, 0), 10) * 0.4 WHEN q.type = 'scale'::public.question_type THEN LEAST(GREATEST(r.numeric_value, 1), 5) ELSE NULL END AS norm_score, r.user_id FROM public.climate_surveys s JOIN public.survey_questions q …",
+    "raises": [
+     "not authorized"
+    ],
+    "tables": [
+     "agg",
+     "base",
+     "climate_surveys",
+     "survey_questions",
+     "survey_responses"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -17573,6 +17592,12 @@
     "schedule": "*/15 * * * *",
     "body": "SELECT public.cleanup_notification_rate_limits(1000, 50, true);",
     "src": "supabase/migrations/20260712212750_f23eb44b-c268-4ab6-af6a-84f35c231398.sql"
+   },
+   {
+    "job": "generate-pulse-occurrences-daily",
+    "schedule": "15 6 * * *",
+    "body": "SELECT public.generate_due_pulse_occurrences();",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
    }
   ],
   "views": {
@@ -17819,6 +17844,7 @@
    "supabase/migrations/20260727100305_11e918ab-70cf-4e40-a00a-d40dcad27290.sql",
    "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql",
    "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql",
+   "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -20961,6 +20987,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_pulse_trend",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_pulse_trend",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
    }
   ],
   "raises": [
@@ -21368,6 +21410,11 @@
     "function": "generate_due_pulse_occurrences",
     "msg": "not authorized",
     "src": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   },
+   {
+    "function": "get_pulse_trend",
+    "msg": "not authorized",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
    }
   ],
   "seed": [],
@@ -21424,7 +21471,7 @@
      "get_my_email",
      "replace_user_pinned"
     ],
-    "deps_count": 109
+    "deps_count": 110
    },
    {
     "path": "/admin/integracoes",
@@ -21595,11 +21642,12 @@
      "get_engagement_scores",
      "get_feedback_metrics",
      "get_my_email",
+     "get_pulse_trend",
      "get_survey_keyword_cloud",
      "get_survey_text_responses",
      "notify_user"
     ],
-    "deps_count": 120
+    "deps_count": 123
    },
    {
     "path": "/configuracoes/*",
@@ -21699,7 +21747,7 @@
      "get_my_email",
      "notify_user"
     ],
-    "deps_count": 91
+    "deps_count": 92
    },
    {
     "path": "/metas/*",
@@ -21813,7 +21861,7 @@
      "get_one_on_one_metrics",
      "notify_user"
     ],
-    "deps_count": 109
+    "deps_count": 110
    },
    {
     "path": "/pdi, /pdi/*",
@@ -23100,7 +23148,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 291,
+  "components_count": 293,
   "hooks": [
    {
     "name": "useContacts",
@@ -23545,6 +23593,10 @@
    {
     "name": "usePinnedUndoStack",
     "file": "src/hooks/usePinnedUndoStack.ts"
+   },
+   {
+    "name": "usePulseTrend",
+    "file": "src/hooks/usePulseTrend.ts"
    },
    {
     "name": "useRateLimitHitTypes",
@@ -24003,8 +24055,8 @@
   },
   {
    "module": "src/components",
-   "files": 285,
-   "lines": 34357,
+   "files": 287,
+   "lines": 34642,
    "tables": [
     "absences",
     "avatars",
@@ -24154,6 +24206,7 @@
     "src/components/charts/OKRProgressChart.tsx",
     "src/components/charts/OneOnOneFrequencyChart.tsx",
     "src/components/charts/PerformanceRadarChart.tsx",
+    "src/components/charts/PulseTrendChart.tsx",
     "src/components/charts/TeamProgressChart.tsx",
     "src/components/charts/index.ts",
     "src/components/charts/recharts-fixes.tsx",
@@ -24163,6 +24216,7 @@
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/KeywordCloud.tsx",
     "src/components/clima/PillarsTab.tsx",
+    "src/components/clima/PulseSurveysTab.tsx",
     "src/components/clima/QuestionEditor.tsx",
     "src/components/clima/QuestionInput.tsx",
     "src/components/clima/SentimentBadge.tsx",
@@ -24174,15 +24228,13 @@
     "src/components/configuracoes/AccessibilityTab.tsx",
     "src/components/configuracoes/FavoritesTab.tsx",
     "src/components/configuracoes/NotificationsTab.tsx",
-    "src/components/configuracoes/OrganizationTab.tsx",
-    "src/components/configuracoes/ProfileTab.tsx",
-    "src/components/configuracoes/SecurityTab.tsx"
+    "src/components/configuracoes/OrganizationTab.tsx"
    ]
   },
   {
    "module": "src/hooks",
-   "files": 99,
-   "lines": 14189,
+   "files": 100,
+   "lines": 14264,
    "tables": [
     "absences",
     "calibration_items",
@@ -24373,6 +24425,7 @@
     "src/hooks/usePinnedLimit.ts",
     "src/hooks/usePinnedSearches.ts",
     "src/hooks/usePinnedUndoStack.ts",
+    "src/hooks/usePulseTrend.ts",
     "src/hooks/useRateLimitHitTypes.ts",
     "src/hooks/useRateLimitHits.ts",
     "src/hooks/useRateLimitHitsSummary.ts",
@@ -24394,14 +24447,13 @@
     "src/hooks/useViewPreferences.ts",
     "src/hooks/__tests__/useAuth.test.tsx",
     "src/hooks/__tests__/useCleanupRunLog.test.ts",
-    "src/hooks/__tests__/useCompensationAlertsByUser.test.ts",
-    "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts"
+    "src/hooks/__tests__/useCompensationAlertsByUser.test.ts"
    ]
   },
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7832,
+   "lines": 7836,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -24533,7 +24585,7 @@
   {
    "module": "src/pages",
    "files": 119,
-   "lines": 13269,
+   "lines": 13281,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -24713,8 +24765,8 @@
   },
   {
    "module": "src/test",
-   "files": 81,
-   "lines": 10054,
+   "files": 82,
+   "lines": 10204,
    "tables": [
     "feature_flags",
     "notifications",
@@ -24730,10 +24782,10 @@
    "docs": [
     "a11y-aria-roles.test.tsx: Regressão de ARIA: a suíte de a11y (src/test/a11y/pages.test.tsx) pegava dois erros estruturais que quebravam o CI: - ListSkeleton usava aria-label num <div> sem role permitido (aria-prohibited-attr); - AgendaWeekGrid usava role=\"grid\" sem role=\"row\" (aria-required-children/parent). Guardamos a estr …",
     "clima-comments-no-pii.test.tsx: E2E (component-level): a aba Comentários do /clima exibe APENAS o texto livre do respondente — nunca user_id, nome ou email. Regressão aqui = vazamento de PII com impacto LGPD direto.",
+    "clima-pulse-tab.test.tsx: Regressão: a aba \"Pesquisa contínua\" (/clima) precisa mostrar a série de pulso com sua linha do tempo, exibir o estado vazio quando não há série e disparar `generatePulseOccurrence` no botão de nova rodada.",
     "dashboard-cmdk-same-tab-reorder-sync.test.tsx: Regressão: ao reordenar um favorito no Dashboard (PinnedShortcuts), a lista renderizada pelo Cmd+K (PinnedSection) deve refletir a nova ordem IMEDIATAMENTE na mesma aba — sem reload, sem storage event, sem polling. Isso valida o contrato do singleton em `usePinnedSearches`: ambos os consumidores ass …",
     "dashboard-pinned-fallback-reorder.test.tsx: Regressão: fallback de DnD no Dashboard PinnedShortcuts. Cobre: - Banner aparece quando fallback está ativo (manual). - 3 falhas consecutivas de drag ativam fallback automaticamente. - Menu MoreVertical sempre disponível e exibe ações de reordenação. - Clique em \"Mover para cima\" no menu altera a or …",
-    "dashboard-pinned-keyboard-nav.test.tsx: Regressão: navegação por teclado nos cards de \"Meus favoritos\" no Dashboard. - Tab atinge o link e os controles de cada card. - Enter no link navega; Enter/Espaço no botão \"Desafixar\" remove o item. - Foco em qualquer descendente revela os controles (group-focus-within).",
-    "dashboard-pinned-keyboard-reorder.test.tsx: Regressão: cards de \"Meus favoritos\" suportam reordenação por teclado a partir do link focado, usando Alt+Setas / Alt+Home / Alt+End. Também valida que a alça de arrastar é Tab-acessível e tem aria-label rico com aria-keyshortcuts para a ativação do drag por teclado (dnd-kit)."
+    "dashboard-pinned-keyboard-nav.test.tsx: Regressão: navegação por teclado nos cards de \"Meus favoritos\" no Dashboard. - Tab atinge o link e os controles de cada card. - Enter no link navega; Enter/Espaço no botão \"Desafixar\" remove o item. - Foco em qualquer descendente revela os controles (group-focus-within)."
    ],
    "deps": [
     "@tanstack/react-query",
@@ -24768,6 +24820,7 @@
     "src/test/regressions/audit-log-reload-and-reset.test.tsx",
     "src/test/regressions/clima-comments-no-pii.test.tsx",
     "src/test/regressions/clima-no-ref-warning.test.tsx",
+    "src/test/regressions/clima-pulse-tab.test.tsx",
     "src/test/regressions/clima-survey-dates.test.tsx",
     "src/test/regressions/cron-failure-notifications.test.ts",
     "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
@@ -24833,8 +24886,7 @@
     "src/test/rls/feature_flags.test.ts",
     "src/test/utils/authSessionSwitch.tsx",
     "src/test/utils/renderWithProviders.tsx",
-    "src/test/utils/renderWithTestRouter.tsx",
-    "src/test/utils/routerFutureFlags.ts"
+    "src/test/utils/renderWithTestRouter.tsx"
    ]
   },
   {
@@ -24896,8 +24948,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 165,
-   "lines": 11468,
+   "files": 166,
+   "lines": 11577,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -26575,6 +26627,9 @@
    ],
    "get_people_analytics": [
     "src/hooks/usePeopleAnalytics.ts"
+   ],
+   "get_pulse_trend": [
+    "src/hooks/usePulseTrend.ts"
    ],
    "get_rate_limit_hit_types": [
     "src/hooks/useRateLimitHitTypes.ts"
@@ -34636,6 +34691,24 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/clima/PulseSurveysTab.tsx",
+    "field": "status",
+    "value": "active",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/PulseSurveysTab.tsx",
+    "field": "status",
+    "value": "active",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/PulseSurveysTab.tsx",
+    "field": "status",
+    "value": "draft",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/clima/QuestionInput.tsx",
     "field": "type",
     "value": "single_choice",
@@ -39160,6 +39233,26 @@
    {
     "file": "src/test/regressions/clima-no-ref-warning.test.tsx",
     "name": "sanity-check: o detector reconhece o formato real do warning do React"
+   },
+   {
+    "file": "src/test/regressions/clima-pulse-tab.test.tsx",
+    "name": "E2E: aba Pesquisa contínua"
+   },
+   {
+    "file": "src/test/regressions/clima-pulse-tab.test.tsx",
+    "name": "mostra estado vazio quando não existe pesquisa de pulso"
+   },
+   {
+    "file": "src/test/regressions/clima-pulse-tab.test.tsx",
+    "name": "lista as rodadas da série e respeita o k-anonimato no gráfico"
+   },
+   {
+    "file": "src/test/regressions/clima-pulse-tab.test.tsx",
+    "name": "dispara generatePulseOccurrence com a última ocorrência da série"
+   },
+   {
+    "file": "src/test/regressions/clima-pulse-tab.test.tsx",
+    "name": "não oferece o botão de nova rodada para quem não é admin"
    },
    {
     "file": "src/test/regressions/clima-survey-dates.test.tsx",
@@ -45670,6 +45763,25 @@
      "climate_surveys"
     ]
    },
+   "get_pulse_trend": {
+    "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
+    "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_min_n integer := 3; v_months integer := GREATEST(1, LEAST(COALESCE(_months, 12), 60)); BEGIN IF auth.uid() IS NOT NULL AND NOT public.has_role(auth.uid(), 'admin'::app_role) THEN RAISE EXCEPTION 'not authorized'; END IF; RETURN QUERY WITH base AS ( SELECT s.id, s.name, COALESCE(s.parent_survey_id, s.id) AS root, s.occurrence_number, s.start_date, s.end_date, CASE WHEN r.numeric_value IS NULL THEN NULL WHEN q.type = 'enps'::public.question_type THEN 1 + LEAST(GREATEST(r.numeric_value, 0), 10) * 0.4 WHEN q.type = 'scale'::public.question_type THEN LEAST(GREATEST(r.numeric_value, 1), 5) ELSE NULL END AS norm_score, r.user_id FROM public.climate_surveys s JOIN public.survey_questions q …",
+    "raises": [
+     "not authorized"
+    ],
+    "tables": [
+     "agg",
+     "base",
+     "climate_surveys",
+     "survey_questions",
+     "survey_responses"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -46190,6 +46302,11 @@
     "function": "generate_due_pulse_occurrences",
     "msg": "not authorized",
     "src": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   },
+   {
+    "function": "get_pulse_trend",
+    "msg": "not authorized",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
    }
   ],
   "db_generated": [],
@@ -46842,6 +46959,7 @@
      ],
      "active": [
       "compara:src/components/clima/CommentsTab.tsx",
+      "compara:src/components/clima/PulseSurveysTab.tsx",
       "compara:src/components/clima/SurveyCard.tsx",
       "compara:src/components/pdi/PDIPlanCard.tsx",
       "compara:src/hooks/useClimate.ts",
@@ -46866,6 +46984,7 @@
       "compara:src/components/clima/DimensionsTab.tsx",
       "compara:src/components/clima/HeatmapTab.tsx",
       "compara:src/components/clima/PillarsTab.tsx",
+      "compara:src/components/clima/PulseSurveysTab.tsx",
       "compara:src/components/clima/SurveyCard.tsx",
       "compara:src/components/pdi/PDIPlanCard.tsx",
       "compara:src/hooks/useClimate.ts",
@@ -49328,7 +49447,8 @@
    "supabase/migrations/20260726184139_2efa82ec-8f90-42d9-834c-16fe01f503d1.sql",
    "supabase/migrations/20260726184555_5770832e-3595-42a0-a5a0-afcd00ce5b03.sql",
    "supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql",
-   "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql",
+   "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
   ],
   "security_definer_fns": [
    "_cleanup_index_created_at",
@@ -49372,6 +49492,7 @@
    "get_my_manager_id",
    "get_nine_box_matrix",
    "get_people_analytics",
+   "get_pulse_trend",
    "get_rate_limit_hit_types",
    "get_rate_limit_hits",
    "get_rate_limit_hits_summary",
@@ -52435,6 +52556,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_pulse_trend",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_pulse_trend",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
    }
   ],
   "guards": [
@@ -56246,6 +56383,13 @@
     }
    ]
   },
+  "src/components/charts/PulseTrendChart.tsx": {
+   "path": "src/components/charts/PulseTrendChart.tsx",
+   "lines": 67,
+   "exports": [
+    "function PulseTrendChart"
+   ]
+  },
   "src/components/charts/TeamProgressChart.tsx": {
    "path": "src/components/charts/TeamProgressChart.tsx",
    "lines": 56,
@@ -56256,7 +56400,7 @@
   },
   "src/components/charts/index.ts": {
    "path": "src/components/charts/index.ts",
-   "lines": 9
+   "lines": 10
   },
   "src/components/charts/recharts-fixes.tsx": {
    "path": "src/components/charts/recharts-fixes.tsx",
@@ -56384,6 +56528,30 @@
    ],
    "percents": [
     "transition={{ delay: Math.min(idx * 0.05, 0.3) }}"
+   ]
+  },
+  "src/components/clima/PulseSurveysTab.tsx": {
+   "path": "src/components/clima/PulseSurveysTab.tsx",
+   "lines": 216,
+   "exports": [
+    "function PulseSurveysTab"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "active",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "active",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "draft",
+     "kind": "compara"
+    }
    ]
   },
   "src/components/clima/QuestionEditor.tsx": {
@@ -56592,7 +56760,7 @@
   },
   "src/components/clima/index.ts": {
    "path": "src/components/clima/index.ts",
-   "lines": 11
+   "lines": 12
   },
   "src/components/configuracoes/AccessibilityTab.tsx": {
    "path": "src/components/configuracoes/AccessibilityTab.tsx",
@@ -62097,6 +62265,20 @@
     "notify"
    ]
   },
+  "src/hooks/usePulseTrend.ts": {
+   "path": "src/hooks/usePulseTrend.ts",
+   "lines": 75,
+   "exports": [
+    "interface PulseTrendPoint",
+    "function usePulseTrend"
+   ],
+   "rpc": [
+    "get_pulse_trend"
+   ],
+   "hooks": [
+    "usePulseTrend"
+   ]
+  },
   "src/hooks/useRateLimitHitTypes.ts": {
    "path": "src/hooks/useRateLimitHitTypes.ts",
    "lines": 42,
@@ -63827,7 +64009,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 7776,
+   "lines": 7780,
    "exports": [
     "type Json",
     "type Database",
@@ -65349,7 +65531,7 @@
   },
   "src/pages/Clima.tsx": {
    "path": "src/pages/Clima.tsx",
-   "lines": 240,
+   "lines": 252,
    "exports": [
     "function Clima"
    ],
@@ -67288,6 +67470,19 @@
     "regressão: /clima sem warning de refs em function components",
     "não emite ",
     "sanity-check: o detector reconhece o formato real do warning do React"
+   ]
+  },
+  "src/test/regressions/clima-pulse-tab.test.tsx": {
+   "path": "src/test/regressions/clima-pulse-tab.test.tsx",
+   "lines": 150,
+   "is_test": true,
+   "doc": "Regressão: a aba \"Pesquisa contínua\" (/clima) precisa mostrar a série de pulso com sua linha do tempo, exibir o estado vazio quando não há série e disparar `generatePulseOccurrence` no botão de nova rodada.",
+   "tests": [
+    "E2E: aba Pesquisa contínua",
+    "mostra estado vazio quando não existe pesquisa de pulso",
+    "lista as rodadas da série e respeita o k-anonimato no gráfico",
+    "dispara generatePulseOccurrence com a última ocorrência da série",
+    "não oferece o botão de nova rodada para quem não é admin"
    ]
   },
   "src/test/regressions/clima-survey-dates.test.tsx": {
@@ -70307,13 +70502,35 @@
   "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql": {
    "path": "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql",
    "lines": 11
+  },
+  "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql": {
+   "path": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
+   "lines": 109,
+   "uses_service_role": true
   }
  },
  "git": {
-  "sha": "2d36db80201b556314e2125950db24ae6c821863",
+  "sha": "f9109ea123535b619a18d9fa31b0ca2fcd3e3cda",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "f9109ea",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)",
+    "files": [
+     "src/components/charts/PulseTrendChart.tsx",
+     "src/components/charts/index.ts",
+     "src/components/clima/PulseSurveysTab.tsx",
+     "src/components/clima/index.ts",
+     "src/hooks/usePulseTrend.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/Clima.tsx",
+     "src/test/regressions/clima-pulse-tab.test.tsx",
+     "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
+    ]
+   },
    {
     "sha": "2d36db8",
     "date": "2026-12-30",
@@ -70695,15 +70912,6 @@
      "docs/estado/10-verificacao-codigo-morto.md",
      "docs/estado/12-lacunas-e-contradicoes.md"
     ]
-   },
-   {
-    "sha": "e841df6",
-    "date": "2026-08-16",
-    "author": "Claude",
-    "subject": "docs(estado): números reais da suíte e histórico de CI",
-    "files": [
-     "ESTADO_ATUAL.md"
-    ]
    }
   ],
   "hot_files": [
@@ -70724,8 +70932,8 @@
     3
    ],
    [
-    "ESTADO_ATUAL.md",
-    3
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
     "src/components/configuracoes/SecurityTab.tsx",
@@ -70768,23 +70976,23 @@
     2
    ],
    [
-    "src/components/clima/QuestionEditor.tsx",
+    "ESTADO_ATUAL.md",
+    2
+   ],
+   [
+    "src/components/charts/PulseTrendChart.tsx",
     1
    ],
    [
-    "src/components/clima/QuestionInput.tsx",
+    "src/components/charts/index.ts",
     1
    ],
    [
-    "src/components/clima/SurveyResponseDialog.tsx",
+    "src/components/clima/PulseSurveysTab.tsx",
     1
    ],
    [
-    "src/integrations/supabase/types.ts",
-    1
-   ],
-   [
-    "src/lib/survey-config.ts",
+    "src/components/clima/index.ts",
     1
    ]
   ]

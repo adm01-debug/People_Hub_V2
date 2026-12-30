@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2d36db80201b556314e2125950db24ae6c821863",
+  "commit": "f9109ea123535b619a18d9fa31b0ca2fcd3e3cda",
   "branch": "main",
-  "data_commit": "2026-12-30T11:50:51-03:00",
+  "data_commit": "2026-12-30T12:16:09-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "f9109ea",
+    "data": "2026-12-30",
+    "assunto": "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)"
+   },
    {
     "sha": "2d36db8",
     "data": "2026-12-30",
@@ -126,26 +131,29 @@
     "sha": "68f6ee2",
     "data": "2026-08-18",
     "assunto": "Merge pull request #17 from adm01-debug/claude/system-status-roadmap-5plfjn"
-   },
-   {
-    "sha": "04bdf3c",
-    "data": "2026-08-18",
-    "assunto": "chore(hermes): adiciona .hermes.md (regras da casa Hermes)"
    }
   ],
-  "arquivos_mudados_7d": 49,
+  "arquivos_mudados_7d": 57,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 22
+    "mudancas": 23
+   },
+   {
+    "pasta": "src/components/clima",
+    "mudancas": 5
    },
    {
     "pasta": "src/components/ponto",
     "mudancas": 4
    },
    {
-    "pasta": "src/components/clima",
-    "mudancas": 3
+    "pasta": "src/components/charts",
+    "mudancas": 2
+   },
+   {
+    "pasta": "src/integrations/supabase",
+    "mudancas": 2
    },
    {
     "pasta": "src/test/utils",
@@ -186,14 +194,6 @@
    {
     "pasta": "src/components/ui",
     "mudancas": 1
-   },
-   {
-    "pasta": "src/hooks/useCareerProgress.ts",
-    "mudancas": 1
-   },
-   {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 1
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -231,6 +231,10 @@
    },
    {
     "arquivo": "src/components/configuracoes/SecurityTab.tsx",
+    "mudancas": 2
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 2
    },
    {
@@ -292,35 +296,31 @@
    {
     "arquivo": "docs/agentes/contexto-ia.md",
     "mudancas": 1
-   },
-   {
-    "arquivo": "docs/agentes/lovable.md",
-    "mudancas": 1
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 8
+    "commits": 9
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 929,
-  "arquivos_codigo": 681,
-  "linhas_codigo": 96534,
+  "arquivos_total": 934,
+  "arquivos_codigo": 685,
+  "linhas_codigo": 97060,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 327,
-  "hooks": 107,
+  "componentes": 329,
+  "hooks": 108,
   "edge_functions": 13,
   "tabelas": 124,
-  "migrations": 165,
-  "cron_jobs": 5,
-  "testes": 139,
+  "migrations": 166,
+  "cron_jobs": 6,
+  "testes": 140,
   "workflows": 5,
   "scripts": 13,
   "docs_md": 44
@@ -363,16 +363,16 @@
    "linhas": 140
   },
   "src/components": {
-   "arquivos": 285,
-   "linhas": 34357
+   "arquivos": 287,
+   "linhas": 34642
   },
   "src/hooks": {
-   "arquivos": 99,
-   "linhas": 14189
+   "arquivos": 100,
+   "linhas": 14264
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7832
+   "linhas": 7836
   },
   "src/lib": {
    "arquivos": 50,
@@ -384,15 +384,15 @@
   },
   "src/pages": {
    "arquivos": 119,
-   "linhas": 13269
+   "linhas": 13281
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 81,
-   "linhas": 10054
+   "arquivos": 82,
+   "linhas": 10204
   },
   "supabase/functions": {
    "arquivos": 16,
@@ -414,7 +414,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 7776
+   "linhas": 7780
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

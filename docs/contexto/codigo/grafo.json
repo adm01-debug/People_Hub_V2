@@ -1,16 +1,16 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 542,
- "arestas": 2217,
+ "nos": 545,
+ "arestas": 2232,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 153
+   "importado_por": 154
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 127
+   "importado_por": 128
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -22,19 +22,19 @@
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 90
+   "importado_por": 91
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 88
+   "importado_por": 89
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 75
+   "importado_por": 76
   },
   {
    "arquivo": "src/components/ui/native-select.tsx",
-   "importado_por": 57
+   "importado_por": 58
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -42,11 +42,11 @@
   },
   {
    "arquivo": "src/components/ui/empty-state.tsx",
-   "importado_por": 48
+   "importado_por": 49
   },
   {
    "arquivo": "src/lib/dates.ts",
-   "importado_por": 47
+   "importado_por": 48
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -93,16 +93,16 @@
    "importado_por": 23
   },
   {
+   "arquivo": "src/components/charts/recharts-fixes.tsx",
+   "importado_por": 21
+  },
+  {
    "arquivo": "src/components/layout/index.ts",
    "importado_por": 21
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
    "importado_por": 21
-  },
-  {
-   "arquivo": "src/components/charts/recharts-fixes.tsx",
-   "importado_por": 20
   },
   {
    "arquivo": "src/hooks/usePinnedSearches.ts",
@@ -129,6 +129,10 @@
    "importado_por": 15
   },
   {
+   "arquivo": "src/hooks/useClimate.ts",
+   "importado_por": 14
+  },
+  {
    "arquivo": "src/pages/Notificacoes.tsx",
    "importado_por": 14
   },
@@ -149,8 +153,8 @@
    "importado_por": 12
   },
   {
-   "arquivo": "src/hooks/useClimate.ts",
-   "importado_por": 12
+   "arquivo": "src/lib/rpc.ts",
+   "importado_por": 11
   },
   {
    "arquivo": "src/components/ui/checkbox.tsx",
@@ -158,10 +162,6 @@
   },
   {
    "arquivo": "src/components/ui/command.tsx",
-   "importado_por": 10
-  },
-  {
-   "arquivo": "src/components/ui/date-picker.tsx",
    "importado_por": 10
   }
  ],
@@ -218,14 +218,14 @@
    "importado_por": 15
   },
   {
+   "modulo": "components/charts",
+   "depende_de": 3,
+   "importado_por": 9
+  },
+  {
    "modulo": "components/pinned",
    "depende_de": 5,
    "importado_por": 7
-  },
-  {
-   "modulo": "components/charts",
-   "depende_de": 3,
-   "importado_por": 8
   },
   {
    "modulo": "components/layout",
@@ -253,6 +253,11 @@
    "importado_por": 4
   },
   {
+   "modulo": "components/clima",
+   "depende_de": 5,
+   "importado_por": 2
+  },
+  {
    "modulo": "pages/ponto",
    "depende_de": 6,
    "importado_por": 1
@@ -266,11 +271,6 @@
    "modulo": "components/audit",
    "depende_de": 5,
    "importado_por": 1
-  },
-  {
-   "modulo": "components/clima",
-   "depende_de": 4,
-   "importado_por": 2
   },
   {
    "modulo": "components/configuracoes",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2d36db8020` · branch `main` · 2026-12-30 14:53 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f9109ea123` · branch `main` · 2026-12-30 15:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -755,6 +755,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `generate_pulse_occurrence` | survey % is not a pulse survey | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
 | `generate_pulse_occurrence` | survey % has no recurrence configured | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
 | `generate_due_pulse_occurrences` | not authorized | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
+| `get_pulse_trend` | not authorized | `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -821,7 +822,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `SUBSCRIBED` | compara | `src/hooks/useRealtimeInstabilityToast.ts`<br>`src/lib/realtime.ts` |
 | `status` | `Status` | escreve | `src/lib/auditDiff.ts` |
 | `status` | `TIMED_OUT` | compara | `src/hooks/useClimate.ts`<br>`src/hooks/useFeedbacks.ts`<br>`src/hooks/useNotifications.ts`<br>`src/hooks/useRealtimeInstabilityToast.ts`<br>`src/lib/realtime.ts` |
-| `status` | `active` | compara, escreve, filtra | `src/components/clima/CommentsTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/hooks/useClimate.ts`<br>`src/hooks/useDashboard.ts`<br>… +6 |
+| `status` | `active` | compara, escreve, filtra | `src/components/clima/CommentsTab.tsx`<br>`src/components/clima/PulseSurveysTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/hooks/useClimate.ts`<br>… +7 |
 | `status` | `all` | compara | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/hooks/ponto/useManagerAbsences.ts` |
 | `status` | `approved` | compara, escreve, filtra | `src/components/calibration/CalibrationItemsTable.tsx`<br>`src/components/ponto/AdjustmentsList.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/ponto/useTimeAdjustments.ts`<br>… +2 |
 | `status` | `aprovada` | compara, escreve, filtra | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/MonthlyReportCard.tsx`<br>`src/components/ponto/SignedMirrorCard.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
@@ -835,7 +836,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `denied` | compara | `src/components/ponto/LocationCard.tsx` |
 | `status` | `discussed` | escreve | `src/components/calibration/CalibrationItemsTable.tsx` |
 | `status` | `done` | compara | `src/pages/PlanoCarreira.tsx` |
-| `status` | `draft` | compara, escreve | `src/components/clima/DimensionsTab.tsx`<br>`src/components/clima/HeatmapTab.tsx`<br>`src/components/clima/PillarsTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>… +6 |
+| `status` | `draft` | compara, escreve | `src/components/clima/DimensionsTab.tsx`<br>`src/components/clima/HeatmapTab.tsx`<br>`src/components/clima/PillarsTab.tsx`<br>`src/components/clima/PulseSurveysTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>… +7 |
 | `status` | `error` | compara, escreve | `src/components/pinned/SyncStatusBadge.tsx`<br>`src/components/ponto/LocationCard.tsx`<br>`src/hooks/pinned/store.ts`<br>`src/pages/pinned-searches/useSyncToasts.ts` |
 | `status` | `fail` | compara | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
 | `status` | `failed` | compara | `src/components/audit/AnalyzeHotTablesCard.tsx`<br>`src/components/audit/CleanupRecentDurationCard.tsx`<br>`src/components/audit/CronJobsTab.tsx`<br>`src/components/audit/CronRunsTab.tsx`<br>`src/components/audit/JobDetailsSheet.tsx`<br>… +2 |
@@ -1812,7 +1813,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260717114943_8932512b-64ff-4d18-b7d0-f6de7163768a.sql` |
 | `admin` | `supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql` |
 
-## K. Testes como especificação (776 testes em 121 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (781 testes em 122 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1879,6 +1880,7 @@ _nenhum item encontrado_
 | `src/lib/evaluation/stateMachine.test.ts` | 5 | Evaluation State Machine · should transition from draft to sent on SEND event · should not allow SUBMIT_SELF from draft status · should allow FINALIZE only from manager_evaluation_done … |
 | `src/test/regressions/analyze-hot-tables-card.test.tsx` | 5 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · shows stale warning when last run is older than 8 days · shows  … |
 | `src/test/regressions/architecture-guards.test.ts` | 5 | Guardas de arquitetura · não usa utilitários de cor hard-coded fora dos primitivos shadcn · não importa @radix-ui/react-select (banido em favor de NativeSelect) · não faz INSERT direto na tabela notifications … |
+| `src/test/regressions/clima-pulse-tab.test.tsx` | 5 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx` | 5 | Dashboard PinnedShortcuts — navegação por teclado · Tab percorre link, alça de reordenar e demais controles do card · Enter no botão Desafixar remove o item do estado · Espaço no botão Desafixar remove o item do estado … |
 | `src/test/regressions/dashboard-pinned-order-sync.test.tsx` | 5 | Dashboard PinnedShortcuts — ordem espelha o singleton (Cmd+K) · renderiza na ordem do hook após pins sequenciais (mais recente primeiro) · reordenar via API do hook reflete imediatamente no widget · unpin no widget remove o card e preserva ordem dos restantes … |
 | `src/test/regressions/notificacoes-corrupted-storage.test.tsx` | 5 | Notificacoes — localStorage corrompido no intervalo personalizado · envelope JSON inválido → remove a entry e cai para defaults · datas com formato inválido → ignora e grava null · par De > Até persistido → limpa para null/null automaticamente … |

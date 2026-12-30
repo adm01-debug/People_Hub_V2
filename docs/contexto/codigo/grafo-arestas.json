@@ -429,6 +429,9 @@
   "src/components/charts/PerformanceRadarChart.tsx": [
    "src/components/charts/recharts-fixes.tsx"
   ],
+  "src/components/charts/PulseTrendChart.tsx": [
+   "src/components/charts/recharts-fixes.tsx"
+  ],
   "src/components/charts/TeamProgressChart.tsx": [
    "src/components/charts/recharts-fixes.tsx"
   ],
@@ -440,6 +443,7 @@
    "src/components/charts/OKRProgressChart.tsx",
    "src/components/charts/OneOnOneFrequencyChart.tsx",
    "src/components/charts/PerformanceRadarChart.tsx",
+   "src/components/charts/PulseTrendChart.tsx",
    "src/components/charts/TeamProgressChart.tsx"
   ],
   "src/components/clima/ClimaMetricCard.tsx": [
@@ -484,6 +488,18 @@
    "src/hooks/useClimate.ts",
    "src/hooks/useEngagement.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/clima/PulseSurveysTab.tsx": [
+   "src/components/charts/PulseTrendChart.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useClimate.ts",
+   "src/hooks/usePulseTrend.ts",
+   "src/lib/dates.ts"
   ],
   "src/components/clima/QuestionEditor.tsx": [
    "src/components/ui/badge.tsx",
@@ -552,6 +568,7 @@
    "src/components/clima/DimensionsTab.tsx",
    "src/components/clima/HeatmapTab.tsx",
    "src/components/clima/PillarsTab.tsx",
+   "src/components/clima/PulseSurveysTab.tsx",
    "src/components/clima/QuestionEditor.tsx",
    "src/components/clima/SurveyCard.tsx",
    "src/components/clima/SurveyForm.tsx",
@@ -2115,6 +2132,10 @@
   "src/hooks/usePinnedUndoStack.ts": [
    "src/hooks/usePinnedSearches.ts",
    "src/hooks/useRecentSearches.ts"
+  ],
+  "src/hooks/usePulseTrend.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/rpc.ts"
   ],
   "src/hooks/useRateLimitHitTypes.ts": [
    "src/hooks/useAuth.tsx",

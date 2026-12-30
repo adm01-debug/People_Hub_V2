@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 107,
+ "total": 108,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -1016,12 +1016,13 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 11,
+   "usado_por": 12,
    "usado_por_arquivos": [
     "src/components/clima/CommentsTab.tsx",
     "src/components/clima/DimensionsTab.tsx",
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/PillarsTab.tsx",
+    "src/components/clima/PulseSurveysTab.tsx",
     "src/components/clima/QuestionEditor.tsx",
     "src/components/clima/QuestionInput.tsx",
     "src/components/clima/SurveyCard.tsx",
@@ -1030,7 +1031,7 @@
     "src/lib/survey-config.ts",
     "src/pages/Clima.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useCompensationAlertsByUser.ts",
@@ -2173,6 +2174,30 @@
     "src/components/layout/global-search/hooks/useUndoMutationToast.ts"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/usePulseTrend.ts",
+   "hooks_exportados": [
+    "usePulseTrend"
+   ],
+   "linhas": 75,
+   "dominio": "hooks",
+   "tabelas": [],
+   "rpcs": [
+    "get_pulse_trend"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useEffect",
+    "useMemo",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/clima/PulseSurveysTab.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/useRateLimitHits.ts",

@@ -282,7 +282,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 83,
+   "usado_por": 84,
    "usado_por_modulos": [
     "components/clima",
     "components/configuracoes",
@@ -317,7 +317,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 7776,
+   "linhas": 7780,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -484,7 +484,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 40,
+   "usado_por": 41,
    "usado_por_modulos": [
     "components/audit",
     "components/clima",
@@ -1022,7 +1022,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_modulos": [
     "hooks",
     "lib"

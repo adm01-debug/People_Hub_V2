@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 327,
+ "total": 329,
  "orfaos": 14,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -754,6 +754,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/charts/PulseTrendChart.tsx",
+   "exports": [
+    "PulseTrendChart"
+   ],
+   "export_default": null,
+   "linhas": 67,
+   "dominio": "components/charts",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/charts/recharts-fixes.tsx",
    "exports": [
     "CartesianGrid",
@@ -765,7 +779,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 20,
+   "usado_por": 21,
    "orfao": false
   },
   {
@@ -869,6 +883,22 @@
    "dominio": "components/clima",
    "hooks_locais": [
     "useEngagementScores"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/PulseSurveysTab.tsx",
+   "exports": [
+    "PulseSurveysTab"
+   ],
+   "export_default": null,
+   "linhas": 216,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "usePulseTrend"
    ],
    "tabelas": [],
    "edges": [],
@@ -2963,7 +2993,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 90,
+   "usado_por": 91,
    "orfao": false
   },
   {
@@ -2998,7 +3028,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 153,
+   "usado_por": 154,
    "orfao": false
   },
   {
@@ -3032,7 +3062,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 127,
+   "usado_por": 128,
    "orfao": false
   },
   {
@@ -3237,7 +3267,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 48,
+   "usado_por": 49,
    "orfao": false
   },
   {
@@ -3379,7 +3409,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 57,
+   "usado_por": 58,
    "orfao": false
   },
   {
@@ -3586,7 +3616,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 75,
+   "usado_por": 76,
    "orfao": false
   },
   {
@@ -4052,7 +4082,7 @@
     "Clima"
    ],
    "export_default": null,
-   "linhas": 240,
+   "linhas": 252,
    "dominio": "pages",
    "hooks_locais": [
     "useClimateList",
