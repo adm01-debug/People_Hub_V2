@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e479bbedf` · branch `main` · 2026-12-30 15:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c835c6dfe9` · branch `main` · 2026-12-30 15:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -17,6 +17,8 @@
 | Tabela | RLS | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|---|
 | `absences` | enabled | authenticated: user_id = auth.uid() OR public.has_role(auth.uid(), 'admin'::app_role) OR public.is_manager_of(auth.uid(), user_id) | authenticated: user_id = auth.uid() AND status = 'pendente' | authenticated: (user_id = auth.uid() AND status IN ('pendente')) OR public.has_role(auth.uid(), 'admin'::app_role) OR public.is_manager_of(a | — |
+| `action_plan_tasks` | enabled | authenticated: assignee_id = auth.uid() OR EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR<br>authenticated: EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() O | authenticated: EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() O | authenticated: EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() O | authenticated: EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() O |
+| `action_plans` | enabled | authenticated: public.has_role(auth.uid(), 'admin')<br>authenticated: owner_id = auth.uid() OR created_by = auth.uid()<br>authenticated: owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), owner_id) | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin')<br>authenticated: owner_id = auth.uid() OR created_by = auth.uid() | authenticated: public.has_role(auth.uid(), 'admin') |
 | `api_audit_log` | enabled | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | — | — |
 | `api_tokens` | enabled | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') |
 | `asset_assignments` | enabled | authenticated: user_id = auth.uid() OR has_role(auth.uid(),'admin') OR is_manager_of(auth.uid(), user_id)<br>authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') |
@@ -159,7 +161,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 56 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 57 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -216,6 +218,7 @@
 - `supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql`
 - `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql`
 - `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql`
+- `supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql`
 - `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql`
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
@@ -286,6 +289,7 @@
 - `log_security_event`
 - `notify_sensitive_action_burst`
 - `notify_user`
+- `recalc_action_plan_progress`
 - `recalc_learning_paths_for_user`
 - `recalc_training_rating`
 - `replace_user_pinned`
@@ -360,9 +364,9 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | select, insert | `document_acknowledgments`, `workflow_history`, `report_executions`, `api_audit_log` |
 | grant | authenticated | select, insert, delete | `recognition_reactions` |
 | grant | authenticated | select, insert, update | `absences`, `webhook_deliveries` |
-| grant | authenticated | select, insert, update, delete | `leave_entitlements`, `leave_request_comments`, `email_templates`, `email_configurations`, `departments`, `job_titles`, `employment_statuses`, `leave_request_days`, `leave_approvals`, `work_shifts`, `employee_work_shifts`, `vacancies`, `candidates`, `candidate_applications`, `interviews` … +32 |
+| grant | authenticated | select, insert, update, delete | `leave_entitlements`, `leave_request_comments`, `email_templates`, `email_configurations`, `departments`, `job_titles`, `employment_statuses`, `leave_request_days`, `leave_approvals`, `work_shifts`, `employee_work_shifts`, `vacancies`, `candidates`, `candidate_applications`, `interviews` … +34 |
 | grant | authenticated, service_role | execute | `get_nine_box_matrix`, `is_calibration_participant`, `is_calibration_session_closed`, `get_learning_leaderboard`, `get_trainings_metrics`, `get_recognition_metrics`, `get_my_competency_radar`, `get_okr_periods`, `get_okr_metrics`, `get_one_on_one_metrics`, `generate_pulse_occurrence`, `generate_due_pulse_occurrences`, `get_pulse_trend` |
-| grant | service_role | all | `holidays`, `absences`, `compensation_alert_log`, `leave_types`, `leave_entitlements`, `leave_request_comments`, `i18n_languages`, `i18n_translations`, `email_templates`, `email_configurations`, `locations`, `departments`, `job_titles`, `pay_grades`, `employment_statuses` … +50 |
+| grant | service_role | all | `holidays`, `absences`, `compensation_alert_log`, `leave_types`, `leave_entitlements`, `leave_request_comments`, `i18n_languages`, `i18n_translations`, `email_templates`, `email_configurations`, `locations`, `departments`, `job_titles`, `pay_grades`, `employment_statuses` … +52 |
 | grant | service_role | execute | `analyze_hot_tables`, `verify_api_token`, `enqueue_webhook`, `enqueue_webhook`, `verify_api_token`, `get_current_shift`, `get_climate_heatmap`, `get_feedback_metrics`, `get_engagement_scores`, `get_survey_group_comparison` |
 | revoke | PUBLIC | all | `get_survey_text_responses`, `get_cron_run_details`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits`, `analyze_hot_tables`, `get_slow_queries`, `get_db_storage_stats`, `get_db_connections_stats`, `get_climate_heatmap`, `get_people_analytics`, `get_people_analytics`, `generate_pulse_occurrence`, `generate_due_pulse_occurrences`, `get_survey_group_comparison` … +1 |
 | revoke | PUBLIC | execute | `cancel_leave_request`, `check_absence_overlap`, `check_cleanup_staleness`, `create_api_token`, `decide_leave_approval`, `enqueue_webhook`, `get_current_shift`, `leave_balance_remaining`, `resend_compensation_alert`, `start_employee_onboarding`, `submit_leave_request`, `sync_asset_status`, `verify_api_token`, `generate_cycle_assignments`, `get_cycle_progress` … +7 |
@@ -536,6 +540,8 @@ _nenhuma coluna de tenant identificada — sistema single-tenant ou isolamento p
 | `learning_points_log` | `created_at` |
 | `engagement_pillars` | `created_at`, `updated_at` |
 | `engagement_factors` | `created_at`, `updated_at` |
+| `action_plans` | `created_at`, `created_by`, `updated_at` |
+| `action_plan_tasks` | `created_at`, `updated_at` |
 | `public_profiles` | `created_at`, `updated_at` |
 | `v_onboarding_progresso` | `created_at`, `updated_at` |
 

@@ -6,12 +6,12 @@
    "src/pages (32)"
   ],
   "componentes": [
-   "src/components (237)",
+   "src/components (240)",
    "src/pages (89)",
    "src/hooks (3)"
   ],
   "hooks": [
-   "src/hooks (82)",
+   "src/hooks (83)",
    "src/components (15)",
    "src/pages (10)"
   ],
@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (82)",
-   "co-localizado (__tests__) (41)",
+   "co-localizado (__tests__) (42)",
    "outro (18)"
   ],
   "edge_functions": "supabase/functions",
@@ -46,7 +46,7 @@
  },
  "barrels_index": 11,
  "extensao_componentes": [
-  ".tsx (330)"
+  ".tsx (333)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(clima): aba Planos de Ação com deep-link dos fatores críticos (#56)",
    "feat(clima): aba de comparacao de grupos com export CSV (#53)",
    "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)",
    "feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)",
-   "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)",
-   "feat(clima): conclui o construtor de enquetes da etapa C (#49)"
+   "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)"
   ]
  },
  "pr_template": null,

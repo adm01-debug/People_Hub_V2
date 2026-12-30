@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 108,
+ "total": 109,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -691,6 +691,36 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/useActionPlans.ts",
+   "hooks_exportados": [
+    "useActionPlanMutations",
+    "useActionPlans"
+   ],
+   "linhas": 320,
+   "dominio": "hooks",
+   "tabelas": [
+    "action_plan_tasks",
+    "action_plans"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useCallback",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/clima/ActionPlanFormDialog.tsx",
+    "src/components/clima/ActionPlansTab.tsx",
+    "src/components/clima/PlanCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/useAgenda.ts",
    "hooks_exportados": [
     "useAgenda"
@@ -791,7 +821,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 89,
+   "usado_por": 90,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/auth/ProtectedRoute.tsx",
@@ -817,12 +847,12 @@
     "src/hooks/ponto/usePonto.ts",
     "src/hooks/ponto/useTeamAttendance.ts",
     "src/hooks/ponto/useTimeAdjustments.ts",
+    "src/hooks/useActionPlans.ts",
     "src/hooks/useAgenda.ts",
     "src/hooks/useCalibration.ts",
     "src/hooks/useCareerProgress.ts",
     "src/hooks/useCleanupDiagnostics.ts",
-    "src/hooks/useCleanupIndexComparison.ts",
-    "src/hooks/useCleanupRecentRuns.ts"
+    "src/hooks/useCleanupIndexComparison.ts"
    ],
    "coberto_por_testes": 3
   },
@@ -1018,8 +1048,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 13,
+   "usado_por": 15,
    "usado_por_arquivos": [
+    "src/components/clima/ActionPlanFormDialog.tsx",
+    "src/components/clima/ActionPlansTab.tsx",
     "src/components/clima/CommentsTab.tsx",
     "src/components/clima/DimensionsTab.tsx",
     "src/components/clima/GroupComparisonTab.tsx",
@@ -1342,8 +1374,9 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/clima/ActionPlanFormDialog.tsx",
     "src/components/clima/PillarsTab.tsx",
     "src/components/clima/QuestionEditor.tsx"
    ],
@@ -1787,10 +1820,11 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 12,
+   "usado_por": 13,
    "usado_por_arquivos": [
     "src/components/notifications/NotificationsBell.tsx",
     "src/hooks/ponto/useTimeAdjustments.ts",
+    "src/hooks/useActionPlans.ts",
     "src/hooks/useEvaluationDetail.ts",
     "src/hooks/useFeedbacks.ts",
     "src/hooks/useOneOnOneMutations.ts",
@@ -1943,8 +1977,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/components/clima/ActionPlanFormDialog.tsx",
     "src/pages/Organizacao.tsx"
    ],
    "coberto_por_testes": 0

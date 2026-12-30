@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 330,
+ "total": 333,
  "orfaos": 14,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -798,6 +798,41 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/clima/ActionPlanFormDialog.tsx",
+   "exports": [
+    "ActionPlanFormDialog"
+   ],
+   "export_default": null,
+   "linhas": 204,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useActionPlanMutations",
+    "useDepartments",
+    "useEngagementTaxonomy"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/ActionPlansTab.tsx",
+   "exports": [
+    "ActionPlansTab"
+   ],
+   "export_default": null,
+   "linhas": 148,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useActionPlanMutations",
+    "useActionPlans"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/clima/ClimaMetricCard.tsx",
    "exports": [
     "ClimaMetricCard"
@@ -895,7 +930,7 @@
     "PillarsTab"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 196,
    "dominio": "components/clima",
    "hooks_locais": [
     "useEngagementScores"
@@ -903,6 +938,22 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/PlanCard.tsx",
+   "exports": [
+    "PRIORITY_LABEL",
+    "PlanCard",
+    "STATUS_LABEL"
+   ],
+   "export_default": null,
+   "linhas": 158,
+   "dominio": "components/clima",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -3009,7 +3060,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 92,
+   "usado_por": 93,
    "orfao": false
   },
   {
@@ -3044,7 +3095,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 155,
+   "usado_por": 159,
    "orfao": false
   },
   {
@@ -3078,7 +3129,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 129,
+   "usado_por": 130,
    "orfao": false
   },
   {
@@ -3218,7 +3269,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 32,
+   "usado_por": 33,
    "orfao": false
   },
   {
@@ -3283,7 +3334,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 50,
+   "usado_por": 51,
    "orfao": false
   },
   {
@@ -3352,7 +3403,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 51,
+   "usado_por": 53,
    "orfao": false
   },
   {
@@ -3366,7 +3417,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 41,
+   "usado_por": 42,
    "orfao": false
   },
   {
@@ -3425,7 +3476,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 59,
+   "usado_por": 61,
    "orfao": false
   },
   {
@@ -3496,7 +3547,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 16,
+   "usado_por": 17,
    "orfao": false
   },
   {
@@ -3632,7 +3683,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 77,
+   "usado_por": 78,
    "orfao": false
   },
   {
@@ -3729,7 +3780,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 30,
+   "usado_por": 31,
    "orfao": false
   },
   {
@@ -3832,7 +3883,7 @@
     "user_roles"
    ],
    "edges": [],
-   "usado_por": 89,
+   "usado_por": 90,
    "orfao": false
   },
   {
@@ -4098,7 +4149,7 @@
     "Clima"
    ],
    "export_default": null,
-   "linhas": 260,
+   "linhas": 279,
    "dominio": "pages",
    "hooks_locais": [
     "useClimateList",

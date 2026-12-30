@@ -408,14 +408,16 @@
   },
   {
    "modulo": "components/clima",
-   "arquivos": 16,
+   "arquivos": 19,
    "testes": 0,
-   "linhas": 2670,
+   "linhas": 3196,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 15,
+   "componentes": 18,
    "hooks_locais": [
+    "useActionPlanMutations",
+    "useActionPlans",
     "useAnnounce",
     "useAnnounceError",
     "useAnnounceSuccess",
@@ -424,11 +426,19 @@
     "useClimateHeatmap",
     "useClimateList",
     "useClimateMutations",
+    "useDepartments",
+    "useEmploymentStatuses",
     "useEngagementScores",
     "useEngagementTaxonomy",
     "useFormField",
+    "useJobTitles",
     "useKeywordCloud",
     "useLiveAnnouncer",
+    "useLocations",
+    "useNotifications",
+    "useOrgDelete",
+    "useOrgUpsert",
+    "usePayGrades",
     "usePulseTrend",
     "useSentimentAnalysis",
     "useSurveyGroupComparison"
@@ -438,9 +448,17 @@
     "analyze-sentiment"
    ],
    "tabelas": [
+    "action_plan_tasks",
+    "action_plans",
     "climate_surveys",
+    "departments",
+    "employment_statuses",
     "engagement_factors",
     "engagement_pillars",
+    "job_titles",
+    "locations",
+    "notifications",
+    "pay_grades",
     "profiles",
     "survey_questions",
     "survey_responses",
@@ -456,7 +474,8 @@
     "get_pulse_trend",
     "get_survey_group_comparison",
     "get_survey_keyword_cloud",
-    "get_survey_text_responses"
+    "get_survey_text_responses",
+    "notify_user"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -1942,14 +1961,16 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 77,
+   "arquivos": 78,
    "testes": 0,
-   "linhas": 11376,
+   "linhas": 11696,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 3,
    "hooks_locais": [
+    "useActionPlanMutations",
+    "useActionPlans",
     "useAgenda",
     "useAnnounce",
     "useAnnounceError",
@@ -2056,6 +2077,8 @@
    "hooks_definidos": [
     "useIsMobile",
     "useToast",
+    "useActionPlanMutations",
+    "useActionPlans",
     "useAgenda",
     "useAnnounce",
     "useAnnounceError",
@@ -2170,6 +2193,8 @@
     "analyze-sentiment"
    ],
    "tabelas": [
+    "action_plan_tasks",
+    "action_plans",
     "calibration_items",
     "calibration_sessions",
     "career_steps",
@@ -2296,6 +2321,8 @@
      "analyze-sentiment"
     ],
     "tabelas": [
+     "action_plan_tasks",
+     "action_plans",
      "calibration_items",
      "calibration_sessions",
      "career_steps",
@@ -2456,7 +2483,7 @@
   {
    "modulo": "hooks/__tests__",
    "arquivos": 0,
-   "testes": 8,
+   "testes": 9,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -2669,7 +2696,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 7809,
+   "linhas": 7945,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2965,7 +2992,7 @@
    "modulo": "pages",
    "arquivos": 32,
    "testes": 0,
-   "linhas": 7171,
+   "linhas": 7190,
    "itens_menu": [
     "Agenda",
     "Ausências",
@@ -3023,6 +3050,8 @@
    "componentes": 32,
    "hooks_locais": [
     "useAbsences",
+    "useActionPlanMutations",
+    "useActionPlans",
     "useAddresses",
     "useAgenda",
     "useAnnounce",
@@ -3167,6 +3196,8 @@
    ],
    "tabelas": [
     "absences",
+    "action_plan_tasks",
+    "action_plans",
     "api_tokens",
     "avatars",
     "calibration_items",

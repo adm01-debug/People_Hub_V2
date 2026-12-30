@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 168,
+ "migrations": 169,
  "seeds": [],
  "avisos": [
   "3 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -19,6 +19,19 @@
   "pg_stat_statements"
  ],
  "enums": {
+  "action_plan_priority": [
+   "low",
+   "medium",
+   "high",
+   "critical"
+  ],
+  "action_plan_status": [
+   "draft",
+   "active",
+   "paused",
+   "completed",
+   "cancelled"
+  ],
   "app_role": [
    "admin",
    "gestor",
@@ -193,6 +206,7 @@
   "log_security_event",
   "notify_sensitive_action_burst",
   "notify_user",
+  "recalc_action_plan_progress",
   "recalc_kr_progress",
   "recalc_learning_paths_for_user",
   "recalc_objective_progress",
@@ -205,6 +219,7 @@
   "set_updated_at",
   "start_employee_onboarding",
   "submit_leave_request",
+  "sync_action_plan_task_completion",
   "sync_asset_status",
   "update_security_alert_settings",
   "update_updated_at_column",
@@ -218,6 +233,27 @@
    "evento": "update",
    "tabela": "absences",
    "funcao": "_touch_alert_settings"
+  },
+  {
+   "nome": "trg_action_plan_progress",
+   "quando": "after",
+   "evento": "insert or update or delete",
+   "tabela": "action_plan_tasks",
+   "funcao": "recalc_action_plan_progress"
+  },
+  {
+   "nome": "trg_action_plan_task_completion",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "action_plan_tasks",
+   "funcao": "sync_action_plan_task_completion"
+  },
+  {
+   "nome": "trg_action_plans_updated",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "action_plans",
+   "funcao": "update_updated_at_column"
   },
   {
    "nome": "trg_api_tokens_updated_at",
@@ -1046,6 +1082,354 @@
    ],
    "triggers": [
     "absences_touch_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "action_plan_tasks": {
+   "colunas": {
+    "assignee_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    },
+    "completed": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "completed_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "description": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "due_date": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "plan_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "action_plans"
+    },
+    "position": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "priority": {
+     "tipo": "public",
+     "nn": true,
+     "pk": false,
+     "default": "'medium'",
+     "ref": null
+    },
+    "status": {
+     "tipo": "public",
+     "nn": true,
+     "pk": false,
+     "default": "'draft'",
+     "ref": null
+    },
+    "title": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Manage action plan tasks",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "View action plan tasks",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_action_plan_tasks_assignee",
+     "colunas": "assignee_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_action_plan_tasks_plan",
+     "colunas": "plan_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "assignee_id->profiles",
+    "plan_id->action_plans"
+   ],
+   "criada_em": "20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+   "colunas_types": {
+    "assignee_id": "string | null",
+    "completed": "boolean",
+    "completed_at": "string | null",
+    "created_at": "string",
+    "description": "string | null",
+    "due_date": "string | null",
+    "id": "string",
+    "plan_id": "string",
+    "position": "number",
+    "priority": "Database[\"public\"][\"Enums\"][\"action_plan_priority\"]",
+    "status": "Database[\"public\"][\"Enums\"][\"action_plan_status\"]",
+    "title": "string",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_action_plan_progress",
+    "trg_action_plan_task_completion"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "action_plans": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "created_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    },
+    "department_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "departments"
+    },
+    "description": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "due_date": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "factor_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "engagement_factors"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "owner_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    },
+    "priority": {
+     "tipo": "public",
+     "nn": true,
+     "pk": false,
+     "default": "'medium'",
+     "ref": null
+    },
+    "progress": {
+     "tipo": "numeric(5,2)",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "start_date": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "public",
+     "nn": true,
+     "pk": false,
+     "default": "'draft'",
+     "ref": null
+    },
+    "survey_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "climate_surveys"
+    },
+    "title": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Admins manage action plans",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Managers view team action plans",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Owners and creators update action plans",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Owners and creators view action plans",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_action_plans_department",
+     "colunas": "department_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_action_plans_factor",
+     "colunas": "factor_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_action_plans_owner",
+     "colunas": "owner_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_action_plans_survey",
+     "colunas": "survey_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "created_by->profiles",
+    "department_id->departments",
+    "factor_id->engagement_factors",
+    "owner_id->profiles",
+    "survey_id->climate_surveys"
+   ],
+   "criada_em": "20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "created_by": "string | null",
+    "department_id": "string | null",
+    "description": "string | null",
+    "due_date": "string | null",
+    "factor_id": "string | null",
+    "id": "string",
+    "owner_id": "string | null",
+    "priority": "Database[\"public\"][\"Enums\"][\"action_plan_priority\"]",
+    "progress": "number",
+    "start_date": "string | null",
+    "status": "Database[\"public\"][\"Enums\"][\"action_plan_status\"]",
+    "survey_id": "string | null",
+    "title": "string",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_action_plans_updated"
    ],
    "sem_rls": false,
    "nao_usada": false

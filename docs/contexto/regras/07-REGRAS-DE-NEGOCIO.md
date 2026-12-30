@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e479bbedf` · branch `main` · 2026-12-30 15:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c835c6dfe9` · branch `main` · 2026-12-30 15:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -268,6 +268,12 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `engagement_pillars` | engagement_pillars_admin_write | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
 | `engagement_factors` | engagement_factors_select_authenticated | SELECT | authenticated | permissive | `true` |  |
 | `engagement_factors` | engagement_factors_admin_write | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
+| `action_plans` | Admins manage action plans | ALL | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
+| `action_plans` | Owners and creators view action plans | SELECT | authenticated | permissive | `owner_id = auth.uid() OR created_by = auth.uid()` |  |
+| `action_plans` | Owners and creators update action plans | UPDATE | authenticated | permissive | `owner_id = auth.uid() OR created_by = auth.uid()` | `owner_id = auth.uid() OR created_by = auth.uid()` |
+| `action_plans` | Managers view team action plans | SELECT | authenticated | permissive | `owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), owner_id)` |  |
+| `action_plan_tasks` | View action plan tasks | SELECT | authenticated | permissive | `assignee_id = auth.uid() OR EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR (p.owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), p.owner_id))) )` |  |
+| `action_plan_tasks` | Manage action plan tasks | ALL | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )` | `EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )` |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -573,7 +579,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `transportation_vouchers` | `created_at` | default now() |
 | `career_paths` | `id` | PK; default gen_random_uuid() |
 | `career_paths` | `name` | obrigatório |
-| … +634 linhas — lista completa em `context.json` | | |
+| … +658 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -669,6 +675,9 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_recalc_learning_paths | AFTER INSERT OR UPDATE OF STATUS | `training_enrollments` | `recalc_learning_paths_for_user` |  |
 | trg_engagement_pillars_updated_at | BEFORE UPDATE | `engagement_pillars` | `update_updated_at_column` |  |
 | trg_engagement_factors_updated_at | BEFORE UPDATE | `engagement_factors` | `update_updated_at_column` |  |
+| trg_action_plan_progress | AFTER INSERT OR UPDATE OR DELETE | `action_plan_tasks` | `recalc_action_plan_progress` |  |
+| trg_action_plan_task_completion | BEFORE INSERT OR UPDATE | `action_plan_tasks` | `sync_action_plan_task_completion` |  |
+| trg_action_plans_updated | BEFORE UPDATE | `action_plans` | `update_updated_at_column` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -796,6 +805,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `calibration_sessions` | `status` | `closed`, `draft`, `in_progress` | `draft` |
 | `calibration_items` | `status` | `approved`, `discussed`, `pending` | `pending` |
 | `learning_path_enrollments` | `status` | `completed`, `in_progress` | `in_progress` |
+| `action_plans` | `status` | `draft`, `active`, `paused`, `completed`, `cancelled` | `draft` |
+| `action_plan_tasks` | `status` | `draft`, `active`, `paused`, `completed`, `cancelled` | `draft` |
 | `v_ausencias_calendar` | `status` | **livre (sem enum/CHECK)** |  |
 | `v_ausencias_mensal` | `status` | **livre (sem enum/CHECK)** |  |
 | `v_ausencias_por_status` | `status` | **livre (sem enum/CHECK)** |  |
@@ -827,20 +838,20 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `Status` | escreve | `src/lib/auditDiff.ts` |
 | `status` | `TIMED_OUT` | compara | `src/hooks/useClimate.ts`<br>`src/hooks/useFeedbacks.ts`<br>`src/hooks/useNotifications.ts`<br>`src/hooks/useRealtimeInstabilityToast.ts`<br>`src/lib/realtime.ts` |
 | `status` | `active` | compara, escreve, filtra | `src/components/clima/CommentsTab.tsx`<br>`src/components/clima/PulseSurveysTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/hooks/useClimate.ts`<br>… +7 |
-| `status` | `all` | compara | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/hooks/ponto/useManagerAbsences.ts` |
+| `status` | `all` | compara | `src/components/clima/ActionPlansTab.tsx`<br>`src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/hooks/ponto/useManagerAbsences.ts` |
 | `status` | `approved` | compara, escreve, filtra | `src/components/calibration/CalibrationItemsTable.tsx`<br>`src/components/ponto/AdjustmentsList.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/ponto/useTimeAdjustments.ts`<br>… +2 |
 | `status` | `aprovada` | compara, escreve, filtra | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/MonthlyReportCard.tsx`<br>`src/components/ponto/SignedMirrorCard.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
 | `status` | `break` | compara | `src/pages/ponto/PunchCard.tsx` |
 | `status` | `cancelada` | compara, escreve | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
 | `status` | `cancelled` | compara, escreve | `src/components/pdi/PDIPlanCard.tsx`<br>`src/hooks/useOneOnOneMutations.ts`<br>`src/hooks/usePDIByEmployee.ts`<br>`src/hooks/usePDIMutations.ts`<br>`src/pages/PDI.tsx`<br>… +1 |
 | `status` | `closed` | compara | `src/components/clima/CommentsTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/hooks/useCalibration.ts`<br>`src/hooks/useClimate.ts`<br>`src/pages/avaliacao/CalibrationTab.tsx`<br>… +1 |
-| `status` | `completed` | compara, escreve | `src/components/oneonone/AgendaMeetingChip.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/trainings/EnrollmentProgressDialog.tsx`<br>`src/components/trainings/TrainingCard.tsx`<br>`src/hooks/useDashboard.ts`<br>… +10 |
+| `status` | `completed` | compara, escreve | `src/components/clima/PlanCard.tsx`<br>`src/components/oneonone/AgendaMeetingChip.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/trainings/EnrollmentProgressDialog.tsx`<br>`src/components/trainings/TrainingCard.tsx`<br>… +11 |
 | `status` | `current` | compara | `src/pages/PlanoCarreira.tsx` |
 | `status` | `delivered` | compara | `src/pages/AdminIntegracoes.tsx` |
 | `status` | `denied` | compara | `src/components/ponto/LocationCard.tsx` |
 | `status` | `discussed` | escreve | `src/components/calibration/CalibrationItemsTable.tsx` |
 | `status` | `done` | compara | `src/pages/PlanoCarreira.tsx` |
-| `status` | `draft` | compara, escreve | `src/components/clima/DimensionsTab.tsx`<br>`src/components/clima/GroupComparisonTab.tsx`<br>`src/components/clima/HeatmapTab.tsx`<br>`src/components/clima/PillarsTab.tsx`<br>`src/components/clima/PulseSurveysTab.tsx`<br>… +8 |
+| `status` | `draft` | compara, escreve | `src/components/clima/ActionPlanFormDialog.tsx`<br>`src/components/clima/DimensionsTab.tsx`<br>`src/components/clima/GroupComparisonTab.tsx`<br>`src/components/clima/HeatmapTab.tsx`<br>`src/components/clima/PillarsTab.tsx`<br>… +9 |
 | `status` | `error` | compara, escreve | `src/components/pinned/SyncStatusBadge.tsx`<br>`src/components/ponto/LocationCard.tsx`<br>`src/hooks/pinned/store.ts`<br>`src/pages/pinned-searches/useSyncToasts.ts` |
 | `status` | `fail` | compara | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
 | `status` | `failed` | compara | `src/components/audit/AnalyzeHotTablesCard.tsx`<br>`src/components/audit/CleanupRecentDurationCard.tsx`<br>`src/components/audit/CronJobsTab.tsx`<br>`src/components/audit/CronRunsTab.tsx`<br>`src/components/audit/JobDetailsSheet.tsx`<br>… +2 |
@@ -894,6 +905,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `button` | escreve | `src/components/pinned/SyncStatusBadge.tsx` |
 | `type` | `check_in` | compara | `src/components/ponto/MonthlyReportCard.tsx`<br>`src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
 | `type` | `check_out` | compara | `src/components/ponto/MonthlyReportCard.tsx`<br>`src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
+| `type` | `climate` | escreve | `src/hooks/useActionPlans.ts` |
 | `type` | `constructive` | compara | `src/components/feedback/FeedbackCard.tsx` |
 | `type` | `date` | compara | `src/components/clima/QuestionInput.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx` |
 | `type` | `enps` | compara | `src/components/clima/SurveyResponseDialog.tsx` |
@@ -934,6 +946,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `role` | `user` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `state` | `collapsed` | compara | `src/components/ui/sidebar.tsx` |
 | `state` | `expanded` | escreve | `src/components/ui/sidebar.tsx` |
+| `action_plan_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
 | `cycle_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
 | `enrollment_status` | `not_started` | escreve | `src/integrations/supabase/types.ts` |
 | `evaluation_status` | `pending` | escreve | `src/integrations/supabase/types.ts` |
@@ -959,6 +972,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | question_type | `scale`, `enps`, `text`, `multiple_choice`, `nps`, `single_choice`, `matrix`, `ranking`, `slider`, `date`, `boolean` | banco |
 | training_type | `course`, `trail`, `workshop`, `reading` | banco |
 | enrollment_status | `not_started`, `in_progress`, `completed` | banco |
+| action_plan_status | `draft`, `active`, `paused`, `completed`, `cancelled` | banco |
+| action_plan_priority | `low`, `medium`, `high`, `critical` | banco |
 | AnnouncePriority | polite \| assertive | `src/components/a11y/live-announcer-context.ts` |
 | ExplainTable | notification_rate_limits \| notification_rate_limit_hits | `src/components/audit/cleanup-diagnostics/format.ts` |
 | SortKey | recent \| oldest \| most_hits \| least_hits | `src/components/audit/rate-limit-hits/constants.ts` |
@@ -1114,6 +1129,8 @@ _nenhum item encontrado_
 | `alert-window` | type=number, min=RANGES.windowMinutes.min, max=RANGES.windowMinutes.max | `src/components/audit/SecurityAlertSettingsCard.tsx` |
 | `alert-cooldown` | type=number, min=RANGES.cooldownMinutes.min, max=RANGES.cooldownMinutes.max | `src/components/audit/SecurityAlertSettingsCard.tsx` |
 | `cs-date` | type=datetime-local | `src/components/calibration/CalibrationSessionForm.tsx` |
+| `plan-start` | type=date | `src/components/clima/ActionPlanFormDialog.tsx` |
+| `plan-due` | type=date | `src/components/clima/ActionPlanFormDialog.tsx` |
 | `mfa-code` | max | `src/components/configuracoes/SecurityTab.tsx` |
 | `scale-min` | min, type=number, min=0, max=9 | `src/components/evaluation/CycleConfigFields.tsx` |
 | `scale-max` | max, type=number, min=1, max=10 | `src/components/evaluation/CycleConfigFields.tsx` |
@@ -1281,6 +1298,10 @@ _nenhum item encontrado_
 - **computeRange(period: string, from: string, to: string)** — `src/components/reports/DevDashboardFilters.tsx`
   ```
   from: string; to: string
+  ```
+- **computeTaskProgress(tasks: ActionPlanTask[])** — `src/hooks/useActionPlans.ts`
+  ```
+  const total = tasks.length; const done = tasks.reduce((acc, t) => acc + (t.completed ? 1 : 0), 0); return { total, done, percent: total === 0 ? 0 : Math.round((done / total) * 100) };
   ```
 - **invalidate()** — `src/hooks/useDashboard.ts`
   ```
@@ -1499,6 +1520,7 @@ _nenhum item encontrado_
 | `const STALE_MS = 8 * 24 * 60 * 60 * 1000; // >8 dias sem rodar = stale` | `src/components/audit/AnalyzeHotTablesCard.tsx` |
 | `const WEEK_MS = 7 * 24 * 60 * 60 * 1000;` | `src/components/audit/AnalyzeHotTablesCard.tsx` |
 | `window.setTimeout(() => { setHighlightedJobId((curr) => (curr === jobid ? null : curr)); }, 2500);` | `src/components/audit/CronJobsTab.tsx` |
+| `const id = window.setTimeout(() => setLocalError(null), 4000);` | `src/components/clima/PlanCard.tsx` |
 | `const t = setTimeout(() => setConfirming(false), 3000);` | `src/components/layout/global-search/PinnedSection.tsx` |
 | `clearConfirmRef.current.timeout = window.setTimeout(() => { setConfirming(false); clearConfirmRef.current.timeout = null; }, 3000);` | `src/components/layout/global-search/hooks/usePinnedClearShortcut.ts` |
 | `: `${format(weekStart, "d MMM", { locale: ptBR })} – ${format(addDays(weekStart, 4), "d MMM yyyy", { locale: ptBR })}`;` | `src/components/oneonone/AgendaView.tsx` |
@@ -1554,6 +1576,7 @@ _nenhum item encontrado_
 | Limite | Arquivo |
 |---|---|
 | 200 | `src/components/ponto/CompensationAlertsHistoryCard.tsx` |
+| 200 | `src/hooks/useActionPlans.ts` |
 | 1 | `src/hooks/useCareerProgress.ts` |
 | 1 | `src/hooks/useDashboard.ts` |
 | 5 | `src/hooks/useDashboard.ts` |
@@ -1599,10 +1622,13 @@ _nenhum item encontrado_
 | ; import { Skeleton } from  | `src/components/audit/SecurityAlertSettingsCard.tsx` |
 |                className= | `src/components/audit/SurveyDateDiagnosticsView.tsx` |
 | Acesso negado | `src/components/auth/ProtectedRoute.tsx` |
+| Informe o título do plano | `src/components/clima/ActionPlanFormDialog.tsx` |
+|  className= | `src/components/clima/ActionPlansTab.tsx` |
 | Erro ao exportar:  | `src/components/clima/CommentsTab.tsx` |
 |  className= | `src/components/clima/GroupComparisonTab.tsx` |
 |  className= | `src/components/clima/HeatmapTab.tsx` |
 |  className= | `src/components/clima/PillarsTab.tsx` |
+|  className= | `src/components/clima/PlanCard.tsx` |
 |  className= | `src/components/clima/QuestionEditor.tsx` |
 |  className= | `src/components/clima/SurveyForm.tsx` |
 | Erro ao atualizar perfil:  | `src/components/configuracoes/ProfileTab.tsx` |
@@ -1635,6 +1661,9 @@ _nenhum item encontrado_
 | useChart must be used within a <ChartContainer /> | `src/components/ui/chart.tsx` |
 | useFormField should be used within <FormField> | `src/components/ui/form.tsx` |
 | useSidebar must be used within a SidebarProvider. | `src/components/ui/sidebar.tsx` |
+| Informe o título da tarefa | `src/hooks/useActionPlans.ts` |
+| Informe o título do plano | `src/hooks/useActionPlans.ts` |
+| Não autenticado | `src/hooks/useActionPlans.ts` |
 |    aria-live= | `src/hooks/useAnnounce.ts` |
 | useLiveAnnouncer must be used within LiveAnnouncer | `src/hooks/useAnnounce.ts` |
 | useAuth must be used within AuthProvider | `src/hooks/useAuth.tsx` |
@@ -1820,7 +1849,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql` |
 | `admin` | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
 
-## K. Testes como especificação (788 testes em 123 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (799 testes em 124 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1834,6 +1863,7 @@ _nenhum item encontrado_
 | `src/components/layout/__tests__/header-tooltips.test.ts` | 13 | header-tooltips: HEADER_TOOLTIPS · search() inclui atalho na descrição e no aria-label · notifications(0) usa estado vazio · notifications(n>0) inclui contagem em description e ariaLabel … |
 | `src/test/regressions/routes-smoke.test.tsx` | 13 | smoke: rota %s · monta sem lançar e renderiza um <h1> · não emite console.error crítico durante render · não emite warnings/erros críticos relacionados a rotas durante render … |
 | `src/lib/ponto/__tests__/teamAttendance.test.ts` | 12 | aggregateTeamAttendance · retorna janela de dias na ordem cronológica ascendente · sem colaboradores retorna rows vazio mas mantém eixo de dias · calcula minutos por dia com par check_in/check_out completo … |
+| `src/hooks/__tests__/useActionPlans.test.ts` | 11 | computeTaskProgress · devolve zero quando não há tarefas · arredonda o percentual concluído · displayProgress … |
 | `src/hooks/ponto/__tests__/deriveStatusFromEntries.test.ts` | 11 | deriveStatusFromEntries · retorna  · retorna  · retorna  … |
 | `src/lib/__tests__/csv.test.ts` | 11 | csvEscape · retorna string vazia para null/undefined · não altera valores simples · envolve em aspas quando há separadores ou quebras … |
 | `src/lib/__tests__/toLocalDateString-iso-utc.test.ts` | 11 | toLocalDateString — invariantes válidos em qualquer fuso · runtime detectado: offset=${RUNTIME_OFFSET_MIN}min (${     IS_UTC ?  · toLocalDateString SEMPRE bate com getFullYear/Month/Date locais · date-only  … |
@@ -1963,6 +1993,7 @@ _nenhum item encontrado_
 | `notify` | `src/components/trainings/TrainingForm.tsx` |
 | `notifyBeforeDays` | `src/components/trainings/TrainingForm.tsx` |
 | `notify_before_days` | `src/components/trainings/TrainingForm.tsx` |
+| `notifyAssignee` | `src/hooks/useActionPlans.ts` |
 | `notify` | `src/hooks/useClimate.ts` |
 | `notify` | `src/hooks/useDndFallbackDetection.ts` |
 | `.add("ring-highlight"` | `src/hooks/useHighlightFromQuery.ts` |

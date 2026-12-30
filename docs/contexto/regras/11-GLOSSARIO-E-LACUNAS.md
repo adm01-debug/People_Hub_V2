@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e479bbedf` · branch `main` · 2026-12-30 15:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c835c6dfe9` · branch `main` · 2026-12-30 15:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -8,6 +8,8 @@
 | Termo | Significado / valores | Tamanho | Origem |
 |---|---|---|---|
 | `absences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `action_plan_tasks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
+| `action_plans` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
 | `api_audit_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `api_tokens` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `asset_assignments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
@@ -160,6 +162,8 @@
 | `question_type` (enum) | scale, enps, text, multiple_choice, nps, single_choice, matrix, ranking, slider, date, boolean |  | banco |
 | `training_type` (enum) | course, trail, workshop, reading |  | banco |
 | `enrollment_status` (enum) | not_started, in_progress, completed |  | banco |
+| `action_plan_status` (enum) | draft, active, paused, completed, cancelled |  | banco |
+| `action_plan_priority` (enum) | low, medium, high, critical |  | banco |
 | `AnnouncePriority` (TS) | polite \| assertive |  | `src/components/a11y/live-announcer-context.ts` |
 | `ExplainTable` (TS) | notification_rate_limits \| notification_rate_limit_hits |  | `src/components/audit/cleanup-diagnostics/format.ts` |
 | `SortKey` (TS) | recent \| oldest \| most_hits \| least_hits |  | `src/components/audit/rate-limit-hits/constants.ts` |
@@ -328,7 +332,7 @@ _nenhum item encontrado_
 - `v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 138/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
+- 140/142 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

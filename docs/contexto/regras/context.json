@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5e479bbedfdb145dfc7eea7e25deb667608838db",
+  "sha": "c835c6dfe993d5fbc27152e844dc7bc451546033",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 15:31 UTC",
-  "files_total": 944,
-  "code_files": 856,
-  "code_lines": 109180
+  "generated_at": "2026-12-30 15:44 UTC",
+  "files_total": 950,
+  "code_files": 862,
+  "code_lines": 110444
  },
  "version": "1.3.2",
- "facts_hash": "da5212f938cad2c3",
+ "facts_hash": "62264eb6afc2516a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -152,9 +152,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 415,
-   ".ts": 251,
-   ".sql": 168,
+   ".tsx": 418,
+   ".ts": 253,
+   ".sql": 169,
    ".mjs": 15,
    ".py": 5,
    ".js": 2
@@ -9342,6 +9342,221 @@
     "comment": "",
     "origin": "migration"
    },
+   "action_plans": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "title",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "survey_id",
+      "type": "uuid REFERENCES public.climate_surveys(id) ON DELETE SET NULL",
+      "fk": "climate_surveys.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "factor_id",
+      "type": "uuid REFERENCES public.engagement_factors(id) ON DELETE SET NULL",
+      "fk": "engagement_factors.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "department_id",
+      "type": "uuid REFERENCES public.departments(id) ON DELETE SET NULL",
+      "fk": "departments.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "owner_id",
+      "type": "uuid REFERENCES public.profiles(id) ON DELETE SET NULL",
+      "fk": "profiles.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "status",
+      "type": "public.action_plan_status NOT NULL DEFAULT 'draft'",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "priority",
+      "type": "public.action_plan_priority NOT NULL DEFAULT 'medium'",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "start_date",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "due_date",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "progress",
+      "type": "numeric(5,2) NOT NULL DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "created_by",
+      "type": "uuid REFERENCES public.profiles(id) ON DELETE SET NULL",
+      "fk": "profiles.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT action_plans_due_after_start CHECK (due_date IS NULL OR start_date IS NULL OR due_date >= start_date)",
+     "CONSTRAINT action_plans_progress_range CHECK (progress >= 0 AND progress <= 100)"
+    ],
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "action_plan_tasks": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "plan_id",
+      "type": "uuid NOT NULL REFERENCES public.action_plans(id) ON DELETE CASCADE",
+      "fk": "action_plans.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "title",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "assignee_id",
+      "type": "uuid REFERENCES public.profiles(id) ON DELETE SET NULL",
+      "fk": "profiles.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "status",
+      "type": "public.action_plan_status NOT NULL DEFAULT 'draft'",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "priority",
+      "type": "public.action_plan_priority NOT NULL DEFAULT 'medium'",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "due_date",
+      "type": "date",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "completed",
+      "type": "boolean NOT NULL DEFAULT false",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "completed_at",
+      "type": "timestamptz",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "position",
+      "type": "integer NOT NULL DEFAULT 0",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "public_profiles": {
     "columns": [
      {
@@ -13591,6 +13806,66 @@
     "using": "public.has_role(auth.uid(), 'admin')",
     "check": "public.has_role(auth.uid(), 'admin')",
     "src": "supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql"
+   },
+   {
+    "name": "Admins manage action plans",
+    "table": "action_plans",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "public.has_role(auth.uid(), 'admin')",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Owners and creators view action plans",
+    "table": "action_plans",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "owner_id = auth.uid() OR created_by = auth.uid()",
+    "check": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Owners and creators update action plans",
+    "table": "action_plans",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "owner_id = auth.uid() OR created_by = auth.uid()",
+    "check": "owner_id = auth.uid() OR created_by = auth.uid()",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Managers view team action plans",
+    "table": "action_plans",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), owner_id)",
+    "check": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "View action plan tasks",
+    "table": "action_plan_tasks",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "assignee_id = auth.uid() OR EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR (p.owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), p.owner_id))) )",
+    "check": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Manage action plan tasks",
+    "table": "action_plan_tasks",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )",
+    "check": "EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
    }
   ],
   "triggers": [
@@ -14403,6 +14678,33 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql"
+   },
+   {
+    "name": "trg_action_plan_progress",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "action_plan_tasks",
+    "function": "recalc_action_plan_progress",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "trg_action_plan_task_completion",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "action_plan_tasks",
+    "function": "sync_action_plan_task_completion",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "trg_action_plans_updated",
+    "when": "BEFORE UPDATE",
+    "table": "action_plans",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
    }
   ],
   "functions": {
@@ -15867,6 +16169,32 @@
      "survey_responses"
     ]
    },
+   "recalc_action_plan_progress": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _plan uuid; _total int; _done int; BEGIN _plan := COALESCE(NEW.plan_id, OLD.plan_id); SELECT COUNT(*), COUNT(*) FILTER (WHERE completed) INTO _total, _done FROM public.action_plan_tasks WHERE plan_id = _plan; UPDATE public.action_plans SET progress = CASE WHEN _total = 0 THEN 0 ELSE (_done::numeric / _total) * 100 END, updated_at = now() WHERE id = _plan; RETURN NULL; END;",
+    "raises": [],
+    "tables": [
+     "_total",
+     "action_plan_tasks",
+     "action_plans"
+    ]
+   },
+   "sync_action_plan_task_completion": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF NEW.completed AND (TG_OP = 'INSERT' OR NOT OLD.completed) THEN NEW.completed_at := COALESCE(NEW.completed_at, now()); IF NEW.status NOT IN ('completed','cancelled') THEN NEW.status := 'completed'; END IF; ELSIF NOT NEW.completed AND TG_OP = 'UPDATE' AND OLD.completed THEN NEW.completed_at := NULL; END IF; NEW.updated_at := now(); RETURN NEW; END;",
+    "raises": [],
+    "tables": []
+   },
    "get_pulse_trend": {
     "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
     "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
@@ -15999,6 +16327,19 @@
     "not_started",
     "in_progress",
     "completed"
+   ],
+   "action_plan_status": [
+    "draft",
+    "active",
+    "paused",
+    "completed",
+    "cancelled"
+   ],
+   "action_plan_priority": [
+    "low",
+    "medium",
+    "high",
+    "critical"
    ]
   },
   "indexes": [
@@ -17585,6 +17926,54 @@
     "unique": false,
     "where": "WHERE auto_recur",
     "src": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   },
+   {
+    "name": "idx_action_plans_survey",
+    "table": "action_plans",
+    "columns": "survey_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "idx_action_plans_factor",
+    "table": "action_plans",
+    "columns": "factor_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "idx_action_plans_department",
+    "table": "action_plans",
+    "columns": "department_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "idx_action_plans_owner",
+    "table": "action_plans",
+    "columns": "owner_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "idx_action_plan_tasks_plan",
+    "table": "action_plan_tasks",
+    "columns": "plan_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "idx_action_plan_tasks_assignee",
+    "table": "action_plan_tasks",
+    "columns": "assignee_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
    }
   ],
   "cron_jobs": [
@@ -17871,6 +18260,7 @@
    "supabase/migrations/20260728120000_00f2b193-40b5-4c40-9f08-ea85700d7d97.sql",
    "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql",
    "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
+   "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -17988,7 +18378,9 @@
    "learning_points_log": "enabled",
    "learning_badges": "enabled",
    "engagement_pillars": "enabled",
-   "engagement_factors": "enabled"
+   "engagement_factors": "enabled",
+   "action_plans": "enabled",
+   "action_plan_tasks": "enabled"
   },
   "grants": [
    {
@@ -21040,6 +21432,38 @@
     "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "action_plans",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "action_plans",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "action_plan_tasks",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "action_plan_tasks",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "get_pulse_trend",
@@ -21688,13 +22112,20 @@
     "file": "src/pages/Clima.tsx",
     "component": "Clima",
     "tables_transitive": [
+     "action_plan_tasks",
+     "action_plans",
      "climate_surveys",
+     "departments",
+     "employment_statuses",
      "engagement_factors",
      "engagement_pillars",
      "feedback_reactions",
      "feedbacks",
+     "job_titles",
+     "locations",
      "notifications",
      "objectives",
+     "pay_grades",
      "profiles",
      "survey_questions",
      "survey_responses",
@@ -21719,7 +22150,7 @@
      "get_survey_text_responses",
      "notify_user"
     ],
-    "deps_count": 124
+    "deps_count": 129
    },
    {
     "path": "/configuracoes/*",
@@ -23220,7 +23651,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 294,
+  "components_count": 297,
   "hooks": [
    {
     "name": "useContacts",
@@ -23313,6 +23744,14 @@
    {
     "name": "useIsMobile",
     "file": "src/hooks/use-mobile.tsx"
+   },
+   {
+    "name": "useActionPlans",
+    "file": "src/hooks/useActionPlans.ts"
+   },
+   {
+    "name": "useActionPlanMutations",
+    "file": "src/hooks/useActionPlans.ts"
    },
    {
     "name": "useAgenda",
@@ -24131,8 +24570,8 @@
   },
   {
    "module": "src/components",
-   "files": 288,
-   "lines": 34849,
+   "files": 291,
+   "lines": 35375,
    "tables": [
     "absences",
     "avatars",
@@ -24286,6 +24725,8 @@
     "src/components/charts/TeamProgressChart.tsx",
     "src/components/charts/index.ts",
     "src/components/charts/recharts-fixes.tsx",
+    "src/components/clima/ActionPlanFormDialog.tsx",
+    "src/components/clima/ActionPlansTab.tsx",
     "src/components/clima/ClimaMetricCard.tsx",
     "src/components/clima/CommentsTab.tsx",
     "src/components/clima/DimensionsTab.tsx",
@@ -24293,6 +24734,7 @@
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/KeywordCloud.tsx",
     "src/components/clima/PillarsTab.tsx",
+    "src/components/clima/PlanCard.tsx",
     "src/components/clima/PulseSurveysTab.tsx",
     "src/components/clima/QuestionEditor.tsx",
     "src/components/clima/QuestionInput.tsx",
@@ -24301,18 +24743,17 @@
     "src/components/clima/SurveyForm.tsx",
     "src/components/clima/SurveyResponseDialog.tsx",
     "src/components/clima/SurveysTab.tsx",
-    "src/components/clima/index.ts",
-    "src/components/configuracoes/AccessibilityTab.tsx",
-    "src/components/configuracoes/FavoritesTab.tsx",
-    "src/components/configuracoes/NotificationsTab.tsx"
+    "src/components/clima/index.ts"
    ]
   },
   {
    "module": "src/hooks",
-   "files": 100,
-   "lines": 14356,
+   "files": 102,
+   "lines": 14769,
    "tables": [
     "absences",
+    "action_plan_tasks",
+    "action_plans",
     "calibration_items",
     "calibration_sessions",
     "career_steps",
@@ -24387,6 +24828,7 @@
     "pdi.types.ts: PDIActionType, PDIPriority, PDIAction, PDIPlan",
     "use-mobile.tsx: useIsMobile",
     "use-toast.ts: reducer",
+    "useActionPlans.ts: ActionPlanStatus, ActionPlanPriority, ActionPlanTask, ActionPlan, ActionPlanInput, ActionPlanTaskInput",
     "useAgenda.ts: AgendaKind, AgendaBucket, AgendaItem, AgendaState, bucketFor, useAgenda",
     "useAnnounce.ts: useAnnounce, useAnnounceError, useAnnounceSuccess, useLiveAnnouncer",
     "useAuth.tsx: AppRole, Profile, AuthProvider, useAuth",
@@ -24419,8 +24861,7 @@
     "useHeadcount.ts: HeadcountRow, useHeadcountPorDepartamento",
     "useHighContrastShortcut.ts: useHighContrastShortcut",
     "useHighlightFromQuery.ts: useHighlightFromQuery",
-    "useI18n.tsx: I18nProvider, useI18n, useTranslation",
-    "useKeywordCloud.ts: KeywordTerm, useKeywordCloud"
+    "useI18n.tsx: I18nProvider, useI18n, useTranslation"
    ],
    "docs": [
     "evaluations.types.ts: Tipo de ciclo: 90º (auto+gestor), 180º (+pares), 360º (+liderados).",
@@ -24450,6 +24891,7 @@
     "src/hooks/pdi.types.ts",
     "src/hooks/use-mobile.tsx",
     "src/hooks/use-toast.ts",
+    "src/hooks/useActionPlans.ts",
     "src/hooks/useAgenda.ts",
     "src/hooks/useAnnounce.ts",
     "src/hooks/useAuth.tsx",
@@ -24521,15 +24963,14 @@
     "src/hooks/useTrainings.ts",
     "src/hooks/useUnsavedChangesWarning.ts",
     "src/hooks/useViewPreferences.ts",
-    "src/hooks/__tests__/useAuth.test.tsx",
-    "src/hooks/__tests__/useCleanupRunLog.test.ts",
-    "src/hooks/__tests__/useCompensationAlertsByUser.test.ts"
+    "src/hooks/__tests__/useActionPlans.test.ts",
+    "src/hooks/__tests__/useAuth.test.tsx"
    ]
   },
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7848,
+   "lines": 7984,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -24661,7 +25102,7 @@
   {
    "module": "src/pages",
    "files": 119,
-   "lines": 13289,
+   "lines": 13308,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -25024,8 +25465,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 168,
-   "lines": 11736,
+   "files": 169,
+   "lines": 11906,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -25135,6 +25576,31 @@
     ],
     "update": [
      "src/hooks/ponto/useAbsences.ts"
+    ]
+   },
+   "action_plan_tasks": {
+    "update": [
+     "src/hooks/useActionPlans.ts"
+    ],
+    "insert": [
+     "src/hooks/useActionPlans.ts"
+    ],
+    "delete": [
+     "src/hooks/useActionPlans.ts"
+    ]
+   },
+   "action_plans": {
+    "select": [
+     "src/hooks/useActionPlans.ts"
+    ],
+    "update": [
+     "src/hooks/useActionPlans.ts"
+    ],
+    "insert": [
+     "src/hooks/useActionPlans.ts"
+    ],
+    "delete": [
+     "src/hooks/useActionPlans.ts"
     ]
    },
    "api_audit_log": {
@@ -25948,6 +26414,12 @@
     "status",
     "type",
     "user_id"
+   ],
+   "action_plan_tasks": [
+    "id"
+   ],
+   "action_plans": [
+    "id"
    ],
    "api_tokens": [
     "created_at",
@@ -27086,6 +27558,9 @@
    ],
    "engagement_pillars": [
     "engagement_factors"
+   ],
+   "action_plans": [
+    "action_plan_tasks"
    ]
   },
   "tables_only_in_code": [
@@ -27342,6 +27817,16 @@
     "file": "src/components/calibration/CalibrationSessionForm.tsx",
     "field": "cs-date",
     "rules": "type=datetime-local"
+   },
+   {
+    "file": "src/components/clima/ActionPlanFormDialog.tsx",
+    "field": "plan-start",
+    "rules": "type=date"
+   },
+   {
+    "file": "src/components/clima/ActionPlanFormDialog.tsx",
+    "field": "plan-due",
+    "rules": "type=date"
    },
    {
     "file": "src/components/configuracoes/SecurityTab.tsx",
@@ -28095,6 +28580,14 @@
     "msg": "Acesso negado"
    },
    {
+    "file": "src/components/clima/ActionPlanFormDialog.tsx",
+    "msg": "Informe o título do plano"
+   },
+   {
+    "file": "src/components/clima/ActionPlansTab.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/components/clima/CommentsTab.tsx",
     "msg": "Erro ao exportar: "
    },
@@ -28108,6 +28601,10 @@
    },
    {
     "file": "src/components/clima/PillarsTab.tsx",
+    "msg": " className="
+   },
+   {
+    "file": "src/components/clima/PlanCard.tsx",
     "msg": " className="
    },
    {
@@ -28237,6 +28734,18 @@
    {
     "file": "src/components/ui/sidebar.tsx",
     "msg": "useSidebar must be used within a SidebarProvider."
+   },
+   {
+    "file": "src/hooks/useActionPlans.ts",
+    "msg": "Informe o título da tarefa"
+   },
+   {
+    "file": "src/hooks/useActionPlans.ts",
+    "msg": "Informe o título do plano"
+   },
+   {
+    "file": "src/hooks/useActionPlans.ts",
+    "msg": "Não autenticado"
    },
    {
     "file": "src/hooks/useAnnounce.ts",
@@ -34001,6 +34510,126 @@
     "table": "engagement_factors",
     "column": "updated_at",
     "rule": "default now()"
+   },
+   {
+    "table": "action_plans",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "action_plans",
+    "column": "title",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "action_plans",
+    "column": "survey_id",
+    "rule": "FK → climate_surveys.id ON DELETE SET NULL"
+   },
+   {
+    "table": "action_plans",
+    "column": "factor_id",
+    "rule": "FK → engagement_factors.id ON DELETE SET NULL"
+   },
+   {
+    "table": "action_plans",
+    "column": "department_id",
+    "rule": "FK → departments.id ON DELETE SET NULL"
+   },
+   {
+    "table": "action_plans",
+    "column": "owner_id",
+    "rule": "FK → profiles.id ON DELETE SET NULL"
+   },
+   {
+    "table": "action_plans",
+    "column": "status",
+    "rule": "default 'draft'"
+   },
+   {
+    "table": "action_plans",
+    "column": "priority",
+    "rule": "default 'medium'"
+   },
+   {
+    "table": "action_plans",
+    "column": "progress",
+    "rule": "default 0"
+   },
+   {
+    "table": "action_plans",
+    "column": "created_by",
+    "rule": "FK → profiles.id ON DELETE SET NULL"
+   },
+   {
+    "table": "action_plans",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "action_plans",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "action_plans",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT action_plans_due_after_start CHECK (due_date IS NULL OR start_date IS NULL OR due_date >= start_date)"
+   },
+   {
+    "table": "action_plans",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT action_plans_progress_range CHECK (progress >= 0 AND progress <= 100)"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "plan_id",
+    "rule": "obrigatório; FK → action_plans.id ON DELETE CASCADE"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "title",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "assignee_id",
+    "rule": "FK → profiles.id ON DELETE SET NULL"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "status",
+    "rule": "default 'draft'"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "priority",
+    "rule": "default 'medium'"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "completed",
+    "rule": "default false"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "position",
+    "rule": "default 0"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "action_plan_tasks",
+    "column": "updated_at",
+    "rule": "default now()"
    }
   ],
   "params": [
@@ -34745,6 +35374,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/clima/ActionPlanFormDialog.tsx",
+    "field": "status",
+    "value": "draft",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/clima/ActionPlansTab.tsx",
+    "field": "status",
+    "value": "all",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/clima/CommentsTab.tsx",
     "field": "status",
     "value": "active",
@@ -34790,6 +35431,12 @@
     "file": "src/components/clima/PillarsTab.tsx",
     "field": "status",
     "value": "draft",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/PlanCard.tsx",
+    "field": "status",
+    "value": "completed",
     "kind": "compara"
    },
    {
@@ -35669,6 +36316,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useActionPlans.ts",
+    "field": "type",
+    "value": "climate",
+    "kind": "escreve"
+   },
+   {
     "file": "src/hooks/useAgenda.ts",
     "field": "status",
     "value": "not_started",
@@ -36207,6 +36860,12 @@
     "field": "status",
     "value": "approved",
     "kind": "compara"
+   },
+   {
+    "file": "src/integrations/supabase/types.ts",
+    "field": "action_plan_status",
+    "value": "draft",
+    "kind": "escreve"
    },
    {
     "file": "src/integrations/supabase/types.ts",
@@ -37183,6 +37842,12 @@
     "body": "from: string; to: string"
    },
    {
+    "file": "src/hooks/useActionPlans.ts",
+    "name": "computeTaskProgress",
+    "params": "tasks: ActionPlanTask[]",
+    "body": "const total = tasks.length; const done = tasks.reduce((acc, t) => acc + (t.completed ? 1 : 0), 0); return { total, done, percent: total === 0 ? 0 : Math.round((done / total) * 100) };"
+   },
+   {
     "file": "src/hooks/useDashboard.ts",
     "name": "invalidate",
     "params": "",
@@ -37371,6 +38036,10 @@
    {
     "file": "src/components/audit/CronJobsTab.tsx",
     "line": "window.setTimeout(() => { setHighlightedJobId((curr) => (curr === jobid ? null : curr)); }, 2500);"
+   },
+   {
+    "file": "src/components/clima/PlanCard.tsx",
+    "line": "const id = window.setTimeout(() => setLocalError(null), 4000);"
    },
    {
     "file": "src/components/layout/global-search/PinnedSection.tsx",
@@ -37927,6 +38596,50 @@
    {
     "file": "src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts",
     "name": "announceReorderNoOp last → última posição"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "computeTaskProgress"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "devolve zero quando não há tarefas"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "arredonda o percentual concluído"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "displayProgress"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "usa o progresso persistido quando ainda não há tarefas carregadas"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "clampa valores fora da faixa 0–100"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "prioriza a contagem das tarefas quando existem"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "mapPlan"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "normaliza campos ausentes do registro da view"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "ordena as tarefas por posição"
+   },
+   {
+    "file": "src/hooks/__tests__/useActionPlans.test.ts",
+    "name": "ignora relação de tarefas em formato inesperado"
    },
    {
     "file": "src/hooks/__tests__/useAuth.test.tsx",
@@ -40800,6 +41513,10 @@
     "call": "notify_before_days"
    },
    {
+    "file": "src/hooks/useActionPlans.ts",
+    "call": "notifyAssignee"
+   },
+   {
     "file": "src/hooks/useClimate.ts",
     "call": "notify"
    },
@@ -43642,6 +44359,66 @@
     "using": "public.has_role(auth.uid(), 'admin')",
     "check": "public.has_role(auth.uid(), 'admin')",
     "src": "supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql"
+   },
+   {
+    "name": "Admins manage action plans",
+    "table": "action_plans",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "public.has_role(auth.uid(), 'admin')",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Owners and creators view action plans",
+    "table": "action_plans",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "owner_id = auth.uid() OR created_by = auth.uid()",
+    "check": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Owners and creators update action plans",
+    "table": "action_plans",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "owner_id = auth.uid() OR created_by = auth.uid()",
+    "check": "owner_id = auth.uid() OR created_by = auth.uid()",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Managers view team action plans",
+    "table": "action_plans",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), owner_id)",
+    "check": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "View action plan tasks",
+    "table": "action_plan_tasks",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "assignee_id = auth.uid() OR EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR (p.owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), p.owner_id))) )",
+    "check": "",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Manage action plan tasks",
+    "table": "action_plan_tasks",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )",
+    "check": "EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
    }
   ],
   "db_triggers": [
@@ -44454,6 +45231,33 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql"
+   },
+   {
+    "name": "trg_action_plan_progress",
+    "when": "AFTER INSERT OR UPDATE OR DELETE",
+    "table": "action_plan_tasks",
+    "function": "recalc_action_plan_progress",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "trg_action_plan_task_completion",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "action_plan_tasks",
+    "function": "sync_action_plan_task_completion",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "trg_action_plans_updated",
+    "when": "BEFORE UPDATE",
+    "table": "action_plans",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
    }
   ],
   "db_functions": {
@@ -45918,6 +46722,32 @@
      "survey_responses"
     ]
    },
+   "recalc_action_plan_progress": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _plan uuid; _total int; _done int; BEGIN _plan := COALESCE(NEW.plan_id, OLD.plan_id); SELECT COUNT(*), COUNT(*) FILTER (WHERE completed) INTO _total, _done FROM public.action_plan_tasks WHERE plan_id = _plan; UPDATE public.action_plans SET progress = CASE WHEN _total = 0 THEN 0 ELSE (_done::numeric / _total) * 100 END, updated_at = now() WHERE id = _plan; RETURN NULL; END;",
+    "raises": [],
+    "tables": [
+     "_total",
+     "action_plan_tasks",
+     "action_plans"
+    ]
+   },
+   "sync_action_plan_task_completion": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "BEGIN IF NEW.completed AND (TG_OP = 'INSERT' OR NOT OLD.completed) THEN NEW.completed_at := COALESCE(NEW.completed_at, now()); IF NEW.status NOT IN ('completed','cancelled') THEN NEW.status := 'completed'; END IF; ELSIF NOT NEW.completed AND TG_OP = 'UPDATE' AND OLD.completed THEN NEW.completed_at := NULL; END IF; NEW.updated_at := now(); RETURN NEW; END;",
+    "raises": [],
+    "tables": []
+   },
    "get_pulse_trend": {
     "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
     "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
@@ -46050,6 +46880,19 @@
     "not_started",
     "in_progress",
     "completed"
+   ],
+   "action_plan_status": [
+    "draft",
+    "active",
+    "paused",
+    "completed",
+    "cancelled"
+   ],
+   "action_plan_priority": [
+    "low",
+    "medium",
+    "high",
+    "critical"
    ]
   },
   "db_raises": [
@@ -46569,6 +47412,10 @@
     "limit": "200"
    },
    {
+    "file": "src/hooks/useActionPlans.ts",
+    "limit": "200"
+   },
+   {
     "file": "src/hooks/useCareerProgress.ts",
     "limit": "1"
    },
@@ -46999,6 +47846,34 @@
      "type": "text NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress','completed'))"
     },
     {
+     "table": "action_plans",
+     "column": "status",
+     "enum": "action_plan_status",
+     "allowed": [
+      "draft",
+      "active",
+      "paused",
+      "completed",
+      "cancelled"
+     ],
+     "default": "draft",
+     "type": "public.action_plan_status NOT NULL DEFAULT 'draft'"
+    },
+    {
+     "table": "action_plan_tasks",
+     "column": "status",
+     "enum": "action_plan_status",
+     "allowed": [
+      "draft",
+      "active",
+      "paused",
+      "completed",
+      "cancelled"
+     ],
+     "default": "draft",
+     "type": "public.action_plan_status NOT NULL DEFAULT 'draft'"
+    },
+    {
      "table": "v_ausencias_calendar",
      "column": "status",
      "enum": "",
@@ -47132,6 +48007,29 @@
       "escreve:src/hooks/ponto/useTimeAdjustments.ts",
       "filtra:supabase/functions/ponto-reminders/index.ts"
      ],
+     "draft": [
+      "compara:src/components/clima/DimensionsTab.tsx",
+      "compara:src/components/clima/GroupComparisonTab.tsx",
+      "compara:src/components/clima/HeatmapTab.tsx",
+      "compara:src/components/clima/PillarsTab.tsx",
+      "compara:src/components/clima/PulseSurveysTab.tsx",
+      "compara:src/components/clima/SurveyCard.tsx",
+      "compara:src/components/pdi/PDIPlanCard.tsx",
+      "compara:src/hooks/useClimate.ts",
+      "compara:src/pages/PDIEmployee.tsx",
+      "compara:src/pages/avaliacao/CalibrationTab.tsx",
+      "compara:src/pages/avaliacao/helpers.tsx",
+      "escreve:src/components/clima/ActionPlanFormDialog.tsx",
+      "escreve:src/hooks/evaluations.types.ts",
+      "escreve:src/hooks/pdi.types.ts",
+      "escreve:src/hooks/useClimate.ts"
+     ],
+     "all": [
+      "compara:src/components/clima/ActionPlansTab.tsx",
+      "compara:src/components/ponto/ManagerAbsencesQueue.tsx",
+      "compara:src/components/ponto/ManagerAdjustmentsQueue.tsx",
+      "compara:src/hooks/ponto/useManagerAbsences.ts"
+     ],
      "active": [
       "compara:src/components/clima/CommentsTab.tsx",
       "compara:src/components/clima/PulseSurveysTab.tsx",
@@ -47155,21 +48053,25 @@
       "compara:src/pages/avaliacao/CalibrationTab.tsx",
       "compara:src/pages/avaliacao/helpers.tsx"
      ],
-     "draft": [
-      "compara:src/components/clima/DimensionsTab.tsx",
-      "compara:src/components/clima/GroupComparisonTab.tsx",
-      "compara:src/components/clima/HeatmapTab.tsx",
-      "compara:src/components/clima/PillarsTab.tsx",
-      "compara:src/components/clima/PulseSurveysTab.tsx",
-      "compara:src/components/clima/SurveyCard.tsx",
+     "completed": [
+      "compara:src/components/clima/PlanCard.tsx",
+      "compara:src/components/oneonone/AgendaMeetingChip.tsx",
       "compara:src/components/pdi/PDIPlanCard.tsx",
-      "compara:src/hooks/useClimate.ts",
+      "compara:src/components/trainings/EnrollmentProgressDialog.tsx",
+      "compara:src/components/trainings/TrainingCard.tsx",
+      "compara:src/hooks/useDashboard.ts",
+      "compara:src/hooks/usePDIByEmployee.ts",
+      "compara:src/hooks/usePDIMutations.ts",
+      "compara:src/pages/OneOnOne.tsx",
       "compara:src/pages/PDIEmployee.tsx",
-      "compara:src/pages/avaliacao/CalibrationTab.tsx",
-      "compara:src/pages/avaliacao/helpers.tsx",
-      "escreve:src/hooks/evaluations.types.ts",
-      "escreve:src/hooks/pdi.types.ts",
-      "escreve:src/hooks/useClimate.ts"
+      "compara:src/pages/PlanoCarreira.tsx",
+      "compara:src/pages/Treinamentos.tsx",
+      "compara:src/pages/treinamentos-visao-geral/useVisaoGeralData.ts",
+      "compara:src/pages/treinamentos/TrilhasTab.tsx",
+      "compara:src/pages/treinamentos/helpers.ts",
+      "escreve:src/components/pdi/PDIPlanCard.tsx",
+      "escreve:src/hooks/useOneOnOneMutations.ts",
+      "escreve:src/pages/PlanoCarreira.tsx"
      ],
      "verified": [
       "compara:src/components/configuracoes/SecurityTab.tsx"
@@ -47193,25 +48095,6 @@
       "compara:src/pages/OneOnOne.tsx",
       "filtra:src/hooks/useAgenda.ts",
       "filtra:supabase/functions/notify-one-on-one-reminders/index.ts"
-     ],
-     "completed": [
-      "compara:src/components/oneonone/AgendaMeetingChip.tsx",
-      "compara:src/components/pdi/PDIPlanCard.tsx",
-      "compara:src/components/trainings/EnrollmentProgressDialog.tsx",
-      "compara:src/components/trainings/TrainingCard.tsx",
-      "compara:src/hooks/useDashboard.ts",
-      "compara:src/hooks/usePDIByEmployee.ts",
-      "compara:src/hooks/usePDIMutations.ts",
-      "compara:src/pages/OneOnOne.tsx",
-      "compara:src/pages/PDIEmployee.tsx",
-      "compara:src/pages/PlanoCarreira.tsx",
-      "compara:src/pages/Treinamentos.tsx",
-      "compara:src/pages/treinamentos-visao-geral/useVisaoGeralData.ts",
-      "compara:src/pages/treinamentos/TrilhasTab.tsx",
-      "compara:src/pages/treinamentos/helpers.ts",
-      "escreve:src/components/pdi/PDIPlanCard.tsx",
-      "escreve:src/hooks/useOneOnOneMutations.ts",
-      "escreve:src/pages/PlanoCarreira.tsx"
      ],
      "saving": [
       "compara:src/components/oneonone/MeetingNotesEditor.tsx"
@@ -47270,11 +48153,6 @@
       "compara:src/components/ponto/history/PontoHistoryRow.tsx",
       "compara:src/lib/ponto/history.ts",
       "compara:src/pages/ponto/PunchCard.tsx"
-     ],
-     "all": [
-      "compara:src/components/ponto/ManagerAbsencesQueue.tsx",
-      "compara:src/components/ponto/ManagerAdjustmentsQueue.tsx",
-      "compara:src/hooks/ponto/useManagerAbsences.ts"
      ],
      "aprovada": [
       "compara:src/components/ponto/ManagerAbsencesQueue.tsx",
@@ -47560,6 +48438,9 @@
       "compara:src/hooks/use-toast.ts",
       "escreve:src/hooks/use-toast.ts"
      ],
+     "climate": [
+      "escreve:src/hooks/useActionPlans.ts"
+     ],
      "break_end": [
       "compara:src/hooks/ponto/usePonto.ts",
       "compara:src/lib/ponto/cltCompliance.ts",
@@ -47634,6 +48515,11 @@
      ],
      "collapsed": [
       "compara:src/components/ui/sidebar.tsx"
+     ]
+    },
+    "action_plan_status": {
+     "draft": [
+      "escreve:src/integrations/supabase/types.ts"
      ]
     },
     "cycle_status": {
@@ -47722,6 +48608,40 @@
      "authenticated: (user_id = auth.uid() AND status IN ('pendente')) OR public.has_role(auth.uid(), 'admin'::app_role) OR public.is_manager_of(a"
     ],
     "DELETE": []
+   },
+   "action_plan_tasks": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: assignee_id = auth.uid() OR EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR",
+     "authenticated: EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() O"
+    ],
+    "INSERT": [
+     "authenticated: EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() O"
+    ],
+    "UPDATE": [
+     "authenticated: EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() O"
+    ],
+    "DELETE": [
+     "authenticated: EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() O"
+    ]
+   },
+   "action_plans": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.has_role(auth.uid(), 'admin')",
+     "authenticated: owner_id = auth.uid() OR created_by = auth.uid()",
+     "authenticated: owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), owner_id)"
+    ],
+    "INSERT": [
+     "authenticated: public.has_role(auth.uid(), 'admin')"
+    ],
+    "UPDATE": [
+     "authenticated: public.has_role(auth.uid(), 'admin')",
+     "authenticated: owner_id = auth.uid() OR created_by = auth.uid()"
+    ],
+    "DELETE": [
+     "authenticated: public.has_role(auth.uid(), 'admin')"
+    ]
    },
    "api_audit_log": {
     "rls": "enabled",
@@ -49625,6 +50545,7 @@
    "supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql",
    "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql",
    "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
+   "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
   ],
   "security_definer_fns": [
@@ -49694,6 +50615,7 @@
    "log_security_event",
    "notify_sensitive_action_burst",
    "notify_user",
+   "recalc_action_plan_progress",
    "recalc_learning_paths_for_user",
    "recalc_training_rating",
    "replace_user_pinned",
@@ -52760,6 +53682,38 @@
     "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "action_plans",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "action_plans",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "action_plan_tasks",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "action_plan_tasks",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "get_pulse_trend",
@@ -53768,6 +54722,15 @@
     "created_at",
     "updated_at"
    ],
+   "action_plans": [
+    "created_at",
+    "created_by",
+    "updated_at"
+   ],
+   "action_plan_tasks": [
+    "created_at",
+    "updated_at"
+   ],
    "public_profiles": [
     "created_at",
     "updated_at"
@@ -54461,7 +55424,7 @@
    "`v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "138/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
+   "140/142 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -56615,6 +57578,50 @@
     "\"Invariant failed: Specifying a(n) angleAxisId requires a corresponding"
    ]
   },
+  "src/components/clima/ActionPlanFormDialog.tsx": {
+   "path": "src/components/clima/ActionPlanFormDialog.tsx",
+   "lines": 204,
+   "exports": [
+    "function ActionPlanFormDialog"
+   ],
+   "errors": [
+    "Informe o título do plano"
+   ],
+   "html_constraints": [
+    {
+     "field": "plan-start",
+     "rules": "type=date"
+    },
+    {
+     "field": "plan-due",
+     "rules": "type=date"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "draft",
+     "kind": "escreve"
+    }
+   ]
+  },
+  "src/components/clima/ActionPlansTab.tsx": {
+   "path": "src/components/clima/ActionPlansTab.tsx",
+   "lines": 148,
+   "exports": [
+    "function ActionPlansTab"
+   ],
+   "errors": [
+    " className="
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "all",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/components/clima/ClimaMetricCard.tsx": {
    "path": "src/components/clima/ClimaMetricCard.tsx",
    "lines": 41,
@@ -56731,7 +57738,7 @@
   },
   "src/components/clima/PillarsTab.tsx": {
    "path": "src/components/clima/PillarsTab.tsx",
-   "lines": 182,
+   "lines": 196,
    "exports": [
     "function PillarsTab"
    ],
@@ -56747,6 +57754,28 @@
    ],
    "percents": [
     "transition={{ delay: Math.min(idx * 0.05, 0.3) }}"
+   ]
+  },
+  "src/components/clima/PlanCard.tsx": {
+   "path": "src/components/clima/PlanCard.tsx",
+   "lines": 158,
+   "exports": [
+    "const STATUS_LABEL",
+    "const PRIORITY_LABEL",
+    "function PlanCard"
+   ],
+   "errors": [
+    " className="
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "compara"
+    }
+   ],
+   "temporal": [
+    "const id = window.setTimeout(() => setLocalError(null), 4000);"
    ]
   },
   "src/components/clima/PulseSurveysTab.tsx": {
@@ -56979,7 +58008,7 @@
   },
   "src/components/clima/index.ts": {
    "path": "src/components/clima/index.ts",
-   "lines": 13
+   "lines": 15
   },
   "src/components/configuracoes/AccessibilityTab.tsx": {
    "path": "src/components/configuracoes/AccessibilityTab.tsx",
@@ -59922,6 +60951,96 @@
      "value": "REMOVE_TOAST",
      "kind": "compara"
     }
+   ]
+  },
+  "src/hooks/useActionPlans.ts": {
+   "path": "src/hooks/useActionPlans.ts",
+   "lines": 320,
+   "exports": [
+    "type ActionPlanStatus",
+    "type ActionPlanPriority",
+    "interface ActionPlanTask",
+    "interface ActionPlan",
+    "interface ActionPlanInput",
+    "interface ActionPlanTaskInput",
+    "const actionPlanKeys",
+    "interface ActionPlanProgress",
+    "function computeTaskProgress",
+    "function displayProgress",
+    "function mapPlan",
+    "function useActionPlans",
+    "function useActionPlanMutations"
+   ],
+   "tables": [
+    {
+     "table": "action_plans",
+     "op": "select"
+    },
+    {
+     "table": "action_plans",
+     "op": "update"
+    },
+    {
+     "table": "action_plans",
+     "op": "insert,select"
+    },
+    {
+     "table": "action_plans",
+     "op": "delete"
+    },
+    {
+     "table": "action_plan_tasks",
+     "op": "update"
+    },
+    {
+     "table": "action_plan_tasks",
+     "op": "insert"
+    },
+    {
+     "table": "action_plan_tasks",
+     "op": "update"
+    },
+    {
+     "table": "action_plan_tasks",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "action_plans": [
+     "id"
+    ],
+    "action_plan_tasks": [
+     "id"
+    ]
+   },
+   "errors": [
+    "Informe o título da tarefa",
+    "Informe o título do plano",
+    "Não autenticado"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "climate",
+     "kind": "escreve"
+    }
+   ],
+   "hooks": [
+    "useActionPlans",
+    "useActionPlanMutations"
+   ],
+   "calc_fns": [
+    {
+     "name": "computeTaskProgress",
+     "params": "tasks: ActionPlanTask[]",
+     "body": "const total = tasks.length; const done = tasks.reduce((acc, t) => acc + (t.completed ? 1 : 0), 0); return { total, done, percent: total === 0 ? 0 : Math.round((done / total) * 100) };"
+    }
+   ],
+   "side_effects": [
+    "notifyAssignee"
+   ],
+   "pagination": [
+    "200"
    ]
   },
   "src/hooks/useAgenda.ts": {
@@ -63347,6 +64466,24 @@
     "useViewPreferences"
    ]
   },
+  "src/hooks/__tests__/useActionPlans.test.ts": {
+   "path": "src/hooks/__tests__/useActionPlans.test.ts",
+   "lines": 93,
+   "is_test": true,
+   "tests": [
+    "computeTaskProgress",
+    "devolve zero quando não há tarefas",
+    "arredonda o percentual concluído",
+    "displayProgress",
+    "usa o progresso persistido quando ainda não há tarefas carregadas",
+    "clampa valores fora da faixa 0–100",
+    "prioriza a contagem das tarefas quando existem",
+    "mapPlan",
+    "normaliza campos ausentes do registro da view",
+    "ordena as tarefas por posição",
+    "ignora relação de tarefas em formato inesperado"
+   ]
+  },
   "src/hooks/__tests__/useAuth.test.tsx": {
    "path": "src/hooks/__tests__/useAuth.test.tsx",
    "lines": 32,
@@ -64240,7 +65377,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 7792,
+   "lines": 7928,
    "exports": [
     "type Json",
     "type Database",
@@ -64252,6 +65389,11 @@
     "const Constants"
    ],
    "status_values": [
+    {
+     "field": "action_plan_status",
+     "value": "draft",
+     "kind": "escreve"
+    },
     {
      "field": "cycle_status",
      "value": "draft",
@@ -65762,7 +66904,7 @@
   },
   "src/pages/Clima.tsx": {
    "path": "src/pages/Clima.tsx",
-   "lines": 260,
+   "lines": 279,
    "exports": [
     "function Clima"
    ],
@@ -70760,6 +71902,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql": {
+   "path": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+   "lines": 170,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql": {
    "path": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "lines": 109,
@@ -70767,10 +71914,28 @@
   }
  },
  "git": {
-  "sha": "5e479bbedfdb145dfc7eea7e25deb667608838db",
+  "sha": "c835c6dfe993d5fbc27152e844dc7bc451546033",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "c835c6d",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(clima): aba Planos de Ação com deep-link dos fatores críticos (#56)",
+    "files": [
+     "src/components/clima/ActionPlanFormDialog.tsx",
+     "src/components/clima/ActionPlansTab.tsx",
+     "src/components/clima/PillarsTab.tsx",
+     "src/components/clima/PlanCard.tsx",
+     "src/components/clima/index.ts",
+     "src/hooks/__tests__/useActionPlans.test.ts",
+     "src/hooks/useActionPlans.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/Clima.tsx",
+     "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+    ]
+   },
    {
     "sha": "5e479bb",
     "date": "2026-12-30",
@@ -71163,28 +72328,27 @@
     "files": [
      ".hermes.md"
     ]
-   },
-   {
-    "sha": "79950ec",
-    "date": "2026-08-18",
-    "author": "adm01-debug",
-    "subject": "chore(agents): adiciona AGENTS.md padrao (contexto multi-agente)",
-    "files": [
-     "AGENTS.md"
-    ]
    }
   ],
   "hot_files": [
    [
+    "src/integrations/supabase/types.ts",
+    4
+   ],
+   [
     "AGENTS.md",
-    5
+    4
    ],
    [
     "package-lock.json",
     4
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "src/components/clima/index.ts",
+    3
+   ],
+   [
+    "src/pages/Clima.tsx",
     3
    ],
    [
@@ -71194,14 +72358,6 @@
    [
     "package.json",
     3
-   ],
-   [
-    "src/components/clima/index.ts",
-    2
-   ],
-   [
-    "src/pages/Clima.tsx",
-    2
    ],
    [
     "src/components/configuracoes/SecurityTab.tsx",
@@ -71244,15 +72400,15 @@
     2
    ],
    [
-    "src/components/clima/GroupComparisonTab.tsx",
+    "src/components/clima/ActionPlanFormDialog.tsx",
     1
    ],
    [
-    "src/hooks/useClimate.ts",
+    "src/components/clima/ActionPlansTab.tsx",
     1
    ],
    [
-    "src/test/regressions/survey-group-comparison.test.ts",
+    "src/components/clima/PillarsTab.tsx",
     1
    ]
   ]

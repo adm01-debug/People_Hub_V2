@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5e479bbedfdb145dfc7eea7e25deb667608838db",
+  "commit": "c835c6dfe993d5fbc27152e844dc7bc451546033",
   "branch": "main",
-  "data_commit": "2026-12-30T12:31:32-03:00",
+  "data_commit": "2026-12-30T12:43:42-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "c835c6d",
+    "data": "2026-12-30",
+    "assunto": "feat(clima): aba Planos de Ação com deep-link dos fatores críticos (#56)"
+   },
    {
     "sha": "5e479bb",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "e2e0532",
     "data": "2026-08-28",
     "assunto": "Visual edit in Lovable"
-   },
-   {
-    "sha": "83c4274",
-    "data": "2026-08-19",
-    "assunto": "chore(deps): bump @radix-ui/react-menubar from 1.1.16 to 1.1.24"
    }
   ],
-  "arquivos_mudados_7d": 62,
+  "arquivos_mudados_7d": 69,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/clima",
-    "mudancas": 7
+    "mudancas": 12
    },
    {
     "pasta": "src/components/ponto",
@@ -149,14 +149,14 @@
    },
    {
     "pasta": "src/integrations/supabase",
+    "mudancas": 4
+   },
+   {
+    "pasta": "src/pages/Clima.tsx",
     "mudancas": 3
    },
    {
     "pasta": "src/components/charts",
-    "mudancas": 2
-   },
-   {
-    "pasta": "src/pages/Clima.tsx",
     "mudancas": 2
    },
    {
@@ -203,6 +203,14 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/components/clima/index.ts",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/pages/Clima.tsx",
     "mudancas": 3
    },
    {
@@ -234,19 +242,11 @@
     "mudancas": 2
    },
    {
-    "arquivo": "src/components/clima/index.ts",
-    "mudancas": 2
-   },
-   {
     "arquivo": "src/components/configuracoes/SecurityTab.tsx",
     "mudancas": 2
    },
    {
     "arquivo": "src/pages/AdminIntegracoes.tsx",
-    "mudancas": 2
-   },
-   {
-    "arquivo": "src/pages/Clima.tsx",
     "mudancas": 2
    },
    {
@@ -301,26 +301,26 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 12
+    "commits": 13
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 938,
-  "arquivos_codigo": 687,
-  "linhas_codigo": 97442,
+  "arquivos_total": 944,
+  "arquivos_codigo": 692,
+  "linhas_codigo": 98536,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 330,
-  "hooks": 108,
+  "componentes": 333,
+  "hooks": 109,
   "edge_functions": 13,
-  "tabelas": 124,
-  "migrations": 168,
+  "tabelas": 126,
+  "migrations": 169,
   "cron_jobs": 6,
-  "testes": 141,
+  "testes": 142,
   "workflows": 5,
   "scripts": 13,
   "docs_md": 44
@@ -363,16 +363,16 @@
    "linhas": 140
   },
   "src/components": {
-   "arquivos": 288,
-   "linhas": 34849
+   "arquivos": 291,
+   "linhas": 35375
   },
   "src/hooks": {
-   "arquivos": 100,
-   "linhas": 14356
+   "arquivos": 102,
+   "linhas": 14769
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7848
+   "linhas": 7984
   },
   "src/lib": {
    "arquivos": 50,
@@ -384,7 +384,7 @@
   },
   "src/pages": {
    "arquivos": 119,
-   "linhas": 13289
+   "linhas": 13308
   },
   "src/schemas": {
    "arquivos": 1,
@@ -414,7 +414,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 7792
+   "linhas": 7928
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

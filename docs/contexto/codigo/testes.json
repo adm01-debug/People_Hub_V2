@@ -4,11 +4,11 @@
  "frameworks": [
   "vitest"
  ],
- "total": 141,
+ "total": 142,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 138
+  "unit": 139
  },
  "onde_ficam": [
   {
@@ -17,7 +17,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 41
+   "arquivos": 42
   },
   {
    "padrao": "outro",
@@ -211,6 +211,15 @@
     "src/components/pinned/pinnedReorderAnnounce.ts"
    ],
    "casos": 5
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useActionPlans.test.ts",
+   "tipo": "unit",
+   "linhas": 93,
+   "testa": [
+    "src/hooks/useActionPlans.ts"
+   ],
+   "casos": 8
   },
   {
    "arquivo": "src/hooks/__tests__/useAuth.test.tsx",
@@ -1454,6 +1463,7 @@
   "src/hooks/pdi.types.ts": 1,
   "src/hooks/pinned/serverSync.ts": 2,
   "src/hooks/ponto/usePonto.ts": 2,
+  "src/hooks/useActionPlans.ts": 1,
   "src/hooks/useAnnounce.ts": 6,
   "src/hooks/useAuth.tsx": 3,
   "src/hooks/useCareerProgress.ts": 1,
