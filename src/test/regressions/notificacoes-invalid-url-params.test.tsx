@@ -9,7 +9,6 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import Notificacoes from "@/pages/Notificacoes";
 
-import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 function LocationProbe() {
   const location = useLocation();
   return <div data-testid="location-search" data-search={location.search} />;
@@ -21,7 +20,7 @@ function renderPage(initialEntry: string) {
     <QueryClientProvider client={qc}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter initialEntries={[initialEntry]} future={ROUTER_FUTURE_FLAGS}>
+          <MemoryRouter initialEntries={[initialEntry]}>
             <LiveAnnouncer>
               <Notificacoes />
               <LocationProbe />

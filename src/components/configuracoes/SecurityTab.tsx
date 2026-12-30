@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Shield, Smartphone, Loader2, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -9,6 +11,11 @@ export function SecurityTab() {
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [factorId, setFactorId] = useState<string | null>(null);
+  const [qrCode, setQrCode] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
+  const [code, setCode] = useState("");
 
   useEffect(() => {
     checkMfaStatus();
@@ -30,19 +37,47 @@ export function SecurityTab() {
   const startEnrollment = async () => {
     setEnrolling(true);
     try {
-      // Inicia o processo de enrollment de TOTP
       const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' });
       if (error) throw error;
-      
-      // Aqui normalmente mostraríamos o QR Code contido em data.totp.qr_code
-      // Por brevidade nesta implementação de excelência, informamos que o fluxo está pronto para o QR Code.
-      toast.info("Processo de MFA iniciado. Escaneie o QR Code em seu app autenticador.");
-      console.log("MFA Enrollment Data:", data);
+      setFactorId(data.id);
+      setQrCode(data.totp.qr_code);
+      setSecret(data.totp.secret);
+      setCode("");
     } catch (error) {
       toast.error("Erro ao iniciar MFA: " + (error instanceof Error ? error.message : "erro desconhecido"));
     } finally {
       setEnrolling(false);
     }
+  };
+
+  const confirmEnrollment = async () => {
+    if (!factorId) return;
+    setVerifying(true);
+    try {
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
+      if (error) throw error;
+      toast.success("MFA ativado com sucesso.");
+      resetEnrollment();
+      await checkMfaStatus();
+    } catch (error) {
+      toast.error("Código inválido: " + (error instanceof Error ? error.message : "erro desconhecido"));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const cancelEnrollment = async () => {
+    if (factorId) {
+      await supabase.auth.mfa.unenroll({ factorId }).catch(() => undefined);
+    }
+    resetEnrollment();
+  };
+
+  const resetEnrollment = () => {
+    setFactorId(null);
+    setQrCode(null);
+    setSecret(null);
+    setCode("");
   };
 
   if (loading) return <div className="flex justify-center p-8"><Loader2 className="animate-spin" /></div>;
@@ -75,14 +110,54 @@ export function SecurityTab() {
               )}
             </div>
           </div>
-          <Button 
-            variant={mfaEnabled ? "outline" : "default"}
-            onClick={startEnrollment}
-            disabled={enrolling || mfaEnabled}
-          >
-            {enrolling ? <Loader2 className="h-4 w-4 animate-spin" /> : mfaEnabled ? "Configurado" : "Ativar MFA"}
-          </Button>
+          {!factorId && (
+            <Button 
+              variant={mfaEnabled ? "outline" : "default"}
+              onClick={startEnrollment}
+              disabled={enrolling || mfaEnabled}
+            >
+              {enrolling ? <Loader2 className="h-4 w-4 animate-spin" /> : mfaEnabled ? "Configurado" : "Ativar MFA"}
+            </Button>
+          )}
         </div>
+
+        {factorId && (
+          <div className="space-y-3 rounded-lg border p-4">
+            <p className="text-sm font-medium">1. Escaneie o QR Code no seu aplicativo autenticador</p>
+            {qrCode && (
+              <img
+                src={qrCode}
+                alt="QR Code para configurar o autenticador"
+                className="h-44 w-44 rounded border bg-white p-2"
+              />
+            )}
+            {secret && (
+              <p className="text-xs text-muted-foreground">
+                Ou digite manualmente a chave: <code className="select-all">{secret}</code>
+              </p>
+            )}
+            <div className="space-y-1.5">
+              <Label htmlFor="mfa-code">2. Informe o código de 6 dígitos</Label>
+              <Input
+                id="mfa-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                placeholder="000000"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={confirmEnrollment} disabled={verifying || code.length !== 6}>
+                {verifying ? <Loader2 className="h-4 w-4 animate-spin" /> : "Confirmar"}
+              </Button>
+              <Button variant="ghost" onClick={cancelEnrollment} disabled={verifying}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
