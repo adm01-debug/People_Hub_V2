@@ -54,24 +54,9 @@ Deno.serve(async (req) => {
   const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
   const okBySecret = !!(cronSecret && headerSecret === cronSecret);
-  let okByService = !!(bearer && bearer === serviceRoleKey);
-
-  if (!okBySecret && !okByService && bearer) {
-    try {
-      const probe = await fetch(
-        `${supabaseUrl}/rest/v1/user_roles?select=user_id&limit=1`,
-        {
-          headers: { apikey: bearer, Authorization: `Bearer ${bearer}` },
-        },
-      );
-      if (probe.status === 200) {
-        okByService = true;
-      }
-      await probe.body?.cancel();
-    } catch (e) {
-      console.warn("bearer probe failed", (e as Error).message);
-    }
-  }
+  // Somente a service_role (chave exata) ou o segredo de cron autorizam a execucao.
+  // Probes REST nao servem de prova: qualquer JWT valido (inclusive anon) le o que a RLS permite.
+  const okByService = !!(bearer && bearer === serviceRoleKey);
   void anonKey;
 
   if (!okBySecret && !okByService) {
