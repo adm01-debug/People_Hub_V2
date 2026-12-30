@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2577e5bd08b9c7806cf0e54e328739ad5a39f29e",
+  "sha": "06007b422f2cafc43f6b7e95d48e8029ea93469c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 17:14 UTC",
+  "generated_at": "2026-12-30 17:28 UTC",
   "files_total": 958,
   "code_files": 870,
-  "code_lines": 112277
+  "code_lines": 112293
  },
  "version": "1.3.2",
- "facts_hash": "42afb361c16e10ca",
+ "facts_hash": "3f4a24f8f888358e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -57,7 +57,7 @@
     "in": "package.json"
    },
    "react-router-dom": {
-    "version": "^7.18.2",
+    "version": "^7.18.4",
     "role": "Roteamento (React Router)",
     "in": "package.json"
    },
@@ -25772,7 +25772,7 @@
   {
    "module": "src/lib",
    "files": 50,
-   "lines": 5515,
+   "lines": 5531,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -68024,7 +68024,7 @@
   },
   "src/lib/__tests__/dates.test.ts": {
    "path": "src/lib/__tests__/dates.test.ts",
-   "lines": 477,
+   "lines": 493,
    "is_test": true,
    "rule_comments": [
     "- formatos parciais (apenas ano, ano-mês)",
@@ -74213,10 +74213,25 @@
   }
  },
  "git": {
-  "sha": "2577e5bd08b9c7806cf0e54e328739ad5a39f29e",
+  "sha": "06007b422f2cafc43f6b7e95d48e8029ea93469c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "06007b4",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(deps): consolida bumps pendentes do Dependabot (#61)",
+    "files": [
+     ".github/workflows/a11y.yml",
+     ".github/workflows/ci.yml",
+     ".github/workflows/contexto.yml",
+     ".github/workflows/regressions.yml",
+     "package-lock.json",
+     "package.json",
+     "src/lib/__tests__/dates.test.ts"
+    ]
+   },
    {
     "sha": "2577e5b",
     "date": "2026-12-30",
@@ -74622,16 +74637,6 @@
     "files": [
      "bun.lock"
     ]
-   },
-   {
-    "sha": "e2e0532",
-    "date": "2026-08-28",
-    "author": "gpt-engineer-app[bot]",
-    "subject": "Visual edit in Lovable",
-    "files": [
-     "supabase/config.toml",
-     "supabase/functions/migrate-helper/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -74654,6 +74659,18 @@
    [
     ".gitignore",
     3
+   ],
+   [
+    ".github/workflows/contexto.yml",
+    2
+   ],
+   [
+    ".github/workflows/regressions.yml",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
    ],
    [
     "src/components/configuracoes/SecurityTab.tsx",
@@ -74696,23 +74713,11 @@
     2
    ],
    [
-    "supabase/functions/engagement-insights/index.ts",
+    ".github/workflows/a11y.yml",
     1
    ],
    [
-    "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
-    1
-   ],
-   [
-    "src/components/clima/ActionPlanFormDialog.tsx",
-    1
-   ],
-   [
-    "src/components/clima/ActionPlansTab.tsx",
-    1
-   ],
-   [
-    "src/components/clima/PillarsTab.tsx",
+    ".github/workflows/ci.yml",
     1
    ]
   ]

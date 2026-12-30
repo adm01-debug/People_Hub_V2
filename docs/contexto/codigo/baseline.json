@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2577e5bd08b9c7806cf0e54e328739ad5a39f29e",
+  "commit": "06007b422f2cafc43f6b7e95d48e8029ea93469c",
   "branch": "main",
-  "data_commit": "2026-12-30T14:13:51-03:00",
+  "data_commit": "2026-12-30T14:28:09-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "06007b4",
+    "data": "2026-12-30",
+    "assunto": "chore(deps): consolida bumps pendentes do Dependabot (#61)"
+   },
    {
     "sha": "2577e5b",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "cf67584",
     "data": "2026-11-08",
     "assunto": "fix(deps): resincroniza package-lock.json com o package.json (#33)"
-   },
-   {
-    "sha": "e8b9bf5",
-    "data": "2026-11-08",
-    "assunto": "chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)"
    }
   ],
-  "arquivos_mudados_7d": 77,
+  "arquivos_mudados_7d": 83,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -156,6 +156,10 @@
     "mudancas": 4
    },
    {
+    "pasta": ".github/workflows/regressions.yml",
+    "mudancas": 2
+   },
+   {
     "pasta": "src/components/charts",
     "mudancas": 2
    },
@@ -168,31 +172,27 @@
     "mudancas": 2
    },
    {
-    "pasta": ".github/workflows/regressions.yml",
+    "pasta": ".github/workflows/a11y.yml",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".github/workflows/ci.yml",
+    "mudancas": 1
+   },
+   {
+    "pasta": ".github/workflows/contexto.yml",
+    "mudancas": 1
+   },
+   {
+    "pasta": "package-lock.json",
+    "mudancas": 1
+   },
+   {
+    "pasta": "package.json",
     "mudancas": 1
    },
    {
     "pasta": "scripts/stderr-warnings-report.mjs",
-    "mudancas": 1
-   },
-   {
-    "pasta": "src/App.tsx",
-    "mudancas": 1
-   },
-   {
-    "pasta": "src/components/audit",
-    "mudancas": 1
-   },
-   {
-    "pasta": "src/components/configuracoes",
-    "mudancas": 1
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 1
-   },
-   {
-    "pasta": "src/components/oneonone",
     "mudancas": 1
    }
   ],
@@ -214,6 +214,14 @@
     "mudancas": 4
    },
    {
+    "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 2
+   },
+   {
+    "arquivo": ".github/workflows/regressions.yml",
+    "mudancas": 2
+   },
+   {
     "arquivo": ".github/workflows/types-sync.yml",
     "mudancas": 2
    },
@@ -231,6 +239,10 @@
    },
    {
     "arquivo": "docs/agentes/regras-dominio.md",
+    "mudancas": 2
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 2
    },
    {
@@ -278,30 +290,18 @@
     "mudancas": 1
    },
    {
-    "arquivo": ".github/workflows/contexto.yml",
+    "arquivo": ".github/workflows/a11y.yml",
     "mudancas": 1
    },
    {
-    "arquivo": ".github/workflows/regressions.yml",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".husky/commit-msg",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".husky/pre-push",
-    "mudancas": 1
-   },
-   {
-    "arquivo": "CLAUDE.md",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 1
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 15
+    "commits": 16
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 952,
   "arquivos_codigo": 698,
-  "linhas_codigo": 99818,
+  "linhas_codigo": 99834,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -384,7 +384,7 @@
   },
   "src/lib": {
    "arquivos": 50,
-   "linhas": 5515
+   "linhas": 5531
   },
   "src/main.tsx": {
    "arquivos": 1,

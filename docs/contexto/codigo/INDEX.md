@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2577e5bd08b9c7806cf0e54e328739ad5a39f29e` (2026-12-30T14:13:51-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `06007b422f2cafc43f6b7e95d48e8029ea93469c` (2026-12-30T14:28:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 952 |
 | arquivos_codigo | 698 |
-| linhas_codigo | 99818 |
+| linhas_codigo | 99834 |
 | rotas | 34 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -208,7 +208,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:102
 
 ## Grafo de código (graphify)
-- 5533 nós · 15153 arestas · 435 comunidades · grafo do commit `2577e5bd`
+- 5533 nós · 15153 arestas · 435 comunidades · grafo do commit `06007b42`
 - comunidades maiores: react (153), lucide-react (136), cn (108), snapshot.py (100), ReportRunner.tsx (89), vitest (84), gerar.mjs (81), native-select.tsx (71), @tanstack/react-query (70), dependencies (66), usePinnedSearches.ts (65), OneOnOneCard.tsx (64)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), asArray() (src/lib/rpc.ts), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -218,17 +218,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - AGENTS.md (4)
 - src/components/clima/index.ts (4)
 - src/pages/Clima.tsx (4)
+- .github/workflows/contexto.yml (2)
+- .github/workflows/regressions.yml (2)
 - .github/workflows/types-sync.yml (2)
 - docs/agentes/banco.md (2)
 - docs/agentes/github-ci.md (2)
 - docs/agentes/mapa-repo.md (2)
 - docs/agentes/regras-dominio.md (2)
+- package-lock.json (2)
 - scripts/ci/types-drift.mjs (2)
 - scripts/ci/types-drift.unit.mjs (2)
 - src/components/configuracoes/SecurityTab.tsx (2)
-- src/pages/AdminIntegracoes.tsx (2)
-- supabase/functions/notify-sensitive-action-bursts/index.ts (2)
-- .claude/ecc-tools.json (1)
 
 ## Workflows
 - `a11y.yml` — Accessibility Tests (pull_request, push)
@@ -266,6 +266,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-30 `06007b4` chore(deps): consolida bumps pendentes do Dependabot (#61)
 - 2026-12-30 `2577e5b` feat(ia): edge function engagement-insights (resumo, risco e liderança) (#62)
 - 2026-12-30 `0258ab1` feat(ia): base de dados da camada de insights (ai_insights, risco e liderança) (#58)
 - 2026-12-30 `7abf31d` chore(merge): trazer merge da main para a branch da #57
@@ -280,7 +281,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `744b463` feat(clima): cria canal de opinioes anonimo (Etapa F)
 - 2026-12-30 `8bf4181` fix(hardening): corrigir api publica, autorizacao de burst e completar MFA (#47)
 - 2026-12-30 `8351a54` fix(ponto): usar a meta diária de time_configurations no heatmap da equipe (#46)
-- 2026-12-30 `0779cef` fix(hardening): remover bypass de papel e dados ficticios no Ponto e na carreira (#45)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
