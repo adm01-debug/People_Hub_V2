@@ -1,10 +1,17 @@
+import { lazy, Suspense } from "react";
 import {
   BulkEnrollDialog,
-  CertificateDialog,
   EnrollmentProgressDialog,
   TrainingForm,
 } from "@/components/trainings";
 import type { Training, TrainingWithEnrollment, useTrainingMutations } from "@/hooks/useTrainings";
+
+// O certificado carrega jsPDF apenas quando ha um treinamento selecionado.
+const CertificateDialog = lazy(() =>
+  import("@/components/trainings/CertificateDialog").then((m) => ({
+    default: m.CertificateDialog,
+  })),
+);
 
 type Mutations = ReturnType<typeof useTrainingMutations>;
 
@@ -51,12 +58,16 @@ export function TreinamentosDialogs({
         onUnenroll={unenroll}
         onReview={submitReview}
       />
-      <CertificateDialog
-        training={certTraining}
-        learnerName={learnerName}
-        open={!!certTraining}
-        onOpenChange={(o) => !o && setCertTraining(null)}
-      />
+      {certTraining && (
+        <Suspense fallback={null}>
+          <CertificateDialog
+            training={certTraining}
+            learnerName={learnerName}
+            open
+            onOpenChange={(o) => !o && setCertTraining(null)}
+          />
+        </Suspense>
+      )}
       {editTraining && (
         <TrainingForm
           training={editTraining}
