@@ -128,7 +128,7 @@ export function SecurityTab() {
               <img
                 src={qrCode}
                 alt="QR Code para configurar o autenticador"
-                className="h-44 w-44 rounded border bg-white p-2"
+                className="h-44 w-44 rounded border bg-background p-2"
               />
             )}
             {secret && (
