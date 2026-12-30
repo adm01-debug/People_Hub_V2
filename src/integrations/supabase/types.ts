@@ -40,64 +40,18 @@ export type Database = {
           created_at?: string
           id?: string
           status?: Database["public"]["Enums"]["opinion_message_status"]
-      action_plan_tasks: {
-        Row: {
-          assignee_id: string | null
-          completed: boolean
-          completed_at: string | null
-          created_at: string
-          description: string | null
-          due_date: string | null
-          id: string
-          plan_id: string
-          position: number
-          priority: Database["public"]["Enums"]["action_plan_priority"]
-          status: Database["public"]["Enums"]["action_plan_status"]
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          assignee_id?: string | null
-          completed?: boolean
-          completed_at?: string | null
-          created_at?: string
-          description?: string | null
-          due_date?: string | null
-          id?: string
-          plan_id: string
-          position?: number
-          priority?: Database["public"]["Enums"]["action_plan_priority"]
-          status?: Database["public"]["Enums"]["action_plan_status"]
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          assignee_id?: string | null
-          completed?: boolean
-          completed_at?: string | null
-          created_at?: string
-          description?: string | null
-          due_date?: string | null
-          id?: string
-          plan_id?: string
-          position?: number
-          priority?: Database["public"]["Enums"]["action_plan_priority"]
-          status?: Database["public"]["Enums"]["action_plan_status"]
-          title?: string
           updated_at?: string
         }
         Relationships: [
           {
             foreignKeyName: "opinion_channel_messages_converted_plan_id_fkey"
             columns: ["converted_plan_id"]
-            foreignKeyName: "action_plan_tasks_plan_id_fkey"
-            columns: ["plan_id"]
             isOneToOne: false
             referencedRelation: "action_plans"
             referencedColumns: ["id"]
           },
         ]
-      },
+      }
       opinion_channel_replies: {
         Row: {
           author_id: string | null
@@ -152,6 +106,10 @@ export type Database = {
             columns: ["message_id"]
             isOneToOne: true
             referencedRelation: "opinion_channel_messages"
+            referencedColumns: ["message_id"]
+          },
+        ]
+      }
       action_plans: {
         Row: {
           created_at: string
@@ -7857,7 +7815,7 @@ export type Database = {
     CompositeTypes: {
       [_ in never]: never
     }
-  },
+  }
 }
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
