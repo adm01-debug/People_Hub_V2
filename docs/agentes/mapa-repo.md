@@ -45,22 +45,27 @@ regressão. Scripts em `scripts/`; a saída deles em `docs/` ou `reports/` — n
 
 ## Comandos
 
-O repo tem **três** lockfiles (`bun.lock`, `bun.lockb`, `package-lock.json`) e o CI usa os dois
-gerenciadores: `ci.yml` roda `bun install`, `a11y.yml` e `regressions.yml` rodam `npm ci`. Mexer em um
-lockfile sem o outro deixa metade do CI vermelha.
+O repo tem **um** lockfile: `package-lock.json`. Os `bun.lock` e `bun.lockb` foram removidos na PR #67,
+quando todos os 6 workflows passaram a usar `npm ci --ignore-scripts` (o `--ignore-scripts` existe porque o
+`prepare: husky` do `package.json` não tem o que fazer no runner). Mexer só em `package-lock.json` é
+suficiente; não há gerenciador paralelo para sincronizar.
 
-- dev: `bun install` e `bun run dev` (porta 8080, `vite.config.ts`);
-- testes só do que você tocou: `npx vitest run <caminho>` (a suíte inteira tem 114 arquivos; em CI roda com
+- dev: `npm ci --ignore-scripts` e `npm run dev` (porta 8080, `vite.config.ts`);
+- testes só do que você tocou: `npx vitest run <caminho>` (a suíte inteira tem 123 arquivos; em CI roda com
   `retry: 2`, `maxWorkers: 8` — `vitest.config.ts`);
-- typecheck: `npx tsc --noEmit -p tsconfig.app.json`. **O `bunx tsc --noEmit` do `ci.yml` roda no
-  `tsconfig.json` raiz, que só tem `references` e `files: []`** — não cobre `src/`. `tsconfig.strict.json`
-  é a meta (strict + strictNullChecks), não o estado atual (o raiz tem `strictNullChecks: false`);
+- typecheck: `npm run typecheck` (que é `tsc -b --force`). O `-b` resolve as `references` do
+  `tsconfig.json` raiz (`files: []` + `references`), então cobre `src/`; um `tsc --noEmit` puro no raiz **não
+  cobre nada**. Até a PR #67 o `ci.yml` rodava exatamente esse no-op; hoje roda `npm run typecheck`. Para
+  checar só um projeto: `npx tsc --noEmit -p tsconfig.app.json`. `tsconfig.strict.json` é a meta
+  (strict + strictNullChecks), não o estado atual (o raiz tem `strictNullChecks: false`) — quem o usa no CI
+  é o `typecheck-ratchet`, com baseline 0;
 - lint dos arquivos tocados: `npx eslint <arquivos>` (regras `no-restricted-syntax`/`no-restricted-imports`
   em `eslint.config.js` barram armadilhas reais de Recharts e de datas — ver `regras-dominio.md`);
 - guardas locais antes do PR: `node --test scripts/ci/*.unit.mjs` e
   `node scripts/ci/check-claude-md-integrity.mjs`;
 - hooks do husky: `commit-msg` (`scripts/ci/commit-msg-lint.mjs`) e `pre-push` (integridade das instruções
-  de agente). Instalados por `bun install` (`prepare: husky`).
+  de agente). Instalados por `npm install` local (`prepare: husky`) — no CI o `npm ci` usa
+  `--ignore-scripts` e o `prepare` é pulado de propósito.
 
 ## Grafo de código (graphify) — detalhes
 

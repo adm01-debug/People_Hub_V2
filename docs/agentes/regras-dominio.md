@@ -60,7 +60,8 @@ o CI acusa — ou pior, não acusa e o bug vai a produção.
 ## Permissões — a suíte não protege RBAC
 
 - `src/test/mocks/auth.tsx` define `hasRole: () => true` e substitui `ProtectedRoute` por um passa-tudo;
-  **38 arquivos de teste importam esse mock** (`docs/estado/09`). Teste verde **não** significa que a
+  **40 arquivos de teste importam esse mock** (`docs/estado/09`; recontado em 2027-01-01). São 123
+  arquivos de teste no total, então **um terço da suíte não enxerga RBAC**. Teste verde **não** significa que a
   permissão está certa.
 - Papéis vivem em `user_roles` com `admin`, `gestor`, `colaborador`, e a checagem real é a função
   `has_role` (`SECURITY DEFINER`) no banco + `ProtectedRoute` no front. Mexeu em permissão → prove com
@@ -78,6 +79,8 @@ configuração no Lovable) — ver `docs/agentes/lovable.md`.
 ## Automação só é viva se o chamador existir
 
 Auditoria de 16/08/2026 encontrou 6 edge functions sem nenhum chamador, 2 crons que falham na autorização e
-2 tabelas assinadas em realtime que nunca foram publicadas (`docs/agentes/banco.md`). Antes de declarar uma
-automação pronta: aponte o `cron.schedule`, o `functions.invoke` ou o consumidor externo, e mostre que a
-autenticação dele casa com o que a função exige.
+2 tabelas assinadas em realtime que nunca foram publicadas (`docs/agentes/banco.md`). O repositório tem hoje
+**14 edge functions**. Os 2 crons seguem quebrados: apontam para o projeto `ylwiaaelvwkdaocpojke` (o oficial é
+`smcbyapunlwwukpoixrj`) e mandam um JWT anon que a função rejeita — ela exige `x-cron-secret` ou a
+`service_role` (`docs/estado/07`, achado 2). Antes de declarar uma automação pronta: aponte o `cron.schedule`,
+o `functions.invoke` ou o consumidor externo, e mostre que a autenticação dele casa com o que a função exige.
