@@ -284,6 +284,18 @@ export function useClimateList() {
       ? Number((satSamples.reduce((a, m) => a + Number(m.satisfaction), 0) / satSamples.length).toFixed(1))
       : 0;
 
+    // Período anterior = pesquisa encerrada mais recente antes da ativa. Só é
+    // comparado quando existe de fato; sem ele, as variações ficam `undefined`
+    // e o cartão não inventa "0 de mudança".
+    const previousSurvey = activeSurvey
+      ? state.surveys.find(
+          (s) => s.id !== activeSurvey.id && s.status === "closed",
+        )
+      : undefined;
+    const previousMetrics = previousSurvey ? state.metricsBySurvey[previousSurvey.id] : undefined;
+    const diff = (current: number | undefined, previous: number | undefined) =>
+      typeof current === "number" && typeof previous === "number" ? current - previous : undefined;
+
     return {
       enps: activeMetrics?.enps ?? 0,
       promoters: activeMetrics?.promoters ?? 0,
@@ -294,6 +306,13 @@ export function useClimateList() {
       totalRespondents: activeMetrics?.respondent_count ?? 0,
       totalAudience: activeMetrics?.total_audience ?? 0,
       activeSurvey,
+      previousSurvey,
+      /** Variações absolutas vs. o período anterior (ausentes sem comparação). */
+      deltas: {
+        enps: diff(activeMetrics?.enps, previousMetrics?.enps),
+        satisfaction: diff(activeMetrics?.satisfaction, previousMetrics?.satisfaction),
+        responseRate: diff(activeMetrics?.response_rate, previousMetrics?.response_rate),
+      },
     };
   }, [state.surveys, state.metricsBySurvey]);
 

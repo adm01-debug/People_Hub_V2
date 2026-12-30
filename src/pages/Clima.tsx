@@ -87,6 +87,7 @@ export function Clima() {
   ];
 
   const totalProfiles = stats.totalAudience || 0;
+  const previousLabel = stats.previousSurvey ? `"${stats.previousSurvey.name}"` : undefined;
 
   const EXPECTED_CHARTS = 2;
   const [chartsMounted, setChartsMounted] = useState(0);
@@ -124,9 +125,30 @@ export function Clima() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-4">
-          <ClimaMetricCard label="eNPS" value={stats.enps} icon={ThumbsUp} suffix="" />
-          <ClimaMetricCard label="Satisfação Geral" value={stats.satisfaction} icon={Smile} suffix="/5" />
-          <ClimaMetricCard label="Taxa de Resposta" value={stats.responseRate} icon={TrendingUp} suffix="%" />
+          <ClimaMetricCard
+            label="eNPS"
+            value={stats.enps}
+            icon={ThumbsUp}
+            suffix=""
+            delta={stats.deltas.enps}
+            previousLabel={previousLabel}
+          />
+          <ClimaMetricCard
+            label="Satisfação Geral"
+            value={stats.satisfaction}
+            icon={Smile}
+            suffix="/5"
+            delta={stats.deltas.satisfaction}
+            previousLabel={previousLabel}
+          />
+          <ClimaMetricCard
+            label="Taxa de Resposta"
+            value={stats.responseRate}
+            icon={TrendingUp}
+            suffix="%"
+            delta={stats.deltas.responseRate}
+            previousLabel={previousLabel}
+          />
           <ClimaMetricCard label="Respondentes" value={stats.totalRespondents} icon={Users} suffix="" />
         </div>
 
