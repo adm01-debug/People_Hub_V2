@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
       requireScope(tokenInfo.scopes, "read:employees");
       const { data } = await supabase
         .from("profiles")
-        .select("user_id,full_name,email,department_id,job_title_id")
+        .select("id,full_name,email,department_id,job_title_id")
         .limit(1000);
       body = { data };
     } else if (path === "vacancies") {

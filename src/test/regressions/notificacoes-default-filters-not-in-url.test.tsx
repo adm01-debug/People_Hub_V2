@@ -10,7 +10,6 @@ import { ThemeProvider } from "@/hooks/useTheme";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import Notificacoes from "@/pages/Notificacoes";
 
-import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 
 
 /**
@@ -29,7 +28,7 @@ function renderPage(initialEntry = "/notificacoes") {
     <QueryClientProvider client={qc}>
       <ThemeProvider>
         <TooltipProvider>
-          <MemoryRouter initialEntries={[initialEntry]} future={ROUTER_FUTURE_FLAGS}>
+          <MemoryRouter initialEntries={[initialEntry]}>
             <LiveAnnouncer>
               <Notificacoes />
               <LocationProbe />
