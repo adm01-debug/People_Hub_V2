@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17b3680262` · branch `main` · 2026-12-30 15:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e479bbedf` · branch `main` · 2026-12-30 15:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -840,7 +840,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `denied` | compara | `src/components/ponto/LocationCard.tsx` |
 | `status` | `discussed` | escreve | `src/components/calibration/CalibrationItemsTable.tsx` |
 | `status` | `done` | compara | `src/pages/PlanoCarreira.tsx` |
-| `status` | `draft` | compara, escreve | `src/components/clima/DimensionsTab.tsx`<br>`src/components/clima/HeatmapTab.tsx`<br>`src/components/clima/PillarsTab.tsx`<br>`src/components/clima/PulseSurveysTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>… +7 |
+| `status` | `draft` | compara, escreve | `src/components/clima/DimensionsTab.tsx`<br>`src/components/clima/GroupComparisonTab.tsx`<br>`src/components/clima/HeatmapTab.tsx`<br>`src/components/clima/PillarsTab.tsx`<br>`src/components/clima/PulseSurveysTab.tsx`<br>… +8 |
 | `status` | `error` | compara, escreve | `src/components/pinned/SyncStatusBadge.tsx`<br>`src/components/ponto/LocationCard.tsx`<br>`src/hooks/pinned/store.ts`<br>`src/pages/pinned-searches/useSyncToasts.ts` |
 | `status` | `fail` | compara | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
 | `status` | `failed` | compara | `src/components/audit/AnalyzeHotTablesCard.tsx`<br>`src/components/audit/CleanupRecentDurationCard.tsx`<br>`src/components/audit/CronJobsTab.tsx`<br>`src/components/audit/CronRunsTab.tsx`<br>`src/components/audit/JobDetailsSheet.tsx`<br>… +2 |
@@ -980,6 +980,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CleanupComparisonVerdict | improvement \| regression \| no_change \| insufficient \| inconclusive \| no_marker \| no_job | `src/hooks/useCleanupIndexComparison.ts` |
 | SurveyKind | full \| pulse | `src/hooks/useClimate.ts` |
 | SurveyRecurrence | none \| weekly \| biweekly \| monthly | `src/hooks/useClimate.ts` |
+| GroupDimension | department \| job_title \| location \| manager | `src/hooks/useClimate.ts` |
 | FallbackMode | auto \| forced-on \| forced-off | `src/hooks/useDndFallbackDetection.ts` |
 | FallbackSource | manual \| error \| no-drop \| sensor-timeout | `src/hooks/useDndFallbackDetection.ts` |
 | FeedbackFilter | all \| received \| sent | `src/hooks/useFeedbacks.ts` |
@@ -1599,6 +1600,7 @@ _nenhum item encontrado_
 |                className= | `src/components/audit/SurveyDateDiagnosticsView.tsx` |
 | Acesso negado | `src/components/auth/ProtectedRoute.tsx` |
 | Erro ao exportar:  | `src/components/clima/CommentsTab.tsx` |
+|  className= | `src/components/clima/GroupComparisonTab.tsx` |
 |  className= | `src/components/clima/HeatmapTab.tsx` |
 |  className= | `src/components/clima/PillarsTab.tsx` |
 |  className= | `src/components/clima/QuestionEditor.tsx` |
@@ -1818,7 +1820,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql` |
 | `admin` | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
 
-## K. Testes como especificação (781 testes em 122 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (788 testes em 123 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1866,6 +1868,7 @@ _nenhum item encontrado_
 | `src/test/regressions/header-tooltips.test.tsx` | 7 | AppHeader tooltips — tema e notificações · tooltip do tema aparece no hover com título  · tooltip do tema aparece ao receber foco via teclado · aria-label do botão de tema inclui  … |
 | `src/test/regressions/pinned-pagehide-flush.test.ts` | 7 | pinned pagehide flush · envia via sendBeacon quando há push pendente no pagehide · usa fetch keepalive como fallback quando sendBeacon retorna false · usa fetch keepalive direto quando navigator.sendBeacon não existe … |
 | `src/test/regressions/realtime-suppressed-warns.test.ts` | 7 | createRealtimeChannel — throttle de warns suprimidos · primeiro CHANNEL_ERROR sempre loga (não há nada suprimido ainda) · warns dentro da janela de 60s não logam e incrementam o contador suprimido · ao expirar a janela de 60s, próximo warn inclui contagem de warns suprimidos … |
+| `src/test/regressions/survey-group-comparison.test.ts` | 7 | comparacao de grupos de pesquisa · expoe as quatro dimensoes suportadas pela RPC · tem rotulo em portugues para cada dimensao · nao repete dimensao e cobre exatamente as chaves dos rotulos … |
 | `src/components/layout/__tests__/KeyboardShortcutsDialog.test.tsx` | 6 | KeyboardShortcutsProvider —  · opens the dialog when  · does NOT open the dialog when typing  · does NOT open the dialog when typing  … |
 | `src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts` | 6 | pinnedReorderAnnounce · announceReorderResult sem oldIndex anuncia apenas posição final · announceReorderResult com oldIndex inclui origem · announceReorderResult ignora oldIndex igual ao newIndex … |
 | `src/test/a11y/live-announcer.test.tsx` | 6 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
@@ -2064,6 +2067,7 @@ _nenhum item encontrado_
 | * Mesma regra de "PlanoCarreira": requisito marcado como `done` conta como concluído. */ | `src/hooks/useCareerProgress.ts` |
 | e da amostragem rotativa — o cliente apenas dispara e reporta. | `src/hooks/useClimate.ts` |
 | O RPC aplica k-anonimato (mínimo 3 respondentes) — células suprimidas | `src/hooks/useClimate.ts` |
+| O RPC aplica k-anonimato (minimo 3 respondentes) â€” grupos abaixo do piso | `src/hooks/useClimate.ts` |
 | * As três leituras são independentes e habilitadas apenas quando há usuário | `src/hooks/useCycleConfig.ts` |
 | k-anonimato (mínimo de 3 respostas por célula) no servidor. O cliente NUNCA | `src/hooks/useEngagement.ts` |
 | * Tamanho mínimo de célula aplicado pelo servidor. */ | `src/hooks/useEngagement.ts` |

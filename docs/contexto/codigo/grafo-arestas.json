@@ -468,6 +468,16 @@
    "src/components/ui/card.tsx",
    "src/hooks/useClimate.ts"
   ],
+  "src/components/clima/GroupComparisonTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useClimate.ts",
+   "src/lib/csv.ts"
+  ],
   "src/components/clima/HeatmapTab.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -566,6 +576,7 @@
    "src/components/clima/ClimaMetricCard.tsx",
    "src/components/clima/CommentsTab.tsx",
    "src/components/clima/DimensionsTab.tsx",
+   "src/components/clima/GroupComparisonTab.tsx",
    "src/components/clima/HeatmapTab.tsx",
    "src/components/clima/PillarsTab.tsx",
    "src/components/clima/PulseSurveysTab.tsx",

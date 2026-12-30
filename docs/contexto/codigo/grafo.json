@@ -1,28 +1,28 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 545,
- "arestas": 2232,
+ "nos": 546,
+ "arestas": 2241,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 154
+   "importado_por": 155
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 128
+   "importado_por": 129
   },
   {
    "arquivo": "src/lib/utils.ts",
    "importado_por": 117
   },
   {
-   "arquivo": "src/hooks/useAuth.tsx",
+   "arquivo": "src/components/ui/badge.tsx",
    "importado_por": 92
   },
   {
-   "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 91
+   "arquivo": "src/hooks/useAuth.tsx",
+   "importado_por": 92
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -30,11 +30,11 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 76
+   "importado_por": 77
   },
   {
    "arquivo": "src/components/ui/native-select.tsx",
-   "importado_por": 58
+   "importado_por": 59
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/components/ui/empty-state.tsx",
-   "importado_por": 49
+   "importado_por": 50
   },
   {
    "arquivo": "src/lib/dates.ts",
@@ -121,16 +121,16 @@
    "importado_por": 16
   },
   {
+   "arquivo": "src/hooks/useClimate.ts",
+   "importado_por": 16
+  },
+  {
    "arquivo": "src/hooks/useTheme.tsx",
    "importado_por": 16
   },
   {
    "arquivo": "src/hooks/ponto/usePonto.ts",
    "importado_por": 15
-  },
-  {
-   "arquivo": "src/hooks/useClimate.ts",
-   "importado_por": 14
   },
   {
    "arquivo": "src/pages/Notificacoes.tsx",

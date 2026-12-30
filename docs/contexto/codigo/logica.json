@@ -317,7 +317,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 7780,
+   "linhas": 7792,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -411,7 +411,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_modulos": [
     "components/clima",
     "components/ponto",

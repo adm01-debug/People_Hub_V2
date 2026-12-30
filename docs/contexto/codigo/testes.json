@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 140,
+ "total": 141,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 137
+  "unit": 138
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 81
+   "arquivos": 82
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -1298,6 +1298,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/regressions/survey-group-comparison.test.ts",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [
+    "src/hooks/useClimate.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/test/regressions/survey-question-types.test.ts",
    "tipo": "unit",
    "linhas": 59,
@@ -1449,7 +1458,7 @@
   "src/hooks/useAuth.tsx": 3,
   "src/hooks/useCareerProgress.ts": 1,
   "src/hooks/useCleanupRunLog.ts": 1,
-  "src/hooks/useClimate.ts": 2,
+  "src/hooks/useClimate.ts": 3,
   "src/hooks/useCompensationAlertsByUser.ts": 1,
   "src/hooks/useDndFallbackDetection.ts": 2,
   "src/hooks/useGlobalSearchIndex.ts": 3,

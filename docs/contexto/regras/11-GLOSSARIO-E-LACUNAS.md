@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17b3680262` · branch `main` · 2026-12-30 15:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5e479bbedf` · branch `main` · 2026-12-30 15:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -181,6 +181,7 @@
 | `CleanupComparisonVerdict` (TS) | improvement \| regression \| no_change \| insufficient \| inconclusive \| no_marker \| no_job |  | `src/hooks/useCleanupIndexComparison.ts` |
 | `SurveyKind` (TS) | full \| pulse |  | `src/hooks/useClimate.ts` |
 | `SurveyRecurrence` (TS) | none \| weekly \| biweekly \| monthly |  | `src/hooks/useClimate.ts` |
+| `GroupDimension` (TS) | department \| job_title \| location \| manager |  | `src/hooks/useClimate.ts` |
 | `FallbackMode` (TS) | auto \| forced-on \| forced-off |  | `src/hooks/useDndFallbackDetection.ts` |
 | `FallbackSource` (TS) | manual \| error \| no-drop \| sensor-timeout |  | `src/hooks/useDndFallbackDetection.ts` |
 | `FeedbackFilter` (TS) | all \| received \| sent |  | `src/hooks/useFeedbacks.ts` |

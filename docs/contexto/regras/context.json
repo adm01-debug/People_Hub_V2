@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "17b36802629f13d3e85d395f2a031cf89ea29714",
+  "sha": "5e479bbedfdb145dfc7eea7e25deb667608838db",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 15:17 UTC",
-  "files_total": 942,
-  "code_files": 854,
-  "code_lines": 108798
+  "generated_at": "2026-12-30 15:31 UTC",
+  "files_total": 944,
+  "code_files": 856,
+  "code_lines": 109180
  },
  "version": "1.3.2",
- "facts_hash": "9f46ab39b3afd735",
+ "facts_hash": "da5212f938cad2c3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -152,8 +152,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 414,
-   ".ts": 250,
+   ".tsx": 415,
+   ".ts": 251,
    ".sql": 168,
    ".mjs": 15,
    ".py": 5,
@@ -21714,11 +21714,12 @@
      "get_feedback_metrics",
      "get_my_email",
      "get_pulse_trend",
+     "get_survey_group_comparison",
      "get_survey_keyword_cloud",
      "get_survey_text_responses",
      "notify_user"
     ],
-    "deps_count": 123
+    "deps_count": 124
    },
    {
     "path": "/configuracoes/*",
@@ -23219,7 +23220,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 293,
+  "components_count": 294,
   "hooks": [
    {
     "name": "useContacts",
@@ -23379,6 +23380,10 @@
    },
    {
     "name": "useClimateHeatmap",
+    "file": "src/hooks/useClimate.ts"
+   },
+   {
+    "name": "useSurveyGroupComparison",
     "file": "src/hooks/useClimate.ts"
    },
    {
@@ -24126,8 +24131,8 @@
   },
   {
    "module": "src/components",
-   "files": 287,
-   "lines": 34642,
+   "files": 288,
+   "lines": 34849,
    "tables": [
     "absences",
     "avatars",
@@ -24284,6 +24289,7 @@
     "src/components/clima/ClimaMetricCard.tsx",
     "src/components/clima/CommentsTab.tsx",
     "src/components/clima/DimensionsTab.tsx",
+    "src/components/clima/GroupComparisonTab.tsx",
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/KeywordCloud.tsx",
     "src/components/clima/PillarsTab.tsx",
@@ -24298,14 +24304,13 @@
     "src/components/clima/index.ts",
     "src/components/configuracoes/AccessibilityTab.tsx",
     "src/components/configuracoes/FavoritesTab.tsx",
-    "src/components/configuracoes/NotificationsTab.tsx",
-    "src/components/configuracoes/OrganizationTab.tsx"
+    "src/components/configuracoes/NotificationsTab.tsx"
    ]
   },
   {
    "module": "src/hooks",
    "files": 100,
-   "lines": 14264,
+   "lines": 14356,
    "tables": [
     "absences",
     "calibration_items",
@@ -24524,7 +24529,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7836,
+   "lines": 7848,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -24656,7 +24661,7 @@
   {
    "module": "src/pages",
    "files": 119,
-   "lines": 13281,
+   "lines": 13289,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -24836,8 +24841,8 @@
   },
   {
    "module": "src/test",
-   "files": 82,
-   "lines": 10204,
+   "files": 83,
+   "lines": 10267,
    "tables": [
     "feature_flags",
     "notifications",
@@ -24951,13 +24956,13 @@
     "src/test/regressions/routes-smoke.test.tsx",
     "src/test/regressions/routes-splat-relative.test.tsx",
     "src/test/regressions/slow-queries-card.test.tsx",
+    "src/test/regressions/survey-group-comparison.test.ts",
     "src/test/regressions/survey-question-types.test.ts",
     "src/test/regressions/training-announce-delay.test.tsx",
     "src/test/regressions/training-due-date-no-shift.test.tsx",
     "src/test/rls/feature_flags.test.ts",
     "src/test/utils/authSessionSwitch.tsx",
-    "src/test/utils/renderWithProviders.tsx",
-    "src/test/utils/renderWithTestRouter.tsx"
+    "src/test/utils/renderWithProviders.tsx"
    ]
   },
   {
@@ -26723,6 +26728,9 @@
    "get_security_audit_log": [
     "src/hooks/useSecurityAuditLog.ts"
    ],
+   "get_survey_group_comparison": [
+    "src/hooks/useClimate.ts"
+   ],
    "get_survey_keyword_cloud": [
     "src/hooks/useKeywordCloud.ts"
    ],
@@ -27738,6 +27746,11 @@
     "values": "none | weekly | biweekly | monthly"
    },
    {
+    "file": "src/hooks/useClimate.ts",
+    "name": "GroupDimension",
+    "values": "department | job_title | location | manager"
+   },
+   {
     "file": "src/hooks/useDndFallbackDetection.ts",
     "name": "FallbackMode",
     "values": "auto | forced-on | forced-off"
@@ -28084,6 +28097,10 @@
    {
     "file": "src/components/clima/CommentsTab.tsx",
     "msg": "Erro ao exportar: "
+   },
+   {
+    "file": "src/components/clima/GroupComparisonTab.tsx",
+    "msg": " className="
    },
    {
     "file": "src/components/clima/HeatmapTab.tsx",
@@ -29064,6 +29081,10 @@
    {
     "file": "src/hooks/useClimate.ts",
     "text": "O RPC aplica k-anonimato (mínimo 3 respondentes) — células suprimidas"
+   },
+   {
+    "file": "src/hooks/useClimate.ts",
+    "text": "O RPC aplica k-anonimato (minimo 3 respondentes) â€” grupos abaixo do piso"
    },
    {
     "file": "src/hooks/useCycleConfig.ts",
@@ -34749,6 +34770,12 @@
    },
    {
     "file": "src/components/clima/DimensionsTab.tsx",
+    "field": "status",
+    "value": "draft",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/GroupComparisonTab.tsx",
     "field": "status",
     "value": "draft",
     "kind": "compara"
@@ -40596,6 +40623,34 @@
    {
     "file": "src/test/regressions/slow-queries-card.test.tsx",
     "name": "shows error message when RPC returns an error"
+   },
+   {
+    "file": "src/test/regressions/survey-group-comparison.test.ts",
+    "name": "comparacao de grupos de pesquisa"
+   },
+   {
+    "file": "src/test/regressions/survey-group-comparison.test.ts",
+    "name": "expoe as quatro dimensoes suportadas pela RPC"
+   },
+   {
+    "file": "src/test/regressions/survey-group-comparison.test.ts",
+    "name": "tem rotulo em portugues para cada dimensao"
+   },
+   {
+    "file": "src/test/regressions/survey-group-comparison.test.ts",
+    "name": "nao repete dimensao e cobre exatamente as chaves dos rotulos"
+   },
+   {
+    "file": "src/test/regressions/survey-group-comparison.test.ts",
+    "name": "mantem media nula quando o grupo esta suprimido"
+   },
+   {
+    "file": "src/test/regressions/survey-group-comparison.test.ts",
+    "name": "formata a media so quando existe valor"
+   },
+   {
+    "file": "src/test/regressions/survey-group-comparison.test.ts",
+    "name": "aceita apenas dimensoes do contrato"
    },
    {
     "file": "src/test/regressions/survey-question-types.test.ts",
@@ -47102,6 +47157,7 @@
      ],
      "draft": [
       "compara:src/components/clima/DimensionsTab.tsx",
+      "compara:src/components/clima/GroupComparisonTab.tsx",
       "compara:src/components/clima/HeatmapTab.tsx",
       "compara:src/components/clima/PillarsTab.tsx",
       "compara:src/components/clima/PulseSurveysTab.tsx",
@@ -56625,6 +56681,23 @@
     "transition={{ duration: 1, delay: idx * 0.1, ease: \"easeOut\" }}"
    ]
   },
+  "src/components/clima/GroupComparisonTab.tsx": {
+   "path": "src/components/clima/GroupComparisonTab.tsx",
+   "lines": 206,
+   "exports": [
+    "function GroupComparisonTab"
+   ],
+   "errors": [
+    " className="
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "draft",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/components/clima/HeatmapTab.tsx": {
    "path": "src/components/clima/HeatmapTab.tsx",
    "lines": 151,
@@ -56906,7 +56979,7 @@
   },
   "src/components/clima/index.ts": {
    "path": "src/components/clima/index.ts",
-   "lines": 12
+   "lines": 13
   },
   "src/components/configuracoes/AccessibilityTab.tsx": {
    "path": "src/components/configuracoes/AccessibilityTab.tsx",
@@ -60232,7 +60305,7 @@
   },
   "src/hooks/useClimate.ts": {
    "path": "src/hooks/useClimate.ts",
-   "lines": 653,
+   "lines": 745,
    "exports": [
     "type SurveyStatus",
     "type QuestionType",
@@ -60246,7 +60319,12 @@
     "interface ClimateComment",
     "function useClimateComments",
     "interface HeatmapCell",
-    "function useClimateHeatmap"
+    "function useClimateHeatmap",
+    "type GroupDimension",
+    "const GROUP_DIMENSION_LABELS",
+    "const GROUP_DIMENSIONS",
+    "interface GroupComparisonRow",
+    "function useSurveyGroupComparison"
    ],
    "tables": [
     {
@@ -60303,6 +60381,7 @@
     "get_climate_enps_history",
     "get_climate_heatmap",
     "get_climate_metrics",
+    "get_survey_group_comparison",
     "get_survey_text_responses"
    ],
    "errors": [
@@ -60323,6 +60402,10 @@
     {
      "name": "SurveyRecurrence",
      "values": "none | weekly | biweekly | monthly"
+    },
+    {
+     "name": "GroupDimension",
+     "values": "department | job_title | location | manager"
     }
    ],
    "status_values": [
@@ -60377,13 +60460,15 @@
    ],
    "rule_comments": [
     "e da amostragem rotativa — o cliente apenas dispara e reporta.",
-    "O RPC aplica k-anonimato (mínimo 3 respondentes) — células suprimidas"
+    "O RPC aplica k-anonimato (mínimo 3 respondentes) — células suprimidas",
+    "O RPC aplica k-anonimato (minimo 3 respondentes) â€” grupos abaixo do piso"
    ],
    "hooks": [
     "useClimateList",
     "useClimateMutations",
     "useClimateComments",
-    "useClimateHeatmap"
+    "useClimateHeatmap",
+    "useSurveyGroupComparison"
    ],
    "side_effects": [
     "notify"
@@ -64155,7 +64240,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 7780,
+   "lines": 7792,
    "exports": [
     "type Json",
     "type Database",
@@ -65677,7 +65762,7 @@
   },
   "src/pages/Clima.tsx": {
    "path": "src/pages/Clima.tsx",
-   "lines": 252,
+   "lines": 260,
    "exports": [
     "function Clima"
    ],
@@ -68854,6 +68939,20 @@
     "shows error message when RPC returns an error"
    ]
   },
+  "src/test/regressions/survey-group-comparison.test.ts": {
+   "path": "src/test/regressions/survey-group-comparison.test.ts",
+   "lines": 63,
+   "is_test": true,
+   "tests": [
+    "comparacao de grupos de pesquisa",
+    "expoe as quatro dimensoes suportadas pela RPC",
+    "tem rotulo em portugues para cada dimensao",
+    "nao repete dimensao e cobre exatamente as chaves dos rotulos",
+    "mantem media nula quando o grupo esta suprimido",
+    "formata a media so quando existe valor",
+    "aceita apenas dimensoes do contrato"
+   ]
+  },
   "src/test/regressions/survey-question-types.test.ts": {
    "path": "src/test/regressions/survey-question-types.test.ts",
    "lines": 59,
@@ -70668,10 +70767,24 @@
   }
  },
  "git": {
-  "sha": "17b36802629f13d3e85d395f2a031cf89ea29714",
+  "sha": "5e479bbedfdb145dfc7eea7e25deb667608838db",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "5e479bb",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(clima): aba de comparacao de grupos com export CSV (#53)",
+    "files": [
+     "src/components/clima/GroupComparisonTab.tsx",
+     "src/components/clima/index.ts",
+     "src/hooks/useClimate.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/Clima.tsx",
+     "src/test/regressions/survey-group-comparison.test.ts"
+    ]
+   },
    {
     "sha": "17b3680",
     "date": "2026-12-30",
@@ -71059,15 +71172,6 @@
     "files": [
      "AGENTS.md"
     ]
-   },
-   {
-    "sha": "08a1b78",
-    "date": "2026-08-16",
-    "author": "Claude",
-    "subject": "docs(estado): verificação adversarial das afirmações sobre o banco",
-    "files": [
-     "docs/estado/11-verificacao-banco.md"
-    ]
    }
   ],
   "hot_files": [
@@ -71080,6 +71184,10 @@
     4
    ],
    [
+    "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
     ".gitignore",
     3
    ],
@@ -71088,7 +71196,11 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "src/components/clima/index.ts",
+    2
+   ],
+   [
+    "src/pages/Clima.tsx",
     2
    ],
    [
@@ -71132,23 +71244,15 @@
     2
    ],
    [
-    "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
+    "src/components/clima/GroupComparisonTab.tsx",
     1
    ],
    [
-    "supabase/migrations/20260728120000_00f2b193-40b5-4c40-9f08-ea85700d7d97.sql",
+    "src/hooks/useClimate.ts",
     1
    ],
    [
-    "src/components/charts/PulseTrendChart.tsx",
-    1
-   ],
-   [
-    "src/components/charts/index.ts",
-    1
-   ],
-   [
-    "src/components/clima/PulseSurveysTab.tsx",
+    "src/test/regressions/survey-group-comparison.test.ts",
     1
    ]
   ]

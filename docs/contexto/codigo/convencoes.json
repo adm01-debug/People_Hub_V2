@@ -6,7 +6,7 @@
    "src/pages (32)"
   ],
   "componentes": [
-   "src/components (236)",
+   "src/components (237)",
    "src/pages (89)",
    "src/hooks (3)"
   ],
@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (81)",
+   "co-localizado (*.test) (82)",
    "co-localizado (__tests__) (41)",
    "outro (18)"
   ],
@@ -46,7 +46,7 @@
  },
  "barrels_index": 11,
  "extensao_componentes": [
-  ".tsx (329)"
+  ".tsx (330)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(clima): aba de comparacao de grupos com export CSV (#53)",
    "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)",
    "feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)",
    "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)",
-   "feat(clima): conclui o construtor de enquetes da etapa C (#49)",
-   "fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)"
+   "feat(clima): conclui o construtor de enquetes da etapa C (#49)"
   ]
  },
  "pr_template": null,

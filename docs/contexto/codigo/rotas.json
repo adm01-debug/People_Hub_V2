@@ -923,6 +923,7 @@
     "useSentimentAnalysis",
     "useSortable",
     "useState",
+    "useSurveyGroupComparison",
     "useSyncExternalStore",
     "useTheme",
     "useUndoMutationToast"
@@ -966,6 +967,7 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useSentimentAnalysis",
+    "useSurveyGroupComparison",
     "useTheme",
     "useUndoMutationToast"
    ],
@@ -994,6 +996,7 @@
     "get_feedback_metrics",
     "get_my_email",
     "get_pulse_trend",
+    "get_survey_group_comparison",
     "get_survey_keyword_cloud",
     "get_survey_text_responses",
     "notify_user",
@@ -1019,7 +1022,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 132
+   "arquivos_puxados": 133
   },
   {
    "protegida": true,

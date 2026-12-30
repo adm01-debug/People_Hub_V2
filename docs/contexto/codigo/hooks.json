@@ -990,9 +990,10 @@
     "useClimateComments",
     "useClimateHeatmap",
     "useClimateList",
-    "useClimateMutations"
+    "useClimateMutations",
+    "useSurveyGroupComparison"
    ],
-   "linhas": 653,
+   "linhas": 745,
    "dominio": "hooks",
    "tabelas": [
     "climate_surveys",
@@ -1004,6 +1005,7 @@
     "get_climate_enps_history",
     "get_climate_heatmap",
     "get_climate_metrics",
+    "get_survey_group_comparison",
     "get_survey_text_responses"
    ],
    "edges": [],
@@ -1016,10 +1018,11 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 12,
+   "usado_por": 13,
    "usado_por_arquivos": [
     "src/components/clima/CommentsTab.tsx",
     "src/components/clima/DimensionsTab.tsx",
+    "src/components/clima/GroupComparisonTab.tsx",
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/PillarsTab.tsx",
     "src/components/clima/PulseSurveysTab.tsx",
@@ -1031,7 +1034,7 @@
     "src/lib/survey-config.ts",
     "src/pages/Clima.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/useCompensationAlertsByUser.ts",

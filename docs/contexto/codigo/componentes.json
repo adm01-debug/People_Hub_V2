@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 329,
+ "total": 330,
  "orfaos": 14,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -838,6 +838,22 @@
    "linhas": 66,
    "dominio": "components/clima",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/GroupComparisonTab.tsx",
+   "exports": [
+    "GroupComparisonTab"
+   ],
+   "export_default": null,
+   "linhas": 206,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useSurveyGroupComparison"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -2993,7 +3009,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 91,
+   "usado_por": 92,
    "orfao": false
   },
   {
@@ -3028,7 +3044,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 154,
+   "usado_por": 155,
    "orfao": false
   },
   {
@@ -3062,7 +3078,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 128,
+   "usado_por": 129,
    "orfao": false
   },
   {
@@ -3267,7 +3283,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 49,
+   "usado_por": 50,
    "orfao": false
   },
   {
@@ -3409,7 +3425,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 58,
+   "usado_por": 59,
    "orfao": false
   },
   {
@@ -3616,7 +3632,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 76,
+   "usado_por": 77,
    "orfao": false
   },
   {
@@ -4082,7 +4098,7 @@
     "Clima"
    ],
    "export_default": null,
-   "linhas": 252,
+   "linhas": 260,
    "dominio": "pages",
    "hooks_locais": [
     "useClimateList",
