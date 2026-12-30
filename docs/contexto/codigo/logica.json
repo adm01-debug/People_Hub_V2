@@ -990,7 +990,7 @@
     "ROUTER_FUTURE_FLAGS"
    ],
    "export_default": null,
-   "linhas": 14,
+   "linhas": 17,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -999,12 +999,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "components/router"
-   ],
-   "coberto_por_testes": 2,
-   "orfao": false
+   "usado_por": 0,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 1,
+   "orfao": true
   },
   {
    "arquivo": "src/lib/rpc.ts",

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 540,
- "arestas": 2200,
+ "arestas": 2199,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -188,6 +188,7 @@
   "src/components/ui/use-toast.ts",
   "src/hooks/useFeatureFlag.ts",
   "src/lib/evaluation/stateMachine.ts",
+  "src/lib/routerFutureFlags.ts",
   "src/schemas/index.ts"
  ],
  "modulos_mais_acoplados": [
@@ -204,7 +205,7 @@
   {
    "modulo": "lib",
    "depende_de": 1,
-   "importado_por": 37
+   "importado_por": 36
   },
   {
    "modulo": "pages",

@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "livre",
   "exemplos": [
+   "fix(router): remove prop future extinta no react-router 7 (#43)",
    "fix(a11y): corrige roles ARIA do skeleton e da agenda semanal (#42)",
    "Merge pull request #36 from adm01-debug/claude/feat-types-sync-261108-2250",
    "fix(lint): elimina os 35 erros de eslint herdados da main",
-   "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)",
-   "fix(types): tira a circularidade do guard e compara valor de enum e RPC"
+   "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)"
   ]
  },
  "pr_template": null,

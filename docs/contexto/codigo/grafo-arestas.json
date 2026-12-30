@@ -1496,9 +1496,6 @@
    "src/components/reports/PdiActionStatusPieChart.tsx",
    "src/components/reports/TopOwnersChart.tsx"
   ],
-  "src/components/router/AppRouter.tsx": [
-   "src/lib/routerFutureFlags.ts"
-  ],
   "src/components/status/RealtimeTestChecklist.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c27fd23f857fa76c9d16b1bac066a22370e9de72",
+  "sha": "1237655119e1519c989ab54bda5daf9b1d13f1a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-29 22:56 UTC",
+  "generated_at": "2026-12-30 03:33 UTC",
   "files_total": 929,
   "code_files": 841,
-  "code_lines": 107226
+  "code_lines": 107204
  },
  "version": "1.3.2",
- "facts_hash": "dc687e2387869533",
+ "facts_hash": "3cbb6bd02133a692",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -23986,7 +23986,7 @@
   {
    "module": "src/components",
    "files": 284,
-   "lines": 33971,
+   "lines": 33969,
    "tables": [
     "absences",
     "avatars",
@@ -24408,7 +24408,7 @@
   {
    "module": "src/lib",
    "files": 49,
-   "lines": 5419,
+   "lines": 5422,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -24694,7 +24694,7 @@
   {
    "module": "src/test",
    "files": 78,
-   "lines": 9837,
+   "lines": 9814,
    "tables": [
     "feature_flags",
     "notifications",
@@ -29025,6 +29025,10 @@
    {
     "file": "src/lib/reportQuery.ts",
     "text": "\").limit(1);"
+   },
+   {
+    "file": "src/lib/routerFutureFlags.ts",
+    "text": "tipo desde a v7. O objeto é mantido apenas como registro do que está ativo"
    },
    {
     "file": "src/lib/storage-keys.ts",
@@ -58528,7 +58532,7 @@
   },
   "src/components/router/AppRouter.tsx": {
    "path": "src/components/router/AppRouter.tsx",
-   "lines": 23,
+   "lines": 21,
    "exports": [
     "const AppRouter"
    ]
@@ -63841,11 +63845,14 @@
   },
   "src/lib/routerFutureFlags.ts": {
    "path": "src/lib/routerFutureFlags.ts",
-   "lines": 14,
+   "lines": 17,
    "exports": [
     "const ROUTER_FUTURE_FLAGS"
    ],
-   "doc": "Future flags do React Router v7 usadas pela aplicação inteira (produção e testes). Centralizadas aqui para garantir que `BrowserRouter` (em `AppRouter`) e qualquer `MemoryRouter`/`BrowserRouter` montado em testes compartilhem exatamente a mesma configuração. Manter um único ponto de verdade evita di …"
+   "rule_comments": [
+    "tipo desde a v7. O objeto é mantido apenas como registro do que está ativo"
+   ],
+   "doc": "Ponto único de referência do comportamento do React Router. O projeto roda em `react-router-dom` v7, onde `v7_startTransition` e `v7_relativeSplatPath` já são o comportamento padrão e foram REMOVIDAS da prop `future` de `BrowserRouter`/`MemoryRouter` — passá-las ali é erro de tipo desde a v7. O obje …"
   },
   "src/lib/rpc.ts": {
    "path": "src/lib/rpc.ts",
@@ -67140,7 +67147,7 @@
   },
   "src/test/regressions/e2e-session-switch-notifications.test.tsx": {
    "path": "src/test/regressions/e2e-session-switch-notifications.test.tsx",
-   "lines": 241,
+   "lines": 240,
    "is_test": true,
    "errors": [
     ")\n * emite ",
@@ -67180,7 +67187,7 @@
   },
   "src/test/regressions/high-contrast-bootstrap.test.tsx": {
    "path": "src/test/regressions/high-contrast-bootstrap.test.tsx",
-   "lines": 120,
+   "lines": 119,
    "is_test": true,
    "errors": [
     "storage disabled"
@@ -67282,7 +67289,7 @@
   },
   "src/test/regressions/mutations-announce.test.tsx": {
    "path": "src/test/regressions/mutations-announce.test.tsx",
-   "lines": 237,
+   "lines": 236,
    "is_test": true,
    "tables": [
     {
@@ -67326,7 +67333,7 @@
   },
   "src/test/regressions/notificacoes-corrupted-storage.test.tsx": {
    "path": "src/test/regressions/notificacoes-corrupted-storage.test.tsx",
-   "lines": 125,
+   "lines": 124,
    "is_test": true,
    "rule_comments": [
     "dados corrompidos no localStorage. A página NÃO deve crashar e deve",
@@ -67343,7 +67350,7 @@
   },
   "src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx": {
    "path": "src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx",
-   "lines": 85,
+   "lines": 84,
    "is_test": true,
    "rule_comments": [
     "o segundo (inline) para resetar apenas as datas custom."
@@ -67361,7 +67368,7 @@
   },
   "src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx": {
    "path": "src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx",
-   "lines": 160,
+   "lines": 159,
    "is_test": true,
    "tests": [
     "Notificacoes — detecção de De > Até no intervalo personalizado",
@@ -67387,7 +67394,7 @@
   },
   "src/test/regressions/notificacoes-custom-range-persistence.test.tsx": {
    "path": "src/test/regressions/notificacoes-custom-range-persistence.test.tsx",
-   "lines": 148,
+   "lines": 147,
    "is_test": true,
    "routes": [
     {
@@ -67422,7 +67429,7 @@
   },
   "src/test/regressions/notificacoes-custom-range-url-sync.test.tsx": {
    "path": "src/test/regressions/notificacoes-custom-range-url-sync.test.tsx",
-   "lines": 105,
+   "lines": 104,
    "is_test": true,
    "rule_comments": [
     "bloqueia o filtro e remove `from`/`to` da URL (apenas `range=custom`"
@@ -67437,7 +67444,7 @@
   },
   "src/test/regressions/notificacoes-default-filters-not-in-url.test.tsx": {
    "path": "src/test/regressions/notificacoes-default-filters-not-in-url.test.tsx",
-   "lines": 102,
+   "lines": 101,
    "is_test": true,
    "rule_comments": [
     "Muda para \"90d\" → range=90d deve aparecer.",
@@ -67454,7 +67461,7 @@
   },
   "src/test/regressions/notificacoes-invalid-url-params.test.tsx": {
    "path": "src/test/regressions/notificacoes-invalid-url-params.test.tsx",
-   "lines": 128,
+   "lines": 127,
    "is_test": true,
    "rule_comments": [
     "efeito de sincronização state→URL deve normalizar a URL removendo o lixo.",
@@ -67476,7 +67483,7 @@
   },
   "src/test/regressions/notificacoes-search-and-unread-combined.test.tsx": {
    "path": "src/test/regressions/notificacoes-search-and-unread-combined.test.tsx",
-   "lines": 139,
+   "lines": 138,
    "is_test": true,
    "rule_comments": [
     "Liga \"Apenas não lidas\" → busca + unread aplicados juntos: só n1",
@@ -67492,7 +67499,7 @@
   },
   "src/test/regressions/notificacoes-search-and-unread-persisted.test.tsx": {
    "path": "src/test/regressions/notificacoes-search-and-unread-persisted.test.tsx",
-   "lines": 139,
+   "lines": 138,
    "is_test": true,
    "routes": [
     {
@@ -67515,7 +67522,7 @@
   },
   "src/test/regressions/notificacoes-url-precedence.test.tsx": {
    "path": "src/test/regressions/notificacoes-url-precedence.test.tsx",
-   "lines": 81,
+   "lines": 80,
    "is_test": true,
    "rule_comments": [
     "localStorage tem um conjunto de filtros; URL deve sobrescrever",
@@ -67530,7 +67537,7 @@
   },
   "src/test/regressions/notifications-announce.test.tsx": {
    "path": "src/test/regressions/notifications-announce.test.tsx",
-   "lines": 93,
+   "lines": 92,
    "is_test": true,
    "errors": [
     ");\n    expect(alertRegion).toHaveTextContent("
@@ -67545,7 +67552,7 @@
   },
   "src/test/regressions/notifications-bell-unread-and-announce.test.tsx": {
    "path": "src/test/regressions/notifications-bell-unread-and-announce.test.tsx",
-   "lines": 195,
+   "lines": 194,
    "is_test": true,
    "tables": [
     {
@@ -67643,7 +67650,7 @@
   },
   "src/test/regressions/pdi-mutations-error-announce.test.tsx": {
    "path": "src/test/regressions/pdi-mutations-error-announce.test.tsx",
-   "lines": 160,
+   "lines": 159,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent("
@@ -67659,7 +67666,7 @@
   },
   "src/test/regressions/pdi-update-plan-status-announce.test.tsx": {
    "path": "src/test/regressions/pdi-update-plan-status-announce.test.tsx",
-   "lines": 132,
+   "lines": 131,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent(",
@@ -68159,7 +68166,7 @@
   },
   "src/test/utils/authSessionSwitch.tsx": {
    "path": "src/test/utils/authSessionSwitch.tsx",
-   "lines": 124,
+   "lines": 123,
    "is_test": true,
    "exports": [
     "type MockUser",
@@ -68217,7 +68224,7 @@
   },
   "src/test/utils/testRouter.tsx": {
    "path": "src/test/utils/testRouter.tsx",
-   "lines": 39,
+   "lines": 34,
    "is_test": true,
    "exports": [
     "function TestMemoryRouter"
@@ -69883,10 +69890,39 @@
   }
  },
  "git": {
-  "sha": "c27fd23f857fa76c9d16b1bac066a22370e9de72",
+  "sha": "1237655119e1519c989ab54bda5daf9b1d13f1a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "1237655",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(router): remove prop future extinta no react-router 7 (#43)",
+    "files": [
+     "src/components/router/AppRouter.tsx",
+     "src/lib/routerFutureFlags.ts",
+     "src/test/regressions/e2e-session-switch-notifications.test.tsx",
+     "src/test/regressions/high-contrast-bootstrap.test.tsx",
+     "src/test/regressions/mutations-announce.test.tsx",
+     "src/test/regressions/notificacoes-corrupted-storage.test.tsx",
+     "src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx",
+     "src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx",
+     "src/test/regressions/notificacoes-custom-range-persistence.test.tsx",
+     "src/test/regressions/notificacoes-custom-range-url-sync.test.tsx",
+     "src/test/regressions/notificacoes-default-filters-not-in-url.test.tsx",
+     "src/test/regressions/notificacoes-invalid-url-params.test.tsx",
+     "src/test/regressions/notificacoes-search-and-unread-combined.test.tsx",
+     "src/test/regressions/notificacoes-search-and-unread-persisted.test.tsx",
+     "src/test/regressions/notificacoes-url-precedence.test.tsx",
+     "src/test/regressions/notifications-announce.test.tsx",
+     "src/test/regressions/notifications-bell-unread-and-announce.test.tsx",
+     "src/test/regressions/pdi-mutations-error-announce.test.tsx",
+     "src/test/regressions/pdi-update-plan-status-announce.test.tsx",
+     "src/test/utils/authSessionSwitch.tsx",
+     "src/test/utils/testRouter.tsx"
+    ]
+   },
    {
     "sha": "c27fd23",
     "date": "2026-12-29",
@@ -70231,16 +70267,6 @@
      "docs/estado/03-auditoria-ponto-relatorios.md",
      "docs/estado/04-componentes-de-negocio.md"
     ]
-   },
-   {
-    "sha": "9a682b2",
-    "date": "2026-08-16",
-    "author": "Claude",
-    "subject": "docs(estado): auditoria de páginas e rotas",
-    "files": [
-     "docs/estado/01-paginas-e-rotas.md",
-     "docs/estado/06-lib-integracoes-e-config.md"
-    ]
    }
   ],
   "hot_files": [
@@ -70293,35 +70319,35 @@
     2
    ],
    [
-    "src/components/oneonone/AgendaWeekGrid.tsx",
+    "src/components/router/AppRouter.tsx",
     1
    ],
    [
-    "src/components/ui/skeletons.tsx",
+    "src/lib/routerFutureFlags.ts",
     1
    ],
    [
-    "src/test/regressions/a11y-aria-roles.test.tsx",
+    "src/test/regressions/e2e-session-switch-notifications.test.tsx",
     1
    ],
    [
-    "src/components/clima/CommentsTab.tsx",
+    "src/test/regressions/high-contrast-bootstrap.test.tsx",
     1
    ],
    [
-    "src/components/configuracoes/ProfileTab.tsx",
+    "src/test/regressions/mutations-announce.test.tsx",
     1
    ],
    [
-    "src/components/configuracoes/SecurityTab.tsx",
+    "src/test/regressions/notificacoes-corrupted-storage.test.tsx",
     1
    ],
    [
-    "src/components/dashboard/HeadcountWidget.tsx",
+    "src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx",
     1
    ],
    [
-    "src/components/evaluation/EvaluationForm.tsx",
+    "src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx",
     1
    ]
   ]

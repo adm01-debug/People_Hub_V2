@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c27fd23f85` · branch `main` · 2026-12-29 22:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1237655119` · branch `main` · 2026-12-30 03:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2069,6 +2069,7 @@ _nenhum item encontrado_
 | ao prefixo `v_` garante que apenas views analíticas — nunca tabelas | `src/lib/reportQuery.ts` |
 | algo fora da allowlist — o chamador deve tratar isso como erro de definição. | `src/lib/reportQuery.ts` |
 | ").limit(1); | `src/lib/reportQuery.ts` |
+| tipo desde a v7. O objeto é mantido apenas como registro do que está ativo | `src/lib/routerFutureFlags.ts` |
 | Returns null when the data is unrecoverable (validation failed or version is | `src/lib/storage-keys.ts` |
 | * Validação de integridade das datas de uma pesquisa de clima ao reabrir | `src/lib/surveyDates.ts` |
 | para string via `toLocalDateString`. Esse round-trip DEVE ser idempotente: | `src/lib/surveyDates.ts` |

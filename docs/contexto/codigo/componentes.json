@@ -2679,7 +2679,7 @@
     "AppRouter"
    ],
    "export_default": null,
-   "linhas": 23,
+   "linhas": 21,
    "dominio": "components/router",
    "hooks_locais": [],
    "tabelas": [],

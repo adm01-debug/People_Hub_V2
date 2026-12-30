@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c27fd23f857fa76c9d16b1bac066a22370e9de72` (2026-12-29T19:56:15-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1237655119e1519c989ab54bda5daf9b1d13f1a0` (2026-12-30T00:18:00-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 923 |
 | arquivos_codigo | 676 |
-| linhas_codigo | 95767 |
+| linhas_codigo | 95745 |
 | rotas | 34 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -206,8 +206,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:102
 
 ## Grafo de código (graphify)
-- 5333 nós · 14592 arestas · 420 comunidades · grafo do commit `c27fd23f`
-- comunidades maiores: snapshot.py (102), lucide-react (94), ponto/PontoHistoryTable.tsx (91), cn (88), App.tsx (88), vitest (85), gerar.mjs (81), react (74), package.json (68), usePinnedSearches.ts (68), dependencies (66), useAuth (65)
+- 5333 nós · 14552 arestas · 428 comunidades · grafo do commit `12376551`
+- comunidades maiores: cn (108), snapshot.py (102), ponto/PontoHistoryTable.tsx (91), gerar.mjs (81), App.tsx (79), react (77), useAuth (76), CleanupDiagnosticsView.tsx (69), dependencies (66), card.tsx (66), usePinnedSearches.ts (66), GlobalSearch.tsx (65)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), .metadata() (scripts/supabase_snapshot/test_snapshot.py), formatLocalDateBR() (src/lib/dates.ts), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs), asArray() (src/lib/rpc.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -264,6 +264,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-30 `1237655` fix(router): remove prop future extinta no react-router 7 (#43)
 - 2026-12-29 `c27fd23` fix(a11y): corrige roles ARIA do skeleton e da agenda semanal (#42)
 - 2026-12-08 `03d8d49` Merge pull request #36 from adm01-debug/claude/feat-types-sync-261108-2250
 - 2026-11-08 `d9886ff` fix(lint): elimina os 35 erros de eslint herdados da main
@@ -278,7 +279,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-10-03 `d009065` Merge pull request #18 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-dialog-1.1.23
 - 2026-08-28 `7f97743` Visual edit in Lovable
 - 2026-08-28 `e2e0532` Visual edit in Lovable
-- 2026-08-19 `83c4274` chore(deps): bump @radix-ui/react-menubar from 1.1.16 to 1.1.24
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -769,7 +769,7 @@
   {
    "arquivo": "src/test/regressions/e2e-session-switch-notifications.test.tsx",
    "tipo": "unit",
-   "linhas": 241,
+   "linhas": 240,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/hooks/useNotifications.ts"
@@ -790,7 +790,7 @@
   {
    "arquivo": "src/test/regressions/high-contrast-bootstrap.test.tsx",
    "tipo": "unit",
-   "linhas": 120,
+   "linhas": 119,
    "testa": [
     "src/hooks/useTheme.tsx"
    ],
@@ -839,7 +839,7 @@
   {
    "arquivo": "src/test/regressions/mutations-announce.test.tsx",
    "tipo": "unit",
-   "linhas": 237,
+   "linhas": 236,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/hooks/useObjectiveMutations.ts",
@@ -859,7 +859,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-corrupted-storage.test.tsx",
    "tipo": "unit",
-   "linhas": 125,
+   "linhas": 124,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -871,7 +871,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx",
    "tipo": "unit",
-   "linhas": 85,
+   "linhas": 84,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -883,7 +883,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx",
    "tipo": "unit",
-   "linhas": 160,
+   "linhas": 159,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -896,7 +896,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-custom-range-persistence.test.tsx",
    "tipo": "unit",
-   "linhas": 148,
+   "linhas": 147,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -918,7 +918,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-custom-range-url-sync.test.tsx",
    "tipo": "unit",
-   "linhas": 105,
+   "linhas": 104,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -930,7 +930,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-default-filters-not-in-url.test.tsx",
    "tipo": "unit",
-   "linhas": 102,
+   "linhas": 101,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -942,7 +942,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-invalid-url-params.test.tsx",
    "tipo": "unit",
-   "linhas": 128,
+   "linhas": 127,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -954,7 +954,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-search-and-unread-combined.test.tsx",
    "tipo": "unit",
-   "linhas": 139,
+   "linhas": 138,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -967,7 +967,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-search-and-unread-persisted.test.tsx",
    "tipo": "unit",
-   "linhas": 139,
+   "linhas": 138,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -979,7 +979,7 @@
   {
    "arquivo": "src/test/regressions/notificacoes-url-precedence.test.tsx",
    "tipo": "unit",
-   "linhas": 81,
+   "linhas": 80,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/ui/tooltip.tsx",
@@ -991,7 +991,7 @@
   {
    "arquivo": "src/test/regressions/notifications-announce.test.tsx",
    "tipo": "unit",
-   "linhas": 93,
+   "linhas": 92,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/notifications/NotificationsBell.tsx",
@@ -1002,7 +1002,7 @@
   {
    "arquivo": "src/test/regressions/notifications-bell-unread-and-announce.test.tsx",
    "tipo": "unit",
-   "linhas": 195,
+   "linhas": 194,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/notifications/NotificationsBell.tsx",
@@ -1053,7 +1053,7 @@
   {
    "arquivo": "src/test/regressions/pdi-mutations-error-announce.test.tsx",
    "tipo": "unit",
-   "linhas": 160,
+   "linhas": 159,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/hooks/usePDIMutations.ts"
@@ -1063,7 +1063,7 @@
   {
    "arquivo": "src/test/regressions/pdi-update-plan-status-announce.test.tsx",
    "tipo": "unit",
-   "linhas": 132,
+   "linhas": 131,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/hooks/pdi.types.ts",
@@ -1309,7 +1309,7 @@
   {
    "arquivo": "src/test/utils/authSessionSwitch.tsx",
    "tipo": "unit",
-   "linhas": 124,
+   "linhas": 123,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx"
    ],
@@ -1345,10 +1345,8 @@
   {
    "arquivo": "src/test/utils/testRouter.tsx",
    "tipo": "unit",
-   "linhas": 39,
-   "testa": [
-    "src/lib/routerFutureFlags.ts"
-   ],
+   "linhas": 34,
+   "testa": [],
    "casos": 0
   },
   {
@@ -1448,7 +1446,7 @@
   "src/lib/realtime.ts": 5,
   "src/lib/reportQuery.ts": 1,
   "src/lib/resilience.ts": 1,
-  "src/lib/routerFutureFlags.ts": 2,
+  "src/lib/routerFutureFlags.ts": 1,
   "src/lib/rpc.ts": 1,
   "src/lib/storage-keys.ts": 11,
   "src/lib/surveyDates.ts": 1,

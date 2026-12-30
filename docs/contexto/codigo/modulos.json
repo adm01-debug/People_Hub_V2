@@ -1617,7 +1617,7 @@
    "modulo": "components/router",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 23,
+   "linhas": 21,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1638,9 +1638,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [],
-   "depende_de_modulos": [
-    "lib"
-   ],
+   "depende_de_modulos": [],
    "pacotes_externos": [
     "react-router-dom"
    ]
@@ -2705,7 +2703,7 @@
    "modulo": "lib",
    "arquivos": 16,
    "testes": 2,
-   "linhas": 1499,
+   "linhas": 1502,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2751,7 +2749,6 @@
     "components/ponto",
     "components/recognition",
     "components/reports",
-    "components/router",
     "components/status",
     "components/succession",
     "components/trainings",
