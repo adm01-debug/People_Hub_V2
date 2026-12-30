@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import type { Survey } from "@/hooks/useClimate";
@@ -11,6 +12,8 @@ import { useEngagementScores, type FactorScore } from "@/hooks/useEngagement";
 
 interface Props {
   surveys: Survey[];
+  /** Deep-link para "Planos de ação" quando o fator está crítico. */
+  onCreatePlan?: (surveyId: string, factorId: string) => void;
 }
 
 /** Escala normalizada 1–5 → largura percentual da barra. */
@@ -26,7 +29,7 @@ function toneClass(score: number): string {
   return "bg-destructive";
 }
 
-export function PillarsTab({ surveys }: Props) {
+export function PillarsTab({ surveys, onCreatePlan }: Props) {
   const eligible = useMemo(() => surveys.filter((s) => s.status !== "draft"), [surveys]);
   const [surveyId, setSurveyId] = useState<string>(() => eligible[0]?.id ?? "");
   const { scores, loading, error } = useEngagementScores(surveyId || null);
@@ -168,6 +171,17 @@ export function PillarsTab({ surveys }: Props) {
                         <span className="w-10 shrink-0 text-right text-xs tabular-nums">
                           {f.suppressed || f.score === null ? "—" : f.score.toFixed(1)}
                         </span>
+                        {onCreatePlan && f.score !== null && !f.suppressed && f.score < 3 && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-[10px] text-destructive hover:text-destructive"
+                            onClick={() => onCreatePlan(surveyId, f.factor_id)}
+                            title="Criar plano de ação para este fator"
+                          >
+                            Criar plano
+                          </Button>
+                        )}
                       </li>
                     ))}
                   </ul>

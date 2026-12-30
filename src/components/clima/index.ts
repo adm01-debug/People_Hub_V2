@@ -8,3 +8,5 @@ export { SurveysTab } from "./SurveysTab";
 export { DimensionsTab } from "./DimensionsTab";
 export { HeatmapTab } from "./HeatmapTab";
 export { PillarsTab } from "./PillarsTab";
+export { ActionPlansTab } from "./ActionPlansTab";
+export { ActionPlanFormDialog } from "./ActionPlanFormDialog";
