@@ -35,11 +35,14 @@ Editar esses arquivos à mão é churn garantido: a próxima geração sobrescre
 
 ## Deploy
 
-- **Front:** a publicação de produção efetiva hoje é o **Vercel**, no push da `main`
-  (`docs/agentes/vercel-deploy.md`). O botão Share → Publish do Lovable publica no domínio do Lovable; não
-  confunda os dois ao confirmar deploy.
-- **Edge functions:** não há workflow de deploy no repo (`.github/workflows/` só tem CI, a11y e
-  regressões) e não há script de deploy em `scripts/`. O caminho usado hoje é o do Lovable/Supabase CLI —
+- **Front:** a publicação de produção efetiva é o **Vercel**, no push da `main`
+  (`docs/agentes/vercel-deploy.md`). ⚠️ **O projeto está PAUSADO no Vercel por contenção de gastos**
+  (decisão do dono): push na `main` não publica enquanto a pausa durar. Implementar e mergear continua valendo;
+  só não há deploy verificável até a reativação. O botão Share → Publish do Lovable publica no domínio do
+  Lovable; não confunda os dois ao confirmar deploy.
+- **Edge functions:** não há workflow de deploy no repo — `.github/workflows/` tem **6 arquivos**
+  (`ci`, `a11y`, `regressions`, `contexto`, `ratchets`, `types-sync`) e **nenhum deles faz deploy**; também
+  não há script de deploy em `scripts/`. O caminho usado hoje é o do Lovable/Supabase CLI —
   **NÃO VERIFICADO** nesta sessão por falta de acesso ao painel. Antes de prometer que uma edge function
   subiu, confirme no painel do Supabase (versão/atualização da função) ou com o dono.
 - **Secrets de edge function** (`SUPABASE_SERVICE_ROLE_KEY`, chaves de IA, `RESEND_API_KEY`,

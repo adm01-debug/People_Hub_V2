@@ -56,6 +56,9 @@ ou `baseline.json` (métricas e metadados) publica no máximo 1×/hora; mudança
 
 ## Pendência do dono: secret `SUPABASE_DB_URL`
 
+> Estado em 2027-01-01: o secret **continua ausente** — `docs/contexto/supabase/` segue vazia e o job `banco`
+> permanece verde com aviso. É a única pendência deste módulo que depende de você.
+
 Sem esse secret o job `banco` sai **verde com aviso** e `docs/contexto/supabase/` fica vazia — as outras
 duas fontes funcionam sozinhas. Para ligar, em Settings → Secrets and variables → Actions:
 
@@ -83,7 +86,7 @@ Testes (nenhum acessa banco, rede ou credencial):
 node --test scripts/ai-context/gerar.unit.mjs
 python3 scripts/regras_negocio/test_generate.py -v
 python3 scripts/supabase_snapshot/test_snapshot.py -v
-node --test scripts/ci/*.unit.mjs    # inclui os 4 adaptadores dos produtores e do índice
+node --test scripts/ci/*.unit.mjs    # 9 arquivos: adaptadores dos produtores, índice, ratchets e drift
 ```
 
 ## O que não veio do Zapp Web V2, de propósito
@@ -92,7 +95,7 @@ node --test scripts/ci/*.unit.mjs    # inclui os 4 adaptadores dos produtores e 
   (`src/pages/ViewRouter.tsx`, `src/services/navigation.service.ts`) e a Management API com project-ref
   fixo. O `gerar.mjs` genérico já cobre rotas/menu/hooks/edges e o `snapshot.py` cobre o banco.
 - `scripts/ci/render-workflow-docs.mjs` (gera `docs/ci/README.md` dos cabeçalhos `# docs:` dos workflows):
-  exigiria editar os 3 workflows existentes, e a PR #15 (bump de `actions/checkout`) já os toca.
+  exigiria editar os 6 workflows existentes só para documentação.
 - Guardas vivos de banco do Zapp (`db-live-guard`, drift de migration contra o banco ao vivo): dependem de
   secret de banco e de um fluxo de migration que este repo não tem (DDL entra pelo Lovable). O drift de
   tipos tem versão própria aqui: `.github/workflows/types-sync.yml` (ver `docs/agentes/banco.md`).
