@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f9109ea123535b619a18d9fa31b0ca2fcd3e3cda` (2026-12-30T12:16:09-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `17b36802629f13d3e85d395f2a031cf89ea29714` (2026-12-30T12:16:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (664), SQL (166), Markdown (44), JavaScript (17), JSON (14), YAML (7), Python (5), Shell (4)
+- linguagens: TypeScript (664), SQL (168), Markdown (44), JavaScript (17), JSON (14), YAML (7), Python (5), Shell (4)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 934 |
+| arquivos_total | 936 |
 | arquivos_codigo | 685 |
 | linhas_codigo | 97060 |
 | rotas | 34 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 108 |
 | edge_functions | 13 |
 | tabelas | 124 |
-| migrations | 166 |
+| migrations | 168 |
 | cron_jobs | 6 |
 | testes | 140 |
 | workflows | 5 |
@@ -207,8 +207,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 1 — ex.: scripts/ai-context/cenarios.mjs:102
 
 ## Grafo de código (graphify)
-- 5391 nós · 14740 arestas · 418 comunidades · grafo do commit `f9109ea1`
-- comunidades maiores: snapshot.py (102), lucide-react (94), cn (93), gerar.mjs (81), vitest (81), MeuPerfil.tsx (81), CronJobsTab.tsx (76), generate.py (73), useTrainings.ts (72), react-router-dom (70), usePinnedSearches.ts (68), dependencies (66)
+- 5394 nós · 14741 arestas · 426 comunidades · grafo do commit `17b36802`
+- comunidades maiores: react (163), lucide-react (135), utils.ts (116), useAnnounce (91), vitest (85), gerar.mjs (81), useAuth.tsx (81), AiInsightsCard.tsx (81), cn (75), generate.py (73), react-router-dom (73), usePinnedSearches.ts (72)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), asArray() (src/lib/rpc.ts), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -265,6 +265,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-30 `17b3680` feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)
+- 2026-12-30 `2b8be06` feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)
 - 2026-12-30 `f9109ea` feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)
 - 2026-12-30 `2d36db8` feat(clima): conclui o construtor de enquetes da etapa C (#49)
 - 2026-12-30 `03acb11` fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)
@@ -278,8 +280,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-08 `304853e` docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)
 - 2026-11-08 `c94cb71` fix(types): tira a circularidade do guard e compara valor de enum e RPC
 - 2026-11-08 `bcef29d` feat(types): guard de drift entre migrations e types.ts com PR de sincronizacao
-- 2026-11-08 `0251655` feat(contexto): publica estado real do repo na branch contexto a cada 10 min (#35)
-- 2026-11-08 `cf67584` fix(deps): resincroniza package-lock.json com o package.json (#33)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

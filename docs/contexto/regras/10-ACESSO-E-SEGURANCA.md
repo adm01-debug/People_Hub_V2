@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f9109ea123` · branch `main` · 2026-12-30 15:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17b3680262` · branch `main` · 2026-12-30 15:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -159,7 +159,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 55 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 56 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -215,6 +215,7 @@
 - `supabase/migrations/20260726184555_5770832e-3595-42a0-a5a0-afcd00ce5b03.sql`
 - `supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql`
 - `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql`
+- `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql`
 - `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql`
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
@@ -269,6 +270,7 @@
 - `get_security_audit_by_actor`
 - `get_security_audit_log`
 - `get_slow_queries`
+- `get_survey_group_comparison`
 - `get_survey_keyword_cloud`
 - `get_survey_text_responses`
 - `get_trainings_metrics`
@@ -352,7 +354,7 @@ Middleware matcher (Next.js): nenhum
 |---|---|---|---|
 | grant | anon | select | `vacancies` |
 | grant | anon, authenticated | select | `i18n_languages`, `i18n_translations` |
-| grant | authenticated | execute | `get_survey_text_responses`, `get_my_email`, `get_user_email`, `get_cron_run_details`, `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log`, `_cleanup_job_id`, `_cleanup_index_created_at`, `compare_cleanup_duration_around_index`, `get_cleanup_job_runs`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits` … +38 |
+| grant | authenticated | execute | `get_survey_text_responses`, `get_my_email`, `get_user_email`, `get_cron_run_details`, `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log`, `_cleanup_job_id`, `_cleanup_index_created_at`, `compare_cleanup_duration_around_index`, `get_cleanup_job_runs`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits` … +39 |
 | grant | authenticated | insert, update, delete | `holidays`, `leave_types`, `i18n_languages`, `i18n_translations`, `locations`, `skills_catalog`, `languages_catalog` |
 | grant | authenticated | select | `public_profiles`, `holidays`, `compensation_alert_log`, `leave_types`, `locations`, `pay_grades`, `skills_catalog`, `languages_catalog`, `v_headcount_por_departamento`, `v_ausencias_mensal`, `v_ausencias_por_status`, `v_ausencias_por_colaborador`, `v_treinamentos_por_status`, `v_okr_progresso`, `v_avaliacoes_por_ciclo` … +13 |
 | grant | authenticated | select, insert | `document_acknowledgments`, `workflow_history`, `report_executions`, `api_audit_log` |
@@ -361,8 +363,8 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | select, insert, update, delete | `leave_entitlements`, `leave_request_comments`, `email_templates`, `email_configurations`, `departments`, `job_titles`, `employment_statuses`, `leave_request_days`, `leave_approvals`, `work_shifts`, `employee_work_shifts`, `vacancies`, `candidates`, `candidate_applications`, `interviews` … +32 |
 | grant | authenticated, service_role | execute | `get_nine_box_matrix`, `is_calibration_participant`, `is_calibration_session_closed`, `get_learning_leaderboard`, `get_trainings_metrics`, `get_recognition_metrics`, `get_my_competency_radar`, `get_okr_periods`, `get_okr_metrics`, `get_one_on_one_metrics`, `generate_pulse_occurrence`, `generate_due_pulse_occurrences`, `get_pulse_trend` |
 | grant | service_role | all | `holidays`, `absences`, `compensation_alert_log`, `leave_types`, `leave_entitlements`, `leave_request_comments`, `i18n_languages`, `i18n_translations`, `email_templates`, `email_configurations`, `locations`, `departments`, `job_titles`, `pay_grades`, `employment_statuses` … +50 |
-| grant | service_role | execute | `analyze_hot_tables`, `verify_api_token`, `enqueue_webhook`, `enqueue_webhook`, `verify_api_token`, `get_current_shift`, `get_climate_heatmap`, `get_feedback_metrics`, `get_engagement_scores` |
-| revoke | PUBLIC | all | `get_survey_text_responses`, `get_cron_run_details`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits`, `analyze_hot_tables`, `get_slow_queries`, `get_db_storage_stats`, `get_db_connections_stats`, `get_climate_heatmap`, `get_people_analytics`, `get_people_analytics`, `generate_pulse_occurrence`, `generate_due_pulse_occurrences`, `get_pulse_trend` |
+| grant | service_role | execute | `analyze_hot_tables`, `verify_api_token`, `enqueue_webhook`, `enqueue_webhook`, `verify_api_token`, `get_current_shift`, `get_climate_heatmap`, `get_feedback_metrics`, `get_engagement_scores`, `get_survey_group_comparison` |
+| revoke | PUBLIC | all | `get_survey_text_responses`, `get_cron_run_details`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits`, `analyze_hot_tables`, `get_slow_queries`, `get_db_storage_stats`, `get_db_connections_stats`, `get_climate_heatmap`, `get_people_analytics`, `get_people_analytics`, `generate_pulse_occurrence`, `generate_due_pulse_occurrences`, `get_survey_group_comparison` … +1 |
 | revoke | PUBLIC | execute | `cancel_leave_request`, `check_absence_overlap`, `check_cleanup_staleness`, `create_api_token`, `decide_leave_approval`, `enqueue_webhook`, `get_current_shift`, `leave_balance_remaining`, `resend_compensation_alert`, `start_employee_onboarding`, `submit_leave_request`, `sync_asset_status`, `verify_api_token`, `generate_cycle_assignments`, `get_cycle_progress` … +7 |
 | revoke | PUBLIC, anon | all | `get_compensation_alerts_by_user`, `get_security_audit_by_actor`, `get_recognition_metrics`, `get_my_competency_radar`, `get_okr_periods`, `get_okr_metrics`, `get_one_on_one_metrics`, `get_feedback_metrics` |
 | revoke | PUBLIC, anon | execute | `get_trainings_metrics` |

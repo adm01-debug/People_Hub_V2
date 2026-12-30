@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)",
+   "feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)",
    "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)",
    "feat(clima): conclui o construtor de enquetes da etapa C (#49)",
-   "fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)",
-   "fix(hardening): corrigir api publica, autorizacao de burst e completar MFA (#47)",
-   "fix(ponto): usar a meta diária de time_configurations no heatmap da equipe (#46)"
+   "fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)"
   ]
  },
  "pr_template": null,

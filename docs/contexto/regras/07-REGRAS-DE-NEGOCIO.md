@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f9109ea123` · branch `main` · 2026-12-30 15:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17b3680262` · branch `main` · 2026-12-30 15:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -755,6 +755,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `generate_pulse_occurrence` | survey % is not a pulse survey | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
 | `generate_pulse_occurrence` | survey % has no recurrence configured | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
 | `generate_due_pulse_occurrences` | not authorized | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
+| `get_survey_group_comparison` | not authenticated | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
+| `get_survey_group_comparison` | not authorized | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
+| `get_survey_group_comparison` | unsupported dimension: % | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
+| `get_survey_group_comparison` | survey not found | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
 | `get_pulse_trend` | not authorized | `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql` |
 
 ## E. Estados, máquinas de estado e transições
@@ -1812,6 +1816,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260712212310_f96efbd5-700c-48a3-bb65-fbab6d677f30.sql` |
 | `admin` | `supabase/migrations/20260717114943_8932512b-64ff-4d18-b7d0-f6de7163768a.sql` |
 | `admin` | `supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql` |
+| `admin` | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
 
 ## K. Testes como especificação (781 testes em 122 arquivos — nomes completos em `context.json`)
 

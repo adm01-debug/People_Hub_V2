@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f9109ea123535b619a18d9fa31b0ca2fcd3e3cda",
+  "sha": "17b36802629f13d3e85d395f2a031cf89ea29714",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 15:16 UTC",
-  "files_total": 940,
-  "code_files": 852,
-  "code_lines": 108639
+  "generated_at": "2026-12-30 15:17 UTC",
+  "files_total": 942,
+  "code_files": 854,
+  "code_lines": 108798
  },
  "version": "1.3.2",
- "facts_hash": "082f78f838556c1f",
+ "facts_hash": "9f46ab39b3afd735",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -154,7 +154,7 @@
   "languages": {
    ".tsx": 414,
    ".ts": 250,
-   ".sql": 166,
+   ".sql": 168,
    ".mjs": 15,
    ".py": 5,
    ".js": 2
@@ -15842,6 +15842,31 @@
      "climate_surveys"
     ]
    },
+   "get_survey_group_comparison": {
+    "args": "_survey_id uuid, _dimension text DEFAULT 'department', _min_n integer DEFAULT 3",
+    "returns": "TABLE(\n  out_group text,\n  out_dimension text,\n  out_avg_score numeric,\n  out_company_avg numeric,\n  out_respondents integer,\n  out_responses integer,\n  out_suppressed boolean\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _actor uuid := auth.uid(); _survey public.climate_surveys%ROWTYPE; _min int := GREATEST(COALESCE(_min_n, 3), 3); _dim text := lower(COALESCE(NULLIF(btrim(_dimension), ''), 'department')); _company_avg numeric; BEGIN IF _actor IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; IF NOT public.has_role(_actor, 'admin'::app_role) THEN RAISE EXCEPTION 'not authorized'; END IF; IF _dim NOT IN ('department', 'job_title', 'location', 'manager') THEN RAISE EXCEPTION 'unsupported dimension: %', _dim USING HINT = 'Use department, job_title, location ou manager.'; END IF; SELECT * INTO _survey FROM public.climate_surveys WHERE id = _survey_id; IF NOT FOUND THEN RAISE EXCEPTION 'survey not …",
+    "raises": [
+     "not authenticated",
+     "not authorized",
+     "unsupported dimension: %",
+     "survey not found"
+    ],
+    "tables": [
+     "_company_avg",
+     "_survey",
+     "base",
+     "climate_surveys",
+     "locations",
+     "profiles",
+     "survey_questions",
+     "survey_responses"
+    ]
+   },
    "get_pulse_trend": {
     "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
     "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
@@ -17843,7 +17868,9 @@
    "supabase/migrations/20260727100226_4c7bbf95-9f7c-4677-83c5-09daf3037908.sql",
    "supabase/migrations/20260727100305_11e918ab-70cf-4e40-a00a-d40dcad27290.sql",
    "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql",
+   "supabase/migrations/20260728120000_00f2b193-40b5-4c40-9f08-ea85700d7d97.sql",
    "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql",
+   "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -20991,6 +21018,30 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "get_survey_group_comparison",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_survey_group_comparison",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_survey_group_comparison",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "get_pulse_trend",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -21410,6 +21461,26 @@
     "function": "generate_due_pulse_occurrences",
     "msg": "not authorized",
     "src": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   },
+   {
+    "function": "get_survey_group_comparison",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "function": "get_survey_group_comparison",
+    "msg": "not authorized",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "function": "get_survey_group_comparison",
+    "msg": "unsupported dimension: %",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "function": "get_survey_group_comparison",
+    "msg": "survey not found",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
    },
    {
     "function": "get_pulse_trend",
@@ -24948,8 +25019,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 166,
-   "lines": 11577,
+   "files": 168,
+   "lines": 11736,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -28862,6 +28933,10 @@
    },
    {
     "file": "supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
     "value": "admin"
    }
   ],
@@ -45763,6 +45838,31 @@
      "climate_surveys"
     ]
    },
+   "get_survey_group_comparison": {
+    "args": "_survey_id uuid, _dimension text DEFAULT 'department', _min_n integer DEFAULT 3",
+    "returns": "TABLE(\n  out_group text,\n  out_dimension text,\n  out_avg_score numeric,\n  out_company_avg numeric,\n  out_respondents integer,\n  out_responses integer,\n  out_suppressed boolean\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _actor uuid := auth.uid(); _survey public.climate_surveys%ROWTYPE; _min int := GREATEST(COALESCE(_min_n, 3), 3); _dim text := lower(COALESCE(NULLIF(btrim(_dimension), ''), 'department')); _company_avg numeric; BEGIN IF _actor IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; IF NOT public.has_role(_actor, 'admin'::app_role) THEN RAISE EXCEPTION 'not authorized'; END IF; IF _dim NOT IN ('department', 'job_title', 'location', 'manager') THEN RAISE EXCEPTION 'unsupported dimension: %', _dim USING HINT = 'Use department, job_title, location ou manager.'; END IF; SELECT * INTO _survey FROM public.climate_surveys WHERE id = _survey_id; IF NOT FOUND THEN RAISE EXCEPTION 'survey not …",
+    "raises": [
+     "not authenticated",
+     "not authorized",
+     "unsupported dimension: %",
+     "survey not found"
+    ],
+    "tables": [
+     "_company_avg",
+     "_survey",
+     "base",
+     "climate_surveys",
+     "locations",
+     "profiles",
+     "survey_questions",
+     "survey_responses"
+    ]
+   },
    "get_pulse_trend": {
     "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
     "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
@@ -46302,6 +46402,26 @@
     "function": "generate_due_pulse_occurrences",
     "msg": "not authorized",
     "src": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   },
+   {
+    "function": "get_survey_group_comparison",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "function": "get_survey_group_comparison",
+    "msg": "not authorized",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "function": "get_survey_group_comparison",
+    "msg": "unsupported dimension: %",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "function": "get_survey_group_comparison",
+    "msg": "survey not found",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
    },
    {
     "function": "get_pulse_trend",
@@ -49448,6 +49568,7 @@
    "supabase/migrations/20260726184555_5770832e-3595-42a0-a5a0-afcd00ce5b03.sql",
    "supabase/migrations/20260727095949_86ba53f5-f393-41ed-9752-61e5aed633d4.sql",
    "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql",
+   "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
   ],
   "security_definer_fns": [
@@ -49501,6 +49622,7 @@
    "get_security_audit_by_actor",
    "get_security_audit_log",
    "get_slow_queries",
+   "get_survey_group_comparison",
    "get_survey_keyword_cloud",
    "get_survey_text_responses",
    "get_trainings_metrics",
@@ -52556,6 +52678,30 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_survey_group_comparison",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_survey_group_comparison",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_survey_group_comparison",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
    },
    {
     "kind": "revoke",
@@ -70499,9 +70645,21 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20260728120000_00f2b193-40b5-4c40-9f08-ea85700d7d97.sql": {
+   "path": "supabase/migrations/20260728120000_00f2b193-40b5-4c40-9f08-ea85700d7d97.sql",
+   "lines": 22
+  },
   "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql": {
    "path": "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql",
    "lines": 11
+  },
+  "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql": {
+   "path": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
+   "lines": 137,
+   "role_checks": [
+    "admin"
+   ],
+   "uses_service_role": true
   },
   "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql": {
    "path": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
@@ -70510,10 +70668,28 @@
   }
  },
  "git": {
-  "sha": "f9109ea123535b619a18d9fa31b0ca2fcd3e3cda",
+  "sha": "17b36802629f13d3e85d395f2a031cf89ea29714",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "17b3680",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)",
+    "files": [
+     "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
+    ]
+   },
+   {
+    "sha": "2b8be06",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)",
+    "files": [
+     "supabase/migrations/20260728120000_00f2b193-40b5-4c40-9f08-ea85700d7d97.sql"
+    ]
+   },
    {
     "sha": "f9109ea",
     "date": "2026-12-30",
@@ -70892,26 +71068,6 @@
     "files": [
      "docs/estado/11-verificacao-banco.md"
     ]
-   },
-   {
-    "sha": "d9cf3ca",
-    "date": "2026-08-16",
-    "author": "Claude",
-    "subject": "docs(estado): achados menores da verificação adversarial",
-    "files": [
-     "ESTADO_ATUAL.md"
-    ]
-   },
-   {
-    "sha": "522aab3",
-    "date": "2026-08-16",
-    "author": "Claude",
-    "subject": "docs(estado): verificação adversarial da própria auditoria",
-    "files": [
-     "ESTADO_ATUAL.md",
-     "docs/estado/10-verificacao-codigo-morto.md",
-     "docs/estado/12-lacunas-e-contradicoes.md"
-    ]
    }
   ],
   "hot_files": [
@@ -70976,8 +71132,12 @@
     2
    ],
    [
-    "ESTADO_ATUAL.md",
-    2
+    "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20260728120000_00f2b193-40b5-4c40-9f08-ea85700d7d97.sql",
+    1
    ],
    [
     "src/components/charts/PulseTrendChart.tsx",
@@ -70989,10 +71149,6 @@
    ],
    [
     "src/components/clima/PulseSurveysTab.tsx",
-    1
-   ],
-   [
-    "src/components/clima/index.ts",
     1
    ]
   ]
