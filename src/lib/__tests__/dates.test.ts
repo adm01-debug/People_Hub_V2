@@ -70,7 +70,9 @@ describe("parseLocalDate — entradas problemáticas", () => {
       // `new Date("2099")` é válido em JS — equivale a 2099-01-01T00:00:00Z.
       const result = parseLocalDate("2099");
       expect(result).not.toBeNull();
-      expect(result!.getFullYear()).toBe(2099);
+      // Compara em UTC: o V8 devolve 2099-01-01T00:00:00Z e, em fuso negativo
+      // (como America/Sao_Paulo, UTC-3), `getFullYear()` LOCAL seria 2098.
+      expect(result!.toISOString()).toBe("2099-01-01T00:00:00.000Z");
     });
 
     it("retorna Date válida para 'YYYY-MM' (não casa regex date-only, vai pro construtor)", () => {
@@ -279,8 +281,12 @@ const PARSE_LOCAL_DATE_CASES: Case[] = [
 
   // ── Construtor permissivo (cai fora do regex date-only) ────────────────
   { category: "construtor permissivo", label: "'2099/06/22' (separador '/')", input: "2099/06/22", expect: "valid", year: 2099, month: 6, day: 22 },
-  { category: "construtor permissivo", label: "apenas ano '2099'", input: "2099", expect: "valid", year: 2099, month: 1, day: 1 },
-  { category: "construtor permissivo", label: "ano-mês '2099-06'", input: "2099-06", expect: "valid", year: 2099, month: 6, day: 1 },
+  // Sem `year`/`month`/`day`: o construtor permissivo interpreta em UTC e os
+  // getters abaixo são LOCAIS — em fuso != UTC (ex.: America/Sao_Paulo, UTC-3)
+  // os componentes deslocam (2099 -> 2098, 2099-06 -> mês 4). O contrato real
+  // desses dois casos é o instante UTC, verificado em `utcIso`.
+  { category: "construtor permissivo", label: "apenas ano '2099'", input: "2099", expect: "valid", utcIso: "2099-01-01T00:00:00.000Z" },
+  { category: "construtor permissivo", label: "ano-mês '2099-06'", input: "2099-06", expect: "valid", utcIso: "2099-06-01T00:00:00.000Z" },
 
   // ── Timestamptz (passa direto pro construtor) ──────────────────────────
   // Não checamos `day` aqui: a conversão UTC→local pode shiftar em fusos
@@ -300,9 +306,13 @@ describe("parseLocalDate — table-driven (matriz consolidada)", () => {
       return;
     }
     expect(result).not.toBeNull();
-    expect(result!.getFullYear()).toBe(c.year);
-    expect(result!.getMonth()).toBe(c.month - 1);
-    expect(result!.getDate()).toBe(c.day);
+    if ("utcIso" in c && c.utcIso) {
+      expect(result!.toISOString()).toBe(c.utcIso);
+    } else {
+      expect(result!.getFullYear()).toBe(c.year);
+      expect(result!.getMonth()).toBe(c.month - 1);
+      expect(result!.getDate()).toBe(c.day);
+    }
     if (c.hours !== undefined) {
       expect(result!.getHours()).toBe(c.hours);
     }
