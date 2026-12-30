@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
 export function ProfileTab() {
   const { user, profile, refreshProfile } = useAuth();
   const [name, setName] = useState("");
@@ -27,14 +29,24 @@ export function ProfileTab() {
     const file = e.target.files?.[0];
     if (!file || !user) return;
 
+    if (!file.type.startsWith("image/")) {
+      toast.error("Selecione um arquivo de imagem (JPG, PNG, WEBP ou GIF).");
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      toast.error("A imagem deve ter no máximo 2 MB.");
+      return;
+    }
+
     setUploadingAvatar(true);
     try {
-      const fileExt = file.name.split('.').pop();
-      const filePath = `${user.id}-${Math.random()}.${fileExt}`;
+      const fileExt = (file.name.split('.').pop() ?? 'jpg').toLowerCase();
+      // Pasta por usuario: a policy do bucket exige (storage.foldername(name))[1] = auth.uid().
+      const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(filePath, file);
+        .upload(filePath, file, { contentType: file.type, upsert: false });
 
       if (uploadError) throw uploadError;
 
@@ -55,6 +67,8 @@ export function ProfileTab() {
       toast.error("Erro ao subir imagem: " + (error instanceof Error ? error.message : "erro desconhecido"));
     } finally {
       setUploadingAvatar(false);
+      // Permite reenviar o mesmo arquivo apos um erro.
+      e.target.value = "";
     }
   };
 
