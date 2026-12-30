@@ -13,6 +13,14 @@ Ler quando for confirmar um deploy, mexer em env vars do Vercel, domínio ou ent
 
 ## Deploy
 
+> ⚠️ **VERCEL PAUSADO (por contenção de gastos).** O projeto foi pausado pelo dono em
+> dezembro/2026. Enquanto estiver pausado: **não há deploy automático**, merge em `main`
+> não publica nada e as URLs públicas não respondem. O código continua sendo entregue e
+> validado localmente (build + CI); a verificação em produção fica **pendente** até a
+> reativação (`unpause_project`), que é decisão do dono. Ao retomar, o primeiro passo é
+> redeployar a `main` e conferir `state: READY` + `meta.githubCommitSha`.
+
+
 - **Front:** deploy automático pela integração Git. Push/merge em `main` = **deploy de produção**.
   Evidência (2026-11-08): os três últimos deploys `target: production` são exatamente os merges da `main` —
   `dpl_F9uFfhgpC4QMiDqVeqp139vZoAeS` (SHA `6b3fe9a`, "Merge pull request #22"),

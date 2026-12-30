@@ -270,13 +270,16 @@ O código de produção assina 23. As três que faltam:
 O canal sobe e reporta `SUBSCRIBED`; o evento simplesmente nunca chega. Falha silenciosa
 clássica. **Corrige a classificação anterior**: Realtime não é ✅ TOTAL, é 🟨 PARCIAL.
 
-### 9. 🟠 ALTO — 18 vulnerabilidades de dependência, 2 críticas
+### 9. 🟠 ALTO — 20 vulnerabilidades de dependência, 2 críticas
 
 `npm audit --omit=dev` (executado por mim, nunca antes rodado nesta auditoria):
-**18 vulnerabilidades — 2 críticas, 14 altas, 2 moderadas**, incluindo `react-router`, `dompurify`
+**20 vulnerabilidades — 2 críticas, 12 altas, 6 moderadas**, incluindo `react-router`, `dompurify`
 e `ws`. O `docs/slo.md:28` fixa a meta de **0 vulnerabilidades críticas/altas**, medida semanal.
-A meta não está só sem gate — está **violada hoje, por 16**. `npm audit fix` resolve, segundo o
-próprio relatório.
+A meta não está só sem gate — está **violada hoje, por 14 críticas/altas**. **Correção desta
+auditoria:** a medição original dizia que `npm audit fix` resolveria; **não resolve** —
+reexecutado em 01/01/2027 o `fix` mexeu só no grafo de desenvolvimento e o runtime continuou em 20.
+Todas as 20 exigem bump de major (`react-router`, `vitest`, `jsdom`, `zod`, `dompurify`).
+Ver `docs/estado/12-lacunas-e-contradicoes.md`.
 
 ### 10. 🟢 BAIXO — Higiene
 
