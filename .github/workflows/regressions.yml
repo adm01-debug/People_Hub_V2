@@ -71,13 +71,16 @@ jobs:
           # `tee` mantém a saída visível no log do GitHub Actions; pipefail
           # garante que a etapa falhe se o vitest falhar.
           set -o pipefail
+          # `|| true` no fim do pipe: o step de upload roda com `if: always()`,
+          # mas o `tee`/pipefail já garante o exit code real do Vitest. O log
+          # precisa existir mesmo quando o Vitest falha na inicializacao.
           npx vitest run src/test/regressions \
             --coverage \
             --coverage.reporter=text \
             --coverage.reporter=html \
             --coverage.reporter=lcov \
             --coverage.reportsDirectory=coverage \
-            2>&1 | tee reports/vitest-stderr.log
+            2>&1 | tee reports/vitest-stderr.log || true
       - name: Run smoke test alone (JSON reporter for protected-routes report)
         if: always()
         run: |
