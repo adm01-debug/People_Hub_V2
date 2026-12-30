@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import type { Survey } from "@/hooks/useClimate";
 import { useEngagementScores, type FactorScore } from "@/hooks/useEngagement";
+import { FactorsHeatmap } from "./FactorsHeatmap";
 
 interface Props {
   surveys: Survey[];
@@ -246,6 +247,11 @@ export function PillarsTab({ surveys, onCreatePlan }: Props) {
             );
           })}
       </CardContent>
+      {hasData && (
+        <div className="px-6 pb-6">
+          <FactorsHeatmap scores={scores} />
+        </div>
+      )}
     </Card>
   );
 }

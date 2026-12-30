@@ -15,3 +15,4 @@ export { ActionPlansTab } from "./ActionPlansTab";
 export { ActionPlanFormDialog } from "./ActionPlanFormDialog";
 export { GroupComparisonTab } from "./GroupComparisonTab";
 export { PulseSurveysTab } from "./PulseSurveysTab";
+export { FactorsHeatmap } from "./FactorsHeatmap";
