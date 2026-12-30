@@ -160,7 +160,7 @@ export function AiInsightsCard({ entries }: Props) {
             {overallMeta && (
               <div className={cn("rounded-xl border-2 p-4", overallMeta.className)}>
                 <div className="flex items-center gap-2 mb-1">
-                  <Badge variant="outline" className="uppercase text-[10px]">
+                  <Badge variant="outline" className="uppercase text-overline">
                     {overallMeta.label}
                   </Badge>
                 </div>
@@ -197,7 +197,7 @@ export function AiInsightsCard({ entries }: Props) {
               </div>
             )}
 
-            <p className="text-[11px] text-muted-foreground italic">
+            <p className="text-overline text-muted-foreground italic">
               Geração automática por IA. Revise as sugestões antes de tomar decisões.
             </p>
           </div>

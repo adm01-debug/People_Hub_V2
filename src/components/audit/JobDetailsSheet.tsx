@@ -207,23 +207,23 @@ export function JobDetailsSheet({ job, onOpenChange, onOpenHistory }: JobDetails
                 {/* Stats cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                   <div className="rounded-md border p-2">
-                    <p className="text-[10px] uppercase text-muted-foreground">Sucesso</p>
+                    <p className="text-overline uppercase text-muted-foreground">Sucesso</p>
                     <p className="text-sm font-semibold mt-0.5">
                       {stats.successRate != null ? `${stats.successRate.toFixed(1)}%` : "—"}
                     </p>
                   </div>
                   <div className="rounded-md border p-2">
-                    <p className="text-[10px] uppercase text-muted-foreground">Falhas</p>
+                    <p className="text-overline uppercase text-muted-foreground">Falhas</p>
                     <p className="text-sm font-semibold mt-0.5 text-destructive">{stats.failed}</p>
                   </div>
                   <div className="rounded-md border p-2">
-                    <p className="text-[10px] uppercase text-muted-foreground">Média</p>
+                    <p className="text-overline uppercase text-muted-foreground">Média</p>
                     <p className="text-sm font-semibold mt-0.5 font-mono">
                       {stats.avgS != null ? `${stats.avgS.toFixed(2)}s` : "—"}
                     </p>
                   </div>
                   <div className="rounded-md border p-2">
-                    <p className="text-[10px] uppercase text-muted-foreground">p95</p>
+                    <p className="text-overline uppercase text-muted-foreground">p95</p>
                     <p className="text-sm font-semibold mt-0.5 font-mono">
                       {stats.p95S != null ? `${stats.p95S.toFixed(2)}s` : "—"}
                     </p>
@@ -306,7 +306,7 @@ export function JobDetailsSheet({ job, onOpenChange, onOpenHistory }: JobDetails
                         )}
                       >
                         <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={statusVariant(r.status)} className="text-[10px]">
+                          <Badge variant={statusVariant(r.status)} className="text-overline">
                             {r.status}
                           </Badge>
                           <span className="text-muted-foreground">

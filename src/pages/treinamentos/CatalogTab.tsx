@@ -57,7 +57,7 @@ export function CatalogTab({ loading, trainings, filter, setFilter, ...actions }
               <Badge
                 variant="secondary"
                 className={cn(
-                  "h-5 px-1.5 text-[10px]",
+                  "h-5 px-1.5 text-overline",
                   isActive && "bg-primary-foreground/20 text-primary-foreground",
                 )}
               >

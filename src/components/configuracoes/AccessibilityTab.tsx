@@ -25,14 +25,14 @@ export function AccessibilityTab() {
             <p className="text-xs text-muted-foreground leading-relaxed">
               Aplica cores com contraste AAA (7:1) em todos os textos para melhor
               legibilidade. Pode ser combinado com o tema claro ou escuro. Atalho:{" "}
-              <kbd className="px-1.5 py-0.5 rounded border bg-muted text-[10px] font-mono">Alt+Shift+H</kbd>.
+              <kbd className="px-1.5 py-0.5 rounded border bg-muted text-overline font-mono">Alt+Shift+H</kbd>.
             </p>
             <div className="flex items-center gap-1.5 pt-2">
               <div className={cn(
                 "h-2 w-2 rounded-full",
                 highContrast ? "bg-success" : "bg-muted-foreground/30"
               )} />
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-overline font-bold uppercase tracking-wider text-muted-foreground">
                 {highContrast ? "Ativado" : "Desativado"}
               </p>
             </div>

@@ -104,7 +104,7 @@ export function RealtimeStatusDot() {
           {showAttempts && (
             <span
               aria-hidden="true"
-              className="text-[10px] font-mono font-medium tabular-nums text-warning leading-none"
+              className="text-overline font-mono font-medium tabular-nums text-warning leading-none"
             >
               {maxAttempts}/{maxAttemptsCap}
             </span>

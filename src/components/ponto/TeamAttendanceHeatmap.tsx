@@ -134,7 +134,7 @@ export function TeamAttendanceHeatmap() {
                   </th>
                   {data!.days.map((d) => (
                     <th key={d} className="px-1 py-1 text-center font-medium text-muted-foreground">
-                      <div className="text-[10px] uppercase">{weekday(d)}</div>
+                      <div className="text-overline uppercase">{weekday(d)}</div>
                       <div className="tabular-nums">{dayLabel(d).slice(0, 5)}</div>
                     </th>
                   ))}

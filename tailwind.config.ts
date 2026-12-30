@@ -27,7 +27,7 @@ export default {
         "body": ["0.9375rem", { lineHeight: "1.55" }],
         "label": ["0.8125rem", { lineHeight: "1.4", fontWeight: "500" }],
         "caption": ["0.75rem", { lineHeight: "1.4" }],
-        "overline": ["0.6875rem", { lineHeight: "1.3", letterSpacing: "0.06em", fontWeight: "600" }],
+        "overline": ["0.75rem", { lineHeight: "1.4" }],
       },
       colors: {
         border: "hsl(var(--border))",

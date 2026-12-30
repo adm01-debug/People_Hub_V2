@@ -80,7 +80,7 @@ export function PDITimeline({ actions }: Props) {
                 {a.description && (
                   <p className="text-xs text-muted-foreground mt-1">{a.description}</p>
                 )}
-                <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground flex-wrap">
+                <div className="flex items-center gap-3 mt-2 text-overline text-muted-foreground flex-wrap">
                   {a.due_date && (
                     <span className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" /> Prazo: {formatLocalDateBR(a.due_date)}

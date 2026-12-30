@@ -132,7 +132,7 @@ export function SecurityAuditActorDialog({ open, onOpenChange, actorId, actorNam
                       </p>
                     )}
                   </div>
-                  <Badge variant="outline" className="shrink-0 text-[10px]">
+                  <Badge variant="outline" className="shrink-0 text-overline">
                     {new Date(e.created_at).toLocaleString("pt-BR")}
                   </Badge>
                 </div>

@@ -57,7 +57,7 @@ export function CyclesTab({
               <div className="flex items-center gap-2 mb-1">
                 <h3 className="font-semibold">{c.name}</h3>
                 {statusBadge(c.status)}
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-overline">
                   {c.cycle_kind}º
                 </Badge>
               </div>

@@ -33,7 +33,7 @@ function PinnedBadge() {
     <span
       aria-hidden="true"
       data-testid="pinned-badge"
-      className="ml-2 inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary shrink-0"
+      className="ml-2 inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-overline font-medium text-primary shrink-0"
     >
       <Pin className="h-2.5 w-2.5" />
       Fixado
@@ -88,7 +88,7 @@ export function ResultsSection({
             >
               <Avatar className="h-6 w-6">
                 {p.avatar_url && <AvatarImage src={p.avatar_url} alt={p.full_name} />}
-                <AvatarFallback className="text-[10px]">{initials(p.full_name)}</AvatarFallback>
+                <AvatarFallback className="text-overline">{initials(p.full_name)}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0 flex-1">
                 <span className="flex items-center min-w-0">

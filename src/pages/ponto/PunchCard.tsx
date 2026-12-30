@@ -41,7 +41,7 @@ export function PunchCard({ status, geo, onAction }: PunchCardProps) {
               <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent" />
               <Timer className="w-12 h-12 text-primary mb-2 animate-bounce" />
               <span className="text-3xl font-mono font-bold tracking-tight">08:00</span>
-              <span className="text-[10px] uppercase font-bold text-muted-foreground">
+              <span className="text-overline uppercase font-bold text-muted-foreground">
                 Meta Diária
               </span>
             </div>

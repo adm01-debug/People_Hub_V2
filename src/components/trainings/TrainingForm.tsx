@@ -179,7 +179,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
               onChange={(e) => setNotifyBeforeDays(e.target.value)}
               placeholder="Ex: 7"
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-overline text-muted-foreground">
               A notificação será enviada para o aluno e gestor (se configurado).
             </p>
           </div>
@@ -199,7 +199,7 @@ export function TrainingForm({ training, open: controlledOpen, onOpenChange, onS
                 <p className="font-medium">Prazo já vencido</p>
                 <p className="text-xs text-destructive/90">
                   O curso será publicado com o badge{" "}
-                  <Badge variant="destructive" className="px-1.5 py-0 text-[10px] align-middle">
+                  <Badge variant="destructive" className="px-1.5 py-0 text-overline align-middle">
                     Vencido
                   </Badge>{" "}
                   no catálogo. Confirme se essa é a intenção ou ajuste a data.

@@ -148,7 +148,7 @@ export function TrilhasTab({ trainings }: TrilhasTabProps) {
                             {training?.title ?? "Curso removido"}
                           </span>
                           {!item.is_required && (
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-overline">
                               opcional
                             </Badge>
                           )}

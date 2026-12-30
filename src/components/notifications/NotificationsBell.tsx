@@ -46,7 +46,7 @@ const BellTrigger = forwardRef<HTMLButtonElement, { unreadCount: number } & Reac
         <Bell className="h-5 w-5" aria-hidden="true" />
         {unreadCount > 0 && (
           <Badge
-            className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] bg-destructive"
+            className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-overline bg-destructive"
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </Badge>
@@ -152,7 +152,7 @@ export function NotificationsBell() {
                         {n.message && (
                           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
                         )}
-                        <p className="text-[10px] text-muted-foreground mt-1">
+                        <p className="text-overline text-muted-foreground mt-1">
                           {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: ptBR })}
                         </p>
                       </div>

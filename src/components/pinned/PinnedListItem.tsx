@@ -134,7 +134,7 @@ export function PinnedListItem({
           <p className="truncate text-sm font-medium text-foreground">
             {highlightMatch(item.label, highlightQuery)}
           </p>
-          <Badge variant="outline" className={cn("h-5 px-1.5 text-[10px]", KIND_TONE[item.kind])}>
+          <Badge variant="outline" className={cn("h-5 px-1.5 text-overline", KIND_TONE[item.kind])}>
             {KIND_LABEL[item.kind]}
           </Badge>
         </div>

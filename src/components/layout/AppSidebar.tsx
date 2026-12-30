@@ -209,7 +209,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
               <h1 className="font-bold text-sidebar-foreground text-lg leading-none">
                 RH<span className="text-sidebar-primary">360</span>
               </h1>
-              <p className="text-[10px] text-sidebar-muted">Gestão de Pessoas</p>
+              <p className="text-overline text-sidebar-muted">Gestão de Pessoas</p>
             </div>
           </div>
         )}
@@ -240,7 +240,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                     {!collapsed && (
                       <div className="flex flex-col">
                         <span className="text-sm font-medium">{item.title}</span>
-                        <span className="text-[10px] leading-tight text-sidebar-muted">
+                        <span className="text-overline leading-tight text-sidebar-muted">
                           {item.description}
                         </span>
                       </div>
@@ -270,7 +270,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                       <div className="flex flex-col">
                         <span className="text-sm font-medium">{item.title}</span>
                         <span className={cn(
-                          "text-[10px] leading-tight",
+                          "text-overline leading-tight",
                           isActive(item.url) 
                             ? "text-sidebar-primary-foreground/70" 
                             : "text-sidebar-muted"
@@ -353,7 +353,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                   <p className="text-sm font-medium text-sidebar-foreground truncate">
                     {profile?.full_name ?? "Carregando..."}
                   </p>
-                  <p className="text-[10px] text-sidebar-muted truncate">
+                  <p className="text-overline text-sidebar-muted truncate">
                     {roleLabel}
                   </p>
                 </div>
