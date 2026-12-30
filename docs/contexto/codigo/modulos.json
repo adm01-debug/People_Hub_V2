@@ -1,0 +1,4129 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "descricao": "menu → módulo (pasta de domínio) → telas/rotas → hooks → edge functions → tabelas → dependências entre módulos. edges/tabelas/rpcs são TRANSITIVOS (tudo que os arquivos do módulo puxam); `diretos` tem só o que está escrito nos arquivos do próprio módulo.",
+ "modulos": [
+  {
+   "modulo": "components",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 114,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [
+    "components/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/a11y",
+   "arquivos": 3,
+   "testes": 0,
+   "linhas": 218,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useLiveAnnouncer",
+    "useTheme"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [
+    "alert",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout",
+    "components/pinned",
+    "hooks"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/agenda",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 118,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAgenda",
+    "useAuth"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "one_on_ones",
+    "profiles",
+    "training_enrollments",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/audit",
+   "arquivos": 39,
+   "testes": 0,
+   "linhas": 6166,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 33,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuditLogFilters",
+    "useAuth",
+    "useCleanupExplainLog",
+    "useCleanupIndexComparison",
+    "useCleanupRecentRuns",
+    "useCleanupRunLog",
+    "useCronJobHistory",
+    "useCronJobs",
+    "useCronRuns",
+    "useDbConnectionsStats",
+    "useDbStorageStats",
+    "useDebounced",
+    "useLiveAnnouncer",
+    "useRateLimitFilters",
+    "useRateLimitHitTypes",
+    "useRateLimitHits",
+    "useRateLimitHitsSummary",
+    "useSecurityAlertSettings",
+    "useSecurityAuditByActor",
+    "useSecurityAuditLog",
+    "useSlowQueries",
+    "useSurveyDateDiagnostics",
+    "useToast"
+   ],
+   "hooks_definidos": [
+    "useAuditLogFilters",
+    "useDebounced",
+    "useRateLimitFilters"
+   ],
+   "edges": [],
+   "tabelas": [
+    "climate_surveys",
+    "profiles",
+    "security_alert_settings",
+    "user_roles",
+    "user_view_preferences"
+   ],
+   "rpcs": [
+    "get_cleanup_recent_runs",
+    "get_cleanup_run_log",
+    "get_cron_job_history",
+    "get_cron_jobs_status",
+    "get_cron_run_details",
+    "get_my_email",
+    "get_rate_limit_hit_types",
+    "get_rate_limit_hits",
+    "get_rate_limit_hits_summary",
+    "get_security_audit_by_actor",
+    "get_security_audit_log",
+    "update_security_alert_settings"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "view-prefs:${userId}:${viewKey}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "Papel",
+    "admin",
+    "alert",
+    "button",
+    "img",
+    "list",
+    "navigation",
+    "search",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/charts",
+    "components/filters",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react",
+    "react-router-dom",
+    "recharts"
+   ]
+  },
+  {
+   "modulo": "components/auth",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 45,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAuth"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks"
+   ],
+   "pacotes_externos": [
+    "react-router-dom",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/calibration",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 285,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAuth",
+    "useCalibration"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "calibration_items",
+    "calibration_sessions",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages/avaliacao"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/charts",
+   "arquivos": 11,
+   "testes": 0,
+   "linhas": 827,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 10,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useFeedbackMetrics",
+    "useFeedbackMutations",
+    "useFeedbacksList",
+    "useLiveAnnouncer",
+    "useNotifications",
+    "useProfilesList"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "feedback_reactions",
+    "feedbacks",
+    "notifications",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_feedback_metrics",
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/audit",
+    "components/dashboard",
+    "components/ponto",
+    "components/reports",
+    "components/trainings",
+    "pages",
+    "pages/avaliacao",
+    "pages/dashboard"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "framer-motion",
+    "lucide-react",
+    "recharts"
+   ]
+  },
+  {
+   "modulo": "components/clima",
+   "arquivos": 13,
+   "testes": 0,
+   "linhas": 1970,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 12,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useClimateComments",
+    "useClimateHeatmap",
+    "useClimateList",
+    "useClimateMutations",
+    "useEngagementScores",
+    "useEngagementTaxonomy",
+    "useFormField",
+    "useKeywordCloud",
+    "useLiveAnnouncer",
+    "useSentimentAnalysis"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "analyze-sentiment"
+   ],
+   "tabelas": [
+    "climate_surveys",
+    "engagement_factors",
+    "engagement_pillars",
+    "profiles",
+    "survey_questions",
+    "survey_responses",
+    "user_roles"
+   ],
+   "rpcs": [
+    "generate_pulse_occurrence",
+    "get_climate_enps_history",
+    "get_climate_heatmap",
+    "get_climate_metrics",
+    "get_engagement_scores",
+    "get_my_email",
+    "get_survey_keyword_cloud",
+    "get_survey_text_responses"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "alert",
+    "navigation"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": [
+     "get_survey_text_responses"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "hooks",
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@hookform/resolvers",
+    "framer-motion",
+    "lucide-react",
+    "react-hook-form",
+    "sonner",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "components/configuracoes",
+   "arquivos": 6,
+   "testes": 0,
+   "linhas": 532,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 6,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useCmdKShortcuts",
+    "useDndFallbackDetection",
+    "useGlobalSearchIndex",
+    "useGlobalSearchOpenControls",
+    "useHighContrastShortcut",
+    "useKeyboardShortcutsDialog",
+    "useLiveAnnouncer",
+    "useManagePinnedShortcut",
+    "useNotifications",
+    "usePendingFocusFirstPin",
+    "usePinnedClearShortcut",
+    "usePinnedLimit",
+    "usePinnedReorderShortcut",
+    "usePinnedSearches",
+    "usePinnedSearchesSyncStatus",
+    "usePinnedUndoStack",
+    "useRealtimeInstabilityToast",
+    "useRealtimeStatus",
+    "useRecentSearches",
+    "useRemovalHistory",
+    "useSearchShortcut",
+    "useSyncToasts",
+    "useTheme",
+    "useUndoMutationToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "avatars",
+    "feedbacks",
+    "notifications",
+    "objectives",
+    "profiles",
+    "trainings",
+    "user_pinned_searches",
+    "user_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "notify_user",
+    "replace_user_pinned"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "pinned:${currentUserId}"
+   ],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "alert",
+    "combobox",
+    "dialog",
+    "gestor",
+    "group",
+    "menuitemradio",
+    "navigation",
+    "region",
+    "searchbox",
+    "status",
+    "textbox"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "avatars",
+     "profiles"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "integrations/supabase",
+    "lib",
+    "pages"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/dashboard",
+   "arquivos": 6,
+   "testes": 0,
+   "linhas": 952,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 6,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useCareerProgress",
+    "useDashboard",
+    "useDndFallbackDetection",
+    "useHeadcountPorDepartamento",
+    "useLiveAnnouncer",
+    "usePinnedSearches",
+    "usePinnedSearchesSyncStatus",
+    "useRecentSearches",
+    "useRemovalHistory"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "career_steps",
+    "climate_surveys",
+    "evaluation_ratings",
+    "evaluations",
+    "feedbacks",
+    "objectives",
+    "one_on_ones",
+    "pdi_actions",
+    "profiles",
+    "survey_responses",
+    "training_enrollments",
+    "user_career_progress",
+    "user_pinned_searches",
+    "user_roles",
+    "v_headcount_por_departamento"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "replace_user_pinned"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "pinned:${currentUserId}"
+   ],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert",
+    "article",
+    "group",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages",
+    "pages/avaliacao",
+    "pages/dashboard",
+    "pages/treinamentos"
+   ],
+   "depende_de_modulos": [
+    "components/charts",
+    "components/pinned",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@dnd-kit/core",
+    "@dnd-kit/sortable",
+    "@dnd-kit/utilities",
+    "date-fns",
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom",
+    "recharts"
+   ]
+  },
+  {
+   "modulo": "components/evaluation",
+   "arquivos": 6,
+   "testes": 0,
+   "linhas": 1022,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 5,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useCycleConfig",
+    "useDebounce",
+    "useEvaluationDetail",
+    "useLiveAnnouncer",
+    "useNotifications",
+    "useToast",
+    "useUnsavedChangesWarning"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "competencies",
+    "cycle_competencies",
+    "evaluation_ratings",
+    "evaluations",
+    "notifications",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "gestor"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "profiles"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages",
+    "pages/avaliacao"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/feedback",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 249,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useFeedbackMetrics",
+    "useFeedbackMutations",
+    "useFeedbacksList",
+    "useFormField",
+    "useLiveAnnouncer",
+    "useNotifications",
+    "useProfilesList"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "feedback_reactions",
+    "feedbacks",
+    "notifications",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_feedback_metrics",
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/pinned",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@hookform/resolvers",
+    "date-fns",
+    "lucide-react",
+    "react-hook-form",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "components/filters",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 235,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useLiveAnnouncer"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/audit",
+    "components/reports"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/layout",
+   "arquivos": 32,
+   "testes": 9,
+   "linhas": 3412,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 18,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useCmdKShortcuts",
+    "useDndFallbackDetection",
+    "useGlobalSearchIndex",
+    "useGlobalSearchOpenControls",
+    "useHighContrastShortcut",
+    "useKeyboardShortcutsDialog",
+    "useLiveAnnouncer",
+    "useManagePinnedShortcut",
+    "useNotifications",
+    "usePendingFocusFirstPin",
+    "usePinnedClearShortcut",
+    "usePinnedLimit",
+    "usePinnedReorderShortcut",
+    "usePinnedSearches",
+    "usePinnedSearchesSyncStatus",
+    "usePinnedUndoStack",
+    "useRealtimeInstabilityToast",
+    "useRealtimeStatus",
+    "useRecentSearches",
+    "useRemovalHistory",
+    "useTheme",
+    "useUndoMutationToast"
+   ],
+   "hooks_definidos": [
+    "useCmdKShortcuts",
+    "useGlobalSearchOpenControls",
+    "useManagePinnedShortcut",
+    "usePendingFocusFirstPin",
+    "usePinnedClearShortcut",
+    "usePinnedReorderShortcut",
+    "useUndoMutationToast",
+    "useKeyboardShortcutsDialog",
+    "useKeyboardShortcutsDialog"
+   ],
+   "edges": [],
+   "tabelas": [
+    "feedbacks",
+    "notifications",
+    "objectives",
+    "profiles",
+    "trainings",
+    "user_pinned_searches",
+    "user_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "notify_user",
+    "replace_user_pinned"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "pinned:${currentUserId}"
+   ],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "combobox",
+    "dialog",
+    "gestor",
+    "group",
+    "menuitemradio",
+    "searchbox",
+    "status",
+    "textbox"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/notifications",
+    "components/pinned",
+    "pages",
+    "pages/status"
+   ],
+   "depende_de_modulos": [
+    "components/a11y",
+    "components/notifications",
+    "components/pinned",
+    "components/ui",
+    "hooks",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@dnd-kit/core",
+    "@dnd-kit/sortable",
+    "@dnd-kit/utilities",
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/nine-box",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 283,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAuth",
+    "useNineBox"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "nine_box_configs",
+    "nine_box_placements",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages/avaliacao"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "components/notifications",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 191,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useLiveAnnouncer",
+    "useNotifications"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "notifications",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/layout"
+   ],
+   "depende_de_modulos": [
+    "components/layout",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/objectives",
+   "arquivos": 5,
+   "testes": 0,
+   "linhas": 577,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useLiveAnnouncer",
+    "useObjectiveMutations",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "key_result_updates",
+    "key_results",
+    "objectives",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "canvas-confetti",
+    "date-fns",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/oneonone",
+   "arquivos": 11,
+   "testes": 0,
+   "linhas": 1077,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 10,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useFormField",
+    "useLiveAnnouncer"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "profiles",
+    "user_roles",
+    "user_view_preferences"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "view-prefs:${userId}:${viewKey}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "columnheader",
+    "grid",
+    "gridcell",
+    "row",
+    "rowheader"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/pinned",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@hookform/resolvers",
+    "date-fns",
+    "lucide-react",
+    "react-hook-form",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "components/pdi",
+   "arquivos": 7,
+   "testes": 0,
+   "linhas": 815,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 6,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useLiveAnnouncer",
+    "usePDIByEmployee",
+    "usePDIList",
+    "usePDIMutations",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "pdi_actions",
+    "pdi_plans",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/pinned",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/pim",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 117,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/pinned",
+   "arquivos": 14,
+   "testes": 2,
+   "linhas": 1218,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 9,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useDndFallbackDetection",
+    "useGlobalSearchIndex",
+    "useLiveAnnouncer",
+    "usePinnedLimit",
+    "usePinnedSearches",
+    "usePinnedSearchesSyncStatus",
+    "usePinnedUndoStack",
+    "useRecentSearches",
+    "useRemovalHistory"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "feedbacks",
+    "objectives",
+    "profiles",
+    "trainings",
+    "user_pinned_searches",
+    "user_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "replace_user_pinned"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "pinned:${currentUserId}"
+   ],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert",
+    "group",
+    "region",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/dashboard",
+    "components/feedback",
+    "components/layout",
+    "components/oneonone",
+    "components/pdi",
+    "pages",
+    "pages/pinned-searches"
+   ],
+   "depende_de_modulos": [
+    "components/a11y",
+    "components/layout",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@dnd-kit/core",
+    "@dnd-kit/sortable",
+    "@dnd-kit/utilities",
+    "lucide-react",
+    "react-router-dom",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "components/ponto",
+   "arquivos": 26,
+   "testes": 0,
+   "linhas": 4948,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 26,
+   "hooks_locais": [
+    "useAbsences",
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useCompensationAlertsByUser",
+    "useGeolocation",
+    "useHolidays",
+    "useLiveAnnouncer",
+    "useManagerAbsences",
+    "useManagerAdjustments",
+    "useNotifications",
+    "usePerimeterConfig",
+    "usePonto",
+    "useShiftConfig",
+    "useTeamAttendance",
+    "useTimeAdjustments",
+    "useTimeConfiguration",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "ponto-insights"
+   ],
+   "tabelas": [
+    "absences",
+    "compensation_alert_log",
+    "holidays",
+    "notifications",
+    "profiles",
+    "time_adjustments",
+    "time_configurations",
+    "time_entries",
+    "user_roles",
+    "user_view_preferences"
+   ],
+   "rpcs": [
+    "get_compensation_alerts_by_user",
+    "get_my_email",
+    "notify_user",
+    "resend_compensation_alert"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "view-prefs:${userId}:${viewKey}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "alert",
+    "group",
+    "navigation",
+    "status",
+    "toolbar"
+   ],
+   "diretos": {
+    "edges": [
+     "ponto-insights"
+    ],
+    "tabelas": [
+     "absences",
+     "compensation_alert_log",
+     "holidays",
+     "profiles",
+     "time_entries"
+    ],
+    "rpcs": [
+     "resend_compensation_alert"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "pages/ponto"
+   ],
+   "depende_de_modulos": [
+    "components/charts",
+    "components/ui",
+    "hooks",
+    "hooks/ponto",
+    "integrations/supabase",
+    "lib",
+    "lib/ponto"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "jspdf",
+    "jspdf-autotable",
+    "lucide-react",
+    "recharts",
+    "sonner",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "components/recognition",
+   "arquivos": 4,
+   "testes": 0,
+   "linhas": 529,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useLiveAnnouncer",
+    "useNotifications",
+    "useRecognition"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "company_values",
+    "notifications",
+    "profiles",
+    "recognition_reactions",
+    "recognitions",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "get_recognition_metrics",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/reports",
+   "arquivos": 7,
+   "testes": 0,
+   "linhas": 564,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 6,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useDevelopmentReport",
+    "useLiveAnnouncer"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "pdi_actions",
+    "profiles",
+    "training_enrollments",
+    "user_roles",
+    "user_view_preferences"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "view-prefs:${userId}:${viewKey}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "img"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/charts",
+    "components/filters",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom",
+    "recharts"
+   ]
+  },
+  {
+   "modulo": "components/router",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 21,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": [
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "components/status",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 237,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 1,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/succession",
+   "arquivos": 5,
+   "testes": 0,
+   "linhas": 786,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 4,
+   "hooks_locais": [
+    "useAuth",
+    "useSuccession"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "profiles",
+    "succession_candidates",
+    "succession_plans",
+    "talent_pool_members",
+    "talent_pools",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "button"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "components/trainings",
+   "arquivos": 8,
+   "testes": 0,
+   "linhas": 1048,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 7,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useLiveAnnouncer",
+    "useNotifications",
+    "useTrainingMutations",
+    "useTrainingsList"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "notifications",
+    "profiles",
+    "training_enrollments",
+    "training_reviews",
+    "trainings",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "get_trainings_metrics",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "article",
+    "radio",
+    "radiogroup",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "profiles",
+     "training_enrollments"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages/treinamentos"
+   ],
+   "depende_de_modulos": [
+    "components/charts",
+    "components/ui",
+    "hooks",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "canvas-confetti",
+    "jspdf",
+    "lucide-react",
+    "recharts"
+   ]
+  },
+  {
+   "modulo": "components/ui",
+   "arquivos": 53,
+   "testes": 0,
+   "linhas": 4300,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 49,
+   "hooks_locais": [
+    "useFormField",
+    "useIsMobile",
+    "useSidebar",
+    "useTheme",
+    "useToast"
+   ],
+   "hooks_definidos": [
+    "useFormField",
+    "useSidebar",
+    "useToast"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [
+    "alert",
+    "group",
+    "link",
+    "navigation",
+    "presentation",
+    "region",
+    "separator",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components",
+    "components/a11y",
+    "components/agenda",
+    "components/audit",
+    "components/auth",
+    "components/calibration",
+    "components/charts",
+    "components/clima",
+    "components/configuracoes",
+    "components/dashboard",
+    "components/evaluation",
+    "components/feedback",
+    "components/filters",
+    "components/layout",
+    "components/nine-box",
+    "components/notifications",
+    "components/objectives",
+    "components/oneonone",
+    "components/pdi",
+    "components/pim",
+    "components/pinned",
+    "components/ponto",
+    "components/recognition",
+    "components/reports",
+    "components/status",
+    "components/succession",
+    "components/trainings",
+    "hooks",
+    "pages",
+    "pages/avaliacao",
+    "pages/dashboard",
+    "pages/notificacoes",
+    "pages/notificacoes-historico",
+    "pages/pinned-searches",
+    "pages/ponto",
+    "pages/status",
+    "pages/treinamentos",
+    "pages/treinamentos-visao-geral"
+   ],
+   "depende_de_modulos": [
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@radix-ui/react-accordion",
+    "@radix-ui/react-alert-dialog",
+    "@radix-ui/react-aspect-ratio",
+    "@radix-ui/react-avatar",
+    "@radix-ui/react-checkbox",
+    "@radix-ui/react-collapsible",
+    "@radix-ui/react-context-menu",
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-dropdown-menu",
+    "@radix-ui/react-hover-card",
+    "@radix-ui/react-label",
+    "@radix-ui/react-menubar",
+    "@radix-ui/react-navigation-menu",
+    "@radix-ui/react-popover",
+    "@radix-ui/react-progress",
+    "@radix-ui/react-radio-group",
+    "@radix-ui/react-scroll-area",
+    "@radix-ui/react-separator",
+    "@radix-ui/react-slider",
+    "@radix-ui/react-slot",
+    "@radix-ui/react-switch",
+    "@radix-ui/react-tabs",
+    "@radix-ui/react-toast",
+    "@radix-ui/react-toggle",
+    "@radix-ui/react-toggle-group",
+    "@radix-ui/react-tooltip",
+    "class-variance-authority",
+    "cmdk",
+    "date-fns",
+    "embla-carousel-react",
+    "framer-motion",
+    "input-otp",
+    "lucide-react",
+    "next-themes",
+    "react-day-picker",
+    "react-hook-form",
+    "react-resizable-panels",
+    "react-router-dom",
+    "recharts",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks",
+   "arquivos": 76,
+   "testes": 0,
+   "linhas": 11209,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAgenda",
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useCalibration",
+    "useCancelLeaveRequest",
+    "useCareerProgress",
+    "useCleanupExplainLog",
+    "useCleanupIndexComparison",
+    "useCleanupRecentRuns",
+    "useCleanupRunLog",
+    "useClimateComments",
+    "useClimateHeatmap",
+    "useClimateList",
+    "useClimateMutations",
+    "useCompensationAlertsByUser",
+    "useCronJobHistory",
+    "useCronJobs",
+    "useCronRuns",
+    "useCycleConfig",
+    "useDashboard",
+    "useDbConnectionsStats",
+    "useDbStorageStats",
+    "useDecideApproval",
+    "useDepartments",
+    "useDevelopmentReport",
+    "useDndFallbackDetection",
+    "useEmployeeLanguages",
+    "useEmployeeSkills",
+    "useEmploymentStatuses",
+    "useEngagementScores",
+    "useEngagementTaxonomy",
+    "useEvaluationDetail",
+    "useEvaluationMutations",
+    "useEvaluationsList",
+    "useFeatureFlag",
+    "useFeedbackMetrics",
+    "useFeedbackMutations",
+    "useFeedbacksList",
+    "useGeolocation",
+    "useGlobalSearchIndex",
+    "useHeadcountPorDepartamento",
+    "useHighContrastShortcut",
+    "useHighlightFromQuery",
+    "useI18n",
+    "useIsMobile",
+    "useJobTitles",
+    "useKeywordCloud",
+    "useLanguagesCatalog",
+    "useLearningLeaderboard",
+    "useLearningPaths",
+    "useLeaveBalance",
+    "useLeaveTypes",
+    "useLiveAnnouncer",
+    "useLocations",
+    "useNineBox",
+    "useNotifications",
+    "useObjectiveMutations",
+    "useObjectivesList",
+    "useOneOnOneMutations",
+    "useOneOnOnesList",
+    "useOrgDelete",
+    "useOrgUpsert",
+    "usePDIByEmployee",
+    "usePDIList",
+    "usePDIMutations",
+    "usePIMDelete",
+    "usePIMUpsert",
+    "usePayGrades",
+    "usePendingApprovalsForMe",
+    "usePeopleAnalytics",
+    "usePinnedLimit",
+    "usePinnedSearches",
+    "usePinnedSearchesSyncStatus",
+    "usePinnedUndoStack",
+    "useProfilesList",
+    "useRateLimitHitTypes",
+    "useRateLimitHits",
+    "useRateLimitHitsSummary",
+    "useRealtimeInstabilityToast",
+    "useRealtimeStatus",
+    "useRecentSearches",
+    "useRecognition",
+    "useRemovalHistory",
+    "useSecurityAlertSettings",
+    "useSecurityAuditByActor",
+    "useSecurityAuditLog",
+    "useSentimentAnalysis",
+    "useSkillsCatalog",
+    "useSlowQueries",
+    "useSubmitLeaveRequest",
+    "useSuccession",
+    "useSurveyDateDiagnostics",
+    "useTheme",
+    "useToast",
+    "useTrainingMutations",
+    "useTrainingsList",
+    "useTranslation",
+    "useUnsavedChangesWarning"
+   ],
+   "hooks_definidos": [
+    "useIsMobile",
+    "useToast",
+    "useAgenda",
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useLiveAnnouncer",
+    "useAuth",
+    "useCalibration",
+    "useCareerProgress",
+    "useCleanupExplainLog",
+    "useCleanupRunLog",
+    "useCleanupIndexComparison",
+    "useCleanupRecentRuns",
+    "useCleanupRunLog",
+    "useClimateComments",
+    "useClimateHeatmap",
+    "useClimateList",
+    "useClimateMutations",
+    "useCompensationAlertsByUser",
+    "useCronJobHistory",
+    "useCronJobs",
+    "useCronRuns",
+    "useCycleConfig",
+    "useDashboard",
+    "useDbConnectionsStats",
+    "useDbStorageStats",
+    "useDebounce",
+    "useDevelopmentReport",
+    "useDndFallbackDetection",
+    "useEngagementScores",
+    "useEngagementTaxonomy",
+    "useEvaluationDetail",
+    "useEvaluationMutations",
+    "useEvaluationsList",
+    "useFeatureFlag",
+    "useFeedbackMetrics",
+    "useFeedbackMutations",
+    "useFeedbacksList",
+    "useProfilesList",
+    "useGeolocation",
+    "useGlobalSearchIndex",
+    "useHeadcountPorDepartamento",
+    "useHighContrastShortcut",
+    "useHighlightFromQuery",
+    "useI18n",
+    "useTranslation",
+    "useKeywordCloud",
+    "useLearningLeaderboard",
+    "useLearningPaths",
+    "useCancelLeaveRequest",
+    "useDecideApproval",
+    "useLeaveBalance",
+    "useLeaveTypes",
+    "usePendingApprovalsForMe",
+    "useSubmitLeaveRequest",
+    "useNineBox",
+    "useNotifications",
+    "useObjectiveMutations",
+    "useObjectivesList",
+    "useOneOnOneMutations",
+    "useOneOnOnesList",
+    "useDepartments",
+    "useEmploymentStatuses",
+    "useJobTitles",
+    "useLocations",
+    "useOrgDelete",
+    "useOrgUpsert",
+    "usePayGrades",
+    "usePDIByEmployee",
+    "usePDIList",
+    "usePDIMutations",
+    "usePeopleAnalytics",
+    "useAddresses",
+    "useDependents",
+    "useEducation",
+    "useEmergencyContacts",
+    "useEmployeeDocuments",
+    "useEmployeeLanguages",
+    "useEmployeeSkills",
+    "useLanguagesCatalog",
+    "usePIMDelete",
+    "usePIMUpsert",
+    "useSkillsCatalog",
+    "useWorkExperience",
+    "usePinnedLimit",
+    "usePinnedSearches",
+    "usePinnedSearchesSyncStatus",
+    "useRemovalHistory",
+    "usePinnedUndoStack",
+    "useRateLimitHits",
+    "useRateLimitHitsSummary",
+    "useRateLimitHitTypes",
+    "useRealtimeInstabilityToast",
+    "useRealtimeStatus",
+    "useRecentSearches",
+    "useRecognition",
+    "useSecurityAlertSettings",
+    "useSecurityAuditByActor",
+    "useSecurityAuditLog",
+    "useSentimentAnalysis",
+    "useSlowQueries",
+    "useSuccession",
+    "useSurveyDateDiagnostics",
+    "useTheme",
+    "useTrainingMutations",
+    "useTrainingsList",
+    "useUnsavedChangesWarning",
+    "useViewPreferences"
+   ],
+   "edges": [
+    "analyze-sentiment"
+   ],
+   "tabelas": [
+    "calibration_items",
+    "calibration_sessions",
+    "career_steps",
+    "climate_surveys",
+    "company_values",
+    "competencies",
+    "cycle_competencies",
+    "departments",
+    "employee_languages",
+    "employee_skills",
+    "employment_statuses",
+    "engagement_factors",
+    "engagement_pillars",
+    "evaluation_cycles",
+    "evaluation_ratings",
+    "evaluations",
+    "feature_flags",
+    "feedback_reactions",
+    "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
+    "job_titles",
+    "key_result_updates",
+    "key_results",
+    "languages_catalog",
+    "learning_badges",
+    "learning_path_enrollments",
+    "learning_path_items",
+    "learning_paths",
+    "learning_points_log",
+    "leave_approvals",
+    "leave_types",
+    "locations",
+    "nine_box_configs",
+    "nine_box_placements",
+    "notifications",
+    "objectives",
+    "one_on_one_actions",
+    "one_on_one_topics",
+    "one_on_ones",
+    "pay_grades",
+    "pdi_actions",
+    "pdi_plans",
+    "profiles",
+    "recognition_reactions",
+    "recognitions",
+    "security_alert_settings",
+    "skills_catalog",
+    "succession_candidates",
+    "succession_plans",
+    "survey_questions",
+    "survey_responses",
+    "talent_pool_members",
+    "talent_pools",
+    "training_enrollments",
+    "training_reviews",
+    "trainings",
+    "user_career_progress",
+    "user_pinned_searches",
+    "user_preferences",
+    "user_roles",
+    "user_view_preferences",
+    "v_headcount_por_departamento"
+   ],
+   "rpcs": [
+    "cancel_leave_request",
+    "decide_leave_approval",
+    "generate_pulse_occurrence",
+    "get_cleanup_recent_runs",
+    "get_cleanup_run_log",
+    "get_climate_enps_history",
+    "get_climate_heatmap",
+    "get_climate_metrics",
+    "get_compensation_alerts_by_user",
+    "get_cron_job_history",
+    "get_cron_jobs_status",
+    "get_cron_run_details",
+    "get_engagement_scores",
+    "get_feedback_metrics",
+    "get_learning_leaderboard",
+    "get_my_email",
+    "get_okr_metrics",
+    "get_okr_periods",
+    "get_one_on_one_metrics",
+    "get_people_analytics",
+    "get_rate_limit_hit_types",
+    "get_rate_limit_hits",
+    "get_rate_limit_hits_summary",
+    "get_recognition_metrics",
+    "get_security_audit_by_actor",
+    "get_security_audit_log",
+    "get_survey_keyword_cloud",
+    "get_survey_text_responses",
+    "get_trainings_metrics",
+    "leave_balance_remaining",
+    "notify_user",
+    "replace_user_pinned",
+    "submit_leave_request",
+    "update_security_alert_settings"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "pinned:${currentUserId}",
+    "view-prefs:${userId}:${viewKey}"
+   ],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "combobox",
+    "dialog",
+    "gestor",
+    "searchbox",
+    "textbox"
+   ],
+   "diretos": {
+    "edges": [
+     "analyze-sentiment"
+    ],
+    "tabelas": [
+     "calibration_items",
+     "calibration_sessions",
+     "career_steps",
+     "climate_surveys",
+     "company_values",
+     "competencies",
+     "cycle_competencies",
+     "departments",
+     "employee_languages",
+     "employee_skills",
+     "employment_statuses",
+     "engagement_factors",
+     "engagement_pillars",
+     "evaluation_cycles",
+     "evaluation_ratings",
+     "evaluations",
+     "feature_flags",
+     "feedback_reactions",
+     "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
+     "job_titles",
+     "key_result_updates",
+     "key_results",
+     "languages_catalog",
+     "learning_badges",
+     "learning_path_enrollments",
+     "learning_path_items",
+     "learning_paths",
+     "learning_points_log",
+     "leave_approvals",
+     "leave_types",
+     "locations",
+     "nine_box_configs",
+     "nine_box_placements",
+     "notifications",
+     "objectives",
+     "one_on_one_actions",
+     "one_on_one_topics",
+     "one_on_ones",
+     "pay_grades",
+     "pdi_actions",
+     "pdi_plans",
+     "profiles",
+     "recognition_reactions",
+     "recognitions",
+     "security_alert_settings",
+     "skills_catalog",
+     "succession_candidates",
+     "succession_plans",
+     "survey_questions",
+     "survey_responses",
+     "talent_pool_members",
+     "talent_pools",
+     "training_enrollments",
+     "training_reviews",
+     "trainings",
+     "user_career_progress",
+     "user_preferences",
+     "user_roles",
+     "user_view_preferences",
+     "v_headcount_por_departamento"
+    ],
+    "rpcs": [
+     "cancel_leave_request",
+     "decide_leave_approval",
+     "generate_pulse_occurrence",
+     "get_cleanup_recent_runs",
+     "get_cleanup_run_log",
+     "get_climate_enps_history",
+     "get_climate_heatmap",
+     "get_climate_metrics",
+     "get_compensation_alerts_by_user",
+     "get_cron_job_history",
+     "get_cron_jobs_status",
+     "get_cron_run_details",
+     "get_engagement_scores",
+     "get_feedback_metrics",
+     "get_learning_leaderboard",
+     "get_my_email",
+     "get_okr_metrics",
+     "get_okr_periods",
+     "get_one_on_one_metrics",
+     "get_people_analytics",
+     "get_rate_limit_hit_types",
+     "get_rate_limit_hits",
+     "get_rate_limit_hits_summary",
+     "get_recognition_metrics",
+     "get_security_audit_by_actor",
+     "get_security_audit_log",
+     "get_survey_keyword_cloud",
+     "get_survey_text_responses",
+     "get_trainings_metrics",
+     "leave_balance_remaining",
+     "notify_user",
+     "submit_leave_request",
+     "update_security_alert_settings"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/a11y",
+    "components/agenda",
+    "components/audit",
+    "components/auth",
+    "components/calibration",
+    "components/charts",
+    "components/clima",
+    "components/configuracoes",
+    "components/dashboard",
+    "components/evaluation",
+    "components/feedback",
+    "components/filters",
+    "components/layout",
+    "components/nine-box",
+    "components/notifications",
+    "components/objectives",
+    "components/oneonone",
+    "components/pdi",
+    "components/pinned",
+    "components/ponto",
+    "components/recognition",
+    "components/reports",
+    "components/succession",
+    "components/trainings",
+    "components/ui",
+    "hooks/pinned",
+    "hooks/ponto",
+    "pages",
+    "pages/avaliacao",
+    "pages/dashboard",
+    "pages/notificacoes",
+    "pages/people-analytics",
+    "pages/pinned-searches",
+    "pages/ponto",
+    "pages/treinamentos",
+    "pages/treinamentos-visao-geral"
+   ],
+   "depende_de_modulos": [
+    "components/a11y",
+    "components/clima",
+    "components/ui",
+    "hooks/pinned",
+    "integrations/supabase",
+    "lib",
+    "lib/dashboard"
+   ],
+   "pacotes_externos": [
+    "@supabase/supabase-js",
+    "@tanstack/react-query",
+    "react-router-dom",
+    "sonner",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "hooks/__tests__",
+   "arquivos": 0,
+   "testes": 8,
+   "linhas": 0,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "hooks/pinned",
+   "arquivos": 5,
+   "testes": 0,
+   "linhas": 967,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useRecentSearches"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "user_pinned_searches"
+   ],
+   "rpcs": [
+    "replace_user_pinned"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "pinned:${currentUserId}"
+   ],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "user_pinned_searches"
+    ],
+    "rpcs": [
+     "replace_user_pinned"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "hooks"
+   ],
+   "depende_de_modulos": [
+    "hooks",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@supabase/supabase-js",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "hooks/ponto",
+   "arquivos": 9,
+   "testes": 1,
+   "linhas": 1087,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAbsences",
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useHolidays",
+    "useLiveAnnouncer",
+    "useManagerAbsences",
+    "useManagerAdjustments",
+    "useNotifications",
+    "usePerimeterConfig",
+    "usePonto",
+    "useShiftConfig",
+    "useTeamAttendance",
+    "useTimeAdjustments",
+    "useTimeConfiguration"
+   ],
+   "hooks_definidos": [
+    "useAbsences",
+    "useHolidays",
+    "useManagerAbsences",
+    "usePerimeterConfig",
+    "usePonto",
+    "useShiftConfig",
+    "useTeamAttendance",
+    "useManagerAdjustments",
+    "useTimeAdjustments",
+    "useTimeConfiguration"
+   ],
+   "edges": [],
+   "tabelas": [
+    "absences",
+    "holidays",
+    "notifications",
+    "profiles",
+    "time_adjustments",
+    "time_configurations",
+    "time_entries",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "absences",
+     "holidays",
+     "profiles",
+     "time_adjustments",
+     "time_configurations",
+     "time_entries"
+    ],
+    "rpcs": [
+     "notify_user"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/ponto",
+    "lib/ponto",
+    "pages",
+    "pages/ponto"
+   ],
+   "depende_de_modulos": [
+    "hooks",
+    "integrations/supabase",
+    "lib",
+    "lib/ponto"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query"
+   ]
+  },
+  {
+   "modulo": "integrations/lovable",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 39,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "@lovable.dev/cloud-auth-js"
+   ]
+  },
+  {
+   "modulo": "integrations/supabase",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 7770,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/clima",
+    "components/configuracoes",
+    "components/evaluation",
+    "components/layout",
+    "components/ponto",
+    "components/trainings",
+    "hooks",
+    "hooks/pinned",
+    "hooks/ponto",
+    "integrations/lovable",
+    "lib",
+    "pages",
+    "pages/avaliacao",
+    "pages/notificacoes-historico",
+    "pages/treinamentos-visao-geral"
+   ],
+   "depende_de_modulos": [],
+   "pacotes_externos": [
+    "@supabase/supabase-js"
+   ]
+  },
+  {
+   "modulo": "lib",
+   "arquivos": 16,
+   "testes": 2,
+   "linhas": 1502,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "Papel"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components",
+    "components/a11y",
+    "components/agenda",
+    "components/audit",
+    "components/charts",
+    "components/clima",
+    "components/configuracoes",
+    "components/dashboard",
+    "components/evaluation",
+    "components/feedback",
+    "components/layout",
+    "components/nine-box",
+    "components/notifications",
+    "components/objectives",
+    "components/oneonone",
+    "components/pdi",
+    "components/pinned",
+    "components/ponto",
+    "components/recognition",
+    "components/reports",
+    "components/status",
+    "components/succession",
+    "components/trainings",
+    "components/ui",
+    "hooks",
+    "hooks/pinned",
+    "hooks/ponto",
+    "pages",
+    "pages/avaliacao",
+    "pages/notificacoes",
+    "pages/people-analytics",
+    "pages/pinned-searches",
+    "pages/ponto",
+    "pages/status",
+    "pages/treinamentos",
+    "pages/treinamentos-visao-geral"
+   ],
+   "depende_de_modulos": [
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "@supabase/supabase-js",
+    "clsx",
+    "date-fns",
+    "tailwind-merge"
+   ]
+  },
+  {
+   "modulo": "lib/__tests__",
+   "arquivos": 0,
+   "testes": 11,
+   "linhas": 0,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/dashboard",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 194,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "hooks"
+   ],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/evaluation",
+   "arquivos": 1,
+   "testes": 1,
+   "linhas": 43,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "lib/ponto",
+   "arquivos": 9,
+   "testes": 8,
+   "linhas": 1195,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useLiveAnnouncer",
+    "useManagerAdjustments",
+    "useNotifications",
+    "usePonto",
+    "useTimeAdjustments"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "notifications",
+    "profiles",
+    "time_adjustments",
+    "time_entries",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/ponto",
+    "hooks/ponto",
+    "pages",
+    "pages/ponto"
+   ],
+   "depende_de_modulos": [
+    "hooks/ponto"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "pages",
+   "arquivos": 32,
+   "testes": 0,
+   "linhas": 7151,
+   "itens_menu": [
+    "Agenda",
+    "Ausências",
+    "Dashboard",
+    "Favoritos",
+    "Início",
+    "Meu Perfil",
+    "PDI",
+    "People Analytics",
+    "Plano de Carreira",
+    "Ponto",
+    "Ponto Eletrônico",
+    "Reconhecimento",
+    "Relatórios",
+    "Status do Sistema",
+    "Sucessão e Talentos"
+   ],
+   "telas": [
+    "/",
+    "/*",
+    "/admin/integracoes",
+    "/admin/relatorios/:code",
+    "/agenda",
+    "/ajuda/realtime",
+    "/analytics",
+    "/ausencias",
+    "/auth",
+    "/avaliacao/*",
+    "/clima/*",
+    "/configuracoes/*",
+    "/configuracoes/favoritos",
+    "/configuracoes/organizacao",
+    "/dashboard",
+    "/demo/feedback-announce",
+    "/feedback/*",
+    "/metas/*",
+    "/meu-perfil",
+    "/notificacoes",
+    "/notificacoes/historico",
+    "/one-on-one/*",
+    "/pdi",
+    "/pdi/employee/:employeeId",
+    "/plano-carreira",
+    "/ponto",
+    "/realtime-status",
+    "/reconhecimento",
+    "/relatorios/desenvolvimento",
+    "/reset-password",
+    "/status",
+    "/sucessao",
+    "/treinamentos/*",
+    "/treinamentos/visao-geral"
+   ],
+   "rotas_http": [],
+   "componentes": 32,
+   "hooks_locais": [
+    "useAbsences",
+    "useAddresses",
+    "useAgenda",
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuditLogFilters",
+    "useAuth",
+    "useAvaliacaoData",
+    "useCalibration",
+    "useCancelLeaveRequest",
+    "useCareerProgress",
+    "useCleanupExplainLog",
+    "useCleanupIndexComparison",
+    "useCleanupRecentRuns",
+    "useCleanupRunLog",
+    "useClimateComments",
+    "useClimateHeatmap",
+    "useClimateList",
+    "useClimateMutations",
+    "useCmdKShortcuts",
+    "useCompensationAlertsByUser",
+    "useCronJobHistory",
+    "useCronJobs",
+    "useCronRuns",
+    "useCurrentTime",
+    "useCycleConfig",
+    "useDashboard",
+    "useDbConnectionsStats",
+    "useDbStorageStats",
+    "useDebounce",
+    "useDebounced",
+    "useDecideApproval",
+    "useDepartments",
+    "useDependents",
+    "useDevelopmentReport",
+    "useDndFallbackDetection",
+    "useEducation",
+    "useEmergencyContacts",
+    "useEmployeeDocuments",
+    "useEmployeeLanguages",
+    "useEmployeeSkills",
+    "useEmploymentStatuses",
+    "useEngagementScores",
+    "useEngagementTaxonomy",
+    "useEvaluationDetail",
+    "useEvaluationMutations",
+    "useEvaluationsList",
+    "useFeedbackMetrics",
+    "useFeedbackMutations",
+    "useFeedbacksList",
+    "useFireAlerts",
+    "useFormField",
+    "useGeolocation",
+    "useGlobalSearchIndex",
+    "useGlobalSearchOpenControls",
+    "useGuardedPontoAction",
+    "useHeadcountPorDepartamento",
+    "useHighContrastShortcut",
+    "useHighlightFromQuery",
+    "useHistoryData",
+    "useHolidays",
+    "useJobTitles",
+    "useKeyboardShortcutsDialog",
+    "useKeywordCloud",
+    "useLanguagesCatalog",
+    "useLearningLeaderboard",
+    "useLearningPaths",
+    "useLeaveBalance",
+    "useLeaveTypes",
+    "useLiveAnnouncer",
+    "useLocations",
+    "useManagePinnedShortcut",
+    "useManagerAbsences",
+    "useManagerAdjustments",
+    "useNineBox",
+    "useNotificacoesFilters",
+    "useNotifications",
+    "useObjectiveMutations",
+    "useObjectivesList",
+    "useOneOnOneMutations",
+    "useOneOnOnesList",
+    "useOrgDelete",
+    "useOrgUpsert",
+    "usePDIByEmployee",
+    "usePDIList",
+    "usePDIMutations",
+    "usePIMDelete",
+    "usePIMUpsert",
+    "usePayGrades",
+    "usePendingApprovalsForMe",
+    "usePendingFocusFirstPin",
+    "usePeopleAnalytics",
+    "usePerimeterConfig",
+    "usePinnedClearShortcut",
+    "usePinnedLimit",
+    "usePinnedReorderShortcut",
+    "usePinnedSearches",
+    "usePinnedSearchesSyncStatus",
+    "usePinnedUndoStack",
+    "usePonto",
+    "useProfilesList",
+    "useRateLimitFilters",
+    "useRateLimitHitTypes",
+    "useRateLimitHits",
+    "useRateLimitHitsSummary",
+    "useRealtimeInstabilityToast",
+    "useRealtimeMonitor",
+    "useRealtimeStatus",
+    "useRecentSearches",
+    "useRecognition",
+    "useRemovalHistory",
+    "useSearchShortcut",
+    "useSecurityAlertSettings",
+    "useSecurityAuditByActor",
+    "useSecurityAuditLog",
+    "useSentimentAnalysis",
+    "useShiftConfig",
+    "useSkillsCatalog",
+    "useSlowQueries",
+    "useSubmitLeaveRequest",
+    "useSuccession",
+    "useSurveyDateDiagnostics",
+    "useSyncToasts",
+    "useTeamAttendance",
+    "useTheme",
+    "useTimeAdjustments",
+    "useTimeConfiguration",
+    "useToast",
+    "useTrainingMutations",
+    "useTrainingsList",
+    "useUndoMutationToast",
+    "useUnsavedChangesWarning",
+    "useVisaoGeralData",
+    "useWorkExperience"
+   ],
+   "hooks_definidos": [],
+   "edges": [
+    "analyze-sentiment",
+    "ponto-insights"
+   ],
+   "tabelas": [
+    "absences",
+    "api_tokens",
+    "avatars",
+    "calibration_items",
+    "calibration_sessions",
+    "career_steps",
+    "climate_surveys",
+    "company_values",
+    "compensation_alert_log",
+    "competencies",
+    "cycle_competencies",
+    "departments",
+    "employee_languages",
+    "employee_skills",
+    "employment_statuses",
+    "engagement_factors",
+    "engagement_pillars",
+    "evaluation_cycles",
+    "evaluation_ratings",
+    "evaluations",
+    "feedback_reactions",
+    "feedbacks",
+    "holidays",
+    "job_titles",
+    "key_result_updates",
+    "key_results",
+    "languages_catalog",
+    "learning_badges",
+    "learning_path_enrollments",
+    "learning_path_items",
+    "learning_paths",
+    "learning_points_log",
+    "leave_approvals",
+    "leave_types",
+    "locations",
+    "nine_box_configs",
+    "nine_box_placements",
+    "notifications",
+    "objectives",
+    "one_on_one_actions",
+    "one_on_one_topics",
+    "one_on_ones",
+    "pay_grades",
+    "pdi_actions",
+    "pdi_plans",
+    "profiles",
+    "recognition_reactions",
+    "recognitions",
+    "report_definitions",
+    "report_executions",
+    "security_alert_settings",
+    "skills_catalog",
+    "succession_candidates",
+    "succession_plans",
+    "survey_questions",
+    "survey_responses",
+    "talent_pool_members",
+    "talent_pools",
+    "time_adjustments",
+    "time_configurations",
+    "time_entries",
+    "training_enrollments",
+    "training_reviews",
+    "trainings",
+    "user_career_progress",
+    "user_pinned_searches",
+    "user_preferences",
+    "user_roles",
+    "user_view_preferences",
+    "v_headcount_por_departamento",
+    "webhook_deliveries",
+    "webhook_subscriptions"
+   ],
+   "rpcs": [
+    "cancel_leave_request",
+    "create_api_token",
+    "decide_leave_approval",
+    "generate_pulse_occurrence",
+    "get_cleanup_recent_runs",
+    "get_cleanup_run_log",
+    "get_climate_enps_history",
+    "get_climate_heatmap",
+    "get_climate_metrics",
+    "get_compensation_alerts_by_user",
+    "get_cron_job_history",
+    "get_cron_jobs_status",
+    "get_cron_run_details",
+    "get_engagement_scores",
+    "get_feedback_metrics",
+    "get_learning_leaderboard",
+    "get_my_competency_radar",
+    "get_my_email",
+    "get_okr_metrics",
+    "get_okr_periods",
+    "get_one_on_one_metrics",
+    "get_people_analytics",
+    "get_rate_limit_hit_types",
+    "get_rate_limit_hits",
+    "get_rate_limit_hits_summary",
+    "get_recognition_metrics",
+    "get_security_audit_by_actor",
+    "get_security_audit_log",
+    "get_survey_keyword_cloud",
+    "get_survey_text_responses",
+    "get_trainings_metrics",
+    "leave_balance_remaining",
+    "notify_user",
+    "replace_user_pinned",
+    "resend_compensation_alert",
+    "submit_leave_request",
+    "update_security_alert_settings"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "pinned:${currentUserId}",
+    "view-prefs:${userId}:${viewKey}"
+   ],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "Papel",
+    "admin",
+    "alert",
+    "article",
+    "button",
+    "columnheader",
+    "combobox",
+    "dialog",
+    "gestor",
+    "grid",
+    "gridcell",
+    "group",
+    "img",
+    "list",
+    "menuitemradio",
+    "navigation",
+    "progressbar",
+    "radio",
+    "radiogroup",
+    "region",
+    "row",
+    "rowheader",
+    "search",
+    "searchbox",
+    "status",
+    "textbox",
+    "toolbar"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "api_tokens",
+     "career_steps",
+     "report_definitions",
+     "report_executions",
+     "user_career_progress",
+     "webhook_deliveries",
+     "webhook_subscriptions"
+    ],
+    "rpcs": [
+     "create_api_token"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "components/configuracoes"
+   ],
+   "depende_de_modulos": [
+    "components/agenda",
+    "components/audit",
+    "components/charts",
+    "components/clima",
+    "components/configuracoes",
+    "components/dashboard",
+    "components/evaluation",
+    "components/feedback",
+    "components/layout",
+    "components/objectives",
+    "components/oneonone",
+    "components/pdi",
+    "components/pim",
+    "components/pinned",
+    "components/recognition",
+    "components/reports",
+    "components/status",
+    "components/succession",
+    "components/ui",
+    "hooks",
+    "hooks/ponto",
+    "integrations/lovable",
+    "integrations/supabase",
+    "lib",
+    "lib/ponto",
+    "pages/avaliacao",
+    "pages/dashboard",
+    "pages/notificacoes",
+    "pages/notificacoes-historico",
+    "pages/people-analytics",
+    "pages/pinned-searches",
+    "pages/ponto",
+    "pages/status",
+    "pages/treinamentos",
+    "pages/treinamentos-visao-geral"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "lucide-react",
+    "react-router-dom",
+    "recharts",
+    "sonner",
+    "zod"
+   ]
+  },
+  {
+   "modulo": "pages/__tests__",
+   "arquivos": 0,
+   "testes": 3,
+   "linhas": 0,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "pages/avaliacao",
+   "arquivos": 10,
+   "testes": 0,
+   "linhas": 875,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 8,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useAvaliacaoData",
+    "useCalibration",
+    "useCycleConfig",
+    "useDebounce",
+    "useEvaluationDetail",
+    "useEvaluationMutations",
+    "useEvaluationsList",
+    "useLiveAnnouncer",
+    "useNineBox",
+    "useNotifications",
+    "useToast",
+    "useUnsavedChangesWarning"
+   ],
+   "hooks_definidos": [
+    "useAvaliacaoData"
+   ],
+   "edges": [],
+   "tabelas": [
+    "calibration_items",
+    "calibration_sessions",
+    "competencies",
+    "cycle_competencies",
+    "evaluation_cycles",
+    "evaluation_ratings",
+    "evaluations",
+    "nine_box_configs",
+    "nine_box_placements",
+    "notifications",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_competency_radar",
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "article",
+    "gestor"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": [
+     "get_my_competency_radar"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/calibration",
+    "components/charts",
+    "components/dashboard",
+    "components/evaluation",
+    "components/nine-box",
+    "components/ui",
+    "hooks",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@tanstack/react-query",
+    "lucide-react",
+    "recharts"
+   ]
+  },
+  {
+   "modulo": "pages/dashboard",
+   "arquivos": 7,
+   "testes": 0,
+   "linhas": 521,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 6,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useDashboard",
+    "useFeedbackMetrics",
+    "useFeedbackMutations",
+    "useFeedbacksList",
+    "useLiveAnnouncer",
+    "useNotifications",
+    "useProfilesList"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "climate_surveys",
+    "evaluation_ratings",
+    "evaluations",
+    "feedback_reactions",
+    "feedbacks",
+    "notifications",
+    "objectives",
+    "one_on_ones",
+    "pdi_actions",
+    "profiles",
+    "survey_responses",
+    "training_enrollments",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_feedback_metrics",
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert",
+    "article",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/charts",
+    "components/dashboard",
+    "components/ui",
+    "hooks"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "framer-motion",
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "pages/notificacoes",
+   "arquivos": 11,
+   "testes": 0,
+   "linhas": 1224,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 6,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useLiveAnnouncer",
+    "useNotificacoesFilters",
+    "useNotifications"
+   ],
+   "hooks_definidos": [
+    "useNotificacoesFilters"
+   ],
+   "edges": [],
+   "tabelas": [
+    "notifications",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert",
+    "group",
+    "region"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "pages/notificacoes-historico",
+   "arquivos": 6,
+   "testes": 0,
+   "linhas": 350,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useHistoryData"
+   ],
+   "hooks_definidos": [
+    "useHistoryData"
+   ],
+   "edges": [],
+   "tabelas": [
+    "notifications",
+    "profiles"
+   ],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "notifications",
+     "profiles"
+    ],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "integrations/supabase"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "lucide-react",
+    "react-router-dom",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "pages/people-analytics",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 84,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useAuth",
+    "usePeopleAnalytics"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "get_people_analytics"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "gestor"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "pages/pinned-searches",
+   "arquivos": 6,
+   "testes": 0,
+   "linhas": 447,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 3,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useDndFallbackDetection",
+    "useGlobalSearchIndex",
+    "useLiveAnnouncer",
+    "usePinnedLimit",
+    "usePinnedSearches",
+    "usePinnedSearchesSyncStatus",
+    "usePinnedUndoStack",
+    "useRecentSearches",
+    "useRemovalHistory",
+    "useSearchShortcut",
+    "useSyncToasts"
+   ],
+   "hooks_definidos": [
+    "useSearchShortcut",
+    "useSyncToasts"
+   ],
+   "edges": [],
+   "tabelas": [
+    "feedbacks",
+    "objectives",
+    "profiles",
+    "trainings",
+    "user_pinned_searches",
+    "user_preferences",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "replace_user_pinned"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "pinned:${currentUserId}"
+   ],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert",
+    "group",
+    "navigation",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/pinned",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "@dnd-kit/core",
+    "@dnd-kit/sortable",
+    "lucide-react",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "pages/ponto",
+   "arquivos": 13,
+   "testes": 0,
+   "linhas": 623,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 10,
+   "hooks_locais": [
+    "useAbsences",
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useCompensationAlertsByUser",
+    "useCurrentTime",
+    "useGeolocation",
+    "useGuardedPontoAction",
+    "useHolidays",
+    "useLiveAnnouncer",
+    "useManagerAbsences",
+    "useManagerAdjustments",
+    "useNotifications",
+    "usePerimeterConfig",
+    "usePonto",
+    "useShiftConfig",
+    "useTeamAttendance",
+    "useTimeAdjustments",
+    "useTimeConfiguration",
+    "useToast"
+   ],
+   "hooks_definidos": [
+    "useCurrentTime",
+    "useGuardedPontoAction"
+   ],
+   "edges": [
+    "ponto-insights"
+   ],
+   "tabelas": [
+    "absences",
+    "compensation_alert_log",
+    "holidays",
+    "notifications",
+    "profiles",
+    "time_adjustments",
+    "time_configurations",
+    "time_entries",
+    "user_roles",
+    "user_view_preferences"
+   ],
+   "rpcs": [
+    "get_compensation_alerts_by_user",
+    "get_my_email",
+    "notify_user",
+    "resend_compensation_alert"
+   ],
+   "buckets": [],
+   "canais_realtime": [
+    "view-prefs:${userId}:${viewKey}"
+   ],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "alert",
+    "group",
+    "navigation",
+    "progressbar",
+    "status",
+    "toolbar"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ponto",
+    "components/ui",
+    "hooks",
+    "hooks/ponto",
+    "lib",
+    "lib/ponto"
+   ],
+   "pacotes_externos": [
+    "date-fns",
+    "framer-motion",
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "pages/status",
+   "arquivos": 9,
+   "testes": 0,
+   "linhas": 397,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 5,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useLiveAnnouncer",
+    "useRealtimeMonitor"
+   ],
+   "hooks_definidos": [
+    "useRealtimeMonitor"
+   ],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "DEV",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/layout",
+    "components/ui",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
+  },
+  {
+   "modulo": "pages/treinamentos",
+   "arquivos": 12,
+   "testes": 0,
+   "linhas": 1000,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 10,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useLearningLeaderboard",
+    "useLearningPaths",
+    "useLiveAnnouncer",
+    "useNotifications",
+    "useTrainingMutations",
+    "useTrainingsList"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "learning_badges",
+    "learning_path_enrollments",
+    "learning_path_items",
+    "learning_paths",
+    "learning_points_log",
+    "notifications",
+    "profiles",
+    "training_enrollments",
+    "training_reviews",
+    "trainings",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_learning_leaderboard",
+    "get_my_email",
+    "get_trainings_metrics",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "article",
+    "group",
+    "radio",
+    "radiogroup",
+    "status"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/dashboard",
+    "components/trainings",
+    "components/ui",
+    "hooks",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom"
+   ]
+  },
+  {
+   "modulo": "pages/treinamentos-visao-geral",
+   "arquivos": 9,
+   "testes": 0,
+   "linhas": 530,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 6,
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useFireAlerts",
+    "useLiveAnnouncer",
+    "useNotifications",
+    "useTrainingMutations",
+    "useTrainingsList",
+    "useVisaoGeralData"
+   ],
+   "hooks_definidos": [
+    "useFireAlerts",
+    "useVisaoGeralData"
+   ],
+   "edges": [],
+   "tabelas": [
+    "notifications",
+    "profiles",
+    "training_enrollments",
+    "training_reviews",
+    "trainings",
+    "user_roles"
+   ],
+   "rpcs": [
+    "get_my_email",
+    "get_trainings_metrics",
+    "notify_user"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "article"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "integrations/supabase",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react",
+    "react-router-dom",
+    "sonner"
+   ]
+  },
+  {
+   "modulo": "schemas",
+   "arquivos": 1,
+   "testes": 0,
+   "linhas": 45,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": [
+    "zod"
+   ]
+  },
+  {
+   "modulo": "test",
+   "arquivos": 0,
+   "testes": 80,
+   "linhas": 0,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [],
+   "depende_de_modulos": [],
+   "pacotes_externos": []
+  }
+ ]
+}

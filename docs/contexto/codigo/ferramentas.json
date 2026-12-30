@@ -1,0 +1,682 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "stack": {
+  "linguagens": [
+   "TypeScript (657)",
+   "SQL (164)",
+   "Markdown (44)",
+   "JavaScript (17)",
+   "JSON (14)",
+   "YAML (7)",
+   "Python (5)",
+   "Shell (4)"
+  ],
+  "linguagem_principal": "TypeScript",
+  "framework": "React",
+  "backend_http": [],
+  "bundler": "Vite",
+  "roteador": "react-router",
+  "banco": "Supabase",
+  "testes": [
+   "vitest"
+  ],
+  "ui": [
+   "tailwind",
+   "radix/shadcn"
+  ],
+  "estado": [
+   "react-query"
+  ],
+  "gerenciador_pacotes": "bun",
+  "node": null,
+  "python": null,
+  "deploy": [],
+  "monorepo": null,
+  "pastas_fonte": [
+   "src"
+  ]
+ },
+ "workspaces": [],
+ "package": {
+  "nome": "vite_react_shadcn_ts",
+  "versao": "0.0.0",
+  "scripts": {
+   "build": "vite build",
+   "build:dev": "vite build --mode development",
+   "dev": "vite",
+   "format": "prettier --write \"src/**/*.{ts,tsx,css,md}\"",
+   "lint": "eslint .",
+   "prepare": "husky",
+   "preview": "vite preview",
+   "test": "vitest run",
+   "test:coverage": "vitest run --coverage"
+  },
+  "dependencias": 65,
+  "dev_dependencias": 21,
+  "principais": {
+   "@supabase/supabase-js": "^2.103.3",
+   "@tanstack/react-query": "^5.83.0",
+   "date-fns": "3.6.0",
+   "framer-motion": "^12.38.0",
+   "next-themes": "^0.3.0",
+   "react": "^18.3.1",
+   "react-day-picker": "^8.10.1",
+   "react-dom": "^18.3.1",
+   "react-hook-form": "^7.61.1",
+   "react-resizable-panels": "^2.1.9",
+   "react-router-dom": "^7.18.2",
+   "recharts": "^2.15.4",
+   "tailwindcss-animate": "^1.0.7",
+   "vitest": "^4.1.6",
+   "zod": "^3.25.76"
+  },
+  "engines": null,
+  "packageManager": null
+ },
+ "python": {
+  "dependencias": [
+   "psycopg"
+  ]
+ },
+ "configs": [
+  ".github/dependabot.yml",
+  ".husky/commit-msg",
+  ".husky/pre-push",
+  ".prettierrc",
+  "ai-context.config.json",
+  "components.json",
+  "eslint.config.js",
+  "package.json",
+  "postcss.config.js",
+  "supabase/config.toml",
+  "tailwind.config.ts",
+  "tsconfig.app.json",
+  "tsconfig.json",
+  "tsconfig.node.json",
+  "tsconfig.strict.json",
+  "vite.config.ts",
+  "vitest.config.ts"
+ ],
+ "workflows": [
+  {
+   "arquivo": ".github/workflows/a11y.yml",
+   "nome": "Accessibility Tests",
+   "gatilhos": [
+    "pull_request",
+    "push"
+   ],
+   "crons": [],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "a11y"
+   ],
+   "permissoes": [],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/ci.yml",
+   "nome": "CI",
+   "gatilhos": [
+    "pull_request",
+    "push"
+   ],
+   "crons": [],
+   "branches": [
+    "main",
+    "master"
+   ],
+   "jobs": [
+    "build"
+   ],
+   "permissoes": [],
+   "scripts_usados": [],
+   "npm_scripts": [
+    "lint",
+    "test"
+   ],
+   "secrets": [],
+   "actions": [
+    "actions/checkout",
+    "oven-sh/setup-bun"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/contexto.yml",
+   "nome": "Contexto para agentes de IA (10 min)",
+   "gatilhos": [
+    "push",
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "7-59/10 * * * *"
+   ],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "gate",
+    "codigo",
+    "banco",
+    "regras",
+    "publicar"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/ai-context/gerar.mjs",
+    "scripts/regras_negocio/generate.py",
+    "scripts/regras_negocio/indice.py",
+    "scripts/supabase_snapshot/snapshot.py"
+   ],
+   "npm_scripts": [],
+   "secrets": [
+    "SUPABASE_DB_URL"
+   ],
+   "actions": [
+    "actions/cache",
+    "actions/checkout",
+    "actions/download-artifact",
+    "actions/setup-node",
+    "actions/upload-artifact"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/regressions.yml",
+   "nome": "Route + Smoke Regressions",
+   "gatilhos": [
+    "pull_request",
+    "push",
+    "workflow_dispatch"
+   ],
+   "crons": [],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "route-smoke-regressions"
+   ],
+   "permissoes": [],
+   "scripts_usados": [
+    "scripts/protected-routes-report.mjs",
+    "scripts/stderr-warnings-report.mjs"
+   ],
+   "npm_scripts": [],
+   "secrets": [],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node",
+    "actions/upload-artifact"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/types-sync.yml",
+   "nome": "types-sync",
+   "gatilhos": [
+    "pull_request",
+    "push",
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "49 5 * * 1"
+   ],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "drift",
+    "banco"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/ci/types-drift.mjs",
+    "scripts/regras_negocio/generate.py"
+   ],
+   "npm_scripts": [],
+   "secrets": [
+    "SUPABASE_DB_URL"
+   ],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node"
+   ]
+  }
+ ],
+ "hooks_git": [
+  {
+   "arquivo": ".husky/commit-msg",
+   "comandos": [
+    "node scripts/ci/commit-msg-lint.mjs \"$1\""
+   ]
+  },
+  {
+   "arquivo": ".husky/pre-push",
+   "comandos": [
+    "set -e",
+    "node scripts/ci/check-claude-md-integrity.mjs"
+   ]
+  }
+ ],
+ "docs_raiz": [
+  {
+   "arquivo": "AGENTS.md",
+   "titulo": "AGENTS.md — People Hub V2 (RH360)",
+   "linhas": 133
+  },
+  {
+   "arquivo": "CHANGELOG.md",
+   "titulo": "Changelog",
+   "linhas": 70
+  },
+  {
+   "arquivo": "CLAUDE.md",
+   "titulo": null,
+   "linhas": 2
+  },
+  {
+   "arquivo": "ESTADO_ATUAL.md",
+   "titulo": "ESTADO ATUAL — RH360",
+   "linhas": 468
+  },
+  {
+   "arquivo": "README.md",
+   "titulo": "RH360 — Ecossistema de Gestão de Pessoas",
+   "linhas": 172
+  },
+  {
+   "arquivo": "docs/a11y-assertive-announces.md",
+   "titulo": "Padrão de announces assertivos em mutações (RH)",
+   "linhas": 159
+  },
+  {
+   "arquivo": "docs/architecture.md",
+   "titulo": "Arquitetura do Sistema RH360",
+   "linhas": 65
+  },
+  {
+   "arquivo": "docs/onboarding.md",
+   "titulo": "Guia de Onboarding para Desenvolvedores",
+   "linhas": 34
+  },
+  {
+   "arquivo": "docs/qa-cmdk-sync-two-tabs.md",
+   "titulo": "Guia de teste manual — Indicador de sincronização do Cmd+K em duas abas",
+   "linhas": 147
+  },
+  {
+   "arquivo": "docs/repro-radar-axes.md",
+   "titulo": "Repro — Recharts Radar invariant (`angleAxisId` / `radiusAxisId`)",
+   "linhas": 60
+  },
+  {
+   "arquivo": "docs/rpcs.md",
+   "titulo": "Dicionário de Funções SQL (RPCs)",
+   "linhas": 21
+  },
+  {
+   "arquivo": "docs/runbook-restore.md",
+   "titulo": "Runbook: Recuperação de Dados (Restore)",
+   "linhas": 28
+  },
+  {
+   "arquivo": "docs/slo.md",
+   "titulo": "SLO (Service Level Objectives) — RH360",
+   "linhas": 33
+  }
+ ],
+ "docs_em_subpastas": [
+  {
+   "pasta": "docs/estado",
+   "arquivos_md": 12
+  },
+  {
+   "pasta": "docs/agentes",
+   "arquivos_md": 7
+  },
+  {
+   "pasta": "docs/adr",
+   "arquivos_md": 3
+  },
+  {
+   "pasta": "docs/contexto",
+   "arquivos_md": 2
+  }
+ ],
+ "changelog_topo": "[Unreleased]",
+ "env": {
+  "declaradas_no_env_example": [],
+  "usadas_no_front": [
+   "DEV",
+   "TZ",
+   "VITE_SUPABASE_PUBLISHABLE_KEY",
+   "VITE_SUPABASE_URL"
+  ],
+  "usadas_nas_edges": [
+   "CRON_SECRET",
+   "LOVABLE_API_KEY",
+   "RESEND_API_KEY",
+   "SUPABASE_ANON_KEY",
+   "SUPABASE_DB_URL",
+   "SUPABASE_SERVICE_ROLE_KEY",
+   "SUPABASE_URL",
+   "TRAINING_SECONDARY_OFFSETS",
+   "VITE_SUPABASE_URL"
+  ],
+  "usadas_no_python": [
+   "AI_CONTEXT_INDEX",
+   "AI_CONTEXT_MODEL",
+   "AI_CONTEXT_PROFILE",
+   "AI_CONTEXT_SCHEMA_SNAPSHOT",
+   "ANTHROPIC_API_KEY",
+   "CODE_SCAN_DIRS",
+   "GEN_TYPES",
+   "PGDUMP",
+   "PGDUMP_SCHEMAS",
+   "REPO_ROOT",
+   "SNAPSHOT_DIR",
+   "SNAPSHOT_EXCLUDE_SCHEMAS",
+   "SNAPSHOT_INCLUDE_SCHEMAS",
+   "SUPABASE_ACCESS_TOKEN",
+   "SUPABASE_DB_URL",
+   "SUPABASE_PROJECT_REF",
+   "SUPABASE_SNAPSHOT_PUBLICACAO"
+  ],
+  "usadas_mas_nao_declaradas": [
+   "DEV",
+   "TZ",
+   "VITE_SUPABASE_PUBLISHABLE_KEY",
+   "VITE_SUPABASE_URL"
+  ],
+  "secrets_em_workflows": [
+   "SUPABASE_DB_URL"
+  ]
+ },
+ "deploy": {
+  "alvos": [],
+  "dockerfiles": [],
+  "compose": [],
+  "vercel": null
+ },
+ "integracoes": {
+  "sdks": [
+   {
+    "pacote": "@tanstack/react-query",
+    "servico": "react-query",
+    "versao": "^5.83.0"
+   },
+   {
+    "pacote": "@supabase/supabase-js",
+    "servico": "Supabase",
+    "versao": "^2.103.3"
+   },
+   {
+    "pacote": "zod",
+    "servico": "zod",
+    "versao": "^3.25.76"
+   }
+  ],
+  "hosts_externos": [
+   {
+    "host": "ai.gateway.lovable.dev",
+    "arquivos": 2
+   },
+   {
+    "host": "api.resend.com",
+    "arquivos": 2
+   },
+   {
+    "host": "multiplique-se.com",
+    "arquivos": 2
+   },
+   {
+    "host": "x.supabase.co",
+    "arquivos": 2
+   },
+   {
+    "host": "api.x.com",
+    "arquivos": 1
+   }
+  ],
+  "env_de_integracao": [
+   "CRON_SECRET",
+   "LOVABLE_API_KEY",
+   "RESEND_API_KEY"
+  ],
+  "webhooks_recebidos": [
+   "migrate-helper"
+  ],
+  "realtime": [
+   "pinned:${currentUserId}",
+   "view-prefs:${userId}:${viewKey}"
+  ]
+ },
+ "permissoes": {
+  "papeis_no_codigo": [
+   {
+    "papel": "admin",
+    "ocorrencias": 43
+   },
+   {
+    "papel": "alert",
+    "ocorrencias": 20
+   },
+   {
+    "papel": "status",
+    "ocorrencias": 19
+   },
+   {
+    "papel": "gestor",
+    "ocorrencias": 10
+   },
+   {
+    "papel": "group",
+    "ocorrencias": 10
+   },
+   {
+    "papel": "img",
+    "ocorrencias": 5
+   },
+   {
+    "papel": "article",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "button",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "region",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "user",
+    "ocorrencias": 3
+   },
+   {
+    "papel": "colaborador",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "columnheader",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "combobox",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "dialog",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "gridcell",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "list",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "navigation",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "row",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "rowheader",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "system",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "textbox",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "Papel",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "agent",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "grid",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "link",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "main",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "menuitemradio",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "presentation",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "progressbar",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "radio",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "radiogroup",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "search",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "searchbox",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "separator",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "sup",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "toolbar",
+    "ocorrencias": 1
+   }
+  ],
+  "enums_de_papel": [
+   {
+    "enum": "app_role",
+    "valores": [
+     "admin",
+     "gestor",
+     "colaborador"
+    ]
+   }
+  ],
+  "rpcs_de_autorizacao": [],
+  "guards": [
+   "src/components/auth/ProtectedRoute.tsx"
+  ],
+  "rotas_protegidas": 32,
+  "rotas_publicas": [
+   "/*",
+   "/reset-password"
+  ],
+  "menu_com_papeis": [],
+  "tabelas_sem_rls": [
+   "employee_addresses",
+   "employee_dependents",
+   "employee_documents",
+   "employee_education",
+   "employee_emergency_contacts",
+   "employee_languages",
+   "employee_skills",
+   "employee_work_experience"
+  ]
+ },
+ "feature_flags": {
+  "total": 3,
+  "flags": [
+   {
+    "flag": "FEATURE_X",
+    "arquivos": 1
+   },
+   {
+    "flag": "nova-tela",
+    "arquivos": 1
+   },
+   {
+    "flag": "novo-inbox",
+    "arquivos": 1
+   }
+  ],
+  "tabelas_de_flag": [
+   "feature_flags",
+   "security_alert_settings"
+  ]
+ },
+ "providers": {
+  "entrada": "src/main.tsx",
+  "providers": [
+   "AppRouter",
+   "AuthProvider",
+   "ErrorBoundary",
+   "I18nProvider",
+   "QueryClientProvider",
+   "ThemeProvider",
+   "TooltipProvider"
+  ]
+ },
+ "i18n": {
+  "arquivos": 0,
+  "idiomas": [],
+  "lib": []
+ }
+}

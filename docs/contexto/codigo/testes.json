@@ -1,0 +1,1610 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "frameworks": [
+  "vitest"
+ ],
+ "total": 138,
+ "por_tipo": {
+  "contrato": 1,
+  "pytest": 2,
+  "unit": 135
+ },
+ "onde_ficam": [
+  {
+   "padrao": "co-localizado (*.test)",
+   "arquivos": 79
+  },
+  {
+   "padrao": "co-localizado (__tests__)",
+   "arquivos": 41
+  },
+  {
+   "padrao": "outro",
+   "arquivos": 18
+  }
+ ],
+ "arquivos": [
+  {
+   "arquivo": "scripts/ai-context/gerar.unit.mjs",
+   "tipo": "unit",
+   "linhas": 361,
+   "testa": [
+    "src/components/auth/ProtectedRoute.tsx"
+   ],
+   "casos": 18
+  },
+  {
+   "arquivo": "scripts/ci/agents-md-integrity.unit.mjs",
+   "tipo": "unit",
+   "linhas": 72,
+   "testa": [],
+   "casos": 5
+  },
+  {
+   "arquivo": "scripts/ci/ai-context-generator.unit.mjs",
+   "tipo": "unit",
+   "linhas": 3,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "scripts/ci/commit-msg-lint.unit.mjs",
+   "tipo": "unit",
+   "linhas": 58,
+   "testa": [
+    "scripts/ci/commit-msg-lint.mjs"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "scripts/ci/contexto-indice.unit.mjs",
+   "tipo": "unit",
+   "linhas": 135,
+   "testa": [],
+   "casos": 18
+  },
+  {
+   "arquivo": "scripts/ci/regras-negocio.unit.mjs",
+   "tipo": "unit",
+   "linhas": 288,
+   "testa": [],
+   "casos": 5
+  },
+  {
+   "arquivo": "scripts/ci/supabase-snapshot.unit.mjs",
+   "tipo": "unit",
+   "linhas": 19,
+   "testa": [],
+   "casos": 1
+  },
+  {
+   "arquivo": "scripts/ci/types-drift.unit.mjs",
+   "tipo": "unit",
+   "linhas": 177,
+   "testa": [
+    "scripts/ci/types-drift.mjs"
+   ],
+   "casos": 16
+  },
+  {
+   "arquivo": "scripts/regras_negocio/test_generate.py",
+   "tipo": "pytest",
+   "linhas": 164,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/test_snapshot.py",
+   "tipo": "pytest",
+   "linhas": 878,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx",
+   "tipo": "unit",
+   "linhas": 144,
+   "testa": [
+    "src/components/layout/GlobalSearch.tsx",
+    "src/hooks/useGlobalSearchIndex.ts",
+    "src/hooks/useRecentSearches.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/layout/__tests__/GlobalSearch.keyboard-reorder.test.tsx",
+   "tipo": "unit",
+   "linhas": 156,
+   "testa": [
+    "src/components/layout/GlobalSearch.tsx",
+    "src/hooks/useRecentSearches.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/components/layout/__tests__/GlobalSearch.test.tsx",
+   "tipo": "unit",
+   "linhas": 224,
+   "testa": [
+    "src/components/layout/GlobalSearch.tsx",
+    "src/hooks/usePinnedSearches.ts",
+    "src/hooks/useRecentSearches.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/components/layout/__tests__/header-tooltips.test.ts",
+   "tipo": "unit",
+   "linhas": 102,
+   "testa": [
+    "src/components/layout/header-tooltips.ts"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "src/components/layout/__tests__/KeyboardShortcutsDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 65,
+   "testa": [
+    "src/components/layout/KeyboardShortcutsDialog.tsx"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/components/layout/AppSidebar.test.tsx",
+   "tipo": "unit",
+   "linhas": 23,
+   "testa": [
+    "src/components/layout/AppSidebar.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/layout/global-search/__tests__/buildPinnableMap.test.ts",
+   "tipo": "unit",
+   "linhas": 267,
+   "testa": [
+    "src/components/layout/global-search/buildPinnableMap.ts",
+    "src/hooks/useGlobalSearchIndex.ts",
+    "src/hooks/useRecentSearches.ts"
+   ],
+   "casos": 13
+  },
+  {
+   "arquivo": "src/components/layout/global-search/__tests__/PinToggleButton.refocus.test.tsx",
+   "tipo": "unit",
+   "linhas": 71,
+   "testa": [
+    "src/components/layout/global-search/PinToggleButton.tsx",
+    "src/components/layout/global-search/types.ts",
+    "src/components/ui/command.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/components/layout/global-search/__tests__/ResultsSection.pinned-indicator.test.tsx",
+   "tipo": "unit",
+   "linhas": 70,
+   "testa": [
+    "src/components/layout/global-search/ResultsSection.tsx",
+    "src/components/ui/command.tsx",
+    "src/hooks/useGlobalSearchIndex.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/components/pinned/__tests__/PinEmployeeButton.test.tsx",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "src/components/pinned/PinEmployeeButton.tsx",
+    "src/components/ui/tooltip.tsx"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts",
+   "tipo": "unit",
+   "linhas": 41,
+   "testa": [
+    "src/components/pinned/pinnedReorderAnnounce.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useAuth.test.tsx",
+   "tipo": "unit",
+   "linhas": 32,
+   "testa": [
+    "src/hooks/useAuth.tsx"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useCleanupRunLog.test.ts",
+   "tipo": "unit",
+   "linhas": 81,
+   "testa": [
+    "src/hooks/useCleanupRunLog.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useCompensationAlertsByUser.test.ts",
+   "tipo": "unit",
+   "linhas": 90,
+   "testa": [
+    "src/hooks/useCompensationAlertsByUser.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts",
+   "tipo": "unit",
+   "linhas": 95,
+   "testa": [
+    "src/hooks/useNotifications.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useNotifications.cooldown.test.ts",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "src/hooks/useNotifications.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts",
+   "tipo": "unit",
+   "linhas": 119,
+   "testa": [
+    "src/hooks/useNotifications.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useRealtimeInstabilityToast.test.tsx",
+   "tipo": "unit",
+   "linhas": 180,
+   "testa": [
+    "src/hooks/useRealtimeInstabilityToast.ts",
+    "src/lib/realtime.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useSecurityAuditByActor.test.ts",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "src/hooks/useSecurityAuditByActor.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/ponto/__tests__/deriveStatusFromEntries.test.ts",
+   "tipo": "unit",
+   "linhas": 121,
+   "testa": [
+    "src/hooks/ponto/usePonto.ts"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "src/lib/__tests__/auditDiff.test.ts",
+   "tipo": "unit",
+   "linhas": 86,
+   "testa": [
+    "src/lib/auditDiff.ts"
+   ],
+   "casos": 14
+  },
+  {
+   "arquivo": "src/lib/__tests__/csv.test.ts",
+   "tipo": "unit",
+   "linhas": 61,
+   "testa": [
+    "src/lib/csv.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/lib/__tests__/dates-db-bridge.test.ts",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [
+    "src/lib/dates.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/lib/__tests__/dates-roundtrip-day22.test.ts",
+   "tipo": "unit",
+   "linhas": 91,
+   "testa": [
+    "src/lib/dates.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/lib/__tests__/dates.test.ts",
+   "tipo": "unit",
+   "linhas": 477,
+   "testa": [
+    "src/lib/dates.ts"
+   ],
+   "casos": 54
+  },
+  {
+   "arquivo": "src/lib/__tests__/logger.test.ts",
+   "tipo": "unit",
+   "linhas": 82,
+   "testa": [
+    "src/lib/logger.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/lib/__tests__/reportQuery.test.ts",
+   "tipo": "unit",
+   "linhas": 101,
+   "testa": [
+    "src/lib/reportQuery.ts"
+   ],
+   "casos": 18
+  },
+  {
+   "arquivo": "src/lib/__tests__/rpc.test.ts",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/lib/rpc.ts"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "src/lib/__tests__/storage-keys.compat.test.ts",
+   "tipo": "unit",
+   "linhas": 75,
+   "testa": [
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/lib/__tests__/surveyDates.test.ts",
+   "tipo": "unit",
+   "linhas": 78,
+   "testa": [
+    "src/lib/dates.ts",
+    "src/lib/surveyDates.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+   "tipo": "unit",
+   "linhas": 248,
+   "testa": [
+    "src/lib/dates.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/lib/evaluation/stateMachine.test.ts",
+   "tipo": "unit",
+   "linhas": 27,
+   "testa": [
+    "src/lib/evaluation/stateMachine.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/lib/okr.test.ts",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/lib/okr.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/buildPontoInsert.test.ts",
+   "tipo": "unit",
+   "linhas": 138,
+   "testa": [
+    "src/lib/ponto/buildPontoInsert.ts"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/cltCompliance.test.ts",
+   "tipo": "unit",
+   "linhas": 108,
+   "testa": [
+    "src/hooks/ponto/usePonto.ts",
+    "src/lib/ponto/cltCompliance.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/compensation.test.ts",
+   "tipo": "unit",
+   "linhas": 86,
+   "testa": [
+    "src/lib/ponto/compensation.ts",
+    "src/lib/ponto/hoursBank.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/hoursBank.test.ts",
+   "tipo": "unit",
+   "linhas": 105,
+   "testa": [
+    "src/lib/ponto/hoursBank.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/perimeter.test.ts",
+   "tipo": "unit",
+   "linhas": 91,
+   "testa": [
+    "src/lib/ponto/perimeter.ts"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/pontoGuard.test.ts",
+   "tipo": "unit",
+   "linhas": 94,
+   "testa": [
+    "src/lib/ponto/pontoGuard.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/teamAttendance.test.ts",
+   "tipo": "unit",
+   "linhas": 183,
+   "testa": [
+    "src/lib/ponto/teamAttendance.ts"
+   ],
+   "casos": 11
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/workedMinutes.test.ts",
+   "tipo": "unit",
+   "linhas": 121,
+   "testa": [
+    "src/lib/ponto/workedMinutes.ts"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "src/lib/resilience.test.ts",
+   "tipo": "unit",
+   "linhas": 26,
+   "testa": [
+    "src/lib/resilience.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/pages/__tests__/AdminIntegracoes.test.tsx",
+   "tipo": "unit",
+   "linhas": 31,
+   "testa": [
+    "src/pages/AdminIntegracoes.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/pages/__tests__/AusenciasWorkflow.test.tsx",
+   "tipo": "unit",
+   "linhas": 20,
+   "testa": [
+    "src/pages/AusenciasWorkflow.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/pages/__tests__/Organizacao.test.tsx",
+   "tipo": "unit",
+   "linhas": 16,
+   "testa": [
+    "src/pages/Organizacao.tsx"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/a11y/live-announcer.test.tsx",
+   "tipo": "unit",
+   "linhas": 77,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useAnnounce.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/test/a11y/pages.test.tsx",
+   "tipo": "unit",
+   "linhas": 50,
+   "testa": [
+    "src/pages/Avaliacao.tsx",
+    "src/pages/Clima.tsx",
+    "src/pages/Dashboard.tsx",
+    "src/pages/Feedback.tsx",
+    "src/pages/Metas.tsx",
+    "src/pages/OneOnOne.tsx",
+    "src/pages/PDI.tsx",
+    "src/pages/Treinamentos.tsx"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/mocks/auth.tsx",
+   "tipo": "unit",
+   "linhas": 41,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/mocks/supabase.ts",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/regressions/a11y-aria-roles.test.tsx",
+   "tipo": "unit",
+   "linhas": 48,
+   "testa": [
+    "src/components/oneonone/AgendaWeekGrid.tsx",
+    "src/components/ui/skeletons.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/analyze-hot-tables-card.test.tsx",
+   "tipo": "unit",
+   "linhas": 102,
+   "testa": [
+    "src/components/audit/AnalyzeHotTablesCard.tsx"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/announce-noop-without-provider.test.tsx",
+   "tipo": "unit",
+   "linhas": 94,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useAnnounce.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/announce-success-delay-param.test.tsx",
+   "tipo": "unit",
+   "linhas": 49,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useAnnounce.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/architecture-guards.test.ts",
+   "tipo": "unit",
+   "linhas": 99,
+   "testa": [],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/test/regressions/audit-log-reload-and-reset.test.tsx",
+   "tipo": "unit",
+   "linhas": 93,
+   "testa": [
+    "src/components/audit/AuditLogTab.tsx",
+    "src/hooks/useAuth.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/clima-comments-no-pii.test.tsx",
+   "tipo": "unit",
+   "linhas": 149,
+   "testa": [
+    "src/components/clima/CommentsTab.tsx",
+    "src/hooks/useClimate.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/test/regressions/clima-no-ref-warning.test.tsx",
+   "tipo": "unit",
+   "linhas": 106,
+   "testa": [
+    "src/pages/Clima.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/clima-survey-dates.test.tsx",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/components/clima/SurveyForm.tsx",
+    "src/lib/dates.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/cron-failure-notifications.test.ts",
+   "tipo": "unit",
+   "linhas": 178,
+   "testa": [],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
+   "tipo": "unit",
+   "linhas": 249,
+   "testa": [
+    "src/components/dashboard/PinnedShortcuts.tsx",
+    "src/components/layout/global-search/PinnedSection.tsx",
+    "src/components/layout/global-search/index.ts",
+    "src/components/ui/command.tsx",
+    "src/hooks/usePinnedSearches.ts",
+    "src/hooks/useRecentSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx",
+   "tipo": "unit",
+   "linhas": 226,
+   "testa": [
+    "src/components/dashboard/PinnedShortcuts.tsx",
+    "src/components/layout/global-search/PinnedSection.tsx",
+    "src/components/layout/global-search/index.ts",
+    "src/components/ui/command.tsx",
+    "src/hooks/usePinnedSearches.ts",
+    "src/hooks/useRecentSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
+   "tipo": "unit",
+   "linhas": 176,
+   "testa": [
+    "src/components/dashboard/PinnedShortcuts.tsx",
+    "src/hooks/useDndFallbackDetection.ts",
+    "src/hooks/usePinnedSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "src/components/dashboard/PinnedShortcuts.tsx",
+    "src/hooks/usePinnedSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx",
+   "tipo": "unit",
+   "linhas": 137,
+   "testa": [
+    "src/components/dashboard/PinnedShortcuts.tsx",
+    "src/hooks/usePinnedSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/test/regressions/dashboard-pinned-order-sync.test.tsx",
+   "tipo": "unit",
+   "linhas": 138,
+   "testa": [
+    "src/components/dashboard/PinnedShortcuts.tsx",
+    "src/hooks/usePinnedSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/dashboard-radar-axes.test.tsx",
+   "tipo": "unit",
+   "linhas": 137,
+   "testa": [
+    "src/pages/Dashboard.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/dates-timezone-shift.test.ts",
+   "tipo": "unit",
+   "linhas": 113,
+   "testa": [
+    "src/lib/dates.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/test/regressions/db-storage-card.test.tsx",
+   "tipo": "unit",
+   "linhas": 83,
+   "testa": [
+    "src/components/audit/DbStorageCard.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/e2e-high-contrast-shortcut.test.tsx",
+   "tipo": "unit",
+   "linhas": 195,
+   "testa": [
+    "src/pages/Clima.tsx",
+    "src/pages/Dashboard.tsx",
+    "src/pages/PDI.tsx"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/test/regressions/e2e-session-switch-notifications.test.tsx",
+   "tipo": "unit",
+   "linhas": 240,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useNotifications.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/hardening-bypass-mocks.test.tsx",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [
+    "src/hooks/useCareerProgress.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/test/regressions/hardening-lote3-contracts.test.ts",
+   "tipo": "contrato",
+   "linhas": 57,
+   "testa": [],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/test/regressions/header-tooltips.test.tsx",
+   "tipo": "unit",
+   "linhas": 144,
+   "testa": [
+    "src/components/layout/AppHeader.tsx",
+    "src/components/layout/KeyboardShortcutsDialog.tsx",
+    "src/components/notifications/NotificationsBell.tsx"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/test/regressions/high-contrast-bootstrap.test.tsx",
+   "tipo": "unit",
+   "linhas": 119,
+   "testa": [
+    "src/hooks/useTheme.tsx"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/test/regressions/high-contrast-input-focus-block.test.tsx",
+   "tipo": "unit",
+   "linhas": 132,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useHighContrastShortcut.ts",
+    "src/hooks/useTheme.tsx"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/test/regressions/high-contrast-shortcut-restrictions.test.tsx",
+   "tipo": "unit",
+   "linhas": 214,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useHighContrastShortcut.ts",
+    "src/hooks/useTheme.tsx"
+   ],
+   "casos": 9
+  },
+  {
+   "arquivo": "src/test/regressions/high-contrast-toggle.test.tsx",
+   "tipo": "unit",
+   "linhas": 65,
+   "testa": [
+    "src/pages/Configuracoes.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/job-history-view.test.tsx",
+   "tipo": "unit",
+   "linhas": 133,
+   "testa": [
+    "src/components/audit/JobHistoryView.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/mutations-announce.test.tsx",
+   "tipo": "unit",
+   "linhas": 236,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useObjectiveMutations.ts",
+    "src/hooks/useOneOnOneMutations.ts",
+    "src/hooks/usePDIMutations.ts",
+    "src/hooks/useTrainings.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/test/regressions/no-raw-date-parsing.test.ts",
+   "tipo": "unit",
+   "linhas": 137,
+   "testa": [],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-corrupted-storage.test.tsx",
+   "tipo": "unit",
+   "linhas": 124,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx",
+   "tipo": "unit",
+   "linhas": 159,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx",
+    "src/pages/notificacoes/filters.ts"
+   ],
+   "casos": 15
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-custom-range-persistence.test.tsx",
+   "tipo": "unit",
+   "linhas": 147,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-custom-range-time-bounds.test.ts",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "src/hooks/useNotifications.ts",
+    "src/pages/notificacoes/filters.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-custom-range-url-sync.test.tsx",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-default-filters-not-in-url.test.tsx",
+   "tipo": "unit",
+   "linhas": 101,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-invalid-url-params.test.tsx",
+   "tipo": "unit",
+   "linhas": 127,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-search-and-unread-combined.test.tsx",
+   "tipo": "unit",
+   "linhas": 138,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useNotifications.ts",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-search-and-unread-persisted.test.tsx",
+   "tipo": "unit",
+   "linhas": 138,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/notificacoes-url-precedence.test.tsx",
+   "tipo": "unit",
+   "linhas": 80,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/notifications-announce.test.tsx",
+   "tipo": "unit",
+   "linhas": 92,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/notifications/NotificationsBell.tsx",
+    "src/components/ui/tooltip.tsx"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/notifications-bell-unread-and-announce.test.tsx",
+   "tipo": "unit",
+   "linhas": 194,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/notifications/NotificationsBell.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/lib/logger.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/notifications-channel.test.tsx",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [
+    "src/components/notifications/NotificationsBell.tsx",
+    "src/pages/Notificacoes.tsx"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/notifications-insert-aria-live.test.tsx",
+   "tipo": "unit",
+   "linhas": 148,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useNotifications.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/pdi-announce-delay.test.tsx",
+   "tipo": "unit",
+   "linhas": 46,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useAnnounce.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/pdi-list-realtime.test.tsx",
+   "tipo": "unit",
+   "linhas": 105,
+   "testa": [
+    "src/hooks/usePDIList.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/pdi-mutations-error-announce.test.tsx",
+   "tipo": "unit",
+   "linhas": 159,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/usePDIMutations.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/pdi-update-plan-status-announce.test.tsx",
+   "tipo": "unit",
+   "linhas": 131,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/pdi.types.ts",
+    "src/hooks/usePDIMutations.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/pinned-cross-device-sync.test.ts",
+   "tipo": "unit",
+   "linhas": 201,
+   "testa": [
+    "src/hooks/pinned/serverSync.ts",
+    "src/hooks/usePinnedSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/pinned-cross-tab-storage-sync.test.ts",
+   "tipo": "unit",
+   "linhas": 158,
+   "testa": [
+    "src/hooks/usePinnedSearches.ts",
+    "src/hooks/useRecentSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "src/test/regressions/pinned-dnd-fallback.test.tsx",
+   "tipo": "unit",
+   "linhas": 154,
+   "testa": [
+    "src/hooks/useDndFallbackDetection.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/test/regressions/pinned-limit-keyboard-announce.test.tsx",
+   "tipo": "unit",
+   "linhas": 40,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useAnnounce.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/pinned-pagehide-flush.test.ts",
+   "tipo": "unit",
+   "linhas": 273,
+   "testa": [
+    "src/hooks/pinned/serverSync.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/test/regressions/pinned-reorder-persistence.test.tsx",
+   "tipo": "unit",
+   "linhas": 136,
+   "testa": [
+    "src/hooks/usePinnedSearches.ts",
+    "src/hooks/useRecentSearches.ts",
+    "src/lib/storage-keys.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/pinned-storage-compat.test.ts",
+   "tipo": "unit",
+   "linhas": 135,
+   "testa": [
+    "src/hooks/usePinnedSearches.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/test/regressions/pinned-undo.test.tsx",
+   "tipo": "unit",
+   "linhas": 225,
+   "testa": [
+    "src/hooks/usePinnedSearches.ts",
+    "src/hooks/usePinnedUndoStack.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/test/regressions/radar-axes.test.tsx",
+   "tipo": "unit",
+   "linhas": 77,
+   "testa": [
+    "src/components/charts/PerformanceRadarChart.tsx",
+    "src/pages/Avaliacao.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/realtime-channel-status.test.ts",
+   "tipo": "unit",
+   "linhas": 167,
+   "testa": [
+    "src/integrations/supabase/client.ts",
+    "src/lib/logger.ts",
+    "src/lib/realtime.ts"
+   ],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/test/regressions/realtime-reconnect.test.ts",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/integrations/supabase/client.ts",
+    "src/lib/realtime.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/realtime-subscribed-logs.test.ts",
+   "tipo": "unit",
+   "linhas": 137,
+   "testa": [
+    "src/integrations/supabase/client.ts",
+    "src/lib/logger.ts",
+    "src/lib/realtime.ts"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/realtime-suppressed-warns.test.ts",
+   "tipo": "unit",
+   "linhas": 192,
+   "testa": [
+    "src/integrations/supabase/client.ts",
+    "src/lib/logger.ts",
+    "src/lib/realtime.ts"
+   ],
+   "casos": 6
+  },
+  {
+   "arquivo": "src/test/regressions/routes-navigation.test.tsx",
+   "tipo": "unit",
+   "linhas": 142,
+   "testa": [
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useTheme.tsx",
+    "src/pages/Avaliacao.tsx",
+    "src/pages/Clima.tsx",
+    "src/pages/Configuracoes.tsx",
+    "src/pages/Dashboard.tsx",
+    "src/pages/Feedback.tsx",
+    "src/pages/Metas.tsx",
+    "src/pages/Notificacoes.tsx",
+    "src/pages/OneOnOne.tsx",
+    "src/pages/PDI.tsx",
+    "src/pages/Treinamentos.tsx"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/routes-smoke.test.tsx",
+   "tipo": "unit",
+   "linhas": 444,
+   "testa": [
+    "src/pages/Agenda.tsx",
+    "src/pages/AjudaRealtime.tsx",
+    "src/pages/Avaliacao.tsx",
+    "src/pages/Clima.tsx",
+    "src/pages/Configuracoes.tsx",
+    "src/pages/Dashboard.tsx",
+    "src/pages/DemoFeedbackAnnounce.tsx",
+    "src/pages/Feedback.tsx",
+    "src/pages/Metas.tsx",
+    "src/pages/Notificacoes.tsx",
+    "src/pages/NotificacoesHistorico.tsx",
+    "src/pages/OneOnOne.tsx",
+    "src/pages/PDI.tsx",
+    "src/pages/PDIEmployee.tsx",
+    "src/pages/PinnedSearches.tsx",
+    "src/pages/PlanoCarreira.tsx",
+    "src/pages/Ponto.tsx",
+    "src/pages/RelatorioDesenvolvimento.tsx",
+    "src/pages/Status.tsx",
+    "src/pages/Treinamentos.tsx",
+    "src/pages/TreinamentosVisaoGeral.tsx"
+   ],
+   "casos": 10
+  },
+  {
+   "arquivo": "src/test/regressions/routes-splat-relative.test.tsx",
+   "tipo": "unit",
+   "linhas": 238,
+   "testa": [],
+   "casos": 8
+  },
+  {
+   "arquivo": "src/test/regressions/slow-queries-card.test.tsx",
+   "tipo": "unit",
+   "linhas": 87,
+   "testa": [
+    "src/components/audit/SlowQueriesCard.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/test/regressions/training-announce-delay.test.tsx",
+   "tipo": "unit",
+   "linhas": 48,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/hooks/useAnnounce.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/regressions/training-due-date-no-shift.test.tsx",
+   "tipo": "unit",
+   "linhas": 121,
+   "testa": [
+    "src/components/trainings/TrainingCard.tsx",
+    "src/hooks/useTrainings.ts"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/test/rls/feature_flags.test.ts",
+   "tipo": "unit",
+   "linhas": 22,
+   "testa": [
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/test/setup.ts",
+   "tipo": "unit",
+   "linhas": 78,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/utils/authSessionSwitch.tsx",
+   "tipo": "unit",
+   "linhas": 123,
+   "testa": [
+    "src/components/a11y/LiveAnnouncer.tsx"
+   ],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/utils/renderWithProviders.tsx",
+   "tipo": "unit",
+   "linhas": 34,
+   "testa": [
+    "src/components/ui/tooltip.tsx",
+    "src/hooks/useAuth.tsx",
+    "src/hooks/useTheme.tsx"
+   ],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/utils/renderWithTestRouter.tsx",
+   "tipo": "unit",
+   "linhas": 28,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/utils/routerFutureFlags.ts",
+   "tipo": "unit",
+   "linhas": 7,
+   "testa": [
+    "src/lib/routerFutureFlags.ts"
+   ],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/utils/testRouter.tsx",
+   "tipo": "unit",
+   "linhas": 34,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "supabase/functions/notify-sensitive-action-bursts/index.test.ts",
+   "tipo": "unit",
+   "linhas": 439,
+   "testa": [],
+   "casos": 15
+  },
+  {
+   "arquivo": "supabase/functions/notify-training-deadlines/_probe.test.ts",
+   "tipo": "unit",
+   "linhas": 13,
+   "testa": [],
+   "casos": 1
+  },
+  {
+   "arquivo": "supabase/functions/notify-training-deadlines/index.test.ts",
+   "tipo": "unit",
+   "linhas": 166,
+   "testa": [],
+   "casos": 1
+  }
+ ],
+ "sql": [],
+ "cobertura_por_arquivo": {
+  "scripts/ci/commit-msg-lint.mjs": 1,
+  "scripts/ci/types-drift.mjs": 1,
+  "src/components/a11y/LiveAnnouncer.tsx": 26,
+  "src/components/audit/AnalyzeHotTablesCard.tsx": 1,
+  "src/components/audit/AuditLogTab.tsx": 1,
+  "src/components/audit/DbStorageCard.tsx": 1,
+  "src/components/audit/JobHistoryView.tsx": 1,
+  "src/components/audit/SlowQueriesCard.tsx": 1,
+  "src/components/auth/ProtectedRoute.tsx": 1,
+  "src/components/charts/PerformanceRadarChart.tsx": 1,
+  "src/components/clima/CommentsTab.tsx": 1,
+  "src/components/clima/SurveyForm.tsx": 1,
+  "src/components/dashboard/PinnedShortcuts.tsx": 6,
+  "src/components/layout/AppHeader.tsx": 1,
+  "src/components/layout/AppSidebar.tsx": 1,
+  "src/components/layout/GlobalSearch.tsx": 3,
+  "src/components/layout/KeyboardShortcutsDialog.tsx": 2,
+  "src/components/layout/global-search/PinToggleButton.tsx": 1,
+  "src/components/layout/global-search/PinnedSection.tsx": 2,
+  "src/components/layout/global-search/ResultsSection.tsx": 1,
+  "src/components/layout/global-search/buildPinnableMap.ts": 1,
+  "src/components/layout/global-search/index.ts": 2,
+  "src/components/layout/global-search/types.ts": 1,
+  "src/components/layout/header-tooltips.ts": 1,
+  "src/components/notifications/NotificationsBell.tsx": 4,
+  "src/components/oneonone/AgendaWeekGrid.tsx": 1,
+  "src/components/pinned/PinEmployeeButton.tsx": 1,
+  "src/components/pinned/pinnedReorderAnnounce.ts": 1,
+  "src/components/trainings/TrainingCard.tsx": 1,
+  "src/components/ui/command.tsx": 4,
+  "src/components/ui/skeletons.tsx": 1,
+  "src/components/ui/tooltip.tsx": 15,
+  "src/hooks/pdi.types.ts": 1,
+  "src/hooks/pinned/serverSync.ts": 2,
+  "src/hooks/ponto/usePonto.ts": 2,
+  "src/hooks/useAnnounce.ts": 6,
+  "src/hooks/useAuth.tsx": 3,
+  "src/hooks/useCareerProgress.ts": 1,
+  "src/hooks/useCleanupRunLog.ts": 1,
+  "src/hooks/useClimate.ts": 1,
+  "src/hooks/useCompensationAlertsByUser.ts": 1,
+  "src/hooks/useDndFallbackDetection.ts": 2,
+  "src/hooks/useGlobalSearchIndex.ts": 3,
+  "src/hooks/useHighContrastShortcut.ts": 2,
+  "src/hooks/useNotifications.ts": 7,
+  "src/hooks/useObjectiveMutations.ts": 1,
+  "src/hooks/useOneOnOneMutations.ts": 1,
+  "src/hooks/usePDIList.ts": 1,
+  "src/hooks/usePDIMutations.ts": 3,
+  "src/hooks/usePinnedSearches.ts": 12,
+  "src/hooks/usePinnedUndoStack.ts": 1,
+  "src/hooks/useRealtimeInstabilityToast.ts": 1,
+  "src/hooks/useRecentSearches.ts": 8,
+  "src/hooks/useSecurityAuditByActor.ts": 1,
+  "src/hooks/useTheme.tsx": 15,
+  "src/hooks/useTrainings.ts": 2,
+  "src/integrations/supabase/client.ts": 5,
+  "src/lib/auditDiff.ts": 1,
+  "src/lib/csv.ts": 1,
+  "src/lib/dates.ts": 7,
+  "src/lib/evaluation/stateMachine.ts": 1,
+  "src/lib/logger.ts": 5,
+  "src/lib/okr.ts": 1,
+  "src/lib/ponto/buildPontoInsert.ts": 1,
+  "src/lib/ponto/cltCompliance.ts": 1,
+  "src/lib/ponto/compensation.ts": 1,
+  "src/lib/ponto/hoursBank.ts": 2,
+  "src/lib/ponto/perimeter.ts": 1,
+  "src/lib/ponto/pontoGuard.ts": 1,
+  "src/lib/ponto/teamAttendance.ts": 1,
+  "src/lib/ponto/workedMinutes.ts": 1,
+  "src/lib/realtime.ts": 5,
+  "src/lib/reportQuery.ts": 1,
+  "src/lib/resilience.ts": 1,
+  "src/lib/routerFutureFlags.ts": 1,
+  "src/lib/rpc.ts": 1,
+  "src/lib/storage-keys.ts": 11,
+  "src/lib/surveyDates.ts": 1,
+  "src/pages/AdminIntegracoes.tsx": 1,
+  "src/pages/Agenda.tsx": 1,
+  "src/pages/AjudaRealtime.tsx": 1,
+  "src/pages/AusenciasWorkflow.tsx": 1,
+  "src/pages/Avaliacao.tsx": 4,
+  "src/pages/Clima.tsx": 5,
+  "src/pages/Configuracoes.tsx": 3,
+  "src/pages/Dashboard.tsx": 5,
+  "src/pages/DemoFeedbackAnnounce.tsx": 1,
+  "src/pages/Feedback.tsx": 3,
+  "src/pages/Metas.tsx": 3,
+  "src/pages/Notificacoes.tsx": 13,
+  "src/pages/NotificacoesHistorico.tsx": 1,
+  "src/pages/OneOnOne.tsx": 3,
+  "src/pages/Organizacao.tsx": 1,
+  "src/pages/PDI.tsx": 4,
+  "src/pages/PDIEmployee.tsx": 1,
+  "src/pages/PinnedSearches.tsx": 1,
+  "src/pages/PlanoCarreira.tsx": 1,
+  "src/pages/Ponto.tsx": 1,
+  "src/pages/RelatorioDesenvolvimento.tsx": 1,
+  "src/pages/Status.tsx": 1,
+  "src/pages/Treinamentos.tsx": 3,
+  "src/pages/TreinamentosVisaoGeral.tsx": 1,
+  "src/pages/notificacoes/filters.ts": 2
+ },
+ "sem_teste": {
+  "telas": [
+   "src/pages/Auth.tsx",
+   "src/pages/MeuPerfil.tsx",
+   "src/pages/NotFound.tsx",
+   "src/pages/PeopleAnalytics.tsx",
+   "src/pages/Reconhecimento.tsx",
+   "src/pages/ReportRunner.tsx",
+   "src/pages/ResetPassword.tsx",
+   "src/pages/Sucessao.tsx"
+  ],
+  "hooks": [
+   "scripts/ai-context/cenarios.mjs",
+   "src/components/audit/audit-log/useAuditLogFilters.ts",
+   "src/components/audit/audit-log/useDebounced.ts",
+   "src/components/audit/rate-limit-hits/useRateLimitFilters.ts",
+   "src/components/layout/global-search/hooks/useCmdKShortcuts.ts",
+   "src/components/layout/global-search/hooks/useGlobalSearchOpenControls.ts",
+   "src/components/layout/global-search/hooks/useManagePinnedShortcut.ts",
+   "src/components/layout/global-search/hooks/usePendingFocusFirstPin.ts",
+   "src/components/layout/global-search/hooks/usePinnedClearShortcut.ts",
+   "src/components/layout/global-search/hooks/usePinnedReorderShortcut.ts",
+   "src/components/layout/global-search/hooks/useUndoMutationToast.ts",
+   "src/components/layout/index.ts",
+   "src/components/layout/keyboard-shortcuts-context.ts",
+   "src/components/ui/form.tsx",
+   "src/components/ui/sidebar.tsx",
+   "src/components/ui/use-toast.ts",
+   "src/hooks/ponto/useAbsences.ts",
+   "src/hooks/ponto/useHolidays.ts",
+   "src/hooks/ponto/useManagerAbsences.ts",
+   "src/hooks/ponto/usePerimeterConfig.ts",
+   "src/hooks/ponto/useShiftConfig.ts",
+   "src/hooks/ponto/useTeamAttendance.ts",
+   "src/hooks/ponto/useTimeAdjustments.ts",
+   "src/hooks/ponto/useTimeConfiguration.ts",
+   "src/hooks/use-mobile.tsx",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAgenda.ts",
+   "src/hooks/useCalibration.ts",
+   "src/hooks/useCleanupDiagnostics.ts",
+   "src/hooks/useCleanupIndexComparison.ts",
+   "src/hooks/useCleanupRecentRuns.ts",
+   "src/hooks/useCronJobHistory.ts",
+   "src/hooks/useCronJobs.ts",
+   "src/hooks/useCronRuns.ts",
+   "src/hooks/useCycleConfig.ts",
+   "src/hooks/useDashboard.ts",
+   "src/hooks/useDbConnectionsStats.ts",
+   "src/hooks/useDbStorageStats.ts",
+   "src/hooks/useDebounce.ts",
+   "src/hooks/useDevelopmentReport.ts",
+   "src/hooks/useEngagement.ts",
+   "src/hooks/useEvaluationDetail.ts",
+   "src/hooks/useEvaluationMutations.ts",
+   "src/hooks/useEvaluationsList.ts",
+   "src/hooks/useFeatureFlag.ts",
+   "src/hooks/useFeedbacks.ts",
+   "src/hooks/useGeolocation.ts",
+   "src/hooks/useHeadcount.ts",
+   "src/hooks/useHighlightFromQuery.ts",
+   "src/hooks/useI18n.tsx",
+   "src/hooks/useKeywordCloud.ts",
+   "src/hooks/useLearningPaths.ts",
+   "src/hooks/useLeaveWorkflow.ts",
+   "src/hooks/useNineBox.ts",
+   "src/hooks/useObjectivesList.ts",
+   "src/hooks/useOneOnOnesList.ts",
+   "src/hooks/useOrganization.ts",
+   "src/hooks/usePDIByEmployee.ts",
+   "src/hooks/usePeopleAnalytics.ts",
+   "src/hooks/usePIM.ts",
+   "src/hooks/usePinnedLimit.ts",
+   "src/hooks/useRateLimitHits.ts",
+   "src/hooks/useRateLimitHitsSummary.ts",
+   "src/hooks/useRateLimitHitTypes.ts",
+   "src/hooks/useRealtimeStatus.ts",
+   "src/hooks/useRecognition.ts",
+   "src/hooks/useSecurityAlertSettings.ts",
+   "src/hooks/useSecurityAuditLog.ts",
+   "src/hooks/useSentimentAnalysis.ts",
+   "src/hooks/useSlowQueries.ts",
+   "src/hooks/useSuccession.ts",
+   "src/hooks/useSurveyDateDiagnostics.ts",
+   "src/hooks/useThemeContext.ts",
+   "src/hooks/useUnsavedChangesWarning.ts",
+   "src/hooks/useViewPreferences.ts",
+   "src/pages/avaliacao/useAvaliacaoData.ts",
+   "src/pages/notificacoes-historico/useHistoryData.ts",
+   "src/pages/notificacoes/useNotificacoesFilters.ts",
+   "src/pages/pinned-searches/useSearchShortcut.ts",
+   "src/pages/pinned-searches/useSyncToasts.ts",
+   "src/pages/ponto/useCurrentTime.ts",
+   "src/pages/ponto/useGuardedPontoAction.ts",
+   "src/pages/status/useRealtimeMonitor.ts",
+   "src/pages/treinamentos-visao-geral/useFireAlerts.ts",
+   "src/pages/treinamentos-visao-geral/useVisaoGeralData.ts"
+  ],
+  "edges": [
+   "analyze-sentiment",
+   "gdpr-delete-user",
+   "gdpr-export-user-data",
+   "migrate-helper",
+   "notify-compensation-alerts",
+   "notify-cron-failures",
+   "notify-one-on-one-reminders",
+   "ponto-insights",
+   "ponto-reminders",
+   "public-api",
+   "send-email"
+  ],
+  "servicos": []
+ }
+}
