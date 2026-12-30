@@ -7225,6 +7225,10 @@ export type Database = {
         }[]
       }
       get_engagement_scores: { Args: { _survey_id: string }; Returns: Json }
+      get_pulse_trend: {
+        Args: { _factor_id?: string | null; _months?: number }
+        Returns: Json
+      }
       get_feedback_metrics: { Args: never; Returns: Json }
       get_learning_leaderboard: {
         Args: { _limit?: number }
