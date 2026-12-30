@@ -45,6 +45,23 @@ if (missing.length > 0) {
   process.exit();
 }
 
+// `scripts/regras_negocio/generate.py` injeta este bloco em AGENTS.md e CLAUDE.md quando roda SEM
+// `--no-pointer` (o default injeta). Rodar o produtor com `--out` num diretorio temporario sujava o
+// arquivo de regras com um caminho que nao existe para mais ninguem. O workflow sempre passa a flag;
+// este guard pega o uso manual, pelo pre-push.
+const POINTER = '<!-- ai-context-sync:start -->';
+const comPointer = [AGENTS, 'CLAUDE.md'].filter((f) => existsSync(f) && readFileSync(f, 'utf8').includes(POINTER));
+if (comPointer.length > 0) {
+  for (const f of comPointer) {
+    console.error(
+      `::error::${f} tem o bloco ${POINTER} injetado pelo generate.py. Remova o bloco e rode o produtor ` +
+        'com --no-pointer (ver docs/agentes/contexto-ia.md).',
+    );
+  }
+  process.exitCode = 1;
+  process.exit();
+}
+
 function bytesAtuais() {
   let total = 0;
   for (const f of CONJUNTO_RAIZ) {

@@ -44,14 +44,14 @@ O resto de `docs/contexto/` é ignorado pelo git na `main` (ver `.gitignore`).
 
 ## Quando roda
 
-- push em `main` que toque `src/`, `supabase/`, os scripts das automações, `package.json`, `tsconfig*.json`
-  ou `docs/contexto/regras/manual/`;
+- push em `main` que toque `src/`, `supabase/`, os scripts das automações, `package.json`, `tsconfig*.json`,
+  `.env.example`, `.github/workflows/` ou `docs/contexto/regras/manual/`;
 - a cada 10 min (minuto 7), e aí o job `gate` compara o HEAD da `main` com o `commit` de cada manifest
   publicado: nada mudou → `codigo/` e `regras/` não rodam. O banco sempre coleta no agendamento (muda sem push);
 - `workflow_dispatch`, com `force` (ignora o estado anterior) e `graphify` (liga/desliga o grafo).
 
-Só há commit na branch quando o conteúdo mudou. Métricas voláteis (`stats.*`, `cron-runs.md`) publicam no
-máximo 1×/hora. Falha de um produtor não apaga a pasta dele: a versão anterior é mantida e o erro aparece em
+Só há commit na branch quando o conteúdo mudou. Mudança apenas em `stats.*`, `cron-runs.md`, `manifest.json`
+ou `baseline.json` (métricas e metadados) publica no máximo 1×/hora; mudança estrutural publica na hora. Falha de um produtor não apaga a pasta dele: a versão anterior é mantida e o erro aparece em
 `supabase/errors.md` / `codigo/manifest.json`.
 
 ## Pendência do dono: secret `SUPABASE_DB_URL`
@@ -83,7 +83,7 @@ Testes (nenhum acessa banco, rede ou credencial):
 node --test scripts/ai-context/gerar.unit.mjs
 python3 scripts/regras_negocio/test_generate.py -v
 python3 scripts/supabase_snapshot/test_snapshot.py -v
-node --test scripts/ci/*.unit.mjs    # inclui os adaptadores das três suítes
+node --test scripts/ci/*.unit.mjs    # inclui os 4 adaptadores dos produtores e do índice
 ```
 
 ## O que não veio do Zapp Web V2, de propósito
@@ -93,5 +93,6 @@ node --test scripts/ci/*.unit.mjs    # inclui os adaptadores das três suítes
   fixo. O `gerar.mjs` genérico já cobre rotas/menu/hooks/edges e o `snapshot.py` cobre o banco.
 - `scripts/ci/render-workflow-docs.mjs` (gera `docs/ci/README.md` dos cabeçalhos `# docs:` dos workflows):
   exigiria editar os 3 workflows existentes, e a PR #15 (bump de `actions/checkout`) já os toca.
-- Guardas vivos de banco (`db-live-guard`, `types-sync`, drift de migration): dependem de secret de banco e
-  de um fluxo de migration que este repo não tem (DDL entra pelo Lovable).
+- Guardas vivos de banco do Zapp (`db-live-guard`, drift de migration contra o banco ao vivo): dependem de
+  secret de banco e de um fluxo de migration que este repo não tem (DDL entra pelo Lovable). O drift de
+  tipos tem versão própria aqui: `.github/workflows/types-sync.yml` (ver `docs/agentes/banco.md`).

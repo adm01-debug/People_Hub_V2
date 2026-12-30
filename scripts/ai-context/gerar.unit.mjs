@@ -358,3 +358,44 @@ supabase.rpc('dashboard_rpc'); supabase.functions.invoke('dashboard-edge');`);
   assert.deepEqual(orphan.chamada_pelo_front, []);
   assert.deepEqual(orphan.chamada_por_edges, []);
 });
+
+test('RLS habilitada por DDL dinâmica não é publicada como tabela sem RLS', (t) => {
+  const read = isolatedFixture(t, (dir) => {
+    w(dir, 'supabase/migrations/20300101000000_dinamica.sql', `
+CREATE TABLE public.dados_sensiveis (id uuid primary key, user_id uuid);
+CREATE TABLE public.dados_abertos (id uuid primary key);
+DO $$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['dados_sensiveis'] LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', t);
+  END LOOP;
+END $$;`);
+  });
+  const semRls = read('baseline.json').alertas.tabelas_sem_rls;
+  assert.equal(semRls.includes('dados_sensiveis'), false, 'RLS do DO $$ tem de contar');
+  assert.equal(semRls.includes('dados_abertos'), true, 'tabela realmente sem RLS continua no alerta');
+});
+
+test('coluna chamada `key`, bucket de storage e rota splat não geram alerta falso', (t) => {
+  const read = isolatedFixture(t, (dir) => {
+    w(dir, 'supabase/migrations/20300101000001_key.sql', 'CREATE TABLE public.flags (id uuid primary key, key TEXT NOT NULL UNIQUE, valor TEXT);');
+    w(dir, 'src/pages/Upload.tsx', `import { supabase } from '@/integrations/supabase/client';
+export default function Upload() {
+  supabase.storage
+    .from('avatars')
+    .upload('x', new Blob());
+  supabase.from('flags').select('key');
+  return null;
+}`);
+    w(dir, 'src/routes/Splat.tsx', `import { Routes, Route } from 'react-router-dom';
+export const Splat = () => (<Routes><Route path="/relatorios/*" element={<Rel />} /></Routes>);`);
+    w(dir, 'src/services/navigation.ts', "export const MENU = [{ title: 'Relatórios', url: '/relatorios' }];");
+  });
+  const banco = read('banco.json');
+  assert.ok(Object.keys(banco.tabelas.flags.colunas).includes('key'), 'coluna `key` tem de entrar no schema');
+  assert.deepEqual(banco.tabelas.flags.drift?.so_no_types ?? [], []);
+  const alertas = read('baseline.json').alertas;
+  assert.equal((alertas.tabelas_usadas_sem_definicao || []).includes('avatars'), false, 'bucket não é tabela');
+  assert.equal((alertas.menu_sem_destino || []).some((x) => x.includes('/relatorios')), false, 'splat resolve o destino');
+});

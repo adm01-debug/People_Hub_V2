@@ -7,7 +7,7 @@ FastAPI/Flask/Django, Supabase/Prisma/Drizzle/TypeORM/SQL. Saída determinístic
 
 **Como rodar:** `node scripts/ai-context/gerar.mjs [--root <dir>] [--out <dir>] [--quiet]`
 (padrão de saída `inventario/ia`, ou `ai-context.config.json → out`, ou env `AI_CONTEXT_DIR`).
-Testes: `node --test scripts/ai-context/gerar.unit.mjs`. Cenários: `cenarios.mjs`.
+Testes: `node --test scripts/ai-context/gerar.unit.mjs`. Cenários: `cenarios.fixture.mjs`.
 O CI obrigatório também executa a mesma suíte pelo adaptador `scripts/ci/ai-context-generator.unit.mjs`.
 
 **Config opcional** (`ai-context.config.json` na raiz): `out`, `skipDirs`, `srcDirs`, `menuFiles`,
