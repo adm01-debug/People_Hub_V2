@@ -72,12 +72,11 @@ vi.mock("@/integrations/supabase/client", () => ({
 // Import AFTER mocks
 import { usePDIMutations } from "@/hooks/usePDIMutations";
 
-import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 function Wrapper({ children }: { children: React.ReactNode }) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return (
     <QueryClientProvider client={qc}>
-      <MemoryRouter future={ROUTER_FUTURE_FLAGS}>
+      <MemoryRouter>
         <LiveAnnouncer>{children}</LiveAnnouncer>
       </MemoryRouter>
     </QueryClientProvider>
