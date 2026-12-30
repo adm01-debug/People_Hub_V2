@@ -39,7 +39,7 @@ CREATE TRIGGER trg_ai_insights_updated
   BEFORE UPDATE ON public.ai_insights
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.ai_insights TO authenticated;
+GRANT SELECT ON public.ai_insights TO authenticated;
 GRANT ALL ON public.ai_insights TO service_role;
 
 ALTER TABLE public.ai_insights ENABLE ROW LEVEL SECURITY;
@@ -201,7 +201,7 @@ BEGIN
       ROUND(COALESCE(sp.media_recente, e.escala_media))::int AS enps_atual,
       ROUND(COALESCE(sp.media_antiga, e.escala_media))::int AS enps_anterior,
       COALESCE(a.dias, 0) AS dias_ausencia,
-      COALESCE(o.encontros, 0) AS encontros,
+      COALESCE(o.encontros, 0)::int AS encontros,
       -- componentes em escala 0..100
       LEAST(GREATEST(100 - COALESCE(e.escala_media, 50), 0), 100)::numeric AS c_clima,
       LEAST(GREATEST(COALESCE(sp.media_antiga, e.escala_media)
@@ -250,6 +250,7 @@ $$;
 COMMENT ON FUNCTION public.get_engagement_risk_scores(date, date, integer) IS
   'Etapa G: score de risco de desengajamento por time. Determinístico, k-anonimato >= _min_n.';
 
+REVOKE ALL ON FUNCTION public.get_engagement_risk_scores(date, date, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_engagement_risk_scores(date, date, integer) TO authenticated;
 
 -- ============================================================
@@ -293,7 +294,7 @@ BEGIN
       AND (public.has_role(_actor, 'admin'::public.app_role)
            OR p.manager_id = _actor
            OR p.manager_id IN (
-             SELECT id FROM public.profiles WHERE manager_id = _actor
+             SELECT p2.id FROM public.profiles p2 WHERE p2.manager_id = _actor
            ))
   ),
   equipe AS (
@@ -356,4 +357,5 @@ $$;
 COMMENT ON FUNCTION public.get_leadership_scores(date, date) IS
   'Etapa G: score de liderança por gestor. Determinístico (clima 50%, 1:1 30%, feedbacks 20%).';
 
+REVOKE ALL ON FUNCTION public.get_leadership_scores(date, date) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_leadership_scores(date, date) TO authenticated;
