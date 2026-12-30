@@ -7,6 +7,46 @@
 > `/home/user/people-hub-v2`, commit `14ef1b9`.
 > **Nada foi alterado.** Somente leitura + `npm audit` + inspeção do `dist/` já existente.
 
+> **Atualização de estado — 01/01/2027.** Esta auditoria é um **retrato histórico** (commit
+> `14ef1b9`) e fica preservada como está abaixo. A tabela registra o que já foi corrigido
+> depois dela; onde houver divergência, **vale o código**, não este documento.
+>
+> | Lacuna | Estado hoje | Onde |
+> |---|---|---|
+> | 1 — bucket `avatars` sem policy, caminho sem isolamento por usuário | **Resolvida.** Migration cria o bucket (público p/ leitura, 2 MB, `image/*`) com policies de INSERT/UPDATE restritas à pasta `<uid>/`, DELETE do dono ou admin; `ProfileTab.tsx` passou a gravar em `<uid>/<uuid>.<ext>`. | PR #66 (`216dfa0c`) — **regra 8, aguarda o dono** |
+> | 3 — `time_entries`/`training_reviews` fora do `ALTER PUBLICATION` | **Falso alarme.** As duas tabelas já estão publicadas em `supabase/migrations/20260418163614_….sql:23-32`; conferido no `pg_publication_tables`. | — |
+> | 4 — `robots.txt` liberando indexação; `index.html` sem noindex | **Resolvida.** `robots.txt` virou `Disallow: /`; `index.html` ganhou `<meta name="robots" content="noindex, nofollow">` e `lang="pt-BR"`. | PR #65 (`3d9d1657`) |
+> | 5 — CSP sem `object-src`/`base-uri`/`form-action` | **Resolvida** na mesma CSP. `frame-ancestors` **não pode** ir no `<meta>` (só por header) — pendência registrada, depende do host de deploy. | PR #65 |
+> | 8 — bundle sem splitting de vendor (entry de 668 KB) | **Resolvida.** `manualChunks` no `vite.config.ts` + `jspdf` virou import dinâmico + lazy nos 3 gráficos pesados. Entry: **696 kB → 192,8 kB (−72%)**. | PR #65 |
+> | 7 — `npm audit` (SLO de zero críticas/altas violado) | **Não resolvida — e mais grave que a medição original.** `npm audit --omit=dev` hoje: **20 vulnerabilidades (2 críticas, 12 altas, 6 moderadas)**, contra 18 antes. `npm audit fix` não move uma única delas: todas exigem bump de major (`react-router`, `vitest`, `jsdom`, `zod`, `dompurify`) e mudam o contrato das libs — não cabe em PR de hardening. Fica como dívida declarada, com o SLO de `docs/slo.md` corrigido para o estado real. | pendente |
+> | 10 — três lockfiles, CI usando `bun`, `tsc` no-op | **Resolvida.** `ci.yml` migrado para npm com `npm run typecheck` (`tsc -b --force`, o mesmo comando do ratchet); `bun.lock`/`bun.lockb` removidos — `package-lock.json` passa a ser o único grafo. | PR #67 (`9b56128b`) — **regra 8, aguarda o dono** |
+> | 10 (b) — `tsconfig.strict.json` órfão | **Confirmado redundante.** `tsconfig.app.json:25` já traz `strict: true`; nenhum script ou workflow o invoca. Remover de uma vez é churn sem ganho — fica registrado aqui como dívida de documentação. | — |
+> | Item de código morto correlato | `OKRProgressChart` tinha dados fixos e **nenhum consumidor**. Passou a receber props e está ligado em `/metas` com os objetivos reais agrupados por período. | PR #67 (`aa49b1b8`) |
+>
+> **Segunda rodada (01/01/2027) — dependências externas e higiene de UI:**
+
+- **SLO de segurança** (`docs/slo.md` §4): reescrito para o estado real — 20 vulnerabilidades
+  (2 críticas, 12 altas, 6 moderadas), meta violada, sem gate de audit em nenhum workflow.
+- **`ESTADO_ATUAL.md` §9**: número corrigido de 18 para 20, e a afirmação de que
+  `npm audit fix` resolve foi **retirada** — reexecutado, ele não move nenhuma das 20 de runtime.
+- **`docs/estado/07` Achado 2**: deixa de pedir rotação da chave `anon` (pública por construção,
+  já no `.env` versionado). O achado real é o cron apontando para `ylwiaaelvwkdaocpojke`
+  (projeto alheio; o correto é `smcbyapunlwwukpoixrj`, em `config.toml:1` e `.env:3`) e o `Bearer`
+  `anon` onde a função exige `SERVICE_ROLE_KEY`/`x-cron-secret` (`index.ts:135-144`) → 401.
+  **Continua aberto:** exige migration (regra 8).
+- **`docs/agentes/vercel-deploy.md`**: registra que o projeto está **pausado por contenção de
+  gastos** — não há deploy automático; verificação em produção fica pendente até a
+  reativação.
+- **`src/components/ui/chart.tsx`**: `grep` confirma **zero** importadores. Não é trabalho perdido
+  — é o wrapper shadcn que veio com o projeto e cujos componentes (`ChartContainer`,
+  `ChartTooltip`, `ChartLegend`) não são usados; as páginas montam `recharts` direto. Mantido
+  (não apagar trabalho de terceiro) e sem efeito no bundle: o Rollup descarta o módulo morto.
+
+**Contradições da Parte 2 — veredito final:** `ESTADO_ATUAL.md` estava certo sobre OAuth
+> (Google ativo em `src/pages/Auth.tsx:46-59`) e sobre a chave `anon` não precisar de rotação;
+> `07:437-443` deve ser lido com essa correção. As demais seis "contradições" eram escopos
+> diferentes, como o próprio documento concluiu.
+
 ---
 
 ## Resumo

@@ -434,16 +434,28 @@ O comentário no topo do arquivo afirma que essas funções "são usadas apenas 
 
 Efeito colateral já certo pela declaração: qualquer chamada direta do frontend a `rpc('has_role')`, `rpc('is_manager_of')`, `rpc('is_profile_related')`, `rpc('get_my_manager_id')` ou `rpc('log_security_event')` retorna erro de permissão.
 
-### 2. CRÍTICO — Segredo hardcoded e project ref divergente nos jobs de cron
+### 2. CRÍTICO — Crons apontando para outro projeto Supabase e com credencial rejeitada
 
 `20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql` — linhas 26/29 (job de treinamentos) e 42/45 (job de 1:1) — embute no corpo do cron:
 
 - URL `https://ylwiaaelvwkdaocpojke.supabase.co/functions/v1/…`
 - Um **JWT anon completo** em texto claro (`eyJhbGciOiJIUzI1NiIs…`, `"ref":"ylwiaaelvwkdaocpojke"`, `"role":"anon"`, `exp` 2092), versionado em Git.
 
-Dois problemas independentes:
-1. **Segredo em repositório.** A chave anon está no histórico Git e precisa de rotação.
-2. **Project ref divergente.** `supabase/config.toml` declara `project_id = "smcbyapunlwwukpoixrj"`, mas o cron aponta para `ylwiaaelvwkdaocpojke`. As migrations foram escritas para um projeto diferente do que o repositório declara como alvo. Ou o config.toml está desatualizado, ou esses dois crons chamam Edge Functions de outro ambiente. `NAO_VERIFICADO` qual é o correto.
+**Correção de enquadramento (01/01/2027).** O título original chamava isto de
+"segredo hardcoded" e pedia rotação da chave — **errado**. A chave `anon` é pública por
+construção num app Vite: ela já está no `.env` versionado e embutida no bundle
+entregue ao navegador. Rotacioná-la não protege nada e quebraria o app. O defeito real
+é o seguinte:
+
+1. **Project ref divergente.** `supabase/config.toml` declara `project_id = "smcbyapunlwwukpoixrj"`, mas o cron aponta para `ylwiaaelvwkdaocpojke`. As migrations foram escritas para um projeto diferente do que o repositório declara como alvo. Ou o config.toml está desatualizado, ou esses dois crons chamam Edge Functions de outro ambiente. `smcbyapunlwwukpoixrj` é o correto (confirmado em 01/01/2027:
+`supabase/config.toml:1` e `.env:3 VITE_SUPABASE_URL` apontam os dois para ele) — logo estes
+dois crons chamam um projeto alheio.
+2. **Autorização incompatível.** O `Bearer` enviado é `anon`, mas `notify-training-deadlines` e
+`notify-one-on-one-reminders` exigem `SERVICE_ROLE_KEY` ou `x-cron-secret` (`index.ts:139-144`) →
+os jobs morrem em **401** e o lembrete nunca sai. Nenhuma migration posterior corrige a URL nem o
+Bearer (grep em `supabase/migrations/`: só `20260422111634` cita estes jobs). A correção é nova
+migration que leia URL e segredo de `vault`/config do projeto e use `x-cron-secret`; **DDL, própria
+PR, regra 8**.
 
 ### 3. ALTO — RPCs de agregação com `EXECUTE` revogado de `authenticated` e nunca reconcedido
 

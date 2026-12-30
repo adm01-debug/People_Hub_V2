@@ -17,6 +17,7 @@ import {
   PieChart, Pie, Cell, Legend,
 } from "recharts";
 import { CartesianGrid } from "@/components/charts/recharts-fixes";
+import { OKRProgressChart, type OKRBucket } from "@/components/charts/OKRProgressChart";
 import { cn } from "@/lib/utils";
 
 const STATUS_COLORS: Record<string, string> = {
@@ -114,6 +115,24 @@ export function Metas() {
       })),
     [objectives]
   );
+
+  // Evolução por período: agrupa TODOS os objetivos carregados pelo campo
+  // `period` (ex.: "2026-Q1") e empilha por status. Ignora períodos vazios.
+  const periodBuckets = useMemo<OKRBucket[]>(() => {
+    const acc = new Map<string, OKRBucket>();
+    objectives.forEach((o) => {
+      const key = o.period?.trim() || "Sem período";
+      const bucket =
+        acc.get(key) ?? { quarter: key, concluidos: 0, emAndamento: 0, atrasados: 0 };
+      if (o.status === "completed") bucket.concluidos += 1;
+      else if (o.status === "in_progress") bucket.emAndamento += 1;
+      else if (o.status === "at_risk" || o.status === "not_started") bucket.atrasados += 1;
+      acc.set(key, bucket);
+    });
+    return Array.from(acc.values()).sort((a, b) =>
+      a.quarter.localeCompare(b.quarter, "pt-BR"),
+    );
+  }, [objectives]);
 
   const statusDistData = useMemo(() => {
     return Object.entries(groupedByStatus)
@@ -226,6 +245,20 @@ export function Metas() {
                       </div>
                     </div>
                   ) : null
+                )}
+
+                {periodBuckets.length > 0 && (
+                  <Card className="shadow-card">
+                    <CardHeader>
+                      <CardTitle>Evolução por período</CardTitle>
+                      <CardDescription>
+                        Objetivos por status em cada período do filtro atual
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <OKRProgressChart data={periodBuckets} />
+                    </CardContent>
+                  </Card>
                 )}
 
                 {objectives.length > 0 && (
