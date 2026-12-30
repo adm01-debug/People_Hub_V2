@@ -7237,6 +7237,10 @@ export type Database = {
         }[]
       }
       get_engagement_scores: { Args: { _survey_id: string }; Returns: Json }
+      get_pulse_trend: {
+        Args: { _factor_id?: string | null; _months?: number }
+        Returns: Json
+      }
       get_feedback_metrics: { Args: never; Returns: Json }
       get_learning_leaderboard: {
         Args: { _limit?: number }
@@ -7610,7 +7614,18 @@ export type Database = {
         | "completed"
         | "cancelled"
       pdi_status: "draft" | "active" | "completed" | "cancelled"
-      question_type: "scale" | "enps" | "text" | "multiple_choice"
+      question_type:
+        | "boolean"
+        | "date"
+        | "enps"
+        | "matrix"
+        | "multiple_choice"
+        | "nps"
+        | "ranking"
+        | "scale"
+        | "single_choice"
+        | "slider"
+        | "text"
       survey_status: "draft" | "active" | "closed"
       training_type: "course" | "trail" | "workshop" | "reading"
     }
@@ -7756,7 +7771,19 @@ export const Constants = {
         "cancelled",
       ],
       pdi_status: ["draft", "active", "completed", "cancelled"],
-      question_type: ["scale", "enps", "text", "multiple_choice"],
+      question_type: [
+        "boolean",
+        "date",
+        "enps",
+        "matrix",
+        "multiple_choice",
+        "nps",
+        "ranking",
+        "scale",
+        "single_choice",
+        "slider",
+        "text",
+      ],
       survey_status: ["draft", "active", "closed"],
       training_type: ["course", "trail", "workshop", "reading"],
     },
