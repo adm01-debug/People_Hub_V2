@@ -10,17 +10,27 @@ import {
 } from "recharts";
 import { CartesianGrid } from "./recharts-fixes";
 
-const data = [
-  { quarter: "Q1", concluidos: 8, emAndamento: 12, atrasados: 2, meta: 85 },
-  { quarter: "Q2", concluidos: 15, emAndamento: 8, atrasados: 3, meta: 85 },
-  { quarter: "Q3", concluidos: 12, emAndamento: 10, atrasados: 4, meta: 85 },
-  { quarter: "Q4", concluidos: 8, emAndamento: 14, atrasados: 4, meta: 85 },
-];
+export interface OKRBucket {
+  /** Rótulo do período (ex.: "2026-Q1", "2026-T1", "Q1"). */
+  quarter: string;
+  concluidos: number;
+  emAndamento: number;
+  atrasados: number;
+}
 
-export function OKRProgressChart() {
+interface OKRProgressChartProps {
+  data: OKRBucket[];
+  /** Linha horizontal de meta de conclusão (em unidades, mesma escala das barras). */
+  meta?: number;
+}
+
+export function OKRProgressChart({ data, meta }: OKRProgressChartProps) {
   return (
     <ResponsiveContainer width="100%" height={300}>
-      <ComposedChart data={data} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+      <ComposedChart
+        data={meta !== undefined ? data.map((d) => ({ ...d, meta })) : data}
+        margin={{ top: 20, right: 30, left: 0, bottom: 0 }}
+      >
         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
         <XAxis 
           dataKey="quarter" 
@@ -60,15 +70,17 @@ export function OKRProgressChart() {
           fill="hsl(0 84% 60%)" 
           radius={[4, 4, 0, 0]}
         />
-        <Line 
-          type="monotone" 
-          dataKey="meta" 
-          name="Meta (%)" 
-          stroke="hsl(270 60% 55%)" 
-          strokeWidth={2}
-          strokeDasharray="5 5"
-          dot={false}
-        />
+        {meta !== undefined && (
+          <Line
+            type="monotone"
+            dataKey="meta"
+            name="Meta"
+            stroke="hsl(270 60% 55%)"
+            strokeWidth={2}
+            strokeDasharray="5 5"
+            dot={false}
+          />
+        )}
       </ComposedChart>
     </ResponsiveContainer>
   );
