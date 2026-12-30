@@ -1,11 +1,14 @@
 /**
- * Future flags do React Router v7 usadas pela aplicação inteira (produção e
- * testes). Centralizadas aqui para garantir que `BrowserRouter` (em
- * `AppRouter`) e qualquer `MemoryRouter`/`BrowserRouter` montado em testes
- * compartilhem exatamente a mesma configuração.
+ * Ponto único de referência do comportamento do React Router.
  *
- * Manter um único ponto de verdade evita divergências de comportamento entre
- * testes e produção e silencia os warnings emitidos pelo Router em CI.
+ * O projeto roda em `react-router-dom` v7, onde `v7_startTransition` e
+ * `v7_relativeSplatPath` já são o comportamento padrão e foram REMOVIDAS da
+ * prop `future` de `BrowserRouter`/`MemoryRouter` — passá-las ali é erro de
+ * tipo desde a v7. O objeto é mantido apenas como registro do que está ativo
+ * (e como referência única das asserções de teste).
+ *
+ * Se surgirem flags de migração (v8), adicione-as aqui e aplique em
+ * `AppRouter` (produção) e `TestMemoryRouter` (testes).
  */
 export const ROUTER_FUTURE_FLAGS = {
   v7_startTransition: true,
