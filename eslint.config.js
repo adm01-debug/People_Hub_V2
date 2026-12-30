@@ -6,6 +6,14 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   { ignores: ["dist"] },
+  // Os scripts de automacao (scripts/**/*.mjs, ~3.000 linhas) eram varridos sem nenhuma regra:
+  // o unico bloco com `extends` tinha `files: ["**/*.{ts,tsx}"]`, entao divida nova em .mjs
+  // entrava livre no gate que esses mesmos scripts criam.
+  {
+    extends: [js.configs.recommended],
+    files: ["**/*.mjs"],
+    languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: globals.node },
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

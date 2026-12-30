@@ -132,7 +132,7 @@ test('bloco de outro schema antes de public nao e lido como public', () => {
 });
 
 test('Enums do export const Constants nao substitui o Enums do Database', () => {
-  const semEnumsNoDatabase = TYPES.replace(/\n    Enums: \{\n      pdi_status[\s\S]*?\n    \}/, '');
+  const semEnumsNoDatabase = TYPES.replace(/\n {4}Enums: \{\n {6}pdi_status[\s\S]*?\n {4}\}/, '');
   assert.equal(lerTypes(semEnumsNoDatabase).enums.size, 0);
   const migrations = ctxLimpo({ tables: { absences: {}, profiles: {} }, views: { v_headcount: {} }, enums: { pdi_status: ['draft', 'active'] } });
   assert.match(relatorio(comparar(migrations, lerTypes(semEnumsNoDatabase)))[0], /ausente no types\.ts: pdi_status/);

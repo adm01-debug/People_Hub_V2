@@ -66,7 +66,7 @@ MAX_FILE_BYTES = 600_000
 MAX_SQL_BYTES = 8_000_000
 MAX_SNIPPET = 900
 SECRET_RE = re.compile(
-    r"(sk-[A-Za-z0-9_-]{10,}|sk_(?:live|test)_[A-Za-z0-9]{10,}|rk_(?:live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{30,}|xkeysib-[A-Za-z0-9-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|re_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}|"
+    r"(sk-[A-Za-z0-9_-]{10,}|sk_(?:live|test)_[A-Za-z0-9]{10,}|rk_(?:live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{30,}|xkeysib-[A-Za-z0-9-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|re_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}(?:\.[A-Za-z0-9_-]{5,})?|AKIA[0-9A-Z]{16}|"
     r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|"
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|postgres(?:ql)?://[^\s'\"]+:[^\s'\"]+@|"
     r"(?i:password|senha|secret|token|api[_-]?key)\s*[:=]\s*['\"][^'\"\\\n]{8,}['\"])"
@@ -761,6 +761,20 @@ def parse_sql_schema(root: Path, files: list[Path]) -> dict:
         for kind, target, comment in SQL_COMMENT_RE.findall(txt):
             tgt = target.replace('"', "").replace("public.", "")
             schema["comments"][f"{kind.lower()}:{tgt}"] = comment.replace("''", "'")
+        # DDL dinamica: `DO $$ ... FOREACH t IN ARRAY ARRAY['a','b'] LOOP EXECUTE format(... %I ...)`.
+        # O parser de statements nao ve o que esta dentro do format(), entao tabela com RLS, policy e
+        # trigger criados assim era publicada como "sem RLS" — afirmacao falsa no doc de seguranca.
+        # Aqui so a RLS e recuperada (o que evita a mentira); policy/trigger/grant ficam declarados
+        # como nao verificaveis em vez de ausentes.
+        for bloco in re.findall(r"(?is)\bDO\s*\$(?:\w*)\$(.*?)\$(?:\w*)\$", txt):
+            if not re.search(r"(?i)enable\s+row\s+level\s+security", bloco):
+                continue
+            for lista in re.findall(r"(?is)ARRAY\s*\[([^\]]+)\]", bloco):
+                for nome in re.findall(r"'([A-Za-z_][\w]*)'", lista):
+                    # a tabela pode ser criada mais abaixo no mesmo arquivo, entao nao se exige que
+                    # ela ja exista em T: a lista vem de um DO que roda ENABLE ROW LEVEL SECURITY.
+                    schema["rls"][tkey("public", nome)] = "enabled"
+                    schema["rls_ddl_dinamica"] = sorted(set(schema.get("rls_ddl_dinamica", []) + [nome]))
         for st in split_sql_statements(txt_nc):
             low = st.lower().lstrip()
             # ---- CREATE TABLE
