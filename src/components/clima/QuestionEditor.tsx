@@ -28,18 +28,34 @@ interface Props {
 }
 
 const TYPE_LABEL: Record<QuestionType, string> = {
+  boolean: "Sim / Não",
+  date: "Data",
   enps: "eNPS (0-10)",
-  scale: "Escala (1-5)",
-  text: "Texto livre",
+  matrix: "Matriz",
   multiple_choice: "Múltipla escolha",
+  nps: "NPS (0-10)",
+  ranking: "Ranking (ordenar)",
+  scale: "Escala (1-5)",
+  single_choice: "Escolha única",
+  slider: "Slider (0-10)",
+  text: "Texto livre",
 };
 
-const typeOptions = [
-  { value: "enps", label: "eNPS (0-10)" },
-  { value: "scale", label: "Escala (1-5)" },
-  { value: "text", label: "Texto livre" },
-  { value: "multiple_choice", label: "Múltipla escolha" },
-];
+const typeOptions = (Object.keys(TYPE_LABEL) as QuestionType[]).map((value) => ({
+  value,
+  label: TYPE_LABEL[value],
+}));
+
+/** Tipos que exigem uma lista de opções cadastradas pelo RH. */
+const OPTION_TYPES: QuestionType[] = ["multiple_choice", "single_choice", "ranking", "matrix"];
+
+/** Rótulos das opções por tipo, para o formulário. */
+const OPTION_HELP: Partial<Record<QuestionType, string>> = {
+  multiple_choice: "Opções de resposta (mínimo 2, o respondente pode marcar várias)",
+  single_choice: "Opções de resposta (mínimo 2, o respondente escolhe uma)",
+  ranking: "Itens a ordenar (mínimo 2)",
+  matrix: "Linhas da matriz (mínimo 2) — as colunas são a escala 1-5",
+};
 
 export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, questions, onAdd, onRemove }: Props) {
   const [text, setText] = useState("");
@@ -92,15 +108,15 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
     [options],
   );
 
-  const isMC = type === "multiple_choice";
-  const mcInvalid = isMC && cleanOptions.length < 2;
+  const needsOptions = OPTION_TYPES.includes(type);
+  const optionsInvalid = needsOptions && cleanOptions.length < 2;
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!text.trim()) return;
-    if (isMC && cleanOptions.length < 2) {
-      setError("Adicione pelo menos 2 opções para perguntas de múltipla escolha.");
+    if (needsOptions && cleanOptions.length < 2) {
+      setError(`Adicione pelo menos 2 opções para perguntas do tipo "${TYPE_LABEL[type]}".`);
       return;
     }
     setAdding(true);
@@ -109,7 +125,7 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
       text: text.trim(),
       type,
       position: surveyQuestions.length,
-      options: isMC ? cleanOptions : null,
+      options: needsOptions ? cleanOptions : null,
       dimension: dimension.trim() || null,
       factor_id: factorId || null,
     });
@@ -204,15 +220,15 @@ export function QuestionEditor({ open, onOpenChange, surveyId, surveyName, quest
               }}
               options={typeOptions}
             />
-            <Button type="submit" disabled={adding || !text.trim() || mcInvalid}>
+            <Button type="submit" disabled={adding || !text.trim() || optionsInvalid}>
               <Plus className="h-4 w-4 mr-1" />
               Adicionar
             </Button>
           </div>
 
-          {isMC && (
+          {needsOptions && (
             <div className="space-y-2 rounded-lg border p-3 bg-muted/30">
-              <Label className="text-xs">Opções de resposta (mínimo 2)</Label>
+              <Label className="text-xs">{OPTION_HELP[type] ?? "Opções de resposta (mínimo 2)"}</Label>
               {options.map((opt, i) => (
                 <div key={i} className="flex gap-2 items-center">
                   <Input
