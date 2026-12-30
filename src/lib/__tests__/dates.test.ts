@@ -228,9 +228,12 @@ type ValidCase = {
   label: string;
   input: string | null | undefined;
   expect: "valid";
-  year: number;
-  month: number; // 1-indexed pra legibilidade
-  day: number;
+  // Casos do construtor permissivo travam o instante UTC (getters locais
+  // deslocam em fuso != UTC); nos demais, year/month/day são obrigatórios.
+  year?: number;
+  month?: number; // 1-indexed pra legibilidade
+  day?: number;
+  utcIso?: string;
   hours?: number; // só checa quando definido (date-only força 0)
 };
 
@@ -306,11 +309,14 @@ describe("parseLocalDate — table-driven (matriz consolidada)", () => {
       return;
     }
     expect(result).not.toBeNull();
-    if ("utcIso" in c && c.utcIso) {
+    if (c.utcIso) {
       expect(result!.toISOString()).toBe(c.utcIso);
     } else {
+      expect(c.year).toBeDefined();
+      expect(c.month).toBeDefined();
+      expect(c.day).toBeDefined();
       expect(result!.getFullYear()).toBe(c.year);
-      expect(result!.getMonth()).toBe(c.month - 1);
+      expect(result!.getMonth()).toBe(c.month! - 1);
       expect(result!.getDate()).toBe(c.day);
     }
     if (c.hours !== undefined) {
