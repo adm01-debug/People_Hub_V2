@@ -7598,18 +7598,7 @@ export type Database = {
         | "completed"
         | "cancelled"
       pdi_status: "draft" | "active" | "completed" | "cancelled"
-      question_type:
-        | "boolean"
-        | "date"
-        | "enps"
-        | "matrix"
-        | "multiple_choice"
-        | "nps"
-        | "ranking"
-        | "scale"
-        | "single_choice"
-        | "slider"
-        | "text"
+      question_type: "scale" | "enps" | "text" | "multiple_choice"
       survey_status: "draft" | "active" | "closed"
       training_type: "course" | "trail" | "workshop" | "reading"
     }
@@ -7755,19 +7744,7 @@ export const Constants = {
         "cancelled",
       ],
       pdi_status: ["draft", "active", "completed", "cancelled"],
-      question_type: [
-        "boolean",
-        "date",
-        "enps",
-        "matrix",
-        "multiple_choice",
-        "nps",
-        "ranking",
-        "scale",
-        "single_choice",
-        "slider",
-        "text",
-      ],
+      question_type: ["scale", "enps", "text", "multiple_choice"],
       survey_status: ["draft", "active", "closed"],
       training_type: ["course", "trail", "workshop", "reading"],
     },
