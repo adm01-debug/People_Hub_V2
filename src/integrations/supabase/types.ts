@@ -14,6 +14,102 @@ export type Database = {
   }
   public: {
     Tables: {
+      opinion_channel_messages: {
+        Row: {
+          body: string
+          category: string | null
+          converted_plan_id: string | null
+          created_at: string
+          id: string
+          status: Database["public"]["Enums"]["opinion_message_status"]
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          category?: string | null
+          converted_plan_id?: string | null
+          created_at?: string
+          id?: string
+          status?: Database["public"]["Enums"]["opinion_message_status"]
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          category?: string | null
+          converted_plan_id?: string | null
+          created_at?: string
+          id?: string
+          status?: Database["public"]["Enums"]["opinion_message_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opinion_channel_messages_converted_plan_id_fkey"
+            columns: ["converted_plan_id"]
+            isOneToOne: false
+            referencedRelation: "action_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opinion_channel_replies: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          id: string
+          message_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          message_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          message_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opinion_channel_replies_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "opinion_channel_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opinion_channel_authors: {
+        Row: {
+          author_id: string
+          created_at: string
+          message_id: string
+        }
+        Insert: {
+          author_id: string
+          created_at?: string
+          message_id: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          message_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opinion_channel_authors_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "opinion_channel_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       absences: {
         Row: {
           created_at: string
@@ -6963,6 +7059,10 @@ export type Database = {
           out_window_days: number
         }[]
       }
+      convert_opinion_to_action_plan: {
+        Args: { _department_id?: string; _message_id: string; _title: string }
+        Returns: string
+      }
       create_api_token: {
         Args: { _expires_at?: string; _name: string; _scopes?: string[] }
         Returns: Json
@@ -7551,6 +7651,10 @@ export type Database = {
         }
         Returns: string
       }
+      submit_opinion_message: {
+        Args: { _body: string; _category?: string }
+        Returns: string
+      }
       update_security_alert_settings: {
         Args: {
           _alert_type: string
@@ -7583,6 +7687,7 @@ export type Database = {
       }
     }
     Enums: {
+      opinion_message_status: "new" | "in_review" | "answered" | "archived"
       app_role: "admin" | "gestor" | "colaborador"
       cycle_status: "draft" | "active" | "closed"
       enrollment_status: "not_started" | "in_progress" | "completed"

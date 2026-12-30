@@ -18,6 +18,7 @@ import {
   SurveysTab,
   DimensionsTab,
   HeatmapTab,
+  OpinionChannelTab,
 } from "@/components/clima";
 
 /**
@@ -124,6 +125,7 @@ export function Clima() {
             <TabsTrigger value="pillars">Pilares</TabsTrigger>
             {isAdmin && <TabsTrigger value="heatmap">Mapa de calor</TabsTrigger>}
             {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="opinions">Opiniões</TabsTrigger>}
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
@@ -194,6 +196,12 @@ export function Clima() {
           {isAdmin && (
             <TabsContent value="comments" className="space-y-4">
               <CommentsTab surveys={surveys} />
+            </TabsContent>
+          )}
+
+          {isAdmin && (
+            <TabsContent value="opinions" className="space-y-4">
+              <OpinionChannelTab />
             </TabsContent>
           )}
         </Tabs>
