@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c835c6dfe9` · branch `main` · 2026-12-30 15:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7abf31d9e1` · branch `main` · 2026-12-30 16:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -274,6 +274,17 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `action_plans` | Managers view team action plans | SELECT | authenticated | permissive | `owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), owner_id)` |  |
 | `action_plan_tasks` | View action plan tasks | SELECT | authenticated | permissive | `assignee_id = auth.uid() OR EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR (p.owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), p.owner_id))) )` |  |
 | `action_plan_tasks` | Manage action plan tasks | ALL | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )` | `EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )` |
+| `opinion_channel_messages` | Rh le mensagens do canal | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS (SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = id AND a.author_id = auth.uid())` |  |
+| `opinion_channel_messages` | Autor cria mensagem | INSERT | authenticated | permissive |  | `true` |
+| `opinion_channel_messages` | Rh modera mensagens | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
+| `opinion_channel_messages` | Rh remove mensagens | DELETE | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
+| `opinion_channel_replies` | Le respostas visiveis | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS ( SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = opinion_channel_replies.message_id AND a.author_id = auth.uid() )` |  |
+| `opinion_channel_replies` | Rh responde | INSERT | authenticated | permissive |  | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
+| `opinion_channel_replies` | Rh edita resposta | UPDATE | authenticated | permissive | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` |
+| `opinion_channel_replies` | Rh remove resposta | DELETE | authenticated | permissive | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` |  |
+| `opinion_channel_authors` | Autor ve o proprio vinculo | SELECT | authenticated | permissive | `author_id = auth.uid()` |  |
+| `opinion_channel_authors` | Autor registra o proprio vinculo | INSERT | authenticated | permissive |  | `author_id = auth.uid()` |
+| `opinion_channel_authors` | Autor remove o proprio vinculo | DELETE | authenticated | permissive | `author_id = auth.uid()` |  |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -579,7 +590,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `transportation_vouchers` | `created_at` | default now() |
 | `career_paths` | `id` | PK; default gen_random_uuid() |
 | `career_paths` | `name` | obrigatório |
-| … +658 linhas — lista completa em `context.json` | | |
+| … +676 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -678,6 +689,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_action_plan_progress | AFTER INSERT OR UPDATE OR DELETE | `action_plan_tasks` | `recalc_action_plan_progress` |  |
 | trg_action_plan_task_completion | BEFORE INSERT OR UPDATE | `action_plan_tasks` | `sync_action_plan_task_completion` |  |
 | trg_action_plans_updated | BEFORE UPDATE | `action_plans` | `update_updated_at_column` |  |
+| trg_opinion_channel_messages_updated | BEFORE UPDATE | `opinion_channel_messages` | `update_updated_at_column` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -768,6 +780,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_survey_group_comparison` | not authorized | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
 | `get_survey_group_comparison` | unsupported dimension: % | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
 | `get_survey_group_comparison` | survey not found | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
+| `submit_opinion_message` | autenticacao obrigatoria | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
+| `submit_opinion_message` | mensagem vazia | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
+| `convert_opinion_to_action_plan` | permissao negada | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
 | `get_pulse_trend` | not authorized | `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql` |
 
 ## E. Estados, máquinas de estado e transições
@@ -807,6 +822,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `learning_path_enrollments` | `status` | `completed`, `in_progress` | `in_progress` |
 | `action_plans` | `status` | `draft`, `active`, `paused`, `completed`, `cancelled` | `draft` |
 | `action_plan_tasks` | `status` | `draft`, `active`, `paused`, `completed`, `cancelled` | `draft` |
+| `opinion_channel_messages` | `status` | `new`, `in_review`, `answered`, `archived` | `new` |
 | `v_ausencias_calendar` | `status` | **livre (sem enum/CHECK)** |  |
 | `v_ausencias_mensal` | `status` | **livre (sem enum/CHECK)** |  |
 | `v_ausencias_por_status` | `status` | **livre (sem enum/CHECK)** |  |
@@ -838,9 +854,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `Status` | escreve | `src/lib/auditDiff.ts` |
 | `status` | `TIMED_OUT` | compara | `src/hooks/useClimate.ts`<br>`src/hooks/useFeedbacks.ts`<br>`src/hooks/useNotifications.ts`<br>`src/hooks/useRealtimeInstabilityToast.ts`<br>`src/lib/realtime.ts` |
 | `status` | `active` | compara, escreve, filtra | `src/components/clima/CommentsTab.tsx`<br>`src/components/clima/PulseSurveysTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/hooks/useClimate.ts`<br>… +7 |
-| `status` | `all` | compara | `src/components/clima/ActionPlansTab.tsx`<br>`src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/hooks/ponto/useManagerAbsences.ts` |
+| `status` | `all` | compara, escreve | `src/components/clima/ActionPlansTab.tsx`<br>`src/components/clima/OpinionChannelTab.tsx`<br>`src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/hooks/ponto/useManagerAbsences.ts`<br>… +1 |
+| `status` | `answered` | compara, escreve | `src/components/clima/OpinionMessageCard.tsx`<br>`src/hooks/useOpinionChannel.ts` |
 | `status` | `approved` | compara, escreve, filtra | `src/components/calibration/CalibrationItemsTable.tsx`<br>`src/components/ponto/AdjustmentsList.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/ponto/useTimeAdjustments.ts`<br>… +2 |
 | `status` | `aprovada` | compara, escreve, filtra | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/MonthlyReportCard.tsx`<br>`src/components/ponto/SignedMirrorCard.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
+| `status` | `archived` | compara, escreve | `src/components/clima/OpinionMessageCard.tsx` |
 | `status` | `break` | compara | `src/pages/ponto/PunchCard.tsx` |
 | `status` | `cancelada` | compara, escreve | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
 | `status` | `cancelled` | compara, escreve | `src/components/pdi/PDIPlanCard.tsx`<br>`src/hooks/useOneOnOneMutations.ts`<br>`src/hooks/usePDIByEmployee.ts`<br>`src/hooks/usePDIMutations.ts`<br>`src/pages/PDI.tsx`<br>… +1 |
@@ -859,9 +877,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `granted` | compara | `src/components/ponto/LocationCard.tsx`<br>`src/pages/ponto/useGuardedPontoAction.ts` |
 | `status` | `idle` | compara | `src/components/layout/RealtimeStatusDot.tsx`<br>`src/hooks/pinned/store.ts` |
 | `status` | `in_progress` | compara, escreve | `src/hooks/useDashboard.ts`<br>`src/hooks/useObjectiveMutations.ts`<br>`src/hooks/useTrainings.ts`<br>`src/pages/avaliacao/helpers.tsx` |
+| `status` | `in_review` | compara, escreve | `src/components/clima/OpinionMessageCard.tsx` |
 | `status` | `inside` | compara, escreve | `src/components/ponto/LocationCard.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/history.ts`<br>`src/pages/ponto/useGuardedPontoAction.ts` |
 | `status` | `local_only` | compara, escreve | `src/components/dashboard/PinnedShortcuts.tsx`<br>`src/components/layout/global-search/PinnedSection.tsx`<br>`src/hooks/pinned/store.ts` |
 | `status` | `na` | escreve | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
+| `status` | `new` | filtra | `src/hooks/useOpinionChannel.ts` |
 | `status` | `next` | compara | `src/pages/PlanoCarreira.tsx` |
 | `status` | `not_started` | filtra | `src/hooks/useAgenda.ts`<br>`supabase/functions/notify-training-deadlines/index.ts` |
 | `status` | `ok` | compara | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
@@ -910,7 +930,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `date` | compara | `src/components/clima/QuestionInput.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx` |
 | `type` | `enps` | compara | `src/components/clima/SurveyResponseDialog.tsx` |
 | `type` | `evaluation` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/hooks/useEvaluationDetail.ts` |
-| `type` | `feedback` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx`<br>`src/hooks/useFeedbacks.ts`<br>`src/hooks/useRecognition.ts`<br>… +1 |
+| `type` | `feedback` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx`<br>`src/hooks/useFeedbacks.ts`<br>`src/hooks/useOpinionChannel.ts`<br>… +2 |
 | `type` | `ferias` | escreve | `src/components/ponto/AbsencesCard.tsx` |
 | `type` | `function` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `type` | `manager` | compara, escreve | `src/components/evaluation/GenerateEvaluationsDialog.tsx` |
@@ -946,6 +966,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `role` | `user` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `state` | `collapsed` | compara | `src/components/ui/sidebar.tsx` |
 | `state` | `expanded` | escreve | `src/components/ui/sidebar.tsx` |
+| `opinion_message_status` | `new` | escreve | `src/integrations/supabase/types.ts` |
 | `action_plan_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
 | `cycle_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
 | `enrollment_status` | `not_started` | escreve | `src/integrations/supabase/types.ts` |
@@ -974,6 +995,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | enrollment_status | `not_started`, `in_progress`, `completed` | banco |
 | action_plan_status | `draft`, `active`, `paused`, `completed`, `cancelled` | banco |
 | action_plan_priority | `low`, `medium`, `high`, `critical` | banco |
+| opinion_message_status | `new`, `in_review`, `answered`, `archived` | banco |
 | AnnouncePriority | polite \| assertive | `src/components/a11y/live-announcer-context.ts` |
 | ExplainTable | notification_rate_limits \| notification_rate_limit_hits | `src/components/audit/cleanup-diagnostics/format.ts` |
 | SortKey | recent \| oldest \| most_hits \| least_hits | `src/components/audit/rate-limit-hits/constants.ts` |
@@ -1000,6 +1022,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | FallbackSource | manual \| error \| no-drop \| sensor-timeout | `src/hooks/useDndFallbackDetection.ts` |
 | FeedbackFilter | all \| received \| sent | `src/hooks/useFeedbacks.ts` |
 | GeoStatus | idle \| requesting \| granted \| denied \| unavailable \| error | `src/hooks/useGeolocation.ts` |
+| OPINION_CATEGORIES | "Ambiente de trabalho", "Liderança", "Processos", "Remuneração", "Carreira", "Saúde e bem-estar", "Outro", | `src/hooks/useOpinionChannel.ts` |
 | PIMTable | employee_dependents \| employee_emergency_contacts \| employee_addresses \| employee_documents \| employee_work_experience \| employee_education \| employee_skills \| employee_languages | `src/hooks/usePIM.ts` |
 | RateLimitHitsPeriod | all \| 1h \| today \| 7d \| 30d | `src/hooks/useRateLimitHits.ts` |
 | RateLimitHitsSortBy | created_at \| hit_count | `src/hooks/useRateLimitHits.ts` |
@@ -1259,6 +1282,10 @@ _nenhum item encontrado_
   ```
   if (score === null) return "bg-muted text-muted-foreground"; if (score >= 4.5) return "bg-success/30 text-foreground"; if (score >= 4) return "bg-success/20 text-foreground"; if (score >= 3.5) return "bg-warning/20 text-foreground"; if (score >= 3) return "bg-warning/30 text-foreground"; return "bg-destructive/25 text-foreground";
   ```
+- **ConvertDialog({ message, onClose, }: { message: OpinionMessage; onClose: ()** — `src/components/clima/OpinionChannelTab.tsx`
+  ```
+  void;
+  ```
 - **RankingInput({ questionId, choices, value, onChange }: RankingProps)** — `src/components/clima/QuestionInput.tsx`
   ```
   const answered = value?.options_value ?? []; const [fallback, setFallback] = useState<string[]>([]); const order = answered.length ? answered : fallback.length ? fallback : choices; const move = (index: number, delta: number) => { const target = index + delta; if (target < 0 || target >= order.length) return; const next = [...order]; [next[index], next[target]] = [next[target], next[index]]; setFallback(next); onChange({ options_value: next }); }; return ( <ol className="space-y-2"> {order.map(( …
@@ -1338,6 +1365,10 @@ _nenhum item encontrado_
 - **invalidate()** — `src/hooks/useOneOnOnesList.ts`
   ```
   qc.invalidateQueries({ queryKey: oneOnOneKeys.all });
+  ```
+- **invalidate()** — `src/hooks/useOpinionChannel.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: opinionChannelKeys.all });
   ```
 - **invalidate()** — `src/hooks/usePDIList.ts`
   ```
@@ -1446,6 +1477,7 @@ _nenhum item encontrado_
 | `DEFAULT_PAGE_SIZE` | `25` | `src/components/audit/rate-limit-hits/constants.ts` |
 | `MIN_VERTICES` | `3` | `src/components/charts/PerformanceRadarChart.tsx` |
 | `PAGE_SIZE` | `10` | `src/components/clima/CommentsTab.tsx` |
+| `MAX` | `4000` | `src/components/clima/OpinionComposeForm.tsx` |
 | `UNDO_DURATION_MS` | `8000` | `src/components/filters/ClearFiltersAction.tsx` |
 | `VISIBLE_LIMIT` | `10` | `src/components/pinned/RemovalHistoryPanel.tsx` |
 | `RECENT_THRESHOLD_MS` | `5000` | `src/components/pinned/SyncStatusBadge.tsx` |
@@ -1586,6 +1618,7 @@ _nenhum item encontrado_
 | 200 | `src/hooks/useGlobalSearchIndex.ts` |
 | 50 | `src/hooks/useLearningPaths.ts` |
 | 20 | `src/hooks/useObjectiveMutations.ts` |
+| 200 | `src/hooks/useOpinionChannel.ts` |
 | 200 | `src/hooks/useSurveyDateDiagnostics.ts` |
 | 200 | `src/hooks/ponto/usePonto.ts` |
 | 100 | `src/hooks/ponto/useTimeAdjustments.ts` |
@@ -1718,6 +1751,13 @@ _nenhum item encontrado_
 | Erro ao confirmar presença | `src/hooks/useOneOnOneMutations.ts` |
 | Erro ao remover | `src/hooks/useOneOnOneMutations.ts` |
 | Erro ao carregar 1:1s | `src/hooks/useOneOnOnesList.ts` |
+| Não foi possível atualizar | `src/hooks/useOpinionChannel.ts` |
+| Não foi possível converter | `src/hooks/useOpinionChannel.ts` |
+| Não foi possível enviar | `src/hooks/useOpinionChannel.ts` |
+| Não foi possível remover | `src/hooks/useOpinionChannel.ts` |
+| Não foi possível responder | `src/hooks/useOpinionChannel.ts` |
+| Resposta vazia | `src/hooks/useOpinionChannel.ts` |
+| Sessão expirada | `src/hooks/useOpinionChannel.ts` |
 | Erro ao remover: ${e.message} | `src/hooks/useOrganization.ts` |
 | Erro ao salvar: ${e.message} | `src/hooks/useOrganization.ts` |
 | Erro ao carregar PDIs | `src/hooks/usePDIList.ts` |
@@ -1780,6 +1820,8 @@ _nenhum item encontrado_
 
 | Valor comparado | Arquivo |
 |---|---|
+| `admin` | `src/components/clima/OpinionChannelTab.tsx` |
+| `gestor` | `src/components/clima/OpinionChannelTab.tsx` |
 | `admin` | `src/components/configuracoes/OrganizationTab.tsx` |
 | `admin` | `src/components/layout/AppSidebar.tsx` |
 | `gestor` | `src/components/layout/AppSidebar.tsx` |
@@ -1849,7 +1891,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql` |
 | `admin` | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
 
-## K. Testes como especificação (799 testes em 124 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (809 testes em 125 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1869,6 +1911,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/toLocalDateString-iso-utc.test.ts` | 11 | toLocalDateString — invariantes válidos em qualquer fuso · runtime detectado: offset=${RUNTIME_OFFSET_MIN}min (${     IS_UTC ?  · toLocalDateString SEMPRE bate com getFullYear/Month/Date locais · date-only  … |
 | `src/lib/ponto/__tests__/perimeter.test.ts` | 11 | haversineMeters · retorna ~0 para o mesmo ponto · mede ~200 m entre pontos separados por 0.0018° de latitude · é simétrico (A→B = B→A) … |
 | `src/lib/ponto/__tests__/workedMinutes.test.ts` | 11 | todaysWorkedMinutes · retorna 0 quando não há eventos · check_in sem check_out conta até agora · jornada completa com intervalo desconta a pausa … |
+| `src/hooks/__tests__/useOpinionChannel.test.ts` | 10 | mapOpinionMessage · mapeia a linha completa do banco · marca is_mine apenas quando a policy devolveu o vinculo de autoria · nao expoe author_id a partir da mensagem … |
 | `src/lib/ponto/__tests__/buildPontoInsert.test.ts` | 10 | buildPontoInsert · grava location_* nulos quando geolocalização ausente · grava coords e accuracy quando geolocalização disponível · grava device_info nulo quando navigator ausente (SSR) … |
 | `src/test/regressions/high-contrast-shortcut-restrictions.test.tsx` | 10 | Restrições do atalho Alt+Shift+H · ignora o atalho durante composição IME (isComposing=true) · ignora o atalho quando keyCode === 229 (IME legacy) · ignora o atalho enquanto compositionstart estiver ativo (IME em sibling field) … |
 | `src/lib/__tests__/surveyDates.test.ts` | 9 | compareSurveyDates · retorna ok quando o round-trip preserva as datas · detecta shift em start_date (ex.: dia 22 virou dia 21) · detecta shift em ambos os campos … |

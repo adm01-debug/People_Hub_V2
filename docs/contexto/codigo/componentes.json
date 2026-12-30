@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 333,
+ "total": 336,
  "orfaos": 14,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -919,6 +919,57 @@
    "linhas": 66,
    "dominio": "components/clima",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/OpinionChannelTab.tsx",
+   "exports": [
+    "OpinionChannelTab"
+   ],
+   "export_default": null,
+   "linhas": 201,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useAuth",
+    "useDepartments",
+    "useOpinionChannelMutations",
+    "useOpinionMessages"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/OpinionComposeForm.tsx",
+   "exports": [
+    "OpinionComposeForm"
+   ],
+   "export_default": null,
+   "linhas": 78,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useOpinionChannelMutations"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/OpinionMessageCard.tsx",
+   "exports": [
+    "OpinionMessageCard"
+   ],
+   "export_default": null,
+   "linhas": 137,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useOpinionChannelMutations"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -3060,7 +3111,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 93,
+   "usado_por": 94,
    "orfao": false
   },
   {
@@ -3095,7 +3146,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 159,
+   "usado_por": 162,
    "orfao": false
   },
   {
@@ -3269,7 +3320,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 33,
+   "usado_por": 34,
    "orfao": false
   },
   {
@@ -3334,7 +3385,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 51,
+   "usado_por": 52,
    "orfao": false
   },
   {
@@ -3403,7 +3454,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 53,
+   "usado_por": 54,
    "orfao": false
   },
   {
@@ -3417,7 +3468,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 42,
+   "usado_por": 44,
    "orfao": false
   },
   {
@@ -3476,7 +3527,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 61,
+   "usado_por": 63,
    "orfao": false
   },
   {
@@ -3683,7 +3734,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 78,
+   "usado_por": 79,
    "orfao": false
   },
   {
@@ -3780,7 +3831,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 31,
+   "usado_por": 33,
    "orfao": false
   },
   {
@@ -3883,7 +3934,7 @@
     "user_roles"
    ],
    "edges": [],
-   "usado_por": 90,
+   "usado_por": 92,
    "orfao": false
   },
   {
@@ -4149,7 +4200,7 @@
     "Clima"
    ],
    "export_default": null,
-   "linhas": 279,
+   "linhas": 287,
    "dominio": "pages",
    "hooks_locais": [
     "useClimateList",

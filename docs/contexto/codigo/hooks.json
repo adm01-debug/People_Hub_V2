@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 109,
+ "total": 110,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -821,11 +821,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 90,
+   "usado_por": 92,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/auth/ProtectedRoute.tsx",
     "src/components/calibration/CalibrationSessionForm.tsx",
+    "src/components/clima/OpinionChannelTab.tsx",
     "src/components/configuracoes/OrganizationTab.tsx",
     "src/components/configuracoes/ProfileTab.tsx",
     "src/components/feedback/FeedbackCard.tsx",
@@ -851,8 +852,7 @@
     "src/hooks/useAgenda.ts",
     "src/hooks/useCalibration.ts",
     "src/hooks/useCareerProgress.ts",
-    "src/hooks/useCleanupDiagnostics.ts",
-    "src/hooks/useCleanupIndexComparison.ts"
+    "src/hooks/useCleanupDiagnostics.ts"
    ],
    "coberto_por_testes": 3
   },
@@ -1820,7 +1820,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "usado_por_arquivos": [
     "src/components/notifications/NotificationsBell.tsx",
     "src/hooks/ponto/useTimeAdjustments.ts",
@@ -1828,6 +1828,7 @@
     "src/hooks/useEvaluationDetail.ts",
     "src/hooks/useFeedbacks.ts",
     "src/hooks/useOneOnOneMutations.ts",
+    "src/hooks/useOpinionChannel.ts",
     "src/hooks/useRecognition.ts",
     "src/hooks/useTrainings.ts",
     "src/pages/DemoFeedbackAnnounce.tsx",
@@ -1950,6 +1951,39 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/useOpinionChannel.ts",
+   "hooks_exportados": [
+    "useOpinionChannelMutations",
+    "useOpinionMessages",
+    "useOpinionMessagesCount"
+   ],
+   "linhas": 260,
+   "dominio": "hooks",
+   "tabelas": [
+    "opinion_channel_messages",
+    "opinion_channel_replies"
+   ],
+   "rpcs": [
+    "convert_opinion_to_action_plan",
+    "submit_opinion_message"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/clima/OpinionChannelTab.tsx",
+    "src/components/clima/OpinionComposeForm.tsx",
+    "src/components/clima/OpinionMessageCard.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/useOrganization.ts",
    "hooks_exportados": [
     "useDepartments",
@@ -1977,9 +2011,10 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/clima/ActionPlanFormDialog.tsx",
+    "src/components/clima/OpinionChannelTab.tsx",
     "src/pages/Organizacao.tsx"
    ],
    "coberto_por_testes": 0

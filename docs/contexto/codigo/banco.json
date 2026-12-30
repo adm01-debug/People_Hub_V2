@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 169,
+ "migrations": 170,
  "seeds": [],
  "avisos": [
   "3 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -81,6 +81,12 @@
    "completed",
    "cancelled"
   ],
+  "opinion_message_status": [
+   "new",
+   "in_review",
+   "answered",
+   "archived"
+  ],
   "pdi_status": [
    "draft",
    "active",
@@ -146,6 +152,7 @@
   "check_cleanup_staleness",
   "cleanup_notification_rate_limits",
   "compare_cleanup_duration_around_index",
+  "convert_opinion_to_action_plan",
   "create_api_token",
   "decide_leave_approval",
   "enqueue_webhook",
@@ -219,6 +226,7 @@
   "set_updated_at",
   "start_employee_onboarding",
   "submit_leave_request",
+  "submit_opinion_message",
   "sync_action_plan_task_completion",
   "sync_asset_status",
   "update_security_alert_settings",
@@ -631,6 +639,13 @@
    "quando": "before",
    "evento": "update",
    "tabela": "one_on_ones",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_opinion_channel_messages_updated",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "opinion_channel_messages",
    "funcao": "update_updated_at_column"
   },
   {
@@ -10512,6 +10527,293 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "opinion_channel_authors": {
+   "colunas": {
+    "author_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "message_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "opinion_channel_messages"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Autor registra o proprio vinculo",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Autor remove o proprio vinculo",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Autor ve o proprio vinculo",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_opinion_channel_authors_author",
+     "colunas": "author_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "author_id->profiles",
+    "message_id->opinion_channel_messages"
+   ],
+   "criada_em": "20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+   "colunas_types": {
+    "author_id": "string",
+    "created_at": "string",
+    "message_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "opinion_channel_messages": {
+   "colunas": {
+    "body": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "category": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "converted_plan_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "action_plans"
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "status": {
+     "tipo": "public",
+     "nn": true,
+     "pk": false,
+     "default": "'new'",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Autor cria mensagem",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Rh le mensagens do canal",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Rh modera mensagens",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Rh remove mensagens",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_opinion_channel_messages_category",
+     "colunas": "category",
+     "unico": false
+    },
+    {
+     "nome": "idx_opinion_channel_messages_created",
+     "colunas": "created_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_opinion_channel_messages_status",
+     "colunas": "status",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "converted_plan_id->action_plans"
+   ],
+   "criada_em": "20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+   "colunas_types": {
+    "body": "string",
+    "category": "string | null",
+    "converted_plan_id": "string | null",
+    "created_at": "string",
+    "id": "string",
+    "status": "Database[\"public\"][\"Enums\"][\"opinion_message_status\"]",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_opinion_channel_messages_updated"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "opinion_channel_replies": {
+   "colunas": {
+    "author_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    },
+    "body": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "message_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "opinion_channel_messages"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Le respostas visiveis",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Rh edita resposta",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Rh remove resposta",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Rh responde",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_opinion_channel_replies_message",
+     "colunas": "message_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "author_id->profiles",
+    "message_id->opinion_channel_messages"
+   ],
+   "criada_em": "20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+   "colunas_types": {
+    "author_id": "string | null",
+    "body": "string",
+    "created_at": "string",
+    "id": "string",
+    "message_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "organization_documents": {
    "colunas": {
     "archived_at": {
@@ -16160,6 +16462,11 @@
    "usada_em": 1
   },
   {
+   "nome": "convert_opinion_to_action_plan",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "create_api_token",
    "definida": true,
    "usada_em": 1
@@ -16356,6 +16663,11 @@
   },
   {
    "nome": "submit_leave_request",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "submit_opinion_message",
    "definida": true,
    "usada_em": 1
   },

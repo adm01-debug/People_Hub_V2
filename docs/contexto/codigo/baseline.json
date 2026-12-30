@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c835c6dfe993d5fbc27152e844dc7bc451546033",
+  "commit": "7abf31d9e13708c07c70f4d5aecba6ce8e80123e",
   "branch": "main",
-  "data_commit": "2026-12-30T12:43:42-03:00",
+  "data_commit": "2026-12-30T13:14:03-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "7abf31d",
+    "data": "2026-12-30",
+    "assunto": "chore(merge): trazer merge da main para a branch da #57"
+   },
    {
     "sha": "c835c6d",
     "data": "2026-12-30",
@@ -41,6 +46,16 @@
     "sha": "03acb11",
     "data": "2026-12-30",
     "assunto": "fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)"
+   },
+   {
+    "sha": "eca09e9",
+    "data": "2026-12-30",
+    "assunto": "feat(clima): aba do canal de opiniões com envio anônimo e conversão em plano"
+   },
+   {
+    "sha": "744b463",
+    "data": "2026-12-30",
+    "assunto": "feat(clima): cria canal de opinioes anonimo (Etapa F)"
    },
    {
     "sha": "8bf4181",
@@ -116,24 +131,9 @@
     "sha": "00296f3",
     "data": "2026-10-03",
     "assunto": "Merge pull request #19 from adm01-debug/dependabot/npm_and_yarn/react-router-dom-7.18.2"
-   },
-   {
-    "sha": "d009065",
-    "data": "2026-10-03",
-    "assunto": "Merge pull request #18 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-dialog-1.1.23"
-   },
-   {
-    "sha": "7f97743",
-    "data": "2026-08-28",
-    "assunto": "Visual edit in Lovable"
-   },
-   {
-    "sha": "e2e0532",
-    "data": "2026-08-28",
-    "assunto": "Visual edit in Lovable"
    }
   ],
-  "arquivos_mudados_7d": 69,
+  "arquivos_mudados_7d": 75,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -141,22 +141,26 @@
    },
    {
     "pasta": "src/components/clima",
-    "mudancas": 12
+    "mudancas": 16
+   },
+   {
+    "pasta": "src/integrations/supabase",
+    "mudancas": 5
    },
    {
     "pasta": "src/components/ponto",
     "mudancas": 4
    },
    {
-    "pasta": "src/integrations/supabase",
+    "pasta": "src/pages/Clima.tsx",
     "mudancas": 4
    },
    {
-    "pasta": "src/pages/Clima.tsx",
-    "mudancas": 3
+    "pasta": "src/components/charts",
+    "mudancas": 2
    },
    {
-    "pasta": "src/components/charts",
+    "pasta": "src/hooks/__tests__",
     "mudancas": 2
    },
    {
@@ -190,28 +194,24 @@
    {
     "pasta": "src/components/oneonone",
     "mudancas": 1
-   },
-   {
-    "pasta": "src/components/router",
-    "mudancas": 1
    }
   ],
   "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 5
+   },
    {
     "arquivo": "AGENTS.md",
     "mudancas": 4
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "src/components/clima/index.ts",
     "mudancas": 4
    },
    {
-    "arquivo": "src/components/clima/index.ts",
-    "mudancas": 3
-   },
-   {
     "arquivo": "src/pages/Clima.tsx",
-    "mudancas": 3
+    "mudancas": 4
    },
    {
     "arquivo": ".github/workflows/types-sync.yml",
@@ -302,25 +302,33 @@
    {
     "autor": "adm01-debug",
     "commits": 13
+   },
+   {
+    "autor": "Copilot",
+    "commits": 2
+   },
+   {
+    "autor": "Copilot App",
+    "commits": 1
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 944,
-  "arquivos_codigo": 692,
-  "linhas_codigo": 98536,
+  "arquivos_total": 950,
+  "arquivos_codigo": 697,
+  "linhas_codigo": 99420,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 333,
-  "hooks": 109,
+  "componentes": 336,
+  "hooks": 110,
   "edge_functions": 13,
-  "tabelas": 126,
-  "migrations": 169,
+  "tabelas": 129,
+  "migrations": 170,
   "cron_jobs": 6,
-  "testes": 142,
+  "testes": 143,
   "workflows": 5,
   "scripts": 13,
   "docs_md": 44
@@ -363,16 +371,16 @@
    "linhas": 140
   },
   "src/components": {
-   "arquivos": 291,
-   "linhas": 35375
+   "arquivos": 294,
+   "linhas": 35792
   },
   "src/hooks": {
-   "arquivos": 102,
-   "linhas": 14769
+   "arquivos": 104,
+   "linhas": 15123
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7984
+   "linhas": 8089
   },
   "src/lib": {
    "arquivos": 50,
@@ -384,7 +392,7 @@
   },
   "src/pages": {
    "arquivos": 119,
-   "linhas": 13308
+   "linhas": 13316
   },
   "src/schemas": {
    "arquivos": 1,
@@ -414,7 +422,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 7928
+   "linhas": 8033
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

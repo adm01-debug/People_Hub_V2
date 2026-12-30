@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c835c6dfe9` · branch `main` · 2026-12-30 15:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7abf31d9e1` · branch `main` · 2026-12-30 16:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -85,6 +85,9 @@
 | `one_on_one_actions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `one_on_one_topics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `one_on_ones` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `opinion_channel_authors` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | migration |
+| `opinion_channel_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
+| `opinion_channel_replies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `organization_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `pay_grades` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `payroll_records` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
@@ -164,6 +167,7 @@
 | `enrollment_status` (enum) | not_started, in_progress, completed |  | banco |
 | `action_plan_status` (enum) | draft, active, paused, completed, cancelled |  | banco |
 | `action_plan_priority` (enum) | low, medium, high, critical |  | banco |
+| `opinion_message_status` (enum) | new, in_review, answered, archived |  | banco |
 | `AnnouncePriority` (TS) | polite \| assertive |  | `src/components/a11y/live-announcer-context.ts` |
 | `ExplainTable` (TS) | notification_rate_limits \| notification_rate_limit_hits |  | `src/components/audit/cleanup-diagnostics/format.ts` |
 | `SortKey` (TS) | recent \| oldest \| most_hits \| least_hits |  | `src/components/audit/rate-limit-hits/constants.ts` |
@@ -190,6 +194,7 @@
 | `FallbackSource` (TS) | manual \| error \| no-drop \| sensor-timeout |  | `src/hooks/useDndFallbackDetection.ts` |
 | `FeedbackFilter` (TS) | all \| received \| sent |  | `src/hooks/useFeedbacks.ts` |
 | `GeoStatus` (TS) | idle \| requesting \| granted \| denied \| unavailable \| error |  | `src/hooks/useGeolocation.ts` |
+| `OPINION_CATEGORIES` (TS) | "Ambiente de trabalho", "Liderança", "Processos", "Remuneração", "Carreira", "Saúde e bem-estar", "Outro", |  | `src/hooks/useOpinionChannel.ts` |
 | `PIMTable` (TS) | employee_dependents \| employee_emergency_contacts \| employee_addresses \| employee_documents \| employee_work_experience \| employee_education \| employee_skills \| employee_languages |  | `src/hooks/usePIM.ts` |
 | `RateLimitHitsPeriod` (TS) | all \| 1h \| today \| 7d \| 30d |  | `src/hooks/useRateLimitHits.ts` |
 | `RateLimitHitsSortBy` (TS) | created_at \| hit_count |  | `src/hooks/useRateLimitHits.ts` |
@@ -332,7 +337,7 @@ _nenhum item encontrado_
 - `v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 140/142 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
+- 143/145 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

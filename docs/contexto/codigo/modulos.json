@@ -408,13 +408,13 @@
   },
   {
    "modulo": "components/clima",
-   "arquivos": 19,
+   "arquivos": 22,
    "testes": 0,
-   "linhas": 3196,
+   "linhas": 3613,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 18,
+   "componentes": 21,
    "hooks_locais": [
     "useActionPlanMutations",
     "useActionPlans",
@@ -436,6 +436,9 @@
     "useLiveAnnouncer",
     "useLocations",
     "useNotifications",
+    "useOpinionChannelMutations",
+    "useOpinionMessages",
+    "useOpinionMessagesCount",
     "useOrgDelete",
     "useOrgUpsert",
     "usePayGrades",
@@ -458,6 +461,8 @@
     "job_titles",
     "locations",
     "notifications",
+    "opinion_channel_messages",
+    "opinion_channel_replies",
     "pay_grades",
     "profiles",
     "survey_questions",
@@ -465,6 +470,7 @@
     "user_roles"
    ],
    "rpcs": [
+    "convert_opinion_to_action_plan",
     "generate_pulse_occurrence",
     "get_climate_enps_history",
     "get_climate_heatmap",
@@ -475,7 +481,8 @@
     "get_survey_group_comparison",
     "get_survey_keyword_cloud",
     "get_survey_text_responses",
-    "notify_user"
+    "notify_user",
+    "submit_opinion_message"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -487,6 +494,7 @@
    "papeis": [
     "admin",
     "alert",
+    "gestor",
     "navigation"
    ],
    "diretos": {
@@ -509,6 +517,7 @@
    ],
    "pacotes_externos": [
     "@hookform/resolvers",
+    "date-fns",
     "framer-motion",
     "lucide-react",
     "react-hook-form",
@@ -1961,9 +1970,9 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 78,
+   "arquivos": 79,
    "testes": 0,
-   "linhas": 11696,
+   "linhas": 11956,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2033,6 +2042,9 @@
     "useObjectivesList",
     "useOneOnOneMutations",
     "useOneOnOnesList",
+    "useOpinionChannelMutations",
+    "useOpinionMessages",
+    "useOpinionMessagesCount",
     "useOrgDelete",
     "useOrgUpsert",
     "usePDIByEmployee",
@@ -2140,6 +2152,9 @@
     "useObjectivesList",
     "useOneOnOneMutations",
     "useOneOnOnesList",
+    "useOpinionChannelMutations",
+    "useOpinionMessages",
+    "useOpinionMessagesCount",
     "useDepartments",
     "useEmploymentStatuses",
     "useJobTitles",
@@ -2235,6 +2250,8 @@
     "one_on_one_actions",
     "one_on_one_topics",
     "one_on_ones",
+    "opinion_channel_messages",
+    "opinion_channel_replies",
     "pay_grades",
     "pdi_actions",
     "pdi_plans",
@@ -2261,6 +2278,7 @@
    ],
    "rpcs": [
     "cancel_leave_request",
+    "convert_opinion_to_action_plan",
     "decide_leave_approval",
     "generate_pulse_occurrence",
     "get_cleanup_recent_runs",
@@ -2295,6 +2313,7 @@
     "notify_user",
     "replace_user_pinned",
     "submit_leave_request",
+    "submit_opinion_message",
     "update_security_alert_settings"
    ],
    "buckets": [],
@@ -2363,6 +2382,8 @@
      "one_on_one_actions",
      "one_on_one_topics",
      "one_on_ones",
+     "opinion_channel_messages",
+     "opinion_channel_replies",
      "pay_grades",
      "pdi_actions",
      "pdi_plans",
@@ -2388,6 +2409,7 @@
     ],
     "rpcs": [
      "cancel_leave_request",
+     "convert_opinion_to_action_plan",
      "decide_leave_approval",
      "generate_pulse_occurrence",
      "get_cleanup_recent_runs",
@@ -2421,6 +2443,7 @@
      "leave_balance_remaining",
      "notify_user",
      "submit_leave_request",
+     "submit_opinion_message",
      "update_security_alert_settings"
     ]
    },
@@ -2483,7 +2506,7 @@
   {
    "modulo": "hooks/__tests__",
    "arquivos": 0,
-   "testes": 9,
+   "testes": 10,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
@@ -2696,7 +2719,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 7945,
+   "linhas": 8050,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2992,7 +3015,7 @@
    "modulo": "pages",
    "arquivos": 32,
    "testes": 0,
-   "linhas": 7190,
+   "linhas": 7198,
    "itens_menu": [
     "Agenda",
     "Ausências",
@@ -3133,6 +3156,9 @@
     "useObjectivesList",
     "useOneOnOneMutations",
     "useOneOnOnesList",
+    "useOpinionChannelMutations",
+    "useOpinionMessages",
+    "useOpinionMessagesCount",
     "useOrgDelete",
     "useOrgUpsert",
     "usePDIByEmployee",
@@ -3239,6 +3265,8 @@
     "one_on_one_actions",
     "one_on_one_topics",
     "one_on_ones",
+    "opinion_channel_messages",
+    "opinion_channel_replies",
     "pay_grades",
     "pdi_actions",
     "pdi_plans",
@@ -3272,6 +3300,7 @@
    ],
    "rpcs": [
     "cancel_leave_request",
+    "convert_opinion_to_action_plan",
     "create_api_token",
     "decide_leave_approval",
     "generate_pulse_occurrence",
@@ -3309,6 +3338,7 @@
     "replace_user_pinned",
     "resend_compensation_alert",
     "submit_leave_request",
+    "submit_opinion_message",
     "update_security_alert_settings"
    ],
    "buckets": [],

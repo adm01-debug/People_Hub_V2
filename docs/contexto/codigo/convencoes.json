@@ -6,12 +6,12 @@
    "src/pages (32)"
   ],
   "componentes": [
-   "src/components (240)",
+   "src/components (243)",
    "src/pages (89)",
    "src/hooks (3)"
   ],
   "hooks": [
-   "src/hooks (83)",
+   "src/hooks (84)",
    "src/components (15)",
    "src/pages (10)"
   ],
@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (82)",
-   "co-localizado (__tests__) (42)",
+   "co-localizado (__tests__) (43)",
    "outro (18)"
   ],
   "edge_functions": "supabase/functions",
@@ -46,7 +46,7 @@
  },
  "barrels_index": 11,
  "extensao_componentes": [
-  ".tsx (333)"
+  ".tsx (336)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(merge): trazer merge da main para a branch da #57",
    "feat(clima): aba Planos de Ação com deep-link dos fatores críticos (#56)",
    "feat(clima): aba de comparacao de grupos com export CSV (#53)",
    "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)",
-   "feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)",
-   "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)"
+   "feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)"
   ]
  },
  "pr_template": null,

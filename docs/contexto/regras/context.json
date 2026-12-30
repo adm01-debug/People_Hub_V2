@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c835c6dfe993d5fbc27152e844dc7bc451546033",
+  "sha": "7abf31d9e13708c07c70f4d5aecba6ce8e80123e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 15:44 UTC",
-  "files_total": 950,
-  "code_files": 862,
-  "code_lines": 110444
+  "generated_at": "2026-12-30 16:32 UTC",
+  "files_total": 956,
+  "code_files": 868,
+  "code_lines": 111518
  },
  "version": "1.3.2",
- "facts_hash": "62264eb6afc2516a",
+ "facts_hash": "1e7f0ff21da37ef4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -152,9 +152,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 418,
-   ".ts": 253,
-   ".sql": 169,
+   ".tsx": 421,
+   ".ts": 255,
+   ".sql": 170,
    ".mjs": 15,
    ".py": 5,
    ".js": 2
@@ -9557,6 +9557,141 @@
     "comment": "",
     "origin": "migration"
    },
+   "opinion_channel_messages": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "body",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "category",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "status",
+      "type": "public.opinion_message_status NOT NULL DEFAULT 'new'",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "converted_plan_id",
+      "type": "uuid REFERENCES public.action_plans(id) ON DELETE SET NULL",
+      "fk": "action_plans.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT opinion_channel_body_nao_vazio CHECK (length(btrim(body)) > 0)",
+     "CONSTRAINT opinion_channel_body_tamanho CHECK (length(body) <= 4000)"
+    ],
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "opinion_channel_replies": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "message_id",
+      "type": "uuid NOT NULL REFERENCES public.opinion_channel_messages(id) ON DELETE CASCADE",
+      "fk": "opinion_channel_messages.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "body",
+      "type": "text NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "author_id",
+      "type": "uuid REFERENCES public.profiles(id) ON DELETE SET NULL",
+      "fk": "profiles.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT opinion_channel_reply_nao_vazio CHECK (length(btrim(body)) > 0)",
+     "CONSTRAINT opinion_channel_reply_tamanho CHECK (length(body) <= 4000)"
+    ],
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "opinion_channel_authors": {
+    "columns": [
+     {
+      "name": "message_id",
+      "type": "uuid PRIMARY KEY REFERENCES public.opinion_channel_messages(id) ON DELETE CASCADE",
+      "fk": "opinion_channel_messages.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "author_id",
+      "type": "uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE",
+      "fk": "profiles.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "public_profiles": {
     "columns": [
      {
@@ -13866,6 +14001,116 @@
     "using": "EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )",
     "check": "EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )",
     "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Rh le mensagens do canal",
+    "table": "opinion_channel_messages",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS (SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = id AND a.author_id = auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Autor cria mensagem",
+    "table": "opinion_channel_messages",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh modera mensagens",
+    "table": "opinion_channel_messages",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')",
+    "check": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh remove mensagens",
+    "table": "opinion_channel_messages",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Le respostas visiveis",
+    "table": "opinion_channel_replies",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS ( SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = opinion_channel_replies.message_id AND a.author_id = auth.uid() )",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh responde",
+    "table": "opinion_channel_replies",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh edita resposta",
+    "table": "opinion_channel_replies",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')",
+    "check": "author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh remove resposta",
+    "table": "opinion_channel_replies",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Autor ve o proprio vinculo",
+    "table": "opinion_channel_authors",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "author_id = auth.uid()",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Autor registra o proprio vinculo",
+    "table": "opinion_channel_authors",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "author_id = auth.uid()",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Autor remove o proprio vinculo",
+    "table": "opinion_channel_authors",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "author_id = auth.uid()",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
    }
   ],
   "triggers": [
@@ -14705,6 +14950,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "trg_opinion_channel_messages_updated",
+    "when": "BEFORE UPDATE",
+    "table": "opinion_channel_messages",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
    }
   ],
   "functions": {
@@ -16195,6 +16449,41 @@
     "raises": [],
     "tables": []
    },
+   "submit_opinion_message": {
+    "args": "_body text, _category text DEFAULT NULL",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _id uuid; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'autenticacao obrigatoria' USING ERRCODE = '28000'; END IF; IF _body IS NULL OR length(btrim(_body)) = 0 THEN RAISE EXCEPTION 'mensagem vazia' USING ERRCODE = '22023'; END IF; INSERT INTO public.opinion_channel_messages(body, category) VALUES (btrim(_body), NULLIF(btrim(coalesce(_category, '')), '')) RETURNING id INTO _id; INSERT INTO public.opinion_channel_authors(message_id, author_id) VALUES (_id, _uid); RETURN _id; END;",
+    "raises": [
+     "autenticacao obrigatoria",
+     "mensagem vazia"
+    ],
+    "tables": [
+     "_id",
+     "opinion_channel_authors",
+     "opinion_channel_messages"
+    ]
+   },
+   "convert_opinion_to_action_plan": {
+    "args": "_message_id uuid, _title text, _department_id uuid DEFAULT NULL",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _plan uuid; BEGIN IF NOT (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')) THEN RAISE EXCEPTION 'permissao negada' USING ERRCODE = '42501'; END IF; INSERT INTO public.action_plans(title, description, department_id, created_by, status) VALUES ( _title, (SELECT body FROM public.opinion_channel_messages WHERE id = _message_id), _department_id, auth.uid(), 'active' ) RETURNING id INTO _plan; UPDATE public.opinion_channel_messages SET converted_plan_id = _plan, status = 'in_review' WHERE id = _message_id; RETURN _plan; END;",
+    "raises": [
+     "permissao negada"
+    ],
+    "tables": [
+     "_plan",
+     "action_plans",
+     "opinion_channel_messages"
+    ]
+   },
    "get_pulse_trend": {
     "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
     "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
@@ -16340,6 +16629,12 @@
     "medium",
     "high",
     "critical"
+   ],
+   "opinion_message_status": [
+    "new",
+    "in_review",
+    "answered",
+    "archived"
    ]
   },
   "indexes": [
@@ -17974,6 +18269,46 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "idx_opinion_channel_messages_status",
+    "table": "opinion_channel_messages",
+    "columns": "status",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "idx_opinion_channel_messages_category",
+    "table": "opinion_channel_messages",
+    "columns": "category",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "idx_opinion_channel_messages_created",
+    "table": "opinion_channel_messages",
+    "columns": "created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "idx_opinion_channel_replies_message",
+    "table": "opinion_channel_replies",
+    "columns": "message_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "idx_opinion_channel_authors_author",
+    "table": "opinion_channel_authors",
+    "columns": "author_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
    }
   ],
   "cron_jobs": [
@@ -18261,6 +18596,7 @@
    "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql",
    "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
    "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+   "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -18380,7 +18716,10 @@
    "engagement_pillars": "enabled",
    "engagement_factors": "enabled",
    "action_plans": "enabled",
-   "action_plan_tasks": "enabled"
+   "action_plan_tasks": "enabled",
+   "opinion_channel_messages": "enabled",
+   "opinion_channel_replies": "enabled",
+   "opinion_channel_authors": "enabled"
   },
   "grants": [
    {
@@ -21466,6 +21805,102 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "submit_opinion_message",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "submit_opinion_message",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_opinion_message",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "convert_opinion_to_action_plan",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "convert_opinion_to_action_plan",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "convert_opinion_to_action_plan",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "opinion_channel_messages",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "opinion_channel_messages",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "opinion_channel_replies",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "opinion_channel_replies",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "opinion_channel_authors",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "opinion_channel_authors",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "get_pulse_trend",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -21907,6 +22342,21 @@
     "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
    },
    {
+    "function": "submit_opinion_message",
+    "msg": "autenticacao obrigatoria",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "function": "submit_opinion_message",
+    "msg": "mensagem vazia",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "function": "convert_opinion_to_action_plan",
+    "msg": "permissao negada",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
     "function": "get_pulse_trend",
     "msg": "not authorized",
     "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
@@ -22125,6 +22575,8 @@
      "locations",
      "notifications",
      "objectives",
+     "opinion_channel_messages",
+     "opinion_channel_replies",
      "pay_grades",
      "profiles",
      "survey_questions",
@@ -22137,6 +22589,7 @@
      "analyze-sentiment"
     ],
     "rpc_transitive": [
+     "convert_opinion_to_action_plan",
      "generate_pulse_occurrence",
      "get_climate_enps_history",
      "get_climate_heatmap",
@@ -22148,9 +22601,10 @@
      "get_survey_group_comparison",
      "get_survey_keyword_cloud",
      "get_survey_text_responses",
-     "notify_user"
+     "notify_user",
+     "submit_opinion_message"
     ],
-    "deps_count": 129
+    "deps_count": 133
    },
    {
     "path": "/configuracoes/*",
@@ -23651,7 +24105,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 297,
+  "components_count": 300,
   "hooks": [
    {
     "name": "useContacts",
@@ -23996,6 +24450,18 @@
    {
     "name": "useOneOnOnesList",
     "file": "src/hooks/useOneOnOnesList.ts"
+   },
+   {
+    "name": "useOpinionMessages",
+    "file": "src/hooks/useOpinionChannel.ts"
+   },
+   {
+    "name": "useOpinionChannelMutations",
+    "file": "src/hooks/useOpinionChannel.ts"
+   },
+   {
+    "name": "useOpinionMessagesCount",
+    "file": "src/hooks/useOpinionChannel.ts"
    },
    {
     "name": "useLocations",
@@ -24570,8 +25036,8 @@
   },
   {
    "module": "src/components",
-   "files": 291,
-   "lines": 35375,
+   "files": 294,
+   "lines": 35792,
    "tables": [
     "absences",
     "avatars",
@@ -24733,6 +25199,9 @@
     "src/components/clima/GroupComparisonTab.tsx",
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/KeywordCloud.tsx",
+    "src/components/clima/OpinionChannelTab.tsx",
+    "src/components/clima/OpinionComposeForm.tsx",
+    "src/components/clima/OpinionMessageCard.tsx",
     "src/components/clima/PillarsTab.tsx",
     "src/components/clima/PlanCard.tsx",
     "src/components/clima/PulseSurveysTab.tsx",
@@ -24740,16 +25209,13 @@
     "src/components/clima/QuestionInput.tsx",
     "src/components/clima/SentimentBadge.tsx",
     "src/components/clima/SurveyCard.tsx",
-    "src/components/clima/SurveyForm.tsx",
-    "src/components/clima/SurveyResponseDialog.tsx",
-    "src/components/clima/SurveysTab.tsx",
-    "src/components/clima/index.ts"
+    "src/components/clima/SurveyForm.tsx"
    ]
   },
   {
    "module": "src/hooks",
-   "files": 102,
-   "lines": 14769,
+   "files": 104,
+   "lines": 15123,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -24795,6 +25261,8 @@
     "one_on_one_actions",
     "one_on_one_topics",
     "one_on_ones",
+    "opinion_channel_messages",
+    "opinion_channel_replies",
     "pay_grades",
     "pdi_actions",
     "pdi_plans",
@@ -24934,6 +25402,7 @@
     "src/hooks/useObjectivesList.ts",
     "src/hooks/useOneOnOneMutations.ts",
     "src/hooks/useOneOnOnesList.ts",
+    "src/hooks/useOpinionChannel.ts",
     "src/hooks/useOrganization.ts",
     "src/hooks/usePDIByEmployee.ts",
     "src/hooks/usePDIList.ts",
@@ -24963,14 +25432,13 @@
     "src/hooks/useTrainings.ts",
     "src/hooks/useUnsavedChangesWarning.ts",
     "src/hooks/useViewPreferences.ts",
-    "src/hooks/__tests__/useActionPlans.test.ts",
-    "src/hooks/__tests__/useAuth.test.tsx"
+    "src/hooks/__tests__/useActionPlans.test.ts"
    ]
   },
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7984,
+   "lines": 8089,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -25102,7 +25570,7 @@
   {
    "module": "src/pages",
    "files": 119,
-   "lines": 13308,
+   "lines": 13316,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -25465,8 +25933,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 169,
-   "lines": 11906,
+   "files": 170,
+   "lines": 12096,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -26035,6 +26503,22 @@
     ],
     "delete": [
      "src/hooks/useOneOnOneMutations.ts"
+    ]
+   },
+   "opinion_channel_messages": {
+    "select": [
+     "src/hooks/useOpinionChannel.ts"
+    ],
+    "update": [
+     "src/hooks/useOpinionChannel.ts"
+    ],
+    "delete": [
+     "src/hooks/useOpinionChannel.ts"
+    ]
+   },
+   "opinion_channel_replies": {
+    "insert": [
+     "src/hooks/useOpinionChannel.ts"
     ]
    },
    "pay_grades": {
@@ -26703,6 +27187,10 @@
     "scheduled_at",
     "status"
    ],
+   "opinion_channel_messages": [
+    "id",
+    "status"
+   ],
    "pay_grades": [
     "currency",
     "id",
@@ -27098,6 +27586,9 @@
    "cancel_leave_request": [
     "src/hooks/useLeaveWorkflow.ts"
    ],
+   "convert_opinion_to_action_plan": [
+    "src/hooks/useOpinionChannel.ts"
+   ],
    "create_api_token": [
     "src/pages/AdminIntegracoes.tsx"
    ],
@@ -27252,6 +27743,9 @@
    "submit_leave_request": [
     "src/hooks/useLeaveWorkflow.ts"
    ],
+   "submit_opinion_message": [
+    "src/hooks/useOpinionChannel.ts"
+   ],
    "tools_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -27385,6 +27879,7 @@
     "learning_path_enrollments",
     "learning_points_log",
     "learning_badges",
+    "opinion_channel_authors",
     "user_roles",
     "user_pinned_searches",
     "user_preferences",
@@ -27440,7 +27935,8 @@
     "employee_languages",
     "learning_path_enrollments",
     "learning_points_log",
-    "learning_badges"
+    "learning_badges",
+    "opinion_channel_authors"
    ],
    "evaluations": [
     "evaluation_ratings"
@@ -27561,6 +28057,10 @@
    ],
    "action_plans": [
     "action_plan_tasks"
+   ],
+   "opinion_channel_messages": [
+    "opinion_channel_replies",
+    "opinion_channel_authors"
    ]
   },
   "tables_only_in_code": [
@@ -27611,6 +28111,7 @@
    "notification_rate_limits",
    "onboarding_checklists",
    "onboarding_tasks",
+   "opinion_channel_authors",
    "organization_documents",
    "payroll_records",
    "public_profiles",
@@ -28254,6 +28755,11 @@
     "file": "src/hooks/useGeolocation.ts",
     "name": "GeoStatus",
     "values": "idle | requesting | granted | denied | unavailable | error"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "name": "OPINION_CATEGORIES",
+    "values": "\"Ambiente de trabalho\", \"Liderança\", \"Processos\", \"Remuneração\", \"Carreira\", \"Saúde e bem-estar\", \"Outro\","
    },
    {
     "file": "src/hooks/usePIM.ts",
@@ -28964,6 +29470,34 @@
     "msg": "Erro ao carregar 1:1s"
    },
    {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "msg": "Não foi possível atualizar"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "msg": "Não foi possível converter"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "msg": "Não foi possível enviar"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "msg": "Não foi possível remover"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "msg": "Não foi possível responder"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "msg": "Resposta vazia"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "msg": "Sessão expirada"
+   },
+   {
     "file": "src/hooks/useOrganization.ts",
     "msg": "Erro ao remover: ${e.message}"
    },
@@ -29193,6 +29727,14 @@
    }
   ],
   "role_checks": [
+   {
+    "file": "src/components/clima/OpinionChannelTab.tsx",
+    "value": "admin"
+   },
+   {
+    "file": "src/components/clima/OpinionChannelTab.tsx",
+    "value": "gestor"
+   },
    {
     "file": "src/components/configuracoes/OrganizationTab.tsx",
     "value": "admin"
@@ -34630,6 +35172,96 @@
     "table": "action_plan_tasks",
     "column": "updated_at",
     "rule": "default now()"
+   },
+   {
+    "table": "opinion_channel_messages",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "opinion_channel_messages",
+    "column": "body",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "opinion_channel_messages",
+    "column": "status",
+    "rule": "default 'new'"
+   },
+   {
+    "table": "opinion_channel_messages",
+    "column": "converted_plan_id",
+    "rule": "FK → action_plans.id ON DELETE SET NULL"
+   },
+   {
+    "table": "opinion_channel_messages",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "opinion_channel_messages",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "opinion_channel_messages",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT opinion_channel_body_nao_vazio CHECK (length(btrim(body)) > 0)"
+   },
+   {
+    "table": "opinion_channel_messages",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT opinion_channel_body_tamanho CHECK (length(body) <= 4000)"
+   },
+   {
+    "table": "opinion_channel_replies",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "opinion_channel_replies",
+    "column": "message_id",
+    "rule": "obrigatório; FK → opinion_channel_messages.id ON DELETE CASCADE"
+   },
+   {
+    "table": "opinion_channel_replies",
+    "column": "body",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "opinion_channel_replies",
+    "column": "author_id",
+    "rule": "FK → profiles.id ON DELETE SET NULL"
+   },
+   {
+    "table": "opinion_channel_replies",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "opinion_channel_replies",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT opinion_channel_reply_nao_vazio CHECK (length(btrim(body)) > 0)"
+   },
+   {
+    "table": "opinion_channel_replies",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT opinion_channel_reply_tamanho CHECK (length(body) <= 4000)"
+   },
+   {
+    "table": "opinion_channel_authors",
+    "column": "message_id",
+    "rule": "PK; FK → opinion_channel_messages.id ON DELETE CASCADE"
+   },
+   {
+    "table": "opinion_channel_authors",
+    "column": "author_id",
+    "rule": "obrigatório; FK → profiles.id ON DELETE CASCADE"
+   },
+   {
+    "table": "opinion_channel_authors",
+    "column": "created_at",
+    "rule": "default now()"
    }
   ],
   "params": [
@@ -34672,6 +35304,11 @@
     "file": "src/components/clima/CommentsTab.tsx",
     "name": "PAGE_SIZE",
     "value": "10"
+   },
+   {
+    "file": "src/components/clima/OpinionComposeForm.tsx",
+    "name": "MAX",
+    "value": "4000"
    },
    {
     "file": "src/components/filters/ClearFiltersAction.tsx",
@@ -35425,6 +36062,48 @@
     "file": "src/components/clima/HeatmapTab.tsx",
     "field": "status",
     "value": "draft",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/OpinionChannelTab.tsx",
+    "field": "status",
+    "value": "all",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/clima/OpinionMessageCard.tsx",
+    "field": "status",
+    "value": "in_review",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/clima/OpinionMessageCard.tsx",
+    "field": "status",
+    "value": "archived",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/clima/OpinionMessageCard.tsx",
+    "field": "status",
+    "value": "answered",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/OpinionMessageCard.tsx",
+    "field": "status",
+    "value": "in_review",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/OpinionMessageCard.tsx",
+    "field": "status",
+    "value": "in_review",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/OpinionMessageCard.tsx",
+    "field": "status",
+    "value": "archived",
     "kind": "compara"
    },
    {
@@ -36574,6 +37253,36 @@
     "kind": "escreve"
    },
    {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "field": "status",
+    "value": "answered",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "field": "type",
+    "value": "feedback",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "field": "status",
+    "value": "all",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "field": "status",
+    "value": "new",
+    "kind": "filtra"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "field": "status",
+    "value": "new",
+    "kind": "filtra"
+   },
+   {
     "file": "src/hooks/usePDIByEmployee.ts",
     "field": "status",
     "value": "active",
@@ -36860,6 +37569,12 @@
     "field": "status",
     "value": "approved",
     "kind": "compara"
+   },
+   {
+    "file": "src/integrations/supabase/types.ts",
+    "field": "opinion_message_status",
+    "value": "new",
+    "kind": "escreve"
    },
    {
     "file": "src/integrations/supabase/types.ts",
@@ -37782,6 +38497,12 @@
     "body": "if (score === null) return \"bg-muted text-muted-foreground\"; if (score >= 4.5) return \"bg-success/30 text-foreground\"; if (score >= 4) return \"bg-success/20 text-foreground\"; if (score >= 3.5) return \"bg-warning/20 text-foreground\"; if (score >= 3) return \"bg-warning/30 text-foreground\"; return \"bg-destructive/25 text-foreground\";"
    },
    {
+    "file": "src/components/clima/OpinionChannelTab.tsx",
+    "name": "ConvertDialog",
+    "params": "{ message, onClose, }: { message: OpinionMessage; onClose: (",
+    "body": "void;"
+   },
+   {
     "file": "src/components/clima/QuestionInput.tsx",
     "name": "RankingInput",
     "params": "{ questionId, choices, value, onChange }: RankingProps",
@@ -37900,6 +38621,12 @@
     "name": "invalidate",
     "params": "",
     "body": "qc.invalidateQueries({ queryKey: oneOnOneKeys.all });"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "name": "invalidate",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: opinionChannelKeys.all });"
    },
    {
     "file": "src/hooks/usePDIList.ts",
@@ -38752,6 +39479,46 @@
    {
     "file": "src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts",
     "name": "mesma mensagem para destinatários diferentes → 2 RPCs"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "mapOpinionMessage"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "mapeia a linha completa do banco"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "marca is_mine apenas quando a policy devolveu o vinculo de autoria"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "nao expoe author_id a partir da mensagem"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "normaliza categoria, status e data ausentes"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "aceita replies como objeto unico ou array"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "converte o vinculo em converted_plan_id"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "constantes do canal"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "tem rotulo para todos os status do enum"
+   },
+   {
+    "file": "src/hooks/__tests__/useOpinionChannel.test.ts",
+    "name": "nao tem categoria vazia nem duplicada"
    },
    {
     "file": "src/hooks/__tests__/useRealtimeInstabilityToast.test.tsx",
@@ -44419,6 +45186,116 @@
     "using": "EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )",
     "check": "EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )",
     "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "Rh le mensagens do canal",
+    "table": "opinion_channel_messages",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS (SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = id AND a.author_id = auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Autor cria mensagem",
+    "table": "opinion_channel_messages",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "true",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh modera mensagens",
+    "table": "opinion_channel_messages",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')",
+    "check": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh remove mensagens",
+    "table": "opinion_channel_messages",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Le respostas visiveis",
+    "table": "opinion_channel_replies",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS ( SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = opinion_channel_replies.message_id AND a.author_id = auth.uid() )",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh responde",
+    "table": "opinion_channel_replies",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh edita resposta",
+    "table": "opinion_channel_replies",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')",
+    "check": "author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh remove resposta",
+    "table": "opinion_channel_replies",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Autor ve o proprio vinculo",
+    "table": "opinion_channel_authors",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "author_id = auth.uid()",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Autor registra o proprio vinculo",
+    "table": "opinion_channel_authors",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "author_id = auth.uid()",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Autor remove o proprio vinculo",
+    "table": "opinion_channel_authors",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "author_id = auth.uid()",
+    "check": "",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
    }
   ],
   "db_triggers": [
@@ -45258,6 +46135,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql"
+   },
+   {
+    "name": "trg_opinion_channel_messages_updated",
+    "when": "BEFORE UPDATE",
+    "table": "opinion_channel_messages",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
    }
   ],
   "db_functions": {
@@ -46748,6 +47634,41 @@
     "raises": [],
     "tables": []
    },
+   "submit_opinion_message": {
+    "args": "_body text, _category text DEFAULT NULL",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _id uuid; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'autenticacao obrigatoria' USING ERRCODE = '28000'; END IF; IF _body IS NULL OR length(btrim(_body)) = 0 THEN RAISE EXCEPTION 'mensagem vazia' USING ERRCODE = '22023'; END IF; INSERT INTO public.opinion_channel_messages(body, category) VALUES (btrim(_body), NULLIF(btrim(coalesce(_category, '')), '')) RETURNING id INTO _id; INSERT INTO public.opinion_channel_authors(message_id, author_id) VALUES (_id, _uid); RETURN _id; END;",
+    "raises": [
+     "autenticacao obrigatoria",
+     "mensagem vazia"
+    ],
+    "tables": [
+     "_id",
+     "opinion_channel_authors",
+     "opinion_channel_messages"
+    ]
+   },
+   "convert_opinion_to_action_plan": {
+    "args": "_message_id uuid, _title text, _department_id uuid DEFAULT NULL",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _plan uuid; BEGIN IF NOT (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')) THEN RAISE EXCEPTION 'permissao negada' USING ERRCODE = '42501'; END IF; INSERT INTO public.action_plans(title, description, department_id, created_by, status) VALUES ( _title, (SELECT body FROM public.opinion_channel_messages WHERE id = _message_id), _department_id, auth.uid(), 'active' ) RETURNING id INTO _plan; UPDATE public.opinion_channel_messages SET converted_plan_id = _plan, status = 'in_review' WHERE id = _message_id; RETURN _plan; END;",
+    "raises": [
+     "permissao negada"
+    ],
+    "tables": [
+     "_plan",
+     "action_plans",
+     "opinion_channel_messages"
+    ]
+   },
    "get_pulse_trend": {
     "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
     "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
@@ -46893,6 +47814,12 @@
     "medium",
     "high",
     "critical"
+   ],
+   "opinion_message_status": [
+    "new",
+    "in_review",
+    "answered",
+    "archived"
    ]
   },
   "db_raises": [
@@ -47322,6 +48249,21 @@
     "src": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
    },
    {
+    "function": "submit_opinion_message",
+    "msg": "autenticacao obrigatoria",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "function": "submit_opinion_message",
+    "msg": "mensagem vazia",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "function": "convert_opinion_to_action_plan",
+    "msg": "permissao negada",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
     "function": "get_pulse_trend",
     "msg": "not authorized",
     "src": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
@@ -47450,6 +48392,10 @@
    {
     "file": "src/hooks/useObjectiveMutations.ts",
     "limit": "20"
+   },
+   {
+    "file": "src/hooks/useOpinionChannel.ts",
+    "limit": "200"
    },
    {
     "file": "src/hooks/useSurveyDateDiagnostics.ts",
@@ -47874,6 +48820,19 @@
      "type": "public.action_plan_status NOT NULL DEFAULT 'draft'"
     },
     {
+     "table": "opinion_channel_messages",
+     "column": "status",
+     "enum": "opinion_message_status",
+     "allowed": [
+      "new",
+      "in_review",
+      "answered",
+      "archived"
+     ],
+     "default": "new",
+     "type": "public.opinion_message_status NOT NULL DEFAULT 'new'"
+    },
+    {
      "table": "v_ausencias_calendar",
      "column": "status",
      "enum": "",
@@ -48028,7 +48987,9 @@
       "compara:src/components/clima/ActionPlansTab.tsx",
       "compara:src/components/ponto/ManagerAbsencesQueue.tsx",
       "compara:src/components/ponto/ManagerAdjustmentsQueue.tsx",
-      "compara:src/hooks/ponto/useManagerAbsences.ts"
+      "compara:src/hooks/ponto/useManagerAbsences.ts",
+      "compara:src/hooks/useOpinionChannel.ts",
+      "escreve:src/components/clima/OpinionChannelTab.tsx"
      ],
      "active": [
       "compara:src/components/clima/CommentsTab.tsx",
@@ -48052,6 +49013,18 @@
       "compara:src/hooks/useClimate.ts",
       "compara:src/pages/avaliacao/CalibrationTab.tsx",
       "compara:src/pages/avaliacao/helpers.tsx"
+     ],
+     "in_review": [
+      "compara:src/components/clima/OpinionMessageCard.tsx",
+      "escreve:src/components/clima/OpinionMessageCard.tsx"
+     ],
+     "archived": [
+      "compara:src/components/clima/OpinionMessageCard.tsx",
+      "escreve:src/components/clima/OpinionMessageCard.tsx"
+     ],
+     "answered": [
+      "compara:src/components/clima/OpinionMessageCard.tsx",
+      "escreve:src/hooks/useOpinionChannel.ts"
      ],
      "completed": [
       "compara:src/components/clima/PlanCard.tsx",
@@ -48217,6 +49190,9 @@
       "compara:src/pages/avaliacao/useAvaliacaoData.ts",
       "filtra:src/hooks/useDashboard.ts"
      ],
+     "new": [
+      "filtra:src/hooks/useOpinionChannel.ts"
+     ],
      "SUBSCRIBED": [
       "compara:src/hooks/useRealtimeInstabilityToast.ts",
       "compara:src/lib/realtime.ts"
@@ -48365,6 +49341,7 @@
       "compara:src/components/pdi/PDIPlanCard.tsx",
       "compara:src/components/pdi/PDITimeline.tsx",
       "escreve:src/hooks/useFeedbacks.ts",
+      "escreve:src/hooks/useOpinionChannel.ts",
       "escreve:src/hooks/useRecognition.ts",
       "escreve:src/pages/DemoFeedbackAnnounce.tsx"
      ],
@@ -48515,6 +49492,11 @@
      ],
      "collapsed": [
       "compara:src/components/ui/sidebar.tsx"
+     ]
+    },
+    "opinion_message_status": {
+     "new": [
+      "escreve:src/integrations/supabase/types.ts"
      ]
     },
     "action_plan_status": {
@@ -49695,6 +50677,49 @@
      "authenticated: manager_id = auth.uid() OR report_id = auth.uid() OR has_role(auth.uid(),'admin')"
     ]
    },
+   "opinion_channel_authors": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: author_id = auth.uid()"
+    ],
+    "INSERT": [
+     "authenticated: author_id = auth.uid()"
+    ],
+    "UPDATE": [],
+    "DELETE": [
+     "authenticated: author_id = auth.uid()"
+    ]
+   },
+   "opinion_channel_messages": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS (SELECT 1 FROM public.opinion_channe"
+    ],
+    "INSERT": [
+     "authenticated: true"
+    ],
+    "UPDATE": [
+     "authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')"
+    ],
+    "DELETE": [
+     "authenticated: public.has_role(auth.uid(), 'admin')"
+    ]
+   },
+   "opinion_channel_replies": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS ( SELECT 1 FROM public.opinion_chann"
+    ],
+    "INSERT": [
+     "authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')"
+    ],
+    "UPDATE": [
+     "authenticated: author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')"
+    ],
+    "DELETE": [
+     "authenticated: author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')"
+    ]
+   },
    "organization_documents": {
     "rls": "enabled",
     "SELECT": [
@@ -50546,6 +51571,7 @@
    "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql",
    "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
    "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
+   "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
   ],
   "security_definer_fns": [
@@ -50560,6 +51586,7 @@
    "check_cleanup_staleness",
    "cleanup_notification_rate_limits",
    "compare_cleanup_duration_around_index",
+   "convert_opinion_to_action_plan",
    "create_api_token",
    "decide_leave_approval",
    "enqueue_webhook",
@@ -50624,6 +51651,7 @@
    "seed_first_user_data",
    "start_employee_onboarding",
    "submit_leave_request",
+   "submit_opinion_message",
    "sync_asset_status",
    "update_security_alert_settings",
    "verify_api_token"
@@ -53716,6 +54744,102 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "submit_opinion_message",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "submit_opinion_message",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_opinion_message",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "convert_opinion_to_action_plan",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "convert_opinion_to_action_plan",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "convert_opinion_to_action_plan",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "opinion_channel_messages",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "opinion_channel_messages",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "opinion_channel_replies",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "opinion_channel_replies",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "opinion_channel_authors",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "opinion_channel_authors",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "get_pulse_trend",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -54731,6 +55855,16 @@
     "created_at",
     "updated_at"
    ],
+   "opinion_channel_messages": [
+    "created_at",
+    "updated_at"
+   ],
+   "opinion_channel_replies": [
+    "created_at"
+   ],
+   "opinion_channel_authors": [
+    "created_at"
+   ],
    "public_profiles": [
     "created_at",
     "updated_at"
@@ -55424,7 +56558,7 @@
    "`v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "140/142 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
+   "143/145 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -57736,6 +58870,83 @@
     "function KeywordCloud"
    ]
   },
+  "src/components/clima/OpinionChannelTab.tsx": {
+   "path": "src/components/clima/OpinionChannelTab.tsx",
+   "lines": 201,
+   "exports": [
+    "function OpinionChannelTab"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "all",
+     "kind": "escreve"
+    }
+   ],
+   "role_checks": [
+    "admin",
+    "gestor"
+   ],
+   "calc_fns": [
+    {
+     "name": "ConvertDialog",
+     "params": "{ message, onClose, }: { message: OpinionMessage; onClose: (",
+     "body": "void;"
+    }
+   ]
+  },
+  "src/components/clima/OpinionComposeForm.tsx": {
+   "path": "src/components/clima/OpinionComposeForm.tsx",
+   "lines": 78,
+   "exports": [
+    "function OpinionComposeForm"
+   ],
+   "params": [
+    {
+     "name": "MAX",
+     "value": "4000"
+    }
+   ]
+  },
+  "src/components/clima/OpinionMessageCard.tsx": {
+   "path": "src/components/clima/OpinionMessageCard.tsx",
+   "lines": 137,
+   "exports": [
+    "function OpinionMessageCard"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "in_review",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "archived",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "answered",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "in_review",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "in_review",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "archived",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/components/clima/PillarsTab.tsx": {
    "path": "src/components/clima/PillarsTab.tsx",
    "lines": 196,
@@ -58008,7 +59219,7 @@
   },
   "src/components/clima/index.ts": {
    "path": "src/components/clima/index.ts",
-   "lines": 15
+   "lines": 16
   },
   "src/components/configuracoes/AccessibilityTab.tsx": {
    "path": "src/components/configuracoes/AccessibilityTab.tsx",
@@ -63151,6 +64362,115 @@
     }
    ]
   },
+  "src/hooks/useOpinionChannel.ts": {
+   "path": "src/hooks/useOpinionChannel.ts",
+   "lines": 260,
+   "exports": [
+    "type OpinionMessageStatus",
+    "interface OpinionReply",
+    "interface OpinionMessage",
+    "const opinionChannelKeys",
+    "const OPINION_CATEGORIES",
+    "const OPINION_STATUS_LABEL",
+    "function mapOpinionMessage",
+    "function useOpinionMessages",
+    "function useOpinionChannelMutations",
+    "function useOpinionMessagesCount"
+   ],
+   "tables": [
+    {
+     "table": "opinion_channel_messages",
+     "op": "select"
+    },
+    {
+     "table": "opinion_channel_messages",
+     "op": "update"
+    },
+    {
+     "table": "opinion_channel_messages",
+     "op": "delete"
+    },
+    {
+     "table": "opinion_channel_replies",
+     "op": "insert"
+    },
+    {
+     "table": "opinion_channel_messages",
+     "op": "update"
+    },
+    {
+     "table": "opinion_channel_messages",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "opinion_channel_messages": [
+     "id",
+     "status"
+    ]
+   },
+   "rpc": [
+    "convert_opinion_to_action_plan",
+    "submit_opinion_message"
+   ],
+   "errors": [
+    "Não foi possível atualizar",
+    "Não foi possível converter",
+    "Não foi possível enviar",
+    "Não foi possível remover",
+    "Não foi possível responder",
+    "Resposta vazia",
+    "Sessão expirada"
+   ],
+   "enums": [
+    {
+     "name": "OPINION_CATEGORIES",
+     "values": "\"Ambiente de trabalho\", \"Liderança\", \"Processos\", \"Remuneração\", \"Carreira\", \"Saúde e bem-estar\", \"Outro\","
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "answered",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "feedback",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "all",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "new",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "new",
+     "kind": "filtra"
+    }
+   ],
+   "hooks": [
+    "useOpinionMessages",
+    "useOpinionChannelMutations",
+    "useOpinionMessagesCount"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: opinionChannelKeys.all });"
+    }
+   ],
+   "pagination": [
+    "200"
+   ]
+  },
   "src/hooks/useOrganization.ts": {
    "path": "src/hooks/useOrganization.ts",
    "lines": 181,
@@ -64560,6 +65880,23 @@
     "notify_user"
    ]
   },
+  "src/hooks/__tests__/useOpinionChannel.test.ts": {
+   "path": "src/hooks/__tests__/useOpinionChannel.test.ts",
+   "lines": 94,
+   "is_test": true,
+   "tests": [
+    "mapOpinionMessage",
+    "mapeia a linha completa do banco",
+    "marca is_mine apenas quando a policy devolveu o vinculo de autoria",
+    "nao expoe author_id a partir da mensagem",
+    "normaliza categoria, status e data ausentes",
+    "aceita replies como objeto unico ou array",
+    "converte o vinculo em converted_plan_id",
+    "constantes do canal",
+    "tem rotulo para todos os status do enum",
+    "nao tem categoria vazia nem duplicada"
+   ]
+  },
   "src/hooks/__tests__/useRealtimeInstabilityToast.test.tsx": {
    "path": "src/hooks/__tests__/useRealtimeInstabilityToast.test.tsx",
    "lines": 180,
@@ -65377,7 +66714,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 7928,
+   "lines": 8033,
    "exports": [
     "type Json",
     "type Database",
@@ -65389,6 +66726,11 @@
     "const Constants"
    ],
    "status_values": [
+    {
+     "field": "opinion_message_status",
+     "value": "new",
+     "kind": "escreve"
+    },
     {
      "field": "action_plan_status",
      "value": "draft",
@@ -66904,7 +68246,7 @@
   },
   "src/pages/Clima.tsx": {
    "path": "src/pages/Clima.tsx",
-   "lines": 279,
+   "lines": 287,
    "exports": [
     "function Clima"
    ],
@@ -71907,6 +73249,11 @@
    "lines": 170,
    "uses_service_role": true
   },
+  "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql": {
+   "path": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+   "lines": 190,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql": {
    "path": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "lines": 109,
@@ -71914,10 +73261,17 @@
   }
  },
  "git": {
-  "sha": "c835c6dfe993d5fbc27152e844dc7bc451546033",
+  "sha": "7abf31d9e13708c07c70f4d5aecba6ce8e80123e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "7abf31d",
+    "date": "2026-12-30",
+    "author": "Copilot",
+    "subject": "chore(merge): trazer merge da main para a branch da #57",
+    "files": []
+   },
    {
     "sha": "c835c6d",
     "date": "2026-12-30",
@@ -72009,6 +73363,31 @@
      ".github/workflows/regressions.yml",
      "scripts/stderr-warnings-report.mjs",
      "src/test/regressions/dates-timezone-shift.test.ts"
+    ]
+   },
+   {
+    "sha": "eca09e9",
+    "date": "2026-12-30",
+    "author": "Copilot",
+    "subject": "feat(clima): aba do canal de opiniões com envio anônimo e conversão em plano",
+    "files": [
+     "src/components/clima/OpinionChannelTab.tsx",
+     "src/components/clima/OpinionComposeForm.tsx",
+     "src/components/clima/OpinionMessageCard.tsx",
+     "src/components/clima/index.ts",
+     "src/hooks/__tests__/useOpinionChannel.test.ts",
+     "src/hooks/useOpinionChannel.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/Clima.tsx"
+    ]
+   },
+   {
+    "sha": "744b463",
+    "date": "2026-12-30",
+    "author": "Copilot App",
+    "subject": "feat(clima): cria canal de opinioes anonimo (Etapa F)",
+    "files": [
+     "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
     ]
    },
    {
@@ -72302,37 +73681,19 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "f69a0fc",
-    "date": "2026-08-19",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump @radix-ui/react-dialog from 1.1.15 to 1.1.23",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "68f6ee2",
-    "date": "2026-08-18",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #17 from adm01-debug/claude/system-status-roadmap-5plfjn",
-    "files": []
-   },
-   {
-    "sha": "04bdf3c",
-    "date": "2026-08-18",
-    "author": "adm01-debug",
-    "subject": "chore(hermes): adiciona .hermes.md (regras da casa Hermes)",
-    "files": [
-     ".hermes.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
+    5
+   ],
+   [
+    "src/components/clima/index.ts",
+    4
+   ],
+   [
+    "src/pages/Clima.tsx",
     4
    ],
    [
@@ -72340,23 +73701,11 @@
     4
    ],
    [
-    "package-lock.json",
-    4
-   ],
-   [
-    "src/components/clima/index.ts",
-    3
-   ],
-   [
-    "src/pages/Clima.tsx",
-    3
-   ],
-   [
     ".gitignore",
     3
    ],
    [
-    "package.json",
+    "package-lock.json",
     3
    ],
    [
@@ -72397,6 +73746,10 @@
    ],
    [
     "docs/agentes/banco.md",
+    2
+   ],
+   [
+    "package.json",
     2
    ],
    [

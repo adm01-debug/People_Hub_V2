@@ -907,6 +907,9 @@
     "useMutation",
     "useNavigate",
     "useNotifications",
+    "useOpinionChannelMutations",
+    "useOpinionMessages",
+    "useOpinionMessagesCount",
     "useOrgDelete",
     "useOrgUpsert",
     "usePayGrades",
@@ -968,6 +971,9 @@
     "useLocations",
     "useManagePinnedShortcut",
     "useNotifications",
+    "useOpinionChannelMutations",
+    "useOpinionMessages",
+    "useOpinionMessagesCount",
     "useOrgDelete",
     "useOrgUpsert",
     "usePayGrades",
@@ -1003,6 +1009,8 @@
     "locations",
     "notifications",
     "objectives",
+    "opinion_channel_messages",
+    "opinion_channel_replies",
     "pay_grades",
     "profiles",
     "survey_questions",
@@ -1013,6 +1021,7 @@
     "user_roles"
    ],
    "rpcs": [
+    "convert_opinion_to_action_plan",
     "generate_pulse_occurrence",
     "get_climate_enps_history",
     "get_climate_heatmap",
@@ -1025,7 +1034,8 @@
     "get_survey_keyword_cloud",
     "get_survey_text_responses",
     "notify_user",
-    "replace_user_pinned"
+    "replace_user_pinned",
+    "submit_opinion_message"
    ],
    "edges": [
     "analyze-sentiment"
@@ -1047,7 +1057,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 138
+   "arquivos_puxados": 142
   },
   {
    "protegida": true,
