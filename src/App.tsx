@@ -116,7 +116,7 @@ const App = () => (
                     <Route path="/configuracoes/favoritos" element={<Protected><PinnedSearches /></Protected>} />
                      <Route path="/status" element={<Protected role="admin"><Status /></Protected>} />
                     <Route path="/plano-carreira" element={<Protected><PlanoCarreira /></Protected>} />
-                    <Route path="/realtime-status" element={<Protected><Status /></Protected>} />
+                    <Route path="/realtime-status" element={<Protected role="admin"><Status /></Protected>} />
                     <Route path="/ajuda/realtime" element={<Protected><AjudaRealtime /></Protected>} />
                     <Route path="/demo/feedback-announce" element={<Protected><DemoFeedbackAnnounce /></Protected>} />
                     <Route path="/ponto" element={<Protected><Ponto /></Protected>} />
