@@ -56,7 +56,7 @@ export function KeywordCloud({ terms, loading }: KeywordCloudProps) {
             )}
           >
             {t.term}
-            <span className="text-[10px] font-normal text-muted-foreground">·{t.count}</span>
+            <span className="text-overline font-normal text-muted-foreground">·{t.count}</span>
           </span>
         );
       })}

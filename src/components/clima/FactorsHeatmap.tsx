@@ -128,7 +128,7 @@ export function FactorsHeatmap({ scores, loading = false }: Props) {
                                 : `${factor.factor_name}: ${factor.n} respondente(s)`
                             }
                           >
-                            <span className="block text-[11px] font-medium leading-tight opacity-80">
+                            <span className="block text-overline font-medium leading-tight opacity-80">
                               {factor.factor_name}
                             </span>
                             <span>{factor.score !== null ? factor.score.toFixed(2) : "—"}</span>

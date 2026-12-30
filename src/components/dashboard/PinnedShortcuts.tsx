@@ -451,7 +451,7 @@ export function PinnedShortcuts() {
             aria-live="polite"
             className="flex items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs font-medium text-primary"
           >
-            <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+            <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-primary px-1.5 text-overline font-bold text-primary-foreground">
               {previewPosition}
             </span>
             <span>Solte para mover para a posição {previewPosition} de {items.length}</span>

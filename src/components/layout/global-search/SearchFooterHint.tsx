@@ -23,7 +23,7 @@ export function SearchFooterHint({
   atLimit,
 }: Props) {
   return (
-    <div className="flex items-center justify-between border-t px-3 py-2 text-[11px] text-muted-foreground">
+    <div className="flex items-center justify-between border-t px-3 py-2 text-overline text-muted-foreground">
       <span>
         {isCommandMode ? (
           "↑↓ navegar · ↵ executar · esc fechar"

@@ -64,9 +64,9 @@ export function HistoricoList({ loading, rows, filtered, profiles, trainings }: 
                         <Mail className="h-4 w-4 shrink-0 text-primary" aria-label="Não lida" />
                       )}
                       <span className="font-medium">{r.title}</span>
-                      <Badge variant="outline" className="text-[10px]">{r.type}</Badge>
+                      <Badge variant="outline" className="text-overline">{r.type}</Badge>
                       {training && (
-                        <Badge variant="secondary" className="gap-1 text-[10px]">
+                        <Badge variant="secondary" className="gap-1 text-overline">
                           <GraduationCap className="h-3 w-3" />
                           {training.title}
                         </Badge>

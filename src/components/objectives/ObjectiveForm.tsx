@@ -110,7 +110,7 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
                 placeholder="Ex: Aumentar receita em 30%" 
                 autoFocus
               />
-              <p className="text-[10px] text-muted-foreground">O título deve ser claro e mensurável.</p>
+              <p className="text-overline text-muted-foreground">O título deve ser claro e mensurável.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="objective-description">Descrição e Contexto</Label>

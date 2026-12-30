@@ -161,7 +161,7 @@ function AdjustmentChips({
 function DayTimeline({ entries }: { entries: TimeEntry[] }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2">
+      <div className="text-overline uppercase tracking-wider text-muted-foreground font-semibold mb-2">
         Timeline de batidas ({entries.length})
       </div>
       {entries.length === 0 ? (
@@ -181,7 +181,7 @@ function DayTimeline({ entries }: { entries: TimeEntry[] }) {
                     {peri.status === "inside" && (
                       <Badge
                         variant="secondary"
-                        className="bg-success/15 text-success border-success/30 text-[10px] px-1.5 py-0"
+                        className="bg-success/15 text-success border-success/30 text-overline px-1.5 py-0"
                       >
                         Na sede{typeof peri.distance === "number" ? ` · ${Math.round(peri.distance)}m` : ""}
                       </Badge>
@@ -189,7 +189,7 @@ function DayTimeline({ entries }: { entries: TimeEntry[] }) {
                     {peri.status === "outside" && (
                       <Badge
                         variant="secondary"
-                        className="bg-destructive/15 text-destructive border-destructive/30 text-[10px] px-1.5 py-0"
+                        className="bg-destructive/15 text-destructive border-destructive/30 text-overline px-1.5 py-0"
                       >
                         Fora{typeof peri.distance === "number" ? ` · ${Math.round(peri.distance)}m` : ""}
                       </Badge>
@@ -208,7 +208,7 @@ function DayTimeline({ entries }: { entries: TimeEntry[] }) {
 function DayAdjustments({ adjustments }: { adjustments: TimeAdjustment[] }) {
   return (
     <div>
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2 flex items-center gap-1">
+      <div className="text-overline uppercase tracking-wider text-muted-foreground font-semibold mb-2 flex items-center gap-1">
         <ClipboardEdit className="w-3 h-3" aria-hidden />
         Ajustes vinculados ({adjustments.length})
       </div>
@@ -228,7 +228,7 @@ function DayAdjustments({ adjustments }: { adjustments: TimeAdjustment[] }) {
             return (
               <li key={a.id} className="text-xs rounded-md border bg-card px-2 py-2">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <Badge variant="secondary" className={`${statusCls} text-[10px] px-1.5 py-0`}>
+                  <Badge variant="secondary" className={`${statusCls} text-overline px-1.5 py-0`}>
                     {statusLabel}
                   </Badge>
                   <span className="text-muted-foreground font-mono">

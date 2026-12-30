@@ -170,7 +170,7 @@ function Tile({
 }) {
   return (
     <div className="rounded-xl border bg-muted/20 px-4 py-3">
-      <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+      <div className="text-overline uppercase tracking-wider text-muted-foreground font-semibold">
         {label}
       </div>
       <div
@@ -182,7 +182,7 @@ function Tile({
       >
         {value}
       </div>
-      {sub && <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>}
+      {sub && <div className="text-overline text-muted-foreground mt-0.5">{sub}</div>}
     </div>
   );
 }

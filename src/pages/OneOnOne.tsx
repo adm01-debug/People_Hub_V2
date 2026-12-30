@@ -270,7 +270,7 @@ export function OneOnOne() {
                           </div>
                           <div className="flex items-center justify-between sm:justify-end gap-6">
                             <div className="text-left sm:text-right">
-                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Última 1:1</p>
+                              <p className="text-overline uppercase tracking-wider text-muted-foreground font-bold">Última 1:1</p>
                               <p className={cn(
                                 "text-sm font-medium",
                                 !last && "text-muted-foreground italic"

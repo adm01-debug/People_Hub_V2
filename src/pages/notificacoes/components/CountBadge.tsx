@@ -19,7 +19,7 @@ export function CountBadge({ count, loading }: { count: number; loading: boolean
   return (
     <Badge
       variant="secondary"
-      className="ml-1.5 h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
+      className="ml-1.5 h-5 min-w-5 px-1.5 text-overline tabular-nums"
       aria-hidden="true"
     >
       {count}

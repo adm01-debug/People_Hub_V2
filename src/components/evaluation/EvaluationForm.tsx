@@ -167,14 +167,14 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
         </div>
         <div className="flex items-center gap-6">
           <div className="hidden sm:block w-32 space-y-1.5">
-            <div className="flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <div className="flex justify-between text-overline uppercase tracking-wider text-muted-foreground font-semibold">
               <span>Progresso</span>
               <span>{Math.round((completedCount / competencies.length) * 100)}%</span>
             </div>
             <Progress value={(completedCount / competencies.length) * 100} className="h-1.5" />
           </div>
           <div className="text-right">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Score Médio</p>
+            <p className="text-overline uppercase tracking-wider text-muted-foreground font-semibold">Score Médio</p>
             <p className="font-bold text-lg text-primary">{overall.toFixed(1)}<span className="text-sm text-muted-foreground font-normal">/5</span></p>
           </div>
         </div>
@@ -258,7 +258,7 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
           <p className="text-sm font-medium">
             {allRated ? "Pronto para enviar" : `${completedCount} de ${competencies.length} competências`}
           </p>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-widest flex items-center gap-1.5 mt-0.5">
+          <p className="text-overline text-muted-foreground uppercase tracking-widest flex items-center gap-1.5 mt-0.5">
             {saving ? (
               <>
                 <Loader2 className="h-2.5 w-2.5 animate-spin" />

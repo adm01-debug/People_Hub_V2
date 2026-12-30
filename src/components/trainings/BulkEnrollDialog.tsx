@@ -133,7 +133,7 @@ export function BulkEnrollDialog({ trainingId, trainingTitle, open, onOpenChange
                     <Checkbox checked={selectedIds.has(p.id)} onCheckedChange={() => toggleOne(p.id)} />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium leading-none truncate">{p.full_name}</p>
-                      {p.job_title && <p className="text-[10px] text-muted-foreground truncate">{p.job_title}</p>}
+                      {p.job_title && <p className="text-overline text-muted-foreground truncate">{p.job_title}</p>}
                     </div>
                   </div>
                 ))}

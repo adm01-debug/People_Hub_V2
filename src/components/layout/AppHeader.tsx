@@ -136,7 +136,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             </TooltipTrigger>
             <TooltipContent side="bottom" className="flex flex-col gap-0.5">
               <p className="font-bold">Voltar</p>
-              <p className="text-[10px] text-muted-foreground">Retornar à tela anterior</p>
+              <p className="text-overline text-muted-foreground">Retornar à tela anterior</p>
             </TooltipContent>
           </Tooltip>
         )}

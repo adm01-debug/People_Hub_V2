@@ -12,7 +12,7 @@ export function PontoHistoryChart({ data }: Props) {
         <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
           Horas por dia
         </span>
-        <span className="text-[10px] text-muted-foreground tabular-nums">{data.length} dias</span>
+        <span className="text-overline text-muted-foreground tabular-nums">{data.length} dias</span>
       </div>
       <div className="h-32 w-full">
         <ResponsiveContainer width="100%" height="100%">

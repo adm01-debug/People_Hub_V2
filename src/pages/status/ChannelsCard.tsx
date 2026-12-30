@@ -16,7 +16,7 @@ export function ChannelsCard({ channels, sorted, tick }: ChannelsCardProps) {
       <CardHeader className="bg-muted/10 border-b">
         <div className="flex items-center gap-2">
           <CardTitle className="text-lg">Canais Ativos</CardTitle>
-          <Badge variant="outline" className="font-mono text-[10px] py-0">
+          <Badge variant="outline" className="font-mono text-overline py-0">
             {channels.length}
           </Badge>
         </div>

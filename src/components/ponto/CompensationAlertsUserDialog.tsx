@@ -111,7 +111,7 @@ export function CompensationAlertsUserDialog({ open, onOpenChange, userId, userN
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     <Badge variant={variant as "destructive" | "secondary" | "outline"}>{r.severity}</Badge>
-                    <Badge variant={r.notified ? "default" : "outline"} className="text-[10px]">
+                    <Badge variant={r.notified ? "default" : "outline"} className="text-overline">
                       {r.notified ? "notificado" : "não notificado"}
                     </Badge>
                   </div>

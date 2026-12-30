@@ -175,7 +175,7 @@ export function PlanoCarreira() {
                   </div>
                   <div className="flex flex-col md:items-center text-left md:text-center">
                     <p className={`text-sm font-bold ${step.current ? "text-primary" : "text-foreground"}`}>{step.level}</p>
-                    <p className="text-[10px] text-muted-foreground uppercase font-semibold">{step.date}</p>
+                    <p className="text-overline text-muted-foreground uppercase font-semibold">{step.date}</p>
                   </div>
                 </div>
               ))}
@@ -200,7 +200,7 @@ export function PlanoCarreira() {
                   </div>
                   <div className="text-right">
                     <p className="text-3xl font-black text-primary">{totalProgress}%</p>
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Concluído</p>
+                    <p className="text-overline font-bold text-muted-foreground uppercase tracking-widest">Concluído</p>
                   </div>
                 </div>
                 <Progress value={totalProgress} className="h-2 mt-4" />
@@ -277,7 +277,7 @@ export function PlanoCarreira() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-4 rounded-xl bg-background/50 border border-muted text-center shadow-sm">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Atual ({currentLevel?.level_name})</p>
+                  <p className="text-overline font-bold uppercase tracking-wider text-muted-foreground mb-1">Atual ({currentLevel?.level_name})</p>
                   <p className="text-xl font-black">
                     {currentLevel?.salary_range_min ? `R$ ${currentLevel.salary_range_min.toLocaleString()}` : "R$ —"} - 
                     {currentLevel?.salary_range_max ? ` R$ ${currentLevel.salary_range_max.toLocaleString()}` : " R$ —"}
@@ -289,13 +289,13 @@ export function PlanoCarreira() {
                   </div>
                 </div>
                 <div className="p-4 rounded-xl bg-primary text-primary-foreground text-center shadow-md">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-primary-foreground/70 mb-1">Próximo Nível ({nextLevel?.level_name || "—"})</p>
+                  <p className="text-overline font-bold uppercase tracking-wider text-primary-foreground/70 mb-1">Próximo Nível ({nextLevel?.level_name || "—"})</p>
                   <p className="text-xl font-black">
                     {nextLevel?.salary_range_min ? `R$ ${nextLevel.salary_range_min.toLocaleString()}` : "R$ —"} - 
                     {nextLevel?.salary_range_max ? ` R$ ${nextLevel.salary_range_max.toLocaleString()}` : " R$ —"}
                   </p>
                 </div>
-                <p className="text-[10px] text-muted-foreground text-center italic">
+                <p className="text-overline text-muted-foreground text-center italic">
                   *Valores de referência baseados na política vigente.
                 </p>
               </CardContent>

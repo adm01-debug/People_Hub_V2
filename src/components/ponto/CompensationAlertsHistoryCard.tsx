@@ -395,7 +395,7 @@ export function CompensationAlertsHistoryCard() {
                       <Badge variant={badgeVariant as "destructive" | "secondary" | "outline"}>
                         {r.severity}
                       </Badge>
-                      <Badge variant={r.notified ? "default" : "outline"} className="text-[10px]">
+                      <Badge variant={r.notified ? "default" : "outline"} className="text-overline">
                         {r.notified ? "notificado" : "não notificado"}
                       </Badge>
                       <Button

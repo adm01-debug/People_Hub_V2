@@ -76,7 +76,7 @@ export function CalibrationItemsTable({ items, loading, canEdit, onUpdate }: Pro
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-sm">{item.evalueeName}</span>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-overline">
                     {STATUS_LABEL[item.status]}
                   </Badge>
                 </div>
@@ -88,7 +88,7 @@ export function CalibrationItemsTable({ items, loading, canEdit, onUpdate }: Pro
                     Calibrada: {item.calibratedScore?.toFixed(2) ?? "—"}
                   </span>
                   {d !== null && d !== 0 && (
-                    <Badge variant={d > 0 ? "default" : "destructive"} className="text-[10px]">
+                    <Badge variant={d > 0 ? "default" : "destructive"} className="text-overline">
                       {d > 0 ? "+" : ""}
                       {d.toFixed(2)}
                     </Badge>

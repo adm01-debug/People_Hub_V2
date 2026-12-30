@@ -100,7 +100,7 @@ export function PillarsTab({ surveys, onCreatePlan }: Props) {
           Resultados com menos de {scores.minN} respostas ficam ocultos para preservar o anonimato.
         </p>
 
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-overline text-muted-foreground">
           <li className="font-medium text-foreground">Faixas de referência:</li>
           <li className="flex items-center gap-1.5">
             <span className="h-2 w-4 rounded-full bg-success" aria-hidden="true" />
@@ -167,13 +167,13 @@ export function PillarsTab({ surveys, onCreatePlan }: Props) {
                       aria-hidden="true"
                     />
                     <h3 className="text-sm font-semibold">{p.pillar_name}</h3>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-overline">
                       {p.n} resposta{p.n === 1 ? "" : "s"}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-2">
                     {!p.suppressed && p.score !== null && (
-                      <Badge variant="outline" className="text-[10px] font-normal">
+                      <Badge variant="outline" className="text-overline font-normal">
                         {benchmarkLabel(p.score)}
                       </Badge>
                     )}
@@ -232,7 +232,7 @@ export function PillarsTab({ surveys, onCreatePlan }: Props) {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-6 px-2 text-[10px] text-destructive hover:text-destructive"
+                            className="h-6 px-2 text-overline text-destructive hover:text-destructive"
                             onClick={() => onCreatePlan(surveyId, f.factor_id)}
                             title="Criar plano de ação para este fator"
                           >

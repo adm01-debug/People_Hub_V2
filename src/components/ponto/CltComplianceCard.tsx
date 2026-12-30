@@ -90,7 +90,7 @@ export function CltComplianceCard({ entries, className }: CltComplianceCardProps
                     </span>
                     <Badge
                       variant={v.severity === "critical" ? "destructive" : "outline"}
-                      className="text-[10px] uppercase tracking-wider"
+                      className="text-overline uppercase tracking-wider"
                     >
                       {v.severity === "critical" ? "Crítico" : "Alerta"}
                     </Badge>

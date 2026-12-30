@@ -120,11 +120,11 @@ export function CalibrationTab({ cycles, loading }: Props) {
                 >
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-sm">{s.name}</span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-overline">
                       {STATUS_LABEL[s.status]}
                     </Badge>
                     {s.department && (
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-overline">
                         {s.department}
                       </Badge>
                     )}

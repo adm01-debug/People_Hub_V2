@@ -110,7 +110,7 @@ function NotificationItem({
           <div className="flex items-start justify-between gap-2">
             <p className="text-sm font-medium leading-tight">{n.title}</p>
             <div className="flex items-center gap-2 shrink-0">
-              <Badge variant="outline" className="text-[10px] capitalize">
+              <Badge variant="outline" className="text-overline capitalize">
                 {cat === "oneonone" ? "1:1" : cat}
               </Badge>
               {!n.read && (

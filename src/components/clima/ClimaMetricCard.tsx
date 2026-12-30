@@ -65,7 +65,7 @@ export function ClimaMetricCard({
               {value}
               <span className="text-label font-normal text-muted-foreground ml-1">{suffix}</span>
             </p>
-            <p className="text-overline text-muted-foreground mt-1 truncate">
+            <p className="text-overline tracking-[0.06em] text-muted-foreground mt-1 truncate">
               {label}
             </p>
             {hasDelta && (

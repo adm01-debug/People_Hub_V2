@@ -65,7 +65,7 @@ export function MobileNav({ onMenuClick }: MobileNavProps) {
             <div className="p-1.5 rounded-xl">
               <ArrowLeft className="h-5 w-5" />
             </div>
-            <span className="text-[10px] font-medium leading-none">Voltar</span>
+            <span className="text-overline font-medium leading-none">Voltar</span>
           </button>
         )}
 
@@ -90,7 +90,7 @@ export function MobileNav({ onMenuClick }: MobileNavProps) {
                 isActive(item.url) && "scale-110"
               )} />
             </div>
-            <span className="text-[10px] font-medium leading-none">
+            <span className="text-overline font-medium leading-none">
               {item.label}
             </span>
             {isActive(item.url) && (
@@ -107,7 +107,7 @@ export function MobileNav({ onMenuClick }: MobileNavProps) {
           <div className="p-1.5 rounded-xl">
             <MenuIcon className="h-5 w-5" />
           </div>
-          <span className="text-[10px] font-medium leading-none">Menu</span>
+          <span className="text-overline font-medium leading-none">Menu</span>
         </button>
       </div>
     </nav>

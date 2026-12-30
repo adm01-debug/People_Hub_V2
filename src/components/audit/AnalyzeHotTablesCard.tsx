@@ -71,7 +71,7 @@ export function AnalyzeHotTablesCard({ className }: Props) {
           <div className="min-w-0">
             <p className="text-sm font-semibold">Estatísticas do otimizador (ANALYZE semanal)</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Job <code className="text-[11px]">{JOB_NAME}</code> — mantém o planner do PostgreSQL atualizado nas tabelas quentes.
+              Job <code className="text-overline">{JOB_NAME}</code> — mantém o planner do PostgreSQL atualizado nas tabelas quentes.
             </p>
           </div>
         </div>

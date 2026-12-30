@@ -131,7 +131,7 @@ export function PontoHistoryFilters({
         ))}
         {dateWindow && (
           <span
-            className="text-[11px] text-muted-foreground tabular-nums"
+            className="text-overline text-muted-foreground tabular-nums"
             aria-label="Intervalo aplicado a listagem, gráfico e comparativo"
             title="Mesmo intervalo usado no drill-down, gráfico e delta vs período anterior"
           >
