@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="RH360 - Gestão Estratégica de Pessoas">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="55%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1060" cy="110" r="230" fill="#ffffff" opacity="0.07"/>
+  <circle cx="140" cy="560" r="280" fill="#ffffff" opacity="0.06"/>
+
+  <g transform="translate(96 150)">
+    <text x="0" y="0" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif"
+          font-size="76" font-weight="800" fill="#ffffff" letter-spacing="-1">RH360</text>
+    <text x="0" y="62" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif"
+          font-size="36" font-weight="500" fill="#ede9fe">Gestão Estratégica de Pessoas</text>
+    <rect x="0" y="100" width="120" height="6" rx="3" fill="#ffffff" opacity="0.85"/>
+    <text x="0" y="170" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif"
+          font-size="26" font-weight="400" fill="#e9d5ff">Clima · Engajamento · Ponto · Desempenho · PDI</text>
+  </g>
+
+  <g transform="translate(830 300)" opacity="0.95">
+    <rect x="0" y="120" width="46" height="100" rx="10" fill="url(#bar)"/>
+    <rect x="66" y="70" width="46" height="150" rx="10" fill="url(#bar)"/>
+    <rect x="132" y="20" width="46" height="200" rx="10" fill="url(#bar)"/>
+    <rect x="198" y="0" width="46" height="220" rx="10" fill="#ffffff"/>
+  </g>
+</svg>
