@@ -650,3 +650,95 @@ export function useClimateHeatmap(surveyId: string | null, minN = 3) {
 
   return { cells, departments, dimensions, loading, error };
 }
+
+export type GroupDimension = "department" | "job_title" | "location" | "manager";
+
+export const GROUP_DIMENSION_LABELS: Record<GroupDimension, string> = {
+  department: "Departamento",
+  job_title: "Cargo",
+  location: "Localidade",
+  manager: "Gestor",
+};
+
+export const GROUP_DIMENSIONS: GroupDimension[] = ["department", "job_title", "location", "manager"];
+
+export interface GroupComparisonRow {
+  group: string;
+  dimension: GroupDimension;
+  avg_score: number | null;
+  company_avg: number | null;
+  respondents: number;
+  responses: number;
+  suppressed: boolean;
+}
+
+interface GroupComparisonRawRow {
+  out_group: string;
+  out_dimension: string;
+  out_avg_score: number | string | null;
+  out_company_avg: number | string | null;
+  out_respondents: number | null;
+  out_responses: number | null;
+  out_suppressed: boolean | null;
+}
+
+function toNumberOrNull(value: number | string | null): number | null {
+  return value === null || value === undefined ? null : Number(value);
+}
+
+/**
+ * Admin-only: media da pesquisa de clima por grupo (departamento, cargo,
+ * localidade ou gestor) comparada com a media da empresa.
+ * O RPC aplica k-anonimato (minimo 3 respondentes) â€” grupos abaixo do piso
+ * chegam com `avg_score = null` e `suppressed = true`.
+ */
+export function useSurveyGroupComparison(
+  surveyId: string | null,
+  dimension: GroupDimension = "department",
+  minN = 3,
+) {
+  const [rows, setRows] = useState<GroupComparisonRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!surveyId) {
+      setRows([]);
+      setError(null);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    (async () => {
+      const { data, error: rpcError } = await supabase.rpc("get_survey_group_comparison", {
+        _survey_id: surveyId,
+        _dimension: dimension,
+        _min_n: minN,
+      });
+      if (cancelled) return;
+      if (rpcError) {
+        setError(rpcError.message);
+        setRows([]);
+      } else {
+        setError(null);
+        setRows(
+          ((data ?? []) as GroupComparisonRawRow[]).map((r) => ({
+            group: r.out_group,
+            dimension: (r.out_dimension as GroupDimension) ?? dimension,
+            avg_score: toNumberOrNull(r.out_avg_score),
+            company_avg: toNumberOrNull(r.out_company_avg),
+            respondents: r.out_respondents ?? 0,
+            responses: r.out_responses ?? 0,
+            suppressed: !!r.out_suppressed,
+          })),
+        );
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [surveyId, dimension, minN]);
+
+  return { rows, loading, error };
+}
