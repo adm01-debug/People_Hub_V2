@@ -30,8 +30,27 @@ const inputPath = path.resolve(ROOT, inputArg);
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 if (!fs.existsSync(inputPath)) {
-  console.error(`::error::Log de stderr não encontrado: ${inputPath}`);
-  process.exit(2);
+  // O step que gera o log roda antes e, se ele falhar, o arquivo não existe.
+  // Nesse caso não há warnings a auditar: emitir um relatório vazio em vez de
+  // derrubar o job (a falha real já aparece no step do Vitest).
+  console.warn(`::warning::Log de stderr não encontrado: ${inputPath} — gerando relatório vazio.`);
+  fs.writeFileSync(
+    OUT_JSON,
+    JSON.stringify({ input: inputArg, missing: true, total: 0, findings: [] }, null, 2),
+  );
+  fs.writeFileSync(
+    OUT_MD,
+    [
+      "# Relatório de warnings do Vitest (auditoria Router)",
+      "",
+      `> Log de entrada não encontrado: \`${inputArg}\`.`,
+      "> A suíte que gera o log não chegou a rodar — ver o job do Vitest.",
+      "",
+      "**0** warning(s) crítico(s) encontrado(s).",
+      "",
+    ].join("\n"),
+  );
+  process.exit(0);
 }
 
 const raw = fs.readFileSync(inputPath, "utf8");
