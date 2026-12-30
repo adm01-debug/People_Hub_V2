@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7abf31d9e1` · branch `main` · 2026-12-30 16:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0258ab1f4b` · branch `main` · 2026-12-30 17:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -10,6 +10,7 @@
 | `absences` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `action_plan_tasks` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `action_plans` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | migration |
+| `ai_insights` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `api_audit_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `api_tokens` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `asset_assignments` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
@@ -337,7 +338,7 @@ _nenhum item encontrado_
 - `v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 143/145 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
+- 144/146 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

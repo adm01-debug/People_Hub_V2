@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7abf31d9e13708c07c70f4d5aecba6ce8e80123e",
+  "commit": "0258ab1f4b05e5022bd1a0a911f5d08f7bef510a",
   "branch": "main",
-  "data_commit": "2026-12-30T13:14:03-03:00",
+  "data_commit": "2026-12-30T14:02:39-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0258ab1",
+    "data": "2026-12-30",
+    "assunto": "feat(ia): base de dados da camada de insights (ai_insights, risco e liderança) (#58)"
+   },
    {
     "sha": "7abf31d",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "6b3fe9a",
     "data": "2026-10-03",
     "assunto": "Merge pull request #22 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-menubar-1.1.24"
-   },
-   {
-    "sha": "00296f3",
-    "data": "2026-10-03",
-    "assunto": "Merge pull request #19 from adm01-debug/dependabot/npm_and_yarn/react-router-dom-7.18.2"
    }
   ],
-  "arquivos_mudados_7d": 75,
+  "arquivos_mudados_7d": 76,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "pasta": "src/components/ponto",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "AGENTS.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 13
+    "commits": 14
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 950,
+  "arquivos_total": 951,
   "arquivos_codigo": 697,
-  "linhas_codigo": 99420,
+  "linhas_codigo": 99487,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -325,8 +325,8 @@
   "componentes": 336,
   "hooks": 110,
   "edge_functions": 13,
-  "tabelas": 129,
-  "migrations": 170,
+  "tabelas": 130,
+  "migrations": 171,
   "cron_jobs": 6,
   "testes": 143,
   "workflows": 5,
@@ -380,7 +380,7 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 8089
+   "linhas": 8156
   },
   "src/lib": {
    "arquivos": 50,
@@ -422,7 +422,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 8033
+   "linhas": 8100
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

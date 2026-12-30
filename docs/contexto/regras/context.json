@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7abf31d9e13708c07c70f4d5aecba6ce8e80123e",
+  "sha": "0258ab1f4b05e5022bd1a0a911f5d08f7bef510a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 16:32 UTC",
-  "files_total": 956,
-  "code_files": 868,
-  "code_lines": 111518
+  "generated_at": "2026-12-30 17:05 UTC",
+  "files_total": 957,
+  "code_files": 869,
+  "code_lines": 111946
  },
  "version": "1.3.2",
- "facts_hash": "1e7f0ff21da37ef4",
+ "facts_hash": "4f0259069def2960",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -154,7 +154,7 @@
   "languages": {
    ".tsx": 421,
    ".ts": 255,
-   ".sql": 170,
+   ".sql": 171,
    ".mjs": 15,
    ".py": 5,
    ".js": 2
@@ -9692,6 +9692,100 @@
     "comment": "",
     "origin": "migration"
    },
+   "ai_insights": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid PRIMARY KEY DEFAULT gen_random_uuid()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "kind",
+      "type": "text NOT NULL CHECK (kind IN ('monthly_summary','risk_alert','leadership_score'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "department_id",
+      "type": "uuid REFERENCES public.departments(id) ON DELETE CASCADE",
+      "fk": "departments.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "manager_id",
+      "type": "uuid REFERENCES public.profiles(id) ON DELETE CASCADE",
+      "fk": "profiles.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "period_start",
+      "type": "date NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "period_end",
+      "type": "date NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "payload",
+      "type": "jsonb NOT NULL DEFAULT '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "model",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "expires_at",
+      "type": "timestamptz NOT NULL DEFAULT (now() + interval '7 days')",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "created_by",
+      "type": "uuid REFERENCES public.profiles(id) ON DELETE SET NULL",
+      "fk": "profiles.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamptz NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+     }
+    ],
+    "constraints": [
+     "CONSTRAINT ai_insights_periodo_valido CHECK (period_end >= period_start)"
+    ],
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "public_profiles": {
     "columns": [
      {
@@ -14111,6 +14205,16 @@
     "using": "author_id = auth.uid()",
     "check": "",
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh le insights",
+    "table": "ai_insights",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'gestor'::public.app_role)",
+    "check": "",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
    }
   ],
   "triggers": [
@@ -14959,6 +15063,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "trg_ai_insights_updated",
+    "when": "BEFORE UPDATE",
+    "table": "ai_insights",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
    }
   ],
   "functions": {
@@ -16482,6 +16595,59 @@
      "_plan",
      "action_plans",
      "opinion_channel_messages"
+    ]
+   },
+   "get_engagement_risk_scores": {
+    "args": "_period_start date DEFAULT (CURRENT_DATE - INTERVAL '180 days'",
+    "returns": "TABLE (\n  department_id uuid,\n  department_name text,\n  respondentes bigint,\n  enps_atual int,\n  enps_anterior int,\n  delta_enps int,\n  dias_ausencia numeric,\n  one_on_ones int,\n  score_risco numeric,\n  risco text\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _actor uuid := auth.uid(); BEGIN IF _actor IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; IF NOT (public.has_role(_actor, 'admin'::public.app_role) OR public.has_role(_actor, 'gestor'::public.app_role)) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF; IF _period_end < _period_start THEN RAISE EXCEPTION 'periodo invalido'; END IF; RETURN QUERY WITH depts AS ( SELECT d.id, d.name FROM public.departments d WHERE d.is_active ), survey_enps AS ( SELECT s.id AS survey_id, s.created_at, COUNT(*) AS n, ( (COUNT(*) FILTER (WHERE r.numeric_value >= 9)::numeric - COUNT(*) FILTER (WHERE r.numeric_value <= 6)::numeric) / NULLIF(COUNT(*), 0) * 100 )::numeric AS enps FRO …",
+    "raises": [
+     "not authenticated",
+     "forbidden",
+     "periodo invalido"
+    ],
+    "tables": [
+     "absences",
+     "calculado",
+     "climate_surveys",
+     "departments",
+     "dept_absence",
+     "dept_enps",
+     "dept_enps_split",
+     "dept_oneonone",
+     "depts",
+     "one_on_ones",
+     "profiles",
+     "survey_responses"
+    ]
+   },
+   "get_leadership_scores": {
+    "args": "_period_start date DEFAULT (CURRENT_DATE - INTERVAL '90 days'",
+    "returns": "TABLE (\n  manager_id uuid,\n  manager_name text,\n  department text,\n  liderados int,\n  media_clima numeric,\n  one_on_ones_realizados int,\n  feedbacks_enviados int,\n  score_lideranca numeric\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _actor uuid := auth.uid(); BEGIN IF _actor IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; IF NOT (public.has_role(_actor, 'admin'::public.app_role) OR public.has_role(_actor, 'gestor'::public.app_role)) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF; RETURN QUERY WITH gestores AS ( SELECT DISTINCT p.manager_id AS mid FROM public.profiles p WHERE p.manager_id IS NOT NULL AND (public.has_role(_actor, 'admin'::public.app_role) OR p.manager_id = _actor OR p.manager_id IN ( SELECT p2.id FROM public.profiles p2 WHERE p2.manager_id = _actor )) ), equipe AS ( SELECT p.manager_id, COUNT(*) AS liderados FROM public.profiles p JOIN gestores g ON g.mid = p.manager_id …",
+    "raises": [
+     "not authenticated",
+     "forbidden"
+    ],
+    "tables": [
+     "clima",
+     "climate_surveys",
+     "elogios",
+     "equipe",
+     "feedbacks",
+     "gestores",
+     "one_on_ones",
+     "profiles",
+     "survey_responses",
+     "um_a_um"
     ]
    },
    "get_pulse_trend": {
@@ -18309,6 +18475,46 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "uq_ai_insights_escopo_periodo",
+    "table": "ai_insights",
+    "columns": "kind, department_id, manager_id, period_start, period_end",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "idx_ai_insights_kind",
+    "table": "ai_insights",
+    "columns": "kind",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "idx_ai_insights_department",
+    "table": "ai_insights",
+    "columns": "department_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "idx_ai_insights_manager",
+    "table": "ai_insights",
+    "columns": "manager_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "idx_ai_insights_expires",
+    "table": "ai_insights",
+    "columns": "expires_at",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
    }
   ],
   "cron_jobs": [
@@ -18597,6 +18803,7 @@
    "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
    "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
    "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+   "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -18719,7 +18926,8 @@
    "action_plan_tasks": "enabled",
    "opinion_channel_messages": "enabled",
    "opinion_channel_replies": "enabled",
-   "opinion_channel_authors": "enabled"
+   "opinion_channel_authors": "enabled",
+   "ai_insights": "enabled"
   },
   "grants": [
    {
@@ -21899,6 +22107,54 @@
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select",
+    "object": "ai_insights",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "ai_insights",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_engagement_risk_scores",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_engagement_risk_scores",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_leadership_scores",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_leadership_scores",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "get_pulse_trend",
@@ -22355,6 +22611,31 @@
     "function": "convert_opinion_to_action_plan",
     "msg": "permissao negada",
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "function": "get_engagement_risk_scores",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "function": "get_engagement_risk_scores",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "function": "get_engagement_risk_scores",
+    "msg": "periodo invalido",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "function": "get_leadership_scores",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "function": "get_leadership_scores",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
    },
    {
     "function": "get_pulse_trend",
@@ -25438,7 +25719,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 8089,
+   "lines": 8156,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -25933,8 +26214,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 170,
-   "lines": 12096,
+   "files": 171,
+   "lines": 12457,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -27880,6 +28161,7 @@
     "learning_points_log",
     "learning_badges",
     "opinion_channel_authors",
+    "ai_insights",
     "user_roles",
     "user_pinned_searches",
     "user_preferences",
@@ -27936,7 +28218,8 @@
     "learning_path_enrollments",
     "learning_points_log",
     "learning_badges",
-    "opinion_channel_authors"
+    "opinion_channel_authors",
+    "ai_insights"
    ],
    "evaluations": [
     "evaluation_ratings"
@@ -28061,6 +28344,9 @@
    "opinion_channel_messages": [
     "opinion_channel_replies",
     "opinion_channel_authors"
+   ],
+   "departments": [
+    "ai_insights"
    ]
   },
   "tables_only_in_code": [
@@ -28081,6 +28367,7 @@
    "tx"
   ],
   "tables_only_in_schema": [
+   "ai_insights",
    "asset_assignments",
    "assets",
    "benefits",
@@ -30006,6 +30293,14 @@
    {
     "file": "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
     "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    "value": "gestor"
    }
   ],
   "comments": [
@@ -35262,6 +35557,66 @@
     "table": "opinion_channel_authors",
     "column": "created_at",
     "rule": "default now()"
+   },
+   {
+    "table": "ai_insights",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "ai_insights",
+    "column": "kind",
+    "rule": "obrigatório; CHECK kind IN ('monthly_summary','risk_alert','leadership_score')"
+   },
+   {
+    "table": "ai_insights",
+    "column": "department_id",
+    "rule": "FK → departments.id ON DELETE CASCADE"
+   },
+   {
+    "table": "ai_insights",
+    "column": "manager_id",
+    "rule": "FK → profiles.id ON DELETE CASCADE"
+   },
+   {
+    "table": "ai_insights",
+    "column": "period_start",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "ai_insights",
+    "column": "period_end",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "ai_insights",
+    "column": "payload",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "ai_insights",
+    "column": "expires_at",
+    "rule": "default (now()"
+   },
+   {
+    "table": "ai_insights",
+    "column": "created_by",
+    "rule": "FK → profiles.id ON DELETE SET NULL"
+   },
+   {
+    "table": "ai_insights",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "ai_insights",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "ai_insights",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT ai_insights_periodo_valido CHECK (period_end >= period_start)"
    }
   ],
   "params": [
@@ -38963,6 +39318,10 @@
    {
     "file": "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql",
     "line": "WHEN 'weekly' THEN interval '7 days'"
+   },
+   {
+    "file": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    "line": "expires_at timestamptz NOT NULL DEFAULT (now() + interval '7 days'),"
    }
   ],
   "percents": [
@@ -45296,6 +45655,16 @@
     "using": "author_id = auth.uid()",
     "check": "",
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "Rh le insights",
+    "table": "ai_insights",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'gestor'::public.app_role)",
+    "check": "",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
    }
   ],
   "db_triggers": [
@@ -46144,6 +46513,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "name": "trg_ai_insights_updated",
+    "when": "BEFORE UPDATE",
+    "table": "ai_insights",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
    }
   ],
   "db_functions": {
@@ -47669,6 +48047,59 @@
      "opinion_channel_messages"
     ]
    },
+   "get_engagement_risk_scores": {
+    "args": "_period_start date DEFAULT (CURRENT_DATE - INTERVAL '180 days'",
+    "returns": "TABLE (\n  department_id uuid,\n  department_name text,\n  respondentes bigint,\n  enps_atual int,\n  enps_anterior int,\n  delta_enps int,\n  dias_ausencia numeric,\n  one_on_ones int,\n  score_risco numeric,\n  risco text\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _actor uuid := auth.uid(); BEGIN IF _actor IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; IF NOT (public.has_role(_actor, 'admin'::public.app_role) OR public.has_role(_actor, 'gestor'::public.app_role)) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF; IF _period_end < _period_start THEN RAISE EXCEPTION 'periodo invalido'; END IF; RETURN QUERY WITH depts AS ( SELECT d.id, d.name FROM public.departments d WHERE d.is_active ), survey_enps AS ( SELECT s.id AS survey_id, s.created_at, COUNT(*) AS n, ( (COUNT(*) FILTER (WHERE r.numeric_value >= 9)::numeric - COUNT(*) FILTER (WHERE r.numeric_value <= 6)::numeric) / NULLIF(COUNT(*), 0) * 100 )::numeric AS enps FRO …",
+    "raises": [
+     "not authenticated",
+     "forbidden",
+     "periodo invalido"
+    ],
+    "tables": [
+     "absences",
+     "calculado",
+     "climate_surveys",
+     "departments",
+     "dept_absence",
+     "dept_enps",
+     "dept_enps_split",
+     "dept_oneonone",
+     "depts",
+     "one_on_ones",
+     "profiles",
+     "survey_responses"
+    ]
+   },
+   "get_leadership_scores": {
+    "args": "_period_start date DEFAULT (CURRENT_DATE - INTERVAL '90 days'",
+    "returns": "TABLE (\n  manager_id uuid,\n  manager_name text,\n  department text,\n  liderados int,\n  media_clima numeric,\n  one_on_ones_realizados int,\n  feedbacks_enviados int,\n  score_lideranca numeric\n)",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _actor uuid := auth.uid(); BEGIN IF _actor IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; IF NOT (public.has_role(_actor, 'admin'::public.app_role) OR public.has_role(_actor, 'gestor'::public.app_role)) THEN RAISE EXCEPTION 'forbidden' USING ERRCODE = '42501'; END IF; RETURN QUERY WITH gestores AS ( SELECT DISTINCT p.manager_id AS mid FROM public.profiles p WHERE p.manager_id IS NOT NULL AND (public.has_role(_actor, 'admin'::public.app_role) OR p.manager_id = _actor OR p.manager_id IN ( SELECT p2.id FROM public.profiles p2 WHERE p2.manager_id = _actor )) ), equipe AS ( SELECT p.manager_id, COUNT(*) AS liderados FROM public.profiles p JOIN gestores g ON g.mid = p.manager_id …",
+    "raises": [
+     "not authenticated",
+     "forbidden"
+    ],
+    "tables": [
+     "clima",
+     "climate_surveys",
+     "elogios",
+     "equipe",
+     "feedbacks",
+     "gestores",
+     "one_on_ones",
+     "profiles",
+     "survey_responses",
+     "um_a_um"
+    ]
+   },
    "get_pulse_trend": {
     "args": "_factor_id uuid DEFAULT NULL, _months integer DEFAULT 12",
     "returns": "TABLE (\n  survey_id uuid,\n  survey_name text,\n  series_root uuid,\n  occurrence_number integer,\n  start_date date,\n  end_date date,\n  respondents bigint,\n  score numeric,\n  suppressed boolean\n)",
@@ -48262,6 +48693,31 @@
     "function": "convert_opinion_to_action_plan",
     "msg": "permissao negada",
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
+   },
+   {
+    "function": "get_engagement_risk_scores",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "function": "get_engagement_risk_scores",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "function": "get_engagement_risk_scores",
+    "msg": "periodo invalido",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "function": "get_leadership_scores",
+    "msg": "not authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "function": "get_leadership_scores",
+    "msg": "forbidden",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
    },
    {
     "function": "get_pulse_trend",
@@ -49624,6 +50080,15 @@
     "DELETE": [
      "authenticated: public.has_role(auth.uid(), 'admin')"
     ]
+   },
+   "ai_insights": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'gestor'::public.app_role)"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
    },
    "api_audit_log": {
     "rls": "enabled",
@@ -51572,6 +52037,7 @@
    "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql",
    "supabase/migrations/20260728150000_8d3a6f21-5b7e-4c91-a0f4-7e2d9c1b8a35.sql",
    "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
+   "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
   ],
   "security_definer_fns": [
@@ -51610,8 +52076,10 @@
    "get_cycle_progress",
    "get_db_connections_stats",
    "get_db_storage_stats",
+   "get_engagement_risk_scores",
    "get_engagement_scores",
    "get_feedback_metrics",
+   "get_leadership_scores",
    "get_learning_leaderboard",
    "get_my_email",
    "get_my_manager_id",
@@ -54838,6 +55306,54 @@
     "src": "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select",
+    "object": "ai_insights",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "ai_insights",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_engagement_risk_scores",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_engagement_risk_scores",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_leadership_scores",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_leadership_scores",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "get_pulse_trend",
@@ -55865,6 +56381,11 @@
    "opinion_channel_authors": [
     "created_at"
    ],
+   "ai_insights": [
+    "created_at",
+    "created_by",
+    "updated_at"
+   ],
    "public_profiles": [
     "created_at",
     "updated_at"
@@ -56558,7 +57079,7 @@
    "`v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "143/145 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
+   "144/146 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -66714,7 +67235,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 8033,
+   "lines": 8100,
    "exports": [
     "type Json",
     "type Database",
@@ -73254,6 +73775,18 @@
    "lines": 190,
    "uses_service_role": true
   },
+  "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql": {
+   "path": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+   "lines": 361,
+   "role_checks": [
+    "admin",
+    "gestor"
+   ],
+   "temporal": [
+    "expires_at timestamptz NOT NULL DEFAULT (now() + interval '7 days'),"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql": {
    "path": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "lines": 109,
@@ -73261,10 +73794,20 @@
   }
  },
  "git": {
-  "sha": "7abf31d9e13708c07c70f4d5aecba6ce8e80123e",
+  "sha": "0258ab1f4b05e5022bd1a0a911f5d08f7bef510a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "0258ab1",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(ia): base de dados da camada de insights (ai_insights, risco e liderança) (#58)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+    ]
+   },
    {
     "sha": "7abf31d",
     "date": "2026-12-30",
@@ -73671,22 +74214,12 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "61ed166",
-    "date": "2026-08-19",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump react-router-dom from 6.30.1 to 7.18.2",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    5
+    6
    ],
    [
     "src/components/clima/index.ts",
@@ -73702,10 +74235,6 @@
    ],
    [
     ".gitignore",
-    3
-   ],
-   [
-    "package-lock.json",
     3
    ],
    [
@@ -73749,8 +74278,12 @@
     2
    ],
    [
-    "package.json",
+    "package-lock.json",
     2
+   ],
+   [
+    "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+    1
    ],
    [
     "src/components/clima/ActionPlanFormDialog.tsx",

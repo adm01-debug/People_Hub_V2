@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 170,
+ "migrations": 171,
  "seeds": [],
  "avisos": [
   "3 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -176,8 +176,10 @@
   "get_cycle_progress",
   "get_db_connections_stats",
   "get_db_storage_stats",
+  "get_engagement_risk_scores",
   "get_engagement_scores",
   "get_feedback_metrics",
+  "get_leadership_scores",
   "get_learning_leaderboard",
   "get_my_competency_radar",
   "get_my_email",
@@ -261,6 +263,13 @@
    "quando": "before",
    "evento": "update",
    "tabela": "action_plans",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_ai_insights_updated",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "ai_insights",
    "funcao": "update_updated_at_column"
   },
   {
@@ -1448,6 +1457,161 @@
    ],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "ai_insights": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "created_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    },
+    "department_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "departments"
+    },
+    "expires_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "(now() + interval '7 days')",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "kind": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "manager_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    },
+    "model": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "payload": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "period_end": {
+     "tipo": "date",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "period_start": {
+     "tipo": "date",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Rh le insights",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_ai_insights_department",
+     "colunas": "department_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_ai_insights_expires",
+     "colunas": "expires_at",
+     "unico": false
+    },
+    {
+     "nome": "idx_ai_insights_kind",
+     "colunas": "kind",
+     "unico": false
+    },
+    {
+     "nome": "idx_ai_insights_manager",
+     "colunas": "manager_id",
+     "unico": false
+    },
+    {
+     "nome": "uq_ai_insights_escopo_periodo",
+     "colunas": "kind, department_id, manager_id, period_start, period_end",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "created_by->profiles",
+    "department_id->departments",
+    "manager_id->profiles"
+   ],
+   "criada_em": "20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "created_by": "string | null",
+    "department_id": "string | null",
+    "expires_at": "string",
+    "id": "string",
+    "kind": "string",
+    "manager_id": "string | null",
+    "model": "string | null",
+    "payload": "Json",
+    "period_end": "string",
+    "period_start": "string",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_ai_insights_updated"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "api_audit_log": {
    "colunas": {

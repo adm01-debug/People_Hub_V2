@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7abf31d9e1` · branch `main` · 2026-12-30 16:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0258ab1f4b` · branch `main` · 2026-12-30 17:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -285,6 +285,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `opinion_channel_authors` | Autor ve o proprio vinculo | SELECT | authenticated | permissive | `author_id = auth.uid()` |  |
 | `opinion_channel_authors` | Autor registra o proprio vinculo | INSERT | authenticated | permissive |  | `author_id = auth.uid()` |
 | `opinion_channel_authors` | Autor remove o proprio vinculo | DELETE | authenticated | permissive | `author_id = auth.uid()` |  |
+| `ai_insights` | Rh le insights | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'gestor'::public.app_role)` |  |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -590,7 +591,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `transportation_vouchers` | `created_at` | default now() |
 | `career_paths` | `id` | PK; default gen_random_uuid() |
 | `career_paths` | `name` | obrigatório |
-| … +676 linhas — lista completa em `context.json` | | |
+| … +688 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -690,6 +691,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_action_plan_task_completion | BEFORE INSERT OR UPDATE | `action_plan_tasks` | `sync_action_plan_task_completion` |  |
 | trg_action_plans_updated | BEFORE UPDATE | `action_plans` | `update_updated_at_column` |  |
 | trg_opinion_channel_messages_updated | BEFORE UPDATE | `opinion_channel_messages` | `update_updated_at_column` |  |
+| trg_ai_insights_updated | BEFORE UPDATE | `ai_insights` | `update_updated_at_column` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -783,6 +785,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `submit_opinion_message` | autenticacao obrigatoria | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
 | `submit_opinion_message` | mensagem vazia | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
 | `convert_opinion_to_action_plan` | permissao negada | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
+| `get_engagement_risk_scores` | not authenticated | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
+| `get_engagement_risk_scores` | forbidden | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
+| `get_engagement_risk_scores` | periodo invalido | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
+| `get_leadership_scores` | not authenticated | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
+| `get_leadership_scores` | forbidden | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `get_pulse_trend` | not authorized | `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql` |
 
 ## E. Estados, máquinas de estado e transições
@@ -1602,6 +1609,7 @@ _nenhum item encontrado_
 | `WHEN 'biweekly' THEN interval '14 days'` | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
 | `WHEN 'monthly' THEN interval '1 month'` | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
 | `WHEN 'weekly' THEN interval '7 days'` | `supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql` |
+| `expires_at timestamptz NOT NULL DEFAULT (now() + interval '7 days'),` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
 ### H.3 Limites de paginação
 
@@ -1890,6 +1898,8 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260717114943_8932512b-64ff-4d18-b7d0-f6de7163768a.sql` |
 | `admin` | `supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql` |
 | `admin` | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
+| `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
+| `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
 ## K. Testes como especificação (809 testes em 125 arquivos — nomes completos em `context.json`)
 
