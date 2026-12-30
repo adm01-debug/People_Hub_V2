@@ -14,6 +14,138 @@ export type Database = {
   }
   public: {
     Tables: {
+      action_plan_tasks: {
+        Row: {
+          assignee_id: string | null
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          plan_id: string
+          position: number
+          priority: Database["public"]["Enums"]["action_plan_priority"]
+          status: Database["public"]["Enums"]["action_plan_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          plan_id: string
+          position?: number
+          priority?: Database["public"]["Enums"]["action_plan_priority"]
+          status?: Database["public"]["Enums"]["action_plan_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_id?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          plan_id?: string
+          position?: number
+          priority?: Database["public"]["Enums"]["action_plan_priority"]
+          status?: Database["public"]["Enums"]["action_plan_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_plan_tasks_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "action_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      action_plans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          description: string | null
+          due_date: string | null
+          factor_id: string | null
+          id: string
+          owner_id: string | null
+          priority: Database["public"]["Enums"]["action_plan_priority"]
+          progress: number
+          start_date: string | null
+          status: Database["public"]["Enums"]["action_plan_status"]
+          survey_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description?: string | null
+          due_date?: string | null
+          factor_id?: string | null
+          id?: string
+          owner_id?: string | null
+          priority?: Database["public"]["Enums"]["action_plan_priority"]
+          progress?: number
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["action_plan_status"]
+          survey_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description?: string | null
+          due_date?: string | null
+          factor_id?: string | null
+          id?: string
+          owner_id?: string | null
+          priority?: Database["public"]["Enums"]["action_plan_priority"]
+          progress?: number
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["action_plan_status"]
+          survey_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_plans_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "action_plans_factor_id_fkey"
+            columns: ["factor_id"]
+            isOneToOne: false
+            referencedRelation: "engagement_factors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "action_plans_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "climate_surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       absences: {
         Row: {
           created_at: string
@@ -7599,6 +7731,8 @@ export type Database = {
       }
     }
     Enums: {
+      action_plan_priority: "low" | "medium" | "high" | "critical"
+      action_plan_status: "draft" | "active" | "paused" | "completed" | "cancelled"
       app_role: "admin" | "gestor" | "colaborador"
       cycle_status: "draft" | "active" | "closed"
       enrollment_status: "not_started" | "in_progress" | "completed"
@@ -7755,6 +7889,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      action_plan_priority: ["low", "medium", "high", "critical"],
+      action_plan_status: ["draft", "active", "paused", "completed", "cancelled"],
       app_role: ["admin", "gestor", "colaborador"],
       cycle_status: ["draft", "active", "closed"],
       enrollment_status: ["not_started", "in_progress", "completed"],
