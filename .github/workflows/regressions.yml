@@ -16,16 +16,17 @@ jobs:
       # específico de uma versão de Node ou afeta ambas.
       fail-fast: false
       matrix:
-        # Vitest 4 depende de `node:util.styleText` (Node ≥ 20.12) — Node 18
-        # não consegue nem iniciar a suíte. 20 = mínimo real do projeto,
-        # 22 = versão que o runner e o deploy usam.
-        node-version: ["20", "22"]
+        # Vitest 4 depende de `node:util.styleText` (Node >= 20.12) e o
+        # `listr2` (transitivo de `lint-staged`) declara `engines.node >= 22.13`,
+        # o que faz o `npm ci` abortar com EBADENGINE em versoes anteriores.
+        # 22 = minimo real do projeto; 24 = versao dos demais workflows.
+        node-version: ["22", "24"]
     name: Route + smoke regressions (Node ${{ matrix.node-version }})
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Node ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
@@ -97,15 +98,15 @@ jobs:
       - name: Upload regression coverage report
         # Apenas a versão "primária" sobe o artifact para evitar conflito de
         # nomes entre jobs do matrix (mesmo nome de artifact = erro no upload).
-        if: always() && matrix.node-version == '20'
-        uses: actions/upload-artifact@v4
+        if: always() && matrix.node-version == '22'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: route-smoke-regressions-coverage
           path: coverage/
           retention-days: 30
       - name: Upload regression reports (protected routes + stderr warnings)
-        if: always() && matrix.node-version == '20'
-        uses: actions/upload-artifact@v4
+        if: always() && matrix.node-version == '22'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: regression-reports
           path: reports/
