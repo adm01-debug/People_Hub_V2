@@ -20,7 +20,6 @@ import { NotificationsBell } from "@/components/notifications/NotificationsBell"
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { logger } from "@/lib/logger";
 
-import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 // --- Supabase mock controlável ---------------------------------------------
 // Precisamos que `supabase.from("notifications").select(...).order(...).limit(...)`
 // seja "thenable" e retorne uma lista variável (estado externo) para simular
@@ -80,7 +79,7 @@ function triggerInsert(row: Record<string, unknown>) {
 
 function renderBell() {
   return render(
-    <MemoryRouter future={ROUTER_FUTURE_FLAGS}>
+    <MemoryRouter>
       <TooltipProvider>
         <LiveAnnouncer>
           <NotificationsBell />

@@ -17,7 +17,6 @@ import { MemoryRouter } from "react-router-dom";
 
 import { ThemeProvider } from "@/hooks/useTheme";
 
-import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 const HC_KEY = "rh360-high-contrast";
 
 /**
@@ -60,7 +59,7 @@ describe("Bootstrap de alto contraste em entrada direta de rota", () => {
 
       // ThemeProvider monta e mantém o estado
       render(
-        <MemoryRouter initialEntries={[route]} future={ROUTER_FUTURE_FLAGS}>
+        <MemoryRouter initialEntries={[route]}>
           <ThemeProvider>
             <div>página em {route}</div>
           </ThemeProvider>
