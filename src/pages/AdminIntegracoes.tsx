@@ -396,9 +396,15 @@ function ReportsTab() {
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm" asChild disabled={!r.is_active}>
-                    <a href={`/admin/relatorios/${r.code}`}>Executar</a>
-                  </Button>
+                  {r.is_active ? (
+                    <Button variant="outline" size="sm" asChild>
+                      <a href={`/admin/relatorios/${r.code}`}>Executar</a>
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" disabled title="Relatório inativo">
+                      Executar
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     size="sm"

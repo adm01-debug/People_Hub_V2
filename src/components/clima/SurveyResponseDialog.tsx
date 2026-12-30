@@ -5,6 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
+import { QuestionInput } from "@/components/clima/QuestionInput";
+import { OPTION_TYPES, OPTIONAL_TYPES, choicesOf, matrixOf } from "@/lib/survey-config";
 import type { Survey, SurveyQuestion } from "@/hooks/useClimate";
 
 interface Props {
@@ -29,11 +31,16 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
     setAnswers((prev) => ({ ...prev, [qid]: val }));
   };
 
-  // Text questions are optional; numeric (scale/enps) questions are required.
+  // Perguntas textuais sao opcionais; as demais precisam de resposta no
+  // campo que o tipo usa (opcoes, numero ou data/booleano em text_value).
   const allAnswered = surveyQuestions.every((q) => {
-    if (q.type === "text") return true;
+    if (OPTIONAL_TYPES.includes(q.type)) return true;
     const a = answers[q.id];
-    if (q.type === "multiple_choice") return !!a?.options_value && a.options_value.length > 0;
+    if (q.type === "matrix") return matrixOf(q.options).rows.every((r) =>
+      (a?.options_value ?? []).some((v) => v.startsWith(`${r}:`)),
+    );
+    if (OPTION_TYPES.includes(q.type)) return !!a?.options_value && a.options_value.length > 0;
+    if (q.type === "date" || q.type === "boolean") return !!a?.text_value;
     return !!a && a.numeric_value !== undefined;
   });
 
@@ -115,9 +122,9 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
                 />
               )}
 
-              {q.type === "multiple_choice" && q.options && (
+              {q.type === "multiple_choice" && choicesOf(q.options).length > 0 && (
                 <div className="space-y-2">
-                  {q.options.map((opt) => {
+                  {choicesOf(q.options).map((opt) => {
                     const selected = answers[q.id]?.options_value?.includes(opt) ?? false;
                     return (
                       <div key={opt} className="flex items-center space-x-2">
@@ -143,6 +150,19 @@ export function SurveyResponseDialog({ open, onOpenChange, survey, questions, on
                   })}
                 </div>
               )}
+
+              {q.type !== "enps" &&
+                q.type !== "scale" &&
+                q.type !== "text" &&
+                q.type !== "multiple_choice" && (
+                  <QuestionInput
+                    questionId={q.id}
+                    type={q.type}
+                    options={q.options}
+                    value={answers[q.id]}
+                    onChange={(val) => setAnswer(q.id, val)}
+                  />
+                )}
             </div>
           ))}
         </div>

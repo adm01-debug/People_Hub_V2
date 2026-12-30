@@ -18,6 +18,7 @@ import { computeHoursBank } from "@/lib/ponto/hoursBank";
 import type { WorkedMinutesEntry } from "@/lib/ponto/workedMinutes";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
+import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { useAuth } from "@/hooks/useAuth";
 
 const DAILY_TARGET_MIN = 480;
@@ -56,6 +57,7 @@ export function AnalyticsCard({ entries }: Props) {
 
   const { nonWorkingDates } = useHolidays(fromISO, toISO);
   const { approvedDates } = useAbsences(user?.id);
+  const { config: shiftConfig } = useShiftConfig(user?.id);
 
   const mergedNonWorking = useMemo(() => {
     const set = new Set<string>(nonWorkingDates);
@@ -67,11 +69,11 @@ export function AnalyticsCard({ entries }: Props) {
     () =>
       computeHoursBank({
         entries,
-        targetMinPerDay: DAILY_TARGET_MIN,
+        targetMinPerDay: shiftConfig?.workMinutesPerDay ?? DAILY_TARGET_MIN,
         windowDays,
         nonWorkingDates: mergedNonWorking,
       }),
-    [entries, windowDays, mergedNonWorking],
+    [entries, windowDays, mergedNonWorking, shiftConfig?.workMinutesPerDay],
   );
 
   const dailyData = useMemo(

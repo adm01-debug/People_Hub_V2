@@ -1,15 +1,14 @@
 import { ReactNode } from "react";
 import { MemoryRouter, MemoryRouterProps } from "react-router-dom";
-import { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
 
 /**
- * Helper centralizado para montar `MemoryRouter` em testes com as mesmas
- * future flags do `BrowserRouter` de produção (`AppRouter`).
+ * Helper centralizado para montar `MemoryRouter` em testes com o mesmo
+ * comportamento do `BrowserRouter` de produção (`AppRouter`).
  *
  * Use sempre este helper em vez de instanciar `<MemoryRouter>` direto:
- *  - garante paridade com produção (v7_startTransition, v7_relativeSplatPath);
- *  - evita warnings de "React Router Future Flag" nos testes;
- *  - centraliza o ponto de mudança quando migrarmos para React Router v7.
+ *  - garante paridade com produção (React Router v7: startTransition e
+ *    relativeSplatPath já são o padrão, sem prop `future`);
+ *  - centraliza o ponto de mudança quando surgir uma nova migração de router.
  *
  * Para suítes que precisam dos providers da app (QueryClient, Theme, Tooltip),
  * use `renderWithProviders` — ele já internaliza `TestMemoryRouter`.
@@ -17,7 +16,7 @@ import { ROUTER_FUTURE_FLAGS } from "@/lib/routerFutureFlags";
  * Para render "cru" sem providers, use `renderWithTestRouter` de
  * `./renderWithTestRouter`.
  */
-interface TestMemoryRouterProps extends Omit<MemoryRouterProps, "future"> {
+interface TestMemoryRouterProps extends MemoryRouterProps {
   children: ReactNode;
 }
 
@@ -27,11 +26,7 @@ export function TestMemoryRouter({
   ...rest
 }: TestMemoryRouterProps) {
   return (
-    <MemoryRouter
-      initialEntries={initialEntries}
-      future={ROUTER_FUTURE_FLAGS}
-      {...rest}
-    >
+    <MemoryRouter initialEntries={initialEntries} {...rest}>
       {children}
     </MemoryRouter>
   );

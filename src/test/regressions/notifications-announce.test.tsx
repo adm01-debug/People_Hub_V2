@@ -8,7 +8,6 @@ import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import { NotificationsBell } from "@/components/notifications/NotificationsBell";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-import { ROUTER_FUTURE_FLAGS } from "../utils/routerFutureFlags";
 type OnChange = (payload: { new?: Record<string, unknown> }) => void;
 
 vi.mock("@/lib/realtime", () => {
@@ -32,7 +31,7 @@ function renderTree() {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter future={ROUTER_FUTURE_FLAGS}>
+      <MemoryRouter>
         <TooltipProvider>
           <LiveAnnouncer>
             <NotificationsBell />
