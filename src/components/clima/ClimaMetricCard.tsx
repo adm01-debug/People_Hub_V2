@@ -61,16 +61,16 @@ export function ClimaMetricCard({
             <Icon className="h-6 w-6 text-primary group-hover:scale-110 transition-transform" />
           </div>
           <div className="min-w-0">
-            <p className="text-2xl font-bold tracking-tight">
+            <p className="text-metric text-foreground">
               {value}
-              <span className="text-sm font-normal text-muted-foreground ml-1">{suffix}</span>
+              <span className="text-label font-normal text-muted-foreground ml-1">{suffix}</span>
             </p>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mt-1 truncate">
+            <p className="text-overline text-muted-foreground mt-1 truncate">
               {label}
             </p>
             {hasDelta && (
               <span
-                className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold mt-1 ${deltaTone}`}
+                className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-caption font-semibold mt-1 ${deltaTone}`}
                 title={deltaHint}
                 aria-label={deltaHint}
               >
