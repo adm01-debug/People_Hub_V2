@@ -10,3 +10,8 @@ export { HeatmapTab } from "./HeatmapTab";
 export { PillarsTab } from "./PillarsTab";
 export { EngagementRiskTab } from "./EngagementRiskTab";
 export { LeadershipScoreTab } from "./LeadershipScoreTab";
+export { OpinionChannelTab } from "./OpinionChannelTab";
+export { ActionPlansTab } from "./ActionPlansTab";
+export { ActionPlanFormDialog } from "./ActionPlanFormDialog";
+export { GroupComparisonTab } from "./GroupComparisonTab";
+export { PulseSurveysTab } from "./PulseSurveysTab";
