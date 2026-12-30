@@ -13,7 +13,6 @@ import {
   useInsightsRefreshToken,
   useLatestStoredByScope,
   useLeadershipScores,
-  type InsightPeriod,
   type LeadershipScoreRow,
 } from "@/hooks/useEngagementInsights";
 
@@ -30,7 +29,7 @@ function formatScore(value: number | null): string {
 
 export function LeadershipScoreTab() {
   const [days, setDays] = useState("90");
-  const period = useMemo<InsightPeriod>(() => useDefaultPeriod(Number(days)), [days]);
+  const period = useDefaultPeriod(Number(days));
   useInsightsRefreshToken();
 
   const { data: rows, isLoading, error } = useLeadershipScores(period);

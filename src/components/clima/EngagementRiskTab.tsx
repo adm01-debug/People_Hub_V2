@@ -18,7 +18,6 @@ import {
   useInsightsRefreshToken,
   useLatestStoredByScope,
   type EngagementRiskRow,
-  type InsightPeriod,
   type RiskLevel,
 } from "@/hooks/useEngagementInsights";
 
@@ -43,7 +42,7 @@ function formatScore(value: number | null): string {
 
 export function EngagementRiskTab() {
   const [days, setDays] = useState("180");
-  const period = useMemo<InsightPeriod>(() => useDefaultPeriod(Number(days)), [days]);
+  const period = useDefaultPeriod(Number(days));
   useInsightsRefreshToken();
 
   const { data: rows, isLoading, error } = useEngagementRisk(period);
