@@ -7,7 +7,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { useActionPlanMutations, useActionPlans, type ActionPlan } from "@/hooks/useActionPlans";
 import type { Survey } from "@/hooks/useClimate";
 import { ActionPlanFormDialog } from "./ActionPlanFormDialog";
-import { PlanCard, PRIORITY_LABEL, STATUS_LABEL } from "./PlanCard";
+import { PlanCard } from "./PlanCard";
+import { PRIORITY_LABEL, STATUS_LABEL } from "./planLabels";
 
 const STATUS_OPTIONS = Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label }));
 const PRIORITY_OPTIONS = Object.entries(PRIORITY_LABEL).map(([value, label]) => ({ value, label }));

@@ -7,21 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { formatLocalDateBR } from "@/lib/dates";
 import { computeTaskProgress, displayProgress, type ActionPlan } from "@/hooks/useActionPlans";
-
-export const STATUS_LABEL: Record<string, string> = {
-  draft: "Rascunho",
-  active: "Em andamento",
-  paused: "Pausado",
-  completed: "Concluído",
-  cancelled: "Cancelado",
-};
-
-export const PRIORITY_LABEL: Record<string, string> = {
-  low: "Baixa",
-  medium: "Média",
-  high: "Alta",
-  critical: "Crítica",
-};
+import { PRIORITY_LABEL, STATUS_LABEL } from "./planLabels";
 
 interface PlanCardProps {
   plan: ActionPlan;

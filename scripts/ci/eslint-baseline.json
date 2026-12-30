@@ -10,7 +10,7 @@
     },
     {
       "path": "scripts/stderr-warnings-report.mjs",
-      "sha256": "277d81e0ce7a7cdd174ecb4a1054715a9cbe5006eaea3904fb7e4a58e5de3dad"
+      "sha256": "a34635c7bd2ceff9cd2ddde985316050b834825cdb1390e056f55dfd5ff4320d"
     },
     {
       "path": "src/components/audit/audit-log/PersonCells.tsx",
@@ -123,10 +123,6 @@
     {
       "path": "src/pages/ponto/useGuardedPontoAction.ts",
       "sha256": "548253b4a03a0129e9324231aa9fd9566a09b5d61f1ec174436b38249378db2d"
-    },
-    {
-      "path": "src/pages/ReportRunner.tsx",
-      "sha256": "cc0828a158639af36d84bc8248ddfcd79db569a5f3832bf58d99c8ef5fcf0f43"
     }
   ],
   "issues": [
@@ -619,34 +615,6 @@
       "spanHash": "3293dffb4fa6af7d7252360f738ad1b0f9dd662e662e03aaa496c290c4168ca2",
       "lineHash": "c78f3d300f51766aab08fa11e9730816cc8ce9342acf300894f1c1c5a2a00882",
       "contextHash": "b1eb4566c8f94aaba880f6ecfd85d43ca9ac015c4e63e4615f4642cd236e8310"
-    },
-    {
-      "file": "src/pages/ReportRunner.tsx",
-      "line": 117,
-      "column": 9,
-      "endLine": 117,
-      "endColumn": 36,
-      "severity": 1,
-      "ruleId": "react-hooks/exhaustive-deps",
-      "messageId": null,
-      "message": "The 'rows' logical expression could make the dependencies of useMemo Hook (at line 141) change on every render. To fix this, wrap the initialization of 'rows' in its own useMemo() Hook.",
-      "spanHash": "5eba74b3beffba791b8b45204f7289e5c3393ee0ae33f3600738d55898cf9b4d",
-      "lineHash": "c6ae1684ba1c90c746b777daac7c72612173b552cb0580803c5580414687c61d",
-      "contextHash": "5f0f48c3da64b6361329b74961dc86742c8904294f855b8de25848b2c3df89e5"
-    },
-    {
-      "file": "src/pages/ReportRunner.tsx",
-      "line": 134,
-      "column": 9,
-      "endLine": 134,
-      "endColumn": 63,
-      "severity": 1,
-      "ruleId": "react-hooks/exhaustive-deps",
-      "messageId": null,
-      "message": "The 'columns' logical expression could make the dependencies of useMemo Hook (at line 141) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'columns' in its own useMemo() Hook.",
-      "spanHash": "56f6e406de5f916ec5ffe2a33780e28f2d77857f31ba847c0615f57b5cfe4dfd",
-      "lineHash": "1c23e0d6526a54787a21144db1327f9225ea9284eb8cc20061a70a46a1301787",
-      "contextHash": "1387c2696bec3ea96e9a41c4920bcc116057753b4ace921406c7a7a34b7c9ca2"
     }
   ]
 }
