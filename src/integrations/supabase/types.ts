@@ -14,6 +14,234 @@ export type Database = {
   }
   public: {
     Tables: {
+      opinion_channel_messages: {
+        Row: {
+          body: string
+          category: string | null
+          converted_plan_id: string | null
+          created_at: string
+          id: string
+          status: Database["public"]["Enums"]["opinion_message_status"]
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          category?: string | null
+          converted_plan_id?: string | null
+          created_at?: string
+          id?: string
+          status?: Database["public"]["Enums"]["opinion_message_status"]
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          category?: string | null
+          converted_plan_id?: string | null
+          created_at?: string
+          id?: string
+          status?: Database["public"]["Enums"]["opinion_message_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opinion_channel_messages_converted_plan_id_fkey"
+            columns: ["converted_plan_id"]
+            isOneToOne: false
+            referencedRelation: "action_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opinion_channel_replies: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          id: string
+          message_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          message_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          message_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opinion_channel_replies_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "opinion_channel_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opinion_channel_authors: {
+        Row: {
+          author_id: string
+          created_at: string
+          message_id: string
+        }
+        Insert: {
+          author_id: string
+          created_at?: string
+          message_id: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          message_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opinion_channel_authors_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "opinion_channel_messages"
+            referencedColumns: ["message_id"]
+          },
+        ]
+      }
+      action_plan_tasks: {
+        Row: {
+          assignee_id: string | null
+          completed: boolean
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          plan_id: string
+          position: number
+          priority: Database["public"]["Enums"]["action_plan_priority"]
+          status: Database["public"]["Enums"]["action_plan_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          plan_id: string
+          position?: number
+          priority?: Database["public"]["Enums"]["action_plan_priority"]
+          status?: Database["public"]["Enums"]["action_plan_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_id?: string | null
+          completed?: boolean
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          plan_id?: string
+          position?: number
+          priority?: Database["public"]["Enums"]["action_plan_priority"]
+          status?: Database["public"]["Enums"]["action_plan_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_plan_tasks_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "action_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      action_plans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          description: string | null
+          due_date: string | null
+          factor_id: string | null
+          id: string
+          owner_id: string | null
+          priority: Database["public"]["Enums"]["action_plan_priority"]
+          progress: number
+          start_date: string | null
+          status: Database["public"]["Enums"]["action_plan_status"]
+          survey_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description?: string | null
+          due_date?: string | null
+          factor_id?: string | null
+          id?: string
+          owner_id?: string | null
+          priority?: Database["public"]["Enums"]["action_plan_priority"]
+          progress?: number
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["action_plan_status"]
+          survey_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description?: string | null
+          due_date?: string | null
+          factor_id?: string | null
+          id?: string
+          owner_id?: string | null
+          priority?: Database["public"]["Enums"]["action_plan_priority"]
+          progress?: number
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["action_plan_status"]
+          survey_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_plans_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "action_plans_factor_id_fkey"
+            columns: ["factor_id"]
+            isOneToOne: false
+            referencedRelation: "engagement_factors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "action_plans_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "climate_surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       absences: {
         Row: {
           created_at: string
@@ -6963,6 +7191,10 @@ export type Database = {
           out_window_days: number
         }[]
       }
+      convert_opinion_to_action_plan: {
+        Args: { _department_id?: string; _message_id: string; _title: string }
+        Returns: string
+      }
       create_api_token: {
         Args: { _expires_at?: string; _name: string; _scopes?: string[] }
         Returns: Json
@@ -7083,6 +7315,18 @@ export type Database = {
           out_avg_score: number
           out_department: string
           out_dimension: string
+          out_respondents: number
+          out_responses: number
+          out_suppressed: boolean
+        }[]
+      }
+      get_survey_group_comparison: {
+        Args: { _dimension?: string; _min_n?: number; _survey_id: string }
+        Returns: {
+          out_avg_score: number
+          out_company_avg: number
+          out_dimension: string
+          out_group: string
           out_respondents: number
           out_responses: number
           out_suppressed: boolean
@@ -7225,6 +7469,10 @@ export type Database = {
         }[]
       }
       get_engagement_scores: { Args: { _survey_id: string }; Returns: Json }
+      get_pulse_trend: {
+        Args: { _factor_id?: string | null; _months?: number }
+        Returns: Json
+      }
       get_feedback_metrics: { Args: never; Returns: Json }
       get_learning_leaderboard: {
         Args: { _limit?: number }
@@ -7551,6 +7799,10 @@ export type Database = {
         }
         Returns: string
       }
+      submit_opinion_message: {
+        Args: { _body: string; _category?: string }
+        Returns: string
+      }
       update_security_alert_settings: {
         Args: {
           _alert_type: string
@@ -7583,6 +7835,9 @@ export type Database = {
       }
     }
     Enums: {
+      opinion_message_status: "new" | "in_review" | "answered" | "archived"
+      action_plan_priority: "low" | "medium" | "high" | "critical"
+      action_plan_status: "draft" | "active" | "paused" | "completed" | "cancelled"
       app_role: "admin" | "gestor" | "colaborador"
       cycle_status: "draft" | "active" | "closed"
       enrollment_status: "not_started" | "in_progress" | "completed"
@@ -7739,6 +7994,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      action_plan_priority: ["low", "medium", "high", "critical"],
+      action_plan_status: ["draft", "active", "paused", "completed", "cancelled"],
       app_role: ["admin", "gestor", "colaborador"],
       cycle_status: ["draft", "active", "closed"],
       enrollment_status: ["not_started", "in_progress", "completed"],
