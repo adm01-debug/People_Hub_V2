@@ -7088,6 +7088,18 @@ export type Database = {
           out_suppressed: boolean
         }[]
       }
+      get_survey_group_comparison: {
+        Args: { _dimension?: string; _min_n?: number; _survey_id: string }
+        Returns: {
+          out_avg_score: number
+          out_company_avg: number
+          out_dimension: string
+          out_group: string
+          out_respondents: number
+          out_responses: number
+          out_suppressed: boolean
+        }[]
+      }
       get_climate_metrics: {
         Args: { _survey_id: string }
         Returns: {
