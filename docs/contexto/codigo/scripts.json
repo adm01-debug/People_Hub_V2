@@ -135,7 +135,7 @@
   {
    "arquivo": "scripts/stderr-warnings-report.mjs",
    "descricao": "* Lê um log bruto de stderr/stdout do Vitest (gerado pelo CI) e produz:",
-   "linhas": 167,
+   "linhas": 186,
    "env": [
     "GITHUB_STEP_SUMMARY"
    ],

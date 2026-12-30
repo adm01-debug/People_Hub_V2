@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8bf4181e73c165ce55fdaba202405b9cc7725995",
+  "commit": "03acb116758721faa0ab08411971368cd10c002b",
   "branch": "main",
-  "data_commit": "2026-12-30T00:18:13-03:00",
+  "data_commit": "2026-12-30T11:23:03-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "03acb11",
+    "data": "2026-12-30",
+    "assunto": "fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)"
+   },
    {
     "sha": "8bf4181",
     "data": "2026-12-30",
@@ -126,18 +131,13 @@
     "sha": "79950ec",
     "data": "2026-08-18",
     "assunto": "chore(agents): adiciona AGENTS.md padrao (contexto multi-agente)"
-   },
-   {
-    "sha": "08a1b78",
-    "data": "2026-08-16",
-    "assunto": "docs(estado): verificação adversarial das afirmações sobre o banco"
    }
   ],
-  "arquivos_mudados_7d": 39,
+  "arquivos_mudados_7d": 42,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "pasta": "src/components/ponto",
@@ -146,6 +146,14 @@
    {
     "pasta": "src/test/utils",
     "mudancas": 2
+   },
+   {
+    "pasta": ".github/workflows/regressions.yml",
+    "mudancas": 1
+   },
+   {
+    "pasta": "scripts/stderr-warnings-report.mjs",
+    "mudancas": 1
    },
    {
     "pasta": "src/App.tsx",
@@ -185,14 +193,6 @@
    },
    {
     "pasta": "src/pages/AdminIntegracoes.tsx",
-    "mudancas": 1
-   },
-   {
-    "pasta": "src/pages/ReportRunner.tsx",
-    "mudancas": 1
-   },
-   {
-    "pasta": "supabase/functions/notify-sensitive-action-bursts",
     "mudancas": 1
    }
   ],
@@ -270,6 +270,10 @@
     "mudancas": 1
    },
    {
+    "arquivo": ".github/workflows/regressions.yml",
+    "mudancas": 1
+   },
+   {
     "arquivo": ".husky/commit-msg",
     "mudancas": 1
    },
@@ -292,23 +296,19 @@
    {
     "arquivo": "docs/agentes/lovable.md",
     "mudancas": 1
-   },
-   {
-    "arquivo": "docs/agentes/vercel-deploy.md",
-    "mudancas": 1
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 6
+    "commits": 7
    }
   ]
  },
  "contagens": {
   "arquivos_total": 925,
   "arquivos_codigo": 678,
-  "linhas_codigo": 96062,
+  "linhas_codigo": 96083,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -352,7 +352,7 @@
   },
   "scripts/stderr-warnings-report.mjs": {
    "arquivos": 1,
-   "linhas": 167
+   "linhas": 186
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
@@ -392,7 +392,7 @@
   },
   "src/test": {
    "arquivos": 80,
-   "linhas": 9993
+   "linhas": 9995
   },
   "supabase/functions": {
    "arquivos": 16,

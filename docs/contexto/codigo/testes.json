@@ -741,7 +741,7 @@
   {
    "arquivo": "src/test/regressions/dates-timezone-shift.test.ts",
    "tipo": "unit",
-   "linhas": 113,
+   "linhas": 115,
    "testa": [
     "src/lib/dates.ts"
    ],
