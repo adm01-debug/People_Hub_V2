@@ -19,6 +19,7 @@ import {
   DimensionsTab,
   HeatmapTab,
   GroupComparisonTab,
+  PulseSurveysTab,
 } from "@/components/clima";
 
 /**
@@ -123,6 +124,7 @@ export function Clima() {
             <TabsTrigger value="surveys">Pesquisas</TabsTrigger>
             <TabsTrigger value="dimensions">Dimensões</TabsTrigger>
             <TabsTrigger value="pillars">Pilares</TabsTrigger>
+            {isAdmin && <TabsTrigger value="pulse">Pesquisa contínua</TabsTrigger>}
             {isAdmin && <TabsTrigger value="heatmap">Mapa de calor</TabsTrigger>}
             {isAdmin && <TabsTrigger value="groups">Comparacao de grupos</TabsTrigger>}
             {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
@@ -193,9 +195,19 @@ export function Clima() {
           )}
 
           {isAdmin && (
+            <>
+            <TabsContent value="pulse">
+              <PulseSurveysTab
+                surveys={surveys}
+                loading={loading}
+                onGenerateNext={generatePulseOccurrence}
+              />
+            </TabsContent>
+
             <TabsContent value="groups">
               <GroupComparisonTab surveys={surveys} />
             </TabsContent>
+            </>
           )}
 
 
