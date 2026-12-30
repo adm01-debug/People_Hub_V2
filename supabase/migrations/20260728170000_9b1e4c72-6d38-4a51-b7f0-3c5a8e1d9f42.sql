@@ -39,7 +39,11 @@ CREATE TRIGGER trg_ai_insights_updated
   BEFORE UPDATE ON public.ai_insights
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
+<<<<<<< HEAD
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.ai_insights TO authenticated;
+=======
+GRANT SELECT ON public.ai_insights TO authenticated;
+>>>>>>> origin/main
 GRANT ALL ON public.ai_insights TO service_role;
 
 ALTER TABLE public.ai_insights ENABLE ROW LEVEL SECURITY;
