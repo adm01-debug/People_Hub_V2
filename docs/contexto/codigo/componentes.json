@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 326,
+ "total": 327,
  "orfaos": 14,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -881,11 +881,26 @@
     "QuestionEditor"
    ],
    "export_default": null,
-   "linhas": 253,
+   "linhas": 269,
    "dominio": "components/clima",
    "hooks_locais": [
     "useEngagementTaxonomy"
    ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/QuestionInput.tsx",
+   "exports": [
+    "AnswerValue",
+    "QuestionInput"
+   ],
+   "export_default": null,
+   "linhas": 240,
+   "dominio": "components/clima",
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -940,7 +955,7 @@
     "SurveyResponseDialog"
    ],
    "export_default": null,
-   "linhas": 160,
+   "linhas": 180,
    "dominio": "components/clima",
    "hooks_locais": [],
    "tabelas": [],
@@ -2983,7 +2998,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 152,
+   "usado_por": 153,
    "orfao": false
   },
   {
@@ -3291,7 +3306,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 50,
+   "usado_por": 51,
    "orfao": false
   },
   {
@@ -3305,7 +3320,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 40,
+   "usado_por": 41,
    "orfao": false
   },
   {
@@ -3450,7 +3465,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -3601,7 +3616,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {

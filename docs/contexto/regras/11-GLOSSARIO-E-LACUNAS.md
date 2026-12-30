@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03acb11675` · branch `main` · 2026-12-30 14:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2d36db8020` · branch `main` · 2026-12-30 14:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -157,7 +157,7 @@
 | `meeting_status` (enum) | scheduled, completed, cancelled |  | banco |
 | `feedback_type` (enum) | praise, constructive, suggestion, request |  | banco |
 | `survey_status` (enum) | draft, active, closed |  | banco |
-| `question_type` (enum) | scale, enps, text, multiple_choice |  | banco |
+| `question_type` (enum) | scale, enps, text, multiple_choice, nps, single_choice, matrix, ranking, slider, date, boolean |  | banco |
 | `training_type` (enum) | course, trail, workshop, reading |  | banco |
 | `enrollment_status` (enum) | not_started, in_progress, completed |  | banco |
 | `AnnouncePriority` (TS) | polite \| assertive |  | `src/components/a11y/live-announcer-context.ts` |

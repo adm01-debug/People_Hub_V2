@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "03acb116758721faa0ab08411971368cd10c002b",
+  "commit": "2d36db80201b556314e2125950db24ae6c821863",
   "branch": "main",
-  "data_commit": "2026-12-30T11:23:03-03:00",
+  "data_commit": "2026-12-30T11:50:51-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "2d36db8",
+    "data": "2026-12-30",
+    "assunto": "feat(clima): conclui o construtor de enquetes da etapa C (#49)"
+   },
    {
     "sha": "03acb11",
     "data": "2026-12-30",
@@ -126,22 +131,21 @@
     "sha": "04bdf3c",
     "data": "2026-08-18",
     "assunto": "chore(hermes): adiciona .hermes.md (regras da casa Hermes)"
-   },
-   {
-    "sha": "79950ec",
-    "data": "2026-08-18",
-    "assunto": "chore(agents): adiciona AGENTS.md padrao (contexto multi-agente)"
    }
   ],
-  "arquivos_mudados_7d": 42,
+  "arquivos_mudados_7d": 49,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "pasta": "src/components/ponto",
     "mudancas": 4
+   },
+   {
+    "pasta": "src/components/clima",
+    "mudancas": 3
    },
    {
     "pasta": "src/test/utils",
@@ -188,11 +192,7 @@
     "mudancas": 1
    },
    {
-    "pasta": "src/lib/routerFutureFlags.ts",
-    "mudancas": 1
-   },
-   {
-    "pasta": "src/pages/AdminIntegracoes.tsx",
+    "pasta": "src/integrations/supabase",
     "mudancas": 1
    }
   ],
@@ -301,26 +301,26 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 7
+    "commits": 8
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 925,
-  "arquivos_codigo": 678,
-  "linhas_codigo": 96083,
+  "arquivos_total": 929,
+  "arquivos_codigo": 681,
+  "linhas_codigo": 96534,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 326,
+  "componentes": 327,
   "hooks": 107,
   "edge_functions": 13,
   "tabelas": 124,
-  "migrations": 164,
+  "migrations": 165,
   "cron_jobs": 5,
-  "testes": 138,
+  "testes": 139,
   "workflows": 5,
   "scripts": 13,
   "docs_md": 44
@@ -363,8 +363,8 @@
    "linhas": 140
   },
   "src/components": {
-   "arquivos": 284,
-   "linhas": 34081
+   "arquivos": 285,
+   "linhas": 34357
   },
   "src/hooks": {
    "arquivos": 99,
@@ -372,11 +372,11 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7809
+   "linhas": 7832
   },
   "src/lib": {
-   "arquivos": 49,
-   "linhas": 5422
+   "arquivos": 50,
+   "linhas": 5515
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -391,8 +391,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 80,
-   "linhas": 9995
+   "arquivos": 81,
+   "linhas": 10054
   },
   "supabase/functions": {
    "arquivos": 16,
@@ -414,7 +414,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 7753
+   "linhas": 7776
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

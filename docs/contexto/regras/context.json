@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "03acb116758721faa0ab08411971368cd10c002b",
+  "sha": "2d36db80201b556314e2125950db24ae6c821863",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 14:28 UTC",
-  "files_total": 931,
-  "code_files": 843,
-  "code_lines": 107542
+  "generated_at": "2026-12-30 14:53 UTC",
+  "files_total": 935,
+  "code_files": 847,
+  "code_lines": 108004
  },
  "version": "1.3.2",
- "facts_hash": "e919af29b9604645",
+ "facts_hash": "5878e7a839cf9b8a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -152,9 +152,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 410,
-   ".ts": 247,
-   ".sql": 164,
+   ".tsx": 411,
+   ".ts": 249,
+   ".sql": 165,
    ".mjs": 15,
    ".py": 5,
    ".js": 2
@@ -15936,7 +15936,14 @@
     "scale",
     "enps",
     "text",
-    "multiple_choice"
+    "multiple_choice",
+    "nps",
+    "single_choice",
+    "matrix",
+    "ranking",
+    "slider",
+    "date",
+    "boolean"
    ],
    "training_type": [
     "course",
@@ -17811,6 +17818,7 @@
    "supabase/migrations/20260727100226_4c7bbf95-9f7c-4677-83c5-09daf3037908.sql",
    "supabase/migrations/20260727100305_11e918ab-70cf-4e40-a00a-d40dcad27290.sql",
    "supabase/migrations/20260727130747_65422719-0fbc-406d-9027-3b5819e88279.sql",
+   "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -21591,7 +21599,7 @@
      "get_survey_text_responses",
      "notify_user"
     ],
-    "deps_count": 117
+    "deps_count": 120
    },
    {
     "path": "/configuracoes/*",
@@ -23092,7 +23100,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 290,
+  "components_count": 291,
   "hooks": [
    {
     "name": "useContacts",
@@ -23995,8 +24003,8 @@
   },
   {
    "module": "src/components",
-   "files": 284,
-   "lines": 34081,
+   "files": 285,
+   "lines": 34357,
    "tables": [
     "absences",
     "avatars",
@@ -24156,6 +24164,7 @@
     "src/components/clima/KeywordCloud.tsx",
     "src/components/clima/PillarsTab.tsx",
     "src/components/clima/QuestionEditor.tsx",
+    "src/components/clima/QuestionInput.tsx",
     "src/components/clima/SentimentBadge.tsx",
     "src/components/clima/SurveyCard.tsx",
     "src/components/clima/SurveyForm.tsx",
@@ -24167,8 +24176,7 @@
     "src/components/configuracoes/NotificationsTab.tsx",
     "src/components/configuracoes/OrganizationTab.tsx",
     "src/components/configuracoes/ProfileTab.tsx",
-    "src/components/configuracoes/SecurityTab.tsx",
-    "src/components/dashboard/ActivityList.tsx"
+    "src/components/configuracoes/SecurityTab.tsx"
    ]
   },
   {
@@ -24393,7 +24401,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7809,
+   "lines": 7832,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -24417,8 +24425,8 @@
   },
   {
    "module": "src/lib",
-   "files": 49,
-   "lines": 5422,
+   "files": 50,
+   "lines": 5515,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -24434,6 +24442,7 @@
     "routerFutureFlags.ts: ROUTER_FUTURE_FLAGS",
     "rpc.ts: asArray, asNumber, asObject",
     "storage-keys.ts: STORAGE_NAMESPACE, STORAGE_KEYS, StorageKeyName, buildStorageKey, LEGACY_KEYS, StorageEnvelope",
+    "survey-config.ts: OPTION_TYPES, FREE_TEXT_TYPES, OPTIONAL_TYPES, SCALE_MIN, SCALE_MAX, ENPS_MIN",
     "surveyDates.ts: SurveyDateInputs, SurveyDateRecomputed, SurveyDateDiff, SurveyDateValidation, compareSurveyDates, validateSavedSurveyDates",
     "typedRpc.ts: RpcName, RpcArgs, RpcReturns, TypedRpcResult, typedRpc",
     "utils.ts: cn",
@@ -24484,6 +24493,7 @@
     "src/lib/routerFutureFlags.ts",
     "src/lib/rpc.ts",
     "src/lib/storage-keys.ts",
+    "src/lib/survey-config.ts",
     "src/lib/surveyDates.ts",
     "src/lib/typedRpc.ts",
     "src/lib/utils.ts",
@@ -24703,8 +24713,8 @@
   },
   {
    "module": "src/test",
-   "files": 80,
-   "lines": 9995,
+   "files": 81,
+   "lines": 10054,
    "tables": [
     "feature_flags",
     "notifications",
@@ -24817,14 +24827,14 @@
     "src/test/regressions/routes-smoke.test.tsx",
     "src/test/regressions/routes-splat-relative.test.tsx",
     "src/test/regressions/slow-queries-card.test.tsx",
+    "src/test/regressions/survey-question-types.test.ts",
     "src/test/regressions/training-announce-delay.test.tsx",
     "src/test/regressions/training-due-date-no-shift.test.tsx",
     "src/test/rls/feature_flags.test.ts",
     "src/test/utils/authSessionSwitch.tsx",
     "src/test/utils/renderWithProviders.tsx",
     "src/test/utils/renderWithTestRouter.tsx",
-    "src/test/utils/routerFutureFlags.ts",
-    "src/test/utils/testRouter.tsx"
+    "src/test/utils/routerFutureFlags.ts"
    ]
   },
   {
@@ -24886,8 +24896,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 164,
-   "lines": 11457,
+   "files": 165,
+   "lines": 11468,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -28828,10 +28838,6 @@
    {
     "file": "src/components/charts/recharts-fixes.tsx",
     "text": "\"Invariant failed: Specifying a(n) angleAxisId requires a corresponding"
-   },
-   {
-    "file": "src/components/clima/SurveyResponseDialog.tsx",
-    "text": "Text questions are optional; numeric (scale/enps) questions are required."
    },
    {
     "file": "src/components/dashboard/PinnedShortcuts.tsx",
@@ -34143,6 +34149,26 @@
     "value": "20000"
    },
    {
+    "file": "src/lib/survey-config.ts",
+    "name": "SCALE_MIN",
+    "value": "1"
+   },
+   {
+    "file": "src/lib/survey-config.ts",
+    "name": "SCALE_MAX",
+    "value": "5"
+   },
+   {
+    "file": "src/lib/survey-config.ts",
+    "name": "ENPS_MIN",
+    "value": "0"
+   },
+   {
+    "file": "src/lib/survey-config.ts",
+    "name": "ENPS_MAX",
+    "value": "10"
+   },
+   {
     "file": "src/lib/ponto/history.ts",
     "name": "DAILY_GOAL_HOURS",
     "value": "8"
@@ -34610,9 +34636,45 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/clima/QuestionEditor.tsx",
+    "file": "src/components/clima/QuestionInput.tsx",
     "field": "type",
-    "value": "multiple_choice",
+    "value": "single_choice",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/QuestionInput.tsx",
+    "field": "type",
+    "value": "matrix",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/QuestionInput.tsx",
+    "field": "type",
+    "value": "ranking",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/QuestionInput.tsx",
+    "field": "type",
+    "value": "slider",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/QuestionInput.tsx",
+    "field": "type",
+    "value": "date",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/QuestionInput.tsx",
+    "field": "type",
+    "value": "boolean",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/QuestionInput.tsx",
+    "field": "type",
+    "value": "nps",
     "kind": "compara"
    },
    {
@@ -34643,6 +34705,36 @@
     "file": "src/components/clima/SurveyCard.tsx",
     "field": "status",
     "value": "closed",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/SurveyResponseDialog.tsx",
+    "field": "type",
+    "value": "matrix",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/SurveyResponseDialog.tsx",
+    "field": "type",
+    "value": "date",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/SurveyResponseDialog.tsx",
+    "field": "type",
+    "value": "boolean",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/SurveyResponseDialog.tsx",
+    "field": "type",
+    "value": "enps",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/clima/SurveyResponseDialog.tsx",
+    "field": "type",
+    "value": "scale",
     "kind": "compara"
    },
    {
@@ -36854,6 +36946,12 @@
     "name": "scoreClass",
     "params": "score: number | null",
     "body": "if (score === null) return \"bg-muted text-muted-foreground\"; if (score >= 4.5) return \"bg-success/30 text-foreground\"; if (score >= 4) return \"bg-success/20 text-foreground\"; if (score >= 3.5) return \"bg-warning/20 text-foreground\"; if (score >= 3) return \"bg-warning/30 text-foreground\"; return \"bg-destructive/25 text-foreground\";"
+   },
+   {
+    "file": "src/components/clima/QuestionInput.tsx",
+    "name": "RankingInput",
+    "params": "{ questionId, choices, value, onChange }: RankingProps",
+    "body": "const answered = value?.options_value ?? []; const [fallback, setFallback] = useState<string[]>([]); const order = answered.length ? answered : fallback.length ? fallback : choices; const move = (index: number, delta: number) => { const target = index + delta; if (target < 0 || target >= order.length) return; const next = [...order]; [next[index], next[target]] = [next[target], next[index]]; setFallback(next); onChange({ options_value: next }); }; return ( <ol className=\"space-y-2\"> {order.map(( …"
    },
    {
     "file": "src/components/evaluation/GenerateEvaluationsDialog.tsx",
@@ -40330,6 +40428,30 @@
    {
     "file": "src/test/regressions/slow-queries-card.test.tsx",
     "name": "shows error message when RPC returns an error"
+   },
+   {
+    "file": "src/test/regressions/survey-question-types.test.ts",
+    "name": "etapa C - metadados das perguntas"
+   },
+   {
+    "file": "src/test/regressions/survey-question-types.test.ts",
+    "name": "le opcoes do formato legado (array puro) e do formato com metadados"
+   },
+   {
+    "file": "src/test/regressions/survey-question-types.test.ts",
+    "name": "deriva o slider com padrao 0-10 e respeita min/max/step informados"
+   },
+   {
+    "file": "src/test/regressions/survey-question-types.test.ts",
+    "name": "monta a matriz com colunas padrao quando so ha linhas"
+   },
+   {
+    "file": "src/test/regressions/survey-question-types.test.ts",
+    "name": "grava e le a resposta da matriz sem colidir entre linhas"
+   },
+   {
+    "file": "src/test/regressions/survey-question-types.test.ts",
+    "name": "exige opcoes em single_choice, ranking e matrix e deixa text opcional"
    },
    {
     "file": "src/test/regressions/training-announce-delay.test.tsx",
@@ -45642,7 +45764,14 @@
     "scale",
     "enps",
     "text",
-    "multiple_choice"
+    "multiple_choice",
+    "nps",
+    "single_choice",
+    "matrix",
+    "ranking",
+    "slider",
+    "date",
+    "boolean"
    ],
    "training_type": [
     "course",
@@ -46990,19 +47119,44 @@
       "escreve:supabase/functions/analyze-sentiment/index.ts",
       "escreve:supabase/functions/ponto-insights/index.ts"
      ],
-     "multiple_choice": [
-      "compara:src/components/clima/QuestionEditor.tsx",
-      "compara:src/components/clima/SurveyResponseDialog.tsx",
-      "compara:src/hooks/useClimate.ts"
+     "single_choice": [
+      "compara:src/components/clima/QuestionInput.tsx"
      ],
-     "text": [
+     "matrix": [
+      "compara:src/components/clima/QuestionInput.tsx",
       "compara:src/components/clima/SurveyResponseDialog.tsx"
+     ],
+     "ranking": [
+      "compara:src/components/clima/QuestionInput.tsx"
+     ],
+     "slider": [
+      "compara:src/components/clima/QuestionInput.tsx"
+     ],
+     "date": [
+      "compara:src/components/clima/QuestionInput.tsx",
+      "compara:src/components/clima/SurveyResponseDialog.tsx"
+     ],
+     "boolean": [
+      "compara:src/components/clima/QuestionInput.tsx",
+      "compara:src/components/clima/SurveyResponseDialog.tsx",
+      "compara:src/pages/Organizacao.tsx",
+      "escreve:src/pages/Organizacao.tsx"
+     ],
+     "nps": [
+      "compara:src/components/clima/QuestionInput.tsx"
      ],
      "enps": [
       "compara:src/components/clima/SurveyResponseDialog.tsx"
      ],
      "scale": [
       "compara:src/components/clima/SurveyResponseDialog.tsx"
+     ],
+     "text": [
+      "compara:src/components/clima/SurveyResponseDialog.tsx"
+     ],
+     "multiple_choice": [
+      "compara:src/components/clima/SurveyResponseDialog.tsx",
+      "compara:src/hooks/useClimate.ts"
      ],
      "spring": [
       "escreve:src/components/dashboard/FeatureCard.tsx",
@@ -47131,10 +47285,6 @@
       "escreve:src/lib/auditDiff.ts"
      ],
      "select": [
-      "compara:src/pages/Organizacao.tsx",
-      "escreve:src/pages/Organizacao.tsx"
-     ],
-     "boolean": [
       "compara:src/pages/Organizacao.tsx",
       "escreve:src/pages/Organizacao.tsx"
      ],
@@ -56238,18 +56388,63 @@
   },
   "src/components/clima/QuestionEditor.tsx": {
    "path": "src/components/clima/QuestionEditor.tsx",
-   "lines": 253,
+   "lines": 269,
    "exports": [
     "function QuestionEditor"
    ],
    "errors": [
     " className="
+   ]
+  },
+  "src/components/clima/QuestionInput.tsx": {
+   "path": "src/components/clima/QuestionInput.tsx",
+   "lines": 240,
+   "exports": [
+    "interface AnswerValue",
+    "function QuestionInput"
    ],
    "status_values": [
     {
      "field": "type",
-     "value": "multiple_choice",
+     "value": "single_choice",
      "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "matrix",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "ranking",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "slider",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "date",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "boolean",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "nps",
+     "kind": "compara"
+    }
+   ],
+   "calc_fns": [
+    {
+     "name": "RankingInput",
+     "params": "{ questionId, choices, value, onChange }: RankingProps",
+     "body": "const answered = value?.options_value ?? []; const [fallback, setFallback] = useState<string[]>([]); const order = answered.length ? answered : fallback.length ? fallback : choices; const move = (index: number, delta: number) => { const target = index + delta; if (target < 0 || target >= order.length) return; const next = [...order]; [next[index], next[target]] = [next[target], next[index]]; setFallback(next); onChange({ options_value: next }); }; return ( <ol className=\"space-y-2\"> {order.map(( …"
     }
    ]
   },
@@ -56326,11 +56521,36 @@
   },
   "src/components/clima/SurveyResponseDialog.tsx": {
    "path": "src/components/clima/SurveyResponseDialog.tsx",
-   "lines": 160,
+   "lines": 180,
    "exports": [
     "function SurveyResponseDialog"
    ],
    "status_values": [
+    {
+     "field": "type",
+     "value": "matrix",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "date",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "boolean",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "enps",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "scale",
+     "kind": "compara"
+    },
     {
      "field": "type",
      "value": "text",
@@ -56361,9 +56581,6 @@
      "value": "multiple_choice",
      "kind": "compara"
     }
-   ],
-   "rule_comments": [
-    "Text questions are optional; numeric (scale/enps) questions are required."
    ]
   },
   "src/components/clima/SurveysTab.tsx": {
@@ -63610,7 +63827,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 7753,
+   "lines": 7776,
    "exports": [
     "type Json",
     "type Database",
@@ -63979,6 +64196,45 @@
    ],
    "rule_comments": [
     "Returns null when the data is unrecoverable (validation failed or version is"
+   ]
+  },
+  "src/lib/survey-config.ts": {
+   "path": "src/lib/survey-config.ts",
+   "lines": 93,
+   "exports": [
+    "const OPTION_TYPES",
+    "const FREE_TEXT_TYPES",
+    "const OPTIONAL_TYPES",
+    "const SCALE_MIN",
+    "const SCALE_MAX",
+    "const ENPS_MIN",
+    "const ENPS_MAX",
+    "interface MatrixConfig",
+    "interface SliderConfig",
+    "function choicesOf",
+    "function sliderOf",
+    "function matrixOf",
+    "const matrixValue",
+    "function matrixAnswerOf",
+    "const isTrue"
+   ],
+   "params": [
+    {
+     "name": "SCALE_MIN",
+     "value": "1"
+    },
+    {
+     "name": "SCALE_MAX",
+     "value": "5"
+    },
+    {
+     "name": "ENPS_MIN",
+     "value": "0"
+    },
+    {
+     "name": "ENPS_MAX",
+     "value": "10"
+    }
    ]
   },
   "src/lib/surveyDates.ts": {
@@ -68257,6 +68513,22 @@
     "shows error message when RPC returns an error"
    ]
   },
+  "src/test/regressions/survey-question-types.test.ts": {
+   "path": "src/test/regressions/survey-question-types.test.ts",
+   "lines": 59,
+   "is_test": true,
+   "rule_comments": [
+    "novos precisam de leitor de metadados e de regra de obrigatoriedade no"
+   ],
+   "tests": [
+    "etapa C - metadados das perguntas",
+    "le opcoes do formato legado (array puro) e do formato com metadados",
+    "deriva o slider com padrao 0-10 e respeita min/max/step informados",
+    "monta a matriz com colunas padrao quando so ha linhas",
+    "grava e le a resposta da matriz sem colidir entre linhas",
+    "exige opcoes em single_choice, ranking e matrix e deixa text opcional"
+   ]
+  },
   "src/test/regressions/training-announce-delay.test.tsx": {
    "path": "src/test/regressions/training-announce-delay.test.tsx",
    "lines": 48,
@@ -70031,13 +70303,32 @@
     "WHEN 'weekly' THEN interval '7 days'"
    ],
    "uses_service_role": true
+  },
+  "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql": {
+   "path": "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql",
+   "lines": 11
   }
  },
  "git": {
-  "sha": "03acb116758721faa0ab08411971368cd10c002b",
+  "sha": "2d36db80201b556314e2125950db24ae6c821863",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "2d36db8",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(clima): conclui o construtor de enquetes da etapa C (#49)",
+    "files": [
+     "src/components/clima/QuestionEditor.tsx",
+     "src/components/clima/QuestionInput.tsx",
+     "src/components/clima/SurveyResponseDialog.tsx",
+     "src/integrations/supabase/types.ts",
+     "src/lib/survey-config.ts",
+     "src/test/regressions/survey-question-types.test.ts",
+     "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql"
+    ]
+   },
    {
     "sha": "03acb11",
     "date": "2026-12-30",
@@ -70413,16 +70704,6 @@
     "files": [
      "ESTADO_ATUAL.md"
     ]
-   },
-   {
-    "sha": "7b15c08",
-    "date": "2026-08-16",
-    "author": "Claude",
-    "subject": "docs(estado): auditoria de UI/infra, testes e documento executivo",
-    "files": [
-     "ESTADO_ATUAL.md",
-     "docs/estado/09-testes.md"
-    ]
    }
   ],
   "hot_files": [
@@ -70435,15 +70716,15 @@
     4
    ],
    [
-    "ESTADO_ATUAL.md",
-    4
-   ],
-   [
     ".gitignore",
     3
    ],
    [
     "package.json",
+    3
+   ],
+   [
+    "ESTADO_ATUAL.md",
     3
    ],
    [
@@ -70487,23 +70768,23 @@
     2
    ],
    [
-    ".github/workflows/regressions.yml",
+    "src/components/clima/QuestionEditor.tsx",
     1
    ],
    [
-    "scripts/stderr-warnings-report.mjs",
+    "src/components/clima/QuestionInput.tsx",
     1
    ],
    [
-    "src/test/regressions/dates-timezone-shift.test.ts",
+    "src/components/clima/SurveyResponseDialog.tsx",
     1
    ],
    [
-    "src/components/audit/AuditLogTab.tsx",
+    "src/integrations/supabase/types.ts",
     1
    ],
    [
-    "src/test/regressions/hardening-lote3-contracts.test.ts",
+    "src/lib/survey-config.ts",
     1
    ]
   ]

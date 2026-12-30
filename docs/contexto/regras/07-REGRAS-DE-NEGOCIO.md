@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `03acb11675` · branch `main` · 2026-12-30 14:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2d36db8020` · branch `main` · 2026-12-30 14:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -883,31 +883,37 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `array` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `type` | `auto` | compara | `src/components/evaluation/GenerateEvaluationsDialog.tsx` |
 | `type` | `book` | compara | `src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx` |
-| `type` | `boolean` | compara, escreve | `src/pages/Organizacao.tsx` |
+| `type` | `boolean` | compara, escreve | `src/components/clima/QuestionInput.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx`<br>`src/pages/Organizacao.tsx` |
 | `type` | `break_end` | compara | `src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
 | `type` | `break_start` | compara | `src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
 | `type` | `button` | escreve | `src/components/pinned/SyncStatusBadge.tsx` |
 | `type` | `check_in` | compara | `src/components/ponto/MonthlyReportCard.tsx`<br>`src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
 | `type` | `check_out` | compara | `src/components/ponto/MonthlyReportCard.tsx`<br>`src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
 | `type` | `constructive` | compara | `src/components/feedback/FeedbackCard.tsx` |
+| `type` | `date` | compara | `src/components/clima/QuestionInput.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx` |
 | `type` | `enps` | compara | `src/components/clima/SurveyResponseDialog.tsx` |
 | `type` | `evaluation` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/hooks/useEvaluationDetail.ts` |
 | `type` | `feedback` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx`<br>`src/hooks/useFeedbacks.ts`<br>`src/hooks/useRecognition.ts`<br>… +1 |
 | `type` | `ferias` | escreve | `src/components/ponto/AbsencesCard.tsx` |
 | `type` | `function` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `type` | `manager` | compara, escreve | `src/components/evaluation/GenerateEvaluationsDialog.tsx` |
+| `type` | `matrix` | compara | `src/components/clima/QuestionInput.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx` |
 | `type` | `meeting` | compara | `src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx` |
 | `type` | `mentoring` | compara | `src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx` |
-| `type` | `multiple_choice` | compara | `src/components/clima/QuestionEditor.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx`<br>`src/hooks/useClimate.ts` |
+| `type` | `multiple_choice` | compara | `src/components/clima/SurveyResponseDialog.tsx`<br>`src/hooks/useClimate.ts` |
+| `type` | `nps` | compara | `src/components/clima/QuestionInput.tsx` |
 | `type` | `number` | compara, escreve | `src/pages/Organizacao.tsx` |
 | `type` | `object` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `type` | `objective` | compara | `src/components/notifications/NotificationsBell.tsx` |
 | `type` | `one_on_one` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/hooks/useOneOnOneMutations.ts` |
 | `type` | `praise` | compara, escreve | `src/components/feedback/FeedbackCard.tsx`<br>`src/components/feedback/FeedbackForm.tsx` |
 | `type` | `project` | compara | `src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx` |
+| `type` | `ranking` | compara | `src/components/clima/QuestionInput.tsx` |
 | `type` | `scale` | compara | `src/components/clima/SurveyResponseDialog.tsx` |
 | `type` | `select` | compara, escreve | `src/pages/Organizacao.tsx` |
 | `type` | `self` | compara, escreve | `src/components/evaluation/GenerateEvaluationsDialog.tsx`<br>`src/hooks/evaluations.types.ts`<br>`src/hooks/useEvaluationMutations.ts` |
+| `type` | `single_choice` | compara | `src/components/clima/QuestionInput.tsx` |
+| `type` | `slider` | compara | `src/components/clima/QuestionInput.tsx` |
 | `type` | `spring` | escreve | `src/components/dashboard/FeatureCard.tsx`<br>`src/components/dashboard/KpiCard.tsx`<br>`src/components/dashboard/PinnedShortcuts.tsx`<br>`src/lib/animations.ts` |
 | `type` | `string` | compara, escreve | `src/components/audit/rate-limit-hits/constants.ts`<br>`supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `type` | `suggestion` | compara | `src/components/feedback/FeedbackCard.tsx` |
@@ -945,7 +951,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | meeting_status | `scheduled`, `completed`, `cancelled` | banco |
 | feedback_type | `praise`, `constructive`, `suggestion`, `request` | banco |
 | survey_status | `draft`, `active`, `closed` | banco |
-| question_type | `scale`, `enps`, `text`, `multiple_choice` | banco |
+| question_type | `scale`, `enps`, `text`, `multiple_choice`, `nps`, `single_choice`, `matrix`, `ranking`, `slider`, `date`, `boolean` | banco |
 | training_type | `course`, `trail`, `workshop`, `reading` | banco |
 | enrollment_status | `not_started`, `in_progress`, `completed` | banco |
 | AnnouncePriority | polite \| assertive | `src/components/a11y/live-announcer-context.ts` |
@@ -1230,6 +1236,10 @@ _nenhum item encontrado_
   ```
   if (score === null) return "bg-muted text-muted-foreground"; if (score >= 4.5) return "bg-success/30 text-foreground"; if (score >= 4) return "bg-success/20 text-foreground"; if (score >= 3.5) return "bg-warning/20 text-foreground"; if (score >= 3) return "bg-warning/30 text-foreground"; return "bg-destructive/25 text-foreground";
   ```
+- **RankingInput({ questionId, choices, value, onChange }: RankingProps)** — `src/components/clima/QuestionInput.tsx`
+  ```
+  const answered = value?.options_value ?? []; const [fallback, setFallback] = useState<string[]>([]); const order = answered.length ? answered : fallback.length ? fallback : choices; const move = (index: number, delta: number) => { const target = index + delta; if (target < 0 || target >= order.length) return; const next = [...order]; [next[index], next[target]] = [next[target], next[index]]; setFallback(next); onChange({ options_value: next }); }; return ( <ol className="space-y-2"> {order.map(( …
+  ```
 - **GenerateEvaluationsDialog({ cycleId, cycleName, open, onOpenChange, onGenerate, }: Props)** — `src/components/evaluation/GenerateEvaluationsDialog.tsx`
   ```
   const [profiles, setProfiles] = useState<Profile[]>([]); const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set()); const [search, setSearch] = useState(""); const [loading, setLoading] = useState(false); const [submitting, setSubmitting] = useState(false); const [type, setType] = useState<"self" | "manager" | "auto">("auto"); const { generateAssignments } = useCycleConfig(cycleId); useEffect(() => { if (open) { setLoading(true); (async () => { const { data } = await supabase .from( …
@@ -1460,6 +1470,10 @@ _nenhum item encontrado_
 | `MAX_ATTEMPTS` | `10` | `src/lib/realtime.ts` |
 | `WARN_THROTTLE_MS` | `60` | `src/lib/realtime.ts` |
 | `REPORT_EXPORT_MAX_ROWS` | `20000` | `src/lib/reportQuery.ts` |
+| `SCALE_MIN` | `1` | `src/lib/survey-config.ts` |
+| `SCALE_MAX` | `5` | `src/lib/survey-config.ts` |
+| `ENPS_MIN` | `0` | `src/lib/survey-config.ts` |
+| `ENPS_MAX` | `10` | `src/lib/survey-config.ts` |
 | `DAILY_GOAL_HOURS` | `8` | `src/lib/ponto/history.ts` |
 | `GOAL_TOLERANCE_HOURS` | `0.25` | `src/lib/ponto/history.ts` |
 | `EXPECTED_CHARTS` | `2` | `src/pages/Clima.tsx` |
@@ -1798,7 +1812,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260717114943_8932512b-64ff-4d18-b7d0-f6de7163768a.sql` |
 | `admin` | `supabase/migrations/20260726162416_8250b244-684e-44ff-b1f9-b7df88c5a516.sql` |
 
-## K. Testes como especificação (770 testes em 120 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (776 testes em 121 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1855,6 +1869,7 @@ _nenhum item encontrado_
 | `src/test/regressions/high-contrast-input-focus-block.test.tsx` | 6 | Alt+Shift+H bloqueado quando foco está em input/textarea · NÃO alterna .hc quando <input type= · NÃO alterna .hc quando <input type= · NÃO alterna .hc quando <textarea> está focado … |
 | `src/test/regressions/mutations-announce.test.tsx` | 6 | mutations announce — regression · announces  · announces  · announces  … |
 | `src/test/regressions/pinned-cross-tab-storage-sync.test.ts` | 6 | pinned cross-tab storage sync · aba B reflete reorder feito pela aba A · aba B vê o item desafixado pela aba A · aba B esvazia quando aba A limpa (newValue=null) … |
+| `src/test/regressions/survey-question-types.test.ts` | 6 | etapa C - metadados das perguntas · le opcoes do formato legado (array puro) e do formato com metadados · deriva o slider com padrao 0-10 e respeita min/max/step informados · monta a matriz com colunas padrao quando so ha linhas … |
 | `src/components/layout/global-search/__tests__/ResultsSection.pinned-indicator.test.tsx` | 5 | ResultsSection — pinned indicator · shows  · does not show badge when nothing is pinned · applies primary border highlight to pinned rows … |
 | `src/hooks/__tests__/useCompensationAlertsByUser.test.ts` | 5 | useCompensationAlertsByUser · permanece disabled sem userId · mapeia linhas e total_count corretamente · propaga erro do supabase … |
 | `src/hooks/__tests__/useNotifications.cooldown-flows.test.ts` | 5 | createNotification cooldown — fluxos reais · reação repetida em feedback (mesmo emoji) em rajada → 1 RPC · reação com emoji diferente após 1s → 2 RPCs · update de KR mesmo valor em rajada → 1 RPC; mudar valor → 2 RPCs … |
@@ -2018,7 +2033,6 @@ _nenhum item encontrado_
 | UI modular: `./rate-limit-hits/*`. | `src/components/audit/RateLimitHitsTab.tsx` |
 | * Estado + persistência dos filtros de "hits de rate limit". | `src/components/audit/rate-limit-hits/useRateLimitFilters.ts` |
 | "Invariant failed: Specifying a(n) angleAxisId requires a corresponding | `src/components/charts/recharts-fixes.tsx` |
-| Text questions are optional; numeric (scale/enps) questions are required. | `src/components/clima/SurveyResponseDialog.tsx` |
 | Click puro (sem drag) não navega — apenas evita propagar para o Link. | `src/components/dashboard/PinnedShortcuts.tsx` |
 | anonimato e limite de pares. Mantido separado do `CycleForm` para preservar | `src/components/evaluation/CycleConfigFields.tsx` |
 | o limite de tamanho de componente e permitir reuso em um futuro wizard. | `src/components/evaluation/CycleConfigFields.tsx` |

@@ -1016,16 +1016,18 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 9,
+   "usado_por": 11,
    "usado_por_arquivos": [
     "src/components/clima/CommentsTab.tsx",
     "src/components/clima/DimensionsTab.tsx",
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/PillarsTab.tsx",
     "src/components/clima/QuestionEditor.tsx",
+    "src/components/clima/QuestionInput.tsx",
     "src/components/clima/SurveyCard.tsx",
     "src/components/clima/SurveyResponseDialog.tsx",
     "src/components/clima/SurveysTab.tsx",
+    "src/lib/survey-config.ts",
     "src/pages/Clima.tsx"
    ],
    "coberto_por_testes": 1

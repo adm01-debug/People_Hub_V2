@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 138,
+ "total": 139,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 135
+  "unit": 136
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 79
+   "arquivos": 80
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -1288,6 +1288,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/regressions/survey-question-types.test.ts",
+   "tipo": "unit",
+   "linhas": 59,
+   "testa": [
+    "src/lib/survey-config.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/regressions/training-announce-delay.test.tsx",
    "tipo": "unit",
    "linhas": 48,
@@ -1467,6 +1476,7 @@
   "src/lib/routerFutureFlags.ts": 1,
   "src/lib/rpc.ts": 1,
   "src/lib/storage-keys.ts": 11,
+  "src/lib/survey-config.ts": 1,
   "src/lib/surveyDates.ts": 1,
   "src/pages/AdminIntegracoes.tsx": 1,
   "src/pages/Agenda.tsx": 1,

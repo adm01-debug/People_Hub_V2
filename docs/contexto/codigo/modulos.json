@@ -407,13 +407,13 @@
   },
   {
    "modulo": "components/clima",
-   "arquivos": 13,
+   "arquivos": 14,
    "testes": 0,
-   "linhas": 1970,
+   "linhas": 2246,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 12,
+   "componentes": 13,
    "hooks_locais": [
     "useAnnounce",
     "useAnnounceError",
@@ -2411,6 +2411,7 @@
     "components/ui",
     "hooks/pinned",
     "hooks/ponto",
+    "lib",
     "pages",
     "pages/avaliacao",
     "pages/dashboard",
@@ -2654,7 +2655,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 7770,
+   "linhas": 7793,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2701,18 +2702,41 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 16,
+   "arquivos": 17,
    "testes": 2,
-   "linhas": 1502,
+   "linhas": 1595,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAnnounce",
+    "useAnnounceError",
+    "useAnnounceSuccess",
+    "useAuth",
+    "useClimateComments",
+    "useClimateHeatmap",
+    "useClimateList",
+    "useClimateMutations",
+    "useLiveAnnouncer"
+   ],
    "hooks_definidos": [],
    "edges": [],
-   "tabelas": [],
-   "rpcs": [],
+   "tabelas": [
+    "climate_surveys",
+    "profiles",
+    "survey_questions",
+    "survey_responses",
+    "user_roles"
+   ],
+   "rpcs": [
+    "generate_pulse_occurrence",
+    "get_climate_enps_history",
+    "get_climate_heatmap",
+    "get_climate_metrics",
+    "get_my_email",
+    "get_survey_text_responses"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -2721,7 +2745,8 @@
    ],
    "flags": [],
    "papeis": [
-    "Papel"
+    "Papel",
+    "admin"
    ],
    "diretos": {
     "edges": [],
@@ -2767,6 +2792,7 @@
     "pages/treinamentos-visao-geral"
    ],
    "depende_de_modulos": [
+    "hooks",
     "integrations/supabase"
    ],
    "pacotes_externos": [
@@ -4100,7 +4126,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 80,
+   "testes": 81,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

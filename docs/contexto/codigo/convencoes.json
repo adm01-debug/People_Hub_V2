@@ -6,7 +6,7 @@
    "src/pages (32)"
   ],
   "componentes": [
-   "src/components (233)",
+   "src/components (234)",
    "src/pages (89)",
    "src/hooks (3)"
   ],
@@ -16,12 +16,12 @@
    "src/pages (10)"
   ],
   "servicos_logica": [
-   "src/lib (27)",
+   "src/lib (28)",
    "src/integrations (3)",
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (79)",
+   "co-localizado (*.test) (80)",
    "co-localizado (__tests__) (41)",
    "outro (18)"
   ],
@@ -40,13 +40,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (84%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (97%)",
+  "servicos": "camelCase (94%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (84%)"
  },
  "barrels_index": 11,
  "extensao_componentes": [
-  ".tsx (326)"
+  ".tsx (327)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(clima): conclui o construtor de enquetes da etapa C (#49)",
    "fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)",
    "fix(hardening): corrigir api publica, autorizacao de burst e completar MFA (#47)",
    "fix(ponto): usar a meta diária de time_configurations no heatmap da equipe (#46)",
-   "fix(hardening): remover bypass de papel e dados ficticios no Ponto e na carreira (#45)",
-   "fix(router): remove prop future extinta no react-router 7 (#43)"
+   "fix(hardening): remover bypass de papel e dados ficticios no Ponto e na carreira (#45)"
   ]
  },
  "pr_template": null,

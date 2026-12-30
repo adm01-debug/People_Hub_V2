@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 164,
+ "migrations": 165,
  "seeds": [],
  "avisos": [
   "2 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -78,7 +78,14 @@
    "scale",
    "enps",
    "text",
-   "multiple_choice"
+   "multiple_choice",
+   "nps",
+   "single_choice",
+   "matrix",
+   "ranking",
+   "slider",
+   "date",
+   "boolean"
   ],
   "survey_status": [
    "draft",

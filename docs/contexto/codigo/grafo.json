@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 540,
- "arestas": 2207,
+ "nos": 542,
+ "arestas": 2217,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 152
+   "importado_por": 153
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 50
+   "importado_por": 51
   },
   {
    "arquivo": "src/components/ui/empty-state.tsx",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 40
+   "importado_por": 41
   },
   {
    "arquivo": "src/hooks/useAnnounce.ts",
@@ -149,6 +149,10 @@
    "importado_por": 12
   },
   {
+   "arquivo": "src/hooks/useClimate.ts",
+   "importado_por": 12
+  },
+  {
    "arquivo": "src/components/ui/checkbox.tsx",
    "importado_por": 10
   },
@@ -158,10 +162,6 @@
   },
   {
    "arquivo": "src/components/ui/date-picker.tsx",
-   "importado_por": 10
-  },
-  {
-   "arquivo": "src/components/ui/switch.tsx",
    "importado_por": 10
   }
  ],
@@ -195,7 +195,7 @@
   {
    "modulo": "hooks",
    "depende_de": 7,
-   "importado_por": 36
+   "importado_por": 37
   },
   {
    "modulo": "components/ui",
@@ -204,7 +204,7 @@
   },
   {
    "modulo": "lib",
-   "depende_de": 1,
+   "depende_de": 2,
    "importado_por": 36
   },
   {
