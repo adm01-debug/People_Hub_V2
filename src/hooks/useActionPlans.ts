@@ -180,7 +180,7 @@ async function notifyAssignee(userId: string | null | undefined, title: string, 
   if (!userId) return;
   await createNotification({
     userId,
-    type: "action_plan",
+    type: "climate",
     title,
     message: message.slice(0, 120),
     link: "/clima",
