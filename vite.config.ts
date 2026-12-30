@@ -15,4 +15,8 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    // 700 kB: o chunk de charts (Recharts) fica proximo do limite antigo de 500 kB
+    chunkSizeWarningLimit: 700,
+  },
 }));
