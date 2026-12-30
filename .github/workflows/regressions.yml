@@ -29,6 +29,9 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
+          # Sem isso o cache key é "sem dependências" e os dois jobs do matrix
+          # colidem na mesma chave.
+          cache-dependency-path: package-lock.json
       # `--ignore-scripts` evita o hook `prepare` (husky), que roda antes
       # de devDependencies estarem no lugar e derruba o `npm ci`.
       - name: Install dependencies (npm ci)
@@ -54,8 +57,12 @@ jobs:
             exit 1
           fi
           echo "OK — no violations of raw date parsing guard."
-      - name: Install coverage provider (@vitest/coverage-v8)
-        run: npm install --no-save @vitest/coverage-v8
+      # `npm install` refaz a resolução do lockfile inteiro e quebra com
+      # "Cannot read properties of null (reading 'edgesOut')" no npm do runner.
+      # O `npm ci` acima já instala o @vitest/coverage-v8 declarado no
+      # package.json; este passo apenas confirma que ele existe.
+      - name: Verify coverage provider (@vitest/coverage-v8)
+        run: node -e "require.resolve('@vitest/coverage-v8/package.json')"
       - name: Run route + smoke regression suite (with coverage + stderr capture)
         run: |
           mkdir -p reports
