@@ -75,8 +75,11 @@ export function AuditLogTab() {
   };
 
   // Sync page → URL (replace, no history bloat).
+  // Depende do setter (estável) e não do objeto `f`, recriado a cada render:
+  // usar `f` aqui reiniciava o efeito em todo render e alimentava um loop infinito.
+  const { setSearchParams } = f;
   useEffect(() => {
-    f.setSearchParams(
+    setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
         if (page > 1) next.set("auditPage", String(page));
@@ -85,7 +88,7 @@ export function AuditLogTab() {
       },
       { replace: true },
     );
-  }, [page, f]);
+  }, [page, setSearchParams]);
 
   // Scroll to first highlighted row on mount
   const firstHighlightRef = useRef<HTMLTableRowElement | null>(null);

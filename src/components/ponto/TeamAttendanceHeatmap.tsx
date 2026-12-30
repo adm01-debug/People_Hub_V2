@@ -5,8 +5,10 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Users, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTeamAttendance } from "@/hooks/ponto/useTeamAttendance";
+import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
+import { useAuth } from "@/hooks/useAuth";
 
-const DAILY_TARGET_MIN = 480; // 8h
+const DEFAULT_DAILY_TARGET_MIN = 480; // 8h (fallback enquanto a config carrega)
 
 function fmtHM(min: number): string {
   const m = Math.max(0, Math.round(min));
@@ -17,13 +19,13 @@ function fmtHM(min: number): string {
  * Calcula a intensidade (0..1) da célula em função do progresso frente à meta
  * diária. Zero = sem marcação; 1 = meta cumprida.
  */
-function intensity(workedMin: number): number {
+function intensity(workedMin: number, targetMin: number): number {
   if (workedMin <= 0) return 0;
-  return Math.min(1, workedMin / DAILY_TARGET_MIN);
+  return Math.min(1, workedMin / Math.max(1, targetMin));
 }
 
-function cellColor(workedMin: number): string {
-  const i = intensity(workedMin);
+function cellColor(workedMin: number, targetMin: number): string {
+  const i = intensity(workedMin, targetMin);
   if (i === 0) return "bg-muted/40";
   // Bandas discretas para acessibilidade visual (evita gradiente ilegível).
   if (i < 0.25) return "bg-primary/15";
@@ -48,6 +50,13 @@ function weekday(iso: string): string {
 export function TeamAttendanceHeatmap() {
   const [windowDays, setWindowDays] = useState<number>(30);
   const { data, isLoading, isError } = useTeamAttendance(windowDays);
+  const { user } = useAuth();
+  const { config: shiftConfig } = useShiftConfig(user?.id);
+  const targetMin = shiftConfig?.workMinutesPerDay ?? DEFAULT_DAILY_TARGET_MIN;
+  const legendTargets = useMemo(
+    () => [0, 0.2, 0.5, 0.8, 1].map((p) => Math.round(targetMin * p)),
+    [targetMin],
+  );
 
   const summary = useMemo(() => {
     const rows = data?.rows ?? [];
@@ -69,7 +78,7 @@ export function TeamAttendanceHeatmap() {
             Assiduidade da equipe
           </CardTitle>
           <CardDescription>
-            Heatmap dos últimos {windowDays} dias — quanto mais escuro, mais próximo da meta diária de 8h.
+            Heatmap dos últimos {windowDays} dias — quanto mais escuro, mais próximo da meta diária configurada.
           </CardDescription>
         </div>
         <div className="flex items-end gap-3">
@@ -146,7 +155,7 @@ export function TeamAttendanceHeatmap() {
                         <div
                           className={cn(
                             "w-6 h-6 rounded-sm mx-auto border border-border/40",
-                            cellColor(d.workedMin),
+                            cellColor(d.workedMin, targetMin),
                           )}
                           title={`${dayLabel(d.date)} — ${d.workedMin > 0 ? fmtHM(d.workedMin) : "sem marcação"}`}
                           aria-label={`${r.name} em ${dayLabel(d.date)}: ${d.workedMin > 0 ? fmtHM(d.workedMin) : "sem marcação"}`}
@@ -165,16 +174,16 @@ export function TeamAttendanceHeatmap() {
             <div className="flex items-center gap-3 mt-4 text-xs text-muted-foreground">
               <span>Menos</span>
               <div className="flex items-center gap-1">
-                {[0, 100, 240, 400, 480].map((v) => (
+                {legendTargets.map((v) => (
                   <div
                     key={v}
-                    className={cn("w-4 h-4 rounded-sm border border-border/40", cellColor(v))}
+                    className={cn("w-4 h-4 rounded-sm border border-border/40", cellColor(v, targetMin))}
                     aria-hidden="true"
                   />
                 ))}
               </div>
               <span>Mais</span>
-              <span className="ml-auto">Meta diária: 8h</span>
+              <span className="ml-auto">Meta diária: {fmtHM(targetMin)}</span>
             </div>
           </div>
         )}

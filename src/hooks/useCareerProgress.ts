@@ -8,95 +8,129 @@ export interface CareerProgress {
   progress: number;
   daysInLevel: number;
   requirementsCompleted: number;
+  requirementsTotal: number;
   trackName: string;
+  hasData: boolean;
   loading: boolean;
+}
+
+const EMPTY_PROGRESS: CareerProgress = {
+  currentLevel: "",
+  nextLevel: "",
+  progress: 0,
+  daysInLevel: 0,
+  requirementsCompleted: 0,
+  requirementsTotal: 0,
+  trackName: "",
+  hasData: false,
+  loading: true,
+};
+
+type StepRow = {
+  level_name: string | null;
+  order_index: number | null;
+  path: { name: string | null } | null;
+};
+
+type NextStepRow = { level_name: string | null; order_index: number | null; requirements: unknown };
+
+/** Mesma regra de "PlanoCarreira": requisito marcado como `done` conta como concluído. */
+function countRequirements(requirements: unknown, statusMap: Record<string, string>) {
+  const list = Array.isArray(requirements) ? requirements : [];
+  const total = list.length;
+  const done = list.filter((r) => statusMap[String(r)] === "done").length;
+  return { total, done };
 }
 
 export function useCareerProgress() {
   const { user } = useAuth();
-  const [data, setData] = useState<CareerProgress>({
-    currentLevel: "Júnior II",
-    nextLevel: "Pleno I",
-    progress: 65,
-    daysInLevel: 184,
-    requirementsCompleted: 3,
-    trackName: "Engenharia de Software",
-    loading: true,
-  });
+  const [data, setData] = useState<CareerProgress>(EMPTY_PROGRESS);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setData((prev) => ({ ...prev, loading: false }));
+      return;
+    }
+
+    let cancelled = false;
+    const userId = user.id;
 
     async function loadProgress() {
       try {
-        if (!user) return;
-        
-        // Busca progresso do usuário no banco
-        const { data: progressData, error: progressError } = await supabase
+        const { data: progressRaw, error: progressError } = await supabase
           .from("user_career_progress")
           .select(`
             id,
             started_at,
             created_at,
-            step_id
+            step_id,
+            requirements_status
           `)
-          .eq("user_id", user.id)
+          .eq("user_id", userId)
           .maybeSingle();
 
         if (progressError) throw progressError;
-
-        if (progressData) {
-          const startDate = new Date(progressData.started_at || progressData.created_at || new Date()); // allow-raw-date-parsing
-          const diffDays = Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-          
-          // Busca detalhes do step e do próximo step
-          type StepRow = {
-            level_name: string | null;
-            order_index: number | null;
-            path: { name: string | null } | null;
-          };
-          type NextStepRow = { level_name: string | null };
-
-          const { data: stepsRaw } = await supabase
-            .from("career_steps")
-            .select(`
-              level_name,
-              order_index,
-              path:career_paths(name)
-            `)
-            .eq("id", progressData.step_id)
-            .maybeSingle();
-          const steps = stepsRaw as StepRow | null;
-
-          const { data: nextStepRaw } = await supabase
-            .from("career_steps")
-            .select("level_name")
-            .filter("order_index", "gt", steps?.order_index ?? 0)
-            .order("order_index", { ascending: true })
-            .limit(1)
-            .maybeSingle();
-          const nextStep = nextStepRaw as NextStepRow | null;
-
-          setData({
-            currentLevel: steps?.level_name || "Estagiário",
-            nextLevel: nextStep?.level_name || "Próximo Nível",
-            progress: 45, // Fallback dinâmico para demo
-            daysInLevel: diffDays,
-            requirementsCompleted: 3,
-            trackName: steps?.path?.name || "Engenharia de Software",
-            loading: false,
-          });
-        } else {
-          // Se não houver registro, mantém os mocks e marca como carregado
-          setData(prev => ({ ...prev, loading: false }));
+        if (!progressRaw) {
+          if (!cancelled) setData({ ...EMPTY_PROGRESS, loading: false });
+          return;
         }
+
+        const startedAt = progressRaw.started_at || progressRaw.created_at;
+        const startDate = startedAt ? new Date(startedAt) : null; // allow-raw-date-parsing
+        const diffDays = startDate
+          ? Math.max(0, Math.floor((Date.now() - startDate.getTime()) / 86_400_000))
+          : 0;
+
+        const { data: stepRaw } = await supabase
+          .from("career_steps")
+          .select(`
+            level_name,
+            order_index,
+            path:career_paths(name)
+          `)
+          .eq("id", progressRaw.step_id)
+          .maybeSingle();
+        const step = stepRaw as StepRow | null;
+
+        if (!step?.order_index) {
+          if (!cancelled) setData({ ...EMPTY_PROGRESS, loading: false });
+          return;
+        }
+
+        const { data: nextRaw } = await supabase
+          .from("career_steps")
+          .select("level_name, order_index, requirements")
+          .gt("order_index", step.order_index)
+          .order("order_index", { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        const next = nextRaw as NextStepRow | null;
+
+        const statusMap = (progressRaw.requirements_status as Record<string, string> | null) ?? {};
+        const { total, done } = countRequirements(next?.requirements, statusMap);
+
+        if (cancelled) return;
+        setData({
+          currentLevel: step.level_name ?? "",
+          nextLevel: next?.level_name ?? "",
+          progress: total > 0 ? Math.round((done / total) * 100) : 0,
+          daysInLevel: diffDays,
+          requirementsCompleted: done,
+          requirementsTotal: total,
+          trackName: step.path?.name ?? "",
+          hasData: true,
+          loading: false,
+        });
       } catch (err) {
         console.error("Erro ao carregar progresso de carreira:", err);
-        setData(prev => ({ ...prev, loading: false }));
+        if (!cancelled) setData({ ...EMPTY_PROGRESS, loading: false });
       }
     }
 
     loadProgress();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   return data;
