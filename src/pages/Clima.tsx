@@ -112,7 +112,7 @@ export function Clima() {
               <BarChart3 className="h-8 w-8" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">Pesquisa de Clima</h1>
+              <h1 className="text-display">Pesquisa de Clima</h1>
               <p className="text-muted-foreground">Acompanhe o engajamento e satisfação da equipe</p>
             </div>
           </div>

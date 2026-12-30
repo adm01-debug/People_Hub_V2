@@ -17,6 +17,18 @@ export default {
       fontFamily: {
         sans: ["'Plus Jakarta Sans'", "system-ui", "sans-serif"],
       },
+      fontSize: {
+        // Escala tipografica semantica (Etapa H). Prefira estas classes a
+        // tamanhos arbitrarios tipo text-[22px].
+        "display": ["2rem", { lineHeight: "1.15", letterSpacing: "-0.02em", fontWeight: "700" }],
+        "metric": ["1.75rem", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "700" }],
+        "title": ["1.25rem", { lineHeight: "1.3", letterSpacing: "-0.01em", fontWeight: "600" }],
+        "subtitle": ["1rem", { lineHeight: "1.4", fontWeight: "600" }],
+        "body": ["0.9375rem", { lineHeight: "1.55" }],
+        "label": ["0.8125rem", { lineHeight: "1.4", fontWeight: "500" }],
+        "caption": ["0.75rem", { lineHeight: "1.4" }],
+        "overline": ["0.6875rem", { lineHeight: "1.3", letterSpacing: "0.06em", fontWeight: "600" }],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
