@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0258ab1f4b` · branch `main` · 2026-12-30 17:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2577e5bd08` · branch `main` · 2026-12-30 17:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -165,13 +165,14 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 59 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 60 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
 - `scripts/regras_negocio/generate.py`
 - `scripts/supabase_snapshot/snapshot.py`
 - `src/test/regressions/hardening-lote3-contracts.test.ts`
+- `supabase/functions/engagement-insights/index.ts`
 - `supabase/functions/gdpr-delete-user/index.ts`
 - `supabase/functions/migrate-helper/index.ts`
 - `supabase/functions/notify-compensation-alerts/index.ts`

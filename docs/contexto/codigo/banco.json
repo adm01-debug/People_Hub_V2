@@ -1606,12 +1606,14 @@
     "so_no_types": []
    },
    "usada_no_front": 0,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "engagement-insights"
+   ],
    "triggers": [
     "trg_ai_insights_updated"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "api_audit_log": {
    "colunas": {
@@ -16696,12 +16698,22 @@
    "usada_em": 1
   },
   {
+   "nome": "get_engagement_risk_scores",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_engagement_scores",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "get_feedback_metrics",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "get_leadership_scores",
    "definida": true,
    "usada_em": 1
   },

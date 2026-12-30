@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (676)",
+   "TypeScript (677)",
    "SQL (171)",
    "Markdown (44)",
    "JavaScript (17)",
@@ -431,7 +431,7 @@
   "hosts_externos": [
    {
     "host": "ai.gateway.lovable.dev",
-    "arquivos": 2
+    "arquivos": 3
    },
    {
     "host": "api.resend.com",
@@ -498,11 +498,15 @@
     "ocorrencias": 4
    },
    {
+    "papel": "user",
+    "ocorrencias": 4
+   },
+   {
     "papel": "region",
     "ocorrencias": 3
    },
    {
-    "papel": "user",
+    "papel": "system",
     "ocorrencias": 3
    },
    {
@@ -539,10 +543,6 @@
    },
    {
     "papel": "rowheader",
-    "ocorrencias": 2
-   },
-   {
-    "papel": "system",
     "ocorrencias": 2
    },
    {

@@ -1645,6 +1645,7 @@
   ],
   "edges": [
    "analyze-sentiment",
+   "engagement-insights",
    "gdpr-delete-user",
    "gdpr-export-user-data",
    "migrate-helper",

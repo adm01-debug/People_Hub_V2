@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0258ab1f4b05e5022bd1a0a911f5d08f7bef510a",
+  "commit": "2577e5bd08b9c7806cf0e54e328739ad5a39f29e",
   "branch": "main",
-  "data_commit": "2026-12-30T14:02:39-03:00",
+  "data_commit": "2026-12-30T14:13:51-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "2577e5b",
+    "data": "2026-12-30",
+    "assunto": "feat(ia): edge function engagement-insights (resumo, risco e liderança) (#62)"
+   },
    {
     "sha": "0258ab1",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "e8b9bf5",
     "data": "2026-11-08",
     "assunto": "chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)"
-   },
-   {
-    "sha": "6b3fe9a",
-    "data": "2026-10-03",
-    "assunto": "Merge pull request #22 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-menubar-1.1.24"
    }
   ],
-  "arquivos_mudados_7d": 76,
+  "arquivos_mudados_7d": 77,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 14
+    "commits": 15
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 951,
-  "arquivos_codigo": 697,
-  "linhas_codigo": 99487,
+  "arquivos_total": 952,
+  "arquivos_codigo": 698,
+  "linhas_codigo": 99818,
   "rotas": 34,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "modulos": 54,
   "componentes": 336,
   "hooks": 110,
-  "edge_functions": 13,
+  "edge_functions": 14,
   "tabelas": 130,
   "migrations": 171,
   "cron_jobs": 6,
@@ -403,8 +403,8 @@
    "linhas": 10267
   },
   "supabase/functions": {
-   "arquivos": 16,
-   "linhas": 2595
+   "arquivos": 17,
+   "linhas": 2926
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -564,6 +564,7 @@
    "Treinamentos -> /treinamentos"
   ],
   "edges_orfas": [
+   "engagement-insights",
    "gdpr-delete-user",
    "gdpr-export-user-data",
    "notify-compensation-alerts",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0258ab1f4b` · branch `main` · 2026-12-30 17:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2577e5bd08` · branch `main` · 2026-12-30 17:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -923,7 +923,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `Tipo` | escreve | `src/lib/auditDiff.ts` |
 | `type` | `UPDATE_TOAST` | compara, escreve | `src/hooks/use-toast.ts` |
 | `type` | `all` | compara, escreve | `src/components/audit/RateLimitHitsTab.tsx`<br>`src/components/audit/rate-limit-hits/constants.ts`<br>`src/components/audit/rate-limit-hits/useRateLimitFilters.ts`<br>`src/hooks/useRateLimitHits.ts` |
-| `type` | `array` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
+| `type` | `array` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/engagement-insights/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `type` | `auto` | compara | `src/components/evaluation/GenerateEvaluationsDialog.tsx` |
 | `type` | `book` | compara | `src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx` |
 | `type` | `boolean` | compara, escreve | `src/components/clima/QuestionInput.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx`<br>`src/pages/Organizacao.tsx` |
@@ -939,7 +939,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `evaluation` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/hooks/useEvaluationDetail.ts` |
 | `type` | `feedback` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx`<br>`src/hooks/useFeedbacks.ts`<br>`src/hooks/useOpinionChannel.ts`<br>… +2 |
 | `type` | `ferias` | escreve | `src/components/ponto/AbsencesCard.tsx` |
-| `type` | `function` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
+| `type` | `function` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/engagement-insights/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
+| `type` | `integer` | escreve | `supabase/functions/engagement-insights/index.ts` |
 | `type` | `manager` | compara, escreve | `src/components/evaluation/GenerateEvaluationsDialog.tsx` |
 | `type` | `matrix` | compara | `src/components/clima/QuestionInput.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx` |
 | `type` | `meeting` | compara | `src/components/pdi/PDIPlanCard.tsx`<br>`src/components/pdi/PDITimeline.tsx` |
@@ -947,7 +948,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `multiple_choice` | compara | `src/components/clima/SurveyResponseDialog.tsx`<br>`src/hooks/useClimate.ts` |
 | `type` | `nps` | compara | `src/components/clima/QuestionInput.tsx` |
 | `type` | `number` | compara, escreve | `src/pages/Organizacao.tsx` |
-| `type` | `object` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
+| `type` | `object` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/engagement-insights/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `type` | `objective` | compara | `src/components/notifications/NotificationsBell.tsx` |
 | `type` | `one_on_one` | compara, escreve | `src/components/notifications/NotificationsBell.tsx`<br>`src/hooks/useOneOnOneMutations.ts` |
 | `type` | `praise` | compara, escreve | `src/components/feedback/FeedbackCard.tsx`<br>`src/components/feedback/FeedbackForm.tsx` |
@@ -959,7 +960,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `single_choice` | compara | `src/components/clima/QuestionInput.tsx` |
 | `type` | `slider` | compara | `src/components/clima/QuestionInput.tsx` |
 | `type` | `spring` | escreve | `src/components/dashboard/FeatureCard.tsx`<br>`src/components/dashboard/KpiCard.tsx`<br>`src/components/dashboard/PinnedShortcuts.tsx`<br>`src/lib/animations.ts` |
-| `type` | `string` | compara, escreve | `src/components/audit/rate-limit-hits/constants.ts`<br>`supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
+| `type` | `string` | compara, escreve | `src/components/audit/rate-limit-hits/constants.ts`<br>`supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/engagement-insights/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `type` | `suggestion` | compara | `src/components/feedback/FeedbackCard.tsx` |
 | `type` | `system` | escreve, filtra | `src/hooks/ponto/useTimeAdjustments.ts`<br>`supabase/functions/ponto-reminders/index.ts` |
 | `type` | `text` | compara | `src/components/clima/SurveyResponseDialog.tsx` |
@@ -968,9 +969,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `role` | `admin` | compara, escreve, filtra | `src/components/layout/AppSidebar.tsx`<br>`supabase/functions/notify-cron-failures/index.ts`<br>`supabase/functions/notify-training-deadlines/index.ts` |
 | `role` | `combobox` | compara | `src/hooks/useHighContrastShortcut.ts` |
 | `role` | `searchbox` | compara | `src/hooks/useHighContrastShortcut.ts` |
-| `role` | `system` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
+| `role` | `system` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/engagement-insights/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `role` | `textbox` | compara | `src/hooks/useHighContrastShortcut.ts` |
-| `role` | `user` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
+| `role` | `user` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/engagement-insights/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `state` | `collapsed` | compara | `src/components/ui/sidebar.tsx` |
 | `state` | `expanded` | escreve | `src/components/ui/sidebar.tsx` |
 | `opinion_message_status` | `new` | escreve | `src/integrations/supabase/types.ts` |
@@ -1548,6 +1549,8 @@ _nenhum item encontrado_
 | `MAX_LOGS` | `200` | `src/pages/status/types.ts` |
 | `MAX_BATCH` | `50` | `supabase/functions/analyze-sentiment/index.ts` |
 | `MAX_TEXT_LEN` | `1500` | `supabase/functions/analyze-sentiment/index.ts` |
+| `MODEL_SUMMARY` | `"google/gemini-3.5-flash"` | `supabase/functions/engagement-insights/index.ts` |
+| `MODEL_RECOMMENDATION` | `"openai/gpt-5.4-mini"` | `supabase/functions/engagement-insights/index.ts` |
 | `WINDOW_MIN` | `10` | `supabase/functions/ponto-reminders/index.ts` |
 
 ### H.2 Prazos, expirações e janelas de tempo
@@ -1815,6 +1818,9 @@ _nenhum item encontrado_
 | Erro ao carregar histórico | `src/pages/notificacoes-historico/useHistoryData.ts` |
 | Erro ao salvar favoritos | `src/pages/pinned-searches/useSyncToasts.ts` |
 | Não foi possível reprocessar as notificações | `src/pages/treinamentos-visao-geral/useFireAlerts.ts` |
+|  ? riskToolSchema() : kind ===  | `supabase/functions/engagement-insights/index.ts` |
+| ) {       const { data, error } = await caller.rpc( | `supabase/functions/engagement-insights/index.ts` |
+| ,        period_start?, period_end?, min_n? } -> risco por time //   { kind:  | `supabase/functions/engagement-insights/index.ts` |
 | Configuração de ambiente incompleta | `supabase/functions/gdpr-delete-user/index.ts` |
 | Missing Authorization header | `supabase/functions/gdpr-delete-user/index.ts` |
 | Not authenticated | `supabase/functions/gdpr-delete-user/index.ts` |
@@ -2208,6 +2214,7 @@ _nenhum item encontrado_
 | * Lê os filtros do localStorage com validação estrita. Se algum campo estiver | `src/pages/notificacoes/persistence.ts` |
 | - Validação do intervalo personalizado (De > Até); | `src/pages/notificacoes/useNotificacoesFilters.ts` |
 | * O componente de página consome apenas valores derivados + setters — nada | `src/pages/notificacoes/useNotificacoesFilters.ts` |
+| A IA apenas redige a explicação e prioriza as recomendações. | `supabase/functions/engagement-insights/index.ts` |
 | Somente a service_role (chave exata) ou o segredo de cron autorizam a execucao. | `supabase/functions/notify-sensitive-action-bursts/index.ts` |
 | Sends training deadline notifications at D-7, D-3, D-1, D+0, D+7. | `supabase/functions/notify-training-deadlines/index.ts` |
 | Compacta amostra para no máximo 60 dias | `supabase/functions/ponto-insights/index.ts` |

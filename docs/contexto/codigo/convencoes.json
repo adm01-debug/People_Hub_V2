@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(ia): edge function engagement-insights (resumo, risco e liderança) (#62)",
    "feat(ia): base de dados da camada de insights (ai_insights, risco e liderança) (#58)",
    "chore(merge): trazer merge da main para a branch da #57",
    "feat(clima): aba Planos de Ação com deep-link dos fatores críticos (#56)",
-   "feat(clima): aba de comparacao de grupos com export CSV (#53)",
-   "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)"
+   "feat(clima): aba de comparacao de grupos com export CSV (#53)"
   ]
  },
  "pr_template": null,
