@@ -56,7 +56,7 @@ export function Dashboard() {
           </div>
           <div className="md:col-span-4 lg:col-span-4 flex flex-col gap-4">
             <div className="bg-muted/30 p-5 rounded-2xl border border-dashed border-border/60 flex-1 flex flex-col justify-center hover:bg-muted/40 transition-colors group/shortcuts">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
+              <h3 className="text-overline font-bold uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
                 <Activity className="h-3 w-3 group-hover/shortcuts:animate-pulse" />
                 Acesso Rápido
               </h3>

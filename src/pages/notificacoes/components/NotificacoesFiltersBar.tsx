@@ -99,7 +99,7 @@ export function NotificacoesFiltersBar({
             ) : (
               <Badge
                 variant="secondary"
-                className="h-5 min-w-5 px-1.5 text-[10px] tabular-nums"
+                className="h-5 min-w-5 px-1.5 text-overline tabular-nums"
                 aria-label={
                   unreadOnly
                     ? `${rangeCount} ${rangeCount === 1 ? "notificação não lida" : "notificações não lidas"} no período`

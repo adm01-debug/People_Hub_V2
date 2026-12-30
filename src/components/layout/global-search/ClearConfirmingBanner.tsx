@@ -30,7 +30,7 @@ export function ClearConfirmingBanner({ pinnedItems, onCancel }: Props) {
       <div className="flex flex-col gap-0.5 min-w-0">
         <span>
           Pressione{" "}
-          <kbd className="rounded border border-destructive/40 bg-background/40 px-1 font-mono text-[10px]">
+          <kbd className="rounded border border-destructive/40 bg-background/40 px-1 font-mono text-overline">
             Shift+Del
           </kbd>{" "}
           novamente para limpar{" "}
@@ -39,7 +39,7 @@ export function ClearConfirmingBanner({ pinnedItems, onCancel }: Props) {
           </strong>
         </span>
         {previewLabels.length > 0 && (
-          <span className="truncate text-[10px] opacity-80" title={previewText}>
+          <span className="truncate text-overline opacity-80" title={previewText}>
             Serão removidos: {previewText}
           </span>
         )}
@@ -47,7 +47,7 @@ export function ClearConfirmingBanner({ pinnedItems, onCancel }: Props) {
       <button
         type="button"
         onClick={onCancel}
-        className="shrink-0 self-end rounded px-2 py-0.5 text-[10px] font-medium hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive sm:self-auto"
+        className="shrink-0 self-end rounded px-2 py-0.5 text-overline font-medium hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive sm:self-auto"
       >
         Cancelar
       </button>

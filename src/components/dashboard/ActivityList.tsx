@@ -65,7 +65,7 @@ export function ActivityList({ loading, activities }: ActivityListProps) {
                   <p className="text-sm font-semibold truncate group-hover:text-primary transition-colors">{a.title}</p>
                   <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{a.description}</p>
                 </div>
-                <span className="text-[10px] font-medium text-muted-foreground/60 whitespace-nowrap pt-1">
+                <span className="text-overline font-medium text-muted-foreground/60 whitespace-nowrap pt-1">
                   {formatDistanceToNow(new Date(a.at), { locale: ptBR, addSuffix: true })}
                 </span>
               </Link>

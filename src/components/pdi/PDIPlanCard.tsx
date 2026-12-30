@@ -32,9 +32,9 @@ const actionTypeIcon = (type: PDIActionType) => {
 
 const priorityBadge = (priority: string) => {
   switch (priority) {
-    case "high": return <Badge variant="destructive" className="text-[9px] px-1 py-0 h-4">Alta</Badge>;
-    case "medium": return <Badge variant="secondary" className="text-[9px] px-1 py-0 h-4 bg-warning/20 text-warning-foreground border-warning/20">Média</Badge>;
-    case "low": return <Badge variant="outline" className="text-[9px] px-1 py-0 h-4">Baixa</Badge>;
+    case "high": return <Badge variant="destructive" className="text-overline px-1 py-0 h-4">Alta</Badge>;
+    case "medium": return <Badge variant="secondary" className="text-overline px-1 py-0 h-4 bg-warning/20 text-warning-foreground border-warning/20">Média</Badge>;
+    case "low": return <Badge variant="outline" className="text-overline px-1 py-0 h-4">Baixa</Badge>;
     default: return null;
   }
 };
@@ -222,7 +222,7 @@ export function PDIPlanCard({ plan }: Props) {
                       
                       <div className="flex items-center gap-3 flex-wrap">
                         {a.due_date && (
-                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
+                          <div className="flex items-center gap-1 text-overline text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">
                             <Calendar className="h-3 w-3" />
                             {formatLocalDateBR(a.due_date, { day: "2-digit", month: "2-digit" })}
                           </div>
@@ -233,7 +233,7 @@ export function PDIPlanCard({ plan }: Props) {
                             href={a.external_link} 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            className="flex items-center gap-1 text-[10px] text-primary hover:underline font-medium bg-primary/5 px-1.5 py-0.5 rounded transition-colors"
+                            className="flex items-center gap-1 text-overline text-primary hover:underline font-medium bg-primary/5 px-1.5 py-0.5 rounded transition-colors"
                           >
                             <ExternalLink className="h-3 w-3" />
                             {a.external_link.includes('multiplique-se') ? 'Acessar Multiplique-se' : 'Abrir Link'}
@@ -241,7 +241,7 @@ export function PDIPlanCard({ plan }: Props) {
                         )}
                         
                         {a.completed && a.completed_at && (
-                          <div className="flex items-center gap-1 text-[10px] text-success font-medium">
+                          <div className="flex items-center gap-1 text-overline text-success font-medium">
                             <CheckCircle2 className="h-3 w-3" />
                             Concluído em {formatLocalDateBR(a.completed_at)}
                           </div>

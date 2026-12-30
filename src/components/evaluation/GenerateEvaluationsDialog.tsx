@@ -232,7 +232,7 @@ export function GenerateEvaluationsDialog({
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium leading-none truncate">{p.full_name}</p>
                           {p.job_title && (
-                            <p className="text-[10px] text-muted-foreground truncate">
+                            <p className="text-overline text-muted-foreground truncate">
                               {p.job_title}
                             </p>
                           )}

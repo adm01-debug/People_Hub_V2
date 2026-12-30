@@ -40,7 +40,7 @@ export function PinnedFilters({ active, onChange, counts }: PinnedFiltersProps) 
             <Badge
               variant="secondary"
               className={cn(
-                "h-5 px-1.5 text-[10px]",
+                "h-5 px-1.5 text-overline",
                 isActive && "bg-primary-foreground/20 text-primary-foreground",
               )}
             >

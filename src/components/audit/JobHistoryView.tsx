@@ -87,7 +87,7 @@ function DeltaBadge({
   windowLabel: string;
 }) {
   if (delta.pct === null) {
-    return <p className="text-[11px] text-muted-foreground mt-1">Sem dados {windowLabel}</p>;
+    return <p className="text-overline text-muted-foreground mt-1">Sem dados {windowLabel}</p>;
   }
   const Icon = delta.direction === "up" ? ArrowUp : delta.direction === "down" ? ArrowDown : Minus;
   const isImprovement =
@@ -108,7 +108,7 @@ function DeltaBadge({
   const sign = delta.pct > 0 ? "+" : "";
   return (
     <p
-      className={cn("text-[11px] mt-1 flex items-center gap-0.5 font-medium", colorClass)}
+      className={cn("text-overline mt-1 flex items-center gap-0.5 font-medium", colorClass)}
       aria-label={`Variação ${windowLabel}: ${sign}${delta.pct.toFixed(1)} por cento`}
     >
       <Icon className="h-3 w-3" aria-hidden="true" />
@@ -269,7 +269,7 @@ export function JobHistoryView() {
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">Total de execuções</p>
             <p className="text-2xl font-semibold mt-1">{metrics.total}</p>
-            <p className="text-[11px] text-muted-foreground mt-1">
+            <p className="text-overline text-muted-foreground mt-1">
               {metrics.previous.total > 0 ? `${metrics.previous.total} no período anterior` : "—"}
             </p>
           </div>

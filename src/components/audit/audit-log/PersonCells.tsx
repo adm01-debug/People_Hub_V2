@@ -64,7 +64,7 @@ export function PersonBlock({
     <div className="space-y-0.5">
       <p className="text-sm font-medium">{name ?? "—"}</p>
       {email && <p className="text-xs text-muted-foreground break-all">{email}</p>}
-      {uuid && <p className="text-[11px] font-mono text-muted-foreground break-all">{uuid}</p>}
+      {uuid && <p className="text-overline font-mono text-muted-foreground break-all">{uuid}</p>}
     </div>
   );
 }

@@ -206,7 +206,7 @@ export function RealtimeTestChecklist() {
                         >
                           {step.title}
                         </span>
-                        <Badge variant="outline" className={cn("text-[10px]", scopeMeta.tone)}>
+                        <Badge variant="outline" className={cn("text-overline", scopeMeta.tone)}>
                           {scopeMeta.label}
                         </Badge>
                       </div>

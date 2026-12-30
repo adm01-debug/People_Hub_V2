@@ -69,12 +69,12 @@ export function EvolutionCard({ loading: externalLoading }: { loading?: boolean 
           <>
             <div className="flex items-center justify-between gap-4">
               <div className="text-center flex-1 p-3 rounded-xl bg-background border shadow-sm group-hover/evolution:border-primary/30 transition-colors">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Atual</p>
+                <p className="text-overline uppercase tracking-wider text-muted-foreground font-bold">Atual</p>
                 <p className="text-lg font-bold text-primary group-hover/evolution:scale-105 transition-transform">{currentLevel}</p>
               </div>
               <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0" />
               <div className="text-center flex-1 p-3 rounded-xl bg-background border shadow-sm border-dashed">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Próximo</p>
+                <p className="text-overline uppercase tracking-wider text-muted-foreground font-bold">Próximo</p>
                 <p className="text-lg font-bold text-muted-foreground">{nextLevel || "Topo da trilha"}</p>
               </div>
             </div>
@@ -85,7 +85,7 @@ export function EvolutionCard({ loading: externalLoading }: { loading?: boolean 
                 <span className="text-primary font-bold">{progress}%</span>
               </div>
               <Progress value={progress} className="h-3 rounded-full bg-primary/10" />
-              <div className="flex justify-between items-center text-[10px] text-muted-foreground font-medium uppercase tracking-tighter">
+              <div className="flex justify-between items-center text-overline text-muted-foreground font-medium uppercase tracking-tighter">
                 <span>Há {daysInLevel} dias neste degrau</span>
                 <span className="flex items-center gap-1">
                   <Award className="h-3 w-3 text-warning fill-warning/20" />

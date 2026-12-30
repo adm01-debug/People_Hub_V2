@@ -71,7 +71,7 @@ export function NineBoxGrid({ config, people, canEdit, onSelect, onDrop }: NineB
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="text-xs font-semibold">{labelFor(perf, pot as BoxIndex)}</p>
-                    <span className="text-[10px] text-muted-foreground">{list.length}</span>
+                    <span className="text-overline text-muted-foreground">{list.length}</span>
                   </div>
                   <div className="space-y-1.5">
                     {list.map((p) => (
@@ -85,13 +85,13 @@ export function NineBoxGrid({ config, people, canEdit, onSelect, onDrop }: NineB
                       >
                         <Avatar className="h-6 w-6">
                           <AvatarImage src={p.avatarUrl ?? undefined} alt="" />
-                          <AvatarFallback className="text-[10px]">
+                          <AvatarFallback className="text-overline">
                             {initials(p.fullName)}
                           </AvatarFallback>
                         </Avatar>
                         <span className="flex-1 truncate text-xs">{p.fullName}</span>
                         {p.finalPerfBox === null && (
-                          <span className="text-[9px] text-muted-foreground">auto</span>
+                          <span className="text-overline text-muted-foreground">auto</span>
                         )}
                       </button>
                     ))}

@@ -54,7 +54,7 @@ function KpiCard({ icon: Icon, label, value, hint }: KpiCardProps) {
         <div className="min-w-0">
           <p className="text-2xl font-bold text-foreground">{value}</p>
           <p className="truncate text-xs text-muted-foreground">{label}</p>
-          {hint && <p className="truncate text-[11px] text-muted-foreground">{hint}</p>}
+          {hint && <p className="truncate text-overline text-muted-foreground">{hint}</p>}
         </div>
       </CardContent>
     </Card>
@@ -276,7 +276,7 @@ export default function PeopleAnalytics() {
                               }
                             >
                               <span className="font-bold text-foreground">{total}</span>
-                              <span className="text-[10px] text-muted-foreground">
+                              <span className="text-overline text-muted-foreground">
                                 D{perf} · P{pot}
                               </span>
                             </div>

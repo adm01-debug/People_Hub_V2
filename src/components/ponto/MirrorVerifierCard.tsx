@@ -185,7 +185,7 @@ export function MirrorVerifierCard() {
                 ? "O espelho corresponde exatamente aos registros atuais do período."
                 : "O hash recalculado difere do impresso. Isso pode indicar alteração posterior dos registros ou que o PDF é de outro período/usuário."}
             </p>
-            <dl className="text-[11px] font-mono break-all grid gap-1">
+            <dl className="text-overline font-mono break-all grid gap-1">
               <div>
                 <dt className="inline text-muted-foreground">Recalculado: </dt>
                 <dd className="inline">{result.expected}</dd>

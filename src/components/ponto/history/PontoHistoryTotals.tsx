@@ -18,7 +18,7 @@ function DeltaBadge({
   if (prev === undefined) return null;
   const diff = curr - prev;
   if (diff === 0 && prev === 0) {
-    return <div className="mt-0.5 text-[10px] text-muted-foreground">vs anterior: —</div>;
+    return <div className="mt-0.5 text-overline text-muted-foreground">vs anterior: —</div>;
   }
   const pct = prev === 0 ? null : Math.round((diff / prev) * 100);
   const goodDirection = invert ? diff < 0 : diff > 0;
@@ -35,7 +35,7 @@ function DeltaBadge({
   const pctLabel = pct === null ? "novo" : `${Math.abs(pct)}%`;
   return (
     <div
-      className={`mt-0.5 text-[10px] tabular-nums ${color}`}
+      className={`mt-0.5 text-overline tabular-nums ${color}`}
       title={`Período anterior: ${formatDiff(prev)}`}
     >
       {arrow} {formatDiff(diff)} ({pctLabel})
@@ -61,7 +61,7 @@ export function PontoHistoryTotals({ totals, previousTotals, dateWindow }: Props
       }
     >
       <div className="rounded-lg border bg-card px-3 py-2">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Horas totais</div>
+        <div className="text-overline uppercase tracking-wider text-muted-foreground">Horas totais</div>
         <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.totalMinutes)}</div>
         <DeltaBadge
           curr={totals.totalMinutes}
@@ -70,7 +70,7 @@ export function PontoHistoryTotals({ totals, previousTotals, dateWindow }: Props
         />
       </div>
       <div className="rounded-lg border bg-card px-3 py-2">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Média/dia</div>
+        <div className="text-overline uppercase tracking-wider text-muted-foreground">Média/dia</div>
         <div className="text-sm font-semibold tabular-nums">{fmtDuration(totals.avgMinutes)}</div>
         <DeltaBadge
           curr={totals.avgMinutes}
@@ -79,7 +79,7 @@ export function PontoHistoryTotals({ totals, previousTotals, dateWindow }: Props
         />
       </div>
       <div className="rounded-lg border bg-card px-3 py-2">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias trabalhados</div>
+        <div className="text-overline uppercase tracking-wider text-muted-foreground">Dias trabalhados</div>
         <div className="text-sm font-semibold tabular-nums">{totals.daysWithWork}</div>
         <DeltaBadge
           curr={totals.daysWithWork}
@@ -88,7 +88,7 @@ export function PontoHistoryTotals({ totals, previousTotals, dateWindow }: Props
         />
       </div>
       <div className="rounded-lg border bg-card px-3 py-2">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Dias fora da sede</div>
+        <div className="text-overline uppercase tracking-wider text-muted-foreground">Dias fora da sede</div>
         <div
           className={`text-sm font-semibold tabular-nums ${totals.daysOutside > 0 ? "text-destructive" : ""}`}
         >
@@ -102,7 +102,7 @@ export function PontoHistoryTotals({ totals, previousTotals, dateWindow }: Props
         />
       </div>
       <div className="rounded-lg border bg-card px-3 py-2">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Ajustes pendentes</div>
+        <div className="text-overline uppercase tracking-wider text-muted-foreground">Ajustes pendentes</div>
         <div
           className={`text-sm font-semibold tabular-nums ${totals.pendingAdjustments > 0 ? "text-amber-600 dark:text-amber-400" : ""}`}
         >

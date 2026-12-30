@@ -142,16 +142,16 @@ export function HolidaysCard() {
                     <p className="text-2xl font-bold tabular-nums leading-none">
                       {h.date.slice(8, 10)}
                     </p>
-                    <p className="text-[10px] uppercase text-muted-foreground font-semibold">
+                    <p className="text-overline uppercase text-muted-foreground font-semibold">
                       {new Date(h.date + "T12:00:00").toLocaleDateString("pt-BR", { month: "short" })}
                     </p>
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-sm truncate">{h.name}</p>
                     <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline" className="text-[10px]">{h.scope}</Badge>
+                      <Badge variant="outline" className="text-overline">{h.scope}</Badge>
                       {h.isWorkingDay && (
-                        <Badge variant="secondary" className="text-[10px]">Expediente parcial</Badge>
+                        <Badge variant="secondary" className="text-overline">Expediente parcial</Badge>
                       )}
                     </div>
                   </div>

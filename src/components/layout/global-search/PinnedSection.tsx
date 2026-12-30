@@ -158,7 +158,7 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
           <span className="flex items-center gap-2">
             <span>Fixados</span>
             {items.length >= 2 && (
-              <span className="text-[10px] font-normal opacity-60">
+              <span className="text-overline font-normal opacity-60">
                 · Alt+↑↓ reordenar{fallbackHint}
               </span>
             )}
@@ -166,7 +166,7 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
           <span className="flex items-center gap-2">
             <Badge
               variant={atLimit ? "destructive" : "secondary"}
-              className="h-4 px-1.5 text-[10px] font-normal"
+              className="h-4 px-1.5 text-overline font-normal"
               aria-label={`${items.length} de ${pinnedLimit} itens fixados${atLimit ? ", limite atingido" : ""}`}
             >
               {items.length} / {pinnedLimit}
@@ -198,7 +198,7 @@ export function PinnedSection({ items, onSelect, onTogglePin, onReorder, onClear
               }
               aria-pressed={confirming}
               className={cn(
-                "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-normal transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-overline font-normal transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 confirming && "text-destructive hover:bg-destructive/10",
               )}
             >

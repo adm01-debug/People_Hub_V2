@@ -19,7 +19,7 @@ export function SummaryGrid({ summary }: SummaryGridProps) {
           >
             <CardContent className="p-4">
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <span className="text-overline font-bold uppercase tracking-wider text-muted-foreground">
                   {meta.label}
                 </span>
                 <div

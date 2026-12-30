@@ -70,7 +70,7 @@ export function ObjectiveCard({ objective }: { objective: Objective }) {
             <div className="flex items-center gap-2 mt-3">
               <Avatar className="h-6 w-6">
                 <AvatarImage src={objective.owner?.avatar_url ?? undefined} />
-                <AvatarFallback className="text-[10px]">
+                <AvatarFallback className="text-overline">
                   {objective.owner?.full_name?.split(" ").map((n) => n[0]).slice(0, 2).join("") ?? "?"}
                 </AvatarFallback>
               </Avatar>

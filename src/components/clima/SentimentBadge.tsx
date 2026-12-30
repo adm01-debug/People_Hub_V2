@@ -34,7 +34,7 @@ export function SentimentBadge({ sentiment, className }: SentimentBadgeProps) {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground",
+          "inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-overline font-medium text-muted-foreground",
           className,
         )}
         aria-label="Analisando sentimento"
@@ -49,7 +49,7 @@ export function SentimentBadge({ sentiment, className }: SentimentBadgeProps) {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground",
+          "inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-overline font-medium text-muted-foreground",
           className,
         )}
         title="Não foi possível analisar este comentário"
@@ -65,7 +65,7 @@ export function SentimentBadge({ sentiment, className }: SentimentBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-overline font-medium",
         v.classes,
         className,
       )}
