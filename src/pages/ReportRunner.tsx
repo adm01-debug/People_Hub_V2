@@ -115,7 +115,7 @@ export default function ReportRunner() {
     staleTime: 30 * 1000,
   });
 
-  const rows = pageData?.rows ?? [];
+  const rows = useMemo(() => pageData?.rows ?? [], [pageData]);
   const total = pageData?.total ?? 0;
 
   const logExec = useMutation({
@@ -132,7 +132,7 @@ export default function ReportRunner() {
     },
   });
 
-  const columns: Column[] = def?.columns_config?.columns ?? [];
+  const columns = useMemo<Column[]>(() => def?.columns_config?.columns ?? [], [def]);
 
   const cols: Column[] = useMemo(
     () =>
