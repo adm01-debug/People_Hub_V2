@@ -1,7 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Award, Download, Printer } from "lucide-react";
-import jsPDF from "jspdf";
 import type { TrainingWithEnrollment } from "@/hooks/useTrainings";
 
 interface Props {
@@ -22,7 +21,8 @@ export function CertificateDialog({ training, learnerName, open, onOpenChange }:
     : "—";
   const verifyCode = training.enrollment.id.slice(0, 8).toUpperCase();
 
-  const downloadPdf = () => {
+  const downloadPdf = async () => {
+    const { default: jsPDF } = await import("jspdf");
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
     const w = doc.internal.pageSize.getWidth();
     const h = doc.internal.pageSize.getHeight();

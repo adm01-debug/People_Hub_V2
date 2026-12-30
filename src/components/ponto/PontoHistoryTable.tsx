@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Calendar } from "lucide-react";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
+const PontoHistoryChart = lazy(() =>
+  import("./history/PontoHistoryChart").then((m) => ({ default: m.PontoHistoryChart })),
+);
 import {
   DATE_RANGE_LABELS,
   aggregateByDay,
@@ -30,7 +33,6 @@ import {
 } from "@/lib/ponto/history";
 import { PontoHistoryFilters } from "./history/PontoHistoryFilters";
 import { PontoHistoryTotals } from "./history/PontoHistoryTotals";
-import { PontoHistoryChart } from "./history/PontoHistoryChart";
 import { PontoHistoryTableView } from "./history/PontoHistoryTable";
 import { PontoHistoryPagination } from "./history/PontoHistoryPagination";
 import { downloadCsv } from "@/lib/csv";
@@ -272,7 +274,11 @@ export function PontoHistoryTable({ entries, loading, adjustments = [] }: Props)
         <PontoHistoryTotals totals={totals} previousTotals={previousTotals} dateWindow={dateWindow} />
       )}
 
-      {chartData.length > 1 && <PontoHistoryChart data={chartData} />}
+      {chartData.length > 1 && (
+        <Suspense fallback={<Skeleton className="h-[280px] w-full" />}>
+          <PontoHistoryChart data={chartData} />
+        </Suspense>
+      )}
 
       {filteredRows.length === 0 ? (
         <EmptyState

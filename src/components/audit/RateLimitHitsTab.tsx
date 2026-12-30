@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, RefreshCw, Activity, Search } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { useRateLimitHits } from "@/hooks/useRateLimitHits";
 import { useRateLimitHitTypes } from "@/hooks/useRateLimitHitTypes";
 import { useAnnounce } from "@/hooks/useAnnounce";
-import { RateLimitHitsSummaryCard } from "@/components/audit/RateLimitHitsSummaryCard";
+const RateLimitHitsSummaryCard = lazy(() =>
+  import("@/components/audit/RateLimitHitsSummaryCard").then((m) => ({
+    default: m.RateLimitHitsSummaryCard,
+  })),
+);
 import { useRateLimitFilters } from "./rate-limit-hits/useRateLimitFilters";
 import {
   DEFAULT_PAGE_SIZE,
@@ -135,7 +139,9 @@ export function RateLimitHitsTab() {
 
   return (
     <div className="space-y-4">
-      <RateLimitHitsSummaryCard onFilterRecipient={selectPerson} reloadKey={summaryReloadKey} />
+      <Suspense fallback={<Skeleton className="h-32 w-full" />}>
+        <RateLimitHitsSummaryCard onFilterRecipient={selectPerson} reloadKey={summaryReloadKey} />
+      </Suspense>
       <Card className="shadow-card">
         <CardHeader className="flex flex-row items-start justify-between gap-4">
           <div>

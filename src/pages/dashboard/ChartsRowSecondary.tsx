@@ -5,7 +5,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { OneOnOneFrequencyChart, PerformanceRadarChart } from "@/components/charts";
+import { Suspense, lazy } from "react";
+import { OneOnOneFrequencyChart } from "@/components/charts";
+
+const PerformanceRadarChart = lazy(() =>
+  import("@/components/charts/PerformanceRadarChart").then((m) => ({
+    default: m.PerformanceRadarChart,
+  })),
+);
 import type {
   CompetenciesPeriodDays,
   CompetencyAvg,
@@ -145,7 +152,9 @@ export function ChartsRowSecondary(props: {
               illustration="users"
             />
           ) : (
-            <PerformanceRadarChart data={competencies} />
+            <Suspense fallback={<Skeleton className="h-[300px] w-full" />}>
+              <PerformanceRadarChart data={competencies} />
+            </Suspense>
           )}
         </CardContent>
       </Card>
