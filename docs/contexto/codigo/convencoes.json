@@ -12,7 +12,7 @@
   ],
   "hooks": [
    "src/hooks (86)",
-   "src/components (14)",
+   "src/components (13)",
    "src/pages (10)"
   ],
   "servicos_logica": [
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)",
    "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)",
    "feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)",
    "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)",
-   "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)",
-   "fix(favoritos): flush no pagehide com o token da sessão (#133)"
+   "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)"
   ]
  },
  "pr_template": null,

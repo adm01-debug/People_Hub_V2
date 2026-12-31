@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "46f0ec9a8cf3a94b7ba9b84af3d5738ea138eb5a",
+  "commit": "f70be37eb7bee3b3db67fd19db53a3608c7ccf48",
   "branch": "main",
-  "data_commit": "2026-12-31T15:42:17-03:00",
+  "data_commit": "2026-12-31T15:45:43-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "f70be37",
+    "data": "2026-12-31",
+    "assunto": "chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)"
+   },
    {
     "sha": "46f0ec9",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "8b51876",
     "data": "2026-12-31",
     "assunto": "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)"
-   },
-   {
-    "sha": "1b0b0b1",
-    "data": "2026-12-31",
-    "assunto": "feat(oneonone): clique na agenda abre e rola ate a reuniao (#113)"
    }
   ],
-  "arquivos_mudados_7d": 397,
+  "arquivos_mudados_7d": 398,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -160,11 +160,11 @@
     "mudancas": 16
    },
    {
-    "pasta": "src/components/audit",
-    "mudancas": 15
+    "pasta": "src/components/ui",
+    "mudancas": 16
    },
    {
-    "pasta": "src/components/ui",
+    "pasta": "src/components/audit",
     "mudancas": 15
    },
    {
@@ -254,6 +254,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "tailwind.config.ts",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/agentes/banco.md",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/components/evaluation/EvaluationForm.tsx",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 90
+    "commits": 91
    },
    {
     "autor": "Copilot",
@@ -314,16 +314,16 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1044,
-  "arquivos_codigo": 738,
-  "linhas_codigo": 107442,
+  "arquivos_total": 1043,
+  "arquivos_codigo": 737,
+  "linhas_codigo": 107428,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 53,
   "componentes": 330,
-  "hooks": 110,
+  "hooks": 109,
   "edge_functions": 15,
   "tabelas": 131,
   "migrations": 181,
@@ -375,8 +375,8 @@
    "linhas": 144
   },
   "src/components": {
-   "arquivos": 288,
-   "linhas": 35269
+   "arquivos": 287,
+   "linhas": 35265
   },
   "src/hooks": {
    "arquivos": 109,
@@ -408,7 +408,7 @@
   },
   "tailwind.config.ts": {
    "arquivos": 1,
-   "linhas": 161
+   "linhas": 151
   },
   "vite.config.ts": {
    "arquivos": 1,

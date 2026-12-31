@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 110,
+ "total": 109,
  "hooks": [
   {
    "arquivo": "src/components/audit/audit-log/useAuditLogFilters.ts",
@@ -297,22 +297,6 @@
     "src/components/feedback/FeedbackForm.tsx",
     "src/components/oneonone/OneOnOneForm.tsx"
    ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/components/ui/use-toast.ts",
-   "hooks_exportados": [
-    "useToast"
-   ],
-   "linhas": 4,
-   "dominio": "components/ui",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -613,7 +597,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 25,
+   "usado_por": 24,
    "usado_por_arquivos": [
     "src/components/audit/JobDetailsSheet.tsx",
     "src/components/ponto/AbsencesCard.tsx",
@@ -627,7 +611,6 @@
     "src/components/ponto/ShiftConfigCard.tsx",
     "src/components/ponto/SignedMirrorCard.tsx",
     "src/components/ui/toaster.tsx",
-    "src/components/ui/use-toast.ts",
     "src/hooks/ponto/usePonto.ts",
     "src/hooks/useCleanupDiagnostics.ts",
     "src/hooks/useEvaluationDetail.ts",
