@@ -49,12 +49,12 @@ E047,Fazer o clique numa reunião da Agenda de 1:1 abrir a reunião,Onda 2,PR-00
 E048,Listar as reuniões de 1:1 que caem fora da grade de horário,Onda 2,CN-002,codigo-front,R1,P,E047,E046 E049 E050,,nao,concluido,copilot,114,nao,2026-01-06
 E049,"Corrigir três textos fixos: versão no 404, legenda de treinamento e limite de fixados",Onda 2,PR-017 PR-018 UI-014,codigo-front,R1,P,,E047 E048 E050,,nao,concluido,copilot,119,nao,2026-01-06
 E050,Corrigir os textos fixos das telas de Auditoria (agenda dos jobs e limite de notificações),Onda 2,AP-018 AP-009 AP-005,codigo-front,R1,P,,E048 E049 E052,,nao,concluido,copilot,120,nao,2026-01-06
-E051,Permitir escolher a janela das execuções de jobs,Onda 2,AP-004,codigo-front,R1,P,E050,E049 E052 E053,,nao,pendente,,,,
-E052,Completar os nomes das páginas nos breadcrumbs,Onda 2,UI-006,codigo-front,R1,P,,E050 E051 E053,,nao,pendente,,,,
-E053,Fazer os avisos (toasts) acompanharem o tema escolhido,Onda 2,UI-005,codigo-front,R1,P,,E051 E052 E054,,nao,pendente,,,,
-E054,Chamar o código do certificado pelo que ele é e parar de gravar link falso,Onda 2,CN-003 HK-020,codigo-front,R1,P,,E052 E053 E055,D30,nao,pendente,,,,
-E055,Esconder a escala de avaliação configurável enquanto o formulário só trabalha de 1 a 5,Onda 2,CN-004,codigo-front,R1,P,,E053 E054 E056,D31,nao,pendente,,,,
-E056,Tirar os botões de preferência de notificação que não gravam nada,Onda 2,UI-011,codigo-front,R1,P,,E054 E055 E057,D08,nao,pendente,,,,
+E051,Permitir escolher a janela das execuções de jobs,Onda 2,AP-004,codigo-front,R1,P,E050,E049 E052 E053,,nao,concluido,copilot,124,nao,2026-01-06
+E052,Completar os nomes das páginas nos breadcrumbs,Onda 2,UI-006,codigo-front,R1,P,,E050 E051 E053,,nao,concluido,copilot,125,nao,2026-01-06
+E053,Fazer os avisos (toasts) acompanharem o tema escolhido,Onda 2,UI-005,codigo-front,R1,P,,E051 E052 E054,,nao,concluido,copilot,126,nao,2026-01-06
+E054,Chamar o código do certificado pelo que ele é e parar de gravar link falso,Onda 2,CN-003 HK-020,codigo-front,R1,P,,E052 E053 E055,D30,nao,concluido,copilot,127,nao,2026-01-06
+E055,Esconder a escala de avaliação configurável enquanto o formulário só trabalha de 1 a 5,Onda 2,CN-004,codigo-front,R1,P,,E053 E054 E056,D31,nao,concluido,copilot,128,nao,2026-01-06
+E056,Tirar os botões de preferência de notificação que não gravam nada,Onda 2,UI-011,codigo-front,R1,P,,E054 E055 E057,D08,nao,concluido,copilot,129,nao,2026-01-06
 E057,Fazer a aba Organização gravar os dados da empresa,Onda 2,UI-024,codigo-front,R3,M,,E055 E056 E058,,sim,pendente,,,,
 E058,"Usar a data local, não UTC, nos filtros e no arquivo exportado do ponto",Onda 2,LB-023 LB-025,codigo-front,R1,P,,E056 E057 E059,,nao,concluido,copilot,115,nao,2026-01-06
 E059,Usar a data local no nome dos arquivos exportados (seis usos),Onda 2,LB-026,codigo-front,R1,P,,E057 E058 E061,,nao,concluido,copilot,115,nao,2026-01-06
@@ -77,7 +77,7 @@ E075,"Ligar a fila de webhooks: produtor, entregador e reenvio pela tela",Onda 3
 E076,"Aplicar a migration dos webhooks, publicar a função e conferir uma entrega de teste",Onda 3,EA-014 VM-011,operacional,R3,P,E075 E065,E073 E077 E078,D06,sim,pendente,,,,
 E077,Remover a função de envio de e-mail que ninguém chama,Onda 3,EA-013 BE-019 VM-010,limpeza,R2,P,,E075 E076 E078,D05,nao,pendente,,,,
 E078,Fazer o reenvio de alertas de prazo funcionar para o administrador,Onda 3,BE-016,edge,R3,M,E063,E076 E077 E079,D28,sim,pendente,,,,
-E079,"Responder erro, e não sucesso, quando a consulta da API pública falha",Onda 3,EA-068 EA-088 BE-018 AG-010,edge,R2,P,,E077 E078 E081,,nao,pendente,,,,
+E079,"Responder erro, e não sucesso, quando a consulta da API pública falha",Onda 3,EA-068 EA-088 BE-018 AG-010,edge,R2,P,,E077 E078 E081,,nao,concluido,copilot,130,nao,2026-01-06
 E080,Verificar em banco descartável se criar e validar token de API funciona,Onda 3,DB-010,verificacao,R0,P,,,,nao,pendente,,,,
 E081,Se a verificação falhar: qualificar as chamadas de hash dos tokens de API,Onda 3,DB-010,migration,R3,P,E080,E079 E082 E083,,sim,pendente,,,,
 E082,Avisar os colaboradores sorteados em cada rodada do pulso,Onda 3,RM-007 CN-001 RM-005,migration,R3,P,E015,E081 E083 E084,,sim,pendente,,,,
