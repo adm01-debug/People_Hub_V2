@@ -16,6 +16,8 @@ import { renderWithProviders } from "@/test/utils/renderWithProviders";
 
 const baseDashboardState = {
   loading: false,
+  mainError: null as string | null,
+  reloadMain: vi.fn(),
   kpis: {
     objectivesAvgProgress: 0,
     objectivesCount: 0,

@@ -171,6 +171,26 @@ async function fetchDashboardMain(uid: string): Promise<DashboardMainPayload> {
       .limit(5),
   ]);
 
+  // HK-007: nenhuma das consultas principais verificava `.error` — uma falha de
+  // RLS, rede ou permissão devolvia `data: null` e o Dashboard exibia KPIs zerados
+  // como se estivesse tudo certo. Falha explícita aqui ativa o aviso + retry.
+  const mainFailures = [
+    objectivesRes,
+    feedbacksMonthRes,
+    feedbacksPrevRes,
+    feedbacksTrendRes,
+    oneOnOnesRes,
+    enrollmentsRes,
+    evaluationsAsEvalueeRes,
+    evaluationsPendingRes,
+    activeSurveyRes,
+    pdiActionsRes,
+  ] as { error: { message?: string } | null }[];
+  const mainFailure = mainFailures.find((res) => res?.error);
+  if (mainFailure?.error) {
+    throw new Error(mainFailure.error.message || "Falha ao carregar o painel");
+  }
+
   const objectives = (objectivesRes.data ?? []) as RawObjective[];
   const feedbackTrendRows = (feedbacksTrendRes.data ?? []) as RawFeedbackTrendRow[];
   const oneOnOnes = (oneOnOnesRes.data ?? []) as RawOneOnOne[];
@@ -410,6 +430,12 @@ export function useDashboard() {
 
   return {
     loading: mainQuery.isPending,
+    mainError: mainQuery.error
+      ? mainQuery.error instanceof Error
+        ? mainQuery.error.message
+        : "Falha ao carregar o painel"
+      : null,
+    reloadMain: () => qc.invalidateQueries({ queryKey: dashboardKeys.main(user?.id) }),
     kpis: main?.kpis ?? EMPTY_KPIS,
     feedbackTrend: main?.feedbackTrend ?? [],
     oneOnOneFreq: main?.oneOnOneFreq ?? [],
