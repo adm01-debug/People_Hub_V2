@@ -4073,6 +4073,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "article",
     "combobox",
     "dialog",

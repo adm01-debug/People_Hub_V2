@@ -1541,7 +1541,7 @@
    "hooks_exportados": [
     "useGlobalSearchIndex"
    ],
-   "linhas": 149,
+   "linhas": 164,
    "dominio": "hooks",
    "tabelas": [
     "feedbacks",
@@ -1564,7 +1564,7 @@
     "src/components/layout/global-search/ResultsSection.tsx",
     "src/components/layout/global-search/buildPinnableMap.ts"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/hooks/useHeadcount.ts",
@@ -1692,7 +1692,7 @@
     "useLearningLeaderboard",
     "useLearningPaths"
    ],
-   "linhas": 272,
+   "linhas": 278,
    "dominio": "hooks",
    "tabelas": [
     "learning_badges",
@@ -1719,7 +1719,7 @@
     "src/pages/treinamentos/RankingAprendizagemTab.tsx",
     "src/pages/treinamentos/TrilhasTab.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useLeaveWorkflow.ts",
@@ -2038,7 +2038,7 @@
    "hooks_exportados": [
     "usePDIByEmployee"
    ],
-   "linhas": 116,
+   "linhas": 126,
    "dominio": "hooks",
    "tabelas": [
     "profiles"
@@ -2057,7 +2057,7 @@
     "src/components/pdi/PDIProgressSummary.tsx",
     "src/pages/PDIEmployee.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/usePDIList.ts",

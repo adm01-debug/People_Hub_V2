@@ -1726,7 +1726,7 @@
     "GlobalSearch"
    ],
    "export_default": null,
-   "linhas": 267,
+   "linhas": 269,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAnnounce",
@@ -4469,7 +4469,7 @@
     "PDIEmployee"
    ],
    "export_default": "PDIEmployee",
-   "linhas": 148,
+   "linhas": 160,
    "dominio": "pages",
    "hooks_locais": [
     "useAnnounce",
@@ -5082,7 +5082,7 @@
     "RankingAprendizagemTab"
    ],
    "export_default": null,
-   "linhas": 68,
+   "linhas": 78,
    "dominio": "pages/treinamentos",
    "hooks_locais": [
     "useLearningLeaderboard"

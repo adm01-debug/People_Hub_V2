@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `32b18aec4c` · branch `main` · 2026-12-31 10:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf35261d02` · branch `main` · 2026-12-31 10:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1476,7 +1476,7 @@ _nenhum item encontrado_
   ```
 - **RankingAprendizagemTab()** — `src/pages/treinamentos/RankingAprendizagemTab.tsx`
   ```
-  const { rows, loading } = useLearningLeaderboard(15); if (loading) { return ( <div className="space-y-2"> {Array.from({ length: 5 }).map((_, i) => ( <Skeleton key={i} className="h-14 w-full" /> ))} </div> ); } if (rows.length === 0) { return ( <div className="py-12 text-center text-muted-foreground"> <Trophy className="mx-auto mb-3 h-10 w-10 opacity-50" aria-hidden /> <p>Ainda não há pontuação registrada.</p> </div> ); } return ( <ul className="space-y-2"> {rows.map((row, index) => ( <li key={ro …
+  const { rows, loading, error } = useLearningLeaderboard(15); if (loading) { return ( <div className="space-y-2"> {Array.from({ length: 5 }).map((_, i) => ( <Skeleton key={i} className="h-14 w-full" /> ))} </div> ); } if (error) { return ( <div className="py-12 text-center text-muted-foreground" role="alert"> <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-destructive opacity-70" aria-hidden /> <p className="text-sm text-destructive">Não foi possível carregar o ranking.</p> <p className="mt …
   ```
 
 ### G.4 Percentuais e multiplicadores no código
@@ -1874,6 +1874,7 @@ _nenhum item encontrado_
 | ][aria-live= | `src/pages/DemoFeedbackAnnounce.tsx` |
 | Erro ao exportar:  | `src/pages/Metas.tsx` |
 | Campo obrigatório: ${f.label} | `src/pages/Organizacao.tsx` |
+|              className= | `src/pages/PDIEmployee.tsx` |
 | Erro ao atualizar requisito | `src/pages/PlanoCarreira.tsx` |
 |  aria-live= | `src/pages/RelatorioDesenvolvimento.tsx` |
 | ; import { Skeleton } from  | `src/pages/RelatorioDesenvolvimento.tsx` |
@@ -1886,6 +1887,7 @@ _nenhum item encontrado_
 | Erro ao salvar favoritos | `src/pages/pinned-searches/useSyncToasts.ts` |
 | ; import { Button } from  | `src/pages/ponto/HistoryTab.tsx` |
 | >           <AlertTitle>Não foi possível carregar o histórico</AlertTitle>           <AlertDescription className= | `src/pages/ponto/HistoryTab.tsx` |
+| >         <AlertTriangle className= | `src/pages/treinamentos/RankingAprendizagemTab.tsx` |
 | Não foi possível reprocessar as notificações | `src/pages/treinamentos-visao-geral/useFireAlerts.ts` |
 |  ? riskToolSchema() : kind ===  | `supabase/functions/engagement-insights/index.ts` |
 | ) {       const { data, error } = await caller.rpc( | `supabase/functions/engagement-insights/index.ts` |
@@ -1976,7 +1978,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (900 testes em 139 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (904 testes em 140 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2077,6 +2079,7 @@ _nenhum item encontrado_
 | `src/test/regressions/db-storage-card.test.tsx` | 4 | DbStorageCard — regression · shows empty state when no tables are returned · renders db size, top-10 percentage and per-table proportion · shows error message when RPC fails |
 | `src/test/regressions/evaluation-load-errors.test.tsx` | 4 | erros de carga em avaliação e relatório (E036) · relatório: falha em training_enrollments expõe error e não finge relatório zerado · formulário: falha em evaluation_ratings expõe error e zera o estado · lista: falha em evaluations dispara toast destrutivo em vez de lista vazia silenciosa |
 | `src/test/regressions/job-history-view.test.tsx` | 4 | JobHistoryView · renders timeline with all entries and computes succeeded percentage · Investigar button navigates to runs view with the runid · calls get_cron_job_history with the jobid and double minutes from URL |
+| `src/test/regressions/load-errors-search-ranking-pdi.test.tsx` | 4 | erro de carga em busca, ranking e PDI · expõe falha da busca global em vez de indice vazio · expõe falha do ranking de aprendizagem · expõe falha do perfil no PDI por colaborador |
 | `src/test/regressions/notificacoes-custom-range-persistence.test.tsx` | 4 | Notificacoes — persistência de range custom + datas ao alternar e recarregar · hidrata range=custom + from/to a partir da URL · preserva customFrom/To ao alternar custom → 90d → all → custom · usa localStorage como fallback ao recarregar sem URL params |
 | `src/test/regressions/notifications-insert-aria-live.test.tsx` | 4 | notifications INSERT → aria-live assertivo · anuncia exatamente  · ignora INSERT sem título (não anuncia string vazia/parcial) · preserva caracteres especiais e acentos no anúncio |
 | `src/test/regressions/pdi-update-plan-status-announce.test.tsx` | 4 | PDI updatePlan — announces assertivos por status · status= · status= · status= |
