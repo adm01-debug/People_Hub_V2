@@ -15,7 +15,7 @@ Ler quando precisar saber onde fica algo antes de buscar por texto.
 | RPCs do banco | `docs/rpcs.md` — **desatualizado**: 3 das 7 RPCs listadas não existem (`docs/estado/08`); a verdade é `src/integrations/supabase/types.ts` |
 | Plano de produto / backlog grande | `.lovable/plan.md` (plano do Lovable) e `CHANGELOG.md` |
 | Restore / incidente de banco | `docs/runbook-restore.md`, `docs/slo.md` |
-| Relatórios gerados pelo CI | `reports/` (`protected-routes-report.md`, `stderr-warnings-report.md`) — saída de script, não editar à mão |
+| Relatórios gerados pelo CI | `reports/` (`protected-routes-report.md`, `stderr-warnings-report.md`) — saída de script, não versionada; baixe o artefato `regression-reports` da execução mais recente do CI (job de Node 22) |
 
 ## Mapa rápido
 
@@ -39,7 +39,7 @@ Ler quando precisar saber onde fica algo antes de buscar por texto.
 
 Automação nova vive em `scripts/<nome>/`, um subdiretório por automação, cada um com `README.md` dizendo o
 que faz, como rodar e que secrets usa. Os três scripts soltos na raiz de `scripts/` são legado do CI de
-regressão. Scripts em `scripts/`; a saída deles em `docs/` ou `reports/` — nunca misturar os dois. Não use
+regressão. Scripts em `scripts/`; a saída deles em `reports/` (ignorada pelo git, publicada como artefato `regression-reports` do CI) ou em `docs/` quando curada à mão — nunca misturar os dois. Não use
 `supabase/scripts` (o CLI do Supabase é dono de `supabase/`) nem `src/scripts` (entra no bundle).
 **Leia o README da automação antes de alterar.**
 

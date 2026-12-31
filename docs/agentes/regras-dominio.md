@@ -55,7 +55,8 @@ o CI acusa — ou pior, não acusa e o bug vai a produção.
   `/configuracoes/*`). Com `v7_relativeSplatPath`, `<Link to="..">` relativo dentro dessas árvores resolve a
   partir do segmento splat — link absoluto não muda.
 - Rota nova: registrar no `AppRouter`, com `ProtectedRoute` e entrada de menu; o relatório
-  `reports/protected-routes-report.md` (gerado pelo CI) é a conferência.
+  `reports/protected-routes-report.md` (gerado pelo CI, publicado no artefato `regression-reports` de cada
+  execução — não versionado) é a conferência.
 
 ## Permissões — a suíte não protege RBAC
 
