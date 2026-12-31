@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0c4bb72ad01caeea71422b60b515f0066754db3e",
+  "sha": "05c17c54f934107a864f4e88f04139ee4434aaf1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 18:01 UTC",
+  "generated_at": "2026-12-31 18:15 UTC",
   "files_total": 1061,
   "code_files": 918,
-  "code_lines": 120326
+  "code_lines": 120350
  },
  "version": "1.3.2",
- "facts_hash": "530090a70349161b",
+ "facts_hash": "e07c9b0fecfa3365",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -26670,7 +26670,7 @@
   {
    "module": "src/test",
    "files": 112,
-   "lines": 13098,
+   "lines": 13107,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26796,7 +26796,7 @@
   {
    "module": "supabase/functions",
    "files": 18,
-   "lines": 3239,
+   "lines": 3254,
    "tables": [
     "absences",
     "ai_insights",
@@ -43266,6 +43266,10 @@
    {
     "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
     "name": "public-api consulta profiles por id (profiles nao tem user_id)"
+   },
+   {
+    "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
+    "name": "public-api confere error nas consultas e responde 500 sem vazar detalhe"
    },
    {
     "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
@@ -74201,7 +74205,7 @@
   },
   "src/test/regressions/hardening-lote3-contracts.test.ts": {
    "path": "src/test/regressions/hardening-lote3-contracts.test.ts",
-   "lines": 57,
+   "lines": 66,
    "is_test": true,
    "rule_comments": [
     "A migration de realtime vive na branch DDL (PR de regra 8): o contrato"
@@ -74210,6 +74214,7 @@
     "hardening lote 3",
     "realtime publica time_entries e training_reviews",
     "public-api consulta profiles por id (profiles nao tem user_id)",
+    "public-api confere error nas consultas e responde 500 sem vazar detalhe",
     "notify-sensitive-action-bursts nao promove JWT comum a service_role",
     "AdminIntegracoes nao depende de disabled em <a> para bloquear relatorio inativo",
     "SecurityTab conclui o enrollment TOTP (challengeAndVerify + QR)"
@@ -76369,7 +76374,7 @@
   },
   "supabase/functions/public-api/index.ts": {
    "path": "supabase/functions/public-api/index.ts",
-   "lines": 86,
+   "lines": 101,
    "tables": [
     {
      "table": "profiles",
@@ -77527,10 +77532,30 @@
   }
  },
  "git": {
-  "sha": "0c4bb72ad01caeea71422b60b515f0066754db3e",
+  "sha": "05c17c54f934107a864f4e88f04139ee4434aaf1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "05c17c5",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
+   {
+    "sha": "2886062",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(public-api): retorna 500 generico quando a consulta falha (#130)",
+    "files": [
+     "src/test/regressions/hardening-lote3-contracts.test.ts",
+     "supabase/functions/public-api/index.ts"
+    ]
+   },
    {
     "sha": "0c4bb72",
     "date": "2026-12-31",
@@ -77878,31 +77903,12 @@
      "supabase/functions/webhook-dispatch/index.ts",
      "supabase/migrations/20270106090000_webhook_circuit.sql"
     ]
-   },
-   {
-    "sha": "dabe953",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)",
-    "files": [
-     "supabase/functions/ponto-reminders/index.ts",
-     "supabase/migrations/20270106100000_ponto_reminders_cron.sql"
-    ]
-   },
-   {
-    "sha": "8028b24",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(ponto): agendar o cron de alertas de compensacao que nunca existiu (#83)",
-    "files": [
-     "supabase/migrations/20270106110000_compensation_alerts_cron.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    6
+    7
    ],
    [
     "src/pages/ReportRunner.tsx",
@@ -77923,6 +77929,18 @@
    [
     "src/components/ponto/CompensationRulesCard.tsx",
     2
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    1
+   ],
+   [
+    "src/test/regressions/hardening-lote3-contracts.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/public-api/index.ts",
+    1
    ],
    [
     "src/components/configuracoes/NotificationsTab.tsx",
@@ -77966,18 +77984,6 @@
    ],
    [
     "package-lock.json",
-    1
-   ],
-   [
-    "package.json",
-    1
-   ],
-   [
-    "src/components/ui/sonner.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/sonner-theme.test.tsx",
     1
    ]
   ]

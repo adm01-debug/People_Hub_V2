@@ -386,7 +386,7 @@
    "nome": "public-api",
    "entrada": "supabase/functions/public-api/index.ts",
    "arquivos": 1,
-   "linhas": 86,
+   "linhas": 101,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

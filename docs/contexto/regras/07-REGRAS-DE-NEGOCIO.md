@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0c4bb72ad0` · branch `main` · 2026-12-31 18:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `05c17c54f9` · branch `main` · 2026-12-31 18:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1981,7 +1981,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (982 testes em 160 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (983 testes em 160 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2032,6 +2032,7 @@ _nenhum item encontrado_
 | `src/test/regressions/architecture-guards.test.ts` | 7 | E029 — rota /demo/feedback-announce só em DEV · registra a rota sob um guard de import.meta.env.DEV · Guardas de arquitetura · não usa utilitários de cor hard-coded fora dos primitivos shadcn … |
 | `src/test/regressions/clima-comments-no-pii.test.tsx` | 7 | E2E: CommentsTab (admin) não exibe PII do respondente · renderiza apenas texto livre — sem user_id, email ou nome em nenhum card · sanity-check: o detector de PII reconhece os padrões testados · contato foo@bar.com aqui … |
 | `src/test/regressions/dates-timezone-shift.test.ts` | 7 | com TZ=${tz} · parseLocalDate( · toLocalDateString preserva o dia ao serializar de volta · round-trip start_date → Date → string mantém  … |
+| `src/test/regressions/hardening-lote3-contracts.test.ts` | 7 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · public-api confere error nas consultas e responde 500 sem vazar detalhe … |
 | `src/test/regressions/header-tooltips.test.tsx` | 7 | AppHeader tooltips — tema e notificações · tooltip do tema aparece no hover com título  · tooltip do tema aparece ao receber foco via teclado · aria-label do botão de tema inclui  … |
 | `src/test/regressions/pinned-pagehide-flush.test.ts` | 7 | pinned pagehide flush · envia via sendBeacon quando há push pendente no pagehide · usa fetch keepalive como fallback quando sendBeacon retorna false · usa fetch keepalive direto quando navigator.sendBeacon não existe … |
 | `src/test/regressions/realtime-suppressed-warns.test.ts` | 7 | createRealtimeChannel — throttle de warns suprimidos · primeiro CHANNEL_ERROR sempre loga (não há nada suprimido ainda) · warns dentro da janela de 60s não logam e incrementam o contador suprimido · ao expirar a janela de 60s, próximo warn inclui contagem de warns suprimidos … |
@@ -2043,7 +2044,6 @@ _nenhum item encontrado_
 | `src/test/a11y/live-announcer.test.tsx` | 6 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
 | `src/test/regressions/analyze-hot-tables-card.test.tsx` | 6 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · falls back to the cron schedule expression when there is no previous run · shows stale warning when last run is older than 8 days … |
 | `src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx` | 6 | Dashboard PinnedShortcuts — fallback de DnD · ativar fallback manual exibe banner no Dashboard · 3 falhas consecutivas de drag ativam fallback automaticamente · menu MoreVertical é renderizado em cada card e abre opções de reordenação … |
-| `src/test/regressions/hardening-lote3-contracts.test.ts` | 6 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · notify-sensitive-action-bursts nao promove JWT comum a service_role … |
 | `src/test/regressions/high-contrast-bootstrap.test.tsx` | 6 | Bootstrap de alto contraste em entrada direta de rota · aplica .hc em <html> ao entrar diretamente em %s quando localStorage= · NÃO aplica .hc quando localStorage= · NÃO aplica .hc quando não há valor salvo e prefers-contrast é normal … |
 | `src/test/regressions/high-contrast-input-focus-block.test.tsx` | 6 | Alt+Shift+H bloqueado quando foco está em input/textarea · NÃO alterna .hc quando <input type= · NÃO alterna .hc quando <input type= · NÃO alterna .hc quando <textarea> está focado … |
 | `src/test/regressions/mutations-announce.test.tsx` | 6 | mutations announce — regression · announces  · announces  · announces  … |

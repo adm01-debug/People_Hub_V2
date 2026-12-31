@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0c4bb72ad01caeea71422b60b515f0066754db3e",
+  "commit": "05c17c54f934107a864f4e88f04139ee4434aaf1",
   "branch": "main",
-  "data_commit": "2026-12-31T14:40:02-03:00",
+  "data_commit": "2026-12-31T14:51:21-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "05c17c5",
+    "data": "2026-12-31",
+    "assunto": "chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)"
+   },
+   {
+    "sha": "2886062",
+    "data": "2026-12-31",
+    "assunto": "fix(public-api): retorna 500 generico quando a consulta falha (#130)"
+   },
    {
     "sha": "0c4bb72",
     "data": "2026-12-31",
@@ -121,23 +131,13 @@
     "sha": "add4521",
     "data": "2026-12-31",
     "assunto": "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)"
-   },
-   {
-    "sha": "45e9ec9",
-    "data": "2026-12-31",
-    "assunto": "fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)"
-   },
-   {
-    "sha": "cf35261",
-    "data": "2026-12-31",
-    "assunto": "fix(erros): expor falha de carga na busca global, no ranking e no PDI (#105)"
    }
   ],
   "arquivos_mudados_7d": 390,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "pasta": "src/components/clima",
@@ -172,12 +172,12 @@
     "mudancas": 10
    },
    {
-    "pasta": "src/integrations/supabase",
+    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 9
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 8
+    "pasta": "src/integrations/supabase",
+    "mudancas": 9
    },
    {
     "pasta": "src/components/configuracoes",
@@ -198,12 +198,12 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 9
    },
    {
-    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 8
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/Clima.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 82
+    "commits": 84
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1042,
   "arquivos_codigo": 736,
-  "linhas_codigo": 107124,
+  "linhas_codigo": 107148,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -404,11 +404,11 @@
   },
   "src/test": {
    "arquivos": 112,
-   "linhas": 13098
+   "linhas": 13107
   },
   "supabase/functions": {
    "arquivos": 18,
-   "linhas": 3239
+   "linhas": 3254
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -526,7 +526,7 @@
   }
  ],
  "qualidade": {
-  "any": 24,
+  "any": 25,
   "console_log": 31,
   "ts_ignore": 0,
   "eslint_disable": 1,

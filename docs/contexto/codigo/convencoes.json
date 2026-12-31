@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)",
+   "fix(public-api): retorna 500 generico quando a consulta falha (#130)",
    "feat(configuracoes): desabilita preferencias de notificacao sem gravacao (E056) (#129)",
    "feat(avaliacoes): esconde escala fixa no formulario de ciclo (E055) (#128)",
-   "fix(treinamentos): rotulo de codigo do certificado e sem cert:// persistido (E054) (#127)",
-   "feat(ui): envolver paginas de ausencias, relatorios e feature flags no AppLayout (E062) (#121)",
-   "feat(ui): toasts seguem o tema escolhido (#126)"
+   "fix(treinamentos): rotulo de codigo do certificado e sem cert:// persistido (E054) (#127)"
   ]
  },
  "pr_template": null,

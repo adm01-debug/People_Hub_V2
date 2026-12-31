@@ -1029,9 +1029,9 @@
   {
    "arquivo": "src/test/regressions/hardening-lote3-contracts.test.ts",
    "tipo": "contrato",
-   "linhas": 57,
+   "linhas": 66,
    "testa": [],
-   "casos": 6
+   "casos": 7
   },
   {
    "arquivo": "src/test/regressions/header-tooltips.test.tsx",
