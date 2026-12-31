@@ -199,11 +199,11 @@
   {
    "arquivo": "src/components/layout/AppSidebar.test.tsx",
    "tipo": "unit",
-   "linhas": 41,
+   "linhas": 70,
    "testa": [
     "src/components/layout/AppSidebar.tsx"
    ],
-   "casos": 3
+   "casos": 6
   },
   {
    "arquivo": "src/components/layout/global-search/__tests__/buildPinnableMap.test.ts",

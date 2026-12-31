@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3b703ccafb8976853132629803a72501b51bc021",
+  "sha": "4ab309f4ec00942569a63f90d297bcb331ac8497",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 22:21 UTC",
+  "generated_at": "2026-12-31 22:26 UTC",
   "files_total": 1065,
   "code_files": 927,
-  "code_lines": 121726
+  "code_lines": 121764
  },
  "version": "1.3.2",
- "facts_hash": "9ee7436bf3198a9a",
+ "facts_hash": "81ea4a0ca1dfe976",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25955,7 +25955,7 @@
   {
    "module": "src/components",
    "files": 288,
-   "lines": 35241,
+   "lines": 35279,
    "tables": [
     "absences",
     "avatars",
@@ -31263,6 +31263,10 @@
    {
     "file": "src/components/evaluation/CycleProgressPanel.tsx",
     "text": "avaliador. Visível apenas para admin/gestor — a RPC rejeita demais perfis,"
+   },
+   {
+    "file": "src/components/layout/AppSidebar.tsx",
+    "text": "/configuracoes. A regra de \"/\" continua valendo."
    },
    {
     "file": "src/components/layout/GlobalSearch.tsx",
@@ -40744,6 +40748,18 @@
    {
     "file": "src/components/layout/AppSidebar.test.tsx",
     "name": "usa a traducao de t() como rotulo do item de menu"
+   },
+   {
+    "file": "src/components/layout/AppSidebar.test.tsx",
+    "name": "em /configuracoes/favoritos so Favoritos fica marcado com aria-current"
+   },
+   {
+    "file": "src/components/layout/AppSidebar.test.tsx",
+    "name": "em /configuracoes so Configuracoes fica marcado com aria-current"
+   },
+   {
+    "file": "src/components/layout/AppSidebar.test.tsx",
+    "name": "em /configuracoes/usuarios Configuracoes fica marcado mesmo em subrota"
    },
    {
     "file": "src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx",
@@ -63087,18 +63103,21 @@
   },
   "src/components/layout/AppSidebar.test.tsx": {
    "path": "src/components/layout/AppSidebar.test.tsx",
-   "lines": 41,
+   "lines": 70,
    "is_test": true,
    "tests": [
     "AppSidebar",
     "renderiza itens do rodapé disponíveis para qualquer usuário",
     "oculta ",
-    "usa a traducao de t() como rotulo do item de menu"
+    "usa a traducao de t() como rotulo do item de menu",
+    "em /configuracoes/favoritos so Favoritos fica marcado com aria-current",
+    "em /configuracoes so Configuracoes fica marcado com aria-current",
+    "em /configuracoes/usuarios Configuracoes fica marcado mesmo em subrota"
    ]
   },
   "src/components/layout/AppSidebar.tsx": {
    "path": "src/components/layout/AppSidebar.tsx",
-   "lines": 422,
+   "lines": 431,
    "exports": [
     "function AppSidebar"
    ],
@@ -63117,6 +63136,9 @@
    "role_checks": [
     "admin",
     "gestor"
+   ],
+   "rule_comments": [
+    "/configuracoes. A regra de \"/\" continua valendo."
    ]
   },
   "src/components/layout/GlobalSearch.tsx": {
@@ -77857,10 +77879,20 @@
   }
  },
  "git": {
-  "sha": "3b703ccafb8976853132629803a72501b51bc021",
+  "sha": "4ab309f4ec00942569a63f90d297bcb331ac8497",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "4ab309f",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(nav): menu lateral marca so o item ativo mais especifico (E114)",
+    "files": [
+     "src/components/layout/AppSidebar.test.tsx",
+     "src/components/layout/AppSidebar.tsx"
+    ]
+   },
    {
     "sha": "3b703cc",
     "date": "2026-12-31",
@@ -78175,16 +78207,6 @@
      "src/components/configuracoes/NotificationsTab.tsx",
      "src/test/regressions/notifications-tab-disabled.test.tsx"
     ]
-   },
-   {
-    "sha": "d8343a1",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(avaliacoes): esconde escala fixa no formulario de ciclo (E055) (#128)",
-    "files": [
-     "src/components/evaluation/CycleConfigFields.tsx",
-     "src/test/regressions/cycle-form-no-scale.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -78215,6 +78237,14 @@
    [
     "src/lib/ponto/hoursBank.ts",
     2
+   ],
+   [
+    "src/components/layout/AppSidebar.test.tsx",
+    1
+   ],
+   [
+    "src/components/layout/AppSidebar.tsx",
+    1
    ],
    [
     "src/components/ponto/CompensationRulesCard.tsx",
@@ -78258,14 +78288,6 @@
    ],
    [
     "src/lib/ponto/monthlyConsolidation.ts",
-    1
-   ],
-   [
-    "scripts/ci/eslint-baseline.json",
-    1
-   ],
-   [
-    "scripts/ci/typecheck-baseline.json",
     1
    ]
   ]

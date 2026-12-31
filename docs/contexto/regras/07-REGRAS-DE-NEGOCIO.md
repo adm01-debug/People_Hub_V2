@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3b703ccafb` · branch `main` · 2026-12-31 22:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4ab309f4ec` · branch `main` · 2026-12-31 22:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1952,7 +1952,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1041 testes em 167 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1044 testes em 167 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1999,6 +1999,7 @@ _nenhum item encontrado_
 | `src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx` | 8 | Dashboard PinnedShortcuts — reorder por teclado (Alt+Setas) · Alt+Seta para baixo no link move o card uma posição abaixo · Alt+Seta para cima no link move o card uma posição acima · Alt+Home move o card para o topo e Alt+End para o final … |
 | `src/test/regressions/e2e-high-contrast-shortcut.test.tsx` | 8 | E2E: Alt+Shift+H em $name · alterna a classe .hc e persiste em localStorage (toggle ON → OFF) · NÃO dispara quando um <input> está em foco · NÃO dispara quando <textarea> ou contentEditable está em foco … |
 | `src/test/regressions/pinned-undo.test.tsx` | 8 | usePinnedUndoStack · captura reordenação e desfaz restaurando ordem original · captura remoção e desfaz restaurando item na mesma posição · captura clear e desfaz restaurando todos os fixados … |
+| `src/components/layout/AppSidebar.test.tsx` | 7 | AppSidebar · renderiza itens do rodapé disponíveis para qualquer usuário · oculta  · usa a traducao de t() como rotulo do item de menu … |
 | `src/components/layout/__tests__/GlobalSearch.test.tsx` | 7 | GlobalSearch · opens via Ctrl+K shortcut · filters results when typing · navigates and records recent on selecting a result … |
 | `src/components/pinned/__tests__/PinEmployeeButton.test.tsx` | 7 | PinEmployeeButton · renders with aria-label including employee name · does not render when employeeName is empty · does not render when employeeName is null … |
 | `src/components/status/RealtimeTestChecklist.test.tsx` | 7 | RealtimeTestChecklist · sem canal inscrito, o passo de login fica aberto e sem selo · com canal PENDING ou CLOSED, o passo de login continua aberto · com 1 canal inscrito, o passo de login é marcado sozinho com selo do sistema … |
@@ -2048,7 +2049,6 @@ _nenhum item encontrado_
 | `src/test/regressions/ponto-geo-status-badge.test.tsx` | 5 | selo de geolocalização do Ponto (E033) · mostra  · mostra  · mostra  … |
 | `src/test/regressions/profile-avatar-remove.test.tsx` | 5 | ProfileTab — remove a foto anterior ao trocar o avatar (E086) · chama remove com o caminho anterior quando ele está na pasta do usuário · sem foto anterior não chama remove · não remove avatar que não está na pasta do próprio usuário … |
 | `src/test/regressions/routes-splat-relative.test.tsx` | 5 | splat aninhado: /%s/*  (v7_relativeSplatPath) · resolve paths relativos a partir do match efetivo na raiz do splat · renderiza filho aninhado em /<module>/detail e resolve relativos ao detail · resolve relativos corretamente em rota com param dinâmico … |
-| `src/components/layout/AppSidebar.test.tsx` | 4 | AppSidebar · renderiza itens do rodapé disponíveis para qualquer usuário · oculta  · usa a traducao de t() como rotulo do item de menu |
 | `src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx` | 4 | GlobalSearch — first-pin focus · focuses the first pin button when opened with focusTarget=first-pin · keeps focus on input when opened without focusTarget · falls back to input focus when focusTarget=first-pin but no results |
 | `src/components/layout/global-search/__tests__/PinToggleButton.refocus.test.tsx` | 4 | PinToggleButton — refocus cmdk input · refocuses [cmdk-input] after click · restores caret/selection after refocus · does not throw when no [cmdk-input] is present |
 | `src/hooks/__tests__/useCleanupRunLog.test.ts` | 4 | useCleanupRunLog · não chama RPC quando usuário não é admin · mapeia campos out_* do RPC para o formato do hook · propaga erro do RPC |
@@ -2237,6 +2237,7 @@ _nenhum item encontrado_
 | o limite de tamanho de componente e permitir reuso em um futuro wizard. | `src/components/evaluation/CycleConfigFields.tsx` |
 | * Extrai apenas os campos de configuração 360º de um ciclo existente. */ | `src/components/evaluation/CycleForm.tsx` |
 | avaliador. Visível apenas para admin/gestor — a RPC rejeita demais perfis, | `src/components/evaluation/CycleProgressPanel.tsx` |
+| /configuracoes. A regra de "/" continua valendo. | `src/components/layout/AppSidebar.tsx` |
 | `./global-search/hooks/*` e `./global-search/*.tsx`. Aqui ficam apenas o | `src/components/layout/GlobalSearch.tsx` |
 | Escape cancela apenas a confirmação local sem fechar o dialog. | `src/components/layout/global-search/PinnedSection.tsx` |
 | * Cmd/Ctrl+Shift+P → chama `onManage`, mas SOMENTE quando o usuário atingiu o | `src/components/layout/global-search/hooks/useManagePinnedShortcut.ts` |

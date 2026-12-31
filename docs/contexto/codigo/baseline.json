@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3b703ccafb8976853132629803a72501b51bc021",
+  "commit": "4ab309f4ec00942569a63f90d297bcb331ac8497",
   "branch": "main",
-  "data_commit": "2026-12-31T19:09:37-03:00",
+  "data_commit": "2026-12-31T19:22:37-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "4ab309f",
+    "data": "2026-12-31",
+    "assunto": "fix(nav): menu lateral marca so o item ativo mais especifico (E114)"
+   },
    {
     "sha": "3b703cc",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "28cc464",
     "data": "2026-12-31",
     "assunto": "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)"
-   },
-   {
-    "sha": "b2e5bd3",
-    "data": "2026-12-31",
-    "assunto": "fix(favoritos): flush no pagehide com o token da sessão (#133)"
    }
   ],
   "arquivos_mudados_7d": 438,
@@ -152,15 +152,15 @@
     "mudancas": 28
    },
    {
+    "pasta": "src/components/layout",
+    "mudancas": 19
+   },
+   {
     "pasta": "docs/contexto/codigo",
     "mudancas": 18
    },
    {
     "pasta": "src/components/audit",
-    "mudancas": 17
-   },
-   {
-    "pasta": "src/components/layout",
     "mudancas": 17
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 110
+    "commits": 111
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1046,
   "arquivos_codigo": 745,
-  "linhas_codigo": 108524,
+  "linhas_codigo": 108562,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35241
+   "linhas": 35279
   },
   "src/hooks": {
    "arquivos": 110,
@@ -485,12 +485,12 @@
    "linhas": 433
   },
   {
-   "arquivo": "src/hooks/useTrainings.ts",
-   "linhas": 425
+   "arquivo": "src/components/layout/AppSidebar.tsx",
+   "linhas": 431
   },
   {
-   "arquivo": "src/components/layout/AppSidebar.tsx",
-   "linhas": 422
+   "arquivo": "src/hooks/useTrainings.ts",
+   "linhas": 425
   },
   {
    "arquivo": "src/components/audit/CleanupRecentDurationCard.tsx",
