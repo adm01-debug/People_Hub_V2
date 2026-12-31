@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (104)",
+   "co-localizado (*.test) (108)",
    "co-localizado (__tests__) (48)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "fix(audit): textos fixos de agendamento e limite de notificacao (E050) (#120)",
-   "fix(ui): corrige textos fixos de versao, treinamento e fixados (E049) (#119)",
-   "fix(lint): seletor real de data em UTC e baseline regerado (E060) (#116)",
-   "fix(auditoria): remove simulação de perfil inexistente e ativa botão Ver no histórico de EXPLAIN (#118)",
-   "chore(plano): marcar etapas E044-E048, E058 e E059 como concluidas (#117)"
+   "feat(ui): toasts seguem o tema escolhido (#126)",
+   "feat(ui): traduz nomes das páginas nos breadcrumbs (#125)",
+   "feat(auditoria): permite escolher a janela das execuções de jobs (#124)",
+   "chore(plano): marcar E049, E050, E060, E061, E062 e E063 como concluidas (#123)",
+   "feat(treinamentos): confirmar antes de reprocessar notificacoes de prazo (E063) (#122)"
   ]
  },
  "pr_template": null,

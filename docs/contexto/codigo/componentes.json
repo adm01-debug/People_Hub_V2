@@ -361,7 +361,7 @@
     "CronRunsTab"
    ],
    "export_default": null,
-   "linhas": 303,
+   "linhas": 326,
    "dominio": "components/audit",
    "hooks_locais": [
     "useCronRuns"
@@ -1539,7 +1539,7 @@
     "AppHeader"
    ],
    "export_default": null,
-   "linhas": 326,
+   "linhas": 343,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAnnounce",
@@ -3139,7 +3139,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "orfao": false
   },
   {
@@ -5037,7 +5037,7 @@
     "VisaoGeralHeader"
    ],
    "export_default": null,
-   "linhas": 43,
+   "linhas": 69,
    "dominio": "pages/treinamentos-visao-geral",
    "hooks_locais": [],
    "tabelas": [],

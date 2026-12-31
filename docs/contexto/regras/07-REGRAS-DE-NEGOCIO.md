@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8d3f164353` · branch `main` · 2026-12-31 16:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `316558230a` · branch `main` · 2026-12-31 16:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1983,7 +1983,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (953 testes em 152 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (967 testes em 156 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2051,6 +2051,7 @@ _nenhum item encontrado_
 | `src/test/regressions/mutations-announce.test.tsx` | 6 | mutations announce — regression · announces  · announces  · announces  … |
 | `src/test/regressions/pinned-cross-tab-storage-sync.test.ts` | 6 | pinned cross-tab storage sync · aba B reflete reorder feito pela aba A · aba B vê o item desafixado pela aba A · aba B esvazia quando aba A limpa (newValue=null) … |
 | `src/test/regressions/survey-question-types.test.ts` | 6 | etapa C - metadados das perguntas · le opcoes do formato legado (array puro) e do formato com metadados · deriva o slider com padrao 0-10 e respeita min/max/step informados · monta a matriz com colunas padrao quando so ha linhas … |
+| `src/test/regressions/training-fire-alerts-confirm.test.tsx` | 6 | E063 - confirmacao ao reprocessar notificacoes de prazo · nao chama onFire ao clicar no botao e explica o efeito no dialogo · chama onFire uma unica vez ao confirmar · cancelar nao chama onFire … |
 | `src/test/regressions/truncated-lists-notice.test.tsx` | 6 | E043 — avisar quando uma lista exibida foi cortada · CLT: com mais de 8 violações exibe o aviso de quantas ficaram de fora · CLT: com exatamente 8 violações a lista não está cortada · Alertas de compensação: ao atingir o teto de 200 linhas avisa que a lista está cortada … |
 | `src/components/layout/global-search/__tests__/ResultsSection.pinned-indicator.test.tsx` | 5 | ResultsSection — pinned indicator · shows  · does not show badge when nothing is pinned · applies primary border highlight to pinned rows … |
 | `src/hooks/__tests__/useCompensationAlertsByUser.test.ts` | 5 | useCompensationAlertsByUser · permanece disabled sem userId · mapeia linhas e total_count corretamente · propaga erro do supabase … |
@@ -2109,6 +2110,7 @@ _nenhum item encontrado_
 | `src/test/regressions/announce-noop-without-provider.test.tsx` | 3 | useAnnounce* — no-op fora do LiveAnnouncer · não lança exceção e não altera o DOM ao chamar os helpers sem provider · contraprova: dentro do <LiveAnnouncer> o anúncio chega ao role= |
 | `src/test/regressions/audit-diagnostics-buttons.test.tsx` | 3 | E061 - botoes de diagnostico (auditoria) · nao exibe o botao de simular perfil inexistente no resumo de rate limit · clicar em Ver no historico de EXPLAIN abre a entrada uma unica vez |
 | `src/test/regressions/audit-log-reload-and-reset.test.tsx` | 3 | AuditLogTab — reload + reset to page 1 on filter change · resets _offset to 0 when an audit filter changes after navigating pages · clicking Recarregar refetches with the same params |
+| `src/test/regressions/breadcrumb-labels.test.tsx` | 3 | AppHeader breadcrumbs — rótulos das páginas · em %s mostra  · em %s mostra os níveis %j |
 | `src/test/regressions/clima-no-ref-warning.test.tsx` | 3 | regressão: /clima sem warning de refs em function components · não emite  · sanity-check: o detector reconhece o formato real do warning do React |
 | `src/test/regressions/clima-survey-dates.test.tsx` | 3 | regressão: pesquisa de clima preserva datas iguais (dia 22) · toLocalDateString + parseLocalDate roundtrip mantém dia 22 sem shift de timezone · SurveyForm submete start_date e end_date no formato YYYY-MM-DD local |
 | `src/test/regressions/cron-failure-notifications.test.ts` | 3 | cron failure notifications · notifies all admins for a new failure with type=system and link=cron-failure://{runid} · skips notification when link already exists (dedupe) |
@@ -2123,10 +2125,12 @@ _nenhum item encontrado_
 | `src/test/regressions/organization-settings-tab.test.tsx` | 3 | OrganizationTab — organização persistida (não é mais placeholder) · mostra o nome vindo do banco, não um valor hardcoded · salva via upsert na tabela organization_settings |
 | `src/test/regressions/pdi-mutations-error-announce.test.tsx` | 3 | PDI mutations error announces — regression · announces  · announces  |
 | `src/test/regressions/radar-axes.test.tsx` | 3 | Radar axes regression · renders PerformanceRadarChart without axis-identity invariant · renders Avaliacao page without axis-identity invariant |
+| `src/test/regressions/sonner-theme.test.tsx` | 3 | sonner Toaster acompanha o tema da aplicação (E053 / UI-005) · tema escuro escolhido com sistema em claro entrega theme  · tema claro escolhido com sistema em escuro entrega theme  |
 | `src/test/regressions/training-due-date-no-shift.test.tsx` | 3 | TrainingCard due_date — TZ=${tz} · exibe ${c.expected} para due_date=${c.dueDate} sem shift · nunca exibe o dia anterior (shift -1) nem o próximo (shift +1) |
 | `src/pages/__tests__/Organizacao.test.tsx` | 2 | Organizacao · renderiza abas de estrutura organizacional |
 | `src/test/a11y/pages.test.tsx` | 2 | a11y: %s · não tem violações WCAG 2 A/AA |
 | `src/test/regressions/announce-success-delay-param.test.tsx` | 2 | announceSuccess — delay tests · usa 120ms por padrão (vazio em ~80ms, presente após delay) |
+| `src/test/regressions/cron-runs-window.test.tsx` | 2 | CronRunsTab — janela de execuções · permite escolher 24 h e recarrega os dados com _minutes=1440 |
 | `src/test/regressions/no-raw-date-parsing.test.ts` | 2 | regressão: parsing bruto de campos de data · não usa new Date / Date.parse em colunas  |
 | `src/test/regressions/notificacoes-search-and-unread-combined.test.tsx` | 2 | Notificacoes — busca e Switch  · aplica busca + unreadOnly nos contadores das tabs e na lista |
 | `src/test/regressions/notifications-announce.test.tsx` | 2 | notifications announce — regression · announces  |

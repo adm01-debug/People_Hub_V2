@@ -1884,6 +1884,9 @@
   "src/components/ui/slider.tsx": [
    "src/lib/utils.ts"
   ],
+  "src/components/ui/sonner.tsx": [
+   "src/hooks/useThemeContext.ts"
+  ],
   "src/components/ui/switch.tsx": [
    "src/lib/utils.ts"
   ],
@@ -3222,6 +3225,7 @@
    "src/pages/treinamentos-visao-geral/SummaryCard.tsx"
   ],
   "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx": [
+   "src/components/ui/alert-dialog.tsx",
    "src/components/ui/button.tsx"
   ],
   "src/pages/treinamentos-visao-geral/types.ts": [

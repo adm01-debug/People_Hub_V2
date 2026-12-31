@@ -804,7 +804,7 @@
     "src/hooks/useAgenda.ts",
     "src/hooks/useCalibration.ts"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/hooks/useCalibration.ts",
@@ -2684,7 +2684,7 @@
    "usado_por_arquivos": [
     "src/App.tsx"
    ],
-   "coberto_por_testes": 15
+   "coberto_por_testes": 16
   },
   {
    "arquivo": "src/hooks/useThemeContext.ts",
@@ -2700,15 +2700,16 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/a11y/HighContrastFab.tsx",
     "src/components/configuracoes/AccessibilityTab.tsx",
     "src/components/layout/AppHeader.tsx",
+    "src/components/ui/sonner.tsx",
     "src/hooks/useHighContrastShortcut.ts",
     "src/hooks/useTheme.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useTrainings.ts",

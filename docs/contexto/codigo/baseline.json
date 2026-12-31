@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8d3f164353cb05d7d7550de515a8bf18be65ceb3",
+  "commit": "316558230a38540b84502c576a1cdaf8692c9ee6",
   "branch": "main",
-  "data_commit": "2026-12-31T12:57:37-03:00",
+  "data_commit": "2026-12-31T13:30:52-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "3165582",
+    "data": "2026-12-31",
+    "assunto": "feat(ui): toasts seguem o tema escolhido (#126)"
+   },
+   {
+    "sha": "3d5e5db",
+    "data": "2026-12-31",
+    "assunto": "feat(ui): traduz nomes das páginas nos breadcrumbs (#125)"
+   },
+   {
+    "sha": "94bea64",
+    "data": "2026-12-31",
+    "assunto": "feat(auditoria): permite escolher a janela das execuções de jobs (#124)"
+   },
+   {
+    "sha": "b5ea1c2",
+    "data": "2026-12-31",
+    "assunto": "chore(plano): marcar E049, E050, E060, E061, E062 e E063 como concluidas (#123)"
+   },
+   {
+    "sha": "4733e97",
+    "data": "2026-12-31",
+    "assunto": "feat(treinamentos): confirmar antes de reprocessar notificacoes de prazo (E063) (#122)"
+   },
    {
     "sha": "8d3f164",
     "data": "2026-12-31",
@@ -106,38 +131,13 @@
     "sha": "dabe953",
     "data": "2026-12-31",
     "assunto": "fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)"
-   },
-   {
-    "sha": "8028b24",
-    "data": "2026-12-31",
-    "assunto": "fix(ponto): agendar o cron de alertas de compensacao que nunca existiu (#83)"
-   },
-   {
-    "sha": "73fb2e0",
-    "data": "2026-12-31",
-    "assunto": "feat(cron): agendar notify-cron-failures a cada 5 minutos (#85)"
-   },
-   {
-    "sha": "18db51c",
-    "data": "2026-12-31",
-    "assunto": "feat(configuracoes): persistir dados da organizacao (tira placeholder \"em breve\") (#86)"
-   },
-   {
-    "sha": "272209c",
-    "data": "2026-12-31",
-    "assunto": "feat(i18n): semear traduções do menu e ligar useI18n no sidebar (#87)"
-   },
-   {
-    "sha": "de2f14a",
-    "data": "2026-12-31",
-    "assunto": "fix: exibir erro real ao falhar carga de avaliacoes e relatorio de desenvolvimento (#102)"
    }
   ],
-  "arquivos_mudados_7d": 375,
+  "arquivos_mudados_7d": 382,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 49
+    "mudancas": 53
    },
    {
     "pasta": "src/components/clima",
@@ -157,15 +157,15 @@
    },
    {
     "pasta": "src/components/layout",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "pasta": "src/components/audit",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "pasta": "src/hooks/ponto",
@@ -176,12 +176,12 @@
     "mudancas": 9
    },
    {
-    "pasta": "src/pages/ponto",
+    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 8
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 7
+    "pasta": "src/pages/ponto",
+    "mudancas": 8
    },
    {
     "pasta": "src/components/configuracoes",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/Clima.tsx",
@@ -219,6 +219,14 @@
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "package.json",
     "mudancas": 4
    },
    {
@@ -247,14 +255,6 @@
    },
    {
     "arquivo": "docs/agentes/regras-dominio.md",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "package.json",
     "mudancas": 3
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 73
+    "commits": 78
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1034,
-  "arquivos_codigo": 728,
-  "linhas_codigo": 106496,
+  "arquivos_total": 1038,
+  "arquivos_codigo": 732,
+  "linhas_codigo": 106808,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 173,
+  "testes": 177,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35227
+   "linhas": 35267
   },
   "src/hooks": {
    "arquivos": 109,
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13813
+   "linhas": 13839
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 104,
-   "linhas": 12536
+   "arquivos": 108,
+   "linhas": 12782
   },
   "supabase/functions": {
    "arquivos": 18,

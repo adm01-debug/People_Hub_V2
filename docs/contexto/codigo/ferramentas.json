@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (701)",
+   "TypeScript (705)",
    "SQL (181)",
    "Markdown (82)",
    "JavaScript (23)",
@@ -53,14 +53,13 @@
    "test:coverage": "vitest run --coverage",
    "typecheck": "tsc -b --force"
   },
-  "dependencias": 65,
+  "dependencias": 64,
   "dev_dependencias": 21,
   "principais": {
    "@supabase/supabase-js": "^2.103.3",
    "@tanstack/react-query": "^5.83.0",
    "date-fns": "3.6.0",
    "framer-motion": "^12.38.0",
-   "next-themes": "^0.3.0",
    "react": "^18.3.1",
    "react-day-picker": "^8.10.1",
    "react-dom": "^18.3.1",

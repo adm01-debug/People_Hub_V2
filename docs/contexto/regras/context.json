@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8d3f164353cb05d7d7550de515a8bf18be65ceb3",
+  "sha": "316558230a38540b84502c576a1cdaf8692c9ee6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 16:20 UTC",
-  "files_total": 1053,
-  "code_files": 910,
-  "code_lines": 119698
+  "generated_at": "2026-12-31 16:39 UTC",
+  "files_total": 1057,
+  "code_files": 914,
+  "code_lines": 120010
  },
  "version": "1.3.2",
- "facts_hash": "715a233d74332dcf",
+ "facts_hash": "b1e45647c4c44901",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 437,
+   ".tsx": 441,
    ".ts": 264,
    ".sql": 181,
    ".mjs": 21,
@@ -23811,7 +23811,7 @@
      "get_trainings_metrics",
      "notify_user"
     ],
-    "deps_count": 83
+    "deps_count": 84
    }
   ],
   "edge_functions": [
@@ -25913,7 +25913,7 @@
   {
    "module": "src/components",
    "files": 288,
-   "lines": 35227,
+   "lines": 35267,
    "tables": [
     "absences",
     "avatars",
@@ -26453,7 +26453,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13813,
+   "lines": 13839,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26634,8 +26634,8 @@
   },
   {
    "module": "src/test",
-   "files": 104,
-   "lines": 12536,
+   "files": 108,
+   "lines": 12782,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26650,11 +26650,11 @@
    ],
    "docs": [
     "a11y-aria-roles.test.tsx: Regressão de ARIA: a suíte de a11y (src/test/a11y/pages.test.tsx) pegava dois erros estruturais que quebravam o CI: - ListSkeleton usava aria-label num <div> sem role permitido (aria-prohibited-attr); - AgendaWeekGrid usava role=\"grid\" sem role=\"row\" (aria-required-children/parent). Guardamos a estr …",
+    "breadcrumb-labels.test.tsx: Regressão (E052 / UI-006): os segmentos das rotas de App.tsx devem ter rótulo em português com acento no breadcrumb, em vez do fallback com hífen (\"Plano-carreira\", \"Sucessao\", \"Ausencias\"...).",
     "chart-ui-kit-wiring.test.tsx: Regressão: o kit `@/components/ui/chart` (ChartContainer/ChartTooltip/ChartLegend) precisa ficar ligado ao Recharts nos gráficos que o usam. Sem o ChartContainer, o `config` não gera as CSS vars `--color-*` e as séries renderizam sem cor.",
     "clima-comments-no-pii.test.tsx: E2E (component-level): a aba Comentários do /clima exibe APENAS o texto livre do respondente — nunca user_id, nome ou email. Regressão aqui = vazamento de PII com impacto LGPD direto.",
     "clima-pulse-tab.test.tsx: Regressão: a aba \"Pesquisa contínua\" (/clima) precisa mostrar a série de pulso com sua linha do tempo, exibir o estado vazio quando não há série e disparar `generatePulseOccurrence` no botão de nova rodada.",
-    "dashboard-cmdk-same-tab-reorder-sync.test.tsx: Regressão: ao reordenar um favorito no Dashboard (PinnedShortcuts), a lista renderizada pelo Cmd+K (PinnedSection) deve refletir a nova ordem IMEDIATAMENTE na mesma aba — sem reload, sem storage event, sem polling. Isso valida o contrato do singleton em `usePinnedSearches`: ambos os consumidores ass …",
-    "dashboard-feature-flag-v2.test.tsx: Regression: `new-dashboard-v2` (feature flag) must reorder the Dashboard without regressing the default layout. The hook `useFeatureFlag` was shipped without any consumer — this covers the wiring added in `src/pages/Dashboard.tsx`: - flag off → \"Headcount por Departamento\" aparece antes de \"Sentimen …"
+    "dashboard-cmdk-same-tab-reorder-sync.test.tsx: Regressão: ao reordenar um favorito no Dashboard (PinnedShortcuts), a lista renderizada pelo Cmd+K (PinnedSection) deve refletir a nova ordem IMEDIATAMENTE na mesma aba — sem reload, sem storage event, sem polling. Isso valida o contrato do singleton em `usePinnedSearches`: ambos os consumidores ass …"
    ],
    "deps": [
     "@tanstack/react-query",
@@ -26688,6 +26688,7 @@
     "src/test/regressions/architecture-guards.test.ts",
     "src/test/regressions/audit-diagnostics-buttons.test.tsx",
     "src/test/regressions/audit-log-reload-and-reset.test.tsx",
+    "src/test/regressions/breadcrumb-labels.test.tsx",
     "src/test/regressions/chart-ui-kit-wiring.test.tsx",
     "src/test/regressions/cleanup-comparison-runs-error.test.tsx",
     "src/test/regressions/clima-adesao-sem-base.test.tsx",
@@ -26696,6 +26697,7 @@
     "src/test/regressions/clima-pulse-tab.test.tsx",
     "src/test/regressions/clima-survey-dates.test.tsx",
     "src/test/regressions/cron-failure-notifications.test.ts",
+    "src/test/regressions/cron-runs-window.test.tsx",
     "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
     "src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx",
     "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
@@ -26753,9 +26755,7 @@
     "src/test/regressions/pinned-cross-tab-storage-sync.test.ts",
     "src/test/regressions/pinned-dnd-fallback.test.tsx",
     "src/test/regressions/pinned-limit-keyboard-announce.test.tsx",
-    "src/test/regressions/pinned-pagehide-flush.test.ts",
-    "src/test/regressions/pinned-reorder-persistence.test.tsx",
-    "src/test/regressions/pinned-storage-compat.test.ts"
+    "src/test/regressions/pinned-pagehide-flush.test.ts"
    ]
   },
   {
@@ -42683,6 +42683,18 @@
     "name": "clicking Recarregar refetches with the same params"
    },
    {
+    "file": "src/test/regressions/breadcrumb-labels.test.tsx",
+    "name": "AppHeader breadcrumbs — rótulos das páginas"
+   },
+   {
+    "file": "src/test/regressions/breadcrumb-labels.test.tsx",
+    "name": "em %s mostra "
+   },
+   {
+    "file": "src/test/regressions/breadcrumb-labels.test.tsx",
+    "name": "em %s mostra os níveis %j"
+   },
+   {
     "file": "src/test/regressions/chart-ui-kit-wiring.test.tsx",
     "name": "kit de gráficos religado"
    },
@@ -42813,6 +42825,14 @@
    {
     "file": "src/test/regressions/cron-failure-notifications.test.ts",
     "name": "skips notification when link already exists (dedupe)"
+   },
+   {
+    "file": "src/test/regressions/cron-runs-window.test.tsx",
+    "name": "CronRunsTab — janela de execuções"
+   },
+   {
+    "file": "src/test/regressions/cron-runs-window.test.tsx",
+    "name": "permite escolher 24 h e recarrega os dados com _minutes=1440"
    },
    {
     "file": "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
@@ -44339,6 +44359,18 @@
     "name": "shows error message when RPC returns an error"
    },
    {
+    "file": "src/test/regressions/sonner-theme.test.tsx",
+    "name": "sonner Toaster acompanha o tema da aplicação (E053 / UI-005)"
+   },
+   {
+    "file": "src/test/regressions/sonner-theme.test.tsx",
+    "name": "tema escuro escolhido com sistema em claro entrega theme "
+   },
+   {
+    "file": "src/test/regressions/sonner-theme.test.tsx",
+    "name": "tema claro escolhido com sistema em escuro entrega theme "
+   },
+   {
     "file": "src/test/regressions/survey-group-comparison.test.ts",
     "name": "comparacao de grupos de pesquisa"
    },
@@ -44409,6 +44441,30 @@
    {
     "file": "src/test/regressions/training-due-date-no-shift.test.tsx",
     "name": "nunca exibe o dia anterior (shift -1) nem o próximo (shift +1)"
+   },
+   {
+    "file": "src/test/regressions/training-fire-alerts-confirm.test.tsx",
+    "name": "E063 - confirmacao ao reprocessar notificacoes de prazo"
+   },
+   {
+    "file": "src/test/regressions/training-fire-alerts-confirm.test.tsx",
+    "name": "nao chama onFire ao clicar no botao e explica o efeito no dialogo"
+   },
+   {
+    "file": "src/test/regressions/training-fire-alerts-confirm.test.tsx",
+    "name": "chama onFire uma unica vez ao confirmar"
+   },
+   {
+    "file": "src/test/regressions/training-fire-alerts-confirm.test.tsx",
+    "name": "cancelar nao chama onFire"
+   },
+   {
+    "file": "src/test/regressions/training-fire-alerts-confirm.test.tsx",
+    "name": "nao promete ferramenta de teste no titulo do botao"
+   },
+   {
+    "file": "src/test/regressions/training-fire-alerts-confirm.test.tsx",
+    "name": "quem nao e admin nao ve o botao"
    },
    {
     "file": "src/test/regressions/truncated-lists-notice.test.tsx",
@@ -60989,7 +61045,7 @@
   },
   "src/components/audit/CronRunsTab.tsx": {
    "path": "src/components/audit/CronRunsTab.tsx",
-   "lines": 303,
+   "lines": 326,
    "exports": [
     "function CronRunsTab"
    ],
@@ -62719,7 +62775,7 @@
   },
   "src/components/layout/AppHeader.tsx": {
    "path": "src/components/layout/AppHeader.tsx",
-   "lines": 326,
+   "lines": 343,
    "exports": [
     "function AppHeader"
    ]
@@ -73325,7 +73381,7 @@
   },
   "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx": {
    "path": "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx",
-   "lines": 43,
+   "lines": 69,
    "exports": [
     "function VisaoGeralHeader"
    ]
@@ -73606,6 +73662,17 @@
     "clicking Recarregar refetches with the same params"
    ]
   },
+  "src/test/regressions/breadcrumb-labels.test.tsx": {
+   "path": "src/test/regressions/breadcrumb-labels.test.tsx",
+   "lines": 67,
+   "is_test": true,
+   "doc": "Regressão (E052 / UI-006): os segmentos das rotas de App.tsx devem ter rótulo em português com acento no breadcrumb, em vez do fallback com hífen (\"Plano-carreira\", \"Sucessao\", \"Ausencias\"...).",
+   "tests": [
+    "AppHeader breadcrumbs — rótulos das páginas",
+    "em %s mostra ",
+    "em %s mostra os níveis %j"
+   ]
+  },
   "src/test/regressions/chart-ui-kit-wiring.test.tsx": {
    "path": "src/test/regressions/chart-ui-kit-wiring.test.tsx",
    "lines": 78,
@@ -73740,6 +73807,15 @@
    ],
    "pagination": [
     "1"
+   ]
+  },
+  "src/test/regressions/cron-runs-window.test.tsx": {
+   "path": "src/test/regressions/cron-runs-window.test.tsx",
+   "lines": 42,
+   "is_test": true,
+   "tests": [
+    "CronRunsTab — janela de execuções",
+    "permite escolher 24 h e recarrega os dados com _minutes=1440"
    ]
   },
   "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx": {
@@ -75123,6 +75199,16 @@
     "shows error message when RPC returns an error"
    ]
   },
+  "src/test/regressions/sonner-theme.test.tsx": {
+   "path": "src/test/regressions/sonner-theme.test.tsx",
+   "lines": 70,
+   "is_test": true,
+   "tests": [
+    "sonner Toaster acompanha o tema da aplicação (E053 / UI-005)",
+    "tema escuro escolhido com sistema em claro entrega theme ",
+    "tema claro escolhido com sistema em escuro entrega theme "
+   ]
+  },
   "src/test/regressions/survey-group-comparison.test.ts": {
    "path": "src/test/regressions/survey-group-comparison.test.ts",
    "lines": 63,
@@ -75181,6 +75267,19 @@
     "TrainingCard due_date — TZ=${tz}",
     "exibe ${c.expected} para due_date=${c.dueDate} sem shift",
     "nunca exibe o dia anterior (shift -1) nem o próximo (shift +1)"
+   ]
+  },
+  "src/test/regressions/training-fire-alerts-confirm.test.tsx": {
+   "path": "src/test/regressions/training-fire-alerts-confirm.test.tsx",
+   "lines": 67,
+   "is_test": true,
+   "tests": [
+    "E063 - confirmacao ao reprocessar notificacoes de prazo",
+    "nao chama onFire ao clicar no botao e explica o efeito no dialogo",
+    "chama onFire uma unica vez ao confirmar",
+    "cancelar nao chama onFire",
+    "nao promete ferramenta de teste no titulo do botao",
+    "quem nao e admin nao ve o botao"
    ]
   },
   "src/test/regressions/truncated-lists-notice.test.tsx": {
@@ -77283,10 +77382,61 @@
   }
  },
  "git": {
-  "sha": "8d3f164353cb05d7d7550de515a8bf18be65ceb3",
+  "sha": "316558230a38540b84502c576a1cdaf8692c9ee6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "3165582",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(ui): toasts seguem o tema escolhido (#126)",
+    "files": [
+     "package-lock.json",
+     "package.json",
+     "src/components/ui/sonner.tsx",
+     "src/test/regressions/sonner-theme.test.tsx"
+    ]
+   },
+   {
+    "sha": "3d5e5db",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(ui): traduz nomes das páginas nos breadcrumbs (#125)",
+    "files": [
+     "src/components/layout/AppHeader.tsx",
+     "src/test/regressions/breadcrumb-labels.test.tsx"
+    ]
+   },
+   {
+    "sha": "94bea64",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(auditoria): permite escolher a janela das execuções de jobs (#124)",
+    "files": [
+     "src/components/audit/CronRunsTab.tsx",
+     "src/test/regressions/cron-runs-window.test.tsx"
+    ]
+   },
+   {
+    "sha": "b5ea1c2",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(plano): marcar E049, E050, E060, E061, E062 e E063 como concluidas (#123)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
+   {
+    "sha": "4733e97",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(treinamentos): confirmar antes de reprocessar notificacoes de prazo (E063) (#122)",
+    "files": [
+     "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx",
+     "src/test/regressions/training-fire-alerts-confirm.test.tsx"
+    ]
+   },
    {
     "sha": "8d3f164",
     "date": "2026-12-31",
@@ -77607,65 +77757,6 @@
      "src/pages/RelatorioDesenvolvimento.tsx",
      "src/test/regressions/evaluation-load-errors.test.tsx"
     ]
-   },
-   {
-    "sha": "a2be15c",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(E017): corrigir papel inexistente nas regras do canal de opinioes (#97)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-     "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
-    ]
-   },
-   {
-    "sha": "3b0be5b",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(dashboard): avisar e permitir retry quando as consultas principais falham (E035/HK-007) (#101)",
-    "files": [
-     "src/hooks/useDashboard.ts",
-     "src/pages/Dashboard.tsx",
-     "src/test/regressions/dashboard-main-error.test.tsx",
-     "src/test/regressions/dashboard-radar-axes.test.tsx"
-    ]
-   },
-   {
-    "sha": "f0a5c92",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix: E034 - registro do Ponto exibe a meta diaria configurada (#100)",
-    "files": [
-     "src/components/ponto/HoursBankCard.tsx",
-     "src/pages/ponto/PunchCard.tsx",
-     "src/pages/ponto/TodayStatusCard.tsx",
-     "src/test/regressions/hardening-bypass-mocks.test.tsx"
-    ]
-   },
-   {
-    "sha": "455e097",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)",
-    "files": [
-     "src/pages/Ponto.tsx",
-     "src/pages/ponto/PontoTabsBar.tsx",
-     "src/pages/ponto/SettingsTab.tsx",
-     "src/test/regressions/ponto-geo-status-badge.test.tsx"
-    ]
-   },
-   {
-    "sha": "4d3c187",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)",
-    "files": [
-     "src/hooks/ponto/__tests__/usePonto.test.ts",
-     "src/hooks/ponto/usePonto.ts",
-     "src/pages/Ponto.tsx",
-     "src/pages/ponto/HistoryTab.tsx",
-     "src/pages/ponto/useGuardedPontoAction.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -77675,10 +77766,6 @@
    ],
    [
     "src/components/audit/RateLimitHitsTab.tsx",
-    2
-   ],
-   [
-    "src/pages/Dashboard.tsx",
     2
    ],
    [
@@ -77702,20 +77789,44 @@
     2
    ],
    [
-    "src/hooks/ponto/__tests__/usePonto.test.ts",
-    2
+    "package-lock.json",
+    1
    ],
    [
-    "src/hooks/ponto/usePonto.ts",
-    2
+    "package.json",
+    1
    ],
    [
-    "src/components/ponto/HoursBankCard.tsx",
-    2
+    "src/components/ui/sonner.tsx",
+    1
    ],
    [
-    "src/pages/Ponto.tsx",
-    2
+    "src/test/regressions/sonner-theme.test.tsx",
+    1
+   ],
+   [
+    "src/components/layout/AppHeader.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/breadcrumb-labels.test.tsx",
+    1
+   ],
+   [
+    "src/components/audit/CronRunsTab.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/cron-runs-window.test.tsx",
+    1
+   ],
+   [
+    "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/training-fire-alerts-confirm.test.tsx",
+    1
    ],
    [
     "src/components/audit/AnalyzeHotTablesCard.tsx",
@@ -77727,26 +77838,6 @@
    ],
    [
     "src/test/regressions/analyze-hot-tables-card.test.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/FeatureCard.tsx",
-    1
-   ],
-   [
-    "src/components/layout/KeyboardShortcutsDialog.tsx",
-    1
-   ],
-   [
-    "src/pages/NotFound.tsx",
-    1
-   ],
-   [
-    "eslint.config.js",
-    1
-   ],
-   [
-    "scripts/ci/eslint-baseline.json",
     1
    ]
   ]
