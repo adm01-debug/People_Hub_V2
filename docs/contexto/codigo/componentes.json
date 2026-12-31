@@ -516,7 +516,7 @@
     "RateLimitHitsTab"
    ],
    "export_default": null,
-   "linhas": 246,
+   "linhas": 249,
    "dominio": "components/audit",
    "hooks_locais": [
     "useAnnounce",
@@ -1329,7 +1329,7 @@
     "FeatureCardProps"
    ],
    "export_default": null,
-   "linhas": 144,
+   "linhas": 146,
    "dominio": "components/dashboard",
    "hooks_locais": [],
    "tabelas": [],
@@ -4083,7 +4083,7 @@
     "Dashboard"
    ],
    "export_default": null,
-   "linhas": 180,
+   "linhas": 179,
    "dominio": "pages",
    "hooks_locais": [
     "useDashboard",

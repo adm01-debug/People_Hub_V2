@@ -676,11 +676,11 @@
   {
    "arquivo": "src/test/regressions/analyze-hot-tables-card.test.tsx",
    "tipo": "unit",
-   "linhas": 102,
+   "linhas": 114,
    "testa": [
     "src/components/audit/AnalyzeHotTablesCard.tsx"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/test/regressions/announce-noop-without-provider.test.tsx",

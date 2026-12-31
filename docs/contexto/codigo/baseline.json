@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "421accd10aa5f638823c1b38452864a135a7b7ed",
+  "commit": "8d3f164353cb05d7d7550de515a8bf18be65ceb3",
   "branch": "main",
-  "data_commit": "2026-12-31T11:55:44-03:00",
+  "data_commit": "2026-12-31T12:57:37-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "8d3f164",
+    "data": "2026-12-31",
+    "assunto": "fix(audit): textos fixos de agendamento e limite de notificacao (E050) (#120)"
+   },
+   {
+    "sha": "7e18ea9",
+    "data": "2026-12-31",
+    "assunto": "fix(ui): corrige textos fixos de versao, treinamento e fixados (E049) (#119)"
+   },
    {
     "sha": "421accd",
     "data": "2026-12-31",
@@ -121,23 +131,13 @@
     "sha": "de2f14a",
     "data": "2026-12-31",
     "assunto": "fix: exibir erro real ao falhar carga de avaliacoes e relatorio de desenvolvimento (#102)"
-   },
-   {
-    "sha": "a2be15c",
-    "data": "2026-12-31",
-    "assunto": "feat(E017): corrigir papel inexistente nas regras do canal de opinioes (#97)"
-   },
-   {
-    "sha": "3b0be5b",
-    "data": "2026-12-31",
-    "assunto": "fix(dashboard): avisar e permitir retry quando as consultas principais falham (E035/HK-007) (#101)"
    }
   ],
-  "arquivos_mudados_7d": 370,
+  "arquivos_mudados_7d": 375,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 48
+    "mudancas": 49
    },
    {
     "pasta": "src/components/clima",
@@ -157,15 +157,15 @@
    },
    {
     "pasta": "src/components/layout",
+    "mudancas": 15
+   },
+   {
+    "pasta": "src/components/audit",
     "mudancas": 14
    },
    {
     "pasta": "src/components/ui",
     "mudancas": 14
-   },
-   {
-    "pasta": "src/components/audit",
-    "mudancas": 11
    },
    {
     "pasta": "src/hooks/ponto",
@@ -223,6 +223,10 @@
    },
    {
     "arquivo": "src/components/ponto/HoursBankCard.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/pages/Dashboard.tsx",
     "mudancas": 4
    },
    {
@@ -286,10 +290,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "src/pages/Dashboard.tsx",
-    "mudancas": 3
-   },
-   {
     "arquivo": "src/pages/Metas.tsx",
     "mudancas": 3
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 71
+    "commits": 73
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1034,
   "arquivos_codigo": 728,
-  "linhas_codigo": 106480,
+  "linhas_codigo": 106496,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35222
+   "linhas": 35227
   },
   "src/hooks": {
    "arquivos": 109,
@@ -396,7 +396,7 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13814
+   "linhas": 13813
   },
   "src/schemas": {
    "arquivos": 1,
@@ -404,7 +404,7 @@
   },
   "src/test": {
    "arquivos": 104,
-   "linhas": 12524
+   "linhas": 12536
   },
   "supabase/functions": {
    "arquivos": 18,

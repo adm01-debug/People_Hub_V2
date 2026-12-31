@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `421accd10aa5f638823c1b38452864a135a7b7ed` (2026-12-31T11:55:44-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8d3f164353cb05d7d7550de515a8bf18be65ceb3` (2026-12-31T12:57:37-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1034 |
 | arquivos_codigo | 728 |
-| linhas_codigo | 106480 |
+| linhas_codigo | 106496 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -203,7 +203,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6638 nós · 16870 arestas · 489 comunidades · grafo do commit `421accd1`
+- 6638 nós · 16870 arestas · 489 comunidades · grafo do commit `8d3f1643`
 - comunidades maiores: Communities (489 total, 159 thin omitted) (331), react (162), lucide-react (155), App.tsx (132), cn (114), CronJobsTab.tsx (109), snapshot.py (108), useAuth (106), vitest (102), ponto/PontoHistoryTable.tsx (92), gerar.mjs (81), generate.py (71)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -216,6 +216,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/components/clima/index.ts (5)
 - .github/workflows/contexto.yml (4)
 - src/components/ponto/HoursBankCard.tsx (4)
+- src/pages/Dashboard.tsx (4)
 - docs/agentes/banco.md (3)
 - docs/agentes/contexto-ia.md (3)
 - docs/agentes/github-ci.md (3)
@@ -223,7 +224,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/agentes/regras-dominio.md (3)
 - package-lock.json (3)
 - package.json (3)
-- scripts/ci/types-drift.unit.mjs (3)
 
 ## Workflows
 - `a11y.yml` — Accessibility Tests (pull_request, push)
@@ -263,6 +263,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `8d3f164` fix(audit): textos fixos de agendamento e limite de notificacao (E050) (#120)
+- 2026-12-31 `7e18ea9` fix(ui): corrige textos fixos de versao, treinamento e fixados (E049) (#119)
 - 2026-12-31 `421accd` fix(lint): seletor real de data em UTC e baseline regerado (E060) (#116)
 - 2026-12-31 `327ba6c` fix(auditoria): remove simulação de perfil inexistente e ativa botão Ver no histórico de EXPLAIN (#118)
 - 2026-12-31 `929b1af` chore(plano): marcar etapas E044-E048, E058 e E059 como concluidas (#117)
@@ -276,8 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `cf49f7b` fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)
 - 2026-12-31 `add4521` chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)
 - 2026-12-31 `45e9ec9` fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)
-- 2026-12-31 `cf35261` fix(erros): expor falha de carga na busca global, no ranking e no PDI (#105)
-- 2026-12-31 `32b18ae` fix(alertas): expor falha dos tipos e nao gravar payload cru no resumo (#104)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

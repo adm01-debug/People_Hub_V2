@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `421accd10a` · branch `main` · 2026-12-31 15:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8d3f164353` · branch `main` · 2026-12-31 16:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1503,6 +1503,7 @@ _nenhum item encontrado_
 |---|---|---|
 | `WEEK_MS` | `7` | `src/components/audit/AnalyzeHotTablesCard.tsx` |
 | `STALE_MS` | `8` | `src/components/audit/AnalyzeHotTablesCard.tsx` |
+| `NOTIFY_USER_RATE_LIMIT` | `20` | `src/components/audit/RateLimitHitsTab.tsx` |
 | `PAGE_SIZE` | `25` | `src/components/audit/SecurityAuditActorDialog.tsx` |
 | `TOTAL_WARN_MS` | `1` | `src/components/audit/SlowQueriesCard.tsx` |
 | `MEAN_WARN_MS` | `100` | `src/components/audit/SlowQueriesCard.tsx` |
@@ -1982,7 +1983,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (952 testes em 152 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (953 testes em 152 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2042,6 +2043,7 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useAuth.test.tsx` | 6 | useAuth · should initialize with loading state · carrega papeis e perfil com sucesso · erro ao ler papeis marca loadError e nao grava papeis vazios … |
 | `src/hooks/ponto/__tests__/usePonto.test.ts` | 6 | usePonto — erro ao registrar batida (HK-023) · emite aviso destrutivo e devolve falha quando o insert erra · devolve sucesso e atualiza a última batida quando o insert funciona · usePonto — erro ao carregar o histórico … |
 | `src/test/a11y/live-announcer.test.tsx` | 6 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
+| `src/test/regressions/analyze-hot-tables-card.test.tsx` | 6 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · falls back to the cron schedule expression when there is no previous run · shows stale warning when last run is older than 8 days … |
 | `src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx` | 6 | Dashboard PinnedShortcuts — fallback de DnD · ativar fallback manual exibe banner no Dashboard · 3 falhas consecutivas de drag ativam fallback automaticamente · menu MoreVertical é renderizado em cada card e abre opções de reordenação … |
 | `src/test/regressions/hardening-lote3-contracts.test.ts` | 6 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · notify-sensitive-action-bursts nao promove JWT comum a service_role … |
 | `src/test/regressions/high-contrast-bootstrap.test.tsx` | 6 | Bootstrap de alto contraste em entrada direta de rota · aplica .hc em <html> ao entrar diretamente em %s quando localStorage= · NÃO aplica .hc quando localStorage= · NÃO aplica .hc quando não há valor salvo e prefers-contrast é normal … |
@@ -2058,7 +2060,6 @@ _nenhum item encontrado_
 | `src/hooks/ponto/__tests__/usePonto-period.test.tsx` | 5 | usePonto — periodo integral do historico (E042/AP-020) · devolve as 360 marcacoes de 90 dias, sem teto de 200 · filtra por entry_at >= inicio da janela em vez de limitar linhas · pagina com range ate esgotar o periodo … |
 | `src/lib/__tests__/dates-db-bridge.test.ts` | 5 | dateFromDb/dateToDb — TZ=${tz} · dateFromDb( · round-trip preserva a string YYYY-MM-DD · dateToDb usa componentes locais — Date(2026, 3, 22) →  … |
 | `src/lib/evaluation/stateMachine.test.ts` | 5 | Evaluation State Machine · should transition from draft to sent on SEND event · should not allow SUBMIT_SELF from draft status · should allow FINALIZE only from manager_evaluation_done … |
-| `src/test/regressions/analyze-hot-tables-card.test.tsx` | 5 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · shows stale warning when last run is older than 8 days · shows  … |
 | `src/test/regressions/clima-pulse-tab.test.tsx` | 5 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx` | 5 | Dashboard PinnedShortcuts — navegação por teclado · Tab percorre link, alça de reordenar e demais controles do card · Enter no botão Desafixar remove o item do estado · Espaço no botão Desafixar remove o item do estado … |
 | `src/test/regressions/dashboard-pinned-order-sync.test.tsx` | 5 | Dashboard PinnedShortcuts — ordem espelha o singleton (Cmd+K) · renderiza na ordem do hook após pins sequenciais (mais recente primeiro) · reordenar via API do hook reflete imediatamente no widget · unpin no widget remove o card e preserva ordem dos restantes … |
@@ -2147,6 +2148,7 @@ _nenhum item encontrado_
 
 | Chamada | Arquivo |
 |---|---|
+| `notify_user` | `src/components/audit/RateLimitHitsTab.tsx` |
 | `invoke(` | `src/components/configuracoes/DataPrivacyTab.tsx` |
 | `invoke(` | `src/components/ponto/AiInsightsCard.tsx` |
 | `notify` | `src/components/trainings/EnrollmentProgressDialog.tsx` |
@@ -2239,6 +2241,7 @@ _nenhum item encontrado_
 | ficam isentos da regra de corte de data em UTC. | `eslint.config.js` |
 | 700 kB: o chunk de charts (Recharts) fica proximo do limite antigo de 500 kB | `vite.config.ts` |
 | * Este arquivo controla apenas estado local (seleção, sheets, busy) e wiring. | `src/components/audit/CleanupDiagnosticsView.tsx` |
+| * Limite por minuto aplicado pela função SQL `public.notify_user` (migration 20260420171630_...sql). */ | `src/components/audit/RateLimitHitsTab.tsx` |
 | * Estado + persistência: `./rate-limit-hits/useRateLimitFilters`. | `src/components/audit/RateLimitHitsTab.tsx` |
 | UI modular: `./rate-limit-hits/*`. | `src/components/audit/RateLimitHitsTab.tsx` |
 | * Estado + persistência dos filtros de "hits de rate limit". | `src/components/audit/rate-limit-hits/useRateLimitFilters.ts` |
