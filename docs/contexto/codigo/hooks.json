@@ -319,7 +319,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 9,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/ponto/AbsencesCard.tsx",
     "src/components/ponto/AiInsightsCard.tsx",
@@ -327,11 +327,10 @@
     "src/components/ponto/CompensationRulesCard.tsx",
     "src/components/ponto/HoursBankCard.tsx",
     "src/components/ponto/ManagerAbsencesQueue.tsx",
-    "src/components/ponto/MonthlyReportCard.tsx",
-    "src/components/ponto/SignedMirrorCard.tsx",
-    "src/hooks/ponto/useManagerAbsences.ts"
+    "src/hooks/ponto/useManagerAbsences.ts",
+    "src/lib/ponto/monthlyConsolidation.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/ponto/useHolidays.ts",

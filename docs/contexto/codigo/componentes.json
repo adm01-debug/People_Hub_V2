@@ -2685,7 +2685,7 @@
     "MonthlyReportCard"
    ],
    "export_default": null,
-   "linhas": 280,
+   "linhas": 200,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth",
@@ -2753,7 +2753,7 @@
     "SignedMirrorCard"
    ],
    "export_default": null,
-   "linhas": 280,
+   "linhas": 245,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth",

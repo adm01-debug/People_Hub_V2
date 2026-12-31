@@ -16,13 +16,13 @@
    "src/pages (10)"
   ],
   "servicos_logica": [
-   "src/lib (30)",
+   "src/lib (31)",
    "src/integrations (3)",
    "scripts/regras_negocio (2)"
   ],
   "testes": [
    "co-localizado (*.test) (114)",
-   "co-localizado (__tests__) (51)",
+   "co-localizado (__tests__) (54)",
    "outro (21)"
   ],
   "edge_functions": "supabase/functions",
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ponto): consolidacao mensal via parseLocalDate (E111)",
+   "chore: limpeza do tsconfig/tailwind (E105) com baselines dos ratchets regenerados (#156)",
    "refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)",
    "docs(app): adiciona modelo .env.example sem valores e cita no README (E107) (#153)",
-   "fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)",
-   "chore(ci): para de versionar relatorios gerados pelo CI (E103) (#151)",
-   "fix(ci): relatorio de rotas protegidas captura role (E104) (#150)"
+   "fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)"
   ]
  },
  "pr_template": null,
@@ -73,7 +73,7 @@
  ],
  "typescript": {
   "strict": false,
-  "noImplicitAny": false,
+  "noImplicitAny": null,
   "tsconfigs": [
    "tsconfig.app.json",
    "tsconfig.json",

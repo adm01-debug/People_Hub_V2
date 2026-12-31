@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `62dc062a22` · branch `main` · 2026-12-31 21:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ce4f1eb122` · branch `main` · 2026-12-31 21:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -941,8 +941,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `break_end` | compara | `src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
 | `type` | `break_start` | compara | `src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
 | `type` | `button` | escreve | `src/components/pinned/SyncStatusBadge.tsx` |
-| `type` | `check_in` | compara | `src/components/ponto/MonthlyReportCard.tsx`<br>`src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
-| `type` | `check_out` | compara | `src/components/ponto/MonthlyReportCard.tsx`<br>`src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
+| `type` | `check_in` | compara | `src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
+| `type` | `check_out` | compara | `src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/cltCompliance.ts`<br>`src/lib/ponto/history.ts`<br>`src/lib/ponto/workedMinutes.ts` |
 | `type` | `climate` | escreve | `src/hooks/useActionPlans.ts` |
 | `type` | `constructive` | compara | `src/components/feedback/FeedbackCard.tsx` |
 | `type` | `date` | compara | `src/components/clima/QuestionInput.tsx`<br>`src/components/clima/SurveyResponseDialog.tsx` |
@@ -1081,6 +1081,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SortKey | date \| total \| perimeter | `src/lib/ponto/history.ts` |
 | SortDir | asc \| desc | `src/lib/ponto/history.ts` |
 | PAGE_SIZE_OPTIONS | 30, 50, 100 | `src/lib/ponto/history.ts` |
+| MONTHLY_CSV_HEADER | "Data", "Dia da semana", "Entrada", "Sa\u00edda", "Marca\u00e7\u00f5es", "Minutos trabalhados", "Horas trabalhadas", "Meta (min)", "Saldo (min)", "Feriado", "Aus\u00eancia", "Observa\u00e7\u00e3o", | `src/lib/ponto/monthlyConsolidation.ts` |
+| MONTHLY_PDF_HEADER | "Data", "Dia", "Marca\u00e7\u00f5es", "Trabalhado", "Meta", "Saldo", "Observa\u00e7\u00e3o", | `src/lib/ponto/monthlyConsolidation.ts` |
 | PerimeterStatus | inside \| outside \| unknown | `src/lib/ponto/perimeter.ts` |
 | NotificacoesDateRange | 7d \| 30d \| 90d \| custom \| all | `src/pages/notificacoes/filters.ts` |
 | Category | all \| feedback \| oneonone \| evaluation \| other | `src/pages/notificacoes/types.ts` |
@@ -1949,7 +1951,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1009 testes em 165 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1026 testes em 166 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1957,6 +1959,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/reportQuery.test.ts` | 23 | resolveViewName · aceita view com prefixo v_ · remove o schema qualificado · rejeita tabelas operacionais … |
 | `src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx` | 19 | Notificacoes — detecção de De > Até no intervalo personalizado · sanitizeCustomRange (unitário) · detecta De > Até em datas próximas e zera ambos · detecta De > Até com diferença grande (virada de ano) … |
 | `src/lib/__tests__/auditDiff.test.ts` | 17 | diffAuditPayload · returns empty list when both null · returns empty list when objects are deeply equal · detects a single changed field … |
+| `src/lib/ponto/__tests__/monthlyConsolidation.test.ts` | 17 | consolidateMonth · calcula trabalhado, meta e saldo de um dia util completo · dia futuro nao calcula trabalhado e mantem a meta · hoje em aberto usa now como referencia … |
 | `src/lib/okr.test.ts` | 16 | computeKRProgress · should calculate correct progress for positive growth · should handle start value > 0 · should cap progress at 100 … |
 | `src/components/layout/global-search/__tests__/buildPinnableMap.test.ts` | 15 | normalizeValue · lowercases input · trims surrounding whitespace · collapses internal whitespace … |
 | `src/lib/__tests__/rpc.test.ts` | 14 | asArray · retorna o próprio array quando o payload é válido · retorna [] para payload malformado: %s · preserva a referência do array original (sem cópia desnecessária) … |

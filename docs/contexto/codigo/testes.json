@@ -4,11 +4,11 @@
  "frameworks": [
   "vitest"
  ],
- "total": 186,
+ "total": 189,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 183
+  "unit": 186
  },
  "onde_ficam": [
   {
@@ -17,7 +17,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 51
+   "arquivos": 54
   },
   {
    "padrao": "outro",
@@ -552,6 +552,26 @@
    "casos": 3
   },
   {
+   "arquivo": "src/lib/ponto/__tests__/fixtures/legacyMonthlyRows.ts",
+   "tipo": "unit",
+   "linhas": 157,
+   "testa": [
+    "src/hooks/ponto/useAbsences.ts",
+    "src/lib/ponto/workedMinutes.ts"
+   ],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/hooks/ponto/useAbsences.ts",
+    "src/lib/ponto/workedMinutes.ts"
+   ],
+   "casos": 0
+  },
+  {
    "arquivo": "src/lib/ponto/__tests__/hoursBank.test.ts",
    "tipo": "unit",
    "linhas": 105,
@@ -568,6 +588,15 @@
     "src/lib/ponto/mirrorCanonical.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+   "tipo": "unit",
+   "linhas": 336,
+   "testa": [
+    "src/lib/ponto/monthlyConsolidation.ts"
+   ],
+   "casos": 14
   },
   {
    "arquivo": "src/lib/ponto/__tests__/perimeter.test.ts",
@@ -1917,6 +1946,7 @@
   "src/hooks/oneonone.types.ts": 1,
   "src/hooks/pdi.types.ts": 1,
   "src/hooks/pinned/serverSync.ts": 2,
+  "src/hooks/ponto/useAbsences.ts": 2,
   "src/hooks/ponto/useHolidays.ts": 1,
   "src/hooks/ponto/usePerimeterConfig.ts": 1,
   "src/hooks/ponto/usePonto.ts": 5,
@@ -1973,10 +2003,11 @@
   "src/lib/ponto/history.ts": 1,
   "src/lib/ponto/hoursBank.ts": 2,
   "src/lib/ponto/mirrorCanonical.ts": 1,
+  "src/lib/ponto/monthlyConsolidation.ts": 1,
   "src/lib/ponto/perimeter.ts": 1,
   "src/lib/ponto/pontoGuard.ts": 1,
   "src/lib/ponto/teamAttendance.ts": 1,
-  "src/lib/ponto/workedMinutes.ts": 1,
+  "src/lib/ponto/workedMinutes.ts": 3,
   "src/lib/realtime.ts": 5,
   "src/lib/reportQuery.ts": 1,
   "src/lib/resilience.ts": 1,
@@ -2039,7 +2070,6 @@
    "src/components/layout/index.ts",
    "src/components/layout/keyboard-shortcuts-context.ts",
    "src/components/ui/form.tsx",
-   "src/hooks/ponto/useAbsences.ts",
    "src/hooks/ponto/useManagerAbsences.ts",
    "src/hooks/ponto/useTeamAttendance.ts",
    "src/hooks/ponto/useTimeAdjustments.ts",

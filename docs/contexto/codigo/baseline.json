@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "62dc062a2296a98c540b95c33523c7226ceaaad7",
+  "commit": "ce4f1eb122fb26a7c402a510214bdd5d4bed18fc",
   "branch": "main",
-  "data_commit": "2026-12-31T18:21:55-03:00",
+  "data_commit": "2026-12-31T18:52:33-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "ce4f1eb",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): consolidacao mensal via parseLocalDate (E111)"
+   },
+   {
+    "sha": "6c76377",
+    "data": "2026-12-31",
+    "assunto": "chore: limpeza do tsconfig/tailwind (E105) com baselines dos ratchets regenerados (#156)"
+   },
    {
     "sha": "62dc062",
     "data": "2026-12-31",
@@ -121,19 +131,9 @@
     "sha": "05c17c5",
     "data": "2026-12-31",
     "assunto": "chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)"
-   },
-   {
-    "sha": "2886062",
-    "data": "2026-12-31",
-    "assunto": "fix(public-api): retorna 500 generico quando a consulta falha (#130)"
-   },
-   {
-    "sha": "0c4bb72",
-    "data": "2026-12-31",
-    "assunto": "feat(configuracoes): desabilita preferencias de notificacao sem gravacao (E056) (#129)"
    }
   ],
-  "arquivos_mudados_7d": 428,
+  "arquivos_mudados_7d": 434,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/ponto",
-    "mudancas": 33
+    "mudancas": 35
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
@@ -176,6 +176,10 @@
     "mudancas": 10
    },
    {
+    "pasta": "src/lib/ponto",
+    "mudancas": 10
+   },
+   {
     "pasta": "src/components/configuracoes",
     "mudancas": 9
    },
@@ -190,10 +194,6 @@
    {
     "pasta": "src/pages/Clima.tsx",
     "mudancas": 7
-   },
-   {
-    "pasta": "src/lib/ponto",
-    "mudancas": 6
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -206,12 +206,12 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/pages/Clima.tsx",
+    "arquivo": "docs/agentes/mapa-repo.md",
     "mudancas": 7
    },
    {
-    "arquivo": "docs/agentes/mapa-repo.md",
-    "mudancas": 6
+    "arquivo": "src/pages/Clima.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "AGENTS.md",
@@ -227,6 +227,10 @@
    },
    {
     "arquivo": "src/components/clima/index.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "tailwind.config.ts",
     "mudancas": 5
    },
    {
@@ -262,10 +266,6 @@
     "mudancas": 4
    },
    {
-    "arquivo": "tailwind.config.ts",
-    "mudancas": 4
-   },
-   {
     "arquivo": "docs/agentes/banco.md",
     "mudancas": 3
    },
@@ -282,6 +282,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "scripts/ci/eslint-baseline.json",
+    "mudancas": 3
+   },
+   {
     "arquivo": "scripts/ci/types-drift.unit.mjs",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/components/clima/ClimaMetricCard.tsx",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/components/clima/PillarsTab.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 106
+    "commits": 108
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1041,
-  "arquivos_codigo": 740,
-  "linhas_codigo": 107581,
+  "arquivos_total": 1045,
+  "arquivos_codigo": 744,
+  "linhas_codigo": 108355,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 186,
+  "testes": 189,
   "workflows": 6,
   "scripts": 14,
   "docs_md": 80
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 287,
-   "linhas": 35250
+   "linhas": 35135
   },
   "src/hooks": {
    "arquivos": 110,
@@ -387,8 +387,8 @@
    "linhas": 8219
   },
   "src/lib": {
-   "arquivos": 54,
-   "linhas": 5763
+   "arquivos": 58,
+   "linhas": 6652
   },
   "src/main.tsx": {
    "arquivos": 1,

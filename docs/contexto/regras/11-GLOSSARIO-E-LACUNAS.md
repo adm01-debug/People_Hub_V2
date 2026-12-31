@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `62dc062a22` · branch `main` · 2026-12-31 21:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ce4f1eb122` · branch `main` · 2026-12-31 21:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -238,6 +238,8 @@
 | `SortKey` (TS) | date \| total \| perimeter |  | `src/lib/ponto/history.ts` |
 | `SortDir` (TS) | asc \| desc |  | `src/lib/ponto/history.ts` |
 | `PAGE_SIZE_OPTIONS` (TS) | 30, 50, 100 |  | `src/lib/ponto/history.ts` |
+| `MONTHLY_CSV_HEADER` (TS) | "Data", "Dia da semana", "Entrada", "Sa\u00edda", "Marca\u00e7\u00f5es", "Minutos trabalhados", "Horas trabalhadas", "Meta (min)", "Saldo (min)", "Feriado", "Aus\u00eancia", "Observa\u00e7\u00e3o", |  | `src/lib/ponto/monthlyConsolidation.ts` |
+| `MONTHLY_PDF_HEADER` (TS) | "Data", "Dia", "Marca\u00e7\u00f5es", "Trabalhado", "Meta", "Saldo", "Observa\u00e7\u00e3o", |  | `src/lib/ponto/monthlyConsolidation.ts` |
 | `PerimeterStatus` (TS) | inside \| outside \| unknown |  | `src/lib/ponto/perimeter.ts` |
 | `NotificacoesDateRange` (TS) | 7d \| 30d \| 90d \| custom \| all |  | `src/pages/notificacoes/filters.ts` |
 | `Category` (TS) | all \| feedback \| oneonone \| evaluation \| other |  | `src/pages/notificacoes/types.ts` |

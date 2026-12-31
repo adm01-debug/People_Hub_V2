@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 36,
+ "total": 37,
  "por_camada": {
   "integrations": 3,
-  "lib": 30,
+  "lib": 31,
   "python": 3
  },
  "arquivos": [
@@ -487,7 +487,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 52,
+   "usado_por": 53,
    "usado_por_modulos": [
     "components/audit",
     "components/clima",
@@ -815,6 +815,43 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/ponto/monthlyConsolidation.ts",
+   "camada": "lib",
+   "exports": [
+    "AttendanceLine",
+    "AttendanceLines",
+    "ConsolidationAbsence",
+    "ConsolidationEntry",
+    "ConsolidationHoliday",
+    "MONTHLY_CSV_HEADER",
+    "MONTHLY_FOOTER_LABELS",
+    "MONTHLY_PDF_HEADER",
+    "MonthlyConsolidationDay",
+    "MonthlyConsolidationInput",
+    "MonthlyConsolidationResult",
+    "buildAttendanceLines",
+    "consolidateMonth",
+    "csvRowFromLine",
+    "pdfRowFromLine"
+   ],
+   "export_default": null,
+   "linhas": 299,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/ponto"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/ponto/perimeter.ts",
    "camada": "lib",
    "exports": [
@@ -911,13 +948,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 8,
+   "usado_por": 7,
    "usado_por_modulos": [
     "components/ponto",
     "lib/ponto",
     "pages"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {

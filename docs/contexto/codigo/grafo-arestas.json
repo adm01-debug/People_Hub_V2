@@ -1513,13 +1513,12 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/native-select.tsx",
-   "src/hooks/ponto/useAbsences.ts",
    "src/hooks/ponto/useShiftConfig.ts",
    "src/hooks/use-toast.ts",
    "src/hooks/useAuth.tsx",
    "src/integrations/supabase/client.ts",
    "src/lib/csv.ts",
-   "src/lib/ponto/workedMinutes.ts"
+   "src/lib/ponto/monthlyConsolidation.ts"
   ],
   "src/components/ponto/NewAdjustmentDialog.tsx": [
    "src/components/ui/button.tsx",
@@ -1561,13 +1560,12 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/native-select.tsx",
-   "src/hooks/ponto/useAbsences.ts",
    "src/hooks/ponto/useShiftConfig.ts",
    "src/hooks/use-toast.ts",
    "src/hooks/useAuth.tsx",
    "src/integrations/supabase/client.ts",
    "src/lib/ponto/mirrorCanonical.ts",
-   "src/lib/ponto/workedMinutes.ts"
+   "src/lib/ponto/monthlyConsolidation.ts"
   ],
   "src/components/ponto/TeamAttendanceHeatmap.tsx": [
    "src/components/ui/card.tsx",
@@ -2363,6 +2361,11 @@
    "src/lib/dates.ts"
   ],
   "src/lib/ponto/hoursBank.ts": [
+   "src/lib/ponto/workedMinutes.ts"
+  ],
+  "src/lib/ponto/monthlyConsolidation.ts": [
+   "src/hooks/ponto/useAbsences.ts",
+   "src/lib/dates.ts",
    "src/lib/ponto/workedMinutes.ts"
   ],
   "src/lib/ponto/pontoGuard.ts": [

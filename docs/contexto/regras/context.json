@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "62dc062a2296a98c540b95c33523c7226ceaaad7",
+  "sha": "ce4f1eb122fb26a7c402a510214bdd5d4bed18fc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 21:54 UTC",
-  "files_total": 1060,
-  "code_files": 922,
-  "code_lines": 120783
+  "generated_at": "2026-12-31 21:56 UTC",
+  "files_total": 1064,
+  "code_files": 926,
+  "code_lines": 121557
  },
  "version": "1.3.2",
- "facts_hash": "f85d1e3ed8ee5dd7",
+ "facts_hash": "22df4b01a1b38993",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -166,7 +166,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 449,
-   ".ts": 264,
+   ".ts": 268,
    ".sql": 181,
    ".mjs": 21,
    ".py": 5,
@@ -23697,7 +23697,7 @@
      "notify_user",
      "resend_compensation_alert"
     ],
-    "deps_count": 128
+    "deps_count": 129
    },
    {
     "path": "/realtime-status, /status",
@@ -25955,7 +25955,7 @@
   {
    "module": "src/components",
    "files": 287,
-   "lines": 35250,
+   "lines": 35135,
    "tables": [
     "absences",
     "avatars",
@@ -26385,8 +26385,8 @@
   },
   {
    "module": "src/lib",
-   "files": 54,
-   "lines": 5763,
+   "files": 58,
+   "lines": 6652,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -26415,10 +26415,13 @@
     "history.ts: DAILY_GOAL_HOURS, GOAL_TOLERANCE_HOURS, PAGE_SIZE_OPTIONS, PageSize, DateRange, DATE_RANGE_LABELS",
     "hoursBank.ts: HoursBankDay, HoursBankSummary, computeHoursBank, pontoAiInsightsKey",
     "mirrorCanonical.ts: MirrorCanonicalEntry, MirrorCanonicalInput, buildMirrorCanonical, sha256Hex, hashMirrorCanonical",
+    "monthlyConsolidation.ts: ConsolidationEntry, ConsolidationAbsence, ConsolidationHoliday, MonthlyConsolidationInput, MonthlyConsolidationDay, MonthlyConsolidationResult",
     "perimeter.ts: haversineMeters, PerimeterStatus, evaluatePerimeter",
     "pontoGuard.ts: PontoGuardResult, evaluatePontoGuard",
     "teamAttendance.ts: TeamAttendanceProfileInput, TeamAttendanceEntryInput, TeamAttendanceDay, TeamAttendanceRow, TeamAttendanceData, buildDayList",
-    "workedMinutes.ts: WorkedMinutesEntry, todaysWorkedMinutes"
+    "workedMinutes.ts: WorkedMinutesEntry, todaysWorkedMinutes",
+    "legacyMonthlyRows.ts: LegacyInput, legacyMonthlyRows, legacyMonthlyTotals",
+    "legacyPdfRows.ts: LegacyInput, legacyPdfRows"
    ],
    "docs": [
     "animations.ts: Framer Motion shared animations for page transitions",
@@ -26480,6 +26483,7 @@
     "src/lib/ponto/history.ts",
     "src/lib/ponto/hoursBank.ts",
     "src/lib/ponto/mirrorCanonical.ts",
+    "src/lib/ponto/monthlyConsolidation.ts",
     "src/lib/ponto/perimeter.ts",
     "src/lib/ponto/pontoGuard.ts",
     "src/lib/ponto/teamAttendance.ts",
@@ -26490,10 +26494,13 @@
     "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
     "src/lib/ponto/__tests__/hoursBank.test.ts",
     "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+    "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
     "src/lib/ponto/__tests__/perimeter.test.ts",
     "src/lib/ponto/__tests__/pontoGuard.test.ts",
     "src/lib/ponto/__tests__/teamAttendance.test.ts",
-    "src/lib/ponto/__tests__/workedMinutes.test.ts"
+    "src/lib/ponto/__tests__/workedMinutes.test.ts",
+    "src/lib/ponto/__tests__/fixtures/legacyMonthlyRows.ts",
+    "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts"
    ]
   },
   {
@@ -29934,6 +29941,16 @@
     "file": "src/lib/ponto/history.ts",
     "name": "PAGE_SIZE_OPTIONS",
     "values": "30, 50, 100"
+   },
+   {
+    "file": "src/lib/ponto/monthlyConsolidation.ts",
+    "name": "MONTHLY_CSV_HEADER",
+    "values": "\"Data\", \"Dia da semana\", \"Entrada\", \"Sa\\u00edda\", \"Marca\\u00e7\\u00f5es\", \"Minutos trabalhados\", \"Horas trabalhadas\", \"Meta (min)\", \"Saldo (min)\", \"Feriado\", \"Aus\\u00eancia\", \"Observa\\u00e7\\u00e3o\","
+   },
+   {
+    "file": "src/lib/ponto/monthlyConsolidation.ts",
+    "name": "MONTHLY_PDF_HEADER",
+    "values": "\"Data\", \"Dia\", \"Marca\\u00e7\\u00f5es\", \"Trabalhado\", \"Meta\", \"Saldo\", \"Observa\\u00e7\\u00e3o\","
    },
    {
     "file": "src/lib/ponto/perimeter.ts",
@@ -38183,18 +38200,6 @@
    },
    {
     "file": "src/components/ponto/MonthlyReportCard.tsx",
-    "field": "type",
-    "value": "check_in",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/ponto/MonthlyReportCard.tsx",
-    "field": "type",
-    "value": "check_out",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/ponto/MonthlyReportCard.tsx",
     "field": "status",
     "value": "aprovada",
     "kind": "filtra"
@@ -42350,6 +42355,74 @@
    {
     "file": "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
     "name": "mês de dezembro gera período 2026-12 e lista vazia é estável"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "consolidateMonth"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "calcula trabalhado, meta e saldo de um dia util completo"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "dia futuro nao calcula trabalhado e mantem a meta"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "hoje em aberto usa now como referencia"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "fim de semana zera a meta e marca isWeekend"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "feriado nao util zera a meta e feriado util nao zera"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "ausencia aprovada zera a meta do periodo"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "dezembro usa 31 dias e aceita mes 0-indexado"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "buildAttendanceLines e formatadores"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "linha CSV tem 12 colunas com entrada, saida e observacao"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "observacao concatena fim de semana, feriado e ausencia"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "PDF usa 7 colunas, data dd/mm e em dash quando sem marcacoes"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "cabecalhos preservam as 12 e 7 colunas oficiais"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "regressao contra o codigo legado (main pre-E111)"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "CSV identico ao legado: ${nome}"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "PDF identico ao legado: ${nome}"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    "name": "totais batem com os do legado"
    },
    {
     "file": "src/lib/ponto/__tests__/perimeter.test.ts",
@@ -52125,20 +52198,6 @@
      "ferias": [
       "escreve:src/components/ponto/AbsencesCard.tsx"
      ],
-     "check_in": [
-      "compara:src/components/ponto/MonthlyReportCard.tsx",
-      "compara:src/hooks/ponto/usePonto.ts",
-      "compara:src/lib/ponto/cltCompliance.ts",
-      "compara:src/lib/ponto/history.ts",
-      "compara:src/lib/ponto/workedMinutes.ts"
-     ],
-     "check_out": [
-      "compara:src/components/ponto/MonthlyReportCard.tsx",
-      "compara:src/hooks/ponto/usePonto.ts",
-      "compara:src/lib/ponto/cltCompliance.ts",
-      "compara:src/lib/ponto/history.ts",
-      "compara:src/lib/ponto/workedMinutes.ts"
-     ],
      "REMOVE_TOAST": [
       "compara:src/hooks/use-toast.ts",
       "escreve:src/hooks/use-toast.ts"
@@ -52158,6 +52217,12 @@
      "climate": [
       "escreve:src/hooks/useActionPlans.ts"
      ],
+     "check_in": [
+      "compara:src/hooks/ponto/usePonto.ts",
+      "compara:src/lib/ponto/cltCompliance.ts",
+      "compara:src/lib/ponto/history.ts",
+      "compara:src/lib/ponto/workedMinutes.ts"
+     ],
      "break_end": [
       "compara:src/hooks/ponto/usePonto.ts",
       "compara:src/lib/ponto/cltCompliance.ts",
@@ -52165,6 +52230,12 @@
       "compara:src/lib/ponto/workedMinutes.ts"
      ],
      "break_start": [
+      "compara:src/hooks/ponto/usePonto.ts",
+      "compara:src/lib/ponto/cltCompliance.ts",
+      "compara:src/lib/ponto/history.ts",
+      "compara:src/lib/ponto/workedMinutes.ts"
+     ],
+     "check_out": [
       "compara:src/hooks/ponto/usePonto.ts",
       "compara:src/lib/ponto/cltCompliance.ts",
       "compara:src/lib/ponto/history.ts",
@@ -64401,7 +64472,7 @@
   },
   "src/components/ponto/MonthlyReportCard.tsx": {
    "path": "src/components/ponto/MonthlyReportCard.tsx",
-   "lines": 280,
+   "lines": 200,
    "exports": [
     "function MonthlyReportCard"
    ],
@@ -64442,16 +64513,6 @@
     "Falha ao gerar relatório"
    ],
    "status_values": [
-    {
-     "field": "type",
-     "value": "check_in",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "check_out",
-     "kind": "compara"
-    },
     {
      "field": "status",
      "value": "aprovada",
@@ -64547,7 +64608,7 @@
   },
   "src/components/ponto/SignedMirrorCard.tsx": {
    "path": "src/components/ponto/SignedMirrorCard.tsx",
-   "lines": 280,
+   "lines": 245,
    "exports": [
     "function SignedMirrorCard"
    ],
@@ -71322,6 +71383,37 @@
    ],
    "doc": "Conteúdo canônico assinado do Espelho de Ponto (PDF). Fonte ÚNICA da montagem e do hash SHA-256 — usada tanto na emissão (SignedMirrorCard) quanto na verificação (MirrorVerifierCard). O formato (ordem de chaves, nomes de campo e período YYYY-MM) é compatível com os PDFs já emitidos: qualquer mudança …"
   },
+  "src/lib/ponto/monthlyConsolidation.ts": {
+   "path": "src/lib/ponto/monthlyConsolidation.ts",
+   "lines": 299,
+   "exports": [
+    "interface ConsolidationEntry",
+    "interface ConsolidationAbsence",
+    "interface ConsolidationHoliday",
+    "interface MonthlyConsolidationInput",
+    "interface MonthlyConsolidationDay",
+    "interface MonthlyConsolidationResult",
+    "function consolidateMonth",
+    "interface AttendanceLine",
+    "interface AttendanceLines",
+    "const MONTHLY_CSV_HEADER",
+    "const MONTHLY_PDF_HEADER",
+    "const MONTHLY_FOOTER_LABELS",
+    "function csvRowFromLine",
+    "function pdfRowFromLine",
+    "function buildAttendanceLines"
+   ],
+   "enums": [
+    {
+     "name": "MONTHLY_CSV_HEADER",
+     "values": "\"Data\", \"Dia da semana\", \"Entrada\", \"Sa\\u00edda\", \"Marca\\u00e7\\u00f5es\", \"Minutos trabalhados\", \"Horas trabalhadas\", \"Meta (min)\", \"Saldo (min)\", \"Feriado\", \"Aus\\u00eancia\", \"Observa\\u00e7\\u00e3o\","
+    },
+    {
+     "name": "MONTHLY_PDF_HEADER",
+     "values": "\"Data\", \"Dia\", \"Marca\\u00e7\\u00f5es\", \"Trabalhado\", \"Meta\", \"Saldo\", \"Observa\\u00e7\\u00e3o\","
+    }
+   ]
+  },
   "src/lib/ponto/perimeter.ts": {
    "path": "src/lib/ponto/perimeter.ts",
    "lines": 54,
@@ -71513,6 +71605,30 @@
     "mês de dezembro gera período 2026-12 e lista vazia é estável"
    ]
   },
+  "src/lib/ponto/__tests__/monthlyConsolidation.test.ts": {
+   "path": "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+   "lines": 336,
+   "is_test": true,
+   "tests": [
+    "consolidateMonth",
+    "calcula trabalhado, meta e saldo de um dia util completo",
+    "dia futuro nao calcula trabalhado e mantem a meta",
+    "hoje em aberto usa now como referencia",
+    "fim de semana zera a meta e marca isWeekend",
+    "feriado nao util zera a meta e feriado util nao zera",
+    "ausencia aprovada zera a meta do periodo",
+    "dezembro usa 31 dias e aceita mes 0-indexado",
+    "buildAttendanceLines e formatadores",
+    "linha CSV tem 12 colunas com entrada, saida e observacao",
+    "observacao concatena fim de semana, feriado e ausencia",
+    "PDF usa 7 colunas, data dd/mm e em dash quando sem marcacoes",
+    "cabecalhos preservam as 12 e 7 colunas oficiais",
+    "regressao contra o codigo legado (main pre-E111)",
+    "CSV identico ao legado: ${nome}",
+    "PDF identico ao legado: ${nome}",
+    "totais batem com os do legado"
+   ]
+  },
   "src/lib/ponto/__tests__/perimeter.test.ts": {
    "path": "src/lib/ponto/__tests__/perimeter.test.ts",
    "lines": 91,
@@ -71590,6 +71706,27 @@
     "intervalo aberto (usuário em pausa) não soma até agora",
     "nunca retorna valor negativo"
    ]
+  },
+  "src/lib/ponto/__tests__/fixtures/legacyMonthlyRows.ts": {
+   "path": "src/lib/ponto/__tests__/fixtures/legacyMonthlyRows.ts",
+   "lines": 157,
+   "is_test": true,
+   "exports": [
+    "interface LegacyInput",
+    "function legacyMonthlyRows",
+    "function legacyMonthlyTotals"
+   ],
+   "doc": "Extrato literal do calculo legado (main pre-E111) de MonthlyReportCard.handleExport. Usado como oraculo de regressao: a consolidacao nova precisa produzir linhas identicas a este codigo para os mesmos dados."
+  },
+  "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts": {
+   "path": "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts",
+   "lines": 97,
+   "is_test": true,
+   "exports": [
+    "interface LegacyInput",
+    "function legacyPdfRows"
+   ],
+   "doc": "Extrato literal do calculo legado (main pre-E111) de SignedMirrorCard.handleGenerate (PDF). Usado como oraculo de regressao: a consolidacao nova precisa produzir linhas identicas a este codigo para os mesmos dados."
   },
   "src/pages/AdminFeatureFlags.tsx": {
    "path": "src/pages/AdminFeatureFlags.tsx",
@@ -77607,10 +77744,37 @@
   }
  },
  "git": {
-  "sha": "62dc062a2296a98c540b95c33523c7226ceaaad7",
+  "sha": "ce4f1eb122fb26a7c402a510214bdd5d4bed18fc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "ce4f1eb",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(ponto): consolidacao mensal via parseLocalDate (E111)",
+    "files": [
+     "src/components/ponto/MonthlyReportCard.tsx",
+     "src/components/ponto/SignedMirrorCard.tsx",
+     "src/lib/ponto/__tests__/fixtures/legacyMonthlyRows.ts",
+     "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts",
+     "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+     "src/lib/ponto/monthlyConsolidation.ts"
+    ]
+   },
+   {
+    "sha": "6c76377",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore: limpeza do tsconfig/tailwind (E105) com baselines dos ratchets regenerados (#156)",
+    "files": [
+     "docs/agentes/mapa-repo.md",
+     "scripts/ci/eslint-baseline.json",
+     "scripts/ci/typecheck-baseline.json",
+     "tailwind.config.ts",
+     "tsconfig.json"
+    ]
+   },
    {
     "sha": "62dc062",
     "date": "2026-12-31",
@@ -77909,38 +78073,24 @@
      "src/pages/ReportRunner.tsx",
      "src/test/regressions/pages-with-app-layout.test.tsx"
     ]
-   },
-   {
-    "sha": "3165582",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(ui): toasts seguem o tema escolhido (#126)",
-    "files": [
-     "package-lock.json",
-     "package.json",
-     "src/components/ui/sonner.tsx",
-     "src/test/regressions/sonner-theme.test.tsx"
-    ]
-   },
-   {
-    "sha": "3d5e5db",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(ui): traduz nomes das páginas nos breadcrumbs (#125)",
-    "files": [
-     "src/components/layout/AppHeader.tsx",
-     "src/test/regressions/breadcrumb-labels.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/agentes/mapa-repo.md",
-    3
+    4
    ],
    [
     "src/test/regressions/hardening-lote3-contracts.test.ts",
     3
+   ],
+   [
+    "src/components/ponto/SignedMirrorCard.tsx",
+    2
+   ],
+   [
+    "tailwind.config.ts",
+    2
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
@@ -77951,27 +78101,43 @@
     2
    ],
    [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
-    2
-   ],
-   [
-    "src/components/layout/AppHeader.tsx",
-    2
-   ],
-   [
     "src/lib/ponto/hoursBank.ts",
     2
    ],
    [
-    "src/components/ponto/MirrorVerifierCard.tsx",
+    "src/components/ponto/MonthlyReportCard.tsx",
     1
    ],
    [
-    "src/components/ponto/SignedMirrorCard.tsx",
+    "src/lib/ponto/__tests__/fixtures/legacyMonthlyRows.ts",
+    1
+   ],
+   [
+    "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts",
+    1
+   ],
+   [
+    "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
+    1
+   ],
+   [
+    "src/lib/ponto/monthlyConsolidation.ts",
+    1
+   ],
+   [
+    "scripts/ci/eslint-baseline.json",
+    1
+   ],
+   [
+    "scripts/ci/typecheck-baseline.json",
+    1
+   ],
+   [
+    "tsconfig.json",
+    1
+   ],
+   [
+    "src/components/ponto/MirrorVerifierCard.tsx",
     1
    ],
    [
@@ -77988,30 +78154,6 @@
    ],
    [
     "README.md",
-    1
-   ],
-   [
-    "src/lib/__tests__/env.test.ts",
-    1
-   ],
-   [
-    "src/lib/env.ts",
-    1
-   ],
-   [
-    "src/main.tsx",
-    1
-   ],
-   [
-    ".gitignore",
-    1
-   ],
-   [
-    "docs/agentes/regras-dominio.md",
-    1
-   ],
-   [
-    "reports/protected-routes-report.json",
     1
    ]
   ]
