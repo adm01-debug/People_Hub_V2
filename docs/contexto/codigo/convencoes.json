@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(E017): corrigir papel inexistente nas regras do canal de opinioes (#97)",
    "fix(dashboard): avisar e permitir retry quando as consultas principais falham (E035/HK-007) (#101)",
    "fix: E034 - registro do Ponto exibe a meta diaria configurada (#100)",
    "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)",
-   "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)",
-   "fix(ponto): erro ao carregar a configuracao do ponto nao vira configuracao ausente (E026) (#96)"
+   "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)"
   ]
  },
  "pr_template": null,

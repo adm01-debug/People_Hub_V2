@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3b0be5b2b2aaffc3fe35e52575ff664f8c807e16` (2026-12-31T06:31:29-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a2be15cf1551c026e4c1c82e4ed9d619b23f5128` (2026-12-31T06:31:56-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (680), SQL (174), Markdown (78), JavaScript (23), JSON (15), YAML (8), Python (5), Shell (4)
+- linguagens: TypeScript (680), SQL (175), Markdown (78), JavaScript (23), JSON (15), YAML (8), Python (5), Shell (4)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1000 |
+| arquivos_total | 1001 |
 | arquivos_codigo | 707 |
 | linhas_codigo | 103751 |
 | rotas | 35 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 109 |
 | edge_functions | 14 |
 | tabelas | 130 |
-| migrations | 174 |
+| migrations | 175 |
 | cron_jobs | 6 |
 | testes | 157 |
 | workflows | 6 |
@@ -198,8 +198,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6011 nós · 15959 arestas · 456 comunidades · grafo do commit `3b0be5b2`
-- comunidades maiores: lucide-react (125), vitest (118), PinnedShortcuts.tsx (117), cn (109), snapshot.py (108), AiInsightsCard.tsx (104), ponto/PontoHistoryTable.tsx (94), App.tsx (91), skeleton.tsx (91), GlobalSearch.tsx (85), react-router-dom (83), react (82)
+- 6025 nós · 15980 arestas · 463 comunidades · grafo do commit `a2be15cf`
+- comunidades maiores: snapshot.py (108), vitest (98), lucide-react (87), react-router-dom (84), empty-state.tsx (82), gerar.mjs (81), dialog.tsx (76), useAnnounce (74), usePinnedSearches.ts (71), dependencies (66), badge.tsx (63), PinnedShortcuts.tsx (62)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), asArray() (src/lib/rpc.ts), formatLocalDateBR() (src/lib/dates.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -258,6 +258,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `a2be15c` feat(E017): corrigir papel inexistente nas regras do canal de opinioes (#97)
 - 2026-12-31 `3b0be5b` fix(dashboard): avisar e permitir retry quando as consultas principais falham (E035/HK-007) (#101)
 - 2026-12-31 `f0a5c92` fix: E034 - registro do Ponto exibe a meta diaria configurada (#100)
 - 2026-12-31 `455e097` fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)
@@ -272,7 +273,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `3314c61` chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)
 - 2026-12-30 `d9a1d00` chore(ui): remove 14 componentes sem nenhum consumidor (#84)
 - 2026-12-30 `df2665d` feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)
-- 2026-12-30 `8ec199b` fix(sec): exigir autorizacao na edge function send-email (#80)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

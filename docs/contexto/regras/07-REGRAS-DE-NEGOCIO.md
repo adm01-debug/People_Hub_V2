@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3b0be5b2b2` · branch `main` · 2026-12-31 09:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a2be15cf15` · branch `main` · 2026-12-31 09:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -274,22 +274,22 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `action_plans` | Managers view team action plans | SELECT | authenticated | permissive | `owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), owner_id)` |  |
 | `action_plan_tasks` | View action plan tasks | SELECT | authenticated | permissive | `assignee_id = auth.uid() OR EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR (p.owner_id IS NOT NULL AND public.is_manager_of(auth.uid(), p.owner_id))) )` |  |
 | `action_plan_tasks` | Manage action plan tasks | ALL | authenticated | permissive | `EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )` | `EXISTS ( SELECT 1 FROM public.action_plans p WHERE p.id = plan_id AND (p.owner_id = auth.uid() OR p.created_by = auth.uid() OR public.has_role(auth.uid(), 'admin')) )` |
-| `opinion_channel_messages` | Rh le mensagens do canal | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS (SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = id AND a.author_id = auth.uid())` |  |
-| `opinion_channel_messages` | Autor cria mensagem | INSERT | authenticated | permissive |  | `true` |
-| `opinion_channel_messages` | Rh modera mensagens | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
-| `opinion_channel_messages` | Rh remove mensagens | DELETE | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
-| `opinion_channel_replies` | Le respostas visiveis | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager') OR EXISTS ( SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = opinion_channel_replies.message_id AND a.author_id = auth.uid() )` |  |
-| `opinion_channel_replies` | Rh responde | INSERT | authenticated | permissive |  | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
-| `opinion_channel_replies` | Rh edita resposta | UPDATE | authenticated | permissive | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` |
-| `opinion_channel_replies` | Rh remove resposta | DELETE | authenticated | permissive | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` |  |
-| `opinion_channel_authors` | Autor ve o proprio vinculo | SELECT | authenticated | permissive | `author_id = auth.uid()` |  |
-| `opinion_channel_authors` | Autor registra o proprio vinculo | INSERT | authenticated | permissive |  | `author_id = auth.uid()` |
-| `opinion_channel_authors` | Autor remove o proprio vinculo | DELETE | authenticated | permissive | `author_id = auth.uid()` |  |
 | `ai_insights` | Rh le insights | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'gestor'::public.app_role)` |  |
 | `storage.objects` | Avatares sao publicos para leitura | SELECT | authenticated | permissive | `bucket_id = 'avatars'` |  |
 | `storage.objects` | Usuario envia o proprio avatar | INSERT | authenticated | permissive |  | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` |
 | `storage.objects` | Usuario atualiza o proprio avatar | UPDATE | authenticated | permissive | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` |
 | `storage.objects` | Usuario ou admin exclui avatar | DELETE | authenticated | permissive | `bucket_id = 'avatars' AND ( (storage.foldername(name))[1] = auth.uid()::text OR public.has_role(auth.uid(), 'admin') )` |  |
+| `opinion_channel_messages` | Rh le mensagens do canal | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR EXISTS (SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = id AND a.author_id = auth.uid())` |  |
+| `opinion_channel_messages` | Autor cria mensagem | INSERT | authenticated | permissive |  | `true` |
+| `opinion_channel_messages` | Rh modera mensagens | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
+| `opinion_channel_messages` | Rh remove mensagens | DELETE | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
+| `opinion_channel_replies` | Le respostas visiveis | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR EXISTS ( SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = opinion_channel_replies.message_id AND a.author_id = auth.uid() )` |  |
+| `opinion_channel_replies` | Rh responde | INSERT | authenticated | permissive |  | `public.has_role(auth.uid(), 'admin')` |
+| `opinion_channel_replies` | Rh edita resposta | UPDATE | authenticated | permissive | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` |
+| `opinion_channel_replies` | Rh remove resposta | DELETE | authenticated | permissive | `author_id = auth.uid() OR public.has_role(auth.uid(), 'admin')` |  |
+| `opinion_channel_authors` | Autor ve o proprio vinculo | SELECT | authenticated | permissive | `author_id = auth.uid()` |  |
+| `opinion_channel_authors` | Autor registra o proprio vinculo | INSERT | authenticated | permissive |  | `author_id = auth.uid()` |
+| `opinion_channel_authors` | Autor remove o proprio vinculo | DELETE | authenticated | permissive | `author_id = auth.uid()` |  |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -595,7 +595,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `transportation_vouchers` | `created_at` | default now() |
 | `career_paths` | `id` | PK; default gen_random_uuid() |
 | `career_paths` | `name` | obrigatório |
-| … +688 linhas — lista completa em `context.json` | | |
+| … +687 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -694,8 +694,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_action_plan_progress | AFTER INSERT OR UPDATE OR DELETE | `action_plan_tasks` | `recalc_action_plan_progress` |  |
 | trg_action_plan_task_completion | BEFORE INSERT OR UPDATE | `action_plan_tasks` | `sync_action_plan_task_completion` |  |
 | trg_action_plans_updated | BEFORE UPDATE | `action_plans` | `update_updated_at_column` |  |
-| trg_opinion_channel_messages_updated | BEFORE UPDATE | `opinion_channel_messages` | `update_updated_at_column` |  |
 | trg_ai_insights_updated | BEFORE UPDATE | `ai_insights` | `update_updated_at_column` |  |
+| trg_opinion_channel_messages_updated | BEFORE UPDATE | `opinion_channel_messages` | `update_updated_at_column` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -788,7 +788,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_survey_group_comparison` | survey not found | `supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql` |
 | `submit_opinion_message` | autenticacao obrigatoria | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
 | `submit_opinion_message` | mensagem vazia | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
-| `convert_opinion_to_action_plan` | permissao negada | `supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql` |
 | `get_engagement_risk_scores` | not authenticated | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `get_engagement_risk_scores` | forbidden | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `get_engagement_risk_scores` | periodo invalido | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
@@ -797,6 +796,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_pulse_trend` | not authorized | `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql` |
 | `log_own_security_event` | Not authenticated | `supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql` |
 | `log_own_security_event` | Invalid action | `supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql` |
+| `convert_opinion_to_action_plan` | permissao negada | `supabase/migrations/20270107120000_opinion_channel_fix_role.sql` |
 
 ## E. Estados, máquinas de estado e transições
 

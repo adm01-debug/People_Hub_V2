@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3b0be5b2b2aaffc3fe35e52575ff664f8c807e16",
+  "commit": "a2be15cf1551c026e4c1c82e4ed9d619b23f5128",
   "branch": "main",
-  "data_commit": "2026-12-31T06:31:29-03:00",
+  "data_commit": "2026-12-31T06:31:56-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "a2be15c",
+    "data": "2026-12-31",
+    "assunto": "feat(E017): corrigir papel inexistente nas regras do canal de opinioes (#97)"
+   },
    {
     "sha": "3b0be5b",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "9d7e9d3",
     "data": "2026-12-30",
     "assunto": "feat(ui): escala tipografica semantica do dashboard de clima (#71)"
-   },
-   {
-    "sha": "c0f1b0c",
-    "data": "2026-12-30",
-    "assunto": "fix(seo): restaurar noindex, CSP dura, og-cover próprio e bloqueio de crawlers (#69)"
    }
   ],
-  "arquivos_mudados_7d": 289,
+  "arquivos_mudados_7d": 290,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -294,14 +294,14 @@
     "mudancas": 2
    },
    {
-    "arquivo": "scripts/ai-context/README.md",
+    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 2
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 47
+    "commits": 48
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1000,
+  "arquivos_total": 1001,
   "arquivos_codigo": 707,
   "linhas_codigo": 103751,
   "rotas": 35,
@@ -326,7 +326,7 @@
   "hooks": 109,
   "edge_functions": 14,
   "tabelas": 130,
-  "migrations": 174,
+  "migrations": 175,
   "cron_jobs": 6,
   "testes": 157,
   "workflows": 6,
