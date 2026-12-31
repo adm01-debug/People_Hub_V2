@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "95a938e257728aeba12ac972fbaed0f4e4fdd4ea",
+  "commit": "30ae86b5a28b0ba6e9f68c45703cf60fc6a80be5",
   "branch": "main",
-  "data_commit": "2026-12-31T19:50:57-03:00",
+  "data_commit": "2026-12-31T20:12:56-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "30ae86b",
+    "data": "2026-12-31",
+    "assunto": "ci(eslint): trata funcoes de servidor como Deno (E120, BE-036) (#164)"
+   },
    {
     "sha": "95a938e",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "46f0ec9",
     "data": "2026-12-31",
     "assunto": "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)"
-   },
-   {
-    "sha": "d078ba1",
-    "data": "2026-12-31",
-    "assunto": "feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)"
    }
   ],
-  "arquivos_mudados_7d": 440,
+  "arquivos_mudados_7d": 441,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "pasta": "src/lib/ponto",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -214,11 +214,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 5
+    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    "mudancas": 6
    },
    {
-    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    "arquivo": "AGENTS.md",
     "mudancas": 5
    },
    {
@@ -243,6 +243,10 @@
    },
    {
     "arquivo": "docs/agentes/regras-dominio.md",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "scripts/ci/eslint-baseline.json",
     "mudancas": 4
    },
    {
@@ -282,7 +286,7 @@
     "mudancas": 3
    },
    {
-    "arquivo": "scripts/ci/eslint-baseline.json",
+    "arquivo": "eslint.config.js",
     "mudancas": 3
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/App.tsx",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/components/clima/ClimaMetricCard.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 113
+    "commits": 114
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1048,
+  "arquivos_total": 1049,
   "arquivos_codigo": 745,
-  "linhas_codigo": 108562,
+  "linhas_codigo": 108578,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -331,12 +331,12 @@
   "testes": 190,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 82
+  "docs_md": 83
  },
  "por_pasta": {
   "eslint.config.js": {
    "arquivos": 1,
-   "linhas": 147
+   "linhas": 175
   },
   "postcss.config.js": {
    "arquivos": 1,
@@ -404,7 +404,7 @@
   },
   "supabase/functions": {
    "arquivos": 18,
-   "linhas": 3272
+   "linhas": 3260
   },
   "tailwind.config.ts": {
    "arquivos": 1,

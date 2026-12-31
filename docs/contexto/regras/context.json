@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "95a938e257728aeba12ac972fbaed0f4e4fdd4ea",
+  "sha": "30ae86b5a28b0ba6e9f68c45703cf60fc6a80be5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 22:54 UTC",
-  "files_total": 1067,
+  "generated_at": "2026-12-31 23:13 UTC",
+  "files_total": 1068,
   "code_files": 927,
-  "code_lines": 121764
+  "code_lines": 121780
  },
  "version": "1.3.2",
- "facts_hash": "81ea4a0ca1dfe976",
+ "facts_hash": "45ba3dd4cb8a80bc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25782,7 +25782,7 @@
   {
    "module": "(raiz)",
    "files": 5,
-   "lines": 367,
+   "lines": 395,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -26799,7 +26799,7 @@
   {
    "module": "supabase/functions",
    "files": 18,
-   "lines": 3272,
+   "lines": 3260,
    "tables": [
     "absences",
     "ai_insights",
@@ -59707,7 +59707,7 @@
  "code_files": {
   "eslint.config.js": {
    "path": "eslint.config.js",
-   "lines": 147,
+   "lines": 175,
    "exports": [
     "default tseslint"
    ],
@@ -76449,7 +76449,7 @@
   },
   "supabase/functions/notify-training-deadlines/index.ts": {
    "path": "supabase/functions/notify-training-deadlines/index.ts",
-   "lines": 360,
+   "lines": 348,
    "tables": [
     {
      "table": "trainings",
@@ -77879,10 +77879,24 @@
   }
  },
  "git": {
-  "sha": "95a938e257728aeba12ac972fbaed0f4e4fdd4ea",
+  "sha": "30ae86b5a28b0ba6e9f68c45703cf60fc6a80be5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "30ae86b",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "ci(eslint): trata funcoes de servidor como Deno (E120, BE-036) (#164)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e120.md",
+     "eslint.config.js",
+     "scripts/ci/eslint-baseline.json",
+     "supabase/functions/notify-training-deadlines/index.ts"
+    ]
+   },
    {
     "sha": "95a938e",
     "date": "2026-12-31",
@@ -78199,16 +78213,6 @@
      "src/components/configuracoes/ProfileTab.tsx",
      "src/test/regressions/profile-avatar-remove.test.tsx"
     ]
-   },
-   {
-    "sha": "05c17c5",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
-    ]
    }
   ],
   "hot_files": [
@@ -78225,6 +78229,14 @@
     4
    ],
    [
+    "scripts/ci/eslint-baseline.json",
+    2
+   ],
+   [
+    "supabase/functions/notify-training-deadlines/index.ts",
+    2
+   ],
+   [
     "src/components/ponto/SignedMirrorCard.tsx",
     2
    ],
@@ -78239,6 +78251,14 @@
    [
     "src/lib/ponto/hoursBank.ts",
     2
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e120.md",
+    1
+   ],
+   [
+    "eslint.config.js",
+    1
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e080.md",
@@ -78274,22 +78294,6 @@
    ],
    [
     "src/components/status/RealtimeTestChecklist.tsx",
-    1
-   ],
-   [
-    "src/pages/Status.tsx",
-    1
-   ],
-   [
-    "src/components/ponto/MonthlyReportCard.tsx",
-    1
-   ],
-   [
-    "src/lib/ponto/__tests__/fixtures/legacyMonthlyRows.ts",
-    1
-   ],
-   [
-    "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts",
     1
    ]
   ]

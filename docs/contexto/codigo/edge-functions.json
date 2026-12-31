@@ -288,7 +288,7 @@
    "nome": "notify-training-deadlines",
    "entrada": "supabase/functions/notify-training-deadlines/index.ts",
    "arquivos": 1,
-   "linhas": 360,
+   "linhas": 348,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
