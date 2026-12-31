@@ -848,10 +848,9 @@
   {
    "arquivo": "src/hooks/useCleanupDiagnostics.ts",
    "hooks_exportados": [
-    "useCleanupExplainLog",
-    "useCleanupRunLog"
+    "useCleanupExplainLog"
    ],
-   "linhas": 166,
+   "linhas": 115,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -863,15 +862,14 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/audit/CleanupDiagnosticsView.tsx",
     "src/components/audit/CleanupRecentDurationCard.tsx",
     "src/components/audit/cleanup-diagnostics/CompareView.tsx",
     "src/components/audit/cleanup-diagnostics/ExplainCaptureCard.tsx",
     "src/components/audit/cleanup-diagnostics/ExplainHistoryCard.tsx",
-    "src/components/audit/cleanup-diagnostics/PlanSummary.tsx",
-    "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx"
+    "src/components/audit/cleanup-diagnostics/PlanSummary.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -944,9 +942,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 4,
    "usado_por_arquivos": [
-    "src/components/audit/CleanupHealthCard.tsx"
+    "src/components/audit/CleanupDiagnosticsView.tsx",
+    "src/components/audit/CleanupHealthCard.tsx",
+    "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx",
+    "src/hooks/useCleanupDiagnostics.ts"
    ],
    "coberto_por_testes": 1
   },

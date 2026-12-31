@@ -111,7 +111,8 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/sheet.tsx",
-   "src/hooks/useCleanupDiagnostics.ts"
+   "src/hooks/useCleanupDiagnostics.ts",
+   "src/hooks/useCleanupRunLog.ts"
   ],
   "src/components/audit/CleanupHealthCard.tsx": [
    "src/components/ui/badge.tsx",
@@ -352,7 +353,7 @@
    "src/components/ui/empty-state.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/table.tsx",
-   "src/hooks/useCleanupDiagnostics.ts"
+   "src/hooks/useCleanupRunLog.ts"
   ],
   "src/components/audit/rate-limit-hits/AlertSinceBanner.tsx": [
    "src/components/ui/button.tsx"
@@ -2021,6 +2022,7 @@
   "src/hooks/useCleanupDiagnostics.ts": [
    "src/hooks/use-toast.ts",
    "src/hooks/useAuth.tsx",
+   "src/hooks/useCleanupRunLog.ts",
    "src/lib/typedRpc.ts"
   ],
   "src/hooks/useCleanupIndexComparison.ts": [

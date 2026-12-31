@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(limpeza): unificar hook useCleanupRunLog na versao canonica (#142)",
+   "chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)",
    "chore(hooks): remove exports sem uso e memoiza payload de geolocalizacao (#139)",
    "chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)",
-   "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)",
-   "feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)",
-   "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)"
+   "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)"
   ]
  },
  "pr_template": null,

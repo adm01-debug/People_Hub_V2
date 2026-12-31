@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fdb50290f130e7eda1717768c6cceaf283df5051",
+  "commit": "e5dda5198e20a5795b0e8ccc73bbd6a1de88c13f",
   "branch": "main",
-  "data_commit": "2026-12-31T16:01:24-03:00",
+  "data_commit": "2026-12-31T16:01:50-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "e5dda51",
+    "data": "2026-12-31",
+    "assunto": "chore(limpeza): unificar hook useCleanupRunLog na versao canonica (#142)"
+   },
+   {
+    "sha": "213dc92",
+    "data": "2026-12-31",
+    "assunto": "chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)"
+   },
    {
     "sha": "fdb5029",
     "data": "2026-12-31",
@@ -121,19 +131,9 @@
     "sha": "327ba6c",
     "data": "2026-12-31",
     "assunto": "fix(auditoria): remove simulação de perfil inexistente e ativa botão Ver no histórico de EXPLAIN (#118)"
-   },
-   {
-    "sha": "929b1af",
-    "data": "2026-12-31",
-    "assunto": "chore(plano): marcar etapas E044-E048, E058 e E059 como concluidas (#117)"
-   },
-   {
-    "sha": "0cc8a3b",
-    "data": "2026-12-31",
-    "assunto": "feat(oneonone): listar reunioes 1:1 fora do horario da grade (E048) (#114)"
    }
   ],
-  "arquivos_mudados_7d": 401,
+  "arquivos_mudados_7d": 405,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -156,16 +156,16 @@
     "mudancas": 18
    },
    {
+    "pasta": "src/components/audit",
+    "mudancas": 17
+   },
+   {
     "pasta": "src/components/layout",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "pasta": "src/components/ui",
     "mudancas": 16
-   },
-   {
-    "pasta": "src/components/audit",
-    "mudancas": 15
    },
    {
     "pasta": "src/hooks/ponto",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 92
+    "commits": 94
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1043,
   "arquivos_codigo": 737,
-  "linhas_codigo": 107417,
+  "linhas_codigo": 107357,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 287,
-   "linhas": 35265
+   "linhas": 35261
   },
   "src/hooks": {
    "arquivos": 109,
-   "linhas": 16324
+   "linhas": 16273
   },
   "src/integrations": {
    "arquivos": 3,
@@ -396,7 +396,7 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13865
+   "linhas": 13860
   },
   "src/test": {
    "arquivos": 115,

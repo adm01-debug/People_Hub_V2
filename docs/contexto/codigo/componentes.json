@@ -1539,7 +1539,7 @@
     "AppHeader"
    ],
    "export_default": null,
-   "linhas": 343,
+   "linhas": 339,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAnnounce",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fdb50290f130e7eda1717768c6cceaf283df5051",
+  "sha": "e5dda5198e20a5795b0e8ccc73bbd6a1de88c13f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 19:04 UTC",
+  "generated_at": "2026-12-31 19:07 UTC",
   "files_total": 1062,
   "code_files": 919,
-  "code_lines": 120619
+  "code_lines": 120559
  },
  "version": "1.3.2",
- "facts_hash": "3271a3ca64488a4b",
+ "facts_hash": "edfabb83f74a2449",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25106,10 +25106,6 @@
     "file": "src/hooks/useCareerProgress.ts"
    },
    {
-    "name": "useCleanupRunLog",
-    "file": "src/hooks/useCleanupDiagnostics.ts"
-   },
-   {
     "name": "useCleanupExplainLog",
     "file": "src/hooks/useCleanupDiagnostics.ts"
    },
@@ -25955,7 +25951,7 @@
   {
    "module": "src/components",
    "files": 287,
-   "lines": 35265,
+   "lines": 35261,
    "tables": [
     "absences",
     "avatars",
@@ -26134,7 +26130,7 @@
   {
    "module": "src/hooks",
    "files": 109,
-   "lines": 16324,
+   "lines": 16273,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26222,7 +26218,7 @@
     "useAuth.tsx: AppRole, Profile, AuthProvider, useAuth",
     "useCalibration.ts: CalibrationStatus, CalibrationItemStatus, CalibrationSession, CalibrationSessionInput, CalibrationItem, calibrationKeys",
     "useCareerProgress.ts: CareerProgress, useCareerProgress",
-    "useCleanupDiagnostics.ts: CleanupRunLogEntry, CleanupExplainLogEntry, useCleanupRunLog, useCleanupExplainLog, runExplainNow, runCleanupNow",
+    "useCleanupDiagnostics.ts: CleanupExplainLogEntry, useCleanupExplainLog, runExplainNow, runCleanupNow",
     "useCleanupIndexComparison.ts: CleanupComparisonVerdict, CleanupComparison, CleanupJobRun, useCleanupIndexComparison",
     "useCleanupRecentRuns.ts: CleanupRecentRun, useCleanupRecentRuns",
     "useCleanupRunLog.ts: CleanupRunLogEntry, useCleanupRunLog",
@@ -26495,7 +26491,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13865,
+   "lines": 13860,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -62849,7 +62845,7 @@
   },
   "src/components/layout/AppHeader.tsx": {
    "path": "src/components/layout/AppHeader.tsx",
-   "lines": 343,
+   "lines": 339,
    "exports": [
     "function AppHeader"
    ]
@@ -65721,11 +65717,9 @@
   },
   "src/hooks/useCleanupDiagnostics.ts": {
    "path": "src/hooks/useCleanupDiagnostics.ts",
-   "lines": 166,
+   "lines": 115,
    "exports": [
-    "type CleanupRunLogEntry",
     "type CleanupExplainLogEntry",
-    "function useCleanupRunLog",
     "function useCleanupExplainLog",
     "function runExplainNow",
     "function runCleanupNow"
@@ -65739,7 +65733,6 @@
     "admin"
    ],
    "hooks": [
-    "useCleanupRunLog",
     "useCleanupExplainLog"
    ]
   },
@@ -72879,10 +72872,9 @@
   },
   "src/pages/notificacoes-historico/helpers.ts": {
    "path": "src/pages/notificacoes-historico/helpers.ts",
-   "lines": 13,
+   "lines": 8,
    "exports": [
-    "function extractTrainingId",
-    "function csvEscape"
+    "function extractTrainingId"
    ]
   },
   "src/pages/notificacoes-historico/types.ts": {
@@ -77498,10 +77490,32 @@
   }
  },
  "git": {
-  "sha": "fdb50290f130e7eda1717768c6cceaf283df5051",
+  "sha": "e5dda5198e20a5795b0e8ccc73bbd6a1de88c13f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "e5dda51",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(limpeza): unificar hook useCleanupRunLog na versao canonica (#142)",
+    "files": [
+     "src/components/audit/CleanupDiagnosticsView.tsx",
+     "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx",
+     "src/hooks/useCleanupDiagnostics.ts"
+    ]
+   },
+   {
+    "sha": "213dc92",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)",
+    "files": [
+     "src/components/layout/AppHeader.tsx",
+     "src/lib/ponto/hoursBank.ts",
+     "src/pages/notificacoes-historico/helpers.ts"
+    ]
+   },
    {
     "sha": "fdb5029",
     "date": "2026-12-31",
@@ -77810,33 +77824,20 @@
      "src/test/regressions/development-report-period.test.tsx",
      "src/test/regressions/plano-carreira-datas-reais.test.tsx"
     ]
-   },
-   {
-    "sha": "bc0a940",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
-    ]
-   },
-   {
-    "sha": "0e97080",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(ponto): avisar quando uma lista exibida foi cortada (E043) (#110)",
-    "files": [
-     "src/components/audit/CleanupHealthCard.tsx",
-     "src/components/ponto/CltComplianceCard.tsx",
-     "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-     "src/test/regressions/truncated-lists-notice.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    4
+    3
+   ],
+   [
+    "src/components/layout/AppHeader.tsx",
+    2
+   ],
+   [
+    "src/lib/ponto/hoursBank.ts",
+    2
    ],
    [
     "src/test/regressions/hardening-lote3-contracts.test.ts",
@@ -77847,8 +77848,20 @@
     2
    ],
    [
-    "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-    2
+    "src/components/audit/CleanupDiagnosticsView.tsx",
+    1
+   ],
+   [
+    "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx",
+    1
+   ],
+   [
+    "src/hooks/useCleanupDiagnostics.ts",
+    1
+   ],
+   [
+    "src/pages/notificacoes-historico/helpers.ts",
+    1
    ],
    [
     "src/hooks/use-toast.ts",
@@ -77887,31 +77900,11 @@
     1
    ],
    [
-    "src/lib/ponto/hoursBank.ts",
-    1
-   ],
-   [
     "src/test/regressions/ponto-ai-insights-session.test.tsx",
     1
    ],
    [
     "src/pages/AdminIntegracoes.tsx",
-    1
-   ],
-   [
-    "src/hooks/useDashboard.ts",
-    1
-   ],
-   [
-    "src/test/regressions/dashboard-realtime-debounce.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/pinned/serverSync.ts",
-    1
-   ],
-   [
-    "src/test/regressions/pinned-pagehide-flush.test.ts",
     1
    ]
   ]
