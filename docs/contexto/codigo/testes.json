@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 143,
+ "total": 149,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 140
+  "unit": 146
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 82
+   "arquivos": 85
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -21,25 +21,33 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 18
+   "arquivos": 21
   }
  ],
  "arquivos": [
   {
+   "arquivo": "scripts/ai-context/cenarios.fixture.mjs",
+   "tipo": "unit",
+   "linhas": 173,
+   "testa": [],
+   "casos": 1
+  },
+  {
    "arquivo": "scripts/ai-context/gerar.unit.mjs",
    "tipo": "unit",
-   "linhas": 361,
+   "linhas": 402,
    "testa": [
-    "src/components/auth/ProtectedRoute.tsx"
+    "src/components/auth/ProtectedRoute.tsx",
+    "src/integrations/supabase/client.ts"
    ],
-   "casos": 18
+   "casos": 20
   },
   {
    "arquivo": "scripts/ci/agents-md-integrity.unit.mjs",
    "tipo": "unit",
-   "linhas": 72,
+   "linhas": 93,
    "testa": [],
-   "casos": 5
+   "casos": 7
   },
   {
    "arquivo": "scripts/ci/ai-context-generator.unit.mjs",
@@ -65,6 +73,16 @@
    "casos": 18
   },
   {
+   "arquivo": "scripts/ci/lint-ratchet.unit.mjs",
+   "tipo": "unit",
+   "linhas": 733,
+   "testa": [
+    "scripts/ci/lint-ratchet.mjs",
+    "scripts/lib/seguranca-processo.mjs"
+   ],
+   "casos": 36
+  },
+  {
    "arquivo": "scripts/ci/regras-negocio.unit.mjs",
    "tipo": "unit",
    "linhas": 288,
@@ -79,6 +97,15 @@
    "casos": 1
   },
   {
+   "arquivo": "scripts/ci/typecheck-ratchet.unit.mjs",
+   "tipo": "unit",
+   "linhas": 449,
+   "testa": [
+    "scripts/ci/typecheck-ratchet.mjs"
+   ],
+   "casos": 27
+  },
+  {
    "arquivo": "scripts/ci/types-drift.unit.mjs",
    "tipo": "unit",
    "linhas": 177,
@@ -86,6 +113,15 @@
     "scripts/ci/types-drift.mjs"
    ],
    "casos": 16
+  },
+  {
+   "arquivo": "scripts/lib/seguranca-processo.test.mjs",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [
+    "scripts/lib/seguranca-processo.mjs"
+   ],
+   "casos": 10
   },
   {
    "arquivo": "scripts/regras_negocio/test_generate.py",
@@ -97,7 +133,7 @@
   {
    "arquivo": "scripts/supabase_snapshot/test_snapshot.py",
    "tipo": "pytest",
-   "linhas": 878,
+   "linhas": 933,
    "testa": [],
    "casos": 0
   },
@@ -713,6 +749,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
+   "tipo": "unit",
+   "linhas": 94,
+   "testa": [
+    "src/pages/Dashboard.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
    "tipo": "unit",
    "linhas": 176,
@@ -804,6 +849,15 @@
     "src/hooks/useNotifications.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/engagement-insights.test.ts",
+   "tipo": "unit",
+   "linhas": 113,
+   "testa": [
+    "src/hooks/useEngagementInsights.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/test/regressions/hardening-bypass-mocks.test.tsx",
@@ -1437,7 +1491,10 @@
  "sql": [],
  "cobertura_por_arquivo": {
   "scripts/ci/commit-msg-lint.mjs": 1,
+  "scripts/ci/lint-ratchet.mjs": 1,
+  "scripts/ci/typecheck-ratchet.mjs": 1,
   "scripts/ci/types-drift.mjs": 1,
+  "scripts/lib/seguranca-processo.mjs": 2,
   "src/components/a11y/LiveAnnouncer.tsx": 26,
   "src/components/audit/AnalyzeHotTablesCard.tsx": 1,
   "src/components/audit/AuditLogTab.tsx": 1,
@@ -1480,6 +1537,7 @@
   "src/hooks/useClimate.ts": 3,
   "src/hooks/useCompensationAlertsByUser.ts": 1,
   "src/hooks/useDndFallbackDetection.ts": 2,
+  "src/hooks/useEngagementInsights.ts": 1,
   "src/hooks/useGlobalSearchIndex.ts": 3,
   "src/hooks/useHighContrastShortcut.ts": 2,
   "src/hooks/useNotifications.ts": 7,
@@ -1495,7 +1553,7 @@
   "src/hooks/useSecurityAuditByActor.ts": 1,
   "src/hooks/useTheme.tsx": 15,
   "src/hooks/useTrainings.ts": 2,
-  "src/integrations/supabase/client.ts": 5,
+  "src/integrations/supabase/client.ts": 6,
   "src/lib/auditDiff.ts": 1,
   "src/lib/csv.ts": 1,
   "src/lib/dates.ts": 7,
@@ -1525,7 +1583,7 @@
   "src/pages/Avaliacao.tsx": 4,
   "src/pages/Clima.tsx": 5,
   "src/pages/Configuracoes.tsx": 3,
-  "src/pages/Dashboard.tsx": 5,
+  "src/pages/Dashboard.tsx": 6,
   "src/pages/DemoFeedbackAnnounce.tsx": 1,
   "src/pages/Feedback.tsx": 3,
   "src/pages/Metas.tsx": 3,
@@ -1546,6 +1604,7 @@
  },
  "sem_teste": {
   "telas": [
+   "src/pages/AdminFeatureFlags.tsx",
    "src/pages/Auth.tsx",
    "src/pages/MeuPerfil.tsx",
    "src/pages/NotFound.tsx",
@@ -1556,7 +1615,6 @@
    "src/pages/Sucessao.tsx"
   ],
   "hooks": [
-   "scripts/ai-context/cenarios.mjs",
    "src/components/audit/audit-log/useAuditLogFilters.ts",
    "src/components/audit/audit-log/useDebounced.ts",
    "src/components/audit/rate-limit-hits/useRateLimitFilters.ts",
@@ -1645,7 +1703,6 @@
   ],
   "edges": [
    "analyze-sentiment",
-   "engagement-insights",
    "gdpr-delete-user",
    "gdpr-export-user-data",
    "migrate-helper",

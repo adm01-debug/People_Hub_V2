@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 336,
+ "total": 340,
  "orfaos": 14,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -16,7 +16,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 140,
+   "linhas": 142,
    "dominio": null,
    "hooks_locais": [],
    "tabelas": [],
@@ -713,15 +713,16 @@
   {
    "arquivo": "src/components/charts/OKRProgressChart.tsx",
    "exports": [
+    "OKRBucket",
     "OKRProgressChart"
    ],
    "export_default": null,
-   "linhas": 76,
+   "linhas": 88,
    "dominio": "components/charts",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -821,7 +822,7 @@
     "ActionPlansTab"
    ],
    "export_default": null,
-   "linhas": 148,
+   "linhas": 149,
    "dominio": "components/clima",
    "hooks_locais": [
     "useActionPlanMutations",
@@ -838,7 +839,7 @@
     "ClimaMetricCard"
    ],
    "export_default": null,
-   "linhas": 41,
+   "linhas": 86,
    "dominio": "components/clima",
    "hooks_locais": [],
    "tabelas": [],
@@ -876,6 +877,40 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/EngagementRiskTab.tsx",
+   "exports": [
+    "EngagementRiskTab"
+   ],
+   "export_default": null,
+   "linhas": 184,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useDefaultPeriod",
+    "useEngagementRisk",
+    "useGenerateInsight",
+    "useInsightsRefreshToken",
+    "useLatestStoredByScope"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/FactorsHeatmap.tsx",
+   "exports": [
+    "FactorsHeatmap"
+   ],
+   "export_default": null,
+   "linhas": 149,
+   "dominio": "components/clima",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -919,6 +954,26 @@
    "linhas": 66,
    "dominio": "components/clima",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/LeadershipScoreTab.tsx",
+   "exports": [
+    "LeadershipScoreTab"
+   ],
+   "export_default": null,
+   "linhas": 156,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useDefaultPeriod",
+    "useGenerateInsight",
+    "useInsightsRefreshToken",
+    "useLatestStoredByScope",
+    "useLeadershipScores"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -981,7 +1036,7 @@
     "PillarsTab"
    ],
    "export_default": null,
-   "linhas": 196,
+   "linhas": 258,
    "dominio": "components/clima",
    "hooks_locais": [
     "useEngagementScores"
@@ -994,17 +1049,15 @@
   {
    "arquivo": "src/components/clima/PlanCard.tsx",
    "exports": [
-    "PRIORITY_LABEL",
-    "PlanCard",
-    "STATUS_LABEL"
+    "PlanCard"
    ],
    "export_default": null,
-   "linhas": 158,
+   "linhas": 144,
    "dominio": "components/clima",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -1175,7 +1228,7 @@
     "OrganizationTab"
    ],
    "export_default": null,
-   "linhas": 83,
+   "linhas": 105,
    "dominio": "components/configuracoes",
    "hooks_locais": [
     "useAuth"
@@ -1191,13 +1244,12 @@
     "ProfileTab"
    ],
    "export_default": null,
-   "linhas": 192,
+   "linhas": 206,
    "dominio": "components/configuracoes",
    "hooks_locais": [
     "useAuth"
    ],
    "tabelas": [
-    "avatars",
     "profiles"
    ],
    "edges": [],
@@ -2661,7 +2713,7 @@
     "SignedMirrorCard"
    ],
    "export_default": null,
-   "linhas": 288,
+   "linhas": 290,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth",
@@ -2953,7 +3005,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -3111,7 +3163,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 94,
+   "usado_por": 96,
    "orfao": false
   },
   {
@@ -3146,7 +3198,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 162,
+   "usado_por": 165,
    "orfao": false
   },
   {
@@ -3180,7 +3232,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 130,
+   "usado_por": 134,
    "orfao": false
   },
   {
@@ -3385,7 +3437,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 52,
+   "usado_por": 54,
    "orfao": false
   },
   {
@@ -3454,7 +3506,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 54,
+   "usado_por": 55,
    "orfao": false
   },
   {
@@ -3527,7 +3579,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 63,
+   "usado_por": 65,
    "orfao": false
   },
   {
@@ -3598,7 +3650,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 17,
+   "usado_por": 19,
    "orfao": false
   },
   {
@@ -3734,7 +3786,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 79,
+   "usado_por": 82,
    "orfao": false
   },
   {
@@ -3778,7 +3830,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 10,
+   "usado_por": 11,
    "orfao": false
   },
   {
@@ -3967,6 +4019,22 @@
    "dominio": "hooks",
    "hooks_locais": [],
    "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/AdminFeatureFlags.tsx",
+   "exports": [
+    "AdminFeatureFlags"
+   ],
+   "export_default": "AdminFeatureFlags",
+   "linhas": 201,
+   "dominio": "pages",
+   "hooks_locais": [],
+   "tabelas": [
+    "feature_flags"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -4200,7 +4268,7 @@
     "Clima"
    ],
    "export_default": null,
-   "linhas": 287,
+   "linhas": 325,
    "dominio": "pages",
    "hooks_locais": [
     "useClimateList",
@@ -4233,10 +4301,11 @@
     "Dashboard"
    ],
    "export_default": null,
-   "linhas": 136,
+   "linhas": 141,
    "dominio": "pages",
    "hooks_locais": [
-    "useDashboard"
+    "useDashboard",
+    "useFeatureFlag"
    ],
    "tabelas": [],
    "edges": [],
@@ -4369,7 +4438,7 @@
     "Metas"
    ],
    "export_default": null,
-   "linhas": 280,
+   "linhas": 313,
    "dominio": "pages",
    "hooks_locais": [
     "useHighlightFromQuery",
@@ -4909,7 +4978,7 @@
     "SettingsTab"
    ],
    "export_default": null,
-   "linhas": 37,
+   "linhas": 45,
    "dominio": "pages/ponto",
    "hooks_locais": [],
    "tabelas": [],
@@ -5301,7 +5370,7 @@
     "TreinamentosDialogs"
    ],
    "export_default": null,
-   "linhas": 78,
+   "linhas": 89,
    "dominio": "pages/treinamentos",
    "hooks_locais": [],
    "tabelas": [],

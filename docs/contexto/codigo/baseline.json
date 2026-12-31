@@ -2,11 +2,86 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "06007b422f2cafc43f6b7e95d48e8029ea93469c",
+  "commit": "85fe4bff6185c1b74fe5a802ae10fd72e8b89835",
   "branch": "main",
-  "data_commit": "2026-12-30T14:28:09-03:00",
+  "data_commit": "2026-12-30T21:25:11-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "85fe4bf",
+    "data": "2026-12-30",
+    "assunto": "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)"
+   },
+   {
+    "sha": "1007f3b",
+    "data": "2026-12-30",
+    "assunto": "chore: remover cache local da ferramenta do versionamento (#76)"
+   },
+   {
+    "sha": "f8813b7",
+    "data": "2026-12-30",
+    "assunto": "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)"
+   },
+   {
+    "sha": "18bc681",
+    "data": "2026-12-30",
+    "assunto": "feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)"
+   },
+   {
+    "sha": "730d68e",
+    "data": "2026-12-30",
+    "assunto": "fix(infra): cron das notificacoes apontava para o projeto Supabase errado (#70)"
+   },
+   {
+    "sha": "9f9a444",
+    "data": "2026-12-30",
+    "assunto": "feat(ui): eliminar tamanhos de fonte abaixo de 12px (#73)"
+   },
+   {
+    "sha": "187ea8f",
+    "data": "2026-12-30",
+    "assunto": "perf(build): carregar jsPDF sob demanda e remover manualChunks (#72)"
+   },
+   {
+    "sha": "9d7e9d3",
+    "data": "2026-12-30",
+    "assunto": "feat(ui): escala tipografica semantica do dashboard de clima (#71)"
+   },
+   {
+    "sha": "c0f1b0c",
+    "data": "2026-12-30",
+    "assunto": "fix(seo): restaurar noindex, CSP dura, og-cover próprio e bloqueio de crawlers (#69)"
+   },
+   {
+    "sha": "17059af",
+    "data": "2026-12-30",
+    "assunto": "docs(agentes): alinhar os 6 guias com o estado real do repo (#68)"
+   },
+   {
+    "sha": "09ee252",
+    "data": "2026-12-30",
+    "assunto": "fix(ai_insights): indice unico com NULLS NOT DISTINCT para o cache deduplicar (#64)"
+   },
+   {
+    "sha": "8d3cf84",
+    "data": "2026-12-30",
+    "assunto": "fix(storage): policy e bucket do avatar versionados + upload por usuario (#66)"
+   },
+   {
+    "sha": "e343eea",
+    "data": "2026-12-30",
+    "assunto": "chore(ci): consolidar workflows em npm e adicionar typecheck real (#67)"
+   },
+   {
+    "sha": "57f521e",
+    "data": "2026-12-30",
+    "assunto": "feat(clima): abas de risco de engajamento e score de liderança (Etapa G) (#60)"
+   },
+   {
+    "sha": "e3f5967",
+    "data": "2026-12-30",
+    "assunto": "fix(contexto): autentica o fetch da branch `contexto` — repo privado deixava o workflow quebrado (#38)"
+   },
    {
     "sha": "06007b4",
     "data": "2026-12-30",
@@ -56,165 +131,138 @@
     "sha": "2d36db8",
     "data": "2026-12-30",
     "assunto": "feat(clima): conclui o construtor de enquetes da etapa C (#49)"
-   },
-   {
-    "sha": "03acb11",
-    "data": "2026-12-30",
-    "assunto": "fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)"
-   },
-   {
-    "sha": "eca09e9",
-    "data": "2026-12-30",
-    "assunto": "feat(clima): aba do canal de opiniões com envio anônimo e conversão em plano"
-   },
-   {
-    "sha": "744b463",
-    "data": "2026-12-30",
-    "assunto": "feat(clima): cria canal de opinioes anonimo (Etapa F)"
-   },
-   {
-    "sha": "8bf4181",
-    "data": "2026-12-30",
-    "assunto": "fix(hardening): corrigir api publica, autorizacao de burst e completar MFA (#47)"
-   },
-   {
-    "sha": "8351a54",
-    "data": "2026-12-30",
-    "assunto": "fix(ponto): usar a meta diária de time_configurations no heatmap da equipe (#46)"
-   },
-   {
-    "sha": "0779cef",
-    "data": "2026-12-30",
-    "assunto": "fix(hardening): remover bypass de papel e dados ficticios no Ponto e na carreira (#45)"
-   },
-   {
-    "sha": "1237655",
-    "data": "2026-12-30",
-    "assunto": "fix(router): remove prop future extinta no react-router 7 (#43)"
-   },
-   {
-    "sha": "c27fd23",
-    "data": "2026-12-29",
-    "assunto": "fix(a11y): corrige roles ARIA do skeleton e da agenda semanal (#42)"
-   },
-   {
-    "sha": "03d8d49",
-    "data": "2026-12-08",
-    "assunto": "Merge pull request #36 from adm01-debug/claude/feat-types-sync-261108-2250"
-   },
-   {
-    "sha": "d9886ff",
-    "data": "2026-11-08",
-    "assunto": "fix(lint): elimina os 35 erros de eslint herdados da main"
-   },
-   {
-    "sha": "304853e",
-    "data": "2026-11-08",
-    "assunto": "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)"
-   },
-   {
-    "sha": "c94cb71",
-    "data": "2026-11-08",
-    "assunto": "fix(types): tira a circularidade do guard e compara valor de enum e RPC"
-   },
-   {
-    "sha": "bcef29d",
-    "data": "2026-11-08",
-    "assunto": "feat(types): guard de drift entre migrations e types.ts com PR de sincronizacao"
-   },
-   {
-    "sha": "0251655",
-    "data": "2026-11-08",
-    "assunto": "feat(contexto): publica estado real do repo na branch contexto a cada 10 min (#35)"
-   },
-   {
-    "sha": "cf67584",
-    "data": "2026-11-08",
-    "assunto": "fix(deps): resincroniza package-lock.json com o package.json (#33)"
    }
   ],
-  "arquivos_mudados_7d": 83,
+  "arquivos_mudados_7d": 205,
   "pastas_mais_mudadas_30d": [
    {
-    "pasta": "src/test/regressions",
-    "mudancas": 24
-   },
-   {
     "pasta": "src/components/clima",
-    "mudancas": 16
+    "mudancas": 32
    },
    {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 6
+    "pasta": "src/test/regressions",
+    "mudancas": 26
    },
    {
     "pasta": "src/components/ponto",
-    "mudancas": 4
+    "mudancas": 17
+   },
+   {
+    "pasta": "src/components/layout",
+    "mudancas": 9
+   },
+   {
+    "pasta": "src/integrations/supabase",
+    "mudancas": 7
+   },
+   {
+    "pasta": "src/components/audit",
+    "mudancas": 6
    },
    {
     "pasta": "src/pages/Clima.tsx",
+    "mudancas": 6
+   },
+   {
+    "pasta": "src/components/configuracoes",
     "mudancas": 4
    },
    {
-    "pasta": ".github/workflows/regressions.yml",
-    "mudancas": 2
-   },
-   {
-    "pasta": "src/components/charts",
-    "mudancas": 2
-   },
-   {
-    "pasta": "src/hooks/__tests__",
-    "mudancas": 2
-   },
-   {
-    "pasta": "src/test/utils",
-    "mudancas": 2
-   },
-   {
-    "pasta": ".github/workflows/a11y.yml",
-    "mudancas": 1
-   },
-   {
-    "pasta": ".github/workflows/ci.yml",
-    "mudancas": 1
+    "pasta": "src/components/dashboard",
+    "mudancas": 4
    },
    {
     "pasta": ".github/workflows/contexto.yml",
-    "mudancas": 1
-   },
-   {
-    "pasta": "package-lock.json",
-    "mudancas": 1
+    "mudancas": 3
    },
    {
     "pasta": "package.json",
-    "mudancas": 1
+    "mudancas": 3
    },
    {
-    "pasta": "scripts/stderr-warnings-report.mjs",
-    "mudancas": 1
+    "pasta": "src/components/charts",
+    "mudancas": 3
+   },
+   {
+    "pasta": "src/components/trainings",
+    "mudancas": 3
+   },
+   {
+    "pasta": "src/pages/notificacoes",
+    "mudancas": 3
+   },
+   {
+    "pasta": "src/pages/treinamentos",
+    "mudancas": 3
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/Clima.tsx",
     "mudancas": 6
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 4
+    "mudancas": 5
    },
    {
     "arquivo": "src/components/clima/index.ts",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/Clima.tsx",
-    "mudancas": 4
+    "mudancas": 5
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/agentes/banco.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/contexto-ia.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/github-ci.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/mapa-repo.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/regras-dominio.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "scripts/ci/types-drift.unit.mjs",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/components/clima/ClimaMetricCard.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/components/clima/PillarsTab.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "tailwind.config.ts",
+    "mudancas": 3
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 2
    },
    {
@@ -226,82 +274,34 @@
     "mudancas": 2
    },
    {
-    "arquivo": "docs/agentes/banco.md",
+    "arquivo": "docs/agentes/lovable.md",
     "mudancas": 2
    },
    {
-    "arquivo": "docs/agentes/github-ci.md",
+    "arquivo": "docs/agentes/vercel-deploy.md",
     "mudancas": 2
    },
    {
-    "arquivo": "docs/agentes/mapa-repo.md",
+    "arquivo": "scripts/ai-context/README.md",
     "mudancas": 2
    },
    {
-    "arquivo": "docs/agentes/regras-dominio.md",
+    "arquivo": "scripts/ai-context/gerar.mjs",
     "mudancas": 2
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "scripts/ai-context/gerar.unit.mjs",
     "mudancas": 2
    },
    {
-    "arquivo": "scripts/ci/types-drift.mjs",
+    "arquivo": "scripts/ci/agents-md-integrity.unit.mjs",
     "mudancas": 2
-   },
-   {
-    "arquivo": "scripts/ci/types-drift.unit.mjs",
-    "mudancas": 2
-   },
-   {
-    "arquivo": "src/components/configuracoes/SecurityTab.tsx",
-    "mudancas": 2
-   },
-   {
-    "arquivo": "src/pages/AdminIntegracoes.tsx",
-    "mudancas": 2
-   },
-   {
-    "arquivo": "supabase/functions/notify-sensitive-action-bursts/index.ts",
-    "mudancas": 2
-   },
-   {
-    "arquivo": ".claude/ecc-tools.json",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".claude/homunculus/instincts/inherited/people-hub-v2-instincts.yaml",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".claude/hooks/session-start.sh",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".claude/identity.json",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".claude/settings.json",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".claude/skills/people-hub-v2/SKILL.md",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".github/workflows/a11y.yml",
-    "mudancas": 1
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 1
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 16
+    "commits": 31
    },
    {
     "autor": "Copilot",
@@ -314,29 +314,29 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 952,
-  "arquivos_codigo": 698,
-  "linhas_codigo": 99834,
-  "rotas": 34,
-  "rotas_http_backend": 12,
+  "arquivos_total": 971,
+  "arquivos_codigo": 712,
+  "linhas_codigo": 104079,
+  "rotas": 35,
+  "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 336,
+  "componentes": 340,
   "hooks": 110,
   "edge_functions": 14,
   "tabelas": 130,
-  "migrations": 171,
+  "migrations": 173,
   "cron_jobs": 6,
-  "testes": 143,
-  "workflows": 5,
-  "scripts": 13,
-  "docs_md": 44
+  "testes": 149,
+  "workflows": 6,
+  "scripts": 15,
+  "docs_md": 45
  },
  "por_pasta": {
   "eslint.config.js": {
    "arquivos": 1,
-   "linhas": 118
+   "linhas": 126
   },
   "postcss.config.js": {
    "arquivos": 1,
@@ -344,11 +344,15 @@
   },
   "scripts/ai-context": {
    "arquivos": 3,
-   "linhas": 1458
+   "linhas": 1504
   },
   "scripts/ci": {
-   "arquivos": 10,
-   "linhas": 1164
+   "arquivos": 14,
+   "linhas": 3468
+  },
+  "scripts/lib": {
+   "arquivos": 2,
+   "linhas": 226
   },
   "scripts/protected-routes-report.mjs": {
    "arquivos": 1,
@@ -356,7 +360,7 @@
   },
   "scripts/regras_negocio": {
    "arquivos": 3,
-   "linhas": 2539
+   "linhas": 2553
   },
   "scripts/stderr-warnings-report.mjs": {
    "arquivos": 1,
@@ -364,23 +368,23 @@
   },
   "scripts/supabase_snapshot": {
    "arquivos": 2,
-   "linhas": 2669
+   "linhas": 2766
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 140
+   "linhas": 142
   },
   "src/components": {
-   "arquivos": 294,
-   "linhas": 35792
+   "arquivos": 298,
+   "linhas": 36445
   },
   "src/hooks": {
-   "arquivos": 104,
-   "linhas": 15123
+   "arquivos": 105,
+   "linhas": 15471
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 8156
+   "linhas": 8184
   },
   "src/lib": {
    "arquivos": 50,
@@ -391,16 +395,16 @@
    "linhas": 6
   },
   "src/pages": {
-   "arquivos": 119,
-   "linhas": 13316
+   "arquivos": 120,
+   "linhas": 13612
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 83,
-   "linhas": 10267
+   "arquivos": 85,
+   "linhas": 10474
   },
   "supabase/functions": {
    "arquivos": 17,
@@ -408,11 +412,11 @@
   },
   "tailwind.config.ts": {
    "arquivos": 1,
-   "linhas": 149
+   "linhas": 161
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 19
+   "linhas": 23
   },
   "vitest.config.ts": {
    "arquivos": 1,
@@ -422,23 +426,27 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 8100
+   "linhas": 8128
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
-   "linhas": 2138
+   "linhas": 2152
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
-   "linhas": 1791
+   "linhas": 1833
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linhas": 924
+   "linhas": 929
   },
   {
    "arquivo": "src/hooks/useClimate.ts",
-   "linhas": 745
+   "linhas": 764
+  },
+  {
+   "arquivo": "scripts/ci/lint-ratchet.mjs",
+   "linhas": 651
   },
   {
    "arquivo": "src/components/ui/sidebar.tsx",
@@ -477,6 +485,10 @@
    "linhas": 435
   },
   {
+   "arquivo": "scripts/ci/typecheck-ratchet.mjs",
+   "linhas": 433
+  },
+  {
    "arquivo": "src/lib/realtime.ts",
    "linhas": 433
   },
@@ -511,34 +523,26 @@
   {
    "arquivo": "src/hooks/useSuccession.ts",
    "linhas": 359
-  },
-  {
-   "arquivo": "supabase/functions/notify-training-deadlines/index.ts",
-   "linhas": 355
-  },
-  {
-   "arquivo": "src/components/audit/JobDetailsSheet.tsx",
-   "linhas": 354
   }
  ],
  "qualidade": {
   "any": 20,
-  "console_log": 16,
+  "console_log": 31,
   "ts_ignore": 0,
   "eslint_disable": 1,
   "todos": 3,
-  "arquivos_acima_500_linhas": 8
+  "arquivos_acima_500_linhas": 9
  },
  "todos": [
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 188,
+   "linha": 190,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 222,
+   "linha": 224,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
   },
@@ -553,18 +557,9 @@
   "rotas_sem_arquivo": [],
   "componentes_ambiguos": [],
   "menu_sem_destino": [
-   "1:1 -> /one-on-one",
-   "Avaliação de Desempenho -> /avaliacao",
-   "Configurações -> /configuracoes",
-   "Feedback -> /feedback",
-   "Metas -> /metas",
-   "Metas e OKRs -> /metas",
-   "Multiplique-se -> https://multiplique-se.com",
-   "Pesquisa de Clima -> /clima",
-   "Treinamentos -> /treinamentos"
+   "Multiplique-se -> https://multiplique-se.com"
   ],
   "edges_orfas": [
-   "engagement-insights",
    "gdpr-delete-user",
    "gdpr-export-user-data",
    "notify-compensation-alerts",
@@ -575,24 +570,9 @@
    "send-email"
   ],
   "edges_chamadas_sem_pasta": [],
-  "tabelas_sem_rls": [
-   "employee_addresses",
-   "employee_dependents",
-   "employee_documents",
-   "employee_education",
-   "employee_emergency_contacts",
-   "employee_languages",
-   "employee_skills",
-   "employee_work_experience"
-  ],
-  "tabelas_usadas_sem_definicao": [
-   "avatars"
-  ],
-  "tabelas_com_drift_migration_vs_types": [
-   "email_configurations",
-   "feature_flags",
-   "i18n_translations"
-  ],
+  "tabelas_sem_rls": [],
+  "tabelas_usadas_sem_definicao": [],
+  "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [],
   "componentes_orfaos": [
    "src/components/NavLink.tsx",
@@ -621,9 +601,7 @@
    "VITE_SUPABASE_URL"
   ],
   "ciclos_de_import": 0,
-  "possiveis_segredos_no_codigo": [
-   "scripts/ai-context/cenarios.mjs:102"
-  ]
+  "possiveis_segredos_no_codigo": []
  },
  "erros_do_gerador": []
 }

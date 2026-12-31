@@ -53,7 +53,7 @@
     "upsert_pointer",
     "walk_repo"
    ],
-   "linhas": 2138,
+   "linhas": 2152,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -120,6 +120,8 @@
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "camada": "python",
    "exports": [
+    "_ref_do_url",
+    "_ref_esperado",
     "api",
     "api_section",
     "approx",
@@ -127,6 +129,7 @@
     "build_function_callers",
     "callers_status_table",
     "code",
+    "conferir_identidade_do_banco",
     "diff_fingerprints",
     "dumps",
     "env_int",
@@ -196,7 +199,7 @@
     "valid_previous_snapshot",
     "write"
    ],
-   "linhas": 1791,
+   "linhas": 1833,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -211,6 +214,7 @@
     "SNAPSHOT_INCLUDE_SCHEMAS",
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_DB_URL",
+    "SUPABASE_EXPECTED_REF",
     "SUPABASE_PROJECT_REF",
     "SUPABASE_SNAPSHOT_PUBLICACAO"
    ],
@@ -282,7 +286,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 86,
+   "usado_por": 88,
    "usado_por_modulos": [
     "components/clima",
     "components/configuracoes",
@@ -300,7 +304,7 @@
     "pages/notificacoes-historico",
     "pages/treinamentos-visao-geral"
    ],
-   "coberto_por_testes": 5,
+   "coberto_por_testes": 6,
    "orfao": false
   },
   {
@@ -317,7 +321,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 8100,
+   "linhas": 8128,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -326,7 +330,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 12,
+   "usado_por": 13,
    "usado_por_modulos": [
     "hooks",
     "hooks/ponto",
@@ -914,7 +918,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 21,
+   "usado_por": 22,
    "usado_por_modulos": [
     "components/layout",
     "hooks",
@@ -1022,7 +1026,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 10,
+   "usado_por": 11,
    "usado_por_modulos": [
     "hooks",
     "lib"
@@ -1174,7 +1178,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 117,
+   "usado_por": 118,
    "usado_por_modulos": [
     "components",
     "components/a11y",

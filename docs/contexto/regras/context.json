@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "06007b422f2cafc43f6b7e95d48e8029ea93469c",
+  "sha": "85fe4bff6185c1b74fe5a802ae10fd72e8b89835",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-30 17:28 UTC",
-  "files_total": 958,
-  "code_files": 870,
-  "code_lines": 112293
+  "generated_at": "2026-12-31 00:28 UTC",
+  "files_total": 977,
+  "code_files": 886,
+  "code_lines": 116650
  },
  "version": "1.3.2",
- "facts_hash": "3f4a24f8f888358e",
+ "facts_hash": "00293fdc15b6c409",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -92,6 +92,7 @@
    "build": "vite build",
    "build:dev": "vite build --mode development",
    "lint": "eslint .",
+   "typecheck": "tsc -b --force",
    "format": "prettier --write \"src/**/*.{ts,tsx,css,md}\"",
    "preview": "vite preview",
    "test": "vitest run",
@@ -131,6 +132,14 @@
     ]
    },
    {
+    "file": ".github/workflows/ratchets.yml",
+    "name": "Ratchets (lint + typecheck)",
+    "triggers": [
+     "pull_request",
+     "push"
+    ]
+   },
+   {
     "file": ".github/workflows/regressions.yml",
     "name": "Route + Smoke Regressions",
     "triggers": [
@@ -150,12 +159,12 @@
     ]
    }
   ],
-  "package_manager": "bun",
+  "package_manager": "npm",
   "languages": {
-   ".tsx": 421,
-   ".ts": 256,
-   ".sql": 171,
-   ".mjs": 15,
+   ".tsx": 426,
+   ".ts": 259,
+   ".sql": 173,
+   ".mjs": 21,
    ".py": 5,
    ".js": 2
   },
@@ -14215,6 +14224,46 @@
     "using": "public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'gestor'::public.app_role)",
     "check": "",
     "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "Avatares sao publicos para leitura",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'avatars'",
+    "check": "",
+    "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
+   },
+   {
+    "name": "Usuario envia o proprio avatar",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
+   },
+   {
+    "name": "Usuario atualiza o proprio avatar",
+    "table": "storage.objects",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "check": "bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
+   },
+   {
+    "name": "Usuario ou admin exclui avatar",
+    "table": "storage.objects",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'avatars' AND ( (storage.foldername(name))[1] = auth.uid()::text OR public.has_role(auth.uid(), 'admin') )",
+    "check": "",
+    "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
    }
   ],
   "triggers": [
@@ -18515,6 +18564,14 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "uq_ai_insights_escopo_periodo",
+    "table": "ai_insights",
+    "columns": "kind, department_id, manager_id, period_start, period_end",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20261230153000_a7c4e19b-2f58-4d31-9a06-8b3d5e7c2f14.sql"
    }
   ],
   "cron_jobs": [
@@ -18523,18 +18580,6 @@
     "schedule": "*/10 * * * *",
     "body": "SELECT public.cleanup_notification_rate_limits();",
     "src": "supabase/migrations/20260420171042_c4043c5b-3c84-4e50-b992-f9a461a57411.sql"
-   },
-   {
-    "job": "notify-training-deadlines-daily",
-    "schedule": "0 12 * * *",
-    "body": "SELECT net.http_post( url := 'https://ylwiaaelvwkdaocpojke.supabase.co/functions/v1/notify-training-deadlines', headers := jsonb_build_object( 'Content-Type', 'application/json', 'Authorization', 'Bearer [REDACTED].BY9EGKK2S01DMHp0lSuQIQleVUrgwlPUgYioH3nv_yg' ), body := jsonb_build_object('triggered …",
-    "src": "supabase/migrations/20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql"
-   },
-   {
-    "job": "notify-one-on-one-reminders-hourly",
-    "schedule": "0 * * * *",
-    "body": "SELECT net.http_post( url := 'https://ylwiaaelvwkdaocpojke.supabase.co/functions/v1/notify-one-on-one-reminders', headers := jsonb_build_object( 'Content-Type', 'application/json', 'Authorization', 'Bearer [REDACTED].BY9EGKK2S01DMHp0lSuQIQleVUrgwlPUgYioH3nv_yg' ), body := jsonb_build_object('trigger …",
-    "src": "supabase/migrations/20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql"
    },
    {
     "job": "check-cleanup-staleness-hourly",
@@ -18805,6 +18850,8 @@
    "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
    "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
+   "supabase/migrations/20261230153000_a7c4e19b-2f58-4d31-9a06-8b3d5e7c2f14.sql",
+   "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -18872,6 +18919,14 @@
    "job_titles": "enabled",
    "pay_grades": "enabled",
    "employment_statuses": "enabled",
+   "employee_dependents": "enabled",
+   "employee_emergency_contacts": "enabled",
+   "employee_addresses": "enabled",
+   "employee_documents": "enabled",
+   "employee_work_experience": "enabled",
+   "employee_education": "enabled",
+   "employee_skills": "enabled",
+   "employee_languages": "enabled",
    "skills_catalog": "enabled",
    "languages_catalog": "enabled",
    "leave_request_days": "enabled",
@@ -22655,7 +22710,17 @@
    "column:time_configurations.max_positive_balance_hours": "Teto de horas positivas acumuláveis no banco.",
    "column:time_configurations.max_negative_balance_hours": "Teto de horas negativas (débito) permitidas no banco."
   },
-  "types_file": "src/integrations/supabase/types.ts"
+  "types_file": "src/integrations/supabase/types.ts",
+  "rls_ddl_dinamica": [
+   "employee_addresses",
+   "employee_dependents",
+   "employee_documents",
+   "employee_education",
+   "employee_emergency_contacts",
+   "employee_languages",
+   "employee_skills",
+   "employee_work_experience"
+  ]
  },
  "features": {
   "pages": [
@@ -22677,6 +22742,7 @@
      "climate_surveys",
      "evaluation_ratings",
      "evaluations",
+     "feature_flags",
      "feedback_reactions",
      "feedbacks",
      "objectives",
@@ -22697,7 +22763,16 @@
      "get_my_email",
      "replace_user_pinned"
     ],
-    "deps_count": 110
+    "deps_count": 111
+   },
+   {
+    "path": "/admin/feature-flags",
+    "file": "src/pages/AdminFeatureFlags.tsx",
+    "component": "AdminFeatureFlags",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 8
    },
    {
     "path": "/admin/integracoes",
@@ -22845,6 +22920,7 @@
     "tables_transitive": [
      "action_plan_tasks",
      "action_plans",
+     "ai_insights",
      "climate_surveys",
      "departments",
      "employment_statuses",
@@ -22867,7 +22943,8 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "analyze-sentiment"
+     "analyze-sentiment",
+     "engagement-insights"
     ],
     "rpc_transitive": [
      "convert_opinion_to_action_plan",
@@ -22875,8 +22952,10 @@
      "get_climate_enps_history",
      "get_climate_heatmap",
      "get_climate_metrics",
+     "get_engagement_risk_scores",
      "get_engagement_scores",
      "get_feedback_metrics",
+     "get_leadership_scores",
      "get_my_email",
      "get_pulse_trend",
      "get_survey_group_comparison",
@@ -22885,7 +22964,7 @@
      "notify_user",
      "submit_opinion_message"
     ],
-    "deps_count": 133
+    "deps_count": 138
    },
    {
     "path": "/configuracoes/*",
@@ -23007,7 +23086,7 @@
      "get_okr_metrics",
      "get_okr_periods"
     ],
-    "deps_count": 96
+    "deps_count": 97
    },
    {
     "path": "/meu-perfil",
@@ -23189,7 +23268,7 @@
      "notify_user",
      "resend_compensation_alert"
     ],
-    "deps_count": 124
+    "deps_count": 123
    },
    {
     "path": "/realtime-status, /status",
@@ -23714,47 +23793,47 @@
    {
     "method": "GET",
     "path": "/a",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "POST",
     "path": "/b",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "GET",
     "path": "/a",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "POST",
     "path": "/b",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "GET",
     "path": "/x",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "GET",
     "path": "/u",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "GET",
     "path": "/{t}",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "GET",
     "path": "/users",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "POST",
     "path": "/users/:id",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "method": "GET",
@@ -23807,14 +23886,14 @@
     "component": "A",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/",
     "component": "Home",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/",
@@ -23828,28 +23907,28 @@
     "component": "",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/a",
     "component": "A",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/a",
     "component": "LazyPage",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/abs",
     "component": "C",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/admin",
@@ -23857,6 +23936,15 @@
     "guard": "",
     "roles": [],
     "file": "scripts/ai-context/gerar.unit.mjs"
+   },
+   {
+    "path": "/admin/feature-flags",
+    "component": "AdminFeatureFlags",
+    "guard": "Protected",
+    "roles": [
+     "admin"
+    ],
+    "file": "src/App.tsx"
    },
    {
     "path": "/admin/integracoes",
@@ -23951,21 +24039,21 @@
     "component": "Acao",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/b",
     "component": "B",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/c",
     "component": "C",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/clima/*",
@@ -24049,14 +24137,14 @@
     "component": "A",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/falso2",
     "component": "A",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/feedback/*",
@@ -24147,7 +24235,7 @@
     "component": "Navigate",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/old",
@@ -24243,6 +24331,13 @@
     "file": "src/App.tsx"
    },
    {
+    "path": "/relatorios/*",
+    "component": "Rel",
+    "guard": "",
+    "roles": [],
+    "file": "scripts/ai-context/gerar.unit.mjs"
+   },
+   {
     "path": "/relatorios/desenvolvimento",
     "component": "RelatorioDesenvolvimento",
     "guard": "Protected",
@@ -24298,7 +24393,7 @@
     "component": "L",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "/x/*",
@@ -24326,7 +24421,7 @@
     "component": "B",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "path": "contacts/:id",
@@ -24354,19 +24449,19 @@
     "component": "B",
     "guard": "",
     "roles": [],
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    }
   ],
   "jobs": [
    {
     "kind": "cron (código)",
     "detail": "0 * * * *",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "kind": "cron (código)",
     "detail": "{t} * * * * *",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "kind": "cron (código)",
@@ -24414,7 +24509,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 300,
+  "components_count": 304,
   "hooks": [
    {
     "name": "useContacts",
@@ -24639,6 +24734,34 @@
    {
     "name": "useEngagementScores",
     "file": "src/hooks/useEngagement.ts"
+   },
+   {
+    "name": "useEngagementRisk",
+    "file": "src/hooks/useEngagementInsights.ts"
+   },
+   {
+    "name": "useLeadershipScores",
+    "file": "src/hooks/useEngagementInsights.ts"
+   },
+   {
+    "name": "useStoredInsights",
+    "file": "src/hooks/useEngagementInsights.ts"
+   },
+   {
+    "name": "useGenerateInsight",
+    "file": "src/hooks/useEngagementInsights.ts"
+   },
+   {
+    "name": "useLatestStoredByScope",
+    "file": "src/hooks/useEngagementInsights.ts"
+   },
+   {
+    "name": "useDefaultPeriod",
+    "file": "src/hooks/useEngagementInsights.ts"
+   },
+   {
+    "name": "useInsightsRefreshToken",
+    "file": "src/hooks/useEngagementInsights.ts"
    },
    {
     "name": "useEvaluationDetail",
@@ -25009,7 +25132,7 @@
   "guards": [
    {
     "guard": "Protected",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "guard": "ProtectedRoute",
@@ -25029,6 +25152,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "Protected",
     "file": "src/App.tsx"
    },
    {
@@ -25185,7 +25312,7 @@
   {
    "module": "(raiz)",
    "files": 5,
-   "lines": 332,
+   "lines": 356,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -25221,15 +25348,17 @@
   },
   {
    "module": "scripts",
-   "files": 20,
-   "lines": 8200,
+   "files": 26,
+   "lines": 10887,
    "tables": [
     "a",
+    "avatars",
     "contacts",
     "dashboard_table",
     "emails",
     "fantasma",
     "fixture_table",
+    "flags",
     "ghost_table",
     "payments",
     "runtime_table",
@@ -25240,20 +25369,23 @@
     "tx"
    ],
    "exports": [
-    "gerar.unit.mjs: AppRoutes, useContacts",
+    "gerar.unit.mjs: AppRoutes, useContacts, Upload, Splat",
     "commit-msg-lint.mjs: TIPOS, SUBJECT_MIN_LENGTH, cabecalhoDaMensagem, validarMensagem, main",
+    "lint-ratchet.mjs: createBaseline, stripVolatilePosition, compareBaseline, stagedLintableFiles, stagedRemovedFiles, changedLintableFiles",
+    "typecheck-ratchet.mjs: createBaseline, compareBaseline, assertUsableCompilerResult, main",
     "types-drift.mjs: extrairPublic, extrairBloco, lerTypes, lerContexto, comparar, relatorio",
     "types-drift.unit.mjs: Database, Constants",
+    "seguranca-processo.mjs: RAIZ_REPO, RAIZES_PERMITIDAS, resolverExecutavel, estaDentro, resolverCaminhoPermitido",
     "generate.py: is_app_code, log, read_text, redact, rel, is_archived_sql",
     "indice.py: git, parse_dt, read_manifest, producer_health, entry_file, main",
     "test_generate.py: CurrentSqlSourcesTests",
-    "snapshot.py: env_int, log, valid_previous_snapshot, prepare_output_directory, record_error, jsonable",
+    "snapshot.py: env_int, _ref_do_url, _ref_esperado, conferir_identidade_do_banco, log, valid_previous_snapshot",
     "test_snapshot.py: OfflineConnection, function, migration, structural_records, SnapshotFixture, SnapshotSQLRecoveryTests"
    ],
    "docs": [
     "protected-routes-report.mjs: !/usr/bin/env node",
     "stderr-warnings-report.mjs: !/usr/bin/env node",
-    "cenarios.mjs: Simulação de cenários do gerador: monta centenas de repositórios sintéticos (variantes de SQL, rotas, menus, edges, workflows, monorepo, Python, arquivos corrompidos, fuzz) e confere: não trava, erros_do_gerador vazio, saída determinística e extração esperada. Rodar: node scripts/ai-context/cenarios …",
+    "cenarios.fixture.mjs: Simulação de cenários do gerador: monta centenas de repositórios sintéticos (variantes de SQL, rotas, menus, edges, workflows, monorepo, Python, arquivos corrompidos, fuzz) e confere: não trava, erros_do_gerador vazio, saída determinística e extração esperada. Rodar: node scripts/ai-context/cenarios …",
     "gerar.mjs: !/usr/bin/env node Gera o contexto de projeto para agentes de IA (padrão: inventario/ia/*). Zero dependências. Node >= 18. Genérico: funciona em qualquer repositório. JS/TS (React, Next, Vue, Svelte, Nuxt, Remix, Astro, Express/Hono/Fastify/Nest), Python (FastAPI/Flask/Django), e qualquer outra ling …",
     "gerar.unit.mjs: Teste do gerador de contexto (scripts/ai-context/gerar.mjs). Monta um repositório sintético em pasta temporária cobrindo os casos que o gerador precisa entender (rotas aninhadas, lazy, menu, hooks, edge functions, migrations em ordem, barrel re-export, backend HTTP, Python, nested tsconfig) e confer …",
     "agents-md-integrity.unit.mjs: Testes do guard de integridade das instrucoes de agente: node --test scripts/ci/*.unit.mjs"
@@ -25284,6 +25416,7 @@
     "src/components",
     "src/config",
     "src/hooks",
+    "src/integrations",
     "src/lib",
     "src/pages",
     "src/routes",
@@ -25293,7 +25426,7 @@
    "file_list": [
     "scripts/protected-routes-report.mjs",
     "scripts/stderr-warnings-report.mjs",
-    "scripts/ai-context/cenarios.mjs",
+    "scripts/ai-context/cenarios.fixture.mjs",
     "scripts/ai-context/gerar.mjs",
     "scripts/ai-context/gerar.unit.mjs",
     "scripts/ci/agents-md-integrity.unit.mjs",
@@ -25302,10 +25435,16 @@
     "scripts/ci/commit-msg-lint.mjs",
     "scripts/ci/commit-msg-lint.unit.mjs",
     "scripts/ci/contexto-indice.unit.mjs",
+    "scripts/ci/lint-ratchet.mjs",
+    "scripts/ci/lint-ratchet.unit.mjs",
     "scripts/ci/regras-negocio.unit.mjs",
     "scripts/ci/supabase-snapshot.unit.mjs",
+    "scripts/ci/typecheck-ratchet.mjs",
+    "scripts/ci/typecheck-ratchet.unit.mjs",
     "scripts/ci/types-drift.mjs",
     "scripts/ci/types-drift.unit.mjs",
+    "scripts/lib/seguranca-processo.mjs",
+    "scripts/lib/seguranca-processo.test.mjs",
     "scripts/regras_negocio/generate.py",
     "scripts/regras_negocio/indice.py",
     "scripts/regras_negocio/test_generate.py",
@@ -25316,7 +25455,7 @@
   {
    "module": "src",
    "files": 3,
-   "lines": 148,
+   "lines": 150,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -25345,8 +25484,8 @@
   },
   {
    "module": "src/components",
-   "files": 294,
-   "lines": 35792,
+   "files": 298,
+   "lines": 36445,
    "tables": [
     "absences",
     "avatars",
@@ -25400,6 +25539,7 @@
    ],
    "docs": [
     "SurveyDateDiagnosticsView.tsx: Tela admin-only de inspeção das datas (`start_date` / `end_date`) das pesquisas de clima. Mostra exatamente a string YYYY-MM-DD persistida no Postgres (sem reformatar) e marca divergências de round-trip `parseLocalDate → toLocalDateString` — útil para auditar regressões de fuso ao reabrir pesquisas …",
+    "planLabels.ts: Rotulos de status e prioridade de plano de acao, compartilhados entre card, aba e formulario.",
     "header-tooltips.test.ts: Garante que o módulo central de strings de tooltips do AppHeader retorna copy estável e i18n-ready, para evitar regressões silenciosas quando alguém renomear chaves ou alterar formato.",
     "normalize.ts: Normaliza string para comparação acento/case-insensitive. NFD decompõe acentos em caracteres base + diacríticos, depois removemos diacríticos.",
     "pinnedReorderAnnounce.ts: Helpers centralizados para anúncios de reordenação de favoritos via LiveAnnouncer. Garante mensagens consistentes em PT-BR para os três caminhos de reordenação: 1. Atalhos Alt+setas / Alt+Home / Alt+End (no Cmd+K, em GlobalSearch). 2. Botões inline ↑/↓ (PinnedReorderControls). 3. Drag-and-drop via d …"
@@ -25505,9 +25645,12 @@
     "src/components/clima/ClimaMetricCard.tsx",
     "src/components/clima/CommentsTab.tsx",
     "src/components/clima/DimensionsTab.tsx",
+    "src/components/clima/EngagementRiskTab.tsx",
+    "src/components/clima/FactorsHeatmap.tsx",
     "src/components/clima/GroupComparisonTab.tsx",
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/KeywordCloud.tsx",
+    "src/components/clima/LeadershipScoreTab.tsx",
     "src/components/clima/OpinionChannelTab.tsx",
     "src/components/clima/OpinionComposeForm.tsx",
     "src/components/clima/OpinionMessageCard.tsx",
@@ -25515,20 +25658,18 @@
     "src/components/clima/PlanCard.tsx",
     "src/components/clima/PulseSurveysTab.tsx",
     "src/components/clima/QuestionEditor.tsx",
-    "src/components/clima/QuestionInput.tsx",
-    "src/components/clima/SentimentBadge.tsx",
-    "src/components/clima/SurveyCard.tsx",
-    "src/components/clima/SurveyForm.tsx"
+    "src/components/clima/QuestionInput.tsx"
    ]
   },
   {
    "module": "src/hooks",
-   "files": 104,
-   "lines": 15123,
+   "files": 105,
+   "lines": 15471,
    "tables": [
     "absences",
     "action_plan_tasks",
     "action_plans",
+    "ai_insights",
     "calibration_items",
     "calibration_sessions",
     "career_steps",
@@ -25628,6 +25769,7 @@
     "useDevelopmentReport.ts: DevReportFilters, DevReportData, useDevelopmentReport",
     "useDndFallbackDetection.ts: FallbackMode, FallbackSource, useDndFallbackDetection",
     "useEngagement.ts: EngagementPillar, EngagementFactor, PillarWithFactors, PillarScore, FactorScore, EngagementScores",
+    "useEngagementInsights.ts: InsightKind, RiskLevel, EngagementRiskRow, LeadershipScoreRow, RiskAlert, LeadershipReading",
     "useEvaluationDetail.ts: useEvaluationDetail",
     "useEvaluationMutations.ts: useEvaluationMutations",
     "useEvaluationsList.ts: evaluationKeys, fetchEvaluationRatings, useEvaluationsList",
@@ -25637,8 +25779,7 @@
     "useGlobalSearchIndex.ts: SearchProfile, SearchObjective, SearchFeedback, SearchTraining, SearchIndex, useGlobalSearchIndex",
     "useHeadcount.ts: HeadcountRow, useHeadcountPorDepartamento",
     "useHighContrastShortcut.ts: useHighContrastShortcut",
-    "useHighlightFromQuery.ts: useHighlightFromQuery",
-    "useI18n.tsx: I18nProvider, useI18n, useTranslation"
+    "useHighlightFromQuery.ts: useHighlightFromQuery"
    ],
    "docs": [
     "evaluations.types.ts: Tipo de ciclo: 90º (auto+gestor), 180º (+pares), 360º (+liderados).",
@@ -25691,6 +25832,7 @@
     "src/hooks/useDevelopmentReport.ts",
     "src/hooks/useDndFallbackDetection.ts",
     "src/hooks/useEngagement.ts",
+    "src/hooks/useEngagementInsights.ts",
     "src/hooks/useEvaluationDetail.ts",
     "src/hooks/useEvaluationMutations.ts",
     "src/hooks/useEvaluationsList.ts",
@@ -25740,14 +25882,13 @@
     "src/hooks/useThemeContext.ts",
     "src/hooks/useTrainings.ts",
     "src/hooks/useUnsavedChangesWarning.ts",
-    "src/hooks/useViewPreferences.ts",
-    "src/hooks/__tests__/useActionPlans.test.ts"
+    "src/hooks/useViewPreferences.ts"
    ]
   },
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 8156,
+   "lines": 8184,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -25878,11 +26019,12 @@
   },
   {
    "module": "src/pages",
-   "files": 119,
-   "lines": 13316,
+   "files": 120,
+   "lines": 13612,
    "tables": [
     "api_tokens",
     "career_steps",
+    "feature_flags",
     "notifications",
     "profiles",
     "report_definitions",
@@ -25892,6 +26034,7 @@
     "webhook_subscriptions"
    ],
    "exports": [
+    "AdminFeatureFlags.tsx: AdminFeatureFlags",
     "AdminIntegracoes.tsx: AdminIntegracoes",
     "Agenda.tsx: Agenda",
     "AjudaRealtime.tsx: AjudaRealtime",
@@ -25930,8 +26073,7 @@
     "CyclesTab.tsx: CyclesTab",
     "NineBoxTab.tsx: NineBoxTab",
     "ReceivedTab.tsx: ReceivedTab",
-    "StatsGrid.tsx: StatsGrid",
-    "TodoTab.tsx: TodoTab"
+    "StatsGrid.tsx: StatsGrid"
    ],
    "docs": [],
    "deps": [
@@ -25958,6 +26100,7 @@
     "src/test"
    ],
    "file_list": [
+    "src/pages/AdminFeatureFlags.tsx",
     "src/pages/AdminIntegracoes.tsx",
     "src/pages/Agenda.tsx",
     "src/pages/AjudaRealtime.tsx",
@@ -26036,8 +26179,7 @@
     "src/pages/pinned-searches/useSyncToasts.ts",
     "src/pages/ponto/AdjustmentsTab.tsx",
     "src/pages/ponto/HistoryTab.tsx",
-    "src/pages/ponto/ManagerTab.tsx",
-    "src/pages/ponto/PontoHeader.tsx"
+    "src/pages/ponto/ManagerTab.tsx"
    ]
   },
   {
@@ -26059,8 +26201,8 @@
   },
   {
    "module": "src/test",
-   "files": 83,
-   "lines": 10267,
+   "files": 85,
+   "lines": 10474,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26078,8 +26220,8 @@
     "clima-comments-no-pii.test.tsx: E2E (component-level): a aba Comentários do /clima exibe APENAS o texto livre do respondente — nunca user_id, nome ou email. Regressão aqui = vazamento de PII com impacto LGPD direto.",
     "clima-pulse-tab.test.tsx: Regressão: a aba \"Pesquisa contínua\" (/clima) precisa mostrar a série de pulso com sua linha do tempo, exibir o estado vazio quando não há série e disparar `generatePulseOccurrence` no botão de nova rodada.",
     "dashboard-cmdk-same-tab-reorder-sync.test.tsx: Regressão: ao reordenar um favorito no Dashboard (PinnedShortcuts), a lista renderizada pelo Cmd+K (PinnedSection) deve refletir a nova ordem IMEDIATAMENTE na mesma aba — sem reload, sem storage event, sem polling. Isso valida o contrato do singleton em `usePinnedSearches`: ambos os consumidores ass …",
-    "dashboard-pinned-fallback-reorder.test.tsx: Regressão: fallback de DnD no Dashboard PinnedShortcuts. Cobre: - Banner aparece quando fallback está ativo (manual). - 3 falhas consecutivas de drag ativam fallback automaticamente. - Menu MoreVertical sempre disponível e exibe ações de reordenação. - Clique em \"Mover para cima\" no menu altera a or …",
-    "dashboard-pinned-keyboard-nav.test.tsx: Regressão: navegação por teclado nos cards de \"Meus favoritos\" no Dashboard. - Tab atinge o link e os controles de cada card. - Enter no link navega; Enter/Espaço no botão \"Desafixar\" remove o item. - Foco em qualquer descendente revela os controles (group-focus-within)."
+    "dashboard-feature-flag-v2.test.tsx: Regression: `new-dashboard-v2` (feature flag) must reorder the Dashboard without regressing the default layout. The hook `useFeatureFlag` was shipped without any consumer — this covers the wiring added in `src/pages/Dashboard.tsx`: - flag off → \"Headcount por Departamento\" aparece antes de \"Sentimen …",
+    "dashboard-pinned-fallback-reorder.test.tsx: Regressão: fallback de DnD no Dashboard PinnedShortcuts. Cobre: - Banner aparece quando fallback está ativo (manual). - 3 falhas consecutivas de drag ativam fallback automaticamente. - Menu MoreVertical sempre disponível e exibe ações de reordenação. - Clique em \"Mover para cima\" no menu altera a or …"
    ],
    "deps": [
     "@tanstack/react-query",
@@ -26119,6 +26261,7 @@
     "src/test/regressions/cron-failure-notifications.test.ts",
     "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
     "src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx",
+    "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
     "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
     "src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx",
     "src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx",
@@ -26128,6 +26271,7 @@
     "src/test/regressions/db-storage-card.test.tsx",
     "src/test/regressions/e2e-high-contrast-shortcut.test.tsx",
     "src/test/regressions/e2e-session-switch-notifications.test.tsx",
+    "src/test/regressions/engagement-insights.test.ts",
     "src/test/regressions/hardening-bypass-mocks.test.tsx",
     "src/test/regressions/hardening-lote3-contracts.test.ts",
     "src/test/regressions/header-tooltips.test.tsx",
@@ -26178,9 +26322,7 @@
     "src/test/regressions/survey-question-types.test.ts",
     "src/test/regressions/training-announce-delay.test.tsx",
     "src/test/regressions/training-due-date-no-shift.test.tsx",
-    "src/test/rls/feature_flags.test.ts",
-    "src/test/utils/authSessionSwitch.tsx",
-    "src/test/utils/renderWithProviders.tsx"
+    "src/test/rls/feature_flags.test.ts"
    ]
   },
   {
@@ -26244,8 +26386,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 171,
-   "lines": 12457,
+   "files": 173,
+   "lines": 12569,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -26339,7 +26481,7 @@
   "tables": {
    "a": {
     "insert": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    "absences": {
@@ -26383,6 +26525,9 @@
     ]
    },
    "ai_insights": {
+    "select": [
+     "src/hooks/useEngagementInsights.ts"
+    ],
     "ref": [
      "supabase/functions/engagement-insights/index.ts"
     ]
@@ -26402,6 +26547,7 @@
    },
    "avatars": {
     "ref": [
+     "scripts/ai-context/gerar.unit.mjs",
      "src/components/configuracoes/ProfileTab.tsx"
     ]
    },
@@ -26587,13 +26733,17 @@
    },
    "fantasma": {
     "ref": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    "feature_flags": {
     "select": [
      "src/hooks/useFeatureFlag.ts",
+     "src/pages/AdminFeatureFlags.tsx",
      "src/test/rls/feature_flags.test.ts"
+    ],
+    "update": [
+     "src/pages/AdminFeatureFlags.tsx"
     ]
    },
    "feedback_reactions": {
@@ -26616,6 +26766,11 @@
     ]
    },
    "fixture_table": {
+    "select": [
+     "scripts/ai-context/gerar.unit.mjs"
+    ]
+   },
+   "flags": {
     "select": [
      "scripts/ai-context/gerar.unit.mjs"
     ]
@@ -26963,7 +27118,7 @@
    },
    "so_teste": {
     "ref": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    "succession_candidates": {
@@ -27016,12 +27171,12 @@
    },
    "t": {
     "ref": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    "t1": {
     "ref": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    "talent_pool_members": {
@@ -27137,7 +27292,7 @@
    },
    "tx": {
     "ref": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    "user_career_progress": {
@@ -27220,6 +27375,10 @@
    ],
    "action_plans": [
     "id"
+   ],
+   "ai_insights": [
+    "expires_at",
+    "kind"
    ],
    "api_tokens": [
     "created_at",
@@ -27368,9 +27527,12 @@
     "version"
    ],
    "feature_flags": [
+    "description",
     "enabled",
+    "id",
     "key",
-    "rollout_percentage"
+    "rollout_percentage",
+    "updated_at"
    ],
    "feedback_reactions": [
     "id"
@@ -27383,6 +27545,9 @@
     "message",
     "to_id",
     "type"
+   ],
+   "flags": [
+    "key"
    ],
    "holidays": [
     "date",
@@ -27775,10 +27940,11 @@
     "supabase/functions/ponto-insights/index.ts"
    ],
    "NODE_ENV": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "PATH": [
-    "scripts/ci/regras-negocio.unit.mjs"
+    "scripts/ci/regras-negocio.unit.mjs",
+    "scripts/lib/seguranca-processo.mjs"
    ],
    "PGDUMP": [
     "scripts/supabase_snapshot/snapshot.py"
@@ -27787,10 +27953,10 @@
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "PY": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "PY2": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "REPO_ROOT": [
     "scripts/supabase_snapshot/snapshot.py"
@@ -27800,7 +27966,7 @@
     "supabase/functions/send-email/index.ts"
    ],
    "SCRIPT_ONLY": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "SNAPSHOT_DIR": [
     "scripts/supabase_snapshot/snapshot.py"
@@ -27812,7 +27978,7 @@
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "SRK": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "SUPABASE_ACCESS_TOKEN": [
     "scripts/supabase_snapshot/snapshot.py"
@@ -27826,6 +27992,9 @@
    "SUPABASE_DB_URL": [
     "scripts/supabase_snapshot/snapshot.py",
     "supabase/functions/migrate-helper/index.ts"
+   ],
+   "SUPABASE_EXPECTED_REF": [
+    "scripts/supabase_snapshot/snapshot.py"
    ],
    "SUPABASE_PROJECT_REF": [
     "scripts/supabase_snapshot/snapshot.py"
@@ -27850,7 +28019,7 @@
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "SUPABASE_URL": [
-    "scripts/ai-context/cenarios.mjs",
+    "scripts/ai-context/cenarios.fixture.mjs",
     "supabase/functions/engagement-insights/index.ts",
     "supabase/functions/gdpr-delete-user/index.ts",
     "supabase/functions/gdpr-export-user-data/index.ts",
@@ -27875,16 +28044,16 @@
     "src/test/regressions/training-due-date-no-shift.test.tsx"
    ],
    "VITE_A": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "VITE_ANON": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
    "VITE_C": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "VITE_FEATURE_X": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "VITE_LOG_LEVEL": [
     "src/lib/logger.ts"
@@ -27961,6 +28130,7 @@
     "src/hooks/useCronRuns.ts"
    ],
    "get_engagement_risk_scores": [
+    "src/hooks/useEngagementInsights.ts",
     "supabase/functions/engagement-insights/index.ts"
    ],
    "get_engagement_scores": [
@@ -27970,6 +28140,7 @@
     "src/hooks/useFeedbacks.ts"
    ],
    "get_leadership_scores": [
+    "src/hooks/useEngagementInsights.ts",
     "supabase/functions/engagement-insights/index.ts"
    ],
    "get_learning_leaderboard": [
@@ -28055,7 +28226,7 @@
     "supabase/functions/ponto-reminders/index.ts"
    ],
    "r1": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "replace_user_pinned": [
     "src/hooks/pinned/serverSync.ts"
@@ -28089,6 +28260,9 @@
    "dashboard-edge": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
+   "engagement-insights": [
+    "src/hooks/useEngagementInsights.ts"
+   ],
    "fixture-edge": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -28096,13 +28270,13 @@
     "scripts/ai-context/gerar.unit.mjs"
    ],
    "inexistente": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "orphan-fn": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
    "other": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ],
    "ponto-insights": [
     "src/components/ponto/AiInsightsCard.tsx"
@@ -28122,7 +28296,11 @@
   },
   "storage": {
    "avatars": [
+    "scripts/ai-context/gerar.unit.mjs",
     "src/components/configuracoes/ProfileTab.tsx"
+   ],
+   "bucket": [
+    "scripts/ai-context/gerar.mjs"
    ]
   },
   "realtime": {
@@ -28143,7 +28321,7 @@
     "supabase/functions/send-email/index.ts"
    ],
    "https://api.x.com": [
-    "scripts/ai-context/cenarios.mjs"
+    "scripts/ai-context/cenarios.fixture.mjs"
    ]
   },
   "dynamic_from": [
@@ -28402,6 +28580,7 @@
    "emails",
    "fantasma",
    "fixture_table",
+   "flags",
    "ghost_table",
    "payments",
    "runtime_table",
@@ -29078,6 +29257,16 @@
     "values": "manual | error | no-drop | sensor-timeout"
    },
    {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "name": "InsightKind",
+    "values": "monthly_summary | risk_alert | leadership_score"
+   },
+   {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "name": "RiskLevel",
+    "values": "critico | alto | medio | baixo | sem_amostra"
+   },
+   {
     "file": "src/hooks/useFeedbacks.ts",
     "name": "FeedbackFilter",
     "values": "all | received | sent"
@@ -29345,8 +29534,100 @@
   ],
   "error_messages": [
    {
-    "file": "scripts/ai-context/cenarios.mjs",
+    "file": "scripts/ai-context/cenarios.fixture.mjs",
     "msg": "${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)}"
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "${label} falhou com exit ${result.status}: ${normalizeWhitespace(result.stderr)}"
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "--base nao combina com --staged."
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "--base nao combina com --update-baseline."
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "--staged nao combina com --update-baseline."
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "Argumento desconhecido: ${argument}"
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "Baseline ESLint invalido ou com schema diferente de ${SCHEMA_VERSION}."
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "ESLint falhou com exit ${result.status}: ${normalizeWhitespace(result.stderr)}"
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "ESLint local nao encontrado. Execute a instalacao das dependencias primeiro."
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "ESLint nao produziu JSON valido: ${error.message}"
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "Entrada invalida no relatorio JSON do ESLint."
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "Nao foi possivel ler ${description} em ${filePath}: ${error.message}"
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "O ESLint ou eslint.config.js mudou desde a geracao do baseline. Revise a mudanca e regenere o baseline."
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "O relatorio do ESLint deve ser um array JSON."
+   },
+   {
+    "file": "scripts/ci/lint-ratchet.mjs",
+    "msg": "Valor ausente para ${argument}."
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "Argumento desconhecido: ${argument}"
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "Baseline de typecheck invalido ou com schema diferente de ${SCHEMA_VERSION}."
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "Mudou o escopo do typecheck (${mudou.join("
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "Nao foi possivel ler ${description} em ${filePath}: ${error.message}"
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "O TypeScript mudou de ${baseline.tscVersion || "
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "TypeScript local nao encontrado. Execute a instalacao das dependencias primeiro."
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "Valor ausente para ${argument}."
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "tsc -b falhou com exit ${status}: ${normalizeWhitespace(output)}"
+   },
+   {
+    "file": "scripts/ci/typecheck-ratchet.mjs",
+    "msg": "tsc -b saiu com exit ${status} sem nenhum diagnostico TypeScript parseavel "
    },
    {
     "file": "scripts/ci/types-drift.mjs",
@@ -29355,6 +29636,14 @@
    {
     "file": "scripts/ci/types-drift.mjs",
     "msg": "context.json sem a chave "
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.mjs",
+    "msg": "caminho de "
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.mjs",
+    "msg": "comando nao encontrado no PATH: "
    },
    {
     "file": "scripts/supabase_snapshot/test_snapshot.py",
@@ -29454,11 +29743,19 @@
    },
    {
     "file": "src/components/configuracoes/ProfileTab.tsx",
+    "msg": "A imagem deve ter no máximo 2 MB."
+   },
+   {
+    "file": "src/components/configuracoes/ProfileTab.tsx",
     "msg": "Erro ao atualizar perfil: "
    },
    {
     "file": "src/components/configuracoes/ProfileTab.tsx",
     "msg": "Erro ao subir imagem: "
+   },
+   {
+    "file": "src/components/configuracoes/ProfileTab.tsx",
+    "msg": "Selecione um arquivo de imagem (JPG, PNG, WEBP ou GIF)."
    },
    {
     "file": "src/components/configuracoes/SecurityTab.tsx",
@@ -29949,6 +30246,10 @@
     "msg": "not authenticated"
    },
    {
+    "file": "src/pages/AdminFeatureFlags.tsx",
+    "msg": "O percentual deve ser um número inteiro entre 0 e 100"
+   },
+   {
     "file": "src/pages/AdminIntegracoes.tsx",
     "msg": "Não autenticado"
    },
@@ -30362,11 +30663,19 @@
   "comments": [
    {
     "file": "eslint.config.js",
+    "text": "Os scripts de automacao (scripts/**/*.mjs, ~3.000 linhas) eram varridos sem nenhuma regra:"
+   },
+   {
+    "file": "eslint.config.js",
     "text": "recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them."
    },
    {
     "file": "eslint.config.js",
     "text": "Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`."
+   },
+   {
+    "file": "vite.config.ts",
+    "text": "700 kB: o chunk de charts (Recharts) fica proximo do limite antigo de 500 kB"
    },
    {
     "file": "src/components/audit/CleanupDiagnosticsView.tsx",
@@ -30499,6 +30808,10 @@
    {
     "file": "src/hooks/useEngagement.ts",
     "text": "* Tamanho mínimo de célula aplicado pelo servidor. */"
+   },
+   {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "text": "* k-anonimato mínimo aplicado pelas RPCs (default da Etapa G). */"
    },
    {
     "file": "src/hooks/useGeolocation.ts",
@@ -30711,6 +31024,10 @@
    {
     "file": "src/pages/notificacoes/useNotificacoesFilters.ts",
     "text": "* O componente de página consome apenas valores derivados + setters — nada"
+   },
+   {
+    "file": "src/pages/treinamentos/TreinamentosDialogs.tsx",
+    "text": "O certificado carrega jsPDF apenas quando ha um treinamento selecionado."
    },
    {
     "file": "supabase/functions/engagement-insights/index.ts",
@@ -35726,6 +36043,11 @@
     "value": "4000"
    },
    {
+    "file": "src/components/configuracoes/ProfileTab.tsx",
+    "name": "MAX_AVATAR_BYTES",
+    "value": "2"
+   },
+   {
     "file": "src/components/filters/ClearFiltersAction.tsx",
     "name": "UNDO_DURATION_MS",
     "value": "8000"
@@ -35834,6 +36156,11 @@
     "file": "src/hooks/useEngagement.ts",
     "name": "SCORES_STALE_MS",
     "value": "60"
+   },
+   {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "name": "INSIGHT_MIN_N",
+    "value": "3"
    },
    {
     "file": "src/hooks/useGlobalSearchIndex.ts",
@@ -37487,6 +37814,12 @@
    },
    {
     "file": "src/hooks/useClimate.ts",
+    "field": "status",
+    "value": "closed",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useClimate.ts",
     "field": "type",
     "value": "multiple_choice",
     "kind": "compara"
@@ -38240,6 +38573,30 @@
     "field": "type",
     "value": "feedback",
     "kind": "escreve"
+   },
+   {
+    "file": "src/pages/Metas.tsx",
+    "field": "status",
+    "value": "completed",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/Metas.tsx",
+    "field": "status",
+    "value": "in_progress",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/Metas.tsx",
+    "field": "status",
+    "value": "at_risk",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/Metas.tsx",
+    "field": "status",
+    "value": "not_started",
+    "kind": "compara"
    },
    {
     "file": "src/pages/OneOnOne.tsx",
@@ -39078,6 +39435,12 @@
     "body": "const chartData = data && data.length > 0 ? data : FALLBACK; return ( <ResponsiveContainer width=\"100%\" height={300} debounce={100}> <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}> <defs> <linearGradient id=\"colorPraise\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"> <stop offset=\"5%\" stopColor=\"hsl(142 70% 45%)\" stopOpacity={0.3} /> <stop offset=\"95%\" stopColor=\"hsl(142 70% 45%)\" stopOpacity={0} /> </linearGradient> <linearGradient id=\"colorConstructive\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\" …"
    },
    {
+    "file": "src/components/clima/FactorsHeatmap.tsx",
+    "name": "scoreClass",
+    "params": "score: number | null",
+    "body": "if (score === null) return \"bg-muted text-muted-foreground\"; if (score >= 4.5) return \"bg-success/30 text-foreground\"; if (score >= 4) return \"bg-success/20 text-foreground\"; if (score >= 3.5) return \"bg-warning/20 text-foreground\"; if (score >= 3) return \"bg-warning/30 text-foreground\"; return \"bg-destructive/25 text-foreground\";"
+   },
+   {
     "file": "src/components/clima/HeatmapTab.tsx",
     "name": "scoreClass",
     "params": "score: number | null",
@@ -39306,6 +39669,12 @@
     "body": "if (!dateWindow) return null; const { prevStartKey, prevEndKey } = dateWindow; let totalMinutes = 0; let daysWithWork = 0; let daysOutside = 0; let pendingAdjustments = 0; for (const r of rows) { if (r.dateKey < prevStartKey || r.dateKey > prevEndKey) continue; if (filter !== \"all\" && (r.perimeter ?? \"unknown\") !== filter) continue; if (adjFilter !== \"all\") { const adj = adjustmentsByDay.get(r.dateKey); if (adjFilter === \"none\") { if (adj) continue; } else if (!adj || adj[adjFilter] <= 0) contin …"
    },
    {
+    "file": "src/pages/AdminFeatureFlags.tsx",
+    "name": "invalidateAll",
+    "params": "",
+    "body": "qc.invalidateQueries({ queryKey: QUERY_KEY }); qc.invalidateQueries({ queryKey: HOOK_QUERY_KEY });"
+   },
+   {
     "file": "src/pages/Feedback.tsx",
     "name": "FeedList",
     "params": "{ feedbacks, loading, onReact, }: { feedbacks: FeedbackWithRelations[]; loading: boolean; onReact: (id: string",
@@ -39386,6 +39755,14 @@
    {
     "file": "src/hooks/useEngagement.ts",
     "line": "const TAXONOMY_STALE_MS = 5 * 60 * 1000;"
+   },
+   {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "line": "staleTime: 2 * 60 * 1000,"
+   },
+   {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "line": "staleTime: 5 * 60 * 1000,"
    },
    {
     "file": "src/hooks/useGeolocation.ts",
@@ -39586,6 +39963,10 @@
     "line": "transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.32), ease: \"easeOut\" }}"
    },
    {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "line": "/** Score de liderança por gestor (50% clima, 30% 1:1, 20% feedbacks). */"
+   },
+   {
     "file": "src/lib/realtime.ts",
     "line": "const jitterFactor = 0.8 + Math.random() * 0.4; // ±20%"
    },
@@ -39603,6 +39984,46 @@
    }
   ],
   "tests": [
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "resolverExecutavel devolve caminho absoluto existente igual ao do shell"
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "resolverExecutavel lanca para comando inexistente"
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "estaDentro aceita a raiz e subpastas"
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "estaDentro recusa "
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "resolverCaminhoPermitido aceita caminho do repositorio e do tmpdir"
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "resolverCaminhoPermitido recusa "
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "resolverCaminhoPermitido respeita o array de raizes explicito do chamador"
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "resolverCaminhoPermitido recusa arquivo existente acessado por symlink que escapa da raiz"
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "resolverCaminhoPermitido recusa alvo inexistente sob diretorio symlink que escapa da raiz"
+   },
+   {
+    "file": "scripts/lib/seguranca-processo.test.mjs",
+    "name": "RAIZ_REPO aponta para a raiz deste repo e esta entre as raizes permitidas"
+   },
    {
     "file": "src/components/layout/AppSidebar.test.tsx",
     "name": "AppSidebar"
@@ -41484,6 +41905,18 @@
     "name": "reorder programático via API do hook propaga para Dashboard e Cmd+K simultaneamente"
    },
    {
+    "file": "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
+    "name": "Dashboard feature flag new-dashboard-v2"
+   },
+   {
+    "file": "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
+    "name": "mantém o layout padrão com a flag desligada"
+   },
+   {
+    "file": "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
+    "name": "move o headcount para depois do sentimento com a flag ligada"
+   },
+   {
     "file": "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
     "name": "Dashboard PinnedShortcuts — fallback de DnD"
    },
@@ -41682,6 +42115,50 @@
    {
     "file": "src/test/regressions/e2e-session-switch-notifications.test.tsx",
     "name": "não vaza notificação de A para a sessão de B após troca de usuário"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "mapRiskRows"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "lê snake_case vindo da RPC"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "aceita camelCase e tolera nulos e risco desconhecido"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "ignora payload que não é lista"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "mapLeadershipRows"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "lê snake_case e cai no padrão quando faltam campos"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "risco"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "ordena do mais grave para o menos grave"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "rotula todos os níveis conhecidos"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "toIsoDate"
+   },
+   {
+    "file": "src/test/regressions/engagement-insights.test.ts",
+    "name": "devolve YYYY-MM-DD"
    },
    {
     "file": "src/test/regressions/hardening-bypass-mocks.test.tsx",
@@ -42881,6 +43358,10 @@
    {
     "file": "src/hooks/useDndFallbackDetection.ts",
     "call": "notify"
+   },
+   {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "call": "invoke("
    },
    {
     "file": "src/hooks/useHighlightFromQuery.ts",
@@ -45897,6 +46378,46 @@
     "using": "public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'gestor'::public.app_role)",
     "check": "",
     "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "Avatares sao publicos para leitura",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'avatars'",
+    "check": "",
+    "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
+   },
+   {
+    "name": "Usuario envia o proprio avatar",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
+   },
+   {
+    "name": "Usuario atualiza o proprio avatar",
+    "table": "storage.objects",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "check": "bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
+   },
+   {
+    "name": "Usuario ou admin exclui avatar",
+    "table": "storage.objects",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'avatars' AND ( (storage.foldername(name))[1] = auth.uid()::text OR public.has_role(auth.uid(), 'admin') )",
+    "check": "",
+    "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
    }
   ],
   "db_triggers": [
@@ -49062,6 +49583,10 @@
     "limit": "1000"
    },
    {
+    "file": "src/hooks/useEngagementInsights.ts",
+    "limit": "20"
+   },
+   {
     "file": "src/hooks/useFeedbacks.ts",
     "limit": "200"
    },
@@ -49723,6 +50248,7 @@
       "compara:src/hooks/useDashboard.ts",
       "compara:src/hooks/usePDIByEmployee.ts",
       "compara:src/hooks/usePDIMutations.ts",
+      "compara:src/pages/Metas.tsx",
       "compara:src/pages/OneOnOne.tsx",
       "compara:src/pages/PDIEmployee.tsx",
       "compara:src/pages/PlanoCarreira.tsx",
@@ -49843,6 +50369,7 @@
       "filtra:src/hooks/useLeaveWorkflow.ts"
      ],
      "not_started": [
+      "compara:src/pages/Metas.tsx",
       "filtra:src/hooks/useAgenda.ts",
       "filtra:supabase/functions/notify-training-deadlines/index.ts"
      ],
@@ -49869,6 +50396,7 @@
      ],
      "in_progress": [
       "compara:src/hooks/useDashboard.ts",
+      "compara:src/pages/Metas.tsx",
       "compara:src/pages/avaliacao/helpers.tsx",
       "escreve:src/hooks/useObjectiveMutations.ts",
       "escreve:src/hooks/useTrainings.ts"
@@ -49904,6 +50432,9 @@
      ],
      "delivered": [
       "compara:src/pages/AdminIntegracoes.tsx"
+     ],
+     "at_risk": [
+      "compara:src/pages/Metas.tsx"
      ],
      "done": [
       "compara:src/pages/PlanoCarreira.tsx"
@@ -50662,42 +51193,42 @@
     ]
    },
    "employee_addresses": {
-    "rls": "não encontrado",
+    "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
    },
    "employee_dependents": {
-    "rls": "não encontrado",
+    "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
    },
    "employee_documents": {
-    "rls": "não encontrado",
+    "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
    },
    "employee_education": {
-    "rls": "não encontrado",
+    "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
    },
    "employee_emergency_contacts": {
-    "rls": "não encontrado",
+    "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
    },
    "employee_languages": {
-    "rls": "não encontrado",
+    "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
@@ -50735,14 +51266,14 @@
     ]
    },
    "employee_skills": {
-    "rls": "não encontrado",
+    "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
    },
    "employee_work_experience": {
-    "rls": "não encontrado",
+    "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
@@ -52200,14 +52731,14 @@
   "risky": [
    {
     "table": "employee_languages",
-    "issue": "acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
+    "issue": "RLS ligado sem nenhuma política → só service_role acessa",
     "files": [
      "src/hooks/usePIM.ts"
     ]
    },
    {
     "table": "employee_skills",
-    "issue": "acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
+    "issue": "RLS ligado sem nenhuma política → só service_role acessa",
     "files": [
      "src/hooks/usePIM.ts"
     ]
@@ -52221,7 +52752,7 @@
    }
   ],
   "service_role_files": [
-   "scripts/ai-context/cenarios.mjs",
+   "scripts/ai-context/cenarios.fixture.mjs",
    "scripts/ai-context/gerar.unit.mjs",
    "scripts/regras_negocio/generate.py",
    "scripts/supabase_snapshot/snapshot.py",
@@ -55615,7 +56146,7 @@
   "guards": [
    {
     "guard": "Protected",
-    "file": "scripts/ai-context/cenarios.mjs"
+    "file": "scripts/ai-context/cenarios.fixture.mjs"
    },
    {
     "guard": "ProtectedRoute",
@@ -55635,6 +56166,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "Protected",
     "file": "src/App.tsx"
    },
    {
@@ -55799,6 +56334,15 @@
     "component": "Dashboard",
     "guard": "Protected",
     "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
+    "path": "/admin/feature-flags",
+    "component": "AdminFeatureFlags",
+    "guard": "Protected",
+    "roles": [
+     "admin"
+    ],
     "file": "src/App.tsx"
    },
    {
@@ -57021,13 +57565,14 @@
     "kind": "tabela",
     "msg": "tabela `a` usada no código não existe nas migrations/types do repo",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
     "kind": "tabela",
     "msg": "tabela `avatars` usada no código não existe nas migrations/types do repo",
     "where": [
+     "scripts/ai-context/gerar.unit.mjs",
      "src/components/configuracoes/ProfileTab.tsx"
     ]
    },
@@ -57056,12 +57601,19 @@
     "kind": "tabela",
     "msg": "tabela `fantasma` usada no código não existe nas migrations/types do repo",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
     "kind": "tabela",
     "msg": "tabela `fixture_table` usada no código não existe nas migrations/types do repo",
+    "where": [
+     "scripts/ai-context/gerar.unit.mjs"
+    ]
+   },
+   {
+    "kind": "tabela",
+    "msg": "tabela `flags` usada no código não existe nas migrations/types do repo",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
     ]
@@ -57091,21 +57643,21 @@
     "kind": "tabela",
     "msg": "tabela `so_teste` usada no código não existe nas migrations/types do repo",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
     "kind": "tabela",
     "msg": "tabela `t` usada no código não existe nas migrations/types do repo",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
     "kind": "tabela",
     "msg": "tabela `t1` usada no código não existe nas migrations/types do repo",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
@@ -57119,19 +57671,19 @@
     "kind": "tabela",
     "msg": "tabela `tx` usada no código não existe nas migrations/types do repo",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
     "kind": "rls",
-    "msg": "`employee_languages`: acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
+    "msg": "`employee_languages`: RLS ligado sem nenhuma política → só service_role acessa",
     "where": [
      "src/hooks/usePIM.ts"
     ]
    },
    {
     "kind": "rls",
-    "msg": "`employee_skills`: acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
+    "msg": "`employee_skills`: RLS ligado sem nenhuma política → só service_role acessa",
     "where": [
      "src/hooks/usePIM.ts"
     ]
@@ -57168,7 +57720,7 @@
     "kind": "edge",
     "msg": "edge function `inexistente` invocada mas não existe em supabase/functions/",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
@@ -57182,7 +57734,7 @@
     "kind": "edge",
     "msg": "edge function `other` invocada mas não existe em supabase/functions/",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
@@ -57259,7 +57811,7 @@
     "kind": "rpc",
     "msg": "RPC `r1` chamada mas não definida nas migrations/types",
     "where": [
-     "scripts/ai-context/cenarios.mjs"
+     "scripts/ai-context/cenarios.fixture.mjs"
     ]
    },
    {
@@ -57330,11 +57882,12 @@
  "code_files": {
   "eslint.config.js": {
    "path": "eslint.config.js",
-   "lines": 118,
+   "lines": 126,
    "exports": [
     "default tseslint"
    ],
    "rule_comments": [
+    "Os scripts de automacao (scripts/**/*.mjs, ~3.000 linhas) eram varridos sem nenhuma regra:",
     "recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them.",
     "Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`."
    ]
@@ -57345,13 +57898,16 @@
   },
   "tailwind.config.ts": {
    "path": "tailwind.config.ts",
-   "lines": 149
+   "lines": 161
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 19,
+   "lines": 23,
    "exports": [
     "default defineConfig"
+   ],
+   "rule_comments": [
+    "700 kB: o chunk de charts (Recharts) fica proximo do limite antigo de 500 kB"
    ]
   },
   "vitest.config.ts": {
@@ -57396,8 +57952,8 @@
    ],
    "doc": "!/usr/bin/env node"
   },
-  "scripts/ai-context/cenarios.mjs": {
-   "path": "scripts/ai-context/cenarios.mjs",
+  "scripts/ai-context/cenarios.fixture.mjs": {
+   "path": "scripts/ai-context/cenarios.fixture.mjs",
    "lines": 173,
    "tables": [
     {
@@ -57654,7 +58210,10 @@
   },
   "scripts/ai-context/gerar.mjs": {
    "path": "scripts/ai-context/gerar.mjs",
-   "lines": 924,
+   "lines": 929,
+   "storage": [
+    "bucket"
+   ],
    "env": [
     "AI_CONTEXT_DIR",
     "AI_CONTEXT_PUBLICACAO",
@@ -57680,10 +58239,12 @@
   },
   "scripts/ai-context/gerar.unit.mjs": {
    "path": "scripts/ai-context/gerar.unit.mjs",
-   "lines": 361,
+   "lines": 402,
    "exports": [
     "function AppRoutes",
-    "function useContacts"
+    "function useContacts",
+    "function Upload",
+    "const Splat"
    ],
    "tables": [
     {
@@ -57717,8 +58278,21 @@
     {
      "table": "dashboard_table",
      "op": "select"
+    },
+    {
+     "table": "avatars",
+     "op": "ref"
+    },
+    {
+     "table": "flags",
+     "op": "select"
     }
    ],
+   "table_cols": {
+    "flags": [
+     "key"
+    ]
+   },
    "rpc": [
     "dashboard_rpc",
     "fixture_rpc",
@@ -57736,6 +58310,9 @@
     "runtime-missing",
     "send-email",
     "tools-edge"
+   ],
+   "storage": [
+    "avatars"
    ],
    "external_urls": [
     "https://api.resend.com/x"
@@ -57776,6 +58353,12 @@
      "component": "Navigate",
      "guard": "",
      "roles": []
+    },
+    {
+     "path": "/relatorios/*",
+     "component": "Rel",
+     "guard": "",
+     "roles": []
     }
    ],
    "server_routes": [
@@ -57805,7 +58388,7 @@
   },
   "scripts/ci/agents-md-integrity.unit.mjs": {
    "path": "scripts/ci/agents-md-integrity.unit.mjs",
-   "lines": 72,
+   "lines": 93,
    "doc": "Testes do guard de integridade das instrucoes de agente: node --test scripts/ci/*.unit.mjs"
   },
   "scripts/ci/ai-context-generator.unit.mjs": {
@@ -57815,7 +58398,7 @@
   },
   "scripts/ci/check-claude-md-integrity.mjs": {
    "path": "scripts/ci/check-claude-md-integrity.mjs",
-   "lines": 121,
+   "lines": 138,
    "env": [
     "CLAUDE_MD_BASE"
    ],
@@ -57835,6 +58418,10 @@
     {
      "name": "FILE_SHRINK_THRESHOLD",
      "value": "0.50"
+    },
+    {
+     "name": "POINTER",
+     "value": "'<!-- ai-context-sync:start -->'"
     }
    ],
    "rule_comments": [
@@ -57884,6 +58471,76 @@
     "Erros\\n\\n| seção | erro |\\n|---|---|\\n| db_stats | permissão negada |\\n');"
    ]
   },
+  "scripts/ci/lint-ratchet.mjs": {
+   "path": "scripts/ci/lint-ratchet.mjs",
+   "lines": 651,
+   "exports": [
+    "function createBaseline",
+    "function stripVolatilePosition",
+    "function compareBaseline",
+    "function stagedLintableFiles",
+    "function stagedRemovedFiles",
+    "function changedLintableFiles",
+    "function changedRemovedFiles",
+    "function scopeBaseline",
+    "function eslintCommandArguments",
+    "function main"
+   ],
+   "errors": [
+    "${label} falhou com exit ${result.status}: ${normalizeWhitespace(result.stderr)}",
+    "--base nao combina com --staged.",
+    "--base nao combina com --update-baseline.",
+    "--staged nao combina com --update-baseline.",
+    "Argumento desconhecido: ${argument}",
+    "Baseline ESLint invalido ou com schema diferente de ${SCHEMA_VERSION}.",
+    "ESLint falhou com exit ${result.status}: ${normalizeWhitespace(result.stderr)}",
+    "ESLint local nao encontrado. Execute a instalacao das dependencias primeiro.",
+    "ESLint nao produziu JSON valido: ${error.message}",
+    "Entrada invalida no relatorio JSON do ESLint.",
+    "Nao foi possivel ler ${description} em ${filePath}: ${error.message}",
+    "O ESLint ou eslint.config.js mudou desde a geracao do baseline. Revise a mudanca e regenere o baseline.",
+    "O relatorio do ESLint deve ser um array JSON.",
+    "Valor ausente para ${argument}."
+   ],
+   "params": [
+    {
+     "name": "SCHEMA_VERSION",
+     "value": "1"
+    },
+    {
+     "name": "DEFAULT_BASELINE",
+     "value": "\"scripts/ci/eslint-baseline.json\""
+    },
+    {
+     "name": "MAX_REPORTED_ISSUES",
+     "value": "50"
+    },
+    {
+     "name": "MAX_STAGED_FILES",
+     "value": "400"
+    }
+   ],
+   "rule_comments": [
+    "Modo --staged (pre-commit): so os arquivos do commit sao lintados. Acima do limite o custo da",
+    "localizacao e de ancora (line/column/spanHash/lineHash/contextHash); aqui sai apenas o ruido de"
+   ],
+   "doc": "!/usr/bin/env node",
+   "calc_fns": [
+    {
+     "name": "validateBaseline",
+     "params": "baseline",
+     "body": "if ( !baseline || baseline.schemaVersion !== SCHEMA_VERSION || baseline.command !== \"eslint . --format json\" || !(typeof baseline.eslintVersion === \"string\" || baseline.eslintVersion === null) || !(typeof baseline.eslintConfigSha256 === \"string\" || baseline.eslintConfigSha256 === null) || !Array.isArray(baseline.files) || !Array.isArray(baseline.issues) ) { throw new Error(`Baseline ESLint invalido ou com schema diferente de ${SCHEMA_VERSION}.`); }"
+    }
+   ]
+  },
+  "scripts/ci/lint-ratchet.unit.mjs": {
+   "path": "scripts/ci/lint-ratchet.unit.mjs",
+   "lines": 733,
+   "rule_comments": [
+    "legacy.ts tem divida no baseline mas nao esta no commit: nao pode contar como remocao nem como nova.",
+    "legacy.ts tem divida no baseline mas nao esta no diff: nao pode contar como nova nem como removida."
+   ]
+  },
   "scripts/ci/regras-negocio.unit.mjs": {
    "path": "scripts/ci/regras-negocio.unit.mjs",
    "lines": 288,
@@ -57901,6 +58558,79 @@
    "temporal": [
     "test('snapshot Supabase preserva SQL durante coletas parciais (offline)', { timeout: 30_000 }, () => {",
     "timeout: 25_000,"
+   ]
+  },
+  "scripts/ci/typecheck-ratchet.mjs": {
+   "path": "scripts/ci/typecheck-ratchet.mjs",
+   "lines": 433,
+   "exports": [
+    "function createBaseline",
+    "function compareBaseline",
+    "function assertUsableCompilerResult",
+    "function main"
+   ],
+   "errors": [
+    "Argumento desconhecido: ${argument}",
+    "Baseline de typecheck invalido ou com schema diferente de ${SCHEMA_VERSION}.",
+    "Mudou o escopo do typecheck (${mudou.join(",
+    "Nao foi possivel ler ${description} em ${filePath}: ${error.message}",
+    "O TypeScript mudou de ${baseline.tscVersion || ",
+    "TypeScript local nao encontrado. Execute a instalacao das dependencias primeiro.",
+    "Valor ausente para ${argument}.",
+    "tsc -b falhou com exit ${status}: ${normalizeWhitespace(output)}",
+    "tsc -b saiu com exit ${status} sem nenhum diagnostico TypeScript parseavel "
+   ],
+   "params": [
+    {
+     "name": "SCHEMA_VERSION",
+     "value": "3"
+    },
+    {
+     "name": "DEFAULT_BASELINE",
+     "value": "\"scripts/ci/typecheck-baseline.json\""
+    },
+    {
+     "name": "COMMAND",
+     "value": "\"tsc -b --force\""
+    },
+    {
+     "name": "MAX_REPORTED_ISSUES",
+     "value": "50"
+    },
+    {
+     "name": "MAX_COMPILER_SNIPPET",
+     "value": "500"
+    }
+   ],
+   "rule_comments": [
+    "é apenas formatação do diagnóstico; mantemos todo o restante da mensagem."
+   ],
+   "doc": "!/usr/bin/env node",
+   "calc_fns": [
+    {
+     "name": "validateBaseline",
+     "params": "baseline",
+     "body": "if (!baseline || baseline.schemaVersion !== SCHEMA_VERSION || !Array.isArray(baseline.issues)) { throw new Error(`Baseline de typecheck invalido ou com schema diferente de ${SCHEMA_VERSION}.`); }"
+    },
+    {
+     "name": "validarAmbiente",
+     "params": "baseline, root",
+     "body": "const tscAtual = tscVersion(root); if ((baseline.tscVersion ?? \"\") !== tscAtual) { throw new Error( `O TypeScript mudou de ${baseline.tscVersion || \"(nao registrado)\"} para ${tscAtual || \"(ausente)\"} ` + \"desde a geracao do baseline. Revise a mudanca e regenere o baseline.\", ); } const atual = tsconfigHashes(root); const antes = baseline.tsconfigSha256 ?? {}; const mudou = [...new Set([...Object.keys(antes), ...Object.keys(atual)])].filter((f) => antes[f] !== atual[f]); if (mudou.length > 0) { t …"
+    }
+   ]
+  },
+  "scripts/ci/typecheck-ratchet.unit.mjs": {
+   "path": "scripts/ci/typecheck-ratchet.unit.mjs",
+   "lines": 449,
+   "params": [
+    {
+     "name": "ROOT",
+     "value": "\"/repo\""
+    }
+   ],
+   "rule_comments": [
+    "facilmente hasheavel se lido — a leitura deve ser bloqueada antes",
+    "Cria um node_modules/typescript/bin/tsc de mentira que apenas escreve o que"
    ]
   },
   "scripts/ci/types-drift.mjs": {
@@ -57928,9 +58658,52 @@
     "const Constants"
    ]
   },
+  "scripts/lib/seguranca-processo.mjs": {
+   "path": "scripts/lib/seguranca-processo.mjs",
+   "lines": 104,
+   "exports": [
+    "const RAIZ_REPO",
+    "const RAIZES_PERMITIDAS",
+    "function resolverExecutavel",
+    "function estaDentro",
+    "function resolverCaminhoPermitido"
+   ],
+   "env": [
+    "PATH"
+   ],
+   "errors": [
+    "caminho de ",
+    "comando nao encontrado no PATH: "
+   ],
+   "rule_comments": [
+    "processo filho. A regra `javascript:S4036` e puramente sintatica: dispara",
+    "fazendo `git init` passar onde ele deve ser bloqueado).",
+    "inexistentes. Assim `tmp/link-para-fora/novo.json` nao passa apenas porque"
+   ]
+  },
+  "scripts/lib/seguranca-processo.test.mjs": {
+   "path": "scripts/lib/seguranca-processo.test.mjs",
+   "lines": 122,
+   "is_test": true,
+   "rule_comments": [
+    "E o MESMO binario que o shell resolveria: nao pode pegar outro shim do PATH."
+   ],
+   "tests": [
+    "resolverExecutavel devolve caminho absoluto existente igual ao do shell",
+    "resolverExecutavel lanca para comando inexistente",
+    "estaDentro aceita a raiz e subpastas",
+    "estaDentro recusa ",
+    "resolverCaminhoPermitido aceita caminho do repositorio e do tmpdir",
+    "resolverCaminhoPermitido recusa ",
+    "resolverCaminhoPermitido respeita o array de raizes explicito do chamador",
+    "resolverCaminhoPermitido recusa arquivo existente acessado por symlink que escapa da raiz",
+    "resolverCaminhoPermitido recusa alvo inexistente sob diretorio symlink que escapa da raiz",
+    "RAIZ_REPO aponta para a raiz deste repo e esta entre as raizes permitidas"
+   ]
+  },
   "scripts/regras_negocio/generate.py": {
    "path": "scripts/regras_negocio/generate.py",
-   "lines": 2138,
+   "lines": 2152,
    "exports": [
     "def is_app_code",
     "def log",
@@ -58075,9 +58848,12 @@
   },
   "scripts/supabase_snapshot/snapshot.py": {
    "path": "scripts/supabase_snapshot/snapshot.py",
-   "lines": 1791,
+   "lines": 1833,
    "exports": [
     "def env_int",
+    "def _ref_do_url",
+    "def _ref_esperado",
+    "def conferir_identidade_do_banco",
     "def log",
     "def valid_previous_snapshot",
     "def prepare_output_directory",
@@ -58133,10 +58909,7 @@
     "def introspect_db",
     "def api",
     "def api_section",
-    "def introspect_api",
-    "def run_pg_dump",
-    "def run_gen_types",
-    "def is_caller_source"
+    "def introspect_api"
    ],
    "rpc": [
     "fn",
@@ -58153,6 +58926,7 @@
     "SNAPSHOT_INCLUDE_SCHEMAS",
     "SUPABASE_ACCESS_TOKEN",
     "SUPABASE_DB_URL",
+    "SUPABASE_EXPECTED_REF",
     "SUPABASE_PROJECT_REF",
     "SUPABASE_SNAPSHOT_PUBLICACAO"
    ],
@@ -58198,7 +58972,7 @@
   },
   "scripts/supabase_snapshot/test_snapshot.py": {
    "path": "scripts/supabase_snapshot/test_snapshot.py",
-   "lines": 878,
+   "lines": 933,
    "exports": [
     "class OfflineConnection",
     "def function",
@@ -58214,7 +58988,8 @@
     "def source_freshness_case",
     "class SnapshotDBStatsTests",
     "class SnapshotConfigurationTests",
-    "def db_stats_case"
+    "def db_stats_case",
+    "class SnapshotIdentityTests"
    ],
    "rpc": [
     "demo"
@@ -58239,7 +59014,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 140,
+   "lines": 142,
    "exports": [
     "default App"
    ],
@@ -58443,6 +59218,14 @@
      ]
     },
     {
+     "path": "/admin/feature-flags",
+     "component": "AdminFeatureFlags",
+     "guard": "Protected",
+     "roles": [
+      "admin"
+     ]
+    },
+    {
      "path": "/admin/relatorios/:code",
      "component": "ReportRunner",
      "guard": "Protected",
@@ -58459,6 +59242,7 @@
    ],
    "guards": [
     "ProtectedRoute",
+    "Protected",
     "Protected",
     "Protected",
     "Protected",
@@ -59416,8 +60200,9 @@
   },
   "src/components/charts/OKRProgressChart.tsx": {
    "path": "src/components/charts/OKRProgressChart.tsx",
-   "lines": 76,
+   "lines": 88,
    "exports": [
+    "interface OKRBucket",
     "function OKRProgressChart"
    ]
   },
@@ -59504,7 +60289,7 @@
   },
   "src/components/clima/ActionPlansTab.tsx": {
    "path": "src/components/clima/ActionPlansTab.tsx",
-   "lines": 148,
+   "lines": 149,
    "exports": [
     "function ActionPlansTab"
    ],
@@ -59521,7 +60306,7 @@
   },
   "src/components/clima/ClimaMetricCard.tsx": {
    "path": "src/components/clima/ClimaMetricCard.tsx",
-   "lines": 41,
+   "lines": 86,
    "exports": [
     "function ClimaMetricCard"
    ]
@@ -59585,6 +60370,27 @@
     "transition={{ duration: 1, delay: idx * 0.1, ease: \"easeOut\" }}"
    ]
   },
+  "src/components/clima/EngagementRiskTab.tsx": {
+   "path": "src/components/clima/EngagementRiskTab.tsx",
+   "lines": 184,
+   "exports": [
+    "function EngagementRiskTab"
+   ]
+  },
+  "src/components/clima/FactorsHeatmap.tsx": {
+   "path": "src/components/clima/FactorsHeatmap.tsx",
+   "lines": 149,
+   "exports": [
+    "function FactorsHeatmap"
+   ],
+   "calc_fns": [
+    {
+     "name": "scoreClass",
+     "params": "score: number | null",
+     "body": "if (score === null) return \"bg-muted text-muted-foreground\"; if (score >= 4.5) return \"bg-success/30 text-foreground\"; if (score >= 4) return \"bg-success/20 text-foreground\"; if (score >= 3.5) return \"bg-warning/20 text-foreground\"; if (score >= 3) return \"bg-warning/30 text-foreground\"; return \"bg-destructive/25 text-foreground\";"
+    }
+   ]
+  },
   "src/components/clima/GroupComparisonTab.tsx": {
    "path": "src/components/clima/GroupComparisonTab.tsx",
    "lines": 206,
@@ -59631,6 +60437,13 @@
    "lines": 66,
    "exports": [
     "function KeywordCloud"
+   ]
+  },
+  "src/components/clima/LeadershipScoreTab.tsx": {
+   "path": "src/components/clima/LeadershipScoreTab.tsx",
+   "lines": 156,
+   "exports": [
+    "function LeadershipScoreTab"
    ]
   },
   "src/components/clima/OpinionChannelTab.tsx": {
@@ -59712,7 +60525,7 @@
   },
   "src/components/clima/PillarsTab.tsx": {
    "path": "src/components/clima/PillarsTab.tsx",
-   "lines": 196,
+   "lines": 258,
    "exports": [
     "function PillarsTab"
    ],
@@ -59732,10 +60545,8 @@
   },
   "src/components/clima/PlanCard.tsx": {
    "path": "src/components/clima/PlanCard.tsx",
-   "lines": 158,
+   "lines": 144,
    "exports": [
-    "const STATUS_LABEL",
-    "const PRIORITY_LABEL",
     "function PlanCard"
    ],
    "errors": [
@@ -59982,7 +60793,16 @@
   },
   "src/components/clima/index.ts": {
    "path": "src/components/clima/index.ts",
-   "lines": 16
+   "lines": 19
+  },
+  "src/components/clima/planLabels.ts": {
+   "path": "src/components/clima/planLabels.ts",
+   "lines": 17,
+   "exports": [
+    "const STATUS_LABEL",
+    "const PRIORITY_LABEL"
+   ],
+   "doc": "Rotulos de status e prioridade de plano de acao, compartilhados entre card, aba e formulario."
   },
   "src/components/configuracoes/AccessibilityTab.tsx": {
    "path": "src/components/configuracoes/AccessibilityTab.tsx",
@@ -60007,7 +60827,7 @@
   },
   "src/components/configuracoes/OrganizationTab.tsx": {
    "path": "src/components/configuracoes/OrganizationTab.tsx",
-   "lines": 83,
+   "lines": 105,
    "exports": [
     "function OrganizationTab"
    ],
@@ -60017,7 +60837,7 @@
   },
   "src/components/configuracoes/ProfileTab.tsx": {
    "path": "src/components/configuracoes/ProfileTab.tsx",
-   "lines": 192,
+   "lines": 206,
    "exports": [
     "function ProfileTab"
    ],
@@ -60051,8 +60871,16 @@
     "/meu-perfil"
    ],
    "errors": [
+    "A imagem deve ter no máximo 2 MB.",
     "Erro ao atualizar perfil: ",
-    "Erro ao subir imagem: "
+    "Erro ao subir imagem: ",
+    "Selecione um arquivo de imagem (JPG, PNG, WEBP ou GIF)."
+   ],
+   "params": [
+    {
+     "name": "MAX_AVATAR_BYTES",
+     "value": "2"
+    }
    ]
   },
   "src/components/configuracoes/SecurityTab.tsx": {
@@ -61959,7 +62787,7 @@
   },
   "src/components/ponto/SignedMirrorCard.tsx": {
    "path": "src/components/ponto/SignedMirrorCard.tsx",
-   "lines": 288,
+   "lines": 290,
    "exports": [
     "function SignedMirrorCard"
    ],
@@ -63398,7 +64226,7 @@
   },
   "src/hooks/useClimate.ts": {
    "path": "src/hooks/useClimate.ts",
-   "lines": 745,
+   "lines": 764,
    "exports": [
     "type SurveyStatus",
     "type QuestionType",
@@ -63530,6 +64358,11 @@
     {
      "field": "status",
      "value": "active",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "closed",
      "kind": "compara"
     },
     {
@@ -64053,6 +64886,94 @@
    ],
    "temporal": [
     "const TAXONOMY_STALE_MS = 5 * 60 * 1000;"
+   ]
+  },
+  "src/hooks/useEngagementInsights.ts": {
+   "path": "src/hooks/useEngagementInsights.ts",
+   "lines": 329,
+   "exports": [
+    "type InsightKind",
+    "type RiskLevel",
+    "interface EngagementRiskRow",
+    "interface LeadershipScoreRow",
+    "interface RiskAlert",
+    "interface LeadershipReading",
+    "interface EngagementInsightSummary",
+    "interface EngagementInsightResult",
+    "interface InsightPeriod",
+    "const INSIGHT_MIN_N",
+    "function riskLevelLabel",
+    "function riskLevelOrder",
+    "function mapRiskRows",
+    "function mapLeadershipRows",
+    "function useEngagementRisk",
+    "function useLeadershipScores",
+    "function useStoredInsights",
+    "function useGenerateInsight",
+    "function useLatestStoredByScope",
+    "function useDefaultPeriod",
+    "function toIsoDate",
+    "function useInsightsRefreshToken"
+   ],
+   "tables": [
+    {
+     "table": "ai_insights",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "ai_insights": [
+     "expires_at",
+     "kind"
+    ]
+   },
+   "rpc": [
+    "get_engagement_risk_scores",
+    "get_leadership_scores"
+   ],
+   "invokes": [
+    "engagement-insights"
+   ],
+   "enums": [
+    {
+     "name": "InsightKind",
+     "values": "monthly_summary | risk_alert | leadership_score"
+    },
+    {
+     "name": "RiskLevel",
+     "values": "critico | alto | medio | baixo | sem_amostra"
+    }
+   ],
+   "params": [
+    {
+     "name": "INSIGHT_MIN_N",
+     "value": "3"
+    }
+   ],
+   "rule_comments": [
+    "* k-anonimato mínimo aplicado pelas RPCs (default da Etapa G). */"
+   ],
+   "hooks": [
+    "useEngagementRisk",
+    "useLeadershipScores",
+    "useStoredInsights",
+    "useGenerateInsight",
+    "useLatestStoredByScope",
+    "useDefaultPeriod",
+    "useInsightsRefreshToken"
+   ],
+   "temporal": [
+    "staleTime: 2 * 60 * 1000,",
+    "staleTime: 5 * 60 * 1000,"
+   ],
+   "percents": [
+    "/** Score de liderança por gestor (50% clima, 30% 1:1, 20% feedbacks). */"
+   ],
+   "side_effects": [
+    "invoke("
+   ],
+   "pagination": [
+    "20"
    ]
   },
   "src/hooks/useEvaluationDetail.ts": {
@@ -67477,7 +68398,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 8100,
+   "lines": 8128,
    "exports": [
     "type Json",
     "type Database",
@@ -68818,6 +69739,47 @@
     "nunca retorna valor negativo"
    ]
   },
+  "src/pages/AdminFeatureFlags.tsx": {
+   "path": "src/pages/AdminFeatureFlags.tsx",
+   "lines": 201,
+   "exports": [
+    "function AdminFeatureFlags"
+   ],
+   "tables": [
+    {
+     "table": "feature_flags",
+     "op": "select"
+    },
+    {
+     "table": "feature_flags",
+     "op": "update"
+    },
+    {
+     "table": "feature_flags",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "feature_flags": [
+     "description",
+     "enabled",
+     "id",
+     "key",
+     "rollout_percentage",
+     "updated_at"
+    ]
+   },
+   "errors": [
+    "O percentual deve ser um número inteiro entre 0 e 100"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidateAll",
+     "params": "",
+     "body": "qc.invalidateQueries({ queryKey: QUERY_KEY }); qc.invalidateQueries({ queryKey: HOOK_QUERY_KEY });"
+    }
+   ]
+  },
   "src/pages/AdminIntegracoes.tsx": {
    "path": "src/pages/AdminIntegracoes.tsx",
    "lines": 496,
@@ -69009,7 +69971,7 @@
   },
   "src/pages/Clima.tsx": {
    "path": "src/pages/Clima.tsx",
-   "lines": 287,
+   "lines": 325,
    "exports": [
     "function Clima"
    ],
@@ -69035,7 +69997,7 @@
   },
   "src/pages/Dashboard.tsx": {
    "path": "src/pages/Dashboard.tsx",
-   "lines": 136,
+   "lines": 141,
    "exports": [
     "function Dashboard"
    ],
@@ -69092,12 +70054,34 @@
   },
   "src/pages/Metas.tsx": {
    "path": "src/pages/Metas.tsx",
-   "lines": 280,
+   "lines": 313,
    "exports": [
     "function Metas"
    ],
    "errors": [
     "Erro ao exportar: "
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "in_progress",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "at_risk",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "not_started",
+     "kind": "compara"
+    }
    ]
   },
   "src/pages/MeuPerfil.tsx": {
@@ -70330,7 +71314,7 @@
   },
   "src/pages/ponto/SettingsTab.tsx": {
    "path": "src/pages/ponto/SettingsTab.tsx",
-   "lines": 37,
+   "lines": 45,
    "exports": [
     "function SettingsTab"
    ]
@@ -70538,9 +71522,12 @@
   },
   "src/pages/treinamentos/TreinamentosDialogs.tsx": {
    "path": "src/pages/treinamentos/TreinamentosDialogs.tsx",
-   "lines": 78,
+   "lines": 89,
    "exports": [
     "function TreinamentosDialogs"
+   ],
+   "rule_comments": [
+    "O certificado carrega jsPDF apenas quando ha um treinamento selecionado."
    ]
   },
   "src/pages/treinamentos/TreinamentosHeader.tsx": {
@@ -71038,6 +72025,20 @@
     "reorder programático via API do hook propaga para Dashboard e Cmd+K simultaneamente"
    ]
   },
+  "src/test/regressions/dashboard-feature-flag-v2.test.tsx": {
+   "path": "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
+   "lines": 94,
+   "is_test": true,
+   "rule_comments": [
+    "* Regression: `new-dashboard-v2` (feature flag) must reorder the Dashboard"
+   ],
+   "doc": "Regression: `new-dashboard-v2` (feature flag) must reorder the Dashboard without regressing the default layout. The hook `useFeatureFlag` was shipped without any consumer — this covers the wiring added in `src/pages/Dashboard.tsx`: - flag off → \"Headcount por Departamento\" aparece antes de \"Sentimen …",
+   "tests": [
+    "Dashboard feature flag new-dashboard-v2",
+    "mantém o layout padrão com a flag desligada",
+    "move o headcount para depois do sentimento com a flag ligada"
+   ]
+  },
   "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx": {
    "path": "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
    "lines": 176,
@@ -71198,6 +72199,25 @@
    ],
    "side_effects": [
     "sendNotification"
+   ]
+  },
+  "src/test/regressions/engagement-insights.test.ts": {
+   "path": "src/test/regressions/engagement-insights.test.ts",
+   "lines": 113,
+   "is_test": true,
+   "doc": "Regressão da Etapa G: os mapeadores do hook da IA de clima precisam aceitar tanto snake_case (RPC/PostgREST) quanto camelCase (cache do React Query) e nunca vazar valor fora da faixa para a UI.",
+   "tests": [
+    "mapRiskRows",
+    "lê snake_case vindo da RPC",
+    "aceita camelCase e tolera nulos e risco desconhecido",
+    "ignora payload que não é lista",
+    "mapLeadershipRows",
+    "lê snake_case e cai no padrão quando faltam campos",
+    "risco",
+    "ordena do mais grave para o menos grave",
+    "rotula todos os níveis conhecidos",
+    "toIsoDate",
+    "devolve YYYY-MM-DD"
    ]
   },
   "src/test/regressions/hardening-bypass-mocks.test.tsx": {
@@ -73636,7 +74656,7 @@
   },
   "supabase/migrations/20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql": {
    "path": "supabase/migrations/20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql",
-   "lines": 51,
+   "lines": 72,
    "side_effects": [
     "notify"
    ]
@@ -74210,13 +75230,293 @@
    "path": "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "lines": 109,
    "uses_service_role": true
+  },
+  "supabase/migrations/20261230153000_a7c4e19b-2f58-4d31-9a06-8b3d5e7c2f14.sql": {
+   "path": "supabase/migrations/20261230153000_a7c4e19b-2f58-4d31-9a06-8b3d5e7c2f14.sql",
+   "lines": 32
+  },
+  "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql": {
+   "path": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql",
+   "lines": 59
   }
  },
  "git": {
-  "sha": "06007b422f2cafc43f6b7e95d48e8029ea93469c",
+  "sha": "85fe4bff6185c1b74fe5a802ae10fd72e8b89835",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "85fe4bf",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)",
+    "files": [
+     ".github/workflows/contexto.yml"
+    ]
+   },
+   {
+    "sha": "1007f3b",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore: remover cache local da ferramenta do versionamento (#76)",
+    "files": [
+     ".gitignore",
+     ".impeccable/hook.cache.json"
+    ]
+   },
+   {
+    "sha": "f8813b7",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "18bc681",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)",
+    "files": [
+     ".impeccable/hook.cache.json",
+     "docs/estado/10-verificacao-codigo-morto.md",
+     "src/App.tsx",
+     "src/components/configuracoes/OrganizationTab.tsx",
+     "src/pages/AdminFeatureFlags.tsx",
+     "src/pages/Dashboard.tsx",
+     "src/test/regressions/dashboard-feature-flag-v2.test.tsx"
+    ]
+   },
+   {
+    "sha": "730d68e",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(infra): cron das notificacoes apontava para o projeto Supabase errado (#70)",
+    "files": [
+     "supabase/migrations/20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql"
+    ]
+   },
+   {
+    "sha": "9f9a444",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(ui): eliminar tamanhos de fonte abaixo de 12px (#73)",
+    "files": [
+     "src/components/agenda/AgendaItem.tsx",
+     "src/components/audit/AnalyzeHotTablesCard.tsx",
+     "src/components/audit/JobDetailsSheet.tsx",
+     "src/components/audit/JobHistoryView.tsx",
+     "src/components/audit/SecurityAuditActorDialog.tsx",
+     "src/components/audit/audit-log/PersonCells.tsx",
+     "src/components/calibration/CalibrationItemsTable.tsx",
+     "src/components/clima/ClimaMetricCard.tsx",
+     "src/components/clima/FactorsHeatmap.tsx",
+     "src/components/clima/KeywordCloud.tsx",
+     "src/components/clima/PillarsTab.tsx",
+     "src/components/clima/SentimentBadge.tsx",
+     "src/components/configuracoes/AccessibilityTab.tsx",
+     "src/components/dashboard/ActivityList.tsx",
+     "src/components/dashboard/EvolutionCard.tsx",
+     "src/components/dashboard/PinnedShortcuts.tsx",
+     "src/components/evaluation/EvaluationForm.tsx",
+     "src/components/evaluation/GenerateEvaluationsDialog.tsx",
+     "src/components/layout/AppHeader.tsx",
+     "src/components/layout/AppSidebar.tsx",
+     "src/components/layout/GlobalSearch.tsx",
+     "src/components/layout/MobileNav.tsx",
+     "src/components/layout/RealtimeStatusDot.tsx",
+     "src/components/layout/global-search/ClearConfirmingBanner.tsx",
+     "src/components/layout/global-search/PinnedSection.tsx",
+     "src/components/layout/global-search/ResultsSection.tsx",
+     "src/components/layout/global-search/SearchFooterHint.tsx",
+     "src/components/nine-box/NineBoxGrid.tsx",
+     "src/components/notifications/NotificationsBell.tsx",
+     "src/components/objectives/ObjectiveCard.tsx",
+     "src/components/objectives/ObjectiveForm.tsx",
+     "src/components/pdi/PDIPlanCard.tsx",
+     "src/components/pdi/PDITimeline.tsx",
+     "src/components/pinned/PinnedFilters.tsx",
+     "src/components/pinned/PinnedListItem.tsx",
+     "src/components/ponto/AiInsightsCard.tsx",
+     "src/components/ponto/CltComplianceCard.tsx",
+     "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+     "src/components/ponto/CompensationAlertsUserDialog.tsx",
+     "src/components/ponto/HolidaysCard.tsx",
+     "src/components/ponto/HoursBankCard.tsx",
+     "src/components/ponto/MirrorVerifierCard.tsx",
+     "src/components/ponto/TeamAttendanceHeatmap.tsx",
+     "src/components/ponto/history/PontoHistoryChart.tsx",
+     "src/components/ponto/history/PontoHistoryFilters.tsx",
+     "src/components/ponto/history/PontoHistoryRow.tsx",
+     "src/components/ponto/history/PontoHistoryTotals.tsx",
+     "src/components/reports/DevDashboardKPIs.tsx",
+     "src/components/status/RealtimeTestChecklist.tsx",
+     "src/components/trainings/BulkEnrollDialog.tsx",
+     "src/components/trainings/TrainingForm.tsx",
+     "src/pages/Dashboard.tsx",
+     "src/pages/OneOnOne.tsx",
+     "src/pages/PeopleAnalytics.tsx",
+     "src/pages/PlanoCarreira.tsx",
+     "src/pages/avaliacao/CalibrationTab.tsx",
+     "src/pages/avaliacao/CyclesTab.tsx",
+     "src/pages/notificacoes-historico/HistoricoList.tsx",
+     "src/pages/notificacoes/components/CountBadge.tsx",
+     "src/pages/notificacoes/components/NotificacoesFiltersBar.tsx",
+     "src/pages/notificacoes/components/NotificationsList.tsx",
+     "src/pages/ponto/PunchCard.tsx",
+     "src/pages/status/ChannelsCard.tsx",
+     "src/pages/status/SummaryGrid.tsx",
+     "src/pages/treinamentos/CatalogTab.tsx",
+     "src/pages/treinamentos/TrilhasTab.tsx",
+     "tailwind.config.ts"
+    ]
+   },
+   {
+    "sha": "187ea8f",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "perf(build): carregar jsPDF sob demanda e remover manualChunks (#72)",
+    "files": [
+     "src/components/ponto/SignedMirrorCard.tsx",
+     "src/components/trainings/CertificateDialog.tsx",
+     "src/pages/ponto/SettingsTab.tsx",
+     "src/pages/treinamentos/TreinamentosDialogs.tsx",
+     "vite.config.ts"
+    ]
+   },
+   {
+    "sha": "9d7e9d3",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(ui): escala tipografica semantica do dashboard de clima (#71)",
+    "files": [
+     "src/components/clima/ClimaMetricCard.tsx",
+     "src/pages/Clima.tsx",
+     "tailwind.config.ts"
+    ]
+   },
+   {
+    "sha": "c0f1b0c",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(seo): restaurar noindex, CSP dura, og-cover próprio e bloqueio de crawlers (#69)",
+    "files": [
+     "index.html",
+     "public/og-cover.svg",
+     "public/robots.txt"
+    ]
+   },
+   {
+    "sha": "17059af",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "docs(agentes): alinhar os 6 guias com o estado real do repo (#68)",
+    "files": [
+     "docs/agentes/banco.md",
+     "docs/agentes/contexto-ia.md",
+     "docs/agentes/github-ci.md",
+     "docs/agentes/lovable.md",
+     "docs/agentes/mapa-repo.md",
+     "docs/agentes/regras-dominio.md"
+    ]
+   },
+   {
+    "sha": "09ee252",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(ai_insights): indice unico com NULLS NOT DISTINCT para o cache deduplicar (#64)",
+    "files": [
+     "supabase/migrations/20261230153000_a7c4e19b-2f58-4d31-9a06-8b3d5e7c2f14.sql"
+    ]
+   },
+   {
+    "sha": "8d3cf84",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(storage): policy e bucket do avatar versionados + upload por usuario (#66)",
+    "files": [
+     "src/components/configuracoes/ProfileTab.tsx",
+     "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
+    ]
+   },
+   {
+    "sha": "e343eea",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(ci): consolidar workflows em npm e adicionar typecheck real (#67)",
+    "files": [
+     ".github/workflows/ci.yml",
+     "ESTADO_ATUAL.md",
+     "bun.lock",
+     "bun.lockb",
+     "docs/agentes/vercel-deploy.md",
+     "docs/estado/07-banco-de-dados-declarado.md",
+     "docs/estado/12-lacunas-e-contradicoes.md",
+     "docs/slo.md",
+     "package.json",
+     "src/components/charts/OKRProgressChart.tsx",
+     "src/pages/Metas.tsx"
+    ]
+   },
+   {
+    "sha": "57f521e",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(clima): abas de risco de engajamento e score de liderança (Etapa G) (#60)",
+    "files": [
+     "src/components/clima/ClimaMetricCard.tsx",
+     "src/components/clima/EngagementRiskTab.tsx",
+     "src/components/clima/FactorsHeatmap.tsx",
+     "src/components/clima/LeadershipScoreTab.tsx",
+     "src/components/clima/PillarsTab.tsx",
+     "src/components/clima/index.ts",
+     "src/hooks/useClimate.ts",
+     "src/hooks/useEngagementInsights.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/Clima.tsx",
+     "src/test/regressions/engagement-insights.test.ts"
+    ]
+   },
+   {
+    "sha": "e3f5967",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(contexto): autentica o fetch da branch `contexto` — repo privado deixava o workflow quebrado (#38)",
+    "files": [
+     ".github/workflows/contexto.yml",
+     ".github/workflows/ratchets.yml",
+     ".gitignore",
+     "AGENTS.md",
+     "docs/agentes/contexto-ia.md",
+     "eslint.config.js",
+     "scripts/ai-context/README.md",
+     "scripts/ai-context/cenarios.fixture.mjs",
+     "scripts/ai-context/gerar.mjs",
+     "scripts/ai-context/gerar.unit.mjs",
+     "scripts/ci/README.md",
+     "scripts/ci/agents-md-integrity.unit.mjs",
+     "scripts/ci/check-claude-md-integrity.mjs",
+     "scripts/ci/eslint-baseline.json",
+     "scripts/ci/lint-ratchet.mjs",
+     "scripts/ci/lint-ratchet.unit.mjs",
+     "scripts/ci/typecheck-baseline.json",
+     "scripts/ci/typecheck-ratchet.mjs",
+     "scripts/ci/typecheck-ratchet.unit.mjs",
+     "scripts/ci/types-drift.unit.mjs",
+     "scripts/lib/seguranca-processo.mjs",
+     "scripts/lib/seguranca-processo.test.mjs",
+     "scripts/regras_negocio/generate.py",
+     "scripts/supabase_snapshot/snapshot.py",
+     "scripts/supabase_snapshot/test_snapshot.py",
+     "src/components/clima/ActionPlanFormDialog.tsx",
+     "src/components/clima/ActionPlansTab.tsx",
+     "src/components/clima/PlanCard.tsx",
+     "src/components/clima/planLabels.ts",
+     "src/pages/ReportRunner.tsx"
+    ]
+   },
    {
     "sha": "06007b4",
     "date": "2026-12-30",
@@ -74398,274 +75698,43 @@
     "files": [
      "src/components/ponto/TeamAttendanceHeatmap.tsx"
     ]
-   },
-   {
-    "sha": "0779cef",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(hardening): remover bypass de papel e dados ficticios no Ponto e na carreira (#45)",
-    "files": [
-     "src/App.tsx",
-     "src/components/dashboard/EvolutionCard.tsx",
-     "src/components/ponto/AiInsightsCard.tsx",
-     "src/components/ponto/AnalyticsCard.tsx",
-     "src/components/ponto/HoursBankCard.tsx",
-     "src/hooks/useCareerProgress.ts",
-     "src/pages/ReportRunner.tsx",
-     "src/test/regressions/hardening-bypass-mocks.test.tsx"
-    ]
-   },
-   {
-    "sha": "1237655",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(router): remove prop future extinta no react-router 7 (#43)",
-    "files": [
-     "src/components/router/AppRouter.tsx",
-     "src/lib/routerFutureFlags.ts",
-     "src/test/regressions/e2e-session-switch-notifications.test.tsx",
-     "src/test/regressions/high-contrast-bootstrap.test.tsx",
-     "src/test/regressions/mutations-announce.test.tsx",
-     "src/test/regressions/notificacoes-corrupted-storage.test.tsx",
-     "src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx",
-     "src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx",
-     "src/test/regressions/notificacoes-custom-range-persistence.test.tsx",
-     "src/test/regressions/notificacoes-custom-range-url-sync.test.tsx",
-     "src/test/regressions/notificacoes-default-filters-not-in-url.test.tsx",
-     "src/test/regressions/notificacoes-invalid-url-params.test.tsx",
-     "src/test/regressions/notificacoes-search-and-unread-combined.test.tsx",
-     "src/test/regressions/notificacoes-search-and-unread-persisted.test.tsx",
-     "src/test/regressions/notificacoes-url-precedence.test.tsx",
-     "src/test/regressions/notifications-announce.test.tsx",
-     "src/test/regressions/notifications-bell-unread-and-announce.test.tsx",
-     "src/test/regressions/pdi-mutations-error-announce.test.tsx",
-     "src/test/regressions/pdi-update-plan-status-announce.test.tsx",
-     "src/test/utils/authSessionSwitch.tsx",
-     "src/test/utils/testRouter.tsx"
-    ]
-   },
-   {
-    "sha": "c27fd23",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): corrige roles ARIA do skeleton e da agenda semanal (#42)",
-    "files": [
-     "src/components/oneonone/AgendaWeekGrid.tsx",
-     "src/components/ui/skeletons.tsx",
-     "src/test/regressions/a11y-aria-roles.test.tsx"
-    ]
-   },
-   {
-    "sha": "03d8d49",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #36 from adm01-debug/claude/feat-types-sync-261108-2250",
-    "files": []
-   },
-   {
-    "sha": "d9886ff",
-    "date": "2026-11-08",
-    "author": "adm01-debug",
-    "subject": "fix(lint): elimina os 35 erros de eslint herdados da main",
-    "files": [
-     "src/components/clima/CommentsTab.tsx",
-     "src/components/configuracoes/ProfileTab.tsx",
-     "src/components/configuracoes/SecurityTab.tsx",
-     "src/components/dashboard/HeadcountWidget.tsx",
-     "src/components/evaluation/EvaluationForm.tsx",
-     "src/components/evaluation/GenerateEvaluationsDialog.tsx",
-     "src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx",
-     "src/components/ui/chart.tsx",
-     "src/components/ui/command.tsx",
-     "src/components/ui/textarea.tsx",
-     "src/pages/AdminIntegracoes.tsx",
-     "src/pages/AusenciasWorkflow.tsx",
-     "src/pages/Metas.tsx",
-     "src/pages/PeopleAnalytics.tsx",
-     "src/test/regressions/realtime-subscribed-logs.test.ts",
-     "src/test/regressions/realtime-suppressed-warns.test.ts",
-     "supabase/functions/analyze-sentiment/index.ts",
-     "supabase/functions/notify-sensitive-action-bursts/index.ts",
-     "supabase/functions/notify-training-deadlines/index.ts",
-     "supabase/functions/ponto-reminders/index.ts",
-     "tailwind.config.ts"
-    ]
-   },
-   {
-    "sha": "304853e",
-    "date": "2026-11-08",
-    "author": "adm01-debug",
-    "subject": "docs(agentes): corrige números e fatos achados na auditoria adversarial (#39)",
-    "files": [
-     ".gitignore",
-     "AGENTS.md",
-     "docs/agentes/github-ci.md",
-     "docs/agentes/mapa-repo.md",
-     "docs/agentes/regras-dominio.md"
-    ]
-   },
-   {
-    "sha": "c94cb71",
-    "date": "2026-11-08",
-    "author": "Claude",
-    "subject": "fix(types): tira a circularidade do guard e compara valor de enum e RPC",
-    "files": [
-     ".github/workflows/types-sync.yml",
-     "scripts/ci/types-drift.mjs",
-     "scripts/ci/types-drift.unit.mjs"
-    ]
-   },
-   {
-    "sha": "bcef29d",
-    "date": "2026-11-08",
-    "author": "Claude",
-    "subject": "feat(types): guard de drift entre migrations e types.ts com PR de sincronizacao",
-    "files": [
-     ".github/workflows/types-sync.yml",
-     "AGENTS.md",
-     "docs/agentes/banco.md",
-     "scripts/ci/types-drift.mjs",
-     "scripts/ci/types-drift.unit.mjs"
-    ]
-   },
-   {
-    "sha": "0251655",
-    "date": "2026-11-08",
-    "author": "adm01-debug",
-    "subject": "feat(contexto): publica estado real do repo na branch contexto a cada 10 min (#35)",
-    "files": [
-     ".github/workflows/contexto.yml",
-     ".gitignore",
-     "AGENTS.md",
-     "ai-context.config.json",
-     "docs/agentes/contexto-ia.md",
-     "docs/contexto/regras/manual/README.md",
-     "docs/contexto/regras/manual/TEMPLATE-regras-de-negocio.md",
-     "scripts/ai-context/README.md",
-     "scripts/ai-context/cenarios.mjs",
-     "scripts/ai-context/gerar.mjs",
-     "scripts/ai-context/gerar.unit.mjs",
-     "scripts/ci/ai-context-generator.unit.mjs",
-     "scripts/ci/contexto-indice.unit.mjs",
-     "scripts/ci/regras-negocio.unit.mjs",
-     "scripts/ci/supabase-snapshot.unit.mjs",
-     "scripts/regras_negocio/README.md",
-     "scripts/regras_negocio/generate.py",
-     "scripts/regras_negocio/indice.py",
-     "scripts/regras_negocio/publish.sh",
-     "scripts/regras_negocio/test_generate.py",
-     "scripts/supabase_snapshot/README.md",
-     "scripts/supabase_snapshot/requirements.txt",
-     "scripts/supabase_snapshot/snapshot.py",
-     "scripts/supabase_snapshot/test_snapshot.py"
-    ]
-   },
-   {
-    "sha": "cf67584",
-    "date": "2026-11-08",
-    "author": "adm01-debug",
-    "subject": "fix(deps): resincroniza package-lock.json com o package.json (#33)",
-    "files": [
-     "package-lock.json"
-    ]
-   },
-   {
-    "sha": "e8b9bf5",
-    "date": "2026-11-08",
-    "author": "adm01-debug",
-    "subject": "chore(agentes): replica o padrao de AGENTS.md do Zapp Web V2 (#32)",
-    "files": [
-     ".agents/skills/people-hub-v2/SKILL.md",
-     ".agents/skills/people-hub-v2/agents/openai.yaml",
-     ".claude/ecc-tools.json",
-     ".claude/homunculus/instincts/inherited/people-hub-v2-instincts.yaml",
-     ".claude/hooks/session-start.sh",
-     ".claude/identity.json",
-     ".claude/settings.json",
-     ".claude/skills/people-hub-v2/SKILL.md",
-     ".codex/AGENTS.md",
-     ".codex/agents/docs-researcher.toml",
-     ".codex/agents/explorer.toml",
-     ".codex/agents/reviewer.toml",
-     ".codex/config.toml",
-     ".gitignore",
-     ".graphifyignore",
-     ".husky/commit-msg",
-     ".husky/pre-push",
-     "AGENTS.md",
-     "CLAUDE.md",
-     "docs/agentes/banco.md",
-     "docs/agentes/github-ci.md",
-     "docs/agentes/lovable.md",
-     "docs/agentes/mapa-repo.md",
-     "docs/agentes/regras-dominio.md",
-     "docs/agentes/vercel-deploy.md",
-     "scripts/ci/agents-md-integrity.unit.mjs",
-     "scripts/ci/check-claude-md-integrity.mjs",
-     "scripts/ci/commit-msg-lint.mjs",
-     "scripts/ci/commit-msg-lint.unit.mjs",
-     "scripts/graphify/README.md",
-     "scripts/graphify/setup.sh"
-    ]
-   },
-   {
-    "sha": "6b3fe9a",
-    "date": "2026-10-03",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #22 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-menubar-1.1.24",
-    "files": []
-   },
-   {
-    "sha": "00296f3",
-    "date": "2026-10-03",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #19 from adm01-debug/dependabot/npm_and_yarn/react-router-dom-7.18.2",
-    "files": []
-   },
-   {
-    "sha": "d009065",
-    "date": "2026-10-03",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #18 from adm01-debug/dependabot/npm_and_yarn/radix-ui/react-dialog-1.1.23",
-    "files": []
-   },
-   {
-    "sha": "7f97743",
-    "date": "2026-08-28",
-    "author": "gpt-engineer-app[bot]",
-    "subject": "Visual edit in Lovable",
-    "files": [
-     "bun.lock"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
+    7
+   ],
+   [
+    "src/pages/Clima.tsx",
     6
    ],
    [
     "src/components/clima/index.ts",
-    4
-   ],
-   [
-    "src/pages/Clima.tsx",
-    4
-   ],
-   [
-    "AGENTS.md",
-    4
-   ],
-   [
-    ".gitignore",
-    3
+    5
    ],
    [
     ".github/workflows/contexto.yml",
+    3
+   ],
+   [
+    "package.json",
+    3
+   ],
+   [
+    "src/components/clima/ClimaMetricCard.tsx",
+    3
+   ],
+   [
+    "src/components/clima/PillarsTab.tsx",
+    3
+   ],
+   [
+    ".gitignore",
     2
    ],
    [
-    ".github/workflows/regressions.yml",
+    ".impeccable/hook.cache.json",
     2
    ],
    [
@@ -74673,52 +75742,44 @@
     2
    ],
    [
-    "src/components/configuracoes/SecurityTab.tsx",
+    "src/pages/Dashboard.tsx",
     2
    ],
    [
-    "src/pages/AdminIntegracoes.tsx",
+    "src/components/clima/FactorsHeatmap.tsx",
     2
    ],
    [
-    "supabase/functions/notify-sensitive-action-bursts/index.ts",
+    "src/components/ponto/TeamAttendanceHeatmap.tsx",
     2
    ],
    [
-    "docs/agentes/github-ci.md",
+    "tailwind.config.ts",
     2
    ],
    [
-    "docs/agentes/mapa-repo.md",
+    "docs/agentes/contexto-ia.md",
     2
-   ],
-   [
-    "docs/agentes/regras-dominio.md",
-    2
-   ],
-   [
-    ".github/workflows/types-sync.yml",
-    2
-   ],
-   [
-    "scripts/ci/types-drift.mjs",
-    2
-   ],
-   [
-    "scripts/ci/types-drift.unit.mjs",
-    2
-   ],
-   [
-    "docs/agentes/banco.md",
-    2
-   ],
-   [
-    ".github/workflows/a11y.yml",
-    1
    ],
    [
     ".github/workflows/ci.yml",
-    1
+    2
+   ],
+   [
+    "src/hooks/useClimate.ts",
+    2
+   ],
+   [
+    "src/components/clima/ActionPlanFormDialog.tsx",
+    2
+   ],
+   [
+    "src/components/clima/ActionPlansTab.tsx",
+    2
+   ],
+   [
+    "src/components/clima/PlanCard.tsx",
+    2
    ]
   ]
  }

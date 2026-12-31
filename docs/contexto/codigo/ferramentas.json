@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (677)",
-   "SQL (171)",
-   "Markdown (44)",
-   "JavaScript (17)",
-   "JSON (14)",
-   "YAML (7)",
+   "TypeScript (685)",
+   "SQL (173)",
+   "Markdown (45)",
+   "JavaScript (23)",
+   "JSON (16)",
+   "YAML (8)",
    "Python (5)",
    "Shell (4)"
   ],
@@ -28,7 +28,7 @@
   "estado": [
    "react-query"
   ],
-  "gerenciador_pacotes": "bun",
+  "gerenciador_pacotes": "npm",
   "node": null,
   "python": null,
   "deploy": [],
@@ -50,7 +50,8 @@
    "prepare": "husky",
    "preview": "vite preview",
    "test": "vitest run",
-   "test:coverage": "vitest run --coverage"
+   "test:coverage": "vitest run --coverage",
+   "typecheck": "tsc -b --force"
   },
   "dependencias": 65,
   "dev_dependencias": 21,
@@ -141,12 +142,13 @@
    "scripts_usados": [],
    "npm_scripts": [
     "lint",
-    "test"
+    "test",
+    "typecheck"
    ],
    "secrets": [],
    "actions": [
     "actions/checkout",
-    "oven-sh/setup-bun"
+    "actions/setup-node"
    ]
   },
   {
@@ -189,6 +191,35 @@
     "actions/download-artifact",
     "actions/setup-node",
     "actions/upload-artifact"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/ratchets.yml",
+   "nome": "Ratchets (lint + typecheck)",
+   "gatilhos": [
+    "pull_request",
+    "push"
+   ],
+   "crons": [],
+   "branches": [
+    "main"
+   ],
+   "jobs": [
+    "ratchets"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [
+    "scripts/ci/",
+    "scripts/ci/lint-ratchet.mjs",
+    "scripts/ci/typecheck-ratchet.mjs"
+   ],
+   "npm_scripts": [],
+   "secrets": [],
+   "actions": [
+    "actions/checkout",
+    "actions/setup-node"
    ]
   },
   {
@@ -274,7 +305,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — People Hub V2 (RH360)",
-   "linhas": 133
+   "linhas": 136
   },
   {
    "arquivo": "CHANGELOG.md",
@@ -289,7 +320,7 @@
   {
    "arquivo": "ESTADO_ATUAL.md",
    "titulo": "ESTADO ATUAL — RH360",
-   "linhas": 468
+   "linhas": 471
   },
   {
    "arquivo": "README.md",
@@ -334,7 +365,7 @@
   {
    "arquivo": "docs/slo.md",
    "titulo": "SLO (Service Level Objectives) — RH360",
-   "linhas": 33
+   "linhas": 38
   }
  ],
  "docs_em_subpastas": [
@@ -391,6 +422,7 @@
    "SNAPSHOT_INCLUDE_SCHEMAS",
    "SUPABASE_ACCESS_TOKEN",
    "SUPABASE_DB_URL",
+   "SUPABASE_EXPECTED_REF",
    "SUPABASE_PROJECT_REF",
    "SUPABASE_SNAPSHOT_PUBLICACAO"
   ],
@@ -444,10 +476,6 @@
    {
     "host": "x.supabase.co",
     "arquivos": 2
-   },
-   {
-    "host": "api.x.com",
-    "arquivos": 1
    }
   ],
   "env_de_integracao": [
@@ -467,7 +495,7 @@
   "papeis_no_codigo": [
    {
     "papel": "admin",
-    "ocorrencias": 44
+    "ocorrencias": 43
    },
    {
     "papel": "alert",
@@ -487,7 +515,7 @@
    },
    {
     "papel": "img",
-    "ocorrencias": 5
+    "ocorrencias": 6
    },
    {
     "papel": "article",
@@ -554,10 +582,6 @@
     "ocorrencias": 1
    },
    {
-    "papel": "agent",
-    "ocorrencias": 1
-   },
-   {
     "papel": "grid",
     "ocorrencias": 1
    },
@@ -602,10 +626,6 @@
     "ocorrencias": 1
    },
    {
-    "papel": "sup",
-    "ocorrencias": 1
-   },
-   {
     "papel": "toolbar",
     "ocorrencias": 1
    }
@@ -624,32 +644,19 @@
   "guards": [
    "src/components/auth/ProtectedRoute.tsx"
   ],
-  "rotas_protegidas": 32,
+  "rotas_protegidas": 33,
   "rotas_publicas": [
    "/*",
    "/reset-password"
   ],
   "menu_com_papeis": [],
-  "tabelas_sem_rls": [
-   "employee_addresses",
-   "employee_dependents",
-   "employee_documents",
-   "employee_education",
-   "employee_emergency_contacts",
-   "employee_languages",
-   "employee_skills",
-   "employee_work_experience"
-  ]
+  "tabelas_sem_rls": []
  },
  "feature_flags": {
-  "total": 3,
+  "total": 2,
   "flags": [
    {
-    "flag": "FEATURE_X",
-    "arquivos": 1
-   },
-   {
-    "flag": "nova-tela",
+    "flag": "new-dashboard-v2",
     "arquivos": 1
    },
    {

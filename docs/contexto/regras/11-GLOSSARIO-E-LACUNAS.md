@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `06007b422f` · branch `main` · 2026-12-30 17:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `85fe4bff61` · branch `main` · 2026-12-31 00:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -193,6 +193,8 @@
 | `GroupDimension` (TS) | department \| job_title \| location \| manager |  | `src/hooks/useClimate.ts` |
 | `FallbackMode` (TS) | auto \| forced-on \| forced-off |  | `src/hooks/useDndFallbackDetection.ts` |
 | `FallbackSource` (TS) | manual \| error \| no-drop \| sensor-timeout |  | `src/hooks/useDndFallbackDetection.ts` |
+| `InsightKind` (TS) | monthly_summary \| risk_alert \| leadership_score |  | `src/hooks/useEngagementInsights.ts` |
+| `RiskLevel` (TS) | critico \| alto \| medio \| baixo \| sem_amostra |  | `src/hooks/useEngagementInsights.ts` |
 | `FeedbackFilter` (TS) | all \| received \| sent |  | `src/hooks/useFeedbacks.ts` |
 | `GeoStatus` (TS) | idle \| requesting \| granted \| denied \| unavailable \| error |  | `src/hooks/useGeolocation.ts` |
 | `OPINION_CATEGORIES` (TS) | "Ambiente de trabalho", "Liderança", "Processos", "Remuneração", "Carreira", "Saúde e bem-estar", "Outro", |  | `src/hooks/useOpinionChannel.ts` |
@@ -279,30 +281,31 @@ _nenhum item encontrado_
 | coluna | coluna `user_id` usada no código não existe no schema de `holidays` |  |
 | coluna | coluna `employee_id` usada no código não existe no schema de `evaluations` |  |
 | coluna | coluna `daily_work_hours` usada no código não existe no schema de `time_configurations` |  |
-| tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
-| tabela | tabela `avatars` usada no código não existe nas migrations/types do repo | `src/components/configuracoes/ProfileTab.tsx` |
+| tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.fixture.mjs` |
+| tabela | tabela `avatars` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`src/components/configuracoes/ProfileTab.tsx` |
 | tabela | tabela `contacts` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `dashboard_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `emails` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `fantasma` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
+| tabela | tabela `fantasma` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.fixture.mjs` |
 | tabela | tabela `fixture_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
+| tabela | tabela `flags` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `ghost_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `payments` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
 | tabela | tabela `runtime_table` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `so_teste` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
-| tabela | tabela `t` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
-| tabela | tabela `t1` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
+| tabela | tabela `so_teste` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.fixture.mjs` |
+| tabela | tabela `t` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.fixture.mjs` |
+| tabela | tabela `t1` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.fixture.mjs` |
 | tabela | tabela `tools_runtime` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs` |
-| tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.mjs` |
-| rls | `employee_languages`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/usePIM.ts` |
-| rls | `employee_skills`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/usePIM.ts` |
+| tabela | tabela `tx` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.fixture.mjs` |
+| rls | `employee_languages`: RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/usePIM.ts` |
+| rls | `employee_skills`: RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/usePIM.ts` |
 | rls | `user_career_progress`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/pages/PlanoCarreira.tsx` |
 | edge | edge function `dashboard-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `fixture-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `ghost-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
-| edge | edge function `inexistente` invocada mas não existe em supabase/functions/ | `scripts/ai-context/cenarios.mjs` |
+| edge | edge function `inexistente` invocada mas não existe em supabase/functions/ | `scripts/ai-context/cenarios.fixture.mjs` |
 | edge | edge function `orphan-fn` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
-| edge | edge function `other` invocada mas não existe em supabase/functions/ | `scripts/ai-context/cenarios.mjs` |
+| edge | edge function `other` invocada mas não existe em supabase/functions/ | `scripts/ai-context/cenarios.fixture.mjs` |
 | edge | edge function `runtime-fn` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `runtime-missing` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `tools-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
@@ -313,7 +316,7 @@ _nenhum item encontrado_
 | rpc | RPC `ghost_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `is_admin` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `nome` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/snapshot.py` |
-| rpc | RPC `r1` chamada mas não definida nas migrations/types | `scripts/ai-context/cenarios.mjs` |
+| rpc | RPC `r1` chamada mas não definida nas migrations/types | `scripts/ai-context/cenarios.fixture.mjs` |
 | rpc | RPC `runtime_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `tools_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/regras_negocio/generate.py` |

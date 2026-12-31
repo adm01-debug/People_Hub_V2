@@ -2,6 +2,9 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "arestas": {
+  "scripts/ci/lint-ratchet.mjs": [
+   "scripts/lib/seguranca-processo.mjs"
+  ],
   "src/App.tsx": [
    "src/components/ErrorBoundary.tsx",
    "src/components/a11y/LiveAnnouncer.tsx",
@@ -14,6 +17,7 @@
    "src/hooks/useAuth.tsx",
    "src/hooks/useI18n.tsx",
    "src/hooks/useTheme.tsx",
+   "src/pages/AdminFeatureFlags.tsx",
    "src/pages/AdminIntegracoes.tsx",
    "src/pages/Agenda.tsx",
    "src/pages/AjudaRealtime.tsx",
@@ -447,7 +451,7 @@
    "src/components/charts/TeamProgressChart.tsx"
   ],
   "src/components/clima/ActionPlanFormDialog.tsx": [
-   "src/components/clima/PlanCard.tsx",
+   "src/components/clima/planLabels.ts",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
@@ -462,6 +466,7 @@
   "src/components/clima/ActionPlansTab.tsx": [
    "src/components/clima/ActionPlanFormDialog.tsx",
    "src/components/clima/PlanCard.tsx",
+   "src/components/clima/planLabels.ts",
    "src/components/ui/button.tsx",
    "src/components/ui/empty-state.tsx",
    "src/components/ui/native-select.tsx",
@@ -491,6 +496,22 @@
    "src/components/ui/card.tsx",
    "src/hooks/useClimate.ts"
   ],
+  "src/components/clima/EngagementRiskTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useEngagementInsights.ts"
+  ],
+  "src/components/clima/FactorsHeatmap.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useEngagement.ts",
+   "src/lib/utils.ts"
+  ],
   "src/components/clima/GroupComparisonTab.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -512,6 +533,15 @@
   "src/components/clima/KeywordCloud.tsx": [
    "src/hooks/useKeywordCloud.ts",
    "src/lib/utils.ts"
+  ],
+  "src/components/clima/LeadershipScoreTab.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/progress.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useEngagementInsights.ts"
   ],
   "src/components/clima/OpinionChannelTab.tsx": [
    "src/components/clima/OpinionComposeForm.tsx",
@@ -541,6 +571,7 @@
    "src/hooks/useOpinionChannel.ts"
   ],
   "src/components/clima/PillarsTab.tsx": [
+   "src/components/clima/FactorsHeatmap.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -551,6 +582,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/clima/PlanCard.tsx": [
+   "src/components/clima/planLabels.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -638,8 +670,11 @@
    "src/components/clima/ClimaMetricCard.tsx",
    "src/components/clima/CommentsTab.tsx",
    "src/components/clima/DimensionsTab.tsx",
+   "src/components/clima/EngagementRiskTab.tsx",
+   "src/components/clima/FactorsHeatmap.tsx",
    "src/components/clima/GroupComparisonTab.tsx",
    "src/components/clima/HeatmapTab.tsx",
+   "src/components/clima/LeadershipScoreTab.tsx",
    "src/components/clima/OpinionChannelTab.tsx",
    "src/components/clima/PillarsTab.tsx",
    "src/components/clima/PulseSurveysTab.tsx",
@@ -2063,6 +2098,12 @@
    "src/integrations/supabase/client.ts",
    "src/lib/rpc.ts"
   ],
+  "src/hooks/useEngagementInsights.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/realtime.ts",
+   "src/lib/rpc.ts"
+  ],
   "src/hooks/useEvaluationDetail.ts": [
    "src/hooks/evaluations.types.ts",
    "src/hooks/use-toast.ts",
@@ -2352,6 +2393,14 @@
    "src/App.tsx",
    "src/index.css"
   ],
+  "src/pages/AdminFeatureFlags.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/switch.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/pages/AdminIntegracoes.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -2459,6 +2508,7 @@
    "src/components/dashboard/PinnedShortcuts.tsx",
    "src/components/layout/index.ts",
    "src/hooks/useDashboard.ts",
+   "src/hooks/useFeatureFlag.ts",
    "src/pages/dashboard/ActivitiesAndUpcoming.tsx",
    "src/pages/dashboard/ChartsRowPrimary.tsx",
    "src/pages/dashboard/ChartsRowSecondary.tsx",
@@ -2490,6 +2540,7 @@
    "src/hooks/useHighlightFromQuery.ts"
   ],
   "src/pages/Metas.tsx": [
+   "src/components/charts/OKRProgressChart.tsx",
    "src/components/charts/recharts-fixes.tsx",
    "src/components/dashboard/KpiCard.tsx",
    "src/components/layout/index.ts",
@@ -3217,6 +3268,7 @@
    "src/hooks/useTrainings.ts"
   ],
   "src/pages/treinamentos/TreinamentosDialogs.tsx": [
+   "src/components/trainings/CertificateDialog.tsx",
    "src/components/trainings/index.ts",
    "src/hooks/useTrainings.ts"
   ],

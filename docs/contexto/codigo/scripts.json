@@ -1,32 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 13,
+ "total": 15,
  "scripts": [
-  {
-   "arquivo": "scripts/ai-context/cenarios.mjs",
-   "descricao": "Simulação de cenários do gerador: monta centenas de repositórios sintéticos (variantes de SQL, rotas, menus, edges, workflows, monorepo, Python, arquivos corrompidos, fuzz) e confere:",
-   "linhas": 173,
-   "env": [
-    "A",
-    "K",
-    "NODE_ENV",
-    "SCRIPT_ONLY",
-    "SRK",
-    "SUPABASE_URL",
-    "VITE_A",
-    "VITE_C",
-    "VITE_FEATURE_X",
-    "X"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "descricao": "Gera o contexto de projeto para agentes de IA (padrão: inventario/ia/*). Zero dependências. Node >= 18. Genérico: funciona em qualquer repositório.",
-   "linhas": 924,
+   "linhas": 929,
    "env": [
     "AI_CONTEXT_DIR",
     "AI_CONTEXT_PUBLICACAO",
@@ -41,7 +21,7 @@
   {
    "arquivo": "scripts/ci/check-claude-md-integrity.mjs",
    "descricao": "* Garante que as instrucoes para agentes nao foram apagadas ou esvaziadas por outra sessao.",
-   "linhas": 121,
+   "linhas": 138,
    "env": [
     "CLAUDE_MD_BASE"
    ],
@@ -56,6 +36,28 @@
    "env": [],
    "npm_scripts": [],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/lint-ratchet.mjs",
+   "descricao": "Artefatos produzidos por testes nao sao fonte do projeto. O ESLint nao le o .gitignore por padrao em todas as versoes/configuracoes, entao o ratchet os",
+   "linhas": 651,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "ratchets.yml"
+   ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/typecheck-ratchet.mjs",
+   "descricao": "tsc --noEmit (sem -p/-b) e um no-op nesta config: tsconfig.json tem \"files\": [] e so \"references\" para tsconfig.app.json/tsconfig.node.json. Sem \"--build\", o",
+   "linhas": 433,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "ratchets.yml"
+   ],
    "orfao": false
   },
   {
@@ -74,6 +76,17 @@
    "descricao": "Instala o graphify (grafo de conhecimento do código) e o configura neste clone. Uso: bash scripts/graphify/setup.sh   (Linux, macOS ou WSL; precisa de uv ou pipx)",
    "linhas": 43,
    "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/lib/seguranca-processo.mjs",
+   "descricao": "* Utilidades compartilhadas pelos scripts de auditoria/CI.",
+   "linhas": 104,
+   "env": [
+    "PATH"
+   ],
    "npm_scripts": [],
    "workflows": [],
    "orfao": false
@@ -103,7 +116,7 @@
   {
    "arquivo": "scripts/regras_negocio/generate.py",
    "descricao": null,
-   "linhas": 2138,
+   "linhas": 2152,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -148,7 +161,7 @@
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "descricao": "Somente leitura no banco (sessão read-only, statement_timeout, lock_timeout). Nunca grava linhas de tabelas, valores de segredos, chaves, senhas ou DSN.",
-   "linhas": 1791,
+   "linhas": 1833,
    "env": [],
    "npm_scripts": [],
    "workflows": [

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `06007b422f` · branch `main` · 2026-12-30 17:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `85fe4bff61` · branch `main` · 2026-12-31 00:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -44,16 +44,16 @@
 | `document_acknowledgments` | enabled | authenticated: user_id = auth.uid() OR has_role(auth.uid(),'admin') | authenticated: user_id = auth.uid() | — | — |
 | `email_configurations` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
 | `email_templates` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
-| `employee_addresses` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `employee_dependents` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `employee_documents` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `employee_education` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `employee_emergency_contacts` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `employee_languages` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `employee_addresses` | enabled | — | — | — | — |
+| `employee_dependents` | enabled | — | — | — | — |
+| `employee_documents` | enabled | — | — | — | — |
+| `employee_education` | enabled | — | — | — | — |
+| `employee_emergency_contacts` | enabled | — | — | — | — |
+| `employee_languages` | enabled | — | — | — | — |
 | `employee_onboarding` | enabled | authenticated: user_id = auth.uid() OR buddy_id = auth.uid() OR has_role(auth.uid(),'admin') OR is_manager_of(auth.uid(), user_id)<br>authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') |
 | `employee_onboarding_tasks` | enabled | authenticated: assigned_to = auth.uid() OR has_role(auth.uid(),'admin') OR EXISTS (SELECT 1 FROM public.employee_onboarding eo WHERE eo.id = | authenticated: has_role(auth.uid(),'admin') | authenticated: assigned_to = auth.uid() OR has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') |
-| `employee_skills` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
-| `employee_work_experience` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
+| `employee_skills` | enabled | — | — | — | — |
+| `employee_work_experience` | enabled | — | — | — | — |
 | `employee_work_shifts` | enabled | authenticated: user_id = auth.uid() OR has_role(auth.uid(),'admin') OR is_manager_of(auth.uid(), user_id)<br>authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') | authenticated: has_role(auth.uid(),'admin') |
 | `employment_statuses` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) |
 | `engagement_factors` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
@@ -167,7 +167,7 @@
 
 ## Onde o RLS é IGNORADO (service_role) — 60 arquivo(s)
 
-- `scripts/ai-context/cenarios.mjs`
+- `scripts/ai-context/cenarios.fixture.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
 - `scripts/regras_negocio/generate.py`
 - `scripts/supabase_snapshot/snapshot.py`
@@ -323,6 +323,7 @@
 |---|---|---|---|
 | ... | Protected |  | `scripts/protected-routes-report.mjs` |
 | / | Protected |  | `src/App.tsx` |
+| /admin/feature-flags | Protected | admin | `src/App.tsx` |
 | /admin/integracoes | Protected | admin | `src/App.tsx` |
 | /admin/relatorios/:code | Protected | admin | `src/App.tsx` |
 | /agenda | Protected |  | `src/App.tsx` |
@@ -396,8 +397,8 @@ Middleware matcher (Next.js): nenhum
 
 | Tabela | Problema | Arquivos |
 |---|---|---|
-| `employee_languages` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/usePIM.ts` |
-| `employee_skills` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/usePIM.ts` |
+| `employee_languages` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/usePIM.ts` |
+| `employee_skills` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/usePIM.ts` |
 | `user_career_progress` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/pages/PlanoCarreira.tsx` |
 
 ## Multi-tenancy

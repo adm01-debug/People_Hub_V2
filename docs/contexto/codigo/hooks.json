@@ -4,40 +4,6 @@
  "total": 110,
  "hooks": [
   {
-   "arquivo": "scripts/ai-context/cenarios.mjs",
-   "hooks_exportados": [
-    "useA",
-    "useB",
-    "useC",
-    "useX"
-   ],
-   "linhas": 173,
-   "dominio": null,
-   "tabelas": [
-    "a",
-    "fantasma",
-    "so_teste",
-    "t",
-    "t1",
-    "tx"
-   ],
-   "rpcs": [
-    "r1"
-   ],
-   "edges": [
-    "inexistente",
-    "other",
-    "tick"
-   ],
-   "hooks_internos": [
-    "useFeatureFlag"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
-   "coberto_por_testes": 0
-  },
-  {
    "arquivo": "src/components/audit/audit-log/useAuditLogFilters.ts",
    "hooks_exportados": [
     "useAuditLogFilters"
@@ -1023,7 +989,7 @@
     "useClimateMutations",
     "useSurveyGroupComparison"
    ],
-   "linhas": 745,
+   "linhas": 764,
    "dominio": "hooks",
    "tabelas": [
     "climate_surveys",
@@ -1374,13 +1340,52 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/clima/ActionPlanFormDialog.tsx",
+    "src/components/clima/FactorsHeatmap.tsx",
     "src/components/clima/PillarsTab.tsx",
     "src/components/clima/QuestionEditor.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/useEngagementInsights.ts",
+   "hooks_exportados": [
+    "useDefaultPeriod",
+    "useEngagementRisk",
+    "useGenerateInsight",
+    "useInsightsRefreshToken",
+    "useLatestStoredByScope",
+    "useLeadershipScores",
+    "useStoredInsights"
+   ],
+   "linhas": 329,
+   "dominio": "hooks",
+   "tabelas": [
+    "ai_insights"
+   ],
+   "rpcs": [
+    "get_engagement_risk_scores",
+    "get_leadership_scores"
+   ],
+   "edges": [
+    "engagement-insights"
+   ],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect",
+    "useMemo",
+    "useQuery",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/clima/EngagementRiskTab.tsx",
+    "src/components/clima/LeadershipScoreTab.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useEvaluationDetail.ts",
@@ -1480,8 +1485,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/Dashboard.tsx"
+   ],
    "coberto_por_testes": 0
   },
   {

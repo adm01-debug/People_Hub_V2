@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `06007b422f` · branch `main` · 2026-12-30 17:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `85fe4bff61` · branch `main` · 2026-12-31 00:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -286,6 +286,10 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `opinion_channel_authors` | Autor registra o proprio vinculo | INSERT | authenticated | permissive |  | `author_id = auth.uid()` |
 | `opinion_channel_authors` | Autor remove o proprio vinculo | DELETE | authenticated | permissive | `author_id = auth.uid()` |  |
 | `ai_insights` | Rh le insights | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin'::public.app_role) OR public.has_role(auth.uid(), 'gestor'::public.app_role)` |  |
+| `storage.objects` | Avatares sao publicos para leitura | SELECT | authenticated | permissive | `bucket_id = 'avatars'` |  |
+| `storage.objects` | Usuario envia o proprio avatar | INSERT | authenticated | permissive |  | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` |
+| `storage.objects` | Usuario atualiza o proprio avatar | UPDATE | authenticated | permissive | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` |
+| `storage.objects` | Usuario ou admin exclui avatar | DELETE | authenticated | permissive | `bucket_id = 'avatars' AND ( (storage.foldername(name))[1] = auth.uid()::text OR public.has_role(auth.uid(), 'admin') )` |  |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -866,11 +870,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `approved` | compara, escreve, filtra | `src/components/calibration/CalibrationItemsTable.tsx`<br>`src/components/ponto/AdjustmentsList.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/ponto/useTimeAdjustments.ts`<br>… +2 |
 | `status` | `aprovada` | compara, escreve, filtra | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/MonthlyReportCard.tsx`<br>`src/components/ponto/SignedMirrorCard.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
 | `status` | `archived` | compara, escreve | `src/components/clima/OpinionMessageCard.tsx` |
+| `status` | `at_risk` | compara | `src/pages/Metas.tsx` |
 | `status` | `break` | compara | `src/pages/ponto/PunchCard.tsx` |
 | `status` | `cancelada` | compara, escreve | `src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
 | `status` | `cancelled` | compara, escreve | `src/components/pdi/PDIPlanCard.tsx`<br>`src/hooks/useOneOnOneMutations.ts`<br>`src/hooks/usePDIByEmployee.ts`<br>`src/hooks/usePDIMutations.ts`<br>`src/pages/PDI.tsx`<br>… +1 |
 | `status` | `closed` | compara | `src/components/clima/CommentsTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/hooks/useCalibration.ts`<br>`src/hooks/useClimate.ts`<br>`src/pages/avaliacao/CalibrationTab.tsx`<br>… +1 |
-| `status` | `completed` | compara, escreve | `src/components/clima/PlanCard.tsx`<br>`src/components/oneonone/AgendaMeetingChip.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/trainings/EnrollmentProgressDialog.tsx`<br>`src/components/trainings/TrainingCard.tsx`<br>… +11 |
+| `status` | `completed` | compara, escreve | `src/components/clima/PlanCard.tsx`<br>`src/components/oneonone/AgendaMeetingChip.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/trainings/EnrollmentProgressDialog.tsx`<br>`src/components/trainings/TrainingCard.tsx`<br>… +12 |
 | `status` | `current` | compara | `src/pages/PlanoCarreira.tsx` |
 | `status` | `delivered` | compara | `src/pages/AdminIntegracoes.tsx` |
 | `status` | `denied` | compara | `src/components/ponto/LocationCard.tsx` |
@@ -883,14 +888,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `future` | compara | `src/pages/PlanoCarreira.tsx` |
 | `status` | `granted` | compara | `src/components/ponto/LocationCard.tsx`<br>`src/pages/ponto/useGuardedPontoAction.ts` |
 | `status` | `idle` | compara | `src/components/layout/RealtimeStatusDot.tsx`<br>`src/hooks/pinned/store.ts` |
-| `status` | `in_progress` | compara, escreve | `src/hooks/useDashboard.ts`<br>`src/hooks/useObjectiveMutations.ts`<br>`src/hooks/useTrainings.ts`<br>`src/pages/avaliacao/helpers.tsx` |
+| `status` | `in_progress` | compara, escreve | `src/hooks/useDashboard.ts`<br>`src/hooks/useObjectiveMutations.ts`<br>`src/hooks/useTrainings.ts`<br>`src/pages/Metas.tsx`<br>`src/pages/avaliacao/helpers.tsx` |
 | `status` | `in_review` | compara, escreve | `src/components/clima/OpinionMessageCard.tsx` |
 | `status` | `inside` | compara, escreve | `src/components/ponto/LocationCard.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/ponto/usePonto.ts`<br>`src/lib/ponto/history.ts`<br>`src/pages/ponto/useGuardedPontoAction.ts` |
 | `status` | `local_only` | compara, escreve | `src/components/dashboard/PinnedShortcuts.tsx`<br>`src/components/layout/global-search/PinnedSection.tsx`<br>`src/hooks/pinned/store.ts` |
 | `status` | `na` | escreve | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
 | `status` | `new` | filtra | `src/hooks/useOpinionChannel.ts` |
 | `status` | `next` | compara | `src/pages/PlanoCarreira.tsx` |
-| `status` | `not_started` | filtra | `src/hooks/useAgenda.ts`<br>`supabase/functions/notify-training-deadlines/index.ts` |
+| `status` | `not_started` | compara, filtra | `src/hooks/useAgenda.ts`<br>`src/pages/Metas.tsx`<br>`supabase/functions/notify-training-deadlines/index.ts` |
 | `status` | `ok` | compara | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
 | `status` | `outside` | compara | `src/components/ponto/LocationCard.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/lib/ponto/history.ts`<br>`src/pages/ponto/PunchCard.tsx` |
 | `status` | `pendente` | compara, escreve | `src/components/ponto/AbsencesCard.tsx`<br>`src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
@@ -1028,6 +1033,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | GroupDimension | department \| job_title \| location \| manager | `src/hooks/useClimate.ts` |
 | FallbackMode | auto \| forced-on \| forced-off | `src/hooks/useDndFallbackDetection.ts` |
 | FallbackSource | manual \| error \| no-drop \| sensor-timeout | `src/hooks/useDndFallbackDetection.ts` |
+| InsightKind | monthly_summary \| risk_alert \| leadership_score | `src/hooks/useEngagementInsights.ts` |
+| RiskLevel | critico \| alto \| medio \| baixo \| sem_amostra | `src/hooks/useEngagementInsights.ts` |
 | FeedbackFilter | all \| received \| sent | `src/hooks/useFeedbacks.ts` |
 | GeoStatus | idle \| requesting \| granted \| denied \| unavailable \| error | `src/hooks/useGeolocation.ts` |
 | OPINION_CATEGORIES | "Ambiente de trabalho", "Liderança", "Processos", "Remuneração", "Carreira", "Saúde e bem-estar", "Outro", | `src/hooks/useOpinionChannel.ts` |
@@ -1286,6 +1293,10 @@ _nenhum item encontrado_
   ```
   const chartData = data && data.length > 0 ? data : FALLBACK; return ( <ResponsiveContainer width="100%" height={300} debounce={100}> <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}> <defs> <linearGradient id="colorPraise" x1="0" y1="0" x2="0" y2="1"> <stop offset="5%" stopColor="hsl(142 70% 45%)" stopOpacity={0.3} /> <stop offset="95%" stopColor="hsl(142 70% 45%)" stopOpacity={0} /> </linearGradient> <linearGradient id="colorConstructive" x1="0" y1="0" x2="0" y2=" …
   ```
+- **scoreClass(score: number | null)** — `src/components/clima/FactorsHeatmap.tsx`
+  ```
+  if (score === null) return "bg-muted text-muted-foreground"; if (score >= 4.5) return "bg-success/30 text-foreground"; if (score >= 4) return "bg-success/20 text-foreground"; if (score >= 3.5) return "bg-warning/20 text-foreground"; if (score >= 3) return "bg-warning/30 text-foreground"; return "bg-destructive/25 text-foreground";
+  ```
 - **scoreClass(score: number | null)** — `src/components/clima/HeatmapTab.tsx`
   ```
   if (score === null) return "bg-muted text-muted-foreground"; if (score >= 4.5) return "bg-success/30 text-foreground"; if (score >= 4) return "bg-success/20 text-foreground"; if (score >= 3.5) return "bg-warning/20 text-foreground"; if (score >= 3) return "bg-warning/30 text-foreground"; return "bg-destructive/25 text-foreground";
@@ -1438,6 +1449,10 @@ _nenhum item encontrado_
   ```
   if (!dateWindow) return null; const { prevStartKey, prevEndKey } = dateWindow; let totalMinutes = 0; let daysWithWork = 0; let daysOutside = 0; let pendingAdjustments = 0; for (const r of rows) { if (r.dateKey < prevStartKey || r.dateKey > prevEndKey) continue; if (filter !== "all" && (r.perimeter ?? "unknown") !== filter) continue; if (adjFilter !== "all") { const adj = adjustmentsByDay.get(r.dateKey); if (adjFilter === "none") { if (adj) continue; } else if (!adj || adj[adjFilter] <= 0) contin …
   ```
+- **invalidateAll()** — `src/pages/AdminFeatureFlags.tsx`
+  ```
+  qc.invalidateQueries({ queryKey: QUERY_KEY }); qc.invalidateQueries({ queryKey: HOOK_QUERY_KEY });
+  ```
 - **FeedList({ feedbacks, loading, onReact, }: { feedbacks: FeedbackWithRelations[]; loading: boolean; onReact: (id: string)** — `src/pages/Feedback.tsx`
   ```
   void;
@@ -1466,6 +1481,7 @@ _nenhum item encontrado_
 | `transition={{ delay: idx * 0.05 }}` | `src/components/dashboard/ActivityList.tsx` |
 | `transition={{ delay: idx * 0.05 }}` | `src/components/dashboard/FeatureCard.tsx` |
 | `transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.32), ease: "easeOut" }}` | `src/components/ui/motion-card.tsx` |
+| `/** Score de liderança por gestor (50% clima, 30% 1:1, 20% feedbacks). */` | `src/hooks/useEngagementInsights.ts` |
 | `const jitterFactor = 0.8 + Math.random() * 0.4; // ±20%` | `src/lib/realtime.ts` |
 | `* fica encapsulado em um único ponto, mantendo a assinatura pública 100% tipada.` | `src/lib/typedRpc.ts` |
 | `* - Fim de semana: meta = 0. Horas trabalhadas contam 100% como positivo.` | `src/lib/ponto/hoursBank.ts` |
@@ -1486,6 +1502,7 @@ _nenhum item encontrado_
 | `MIN_VERTICES` | `3` | `src/components/charts/PerformanceRadarChart.tsx` |
 | `PAGE_SIZE` | `10` | `src/components/clima/CommentsTab.tsx` |
 | `MAX` | `4000` | `src/components/clima/OpinionComposeForm.tsx` |
+| `MAX_AVATAR_BYTES` | `2` | `src/components/configuracoes/ProfileTab.tsx` |
 | `UNDO_DURATION_MS` | `8000` | `src/components/filters/ClearFiltersAction.tsx` |
 | `VISIBLE_LIMIT` | `10` | `src/components/pinned/RemovalHistoryPanel.tsx` |
 | `RECENT_THRESHOLD_MS` | `5000` | `src/components/pinned/SyncStatusBadge.tsx` |
@@ -1508,6 +1525,7 @@ _nenhum item encontrado_
 | `SENSOR_TIMEOUT_MS` | `800` | `src/hooks/useDndFallbackDetection.ts` |
 | `TAXONOMY_STALE_MS` | `5` | `src/hooks/useEngagement.ts` |
 | `SCORES_STALE_MS` | `60` | `src/hooks/useEngagement.ts` |
+| `INSIGHT_MIN_N` | `3` | `src/hooks/useEngagementInsights.ts` |
 | `TTL_MS` | `60` | `src/hooks/useGlobalSearchIndex.ts` |
 | `DEFAULT_LOCALE` | `"pt-BR"` | `src/hooks/useI18n.tsx` |
 | `COOLDOWN_MS` | `5000` | `src/hooks/useNotifications.ts` |
@@ -1571,6 +1589,8 @@ _nenhum item encontrado_
 | `timer.current = window.setTimeout(async () => { await onSave(value); lastSaved.current = value; setStatus("saved"); window.setTimeout(() => setStatus("idle"), 1 …` | `src/components/oneonone/MeetingNotesEditor.tsx` |
 | `timer.current = setTimeout(() => setConfirming(false), 3000);` | `src/components/pinned/PinnedListItem.tsx` |
 | `const TAXONOMY_STALE_MS = 5 * 60 * 1000;` | `src/hooks/useEngagement.ts` |
+| `staleTime: 2 * 60 * 1000,` | `src/hooks/useEngagementInsights.ts` |
+| `staleTime: 5 * 60 * 1000,` | `src/hooks/useEngagementInsights.ts` |
 | `{ enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },` | `src/hooks/useGeolocation.ts` |
 | `timeoutId = window.setTimeout(() => { el.classList.remove("ring-highlight"); removed = true; }, 2600);` | `src/hooks/useHighlightFromQuery.ts` |
 | `const MIN_TOAST_INTERVAL_MS = 10 * 60 * 1000;` | `src/hooks/useRealtimeInstabilityToast.ts` |
@@ -1624,6 +1644,7 @@ _nenhum item encontrado_
 | 1 | `src/hooks/useDashboard.ts` |
 | 5 | `src/hooks/useDashboard.ts` |
 | 1000 | `src/hooks/useDevelopmentReport.ts` |
+| 20 | `src/hooks/useEngagementInsights.ts` |
 | 200 | `src/hooks/useFeedbacks.ts` |
 | 100 | `src/hooks/useGlobalSearchIndex.ts` |
 | 200 | `src/hooks/useGlobalSearchIndex.ts` |
@@ -1648,9 +1669,34 @@ _nenhum item encontrado_
 
 | Mensagem | Arquivo |
 |---|---|
-| ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
+| ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.fixture.mjs` |
+| ${label} falhou com exit ${result.status}: ${normalizeWhitespace(result.stderr)} | `scripts/ci/lint-ratchet.mjs` |
+| --base nao combina com --staged. | `scripts/ci/lint-ratchet.mjs` |
+| --base nao combina com --update-baseline. | `scripts/ci/lint-ratchet.mjs` |
+| --staged nao combina com --update-baseline. | `scripts/ci/lint-ratchet.mjs` |
+| Argumento desconhecido: ${argument} | `scripts/ci/lint-ratchet.mjs` |
+| Baseline ESLint invalido ou com schema diferente de ${SCHEMA_VERSION}. | `scripts/ci/lint-ratchet.mjs` |
+| ESLint falhou com exit ${result.status}: ${normalizeWhitespace(result.stderr)} | `scripts/ci/lint-ratchet.mjs` |
+| ESLint local nao encontrado. Execute a instalacao das dependencias primeiro. | `scripts/ci/lint-ratchet.mjs` |
+| ESLint nao produziu JSON valido: ${error.message} | `scripts/ci/lint-ratchet.mjs` |
+| Entrada invalida no relatorio JSON do ESLint. | `scripts/ci/lint-ratchet.mjs` |
+| Nao foi possivel ler ${description} em ${filePath}: ${error.message} | `scripts/ci/lint-ratchet.mjs` |
+| O ESLint ou eslint.config.js mudou desde a geracao do baseline. Revise a mudanca e regenere o baseline. | `scripts/ci/lint-ratchet.mjs` |
+| O relatorio do ESLint deve ser um array JSON. | `scripts/ci/lint-ratchet.mjs` |
+| Valor ausente para ${argument}. | `scripts/ci/lint-ratchet.mjs` |
+| Argumento desconhecido: ${argument} | `scripts/ci/typecheck-ratchet.mjs` |
+| Baseline de typecheck invalido ou com schema diferente de ${SCHEMA_VERSION}. | `scripts/ci/typecheck-ratchet.mjs` |
+| Mudou o escopo do typecheck (${mudou.join( | `scripts/ci/typecheck-ratchet.mjs` |
+| Nao foi possivel ler ${description} em ${filePath}: ${error.message} | `scripts/ci/typecheck-ratchet.mjs` |
+| O TypeScript mudou de ${baseline.tscVersion \|\|  | `scripts/ci/typecheck-ratchet.mjs` |
+| TypeScript local nao encontrado. Execute a instalacao das dependencias primeiro. | `scripts/ci/typecheck-ratchet.mjs` |
+| Valor ausente para ${argument}. | `scripts/ci/typecheck-ratchet.mjs` |
+| tsc -b falhou com exit ${status}: ${normalizeWhitespace(output)} | `scripts/ci/typecheck-ratchet.mjs` |
+| tsc -b saiu com exit ${status} sem nenhum diagnostico TypeScript parseavel  | `scripts/ci/typecheck-ratchet.mjs` |
 | context.json contaminado: generate.py leu ${schema.types_file} como fonte de schema.  | `scripts/ci/types-drift.mjs` |
 | context.json sem a chave  | `scripts/ci/types-drift.mjs` |
+| caminho de  | `scripts/lib/seguranca-processo.mjs` |
+| comando nao encontrado no PATH:  | `scripts/lib/seguranca-processo.mjs` |
 | O teste offline não permite consultas ao banco | `scripts/supabase_snapshot/test_snapshot.py` |
 | banco indisponível na fixture | `scripts/supabase_snapshot/test_snapshot.py` |
 | catálogo indisponível na fixture | `scripts/supabase_snapshot/test_snapshot.py` |
@@ -1675,8 +1721,10 @@ _nenhum item encontrado_
 |  className= | `src/components/clima/PlanCard.tsx` |
 |  className= | `src/components/clima/QuestionEditor.tsx` |
 |  className= | `src/components/clima/SurveyForm.tsx` |
+| A imagem deve ter no máximo 2 MB. | `src/components/configuracoes/ProfileTab.tsx` |
 | Erro ao atualizar perfil:  | `src/components/configuracoes/ProfileTab.tsx` |
 | Erro ao subir imagem:  | `src/components/configuracoes/ProfileTab.tsx` |
+| Selecione um arquivo de imagem (JPG, PNG, WEBP ou GIF). | `src/components/configuracoes/ProfileTab.tsx` |
 | Código inválido:  | `src/components/configuracoes/SecurityTab.tsx` |
 | Erro ao iniciar MFA:  | `src/components/configuracoes/SecurityTab.tsx` |
 | Nenhuma avaliação pôde ser gerada (verifique se os colaboradores possuem gestores). | `src/components/evaluation/GenerateEvaluationsDialog.tsx` |
@@ -1799,6 +1847,7 @@ _nenhum item encontrado_
 | Erro:  | `src/hooks/useTrainings.ts` |
 | Não foi possível sincronizar seus favoritos com o servidor. | `src/hooks/pinned/store.ts` |
 | not authenticated | `src/hooks/ponto/useTimeAdjustments.ts` |
+| O percentual deve ser um número inteiro entre 0 e 100 | `src/pages/AdminFeatureFlags.tsx` |
 | Não autenticado | `src/pages/AdminIntegracoes.tsx` |
 | Dados inválidos | `src/pages/Auth.tsx` |
 | E-mail inválido | `src/pages/Auth.tsx` |
@@ -1907,7 +1956,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (809 testes em 125 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (833 testes em 128 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1927,6 +1976,8 @@ _nenhum item encontrado_
 | `src/lib/__tests__/toLocalDateString-iso-utc.test.ts` | 11 | toLocalDateString — invariantes válidos em qualquer fuso · runtime detectado: offset=${RUNTIME_OFFSET_MIN}min (${     IS_UTC ?  · toLocalDateString SEMPRE bate com getFullYear/Month/Date locais · date-only  … |
 | `src/lib/ponto/__tests__/perimeter.test.ts` | 11 | haversineMeters · retorna ~0 para o mesmo ponto · mede ~200 m entre pontos separados por 0.0018° de latitude · é simétrico (A→B = B→A) … |
 | `src/lib/ponto/__tests__/workedMinutes.test.ts` | 11 | todaysWorkedMinutes · retorna 0 quando não há eventos · check_in sem check_out conta até agora · jornada completa com intervalo desconta a pausa … |
+| `src/test/regressions/engagement-insights.test.ts` | 11 | mapRiskRows · lê snake_case vindo da RPC · aceita camelCase e tolera nulos e risco desconhecido · ignora payload que não é lista … |
+| `scripts/lib/seguranca-processo.test.mjs` | 10 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
 | `src/hooks/__tests__/useOpinionChannel.test.ts` | 10 | mapOpinionMessage · mapeia a linha completa do banco · marca is_mine apenas quando a policy devolveu o vinculo de autoria · nao expoe author_id a partir da mensagem … |
 | `src/lib/ponto/__tests__/buildPontoInsert.test.ts` | 10 | buildPontoInsert · grava location_* nulos quando geolocalização ausente · grava coords e accuracy quando geolocalização disponível · grava device_info nulo quando navigator ausente (SSR) … |
 | `src/test/regressions/high-contrast-shortcut-restrictions.test.tsx` | 10 | Restrições do atalho Alt+Shift+H · ignora o atalho durante composição IME (isComposing=true) · ignora o atalho quando keyCode === 229 (IME legacy) · ignora o atalho enquanto compositionstart estiver ativo (IME em sibling field) … |
@@ -2013,6 +2064,7 @@ _nenhum item encontrado_
 | `src/test/regressions/clima-no-ref-warning.test.tsx` | 3 | regressão: /clima sem warning de refs em function components · não emite  · sanity-check: o detector reconhece o formato real do warning do React |
 | `src/test/regressions/clima-survey-dates.test.tsx` | 3 | regressão: pesquisa de clima preserva datas iguais (dia 22) · toLocalDateString + parseLocalDate roundtrip mantém dia 22 sem shift de timezone · SurveyForm submete start_date e end_date no formato YYYY-MM-DD local |
 | `src/test/regressions/cron-failure-notifications.test.ts` | 3 | cron failure notifications · notifies all admins for a new failure with type=system and link=cron-failure://{runid} · skips notification when link already exists (dedupe) |
+| `src/test/regressions/dashboard-feature-flag-v2.test.tsx` | 3 | Dashboard feature flag new-dashboard-v2 · mantém o layout padrão com a flag desligada · move o headcount para depois do sentimento com a flag ligada |
 | `src/test/regressions/e2e-session-switch-notifications.test.tsx` | 3 | E2E session switch — anúncio aria-live por usuário · anuncia notificação para A, depois faz logout/login em B e anuncia para B · não vaza notificação de A para a sessão de B após troca de usuário |
 | `src/test/regressions/high-contrast-toggle.test.tsx` | 3 | regression: high contrast toggle persists to DOM and localStorage · activates  · toggles  |
 | `src/test/regressions/notificacoes-url-precedence.test.tsx` | 3 | Notificacoes — URL params têm precedência sobre localStorage · aplica cat e status da URL em vez dos valores do localStorage · usa localStorage como fallback quando a URL não traz os params |
@@ -2055,6 +2107,7 @@ _nenhum item encontrado_
 | `notifyAssignee` | `src/hooks/useActionPlans.ts` |
 | `notify` | `src/hooks/useClimate.ts` |
 | `notify` | `src/hooks/useDndFallbackDetection.ts` |
+| `invoke(` | `src/hooks/useEngagementInsights.ts` |
 | `.add("ring-highlight"` | `src/hooks/useHighlightFromQuery.ts` |
 | `notify_user` | `src/hooks/useNotifications.ts` |
 | `notify` | `src/hooks/usePinnedUndoStack.ts` |
@@ -2126,8 +2179,10 @@ _nenhum item encontrado_
 
 | Comentário | Arquivo |
 |---|---|
+| Os scripts de automacao (scripts/**/*.mjs, ~3.000 linhas) eram varridos sem nenhuma regra: | `eslint.config.js` |
 | recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them. | `eslint.config.js` |
 | Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`. | `eslint.config.js` |
+| 700 kB: o chunk de charts (Recharts) fica proximo do limite antigo de 500 kB | `vite.config.ts` |
 | * Este arquivo controla apenas estado local (seleção, sheets, busy) e wiring. | `src/components/audit/CleanupDiagnosticsView.tsx` |
 | * Estado + persistência: `./rate-limit-hits/useRateLimitFilters`. | `src/components/audit/RateLimitHitsTab.tsx` |
 | UI modular: `./rate-limit-hits/*`. | `src/components/audit/RateLimitHitsTab.tsx` |
@@ -2161,6 +2216,7 @@ _nenhum item encontrado_
 | * As três leituras são independentes e habilitadas apenas quando há usuário | `src/hooks/useCycleConfig.ts` |
 | k-anonimato (mínimo de 3 respostas por célula) no servidor. O cliente NUNCA | `src/hooks/useEngagement.ts` |
 | * Tamanho mínimo de célula aplicado pelo servidor. */ | `src/hooks/useEngagement.ts` |
+| * k-anonimato mínimo aplicado pelas RPCs (default da Etapa G). */ | `src/hooks/useEngagementInsights.ts` |
 | Não solicita permissão automaticamente — chama `request()` ou `auto=true`. | `src/hooks/useGeolocation.ts` |
 | Modifier guard: must be exactly Alt+Shift+H (no Ctrl/Meta). | `src/hooks/useHighContrastShortcut.ts` |
 | A RPC valida o perfil no servidor; aqui apenas evitamos chamadas inúteis. | `src/hooks/usePeopleAnalytics.ts` |
@@ -2214,6 +2270,7 @@ _nenhum item encontrado_
 | * Lê os filtros do localStorage com validação estrita. Se algum campo estiver | `src/pages/notificacoes/persistence.ts` |
 | - Validação do intervalo personalizado (De > Até); | `src/pages/notificacoes/useNotificacoesFilters.ts` |
 | * O componente de página consome apenas valores derivados + setters — nada | `src/pages/notificacoes/useNotificacoesFilters.ts` |
+| O certificado carrega jsPDF apenas quando ha um treinamento selecionado. | `src/pages/treinamentos/TreinamentosDialogs.tsx` |
 | A IA apenas redige a explicação e prioriza as recomendações. | `supabase/functions/engagement-insights/index.ts` |
 | Somente a service_role (chave exata) ou o segredo de cron autorizam a execucao. | `supabase/functions/notify-sensitive-action-bursts/index.ts` |
 | Sends training deadline notifications at D-7, D-3, D-1, D+0, D+7. | `supabase/functions/notify-training-deadlines/index.ts` |

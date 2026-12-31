@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 171,
+ "migrations": 173,
  "seeds": [],
  "avisos": [
   "3 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -937,7 +937,13 @@
    "chama_edge": "notify-training-deadlines"
   }
  ],
- "buckets": [],
+ "buckets": [
+  {
+   "nome": "avatars",
+   "criado_em_sql": true,
+   "usado_em": 2
+  }
+ ],
  "tabelas": {
   "absences": {
    "colunas": {
@@ -1605,7 +1611,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "engagement-insights"
    ],
@@ -4439,6 +4445,13 @@
      "default": "false",
      "ref": null
     },
+    "key": {
+     "tipo": "text",
+     "nn": true,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
     "updated_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -4484,9 +4497,7 @@
    },
    "drift": {
     "so_na_migration": [],
-    "so_no_types": [
-     "key"
-    ]
+    "so_no_types": []
    },
    "usada_no_front": 0,
    "usada_em_edges": [],
@@ -4773,7 +4784,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": false,
    "nao_usada": true
   },
   "employee_dependents": {
@@ -4873,7 +4884,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": false,
    "nao_usada": true
   },
   "employee_documents": {
@@ -4994,7 +5005,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": false,
    "nao_usada": true
   },
   "employee_education": {
@@ -5102,7 +5113,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": false,
    "nao_usada": true
   },
   "employee_emergency_contacts": {
@@ -5218,7 +5229,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": false,
    "nao_usada": true
   },
   "employee_languages": {
@@ -5324,7 +5335,7 @@
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": false,
    "nao_usada": false
   },
   "employee_onboarding": {
@@ -5728,7 +5739,7 @@
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": false,
    "nao_usada": false
   },
   "employee_work_experience": {
@@ -5836,7 +5847,7 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
-   "sem_rls": true,
+   "sem_rls": false,
    "nao_usada": true
   },
   "employee_work_shifts": {
@@ -6777,6 +6788,13 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "key": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "rollout_percentage": {
      "tipo": "integer",
      "nn": true,
@@ -6821,11 +6839,9 @@
    },
    "drift": {
     "so_na_migration": [],
-    "so_no_types": [
-     "key"
-    ]
+    "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_feature_flags_updated_at"
@@ -7282,6 +7298,13 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "key": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "language_code": {
      "tipo": "text",
      "nn": true,
@@ -7357,9 +7380,7 @@
    },
    "drift": {
     "so_na_migration": [],
-    "so_no_types": [
-     "key"
-    ]
+    "so_no_types": []
    },
    "usada_no_front": 1,
    "usada_em_edges": [],
@@ -12767,6 +12788,12 @@
    "rls": false,
    "policies": [
     {
+     "nome": "Avatares sao publicos para leitura",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "orgdocs delete admin",
      "comando": "delete",
      "para": "authenticated",
@@ -12811,6 +12838,24 @@
     {
      "nome": "resumes write own",
      "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario atualiza o proprio avatar",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario envia o proprio avatar",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario ou admin exclui avatar",
+     "comando": "delete",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -15181,7 +15226,7 @@
    "policies": [],
    "indices": [],
    "fks": [],
-   "criada_em": "scripts/ai-context/cenarios.mjs",
+   "criada_em": "scripts/ai-context/cenarios.fixture.mjs",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -16618,9 +16663,7 @@
    "nao_usada": true
   }
  },
- "tabelas_usadas_no_codigo_sem_definicao": [
-  "avatars"
- ],
+ "tabelas_usadas_no_codigo_sem_definicao": [],
  "rpcs_usadas_no_codigo": [
   {
    "nome": "cancel_leave_request",
@@ -16700,7 +16743,7 @@
   {
    "nome": "get_engagement_risk_scores",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "get_engagement_scores",
@@ -16715,7 +16758,7 @@
   {
    "nome": "get_leadership_scores",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "get_learning_leaderboard",

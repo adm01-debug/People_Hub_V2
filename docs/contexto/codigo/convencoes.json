@@ -3,15 +3,15 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (32)"
+   "src/pages (33)"
   ],
   "componentes": [
-   "src/components (243)",
-   "src/pages (89)",
+   "src/components (246)",
+   "src/pages (90)",
    "src/hooks (3)"
   ],
   "hooks": [
-   "src/hooks (84)",
+   "src/hooks (85)",
    "src/components (15)",
    "src/pages (10)"
   ],
@@ -21,16 +21,16 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (82)",
+   "co-localizado (*.test) (85)",
    "co-localizado (__tests__) (43)",
-   "outro (18)"
+   "outro (21)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (3)",
+   "scripts/ci (5)",
    "scripts/regras_negocio (3)",
-   "scripts/ai-context (2)"
+   "scripts/ai-context (1)"
   ],
   "docs": [
    "docs (8)",
@@ -46,7 +46,7 @@
  },
  "barrels_index": 11,
  "extensao_componentes": [
-  ".tsx (336)"
+  ".tsx (340)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "chore(deps): consolida bumps pendentes do Dependabot (#61)",
-   "feat(ia): edge function engagement-insights (resumo, risco e liderança) (#62)",
-   "feat(ia): base de dados da camada de insights (ai_insights, risco e liderança) (#58)",
-   "chore(merge): trazer merge da main para a branch da #57",
-   "feat(clima): aba Planos de Ação com deep-link dos fatores críticos (#56)"
+   "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)",
+   "chore: remover cache local da ferramenta do versionamento (#76)",
+   "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)",
+   "feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)",
+   "fix(infra): cron das notificacoes apontava para o projeto Supabase errado (#70)"
   ]
  },
  "pr_template": null,
