@@ -68,7 +68,7 @@ E066,Reagendar por migration nova os lembretes de prazo de treinamento e de 1:1,
 E067,Agendar o alerta de banco de horas crítico,Onda 3,EA-009 BE-011 VM-007,migration,R3,P,E004,E065 E066 E068,D03,sim,pendente,,,,
 E068,Agendar o aviso de falha de tarefa agendada,Onda 3,EA-010 BE-012 VM-008,migration,R3,P,E004,E066 E067 E069,D03,sim,pendente,,,,
 E069,Agendar o alerta de rajada de ações sensíveis,Onda 3,EA-011 BE-014,migration,R3,P,E004,E067 E068 E071,D04,sim,pendente,,,,
-E070,Fazer as funções de aviso responderem erro em JSON e tirar a variável sem uso,Onda 3,BE-013 BE-015,edge,R2,P,,E068 E071 E072,,nao,pendente,,,,
+E070,Fazer as funções de aviso responderem erro em JSON e tirar a variável sem uso,Onda 3,BE-013 BE-015,edge,R2,P,,E068 E071 E072,,nao,concluido,copilot,144,nao,2026-12-31
 E071,Desagendar a limpeza duplicada de limite de notificações,Onda 3,DB-020,migration,R3,P,E004,E069 E070 E072,,sim,pendente,,,,
 E072,Agendar a manutenção semanal de estatísticas que a documentação anuncia,Onda 3,BE-008 EA-039 VM-013 AP-005,migration,R3,P,E004,E070 E071 E073,D45,sim,pendente,,,,
 E073,Agendar o lembrete de bater ponto,Onda 3,EA-012 BE-017 VM-009,migration,R3,P,E022,E071 E072 E075,D03,sim,pendente,,,,
@@ -84,20 +84,20 @@ E082,Avisar os colaboradores sorteados em cada rodada do pulso,Onda 3,RM-007 CN-
 E083,Ligar o resumo mensal de engajamento que já existe na função de IA,Onda 3,RM-025 CN-012 RM-023,codigo-front,R2,M,E019 E020,E081 E082 E084,D23,nao,pendente,,,,
 E084,Publicar em tempo real a tabela de insights e cruzar em teste toda tabela assinada com as publicadas,Onda 3,LC-013,migration,R3,P,,E082 E083 E085,,sim,pendente,,,,
 E085,Confirmar a publicação da função de insights e da chave do serviço de IA,Onda 3,RM-030,operacional,R2,P,E019 E020 E004,E083 E084 E086,,nao,pendente,,,,
-E086,Remover a foto anterior quando o colaborador troca o avatar,Onda 3,UI-026,codigo-front,R2,P,,E084 E085 E087,,nao,pendente,,,,
-E087,Salvar os favoritos ao fechar a aba usando a sessão do usuário,Onda 3,HK-025,codigo-front,R1,P,,E085 E086 E088,,nao,pendente,,,,
-E088,Agrupar as recargas do Dashboard disparadas por eventos em tempo real,Onda 3,HK-032,codigo-front,R1,P,E035,E086 E087 E089,,nao,pendente,,,,
-E089,Guardar na sessão a última análise de IA do ponto,Onda 3,AP-025 AP-024,codigo-front,R1,P,,E087 E088 E090,D34,nao,pendente,,,,
-E090,Abrir Integrações & API com menu e cabeçalho,Onda 3,PR-015,codigo-front,R1,P,E075,E087 E088 E089,,nao,pendente,,,,
+E086,Remover a foto anterior quando o colaborador troca o avatar,Onda 3,UI-026,codigo-front,R2,P,,E084 E085 E087,,nao,concluido,copilot,132,nao,2026-12-31
+E087,Salvar os favoritos ao fechar a aba usando a sessão do usuário,Onda 3,HK-025,codigo-front,R1,P,,E085 E086 E088,,nao,concluido,copilot,133,nao,2026-12-31
+E088,Agrupar as recargas do Dashboard disparadas por eventos em tempo real,Onda 3,HK-032,codigo-front,R1,P,E035,E086 E087 E089,,nao,concluido,copilot,134,nao,2026-12-31
+E089,Guardar na sessão a última análise de IA do ponto,Onda 3,AP-025 AP-024,codigo-front,R1,P,,E087 E088 E090,D34,nao,concluido,copilot,135,nao,2026-12-31
+E090,Abrir Integrações & API com menu e cabeçalho,Onda 3,PR-015,codigo-front,R1,P,E075,E087 E088 E089,,nao,concluido,copilot,136,nao,2026-12-31
 E091,"Aplicar em produção as demais migrations aprovadas da onda (pulso, tempo real, tokens)",Onda 3,RM-007 LC-013 DB-010,operacional,R3,P,E082 E084 E081,,,sim,pendente,,,,
 E092,Verificação da Onda 3 em produção,Onda 3,EA-093 EA-014 EA-068 RM-007,verificacao,R0,P,E074 E076 E079 E091 E078,,,nao,pendente,,,,
-E093,Remover os schemas de validação que nenhum formulário usa,Onda 4,EA-055 LB-009 VM-001,limpeza,R0,P,,E094 E095 E096,,nao,pendente,,,,
-E094,Remover o último componente gerado sem uso e as animações que só ele pedia,Onda 4,UI-008 VM-004,limpeza,R0,P,,E093 E096 E097,,nao,pendente,,,,
+E093,Remover os schemas de validação que nenhum formulário usa,Onda 4,EA-055 LB-009 VM-001,limpeza,R0,P,,E094 E095 E096,,nao,concluido,copilot,137,nao,2026-12-31
+E094,Remover o último componente gerado sem uso e as animações que só ele pedia,Onda 4,UI-008 VM-004,limpeza,R0,P,,E093 E096 E097,,nao,concluido,copilot,138,nao,2026-12-31
 E095,Desinstalar as 10 dependências que ficaram sem uso depois da limpeza de componentes,Onda 4,EA-058 VM-004,limpeza,R1,P,E094 E053,E093 E096 E097,,nao,pendente,,,,
-E096,Remover quatro exports de hooks que ninguém consome,Onda 4,HK-002 HK-021 PR-020 PR-021,limpeza,R0,P,,E094 E095 E097,,nao,pendente,,,,
-E097,Remover código morto de páginas e do cabeçalho e corrigir um comentário errado,Onda 4,PR-019 LB-022 UI-016 LB-007,limpeza,R0,P,,E095 E096 E098,,nao,pendente,,,,
-E098,Remover a máquina de estados de avaliação usada só pelo próprio teste,Onda 4,LB-006,limpeza,R0,P,,E096 E097 E099,,nao,pendente,,,,
-E099,Unificar os dois hooks de mesmo nome do registro de limpeza,Onda 4,HK-006 AP-015,codigo-front,R1,P,E041,E097 E098 E100,,nao,pendente,,,,
+E096,Remover quatro exports de hooks que ninguém consome,Onda 4,HK-002 HK-021 PR-020 PR-021,limpeza,R0,P,,E094 E095 E097,,nao,concluido,copilot,139,nao,2026-12-31
+E097,Remover código morto de páginas e do cabeçalho e corrigir um comentário errado,Onda 4,PR-019 LB-022 UI-016 LB-007,limpeza,R0,P,,E095 E096 E098,,nao,concluido,copilot,140,nao,2026-12-31
+E098,Remover a máquina de estados de avaliação usada só pelo próprio teste,Onda 4,LB-006,limpeza,R0,P,,E096 E097 E099,,nao,concluido,copilot,141,nao,2026-12-31
+E099,Unificar os dois hooks de mesmo nome do registro de limpeza,Onda 4,HK-006 AP-015,codigo-front,R1,P,E041,E097 E098 E100,,nao,concluido,copilot,142,nao,2026-12-31
 E100,"Ligar o cancelamento de pedido de ausência, que já existe no banco",Onda 4,HK-016,codigo-front,R1,M,E062,E098 E099 E101,D29,nao,pendente,,,,
 E101,Resolver a camada de tradução sem uso: remover ou adotar,Onda 4,EA-061 UI-010 HK-014 LC-019,limpeza,R1,M,,E099 E100 E102,D07,nao,pendente,,,,
 E102,Remover o script de QA manual que nada chama,Onda 4,BE-054,limpeza,R0,P,,E100 E101 E104,,nao,pendente,,,,
