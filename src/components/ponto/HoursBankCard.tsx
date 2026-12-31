@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { computeHoursBank } from "@/lib/ponto/hoursBank";
 import type { WorkedMinutesEntry } from "@/lib/ponto/workedMinutes";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
+import { HolidaysLoadWarning } from "@/components/ponto/HolidaysLoadWarning";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { useAuth } from "@/hooks/useAuth";
@@ -47,7 +48,7 @@ export function HoursBankCard({ entries }: Props) {
     from.setDate(from.getDate() - windowDays);
     return { fromISO: toISODate(from), toISO: toISODate(to) };
   }, [windowDays]);
-  const { nonWorkingDates } = useHolidays(fromISO, toISO);
+  const { nonWorkingDates, error: holidaysError, reload: reloadHolidays } = useHolidays(fromISO, toISO);
   const { user } = useAuth();
   const { approvedDates } = useAbsences(user?.id);
   const { config: shiftConfig } = useShiftConfig(user?.id);
@@ -96,6 +97,7 @@ export function HoursBankCard({ entries }: Props) {
         />
       </CardHeader>
       <CardContent className="space-y-6">
+        <HolidaysLoadWarning error={holidaysError} onRetry={reloadHolidays} />
         {/* Saldo principal */}
         <div
           className={cn(

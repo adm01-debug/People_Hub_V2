@@ -7,6 +7,7 @@ import { computeHoursBank } from "@/lib/ponto/hoursBank";
 import { evaluateCompensation, type CompensationRules } from "@/lib/ponto/compensation";
 import { useAuth } from "@/hooks/useAuth";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
+import { HolidaysLoadWarning } from "@/components/ponto/HolidaysLoadWarning";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
@@ -30,7 +31,11 @@ export function CompensationRulesCard({ entries }: Props) {
   const today = new Date();
   const fromISO = new Date(today.getFullYear(), today.getMonth() - 6, 1).toISOString().slice(0, 10);
   const toISO = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().slice(0, 10);
-  const { nonWorkingDates: holidayNonWorking } = useHolidays(fromISO, toISO);
+  const {
+    nonWorkingDates: holidayNonWorking,
+    error: holidaysError,
+    reload: reloadHolidays,
+  } = useHolidays(fromISO, toISO);
   const { approvedDates } = useAbsences(user?.id);
 
   const rules = useMemo<CompensationRules>(
@@ -82,6 +87,7 @@ export function CompensationRulesCard({ entries }: Props) {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        <HolidaysLoadWarning error={holidaysError} onRetry={reloadHolidays} />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">Saldo atual</p>
