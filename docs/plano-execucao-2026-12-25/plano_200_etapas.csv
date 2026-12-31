@@ -119,7 +119,7 @@ E117,Tirar o branch inexistente do gatilho e impedir pipelines concorrentes,Onda
 E118,Rodar no CI os testes das funções de servidor,Onda 5,EA-027 BE-006 TS-031 AG-019,ci,R3,M,E117,E120 E121 E122,D44,sim,pendente,,,,
 E119,Ligar no CI o guard de integridade das instruções de agente,Onda 5,AG-020,ci,R3,P,E117,E120 E121 E122,,sim,pendente,,,,
 E120,Fazer o lint tratar o código das funções de servidor como Deno,Onda 5,BE-036,ci,R1,P,,E118 E119 E121,,nao,concluido,copilot,164,nao,2026-12-31
-E121,Corrigir o cálculo de cobertura que conta arquivos de teste,Onda 5,TS-037,testes,R1,P,,E119 E120 E123,,nao,pendente,,,,
+E121,Corrigir o cálculo de cobertura que conta arquivos de teste,Onda 5,TS-037,testes,R1,P,,E119 E120 E123,,nao,concluido,copilot,166,nao,2026-12-31
 E122,"Medir a cobertura real e travar o piso, ou declarar a meta como intenção",Onda 5,EA-041 BE-045 AG-038,ci,R3,P,E121,E118 E119 E120,D12,sim,pendente,,,,
 E123,Mover as bibliotecas de teste para dependências de desenvolvimento e medir as vulnerabilidades de produção,Onda 5,EA-051 EA-090 LC-004 AG-039,codigo-front,R1,P,E095,E120 E121 E126,,nao,pendente,,,,
 E124,Tratar as vulnerabilidades críticas e altas que sobrarem em produção,Onda 5,EA-051 LC-004,codigo-front,R1,M,E123,E121 E126 E127,,nao,pendente,,,,
@@ -147,7 +147,7 @@ E145,Verificação da Onda 5,Onda 5,EA-024 EA-051 TS-038 LC-003,verificacao,R0,P
 E146,"Montar, para aprovação, a ordem de aplicação das migrations de dezembro ainda não aplicadas",Onda 6,AG-009 RM-016 RM-020,operacional,R3,P,E005 E017,E147 E148 E149,,sim,pendente,,,,
 E147,Carregar os 10 pilares e fatores padrão de Clima,Onda 6,RM-003 RM-002,migration,R3,M,E005,E146 E148 E149,D20,sim,pendente,,,,
 E148,Testar a pontuação por pilar e a aba Pilares,Onda 6,RM-004 TS-015,testes,R1,M,,E146 E147 E149,,nao,pendente,,,,
-E149,Mostrar a tendência do pulso por fator,Onda 6,RM-008,codigo-front,R1,P,,E147 E148 E150,,nao,em andamento,copilot,165,,2026-12-31
+E149,Mostrar a tendência do pulso por fator,Onda 6,RM-008,codigo-front,R1,P,,E147 E148 E150,,nao,concluido,copilot,165,nao,2026-12-31
 E150,Incluir os novos tipos de pergunta numérica na pontuação por pilar,Onda 6,RM-015,migration,R3,P,E147,E148 E149 E151,,sim,pendente,,,,
 E151,Criar a marcação de pergunta obrigatória,Onda 6,RM-013,migration,R3,P,,E149 E150 E153,D19,sim,pendente,,,,
 E152,Usar a pergunta obrigatória no editor e na resposta,Onda 6,RM-013,codigo-front,R1,P,E151,E149 E150 E154,D19,nao,pendente,,,,
