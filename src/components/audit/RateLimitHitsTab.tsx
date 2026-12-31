@@ -47,7 +47,7 @@ export function RateLimitHitsTab() {
       sortBy,
       sortDir,
     });
-  const { types: typeOptions } = useRateLimitHitTypes();
+  const { types: typeOptions, error: typesError } = useRateLimitHitTypes();
 
   // Hydrate initial page from URL once on mount.
   useEffect(() => {
@@ -193,6 +193,12 @@ export function RateLimitHitsTab() {
             onClearFilters={f.clearFilters}
             onRestore={f.restoreRL}
           />
+
+          {typesError && (
+            <p className="mb-3 text-sm text-destructive">
+              Não foi possível carregar os tipos de notificação: {typesError}
+            </p>
+          )}
 
           {loading ? (
             <div className="space-y-2">

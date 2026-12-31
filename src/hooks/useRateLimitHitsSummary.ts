@@ -50,7 +50,6 @@ export function useRateLimitHitsSummary() {
       const top = payload.top_recipient;
       setTopRecipient(top && typeof top === "object" ? top : null);
       setHourlyBuckets(asArray<HourlyBucket>(payload.hourly_buckets));
-      setHourlyBuckets(payload?.hourly_buckets ?? []);
     }
     setLoading(false);
   }, [isAdmin]);
