@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `674b85cd03` · branch `main` · 2026-12-31 17:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0c4bb72ad0` · branch `main` · 2026-12-31 18:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1179,8 +1179,6 @@ _nenhum item encontrado_
 | `plan-due` | type=date | `src/components/clima/ActionPlanFormDialog.tsx` |
 | `delete-confirmation` | type=email | `src/components/configuracoes/DataPrivacyTab.tsx` |
 | `mfa-code` | max | `src/components/configuracoes/SecurityTab.tsx` |
-| `scale-min` | min, type=number, min=0, max=9 | `src/components/evaluation/CycleConfigFields.tsx` |
-| `scale-max` | max, type=number, min=1, max=10 | `src/components/evaluation/CycleConfigFields.tsx` |
 | `max-peers` | max, type=number, min=0, max=20, max | `src/components/evaluation/CycleConfigFields.tsx` |
 | `id` | type=number, min=0, max=100 | `src/components/evaluation/CycleConfigFields.tsx` |
 | `nb-potscore` | type=number, step=0.1, min=0, max=10 | `src/components/nine-box/NineBoxPlacementDialog.tsx` |
@@ -1983,7 +1981,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (976 testes em 158 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (982 testes em 160 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2116,6 +2114,7 @@ _nenhum item encontrado_
 | `src/test/regressions/clima-no-ref-warning.test.tsx` | 3 | regressão: /clima sem warning de refs em function components · não emite  · sanity-check: o detector reconhece o formato real do warning do React |
 | `src/test/regressions/clima-survey-dates.test.tsx` | 3 | regressão: pesquisa de clima preserva datas iguais (dia 22) · toLocalDateString + parseLocalDate roundtrip mantém dia 22 sem shift de timezone · SurveyForm submete start_date e end_date no formato YYYY-MM-DD local |
 | `src/test/regressions/cron-failure-notifications.test.ts` | 3 | cron failure notifications · notifies all admins for a new failure with type=system and link=cron-failure://{runid} · skips notification when link already exists (dedupe) |
+| `src/test/regressions/cycle-form-no-scale.test.tsx` | 3 | CycleForm — escala de notas fixa (E055) · não expõe campos de nota mínima/máxima na configuração 360º · salva o ciclo mantendo a escala padrão de 1 a 5 |
 | `src/test/regressions/dashboard-feature-flag-v2.test.tsx` | 3 | Dashboard feature flag new-dashboard-v2 · mantém o layout padrão com a flag desligada · move o headcount para depois do sentimento com a flag ligada |
 | `src/test/regressions/dashboard-main-error.test.tsx` | 3 | Dashboard main error regression (HK-007) · exibe aviso com botão de retry quando as consultas principais falham · não exibe o aviso quando as consultas principais funcionam |
 | `src/test/regressions/e2e-session-switch-notifications.test.tsx` | 3 | E2E session switch — anúncio aria-live por usuário · anuncia notificação para A, depois faz logout/login em B e anuncia para B · não vaza notificação de A para a sessão de B após troca de usuário |
@@ -2123,6 +2122,7 @@ _nenhum item encontrado_
 | `src/test/regressions/holidays-reload.test.tsx` | 3 | E039 — recarregar feriados usa as mesmas datas · monta com uma única consulta · excluir um feriado recarrega com as mesmas datas, sem hack na data |
 | `src/test/regressions/notificacoes-url-precedence.test.tsx` | 3 | Notificacoes — URL params têm precedência sobre localStorage · aplica cat e status da URL em vez dos valores do localStorage · usa localStorage como fallback quando a URL não traz os params |
 | `src/test/regressions/notifications-bell-unread-and-announce.test.tsx` | 3 | NotificationsBell — unreadCount + LiveAnnouncer + logs · atualiza badge unreadCount, anuncia texto correto e emite logs ao receber INSERT · incrementa badge para 2 e re-anuncia em segundo INSERT |
+| `src/test/regressions/notifications-tab-disabled.test.tsx` | 3 | NotificationsTab (E056) · exibe o aviso de preferências indisponíveis · mantém os 4 controles desabilitados |
 | `src/test/regressions/one-on-one-agenda-open.test.tsx` | 3 | 1:1 — clique na Agenda abre a reunião · reunião futura troca para a aba Próximas e rola até o cartão · reunião passada troca para a aba Histórico e rola até o cartão |
 | `src/test/regressions/organization-settings-tab.test.tsx` | 3 | OrganizationTab — organização persistida (não é mais placeholder) · mostra o nome vindo do banco, não um valor hardcoded · salva via upsert na tabela organization_settings |
 | `src/test/regressions/pdi-mutations-error-announce.test.tsx` | 3 | PDI mutations error announces — regression · announces  · announces  |

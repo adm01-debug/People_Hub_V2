@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "674b85cd03cfa8654c23416ad67d65d360ba5006",
+  "sha": "0c4bb72ad01caeea71422b60b515f0066754db3e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 17:44 UTC",
-  "files_total": 1059,
-  "code_files": 916,
-  "code_lines": 120267
+  "generated_at": "2026-12-31 18:01 UTC",
+  "files_total": 1061,
+  "code_files": 918,
+  "code_lines": 120326
  },
  "version": "1.3.2",
- "facts_hash": "1fc1a714c67e14cc",
+ "facts_hash": "530090a70349161b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 443,
+   ".tsx": 445,
    ".ts": 264,
    ".sql": 181,
    ".mjs": 21,
@@ -25948,7 +25948,7 @@
   {
    "module": "src/components",
    "files": 288,
-   "lines": 35267,
+   "lines": 35246,
    "tables": [
     "absences",
     "avatars",
@@ -26669,8 +26669,8 @@
   },
   {
    "module": "src/test",
-   "files": 110,
-   "lines": 13018,
+   "files": 112,
+   "lines": 13098,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26734,6 +26734,7 @@
     "src/test/regressions/clima-survey-dates.test.tsx",
     "src/test/regressions/cron-failure-notifications.test.ts",
     "src/test/regressions/cron-runs-window.test.tsx",
+    "src/test/regressions/cycle-form-no-scale.test.tsx",
     "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
     "src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx",
     "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
@@ -26779,6 +26780,7 @@
     "src/test/regressions/notifications-bell-unread-and-announce.test.tsx",
     "src/test/regressions/notifications-channel.test.tsx",
     "src/test/regressions/notifications-insert-aria-live.test.tsx",
+    "src/test/regressions/notifications-tab-disabled.test.tsx",
     "src/test/regressions/one-on-one-agenda-open.test.tsx",
     "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
     "src/test/regressions/opinion-channel-colaborador.test.tsx",
@@ -26788,9 +26790,7 @@
     "src/test/regressions/pdi-list-realtime.test.tsx",
     "src/test/regressions/pdi-mutations-error-announce.test.tsx",
     "src/test/regressions/pdi-update-plan-status-announce.test.tsx",
-    "src/test/regressions/pinned-cross-device-sync.test.ts",
-    "src/test/regressions/pinned-cross-tab-storage-sync.test.ts",
-    "src/test/regressions/pinned-dnd-fallback.test.tsx"
+    "src/test/regressions/pinned-cross-device-sync.test.ts"
    ]
   },
   {
@@ -29361,16 +29361,6 @@
     "file": "src/components/configuracoes/SecurityTab.tsx",
     "field": "mfa-code",
     "rules": "max"
-   },
-   {
-    "file": "src/components/evaluation/CycleConfigFields.tsx",
-    "field": "scale-min",
-    "rules": "min, type=number, min=0, max=9"
-   },
-   {
-    "file": "src/components/evaluation/CycleConfigFields.tsx",
-    "field": "scale-max",
-    "rules": "max, type=number, min=1, max=10"
    },
    {
     "file": "src/components/evaluation/CycleConfigFields.tsx",
@@ -42882,6 +42872,18 @@
     "name": "permite escolher 24 h e recarrega os dados com _minutes=1440"
    },
    {
+    "file": "src/test/regressions/cycle-form-no-scale.test.tsx",
+    "name": "CycleForm — escala de notas fixa (E055)"
+   },
+   {
+    "file": "src/test/regressions/cycle-form-no-scale.test.tsx",
+    "name": "não expõe campos de nota mínima/máxima na configuração 360º"
+   },
+   {
+    "file": "src/test/regressions/cycle-form-no-scale.test.tsx",
+    "name": "salva o ciclo mantendo a escala padrão de 1 a 5"
+   },
+   {
     "file": "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
     "name": "Dashboard ↔ Cmd+K — limpar tudo via "
    },
@@ -43844,6 +43846,18 @@
    {
     "file": "src/test/regressions/notifications-insert-aria-live.test.tsx",
     "name": "preserva caracteres especiais e acentos no anúncio"
+   },
+   {
+    "file": "src/test/regressions/notifications-tab-disabled.test.tsx",
+    "name": "NotificationsTab (E056)"
+   },
+   {
+    "file": "src/test/regressions/notifications-tab-disabled.test.tsx",
+    "name": "exibe o aviso de preferências indisponíveis"
+   },
+   {
+    "file": "src/test/regressions/notifications-tab-disabled.test.tsx",
+    "name": "mantém os 4 controles desabilitados"
    },
    {
     "file": "src/test/regressions/one-on-one-agenda-open.test.tsx",
@@ -62611,21 +62625,13 @@
   },
   "src/components/evaluation/CycleConfigFields.tsx": {
    "path": "src/components/evaluation/CycleConfigFields.tsx",
-   "lines": 209,
+   "lines": 188,
    "exports": [
     "interface CycleConfigValue",
     "function activeWeightSum",
     "function CycleConfigFields"
    ],
    "html_constraints": [
-    {
-     "field": "scale-min",
-     "rules": "min, type=number, min=0, max=9"
-    },
-    {
-     "field": "scale-max",
-     "rules": "max, type=number, min=1, max=10"
-    },
     {
      "field": "max-peers",
      "rules": "max, type=number, min=0, max=20, max"
@@ -73902,6 +73908,16 @@
     "permite escolher 24 h e recarrega os dados com _minutes=1440"
    ]
   },
+  "src/test/regressions/cycle-form-no-scale.test.tsx": {
+   "path": "src/test/regressions/cycle-form-no-scale.test.tsx",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "CycleForm — escala de notas fixa (E055)",
+    "não expõe campos de nota mínima/máxima na configuração 360º",
+    "salva o ciclo mantendo a escala padrão de 1 a 5"
+   ]
+  },
   "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx": {
    "path": "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
    "lines": 249,
@@ -74702,6 +74718,17 @@
     "anuncia exatamente ",
     "ignora INSERT sem título (não anuncia string vazia/parcial)",
     "preserva caracteres especiais e acentos no anúncio"
+   ]
+  },
+  "src/test/regressions/notifications-tab-disabled.test.tsx": {
+   "path": "src/test/regressions/notifications-tab-disabled.test.tsx",
+   "lines": 27,
+   "is_test": true,
+   "doc": "Regressão (E056 / UI-011): a aba Notificações listava 4 preferências com switches que não gravam nada. Até existir persistência (D08), os controles ficam desabilitados e a tela avisa que ainda não é possível alterá-los.",
+   "tests": [
+    "NotificationsTab (E056)",
+    "exibe o aviso de preferências indisponíveis",
+    "mantém os 4 controles desabilitados"
    ]
   },
   "src/test/regressions/one-on-one-agenda-open.test.tsx": {
@@ -77500,10 +77527,30 @@
   }
  },
  "git": {
-  "sha": "674b85cd03cfa8654c23416ad67d65d360ba5006",
+  "sha": "0c4bb72ad01caeea71422b60b515f0066754db3e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "0c4bb72",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(configuracoes): desabilita preferencias de notificacao sem gravacao (E056) (#129)",
+    "files": [
+     "src/components/configuracoes/NotificationsTab.tsx",
+     "src/test/regressions/notifications-tab-disabled.test.tsx"
+    ]
+   },
+   {
+    "sha": "d8343a1",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(avaliacoes): esconde escala fixa no formulario de ciclo (E055) (#128)",
+    "files": [
+     "src/components/evaluation/CycleConfigFields.tsx",
+     "src/test/regressions/cycle-form-no-scale.test.tsx"
+    ]
+   },
    {
     "sha": "674b85c",
     "date": "2026-12-31",
@@ -77850,28 +77897,6 @@
     "files": [
      "supabase/migrations/20270106110000_compensation_alerts_cron.sql"
     ]
-   },
-   {
-    "sha": "73fb2e0",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(cron): agendar notify-cron-failures a cada 5 minutos (#85)",
-    "files": [
-     "supabase/migrations/20270106120000_notify_cron_failures_cron.sql"
-    ]
-   },
-   {
-    "sha": "18db51c",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(configuracoes): persistir dados da organizacao (tira placeholder \"em breve\") (#86)",
-    "files": [
-     "src/components/configuracoes/OrganizationTab.tsx",
-     "src/hooks/useOrganizationSettings.ts",
-     "src/integrations/supabase/types.ts",
-     "src/test/regressions/organization-settings-tab.test.tsx",
-     "supabase/migrations/20270106130000_organization_settings.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -77898,6 +77923,22 @@
    [
     "src/components/ponto/CompensationRulesCard.tsx",
     2
+   ],
+   [
+    "src/components/configuracoes/NotificationsTab.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/notifications-tab-disabled.test.tsx",
+    1
+   ],
+   [
+    "src/components/evaluation/CycleConfigFields.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/cycle-form-no-scale.test.tsx",
+    1
    ],
    [
     "src/components/trainings/CertificateDialog.tsx",
@@ -77937,22 +77978,6 @@
    ],
    [
     "src/test/regressions/sonner-theme.test.tsx",
-    1
-   ],
-   [
-    "src/components/layout/AppHeader.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/breadcrumb-labels.test.tsx",
-    1
-   ],
-   [
-    "src/components/audit/CronRunsTab.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/cron-runs-window.test.tsx",
     1
    ]
   ]

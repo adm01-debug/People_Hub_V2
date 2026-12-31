@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "674b85cd03cfa8654c23416ad67d65d360ba5006",
+  "commit": "0c4bb72ad01caeea71422b60b515f0066754db3e",
   "branch": "main",
-  "data_commit": "2026-12-31T14:24:07-03:00",
+  "data_commit": "2026-12-31T14:40:02-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0c4bb72",
+    "data": "2026-12-31",
+    "assunto": "feat(configuracoes): desabilita preferencias de notificacao sem gravacao (E056) (#129)"
+   },
+   {
+    "sha": "d8343a1",
+    "data": "2026-12-31",
+    "assunto": "feat(avaliacoes): esconde escala fixa no formulario de ciclo (E055) (#128)"
+   },
    {
     "sha": "674b85c",
     "data": "2026-12-31",
@@ -121,23 +131,13 @@
     "sha": "cf35261",
     "data": "2026-12-31",
     "assunto": "fix(erros): expor falha de carga na busca global, no ranking e no PDI (#105)"
-   },
-   {
-    "sha": "32b18ae",
-    "data": "2026-12-31",
-    "assunto": "fix(alertas): expor falha dos tipos e nao gravar payload cru no resumo (#104)"
-   },
-   {
-    "sha": "b813d43",
-    "data": "2026-12-31",
-    "assunto": "chore(docs): resgatar os 24 documentos de contexto gerados (#103)"
    }
   ],
-  "arquivos_mudados_7d": 386,
+  "arquivos_mudados_7d": 390,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 55
+    "mudancas": 57
    },
    {
     "pasta": "src/components/clima",
@@ -180,12 +180,12 @@
     "mudancas": 8
    },
    {
-    "pasta": "src/pages/ponto",
+    "pasta": "src/components/configuracoes",
     "mudancas": 8
    },
    {
-    "pasta": "src/components/configuracoes",
-    "mudancas": 7
+    "pasta": "src/pages/ponto",
+    "mudancas": 8
    },
    {
     "pasta": "src/pages/Clima.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 80
+    "commits": 82
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1040,
-  "arquivos_codigo": 734,
-  "linhas_codigo": 107065,
+  "arquivos_total": 1042,
+  "arquivos_codigo": 736,
+  "linhas_codigo": 107124,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 179,
+  "testes": 181,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35267
+   "linhas": 35246
   },
   "src/hooks": {
    "arquivos": 109,
@@ -403,8 +403,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 110,
-   "linhas": 13018
+   "arquivos": 112,
+   "linhas": 13098
   },
   "supabase/functions": {
    "arquivos": 18,
