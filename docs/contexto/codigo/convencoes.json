@@ -1,0 +1,83 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (33)"
+  ],
+  "componentes": [
+   "src/components (234)",
+   "src/pages (90)",
+   "src/hooks (3)"
+  ],
+  "hooks": [
+   "src/hooks (86)",
+   "src/components (14)",
+   "src/pages (10)"
+  ],
+  "servicos_logica": [
+   "src/lib (28)",
+   "src/integrations (3)",
+   "scripts/regras_negocio (2)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (92)",
+   "co-localizado (__tests__) (46)",
+   "outro (21)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (5)",
+   "scripts/regras_negocio (3)",
+   "scripts/ai-context (1)"
+  ],
+  "docs": [
+   "docs (8)",
+   "(raiz) (5)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (88%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (94%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (85%)"
+ },
+ "barrels_index": 11,
+ "extensao_componentes": [
+  ".tsx (328)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "conventional commits (observado)",
+  "exemplos": [
+   "feat(webhooks): drenar a fila de entregas com worker próprio (#81)",
+   "fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)",
+   "fix(ponto): agendar o cron de alertas de compensacao que nunca existiu (#83)",
+   "feat(cron): agendar notify-cron-failures a cada 5 minutos (#85)",
+   "feat(configuracoes): persistir dados da organizacao (tira placeholder \"em breve\") (#86)"
+  ]
+ },
+ "pr_template": null,
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": false,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
