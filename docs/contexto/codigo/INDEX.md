@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b75bc6b254341a001aa91995e875b23b045d82e3` (2026-12-31T20:19:34-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1d186d20a57972390201d239d2309e5b1edfce62` (2026-12-31T20:27:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -203,7 +203,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6722 nós · 17152 arestas · 499 comunidades · grafo do commit `b75bc6b2`
+- 6722 nós · 17152 arestas · 499 comunidades · grafo do commit `1d186d20`
 - comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (115), snapshot.py (106), react (103), vitest (103), useAuth.tsx (86), react-router-dom (82), gerar.mjs (81), cn (78), generate.py (75), label.tsx (73), rate-limit-hits/constants.ts (72)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -263,6 +263,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `1d186d2` chore(test): exclui testes e fixtures da cobertura (E121, TS-037) (#166)
 - 2026-12-31 `b75bc6b` feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)
 - 2026-12-31 `30ae86b` ci(eslint): trata funcoes de servidor como Deno (E120, BE-036) (#164)
 - 2026-12-31 `95a938e` docs(plano): registra verificacao E080 de tokens de API (DB-010)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `6d73c70` fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)
 - 2026-12-31 `451ba18` chore(ci): para de versionar relatorios gerados pelo CI (E103) (#151)
 - 2026-12-31 `694616b` fix(ci): relatorio de rotas protegidas captura role (E104) (#150)
-- 2026-12-31 `6393fb3` fix(headcount): tipar hook de headcount sem casts e tratar nulos (E108) (#148)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

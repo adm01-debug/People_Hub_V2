@@ -1,7 +1,7 @@
 # Graph Report - People_Hub_V2  (2026-12-31)
 
 ## Corpus Check
-- 1031 files · ~872,230 words
+- 1031 files · ~872,231 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: .toml 5, (none) 3, .css 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b75bc6b2`
+- Built from commit: `1d186d20`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

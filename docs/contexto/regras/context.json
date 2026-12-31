@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b75bc6b254341a001aa91995e875b23b045d82e3",
+  "sha": "1d186d20a57972390201d239d2309e5b1edfce62",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 23:19 UTC",
+  "generated_at": "2026-12-31 23:34 UTC",
   "files_total": 1069,
   "code_files": 927,
   "code_lines": 121844
@@ -77896,10 +77896,19 @@
   }
  },
  "git": {
-  "sha": "b75bc6b254341a001aa91995e875b23b045d82e3",
+  "sha": "1d186d20a57972390201d239d2309e5b1edfce62",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "1d186d2",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(test): exclui testes e fixtures da cobertura (E121, TS-037) (#166)",
+    "files": [
+     "vitest.config.ts"
+    ]
+   },
    {
     "sha": "b75bc6b",
     "date": "2026-12-31",
@@ -78224,16 +78233,6 @@
      "src/hooks/useDashboard.ts",
      "src/test/regressions/dashboard-realtime-debounce.test.tsx"
     ]
-   },
-   {
-    "sha": "b2e5bd3",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(favoritos): flush no pagehide com o token da sessão (#133)",
-    "files": [
-     "src/hooks/pinned/serverSync.ts",
-     "src/test/regressions/pinned-pagehide-flush.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -78274,6 +78273,10 @@
     2
    ],
    [
+    "vitest.config.ts",
+    1
+   ],
+   [
     "docs/plano-execucao-2026-12-25/verificacao-e149.md",
     1
    ],
@@ -78311,10 +78314,6 @@
    ],
    [
     "src/components/layout/AppSidebar.tsx",
-    1
-   ],
-   [
-    "src/components/ponto/CompensationRulesCard.tsx",
     1
    ]
   ]

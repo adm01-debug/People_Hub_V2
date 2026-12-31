@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b75bc6b254341a001aa91995e875b23b045d82e3",
+  "commit": "1d186d20a57972390201d239d2309e5b1edfce62",
   "branch": "main",
-  "data_commit": "2026-12-31T20:19:34-03:00",
+  "data_commit": "2026-12-31T20:27:24-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "1d186d2",
+    "data": "2026-12-31",
+    "assunto": "chore(test): exclui testes e fixtures da cobertura (E121, TS-037) (#166)"
+   },
    {
     "sha": "b75bc6b",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "fdb5029",
     "data": "2026-12-31",
     "assunto": "chore(hooks): remove exports sem uso e memoiza payload de geolocalizacao (#139)"
-   },
-   {
-    "sha": "f70be37",
-    "data": "2026-12-31",
-    "assunto": "chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)"
    }
   ],
-  "arquivos_mudados_7d": 442,
+  "arquivos_mudados_7d": 443,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 115
+    "commits": 116
    },
    {
     "autor": "Copilot",
