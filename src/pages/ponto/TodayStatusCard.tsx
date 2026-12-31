@@ -1,5 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
+import { useAuth } from "@/hooks/useAuth";
+import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { DAILY_TARGET_MIN, fmtHM } from "./constants";
 
 export interface TodayStatusCardProps {
@@ -7,8 +9,11 @@ export interface TodayStatusCardProps {
 }
 
 export function TodayStatusCard({ workedMin }: TodayStatusCardProps) {
-  const remainingMin = Math.max(0, DAILY_TARGET_MIN - workedMin);
-  const progressPct = Math.min(100, Math.max(0, Math.round((workedMin / DAILY_TARGET_MIN) * 100)));
+  const { user } = useAuth();
+  const { config } = useShiftConfig(user?.id);
+  const targetMin = config?.workMinutesPerDay ?? DAILY_TARGET_MIN;
+  const remainingMin = Math.max(0, targetMin - workedMin);
+  const progressPct = Math.min(100, Math.max(0, Math.round((workedMin / targetMin) * 100)));
 
   return (
     <Card className="overflow-hidden border-none bg-gradient-to-br from-primary/10 to-transparent">

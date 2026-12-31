@@ -3,6 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Coffee, LogIn, LogOut, Timer } from "lucide-react";
 import { LocationCard } from "@/components/ponto/LocationCard";
+import { useAuth } from "@/hooks/useAuth";
+import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
+import { DAILY_TARGET_MIN } from "./constants";
+
+function fmtTarget(min: number): string {
+  const abs = Math.max(0, Math.round(min));
+  return `${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`;
+}
 import type { UseGeolocationResult } from "@/hooks/useGeolocation";
 import type { PontoStatus, PontoActionType } from "@/hooks/ponto/usePonto";
 
@@ -13,6 +21,10 @@ export interface PunchCardProps {
 }
 
 export function PunchCard({ status, geo, onAction }: PunchCardProps) {
+  const { user } = useAuth();
+  const { config } = useShiftConfig(user?.id);
+  const targetMin = config?.workMinutesPerDay ?? DAILY_TARGET_MIN;
+
   return (
     <Card className="lg:col-span-2 overflow-hidden border-2 border-primary/10 shadow-xl shadow-primary/5">
       <CardHeader className="border-b bg-muted/30 pb-4">
@@ -40,7 +52,7 @@ export function PunchCard({ status, geo, onAction }: PunchCardProps) {
             <div className="relative w-48 h-48 rounded-full border-8 border-background bg-card flex flex-col items-center justify-center shadow-inner z-10 overflow-hidden">
               <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent" />
               <Timer className="w-12 h-12 text-primary mb-2 animate-bounce" />
-              <span className="text-3xl font-mono font-bold tracking-tight">08:00</span>
+              <span className="text-3xl font-mono font-bold tracking-tight">{fmtTarget(targetMin)}</span>
               <span className="text-overline uppercase font-bold text-muted-foreground">
                 Meta Diária
               </span>
