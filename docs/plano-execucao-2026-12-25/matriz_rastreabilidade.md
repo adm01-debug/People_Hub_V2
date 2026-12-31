@@ -70,7 +70,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | RM-004 | aberto | **E148** | - |
 | RM-005 | parcial | **E082** | - |
 | RM-007 | aberto | E082, **E091**, E092 | - |
-| RM-008 | aberto | **E149**, E159 | - |
+| RM-008 | resolvido | **E149** (#165) | - |
 | RM-009 | parcial | **E153** | D19 |
 | RM-010 | aberto | **E195** | D19, D21, D32 |
 | RM-011 | aberto | **E153** | D19 |
