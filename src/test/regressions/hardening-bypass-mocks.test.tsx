@@ -118,4 +118,21 @@ describe("meta diária do Ponto", () => {
       expect(source, file).not.toMatch(/targetMinPerDay:\s*480/);
     }
   });
+
+  it("registro do Ponto exibe a meta configurada, sem 08:00 nem 8h fixos", () => {
+    const punch = readFileSync(resolve(process.cwd(), "src/pages/ponto/PunchCard.tsx"), "utf8");
+    expect(punch).toContain("useShiftConfig(user?.id)");
+    expect(punch).toContain("config?.workMinutesPerDay ?? DAILY_TARGET_MIN");
+    expect(punch).not.toMatch(/>08:00</);
+
+    const today = readFileSync(resolve(process.cwd(), "src/pages/ponto/TodayStatusCard.tsx"), "utf8");
+    expect(today).toContain("useShiftConfig(user?.id)");
+    expect(today).toContain("config?.workMinutesPerDay ?? DAILY_TARGET_MIN");
+    expect(today).not.toMatch(/DAILY_TARGET_MIN - workedMin/);
+    expect(today).not.toMatch(/workedMin \/ DAILY_TARGET_MIN/);
+
+    const bank = readFileSync(resolve(process.cwd(), "src/components/ponto/HoursBankCard.tsx"), "utf8");
+    expect(bank).not.toContain("meta diária de 8h");
+    expect(bank).toContain("fmtHM(shiftConfig?.workMinutesPerDay ?? DAILY_TARGET_MIN)");
+  });
 });

@@ -78,7 +78,8 @@ export function HoursBankCard({ entries }: Props) {
             Banco de horas
           </CardTitle>
           <CardDescription>
-            Diferença entre horas trabalhadas e meta diária de 8h. Fim de semana conta como extra.
+            Diferença entre horas trabalhadas e meta diária de{" "}
+            {fmtHM(shiftConfig?.workMinutesPerDay ?? DAILY_TARGET_MIN)}. Fim de semana conta como extra.
           </CardDescription>
         </div>
         <NativeSelect
