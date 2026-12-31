@@ -37,7 +37,7 @@ const NotFound = () => {
       </Button>
       
       <p className="mt-12 text-xs text-muted-foreground uppercase tracking-widest font-bold opacity-50">
-        RH360 Enterprise · v2.7
+        RH360 Enterprise
       </p>
     </div>
   );
