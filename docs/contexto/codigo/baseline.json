@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0e9708045ed64219ac64502b65a93bd7716029dc",
+  "commit": "bc0a940fe8e223045ac96088d37f62648023c622",
   "branch": "main",
-  "data_commit": "2026-12-31T08:39:07-03:00",
+  "data_commit": "2026-12-31T08:51:07-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "bc0a940",
+    "data": "2026-12-31",
+    "assunto": "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)"
+   },
    {
     "sha": "0e97080",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "7d1f159",
     "data": "2026-12-31",
     "assunto": "fix(header): indicador de status realtime so vira link para admin (E030) (#93)"
-   },
-   {
-    "sha": "8ce99a6",
-    "data": "2026-12-31",
-    "assunto": "fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)"
    }
   ],
   "arquivos_mudados_7d": 353,
@@ -184,15 +184,15 @@
     "mudancas": 7
    },
    {
+    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "mudancas": 6
+   },
+   {
     "pasta": "src/components/configuracoes",
     "mudancas": 6
    },
    {
     "pasta": "docs/contexto/regras",
-    "mudancas": 5
-   },
-   {
-    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 5
    }
   ],
@@ -206,11 +206,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 5
+    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "mudancas": 6
    },
    {
-    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "arquivo": "AGENTS.md",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 63
+    "commits": 64
    },
    {
     "autor": "Copilot",

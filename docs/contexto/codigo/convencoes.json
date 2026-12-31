@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)",
    "feat(ponto): avisar quando uma lista exibida foi cortada (E043) (#110)",
    "fix(ponto): calcular historico e banco de horas sobre o periodo inteiro (E042) (#109)",
    "fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)",
-   "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)",
-   "fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)"
+   "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)"
   ]
  },
  "pr_template": null,

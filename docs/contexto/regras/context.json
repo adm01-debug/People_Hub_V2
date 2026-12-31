@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "0e9708045ed64219ac64502b65a93bd7716029dc",
+  "sha": "bc0a940fe8e223045ac96088d37f62648023c622",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 11:40 UTC",
+  "generated_at": "2026-12-31 12:00 UTC",
   "files_total": 1045,
   "code_files": 902,
   "code_lines": 118706
@@ -76970,10 +76970,19 @@
   }
  },
  "git": {
-  "sha": "0e9708045ed64219ac64502b65a93bd7716029dc",
+  "sha": "bc0a940fe8e223045ac96088d37f62648023c622",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "bc0a940",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
    {
     "sha": "0e97080",
     "date": "2026-12-31",
@@ -77372,27 +77381,12 @@
      "src/components/ui/resizable.tsx",
      "src/components/ui/sidebar.tsx"
     ]
-   },
-   {
-    "sha": "df2665d",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)",
-    "files": [
-     "src/components/configuracoes/DataPrivacyTab.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/pages/Configuracoes.tsx",
-     "src/test/regressions/lgpd-privacy-tab.test.tsx",
-     "supabase/functions/gdpr-delete-user/index.ts",
-     "supabase/functions/gdpr-export-user-data/index.ts",
-     "supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    5
+    6
    ],
    [
     "src/hooks/ponto/__tests__/usePonto.test.ts",
@@ -77404,10 +77398,6 @@
    ],
    [
     "src/components/ponto/HoursBankCard.tsx",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     2
    ],
    [
@@ -77468,6 +77458,10 @@
    ],
    [
     "src/lib/postgrest-error.ts",
+    1
+   ],
+   [
+    "src/test/regressions/holidays-load-errors.test.tsx",
     1
    ]
   ]
