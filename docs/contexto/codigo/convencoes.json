@@ -6,7 +6,7 @@
    "src/pages (33)"
   ],
   "componentes": [
-   "src/components (246)",
+   "src/components (247)",
    "src/pages (90)",
    "src/hooks (3)"
   ],
@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (86)",
+   "co-localizado (*.test) (87)",
    "co-localizado (__tests__) (43)",
    "outro (21)"
   ],
@@ -46,7 +46,7 @@
  },
  "barrels_index": 11,
  "extensao_componentes": [
-  ".tsx (340)"
+  ".tsx (341)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)",
    "fix(sec): exigir autorizacao na edge function send-email (#80)",
    "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)",
    "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)",
-   "chore: remover cache local da ferramenta do versionamento (#76)",
-   "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)"
+   "chore: remover cache local da ferramenta do versionamento (#76)"
   ]
  },
  "pr_template": null,

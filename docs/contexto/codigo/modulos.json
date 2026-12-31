@@ -539,13 +539,13 @@
   },
   {
    "modulo": "components/configuracoes",
-   "arquivos": 6,
+   "arquivos": 7,
    "testes": 0,
-   "linhas": 568,
+   "linhas": 739,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 6,
+   "componentes": 7,
    "hooks_locais": [
     "useAnnounce",
     "useAnnounceError",
@@ -577,7 +577,10 @@
     "useUndoMutationToast"
    ],
    "hooks_definidos": [],
-   "edges": [],
+   "edges": [
+    "gdpr-delete-user",
+    "gdpr-export-user-data"
+   ],
    "tabelas": [
     "feedbacks",
     "notifications",
@@ -590,6 +593,7 @@
    ],
    "rpcs": [
     "get_my_email",
+    "log_own_security_event",
     "notify_user",
     "replace_user_pinned"
    ],
@@ -620,11 +624,16 @@
     "textbox"
    ],
    "diretos": {
-    "edges": [],
+    "edges": [
+     "gdpr-delete-user",
+     "gdpr-export-user-data"
+    ],
     "tabelas": [
      "profiles"
     ],
-    "rpcs": []
+    "rpcs": [
+     "log_own_security_event"
+    ]
    },
    "importado_por_outros_modulos": [
     "pages"
@@ -2753,7 +2762,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 8145,
+   "linhas": 8153,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3049,7 +3058,7 @@
    "modulo": "pages",
    "arquivos": 33,
    "testes": 0,
-   "linhas": 7475,
+   "linhas": 7481,
    "itens_menu": [
     "1:1",
     "Agenda",
@@ -3270,6 +3279,8 @@
    "edges": [
     "analyze-sentiment",
     "engagement-insights",
+    "gdpr-delete-user",
+    "gdpr-export-user-data",
     "ponto-insights"
    ],
    "tabelas": [
@@ -3389,6 +3400,7 @@
     "get_survey_text_responses",
     "get_trainings_metrics",
     "leave_balance_remaining",
+    "log_own_security_event",
     "notify_user",
     "replace_user_pinned",
     "resend_compensation_alert",
@@ -4267,7 +4279,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 86,
+   "testes": 87,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

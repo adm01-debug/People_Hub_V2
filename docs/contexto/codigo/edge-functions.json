@@ -76,13 +76,15 @@
    "nome": "gdpr-delete-user",
    "entrada": "supabase/functions/gdpr-delete-user/index.ts",
    "arquivos": 1,
-   "linhas": 65,
+   "linhas": 76,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [],
-   "rpcs": [],
+   "rpcs": [
+    "log_security_event"
+   ],
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -92,28 +94,27 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/components/configuracoes/DataPrivacyTab.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
    "nome": "gdpr-export-user-data",
    "entrada": "supabase/functions/gdpr-export-user-data/index.ts",
    "arquivos": 1,
-   "linhas": 62,
+   "linhas": 92,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
-   "tabelas": [
-    "evaluations",
-    "feedbacks",
-    "objectives",
-    "profiles"
+   "tabelas": [],
+   "rpcs": [
+    "log_security_event"
    ],
-   "rpcs": [],
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_URL"
@@ -122,10 +123,12 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/components/configuracoes/DataPrivacyTab.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {

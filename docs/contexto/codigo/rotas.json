@@ -1270,11 +1270,15 @@
     "get_rate_limit_hits_summary",
     "get_security_audit_by_actor",
     "get_security_audit_log",
+    "log_own_security_event",
     "notify_user",
     "replace_user_pinned",
     "update_security_alert_settings"
    ],
-   "edges": [],
+   "edges": [
+    "gdpr-delete-user",
+    "gdpr-export-user-data"
+   ],
    "canais_realtime": [
     "pinned:${currentUserId}",
     "view-prefs:${userId}:${viewKey}"
@@ -1299,7 +1303,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 180
+   "arquivos_puxados": 181
   },
   {
    "protegida": true,

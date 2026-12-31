@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ec199bea7` · branch `main` · 2026-12-31 01:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df2665d8f8` · branch `main` · 2026-12-31 02:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -795,6 +795,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `get_leadership_scores` | not authenticated | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `get_leadership_scores` | forbidden | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `get_pulse_trend` | not authorized | `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql` |
+| `log_own_security_event` | Not authenticated | `supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql` |
+| `log_own_security_event` | Invalid action | `supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1169,6 +1171,7 @@ _nenhum item encontrado_
 | `cs-date` | type=datetime-local | `src/components/calibration/CalibrationSessionForm.tsx` |
 | `plan-start` | type=date | `src/components/clima/ActionPlanFormDialog.tsx` |
 | `plan-due` | type=date | `src/components/clima/ActionPlanFormDialog.tsx` |
+| `delete-confirmation` | type=email | `src/components/configuracoes/DataPrivacyTab.tsx` |
 | `mfa-code` | max | `src/components/configuracoes/SecurityTab.tsx` |
 | `scale-min` | min, type=number, min=0, max=9 | `src/components/evaluation/CycleConfigFields.tsx` |
 | `scale-max` | max, type=number, min=1, max=10 | `src/components/evaluation/CycleConfigFields.tsx` |
@@ -1722,6 +1725,8 @@ _nenhum item encontrado_
 |  className= | `src/components/clima/PlanCard.tsx` |
 |  className= | `src/components/clima/QuestionEditor.tsx` |
 |  className= | `src/components/clima/SurveyForm.tsx` |
+| Erro ao excluir a conta:  | `src/components/configuracoes/DataPrivacyTab.tsx` |
+| Erro ao exportar dados:  | `src/components/configuracoes/DataPrivacyTab.tsx` |
 | A imagem deve ter no máximo 2 MB. | `src/components/configuracoes/ProfileTab.tsx` |
 | Erro ao atualizar perfil:  | `src/components/configuracoes/ProfileTab.tsx` |
 | Erro ao subir imagem:  | `src/components/configuracoes/ProfileTab.tsx` |
@@ -1957,7 +1962,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (837 testes em 129 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (842 testes em 130 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2032,6 +2037,7 @@ _nenhum item encontrado_
 | `src/test/regressions/clima-pulse-tab.test.tsx` | 5 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx` | 5 | Dashboard PinnedShortcuts — navegação por teclado · Tab percorre link, alça de reordenar e demais controles do card · Enter no botão Desafixar remove o item do estado · Espaço no botão Desafixar remove o item do estado … |
 | `src/test/regressions/dashboard-pinned-order-sync.test.tsx` | 5 | Dashboard PinnedShortcuts — ordem espelha o singleton (Cmd+K) · renderiza na ordem do hook após pins sequenciais (mais recente primeiro) · reordenar via API do hook reflete imediatamente no widget · unpin no widget remove o card e preserva ordem dos restantes … |
+| `src/test/regressions/lgpd-privacy-tab.test.tsx` | 5 | aba Privacidade (LGPD) · exporta os dados chamando a edge function de exportação · só habilita a exclusão depois de digitar o e-mail do titular · exclui a conta, encerra a sessão e volta para o login … |
 | `src/test/regressions/notificacoes-corrupted-storage.test.tsx` | 5 | Notificacoes — localStorage corrompido no intervalo personalizado · envelope JSON inválido → remove a entry e cai para defaults · datas com formato inválido → ignora e grava null · par De > Até persistido → limpa para null/null automaticamente … |
 | `src/test/regressions/notificacoes-custom-range-invalid-block.test.tsx` | 5 | Notificacoes — intervalo personalizado inválido em runtime · exibe mensagem de erro persistente quando a URL traz De > Até · anuncia o erro para leitores de tela · não persiste from/to inválidos no localStorage (gravados como null) … |
 | `src/test/regressions/notificacoes-custom-range-url-sync.test.tsx` | 5 | Notificacoes — sincronização URL ⇄ intervalo personalizado · range=custom + from + to válidos: os três params permanecem na URL · range=custom com De > Até: from/to são REMOVIDOS da URL (sem auto-swap) · clicar em  … |
@@ -2099,6 +2105,7 @@ _nenhum item encontrado_
 
 | Chamada | Arquivo |
 |---|---|
+| `invoke(` | `src/components/configuracoes/DataPrivacyTab.tsx` |
 | `invoke(` | `src/components/ponto/AiInsightsCard.tsx` |
 | `notify` | `src/components/trainings/EnrollmentProgressDialog.tsx` |
 | `notifyBeforeDays` | `src/components/trainings/EnrollmentProgressDialog.tsx` |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8ec199bea7cdff07e01aa971a8c96f81f814c931",
+  "commit": "df2665d8f8d3eace994234f9eda68f5fce7a7fe3",
   "branch": "main",
-  "data_commit": "2026-12-30T22:54:07-03:00",
+  "data_commit": "2026-12-30T22:55:19-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "df2665d",
+    "data": "2026-12-30",
+    "assunto": "feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)"
+   },
    {
     "sha": "8ec199b",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "17b3680",
     "data": "2026-12-30",
     "assunto": "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)"
-   },
-   {
-    "sha": "2b8be06",
-    "data": "2026-12-30",
-    "assunto": "feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)"
    }
   ],
-  "arquivos_mudados_7d": 209,
+  "arquivos_mudados_7d": 215,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/test/regressions",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "pasta": "src/components/ponto",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "pasta": "src/components/audit",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/components/configuracoes",
-    "mudancas": 4
+    "mudancas": 5
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/Clima.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 33
+    "commits": 34
    },
    {
     "autor": "Copilot",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 973,
-  "arquivos_codigo": 713,
-  "linhas_codigo": 104163,
+  "arquivos_total": 976,
+  "arquivos_codigo": 715,
+  "linhas_codigo": 104501,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 340,
+  "componentes": 341,
   "hooks": 110,
   "edge_functions": 14,
   "tabelas": 130,
-  "migrations": 173,
+  "migrations": 174,
   "cron_jobs": 6,
-  "testes": 150,
+  "testes": 151,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 45
@@ -375,8 +375,8 @@
    "linhas": 142
   },
   "src/components": {
-   "arquivos": 298,
-   "linhas": 36432
+   "arquivos": 299,
+   "linhas": 36603
   },
   "src/hooks": {
    "arquivos": 105,
@@ -384,7 +384,7 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 8184
+   "linhas": 8192
   },
   "src/lib": {
    "arquivos": 50,
@@ -396,19 +396,19 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13612
+   "linhas": 13618
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 86,
-   "linhas": 10552
+   "arquivos": 87,
+   "linhas": 10664
   },
   "supabase/functions": {
    "arquivos": 17,
-   "linhas": 2945
+   "linhas": 2986
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -426,7 +426,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 8128
+   "linhas": 8136
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -560,8 +560,6 @@
    "Multiplique-se -> https://multiplique-se.com"
   ],
   "edges_orfas": [
-   "gdpr-delete-user",
-   "gdpr-export-user-data",
    "notify-compensation-alerts",
    "notify-cron-failures",
    "notify-sensitive-action-bursts",

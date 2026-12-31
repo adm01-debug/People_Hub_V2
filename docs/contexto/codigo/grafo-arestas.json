@@ -692,6 +692,15 @@
    "src/hooks/useThemeContext.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/configuracoes/DataPrivacyTab.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/integrations/supabase/client.ts"
+  ],
   "src/components/configuracoes/FavoritesTab.tsx": [
    "src/pages/PinnedSearches.tsx"
   ],
@@ -2491,6 +2500,7 @@
    "src/components/audit/SecurityAlertSettingsCard.tsx",
    "src/components/audit/SurveyDateDiagnosticsView.tsx",
    "src/components/configuracoes/AccessibilityTab.tsx",
+   "src/components/configuracoes/DataPrivacyTab.tsx",
    "src/components/configuracoes/FavoritesTab.tsx",
    "src/components/configuracoes/NotificationsTab.tsx",
    "src/components/configuracoes/OrganizationTab.tsx",

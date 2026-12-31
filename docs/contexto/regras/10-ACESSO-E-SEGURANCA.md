@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ec199bea7` · branch `main` · 2026-12-31 01:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df2665d8f8` · branch `main` · 2026-12-31 02:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -165,12 +165,13 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 60 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 61 arquivo(s)
 
 - `scripts/ai-context/cenarios.fixture.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
 - `scripts/regras_negocio/generate.py`
 - `scripts/supabase_snapshot/snapshot.py`
+- `src/components/configuracoes/DataPrivacyTab.tsx`
 - `src/test/regressions/hardening-lote3-contracts.test.ts`
 - `supabase/functions/engagement-insights/index.ts`
 - `supabase/functions/gdpr-delete-user/index.ts`
@@ -296,6 +297,7 @@
 - `is_manager_of`
 - `is_profile_related`
 - `leave_balance_remaining`
+- `log_own_security_event`
 - `log_security_event`
 - `notify_sensitive_action_burst`
 - `notify_user`
@@ -370,7 +372,7 @@ Middleware matcher (Next.js): nenhum
 |---|---|---|---|
 | grant | anon | select | `vacancies` |
 | grant | anon, authenticated | select | `i18n_languages`, `i18n_translations` |
-| grant | authenticated | execute | `get_survey_text_responses`, `get_my_email`, `get_user_email`, `get_cron_run_details`, `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log`, `_cleanup_job_id`, `_cleanup_index_created_at`, `compare_cleanup_duration_around_index`, `get_cleanup_job_runs`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits` … +43 |
+| grant | authenticated | execute | `get_survey_text_responses`, `get_my_email`, `get_user_email`, `get_cron_run_details`, `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log`, `_cleanup_job_id`, `_cleanup_index_created_at`, `compare_cleanup_duration_around_index`, `get_cleanup_job_runs`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits` … +44 |
 | grant | authenticated | insert, update, delete | `holidays`, `leave_types`, `i18n_languages`, `i18n_translations`, `locations`, `skills_catalog`, `languages_catalog` |
 | grant | authenticated | select | `public_profiles`, `holidays`, `compensation_alert_log`, `leave_types`, `locations`, `pay_grades`, `skills_catalog`, `languages_catalog`, `v_headcount_por_departamento`, `v_ausencias_mensal`, `v_ausencias_por_status`, `v_ausencias_por_colaborador`, `v_treinamentos_por_status`, `v_okr_progresso`, `v_avaliacoes_por_ciclo` … +15 |
 | grant | authenticated | select, insert | `document_acknowledgments`, `workflow_history`, `report_executions`, `api_audit_log` |
@@ -391,7 +393,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | authenticated, PUBLIC | execute | `has_role`, `is_manager_of`, `is_profile_related`, `get_my_manager_id`, `log_security_event`, `check_absence_overlap`, `sync_asset_status`, `check_cleanup_staleness`, `enqueue_webhook` |
 | revoke | public | all | `_cleanup_job_id`, `_cleanup_index_created_at`, `compare_cleanup_duration_around_index`, `get_cleanup_job_runs`, `replace_user_pinned` |
 | revoke | public, anon | all | `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log` |
-| revoke | public, anon | execute | `get_security_audit_log`, `get_security_audit_log`, `get_rate_limit_hits`, `get_cron_job_history`, `get_cron_failures_recent`, `cleanup_notification_rate_limits`, `update_security_alert_settings`, `log_security_event`, `get_user_email`, `compare_cleanup_duration_around_index`, `explain_cleanup_rate_limits`, `get_climate_metrics`, `get_survey_text_responses`, `recalc_training_rating`, `get_rate_limit_hits_summary` … +26 |
+| revoke | public, anon | execute | `get_security_audit_log`, `get_security_audit_log`, `get_rate_limit_hits`, `get_cron_job_history`, `get_cron_failures_recent`, `cleanup_notification_rate_limits`, `update_security_alert_settings`, `log_security_event`, `get_user_email`, `compare_cleanup_duration_around_index`, `explain_cleanup_rate_limits`, `get_climate_metrics`, `get_survey_text_responses`, `recalc_training_rating`, `get_rate_limit_hits_summary` … +27 |
 
 ## Riscos de acesso detectados
 

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ec199bea7` · branch `main` · 2026-12-31 01:59 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df2665d8f8` · branch `main` · 2026-12-31 02:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -279,7 +279,6 @@ _nenhum item encontrado_
 | coluna | coluna `entry_type` usada no código não existe no schema de `time_entries` |  |
 | coluna | coluna `recorded_at` usada no código não existe no schema de `time_entries` |  |
 | coluna | coluna `user_id` usada no código não existe no schema de `holidays` |  |
-| coluna | coluna `employee_id` usada no código não existe no schema de `evaluations` |  |
 | coluna | coluna `daily_work_hours` usada no código não existe no schema de `time_configurations` |  |
 | tabela | tabela `a` usada no código não existe nas migrations/types do repo | `scripts/ai-context/cenarios.fixture.mjs` |
 | tabela | tabela `avatars` usada no código não existe nas migrations/types do repo | `scripts/ai-context/gerar.unit.mjs`<br>`src/components/configuracoes/ProfileTab.tsx` |
@@ -323,6 +322,7 @@ _nenhum item encontrado_
 | dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useOrganization.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/usePIM.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/reportQuery.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/gdpr-export-user-data/index.ts` |
 
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 

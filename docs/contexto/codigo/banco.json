@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 173,
+ "migrations": 174,
  "seeds": [],
  "avisos": [
   "3 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -212,6 +212,7 @@
   "is_manager_of",
   "is_profile_related",
   "leave_balance_remaining",
+  "log_own_security_event",
   "log_security_event",
   "notify_sensitive_action_burst",
   "notify_user",
@@ -6747,9 +6748,7 @@
     "so_no_types": []
    },
    "usada_no_front": 4,
-   "usada_em_edges": [
-    "gdpr-export-user-data"
-   ],
+   "usada_em_edges": [],
    "triggers": [
     "tr_evaluations_version",
     "trg_evals_updated",
@@ -7050,9 +7049,7 @@
     "so_no_types": []
    },
    "usada_no_front": 3,
-   "usada_em_edges": [
-    "gdpr-export-user-data"
-   ],
+   "usada_em_edges": [],
    "triggers": [
     "trg_audit_feedback_delete"
    ],
@@ -10105,9 +10102,7 @@
     "so_no_types": []
    },
    "usada_no_front": 4,
-   "usada_em_edges": [
-    "gdpr-export-user-data"
-   ],
+   "usada_em_edges": [],
    "triggers": [
     "tr_objectives_version",
     "trg_obj_updated",
@@ -11852,7 +11847,6 @@
    },
    "usada_no_front": 17,
    "usada_em_edges": [
-    "gdpr-export-user-data",
     "notify-compensation-alerts",
     "notify-one-on-one-reminders",
     "notify-training-deadlines",
@@ -16859,6 +16853,16 @@
    "nome": "leave_balance_remaining",
    "definida": true,
    "usada_em": 1
+  },
+  {
+   "nome": "log_own_security_event",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "log_security_event",
+   "definida": true,
+   "usada_em": 2
   },
   {
    "nome": "notify_sensitive_action_burst",

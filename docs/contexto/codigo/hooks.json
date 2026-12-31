@@ -787,12 +787,13 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 92,
+   "usado_por": 93,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/auth/ProtectedRoute.tsx",
     "src/components/calibration/CalibrationSessionForm.tsx",
     "src/components/clima/OpinionChannelTab.tsx",
+    "src/components/configuracoes/DataPrivacyTab.tsx",
     "src/components/configuracoes/OrganizationTab.tsx",
     "src/components/configuracoes/ProfileTab.tsx",
     "src/components/feedback/FeedbackCard.tsx",
@@ -817,8 +818,7 @@
     "src/hooks/useActionPlans.ts",
     "src/hooks/useAgenda.ts",
     "src/hooks/useCalibration.ts",
-    "src/hooks/useCareerProgress.ts",
-    "src/hooks/useCleanupDiagnostics.ts"
+    "src/hooks/useCareerProgress.ts"
    ],
    "coberto_por_testes": 3
   },
