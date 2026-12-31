@@ -4,7 +4,7 @@ E002,"Confirmar os acessos que o plano exige: banco em leitura, painel, Vercel e
 E003,Ler no banco de produção se as 49 funções têm permissão de execução para usuário logado,Preparação,EA-006 EA-092 VB-003 PR-026 HK-026,verificacao,R3,P,E002,,D01,sim,pendente,,,,
 E004,"Ler no banco e no painel as tarefas agendadas, os segredos existentes e as funções publicadas",Preparação,EA-016 EA-075 DB-008 BE-058 VM-020 BE-057 BE-059 AG-024 VM-013,verificacao,R3,P,E002,,D01,sim,pendente,,,,
 E005,"Ler no banco quais migrations estão aplicadas e o estado real de RLS, sobrecargas, buckets e dados de demonstração",Preparação,DB-025 AG-009 DB-021 DB-022 DB-026 VB-001 DB-017,verificacao,R3,M,E002,,D01,sim,pendente,,,,
-E006,Fazer o formulário de objetivos aceitar os trimestres de 2027 em diante,Onda 1,CN-006,codigo-front,R1,P,E001,E007 E008 E009,,nao,pendente,,,,
+E006,Fazer o formulário de objetivos aceitar os trimestres de 2027 em diante,Onda 1,CN-006,codigo-front,R1,P,E001,E007 E008 E009,,nao,concluido,copilot,91,nao,2026-01-05
 E007,Resíduo de migração reintroduzido depois da auditoria: obter a especificação com o dono e confirmar o estado em produção,Onda 1,AG-004 BE-020 DB-001,operacional,R3,P,E004,E006 E010 E011,D02,sim,pendente,,,,
 E008,Remover do repositório o resíduo de migração e a configuração associada,Onda 1,AG-004 BE-020 DB-001,limpeza,R3,P,E007,E006 E009 E010,D02,sim,pendente,,,,
 E009,Trocar as credenciais de servidor do banco e retirar do Vercel as que o site não usa,Onda 1,AG-004 AG-030,operacional,R3,P,E007,E008 E010 E011,D02 D38,sim,pendente,,,,
@@ -15,30 +15,30 @@ E013,Devolver a permissão de execução das funções usadas dentro das regras 
 E014,Devolver a permissão de execução das 18 consultas das telas de Auditoria do administrador,Onda 1,EA-005 HK-028 DB-014 AP-039,migration,R3,M,E003,E011 E012 E013,,sim,pendente,,,,
 E015,Aplicar em produção as permissões aprovadas e conferir com usuário comum e com administrador,Onda 1,EA-002 EA-003 EA-004 EA-005 DB-011 DB-013 DB-014 DB-016 VB-002 HK-027 HK-028 AP-039 CN-017,operacional,R3,P,E012 E013 E014,,,sim,pendente,,,,
 E016,Se o gatilho de dados fictícios já disparou em produção: remover as contas e os dados de demonstração,Onda 1,DB-017,operacional,R3,M,E005 E015,E017 E018 E019,D17,sim,pendente,,,,
-E017,Corrigir o papel inexistente usado nas regras do canal de opiniões,Onda 1,RM-021,migration,R3,P,E005,E014 E016 E019,D22,sim,em andamento,copilot,,,
-E018,"Mostrar a aba Opiniões ao colaborador, que hoje não tem onde enviar",Onda 1,RM-022,codigo-front,R1,P,E017,E016 E019 E020,,nao,pendente,,,,
+E017,Corrigir o papel inexistente usado nas regras do canal de opiniões,Onda 1,RM-021,migration,R3,P,E005,E014 E016 E019,D22,sim,concluido,copilot,97,nao,2026-01-05
+E018,"Mostrar a aba Opiniões ao colaborador, que hoje não tem onde enviar",Onda 1,RM-022,codigo-front,R1,P,E017,E016 E019 E020,,concluido,copilot,95,nao,2026-01-05,
 E019,Garantir o mínimo de respondentes nos indicadores de risco e de liderança,Onda 1,RM-027 RM-028,migration,R3,M,E005,E017 E018 E020,,sim,pendente,,,,
 E020,Parar de enviar o nome do gestor ao serviço externo de IA,Onda 1,RM-029,edge,R2,P,,E018 E019 E021,,nao,pendente,,,,
 E021,Definir quem pode ver os resultados agregados de engajamento e aplicar a regra na consulta,Onda 1,DB-004,migration,R3,P,E005,E019 E020 E022,D18,sim,pendente,,,,
 E022,Exigir credencial de agendador na função de lembrete de ponto,Onda 1,BE-003 EA-094 AG-008 VM-009,edge,R3,P,E004,E020 E021 E023,,sim,pendente,,,,
 E023,Declarar por função se o gateway exige login e validar a sessão nas duas funções de IA,Onda 1,BE-021,edge,R3,M,E004,E021 E022 E024,,sim,pendente,,,,
 E024,Pedir o segundo fator no login de quem o ativou e permitir desativá-lo pela tela,Onda 1,UI-012 LC-012,codigo-front,R3,M,,E022 E023 E025,D09,sim,pendente,,,,
-E025,Avisar o colaborador quando a batida de ponto não for registrada,Onda 1,HK-023,codigo-front,R1,P,,E023 E024 E027,,nao,pendente,,,,
-E026,Diferenciar erro de leitura da configuração de ponto de ausência de configuração,Onda 1,HK-024,codigo-front,R1,P,E025,E024 E027 E028,,nao,pendente,,,,
-E027,Não tratar falha ao carregar perfil e papéis como usuário sem papel,Onda 1,HK-003,codigo-front,R1,P,,E025 E026 E029,,nao,pendente,,,,
-E028,Fazer a proteção por papel esperar os papéis carregarem depois do login,Onda 1,UI-002,codigo-front,R1,P,E027,E026 E029 E030,,nao,pendente,,,,
-E029,Tirar de produção a página de demonstração de acessibilidade,Onda 1,PR-010 UI-021,codigo-front,R1,P,,E027 E028 E030,D27,nao,pendente,,,,
-E030,Não levar quem não é administrador a uma tela proibida pela bolinha de status,Onda 1,UI-013,codigo-front,R1,P,,E027 E028 E029,,nao,pendente,,,,
+E025,Avisar o colaborador quando a batida de ponto não for registrada,Onda 1,HK-023,codigo-front,R1,P,,E023 E024 E027,,nao,concluido,copilot,98,nao,2026-01-05
+E026,Diferenciar erro de leitura da configuração de ponto de ausência de configuração,Onda 1,HK-024,codigo-front,R1,P,E025,E024 E027 E028,,nao,concluido,copilot,96,nao,2026-01-05
+E027,Não tratar falha ao carregar perfil e papéis como usuário sem papel,Onda 1,HK-003,codigo-front,R1,P,,E025 E026 E029,,nao,concluido,copilot,92,nao,2026-01-05
+E028,Fazer a proteção por papel esperar os papéis carregarem depois do login,Onda 1,UI-002,codigo-front,R1,P,E027,E026 E029 E030,,nao,concluido,copilot,92,nao,2026-01-05
+E029,Tirar de produção a página de demonstração de acessibilidade,Onda 1,PR-010 UI-021,codigo-front,R1,P,,E027 E028 E030,D27,nao,concluido,copilot,94,nao,2026-01-05
+E030,Não levar quem não é administrador a uma tela proibida pela bolinha de status,Onda 1,UI-013,codigo-front,R1,P,,E027 E028 E029,,nao,concluido,copilot,93,nao,2026-01-05
 E031,"Aplicar em produção as demais migrations aprovadas da onda (canal de opiniões, anonimato, engajamento, administrador)",Onda 1,RM-021 RM-027 RM-028 DB-004 EA-059 DB-018,operacional,R3,P,E017 E019 E021 E011,,,sim,pendente,,,,
 E032,Verificação da Onda 1 em produção,Onda 1,EA-002 CN-006 HK-023 RM-022 UI-012,verificacao,R0,P,E015 E031 E006 E025 E018 E024 E028 E008 E009,,,nao,pendente,,,,
-E033,Mostrar só o que é verdade nos selos de notificação e de geolocalização do ponto,Onda 2,PR-012 PR-013,codigo-front,R1,P,,E034 E035 E036,,nao,pendente,,,,
-E034,Usar a jornada configurada na meta diária do ponto,Onda 2,PR-011 EA-036 EA-086 AP-021,codigo-front,R1,P,,E033 E035 E036,,nao,pendente,,,,
-E035,"Mostrar erro no Dashboard quando uma consulta falha, em vez de zero",Onda 2,HK-007,codigo-front,R1,M,,E033 E034 E036,,nao,pendente,,,,
-E036,"Mostrar erro de carga na avaliação e no relatório de desenvolvimento, em vez de tela vazia",Onda 2,HK-008 HK-009 HK-010,codigo-front,R1,M,,E034 E035 E037,,nao,pendente,,,,
-E037,"Mostrar erro de carga na busca global, no ranking de aprendizagem e no PDI por colaborador",Onda 2,HK-012 HK-015 HK-017,codigo-front,R1,M,,E035 E036 E038,,nao,pendente,,,,
-E038,"Avisar quando os feriados não carregam, porque isso distorce o banco de horas",Onda 2,HK-022 AP-029,codigo-front,R1,P,,E036 E037 E040,,nao,pendente,,,,
-E039,Recarregar a lista de feriados de forma confiável depois de criar ou remover,Onda 2,AP-028,codigo-front,R1,P,E038,E037 E040 E041,,nao,pendente,,,,
-E040,"Corrigir a aba de limite de notificações: erro escondido, chamada duplicada e recarga fora do lugar",Onda 2,HK-018 HK-019 AP-010,codigo-front,R1,P,,E038 E039 E041,,nao,pendente,,,,
+E033,Mostrar só o que é verdade nos selos de notificação e de geolocalização do ponto,Onda 2,PR-012 PR-013,codigo-front,R1,P,,E034 E035 E036,,nao,concluido,copilot,99,nao,2026-01-05
+E034,Usar a jornada configurada na meta diária do ponto,Onda 2,PR-011 EA-036 EA-086 AP-021,codigo-front,R1,P,,E033 E035 E036,,nao,concluido,copilot,100,nao,2026-01-05
+E035,"Mostrar erro no Dashboard quando uma consulta falha, em vez de zero",Onda 2,HK-007,codigo-front,R1,M,,E033 E034 E036,,concluido,copilot,101,nao,2026-01-05,
+E036,"Mostrar erro de carga na avaliação e no relatório de desenvolvimento, em vez de tela vazia",Onda 2,HK-008 HK-009 HK-010,codigo-front,R1,M,,E034 E035 E037,,concluido,copilot,102,nao,2026-01-05,
+E037,"Mostrar erro de carga na busca global, no ranking de aprendizagem e no PDI por colaborador",Onda 2,HK-012 HK-015 HK-017,codigo-front,R1,M,,E035 E036 E038,,concluido,copilot,105,nao,2026-01-05,
+E038,"Avisar quando os feriados não carregam, porque isso distorce o banco de horas",Onda 2,HK-022 AP-029,codigo-front,R1,P,,E036 E037 E040,,concluido,copilot,106,nao,2026-01-05,
+E039,Recarregar a lista de feriados de forma confiável depois de criar ou remover,Onda 2,AP-028,codigo-front,R1,P,E038,E037 E040 E041,,nao,concluido,copilot,106,nao,2026-01-05
+E040,"Corrigir a aba de limite de notificações: erro escondido, chamada duplicada e recarga fora do lugar",Onda 2,HK-018 HK-019 AP-010,codigo-front,R1,P,,E038 E039 E041,,concluido,copilot,104,nao,2026-01-05,
 E041,Mostrar erro na comparação de limpeza quando a lista de execuções falha,Onda 2,HK-005,codigo-front,R1,P,,E039 E040 E042,,nao,pendente,,,,
 E042,"Calcular histórico e banco de horas sobre o período inteiro, não só as 200 últimas marcações",Onda 2,AP-020,codigo-front,R1,M,,E040 E041 E043,,nao,pendente,,,,
 E043,"Avisar quando uma lista foi cortada (violações CLT, alertas de compensação, execuções de limpeza)",Onda 2,AP-027 AP-034 AP-016,codigo-front,R1,P,,E041 E042 E044,,nao,pendente,,,,
