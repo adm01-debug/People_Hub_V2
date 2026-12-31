@@ -32,7 +32,7 @@ Data: 2026-12-31 (UTC) · Base: `main` `30ae86b5` (merge da E120, PR #164).
 - [x] `npx vitest run src/test/regressions/clima-pulse-tab.test.tsx` → passa, com caso novo de troca de fator
 - [ ] Em produção (após a E158): aba de pulso em Clima, escolher um fator → chamada `get_pulse_trend`
       com `_factor_id` preenchido (log de rede) — **NÃO VERIFICADO** (Vercel pausado por contenção de gastos)
-- [ ] CI da PR #165 verde e PR #165 mergeada na main
+- [x] CI da PR #165 verde e PR #165 mergeada na main (squash `b75bc6b254341a001aa91995e875b23b045d82e3`, 2026-12-31T23:19:35Z)
 - [ ] Publicação de produção no Vercel pronta no commit do merge (id registrado) — **NÃO VERIFICADO** (Vercel pausado)
 - [x] Inventário atualizado: RM-008 → resolvido (E149)
 

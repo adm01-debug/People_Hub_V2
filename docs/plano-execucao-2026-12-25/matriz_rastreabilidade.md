@@ -383,7 +383,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | TS-033 | aberto | **E135** | - |
 | TS-034 | aberto | **E137** | - |
 | TS-035 | aberto | **E136** | - |
-| TS-037 | aberto | **E121** | - |
+| TS-037 | resolvido | **E121** (#166) | - |
 | TS-038 | aberto | E130, **E131**, E145, E199 | D11 |
 | LC-001 | aberto | **E191** | - |
 | LC-002 | aberto | **E191** | - |
