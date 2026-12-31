@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e5dda5198e20a5795b0e8ccc73bbd6a1de88c13f",
+  "commit": "802dd386edc42cea405e0417926f61e49011b12a",
   "branch": "main",
-  "data_commit": "2026-12-31T16:01:50-03:00",
+  "data_commit": "2026-12-31T16:20:21-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "802dd38",
+    "data": "2026-12-31",
+    "assunto": "fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)"
+   },
+   {
+    "sha": "8b6b74b",
+    "data": "2026-12-31",
+    "assunto": "chore: remove state machine de avaliacao sem uso (E098) (#141)"
+   },
    {
     "sha": "e5dda51",
     "data": "2026-12-31",
@@ -121,23 +131,13 @@
     "sha": "7e18ea9",
     "data": "2026-12-31",
     "assunto": "fix(ui): corrige textos fixos de versao, treinamento e fixados (E049) (#119)"
-   },
-   {
-    "sha": "421accd",
-    "data": "2026-12-31",
-    "assunto": "fix(lint): seletor real de data em UTC e baseline regerado (E060) (#116)"
-   },
-   {
-    "sha": "327ba6c",
-    "data": "2026-12-31",
-    "assunto": "fix(auditoria): remove simulação de perfil inexistente e ativa botão Ver no histórico de EXPLAIN (#118)"
    }
   ],
-  "arquivos_mudados_7d": 405,
+  "arquivos_mudados_7d": 410,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "pasta": "src/components/clima",
@@ -214,15 +214,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/agentes/mapa-repo.md",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/clima/index.ts",
     "mudancas": 5
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/agentes/mapa-repo.md",
     "mudancas": 4
    },
    {
@@ -251,6 +251,10 @@
    },
    {
     "arquivo": "src/pages/ReportRunner.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/test/regressions/hardening-lote3-contracts.test.ts",
     "mudancas": 4
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/components/configuracoes/ProfileTab.tsx",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/components/evaluation/EvaluationForm.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 94
+    "commits": 96
    },
    {
     "autor": "Copilot",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1043,
-  "arquivos_codigo": 737,
-  "linhas_codigo": 107357,
+  "arquivos_total": 1041,
+  "arquivos_codigo": 735,
+  "linhas_codigo": 107325,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
-  "modulos": 53,
+  "modulos": 52,
   "componentes": 330,
   "hooks": 109,
   "edge_functions": 15,
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 184,
+  "testes": 183,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -387,8 +387,8 @@
    "linhas": 8219
   },
   "src/lib": {
-   "arquivos": 52,
-   "linhas": 5673
+   "arquivos": 50,
+   "linhas": 5603
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -400,11 +400,11 @@
   },
   "src/test": {
    "arquivos": 115,
-   "linhas": 13413
+   "linhas": 13433
   },
   "supabase/functions": {
    "arquivos": 18,
-   "linhas": 3254
+   "linhas": 3272
   },
   "tailwind.config.ts": {
    "arquivos": 1,

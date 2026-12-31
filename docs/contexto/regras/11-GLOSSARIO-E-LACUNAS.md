@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e5dda5198e` · branch `main` · 2026-12-31 19:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `802dd386ed` · branch `main` · 2026-12-31 19:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -228,8 +228,6 @@
 | `FeedbackTrendKey` (TS) | praise \| constructive \| suggestion \| request |  | `src/lib/dashboard/aggregate.ts` |
 | `MONTH_LABELS` (TS) | "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez", |  | `src/lib/dashboard/aggregate.ts` |
 | `BAR_COLORS` (TS) | "hsl(270 60% 55%)", "hsl(142 70% 45%)", "hsl(38 92% 50%)", "hsl(210 90% 55%)", "hsl(280 70% 60%)", "hsl(0 84% 60%)", |  | `src/lib/dashboard/aggregate.ts` |
-| `EvaluationStatus` (TS) | draft \| sent \| self_evaluation_done \| peer_evaluation_done \| manager_evaluation_done \| completed |  | `src/lib/evaluation/stateMachine.ts` |
-| `EvaluationEvent` (TS) | SEND \| SUBMIT_SELF \| SUBMIT_PEER \| SUBMIT_MANAGER \| FINALIZE \| ARCHIVE |  | `src/lib/evaluation/stateMachine.ts` |
 | `CltViolationCode` (TS) | interjornada_below_11h \| intraday_break_missing \| intraday_break_too_short \| daily_hours_exceeded |  | `src/lib/ponto/cltCompliance.ts` |
 | `CltSeverity` (TS) | warning \| critical |  | `src/lib/ponto/cltCompliance.ts` |
 | `CompensationSeverity` (TS) | ok \| warning \| critical |  | `src/lib/ponto/compensation.ts` |

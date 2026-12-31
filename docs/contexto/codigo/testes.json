@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 184,
+ "total": 183,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 181
+  "unit": 180
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 115
+   "arquivos": 114
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -485,15 +485,6 @@
     "src/lib/dates.ts"
    ],
    "casos": 7
-  },
-  {
-   "arquivo": "src/lib/evaluation/stateMachine.test.ts",
-   "tipo": "unit",
-   "linhas": 27,
-   "testa": [
-    "src/lib/evaluation/stateMachine.ts"
-   ],
-   "casos": 4
   },
   {
    "arquivo": "src/lib/okr.test.ts",
@@ -1039,9 +1030,9 @@
   {
    "arquivo": "src/test/regressions/hardening-lote3-contracts.test.ts",
    "tipo": "contrato",
-   "linhas": 74,
+   "linhas": 94,
    "testa": [],
-   "casos": 8
+   "casos": 10
   },
   {
    "arquivo": "src/test/regressions/header-tooltips.test.tsx",
@@ -1945,7 +1936,6 @@
   "src/lib/auditDiff.ts": 1,
   "src/lib/csv.ts": 1,
   "src/lib/dates.ts": 7,
-  "src/lib/evaluation/stateMachine.ts": 1,
   "src/lib/logger.ts": 5,
   "src/lib/okr.ts": 1,
   "src/lib/ponto/buildPontoInsert.ts": 1,

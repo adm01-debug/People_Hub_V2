@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e5dda5198e20a5795b0e8ccc73bbd6a1de88c13f",
+  "sha": "802dd386edc42cea405e0417926f61e49011b12a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 19:07 UTC",
-  "files_total": 1062,
-  "code_files": 919,
-  "code_lines": 120559
+  "generated_at": "2026-12-31 19:32 UTC",
+  "files_total": 1060,
+  "code_files": 917,
+  "code_lines": 120527
  },
  "version": "1.3.2",
- "facts_hash": "edfabb83f74a2449",
+ "facts_hash": "415da7f588b226d3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -162,7 +162,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 448,
-   ".ts": 262,
+   ".ts": 260,
    ".sql": 181,
    ".mjs": 21,
    ".py": 5,
@@ -24070,7 +24070,6 @@
     ],
     "env": [
      "CRON_SECRET",
-     "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -26380,8 +26379,8 @@
   },
   {
    "module": "src/lib",
-   "files": 52,
-   "lines": 5673,
+   "files": 50,
+   "lines": 5603,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -26403,7 +26402,6 @@
     "typedRpc.ts: RpcName, RpcArgs, RpcReturns, TypedRpcResult, typedRpc",
     "utils.ts: cn",
     "aggregate.ts: MONTH_LABELS, BAR_COLORS, FeedbackTrendKey, FeedbackTrendPoint, OneOnOneFreqPoint, ObjectiveProgressBar",
-    "stateMachine.ts: EvaluationStatus, EvaluationEvent, getNextEvaluationStatus, canTriggerEvent",
     "buildPontoInsert.ts: PontoLocation, PontoDeviceLike, PontoInsertPayload, buildPontoInsert",
     "cltCompliance.ts: CltViolationCode, CltSeverity, CltViolation, analyzeCltCompliance",
     "compensation.ts: CompensationRules, CompensationSeverity, CompensationEvaluation, evaluateCompensation",
@@ -26466,8 +26464,6 @@
     "src/lib/__tests__/surveyDates.test.ts",
     "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
     "src/lib/dashboard/aggregate.ts",
-    "src/lib/evaluation/stateMachine.test.ts",
-    "src/lib/evaluation/stateMachine.ts",
     "src/lib/ponto/buildPontoInsert.ts",
     "src/lib/ponto/cltCompliance.ts",
     "src/lib/ponto/compensation.ts",
@@ -26656,7 +26652,7 @@
   {
    "module": "src/test",
    "files": 115,
-   "lines": 13413,
+   "lines": 13433,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26784,7 +26780,7 @@
   {
    "module": "supabase/functions",
    "files": 18,
-   "lines": 3254,
+   "lines": 3272,
    "tables": [
     "absences",
     "ai_insights",
@@ -28472,8 +28468,7 @@
    "SUPABASE_ANON_KEY": [
     "supabase/functions/engagement-insights/index.ts",
     "supabase/functions/gdpr-delete-user/index.ts",
-    "supabase/functions/gdpr-export-user-data/index.ts",
-    "supabase/functions/notify-sensitive-action-bursts/index.ts"
+    "supabase/functions/gdpr-export-user-data/index.ts"
    ],
    "SUPABASE_DB_URL": [
     "scripts/supabase_snapshot/snapshot.py",
@@ -29873,16 +29868,6 @@
     "file": "src/lib/dashboard/aggregate.ts",
     "name": "BAR_COLORS",
     "values": "\"hsl(270 60% 55%)\", \"hsl(142 70% 45%)\", \"hsl(38 92% 50%)\", \"hsl(210 90% 55%)\", \"hsl(280 70% 60%)\", \"hsl(0 84% 60%)\","
-   },
-   {
-    "file": "src/lib/evaluation/stateMachine.ts",
-    "name": "EvaluationStatus",
-    "values": "draft | sent | self_evaluation_done | peer_evaluation_done | manager_evaluation_done | completed"
-   },
-   {
-    "file": "src/lib/evaluation/stateMachine.ts",
-    "name": "EvaluationEvent",
-    "values": "SEND | SUBMIT_SELF | SUBMIT_PEER | SUBMIT_MANAGER | FINALIZE | ARCHIVE"
    },
    {
     "file": "src/lib/ponto/cltCompliance.ts",
@@ -37008,11 +36993,6 @@
     "file": "src/lib/animations.ts",
     "name": "pageTransition",
     "body": "type: \"spring\", stiffness: 300, damping: 30,"
-   },
-   {
-    "file": "src/lib/evaluation/stateMachine.ts",
-    "name": "transitions",
-    "body": "draft: { SEND: \"sent\", ARCHIVE: \"completed\", // Simplificação para deleção lógica }, sent: { SUBMIT_SELF: \"self_evaluation_done\", }, self_evaluation_done: { SUBMIT_PEER: \"peer_evaluation_done\", }, peer_evaluation_done: { SUBMIT_MANAGER: \"manager_evaluation_done\", }, manager_evaluation_done: { FINALIZE: \"completed\", }, completed: {},"
    }
   ],
   "status_values": [
@@ -40325,12 +40305,6 @@
     "body": "const clean = values.filter((v) => v !== null && v !== undefined && !Number.isNaN(v)); if (clean.length === 0) return null; const promoters = clean.filter((v) => v >= 9).length; const detractors = clean.filter((v) => v <= 6).length; return Math.round(((promoters - detractors) / clean.length) * 100);"
    },
    {
-    "file": "src/lib/evaluation/stateMachine.ts",
-    "name": "canTriggerEvent",
-    "params": "currentStatus: EvaluationStatus, event: EvaluationEvent",
-    "body": "return !!transitions[currentStatus]?.[event];"
-   },
-   {
     "file": "src/lib/ponto/history.ts",
     "name": "computeDateWindow",
     "params": "dateRange: DateRange",
@@ -42125,26 +42099,6 @@
     "name": "documenta a divergência: toISOString sempre dá "
    },
    {
-    "file": "src/lib/evaluation/stateMachine.test.ts",
-    "name": "Evaluation State Machine"
-   },
-   {
-    "file": "src/lib/evaluation/stateMachine.test.ts",
-    "name": "should transition from draft to sent on SEND event"
-   },
-   {
-    "file": "src/lib/evaluation/stateMachine.test.ts",
-    "name": "should not allow SUBMIT_SELF from draft status"
-   },
-   {
-    "file": "src/lib/evaluation/stateMachine.test.ts",
-    "name": "should allow FINALIZE only from manager_evaluation_done"
-   },
-   {
-    "file": "src/lib/evaluation/stateMachine.test.ts",
-    "name": "should have no exits from completed status"
-   },
-   {
     "file": "src/lib/ponto/__tests__/buildPontoInsert.test.ts",
     "name": "buildPontoInsert"
    },
@@ -43231,6 +43185,14 @@
    {
     "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
     "name": "notify-sensitive-action-bursts nao promove JWT comum a service_role"
+   },
+   {
+    "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
+    "name": "notify-* devolvem JSON de erro (500) em falha inesperada, nunca corpo vazio"
+   },
+   {
+    "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
+    "name": "notify-sensitive-action-bursts nao le SUPABASE_ANON_KEY"
    },
    {
     "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
@@ -70908,52 +70870,6 @@
     }
    ]
   },
-  "src/lib/evaluation/stateMachine.test.ts": {
-   "path": "src/lib/evaluation/stateMachine.test.ts",
-   "lines": 27,
-   "is_test": true,
-   "tests": [
-    "Evaluation State Machine",
-    "should transition from draft to sent on SEND event",
-    "should not allow SUBMIT_SELF from draft status",
-    "should allow FINALIZE only from manager_evaluation_done",
-    "should have no exits from completed status"
-   ]
-  },
-  "src/lib/evaluation/stateMachine.ts": {
-   "path": "src/lib/evaluation/stateMachine.ts",
-   "lines": 43,
-   "exports": [
-    "type EvaluationStatus",
-    "type EvaluationEvent",
-    "const getNextEvaluationStatus",
-    "const canTriggerEvent"
-   ],
-   "enums": [
-    {
-     "name": "EvaluationStatus",
-     "values": "draft | sent | self_evaluation_done | peer_evaluation_done | manager_evaluation_done | completed"
-    },
-    {
-     "name": "EvaluationEvent",
-     "values": "SEND | SUBMIT_SELF | SUBMIT_PEER | SUBMIT_MANAGER | FINALIZE | ARCHIVE"
-    }
-   ],
-   "transition_maps": [
-    {
-     "name": "transitions",
-     "body": "draft: { SEND: \"sent\", ARCHIVE: \"completed\", // Simplificação para deleção lógica }, sent: { SUBMIT_SELF: \"self_evaluation_done\", }, self_evaluation_done: { SUBMIT_PEER: \"peer_evaluation_done\", }, peer_evaluation_done: { SUBMIT_MANAGER: \"manager_evaluation_done\", }, manager_evaluation_done: { FINALIZE: \"completed\", }, completed: {},"
-    }
-   ],
-   "doc": "Máquina de estados simples para o ciclo de vida de uma avaliação. Garante que transições inválidas sejam evitadas (ex: pular de 'draft' para 'completed').",
-   "calc_fns": [
-    {
-     "name": "canTriggerEvent",
-     "params": "currentStatus: EvaluationStatus, event: EvaluationEvent",
-     "body": "return !!transitions[currentStatus]?.[event];"
-    }
-   ]
-  },
   "src/lib/ponto/buildPontoInsert.ts": {
    "path": "src/lib/ponto/buildPontoInsert.ts",
    "lines": 78,
@@ -74136,7 +74052,7 @@
   },
   "src/test/regressions/hardening-lote3-contracts.test.ts": {
    "path": "src/test/regressions/hardening-lote3-contracts.test.ts",
-   "lines": 74,
+   "lines": 94,
    "is_test": true,
    "rule_comments": [
     "A migration de realtime vive na branch DDL (PR de regra 8): o contrato"
@@ -74147,6 +74063,8 @@
     "public-api consulta profiles por id (profiles nao tem user_id)",
     "public-api confere error nas consultas e responde 500 sem vazar detalhe",
     "notify-sensitive-action-bursts nao promove JWT comum a service_role",
+    "notify-* devolvem JSON de erro (500) em falha inesperada, nunca corpo vazio",
+    "notify-sensitive-action-bursts nao le SUPABASE_ANON_KEY",
     "AdminIntegracoes nao depende de disabled em <a> para bloquear relatorio inativo",
     "AdminIntegracoes abre dentro do AppLayout (menu e cabecalho)",
     "SecurityTab conclui o enrollment TOTP (challengeAndVerify + QR)"
@@ -75836,7 +75754,7 @@
   },
   "supabase/functions/notify-cron-failures/index.ts": {
    "path": "supabase/functions/notify-cron-failures/index.ts",
-   "lines": 159,
+   "lines": 164,
    "tables": [
     {
      "table": "user_roles",
@@ -75885,7 +75803,7 @@
   },
   "supabase/functions/notify-one-on-one-reminders/index.ts": {
    "path": "supabase/functions/notify-one-on-one-reminders/index.ts",
-   "lines": 174,
+   "lines": 179,
    "tables": [
     {
      "table": "one_on_ones",
@@ -75986,7 +75904,7 @@
   },
   "supabase/functions/notify-sensitive-action-bursts/index.ts": {
    "path": "supabase/functions/notify-sensitive-action-bursts/index.ts",
-   "lines": 137,
+   "lines": 140,
    "tables": [
     {
      "table": "security_alert_settings",
@@ -76007,7 +75925,6 @@
    ],
    "env": [
     "CRON_SECRET",
-    "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -76060,7 +75977,7 @@
   },
   "supabase/functions/notify-training-deadlines/index.ts": {
    "path": "supabase/functions/notify-training-deadlines/index.ts",
-   "lines": 355,
+   "lines": 360,
    "tables": [
     {
      "table": "trainings",
@@ -77490,10 +77407,34 @@
   }
  },
  "git": {
-  "sha": "e5dda5198e20a5795b0e8ccc73bbd6a1de88c13f",
+  "sha": "802dd386edc42cea405e0417926f61e49011b12a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "802dd38",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)",
+    "files": [
+     "src/test/regressions/hardening-lote3-contracts.test.ts",
+     "supabase/functions/notify-cron-failures/index.ts",
+     "supabase/functions/notify-one-on-one-reminders/index.ts",
+     "supabase/functions/notify-sensitive-action-bursts/index.ts",
+     "supabase/functions/notify-training-deadlines/index.ts"
+    ]
+   },
+   {
+    "sha": "8b6b74b",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore: remove state machine de avaliacao sem uso (E098) (#141)",
+    "files": [
+     "docs/agentes/mapa-repo.md",
+     "src/lib/evaluation/stateMachine.test.ts",
+     "src/lib/evaluation/stateMachine.ts"
+    ]
+   },
    {
     "sha": "e5dda51",
     "date": "2026-12-31",
@@ -77797,39 +77738,20 @@
      "src/pages/ReportRunner.tsx",
      "src/pages/people-analytics/exportAnalytics.ts"
     ]
-   },
-   {
-    "sha": "1b0b0b1",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(oneonone): clique na agenda abre e rola ate a reuniao (#113)",
-    "files": [
-     "src/components/oneonone/OneOnOneCard.tsx",
-     "src/pages/OneOnOne.tsx",
-     "src/test/regressions/one-on-one-agenda-open.test.tsx"
-    ]
-   },
-   {
-    "sha": "b66e1ec",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)",
-    "files": [
-     "src/components/clima/SurveyCard.tsx",
-     "src/components/clima/SurveysTab.tsx",
-     "src/hooks/useDevelopmentReport.ts",
-     "src/pages/PlanoCarreira.tsx",
-     "src/pages/RelatorioDesenvolvimento.tsx",
-     "src/test/regressions/clima-adesao-sem-base.test.tsx",
-     "src/test/regressions/development-report-period.test.tsx",
-     "src/test/regressions/plano-carreira-datas-reais.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
+    "src/test/regressions/hardening-lote3-contracts.test.ts",
+    3
+   ],
+   [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     3
+   ],
+   [
+    "docs/agentes/mapa-repo.md",
+    2
    ],
    [
     "src/components/layout/AppHeader.tsx",
@@ -77840,12 +77762,32 @@
     2
    ],
    [
-    "src/test/regressions/hardening-lote3-contracts.test.ts",
+    "src/pages/ReportRunner.tsx",
     2
    ],
    [
-    "src/pages/ReportRunner.tsx",
-    2
+    "supabase/functions/notify-cron-failures/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/notify-one-on-one-reminders/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/notify-sensitive-action-bursts/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/notify-training-deadlines/index.ts",
+    1
+   ],
+   [
+    "src/lib/evaluation/stateMachine.test.ts",
+    1
+   ],
+   [
+    "src/lib/evaluation/stateMachine.ts",
+    1
    ],
    [
     "src/components/audit/CleanupDiagnosticsView.tsx",
@@ -77877,34 +77819,6 @@
    ],
    [
     "src/pages/ponto/useGuardedPontoAction.ts",
-    1
-   ],
-   [
-    "src/components/ui/use-toast.ts",
-    1
-   ],
-   [
-    "tailwind.config.ts",
-    1
-   ],
-   [
-    "docs/agentes/mapa-repo.md",
-    1
-   ],
-   [
-    "src/schemas/index.ts",
-    1
-   ],
-   [
-    "src/components/ponto/AiInsightsCard.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/ponto-ai-insights-session.test.tsx",
-    1
-   ],
-   [
-    "src/pages/AdminIntegracoes.tsx",
     1
    ]
   ]

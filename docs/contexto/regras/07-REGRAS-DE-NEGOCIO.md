@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e5dda5198e` · branch `main` · 2026-12-31 19:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `802dd386ed` · branch `main` · 2026-12-31 19:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -859,10 +859,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   type: "spring", stiffness: 300, damping: 30,
   ```
-- **transitions** (`src/lib/evaluation/stateMachine.ts`):
-  ```ts
-  draft: { SEND: "sent", ARCHIVE: "completed", // Simplificação para deleção lógica }, sent: { SUBMIT_SELF: "self_evaluation_done", }, self_evaluation_done: { SUBMIT_PEER: "peer_evaluation_done", }, peer_evaluation_done: { SUBMIT_MANAGER: "manager_evaluation_done", }, manager_evaluation_done: { FINALIZE: "completed", }, completed: {},
-  ```
 
 ### E.3 Valores de status usados no código (escreve / compara / filtra)
 
@@ -1075,8 +1071,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | FeedbackTrendKey | praise \| constructive \| suggestion \| request | `src/lib/dashboard/aggregate.ts` |
 | MONTH_LABELS | "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez", | `src/lib/dashboard/aggregate.ts` |
 | BAR_COLORS | "hsl(270 60% 55%)", "hsl(142 70% 45%)", "hsl(38 92% 50%)", "hsl(210 90% 55%)", "hsl(280 70% 60%)", "hsl(0 84% 60%)", | `src/lib/dashboard/aggregate.ts` |
-| EvaluationStatus | draft \| sent \| self_evaluation_done \| peer_evaluation_done \| manager_evaluation_done \| completed | `src/lib/evaluation/stateMachine.ts` |
-| EvaluationEvent | SEND \| SUBMIT_SELF \| SUBMIT_PEER \| SUBMIT_MANAGER \| FINALIZE \| ARCHIVE | `src/lib/evaluation/stateMachine.ts` |
 | CltViolationCode | interjornada_below_11h \| intraday_break_missing \| intraday_break_too_short \| daily_hours_exceeded | `src/lib/ponto/cltCompliance.ts` |
 | CltSeverity | warning \| critical | `src/lib/ponto/cltCompliance.ts` |
 | CompensationSeverity | ok \| warning \| critical | `src/lib/ponto/compensation.ts` |
@@ -1415,10 +1409,6 @@ _nenhum item encontrado_
 - **calculateEnps(values: number[])** — `src/lib/dashboard/aggregate.ts`
   ```
   const clean = values.filter((v) => v !== null && v !== undefined && !Number.isNaN(v)); if (clean.length === 0) return null; const promoters = clean.filter((v) => v >= 9).length; const detractors = clean.filter((v) => v <= 6).length; return Math.round(((promoters - detractors) / clean.length) * 100);
-  ```
-- **canTriggerEvent(currentStatus: EvaluationStatus, event: EvaluationEvent)** — `src/lib/evaluation/stateMachine.ts`
-  ```
-  return !!transitions[currentStatus]?.[event];
   ```
 - **computeDateWindow(dateRange: DateRange)** — `src/lib/ponto/history.ts`
   ```
@@ -1957,7 +1947,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (995 testes em 163 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (992 testes em 162 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1983,6 +1973,7 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useOpinionChannel.test.ts` | 10 | mapOpinionMessage · mapeia a linha completa do banco · marca is_mine apenas quando a policy devolveu o vinculo de autoria · nao expoe author_id a partir da mensagem … |
 | `src/lib/ponto/__tests__/buildPontoInsert.test.ts` | 10 | buildPontoInsert · grava location_* nulos quando geolocalização ausente · grava coords e accuracy quando geolocalização disponível · grava device_info nulo quando navigator ausente (SSR) … |
 | `src/test/regressions/hardening-bypass-mocks.test.tsx` | 10 | useCareerProgress · não inventa dados quando o colaborador não tem trilha registrada · calcula progresso real a partir de requirements_status × requirements do degrau atual · rotas protegidas por papel … |
+| `src/test/regressions/hardening-lote3-contracts.test.ts` | 10 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · public-api confere error nas consultas e responde 500 sem vazar detalhe … |
 | `src/test/regressions/high-contrast-shortcut-restrictions.test.tsx` | 10 | Restrições do atalho Alt+Shift+H · ignora o atalho durante composição IME (isComposing=true) · ignora o atalho quando keyCode === 229 (IME legacy) · ignora o atalho enquanto compositionstart estiver ativo (IME em sibling field) … |
 | `src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx` | 9 | useTimeConfiguration — HK-024: erro de leitura não vira ausência de configuração · configuração carregada: devolve a linha do usuário e nenhum erro · configuração inexistente: row nulo e nenhum erro (comportamento segue como hoje) · falha de leitura: expõe o erro em vez de fingir que não há configuração … |
 | `src/lib/__tests__/surveyDates.test.ts` | 9 | compareSurveyDates · retorna ok quando o round-trip preserva as datas · detecta shift em start_date (ex.: dia 22 virou dia 21) · detecta shift em ambos os campos … |
@@ -2000,7 +1991,6 @@ _nenhum item encontrado_
 | `src/lib/__tests__/storage-keys.compat.test.ts` | 8 | unwrapEnvelope compatibility · accepts current envelope as non-migrated · accepts older envelope (v < current) and flags migrated:true when data is valid · rejects newer envelope (v > current) without modifying storage … |
 | `src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx` | 8 | Dashboard PinnedShortcuts — reorder por teclado (Alt+Setas) · Alt+Seta para baixo no link move o card uma posição abaixo · Alt+Seta para cima no link move o card uma posição acima · Alt+Home move o card para o topo e Alt+End para o final … |
 | `src/test/regressions/e2e-high-contrast-shortcut.test.tsx` | 8 | E2E: Alt+Shift+H em $name · alterna a classe .hc e persiste em localStorage (toggle ON → OFF) · NÃO dispara quando um <input> está em foco · NÃO dispara quando <textarea> ou contentEditable está em foco … |
-| `src/test/regressions/hardening-lote3-contracts.test.ts` | 8 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · public-api confere error nas consultas e responde 500 sem vazar detalhe … |
 | `src/test/regressions/pinned-undo.test.tsx` | 8 | usePinnedUndoStack · captura reordenação e desfaz restaurando ordem original · captura remoção e desfaz restaurando item na mesma posição · captura clear e desfaz restaurando todos os fixados … |
 | `src/components/layout/__tests__/GlobalSearch.test.tsx` | 7 | GlobalSearch · opens via Ctrl+K shortcut · filters results when typing · navigates and records recent on selecting a result … |
 | `src/components/pinned/__tests__/PinEmployeeButton.test.tsx` | 7 | PinEmployeeButton · renders with aria-label including employee name · does not render when employeeName is empty · does not render when employeeName is null … |
@@ -2035,7 +2025,6 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useSecurityAuditByActor.test.ts` | 5 | useSecurityAuditByActor · permanece disabled sem actorId · mapeia linhas e envia filtros opcionais · propaga erro do supabase … |
 | `src/hooks/ponto/__tests__/usePonto-period.test.tsx` | 5 | usePonto — periodo integral do historico (E042/AP-020) · devolve as 360 marcacoes de 90 dias, sem teto de 200 · filtra por entry_at >= inicio da janela em vez de limitar linhas · pagina com range ate esgotar o periodo … |
 | `src/lib/__tests__/dates-db-bridge.test.ts` | 5 | dateFromDb/dateToDb — TZ=${tz} · dateFromDb( · round-trip preserva a string YYYY-MM-DD · dateToDb usa componentes locais — Date(2026, 3, 22) →  … |
-| `src/lib/evaluation/stateMachine.test.ts` | 5 | Evaluation State Machine · should transition from draft to sent on SEND event · should not allow SUBMIT_SELF from draft status · should allow FINALIZE only from manager_evaluation_done … |
 | `src/test/regressions/clima-pulse-tab.test.tsx` | 5 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx` | 5 | Dashboard PinnedShortcuts — navegação por teclado · Tab percorre link, alça de reordenar e demais controles do card · Enter no botão Desafixar remove o item do estado · Espaço no botão Desafixar remove o item do estado … |
 | `src/test/regressions/dashboard-pinned-order-sync.test.tsx` | 5 | Dashboard PinnedShortcuts — ordem espelha o singleton (Cmd+K) · renderiza na ordem do hook após pins sequenciais (mais recente primeiro) · reordenar via API do hook reflete imediatamente no widget · unpin no widget remove o card e preserva ordem dos restantes … |

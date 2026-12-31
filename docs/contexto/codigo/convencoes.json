@@ -16,12 +16,12 @@
    "src/pages (10)"
   ],
   "servicos_logica": [
-   "src/lib (29)",
+   "src/lib (28)",
    "src/integrations (3)",
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (115)",
+   "co-localizado (*.test) (114)",
    "co-localizado (__tests__) (48)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)",
+   "chore: remove state machine de avaliacao sem uso (E098) (#141)",
    "chore(limpeza): unificar hook useCleanupRunLog na versao canonica (#142)",
    "chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)",
-   "chore(hooks): remove exports sem uso e memoiza payload de geolocalizacao (#139)",
-   "chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)",
-   "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)"
+   "chore(hooks): remove exports sem uso e memoiza payload de geolocalizacao (#139)"
   ]
  },
  "pr_template": null,

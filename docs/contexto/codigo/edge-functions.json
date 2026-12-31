@@ -194,7 +194,7 @@
    "nome": "notify-cron-failures",
    "entrada": "supabase/functions/notify-cron-failures/index.ts",
    "arquivos": 1,
-   "linhas": 159,
+   "linhas": 164,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -226,7 +226,7 @@
    "nome": "notify-one-on-one-reminders",
    "entrada": "supabase/functions/notify-one-on-one-reminders/index.ts",
    "arquivos": 1,
-   "linhas": 174,
+   "linhas": 179,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -257,7 +257,7 @@
    "nome": "notify-sensitive-action-bursts",
    "entrada": "supabase/functions/notify-sensitive-action-bursts/index.ts",
    "arquivos": 1,
-   "linhas": 137,
+   "linhas": 140,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -271,7 +271,6 @@
    ],
    "env": [
     "CRON_SECRET",
-    "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -289,7 +288,7 @@
    "nome": "notify-training-deadlines",
    "entrada": "supabase/functions/notify-training-deadlines/index.ts",
    "arquivos": 1,
-   "linhas": 355,
+   "linhas": 360,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
