@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "455e097a9c2aeec4fc46caca09a642991670c0fd",
+  "sha": "f0a5c925af8e112cef96835bdb65923cdf4e66a7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 09:15 UTC",
+  "generated_at": "2026-12-31 09:16 UTC",
   "files_total": 1005,
   "code_files": 881,
-  "code_lines": 116158
+  "code_lines": 116193
  },
  "version": "1.3.2",
- "facts_hash": "c1dd7ae772c0522d",
+ "facts_hash": "abad0d87eea6b214",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25528,7 +25528,7 @@
   {
    "module": "src/components",
    "files": 286,
-   "lines": 34943,
+   "lines": 34944,
    "tables": [
     "absences",
     "avatars",
@@ -26063,7 +26063,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13647,
+   "lines": 13664,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26245,7 +26245,7 @@
   {
    "module": "src/test",
    "files": 89,
-   "lines": 10852,
+   "lines": 10869,
    "tables": [
     "feature_flags",
     "notifications",
@@ -42415,6 +42415,10 @@
    {
     "file": "src/test/regressions/hardening-bypass-mocks.test.tsx",
     "name": "cards usam a jornada configurada em vez de 480 fixo"
+   },
+   {
+    "file": "src/test/regressions/hardening-bypass-mocks.test.tsx",
+    "name": "registro do Ponto exibe a meta configurada, sem 08:00 nem 8h fixos"
    },
    {
     "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
@@ -62825,7 +62829,7 @@
   },
   "src/components/ponto/HoursBankCard.tsx": {
    "path": "src/components/ponto/HoursBankCard.tsx",
-   "lines": 189,
+   "lines": 190,
    "exports": [
     "function HoursBankCard"
    ],
@@ -71589,7 +71593,7 @@
   },
   "src/pages/ponto/PunchCard.tsx": {
    "path": "src/pages/ponto/PunchCard.tsx",
-   "lines": 95,
+   "lines": 107,
    "exports": [
     "interface PunchCardProps",
     "function PunchCard"
@@ -71652,7 +71656,7 @@
   },
   "src/pages/ponto/TodayStatusCard.tsx": {
    "path": "src/pages/ponto/TodayStatusCard.tsx",
-   "lines": 52,
+   "lines": 57,
    "exports": [
     "interface TodayStatusCardProps",
     "function TodayStatusCard"
@@ -72572,7 +72576,7 @@
   },
   "src/test/regressions/hardening-bypass-mocks.test.tsx": {
    "path": "src/test/regressions/hardening-bypass-mocks.test.tsx",
-   "lines": 122,
+   "lines": 139,
    "is_test": true,
    "guards": [
     "Protected",
@@ -72587,7 +72591,8 @@
     "relatórios desativados",
     "ReportRunner filtra report_definitions por is_active",
     "meta diária do Ponto",
-    "cards usam a jornada configurada em vez de 480 fixo"
+    "cards usam a jornada configurada em vez de 480 fixo",
+    "registro do Ponto exibe a meta configurada, sem 08:00 nem 8h fixos"
    ]
   },
   "src/test/regressions/hardening-lote3-contracts.test.ts": {
@@ -75626,10 +75631,22 @@
   }
  },
  "git": {
-  "sha": "455e097a9c2aeec4fc46caca09a642991670c0fd",
+  "sha": "f0a5c925af8e112cef96835bdb65923cdf4e66a7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "f0a5c92",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix: E034 - registro do Ponto exibe a meta diaria configurada (#100)",
+    "files": [
+     "src/components/ponto/HoursBankCard.tsx",
+     "src/pages/ponto/PunchCard.tsx",
+     "src/pages/ponto/TodayStatusCard.tsx",
+     "src/test/regressions/hardening-bypass-mocks.test.tsx"
+    ]
+   },
    {
     "sha": "455e097",
     "date": "2026-12-31",
@@ -76102,21 +76119,6 @@
      "src/components/clima/planLabels.ts",
      "src/pages/ReportRunner.tsx"
     ]
-   },
-   {
-    "sha": "06007b4",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore(deps): consolida bumps pendentes do Dependabot (#61)",
-    "files": [
-     ".github/workflows/a11y.yml",
-     ".github/workflows/ci.yml",
-     ".github/workflows/contexto.yml",
-     ".github/workflows/regressions.yml",
-     "package-lock.json",
-     "package.json",
-     "src/lib/__tests__/dates.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -76125,16 +76127,16 @@
     3
    ],
    [
-    ".github/workflows/contexto.yml",
-    3
-   ],
-   [
-    "package.json",
-    3
-   ],
-   [
     "src/components/clima/ClimaMetricCard.tsx",
     3
+   ],
+   [
+    "src/components/ponto/HoursBankCard.tsx",
+    2
+   ],
+   [
+    "src/pages/ponto/PunchCard.tsx",
+    2
    ],
    [
     "src/pages/Ponto.tsx",
@@ -76165,6 +76167,10 @@
     2
    ],
    [
+    ".github/workflows/contexto.yml",
+    2
+   ],
+   [
     ".gitignore",
     2
    ],
@@ -76173,7 +76179,7 @@
     2
    ],
    [
-    "package-lock.json",
+    "package.json",
     2
    ],
    [
@@ -76194,10 +76200,6 @@
    ],
    [
     "docs/agentes/contexto-ia.md",
-    2
-   ],
-   [
-    ".github/workflows/ci.yml",
     2
    ]
   ]

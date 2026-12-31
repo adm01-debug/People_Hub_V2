@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `455e097a9c2aeec4fc46caca09a642991670c0fd` (2026-12-31T06:15:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f0a5c925af8e112cef96835bdb65923cdf4e66a7` (2026-12-31T06:15:14-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 999 |
 | arquivos_codigo | 706 |
-| linhas_codigo | 103552 |
+| linhas_codigo | 103587 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -198,8 +198,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6007 nós · 15926 arestas · 455 comunidades · grafo do commit `455e097a`
-- comunidades maiores: lucide-react (169), react (136), snapshot.py (108), cn (107), App.tsx (105), CronJobsTab.tsx (98), vitest (88), RateLimitHitsTab.tsx (85), gerar.mjs (81), GlobalSearch.tsx (73), usePinnedSearches.ts (67), dependencies (66)
+- 6008 nós · 15942 arestas · 475 comunidades · grafo do commit `f0a5c925`
+- comunidades maiores: react (186), lucide-react (163), cn (113), snapshot.py (108), vitest (90), CleanupDiagnosticsView.tsx (83), react-router-dom (82), gerar.mjs (81), routes-smoke.test.tsx (81), generate.py (73), RateLimitHitsTab.tsx (73), usePinnedSearches.ts (73)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), asArray() (src/lib/rpc.ts), formatLocalDateBR() (src/lib/dates.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -258,6 +258,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `f0a5c92` fix: E034 - registro do Ponto exibe a meta diaria configurada (#100)
 - 2026-12-31 `455e097` fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)
 - 2026-12-31 `4d3c187` fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)
 - 2026-12-31 `0af1ee9` fix(ponto): erro ao carregar a configuracao do ponto nao vira configuracao ausente (E026) (#96)
@@ -272,7 +273,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `df2665d` feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)
 - 2026-12-30 `8ec199b` fix(sec): exigir autorizacao na edge function send-email (#80)
 - 2026-12-30 `453413f` feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)
-- 2026-12-30 `85fe4bf` fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

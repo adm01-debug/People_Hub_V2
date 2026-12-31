@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `455e097a9c` · branch `main` · 2026-12-31 09:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f0a5c925af` · branch `main` · 2026-12-31 09:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1959,7 +1959,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (884 testes em 135 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (885 testes em 135 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1984,13 +1984,13 @@ _nenhum item encontrado_
 | `scripts/lib/seguranca-processo.test.mjs` | 10 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
 | `src/hooks/__tests__/useOpinionChannel.test.ts` | 10 | mapOpinionMessage · mapeia a linha completa do banco · marca is_mine apenas quando a policy devolveu o vinculo de autoria · nao expoe author_id a partir da mensagem … |
 | `src/lib/ponto/__tests__/buildPontoInsert.test.ts` | 10 | buildPontoInsert · grava location_* nulos quando geolocalização ausente · grava coords e accuracy quando geolocalização disponível · grava device_info nulo quando navigator ausente (SSR) … |
+| `src/test/regressions/hardening-bypass-mocks.test.tsx` | 10 | useCareerProgress · não inventa dados quando o colaborador não tem trilha registrada · calcula progresso real a partir de requirements_status × requirements do degrau atual · rotas protegidas por papel … |
 | `src/test/regressions/high-contrast-shortcut-restrictions.test.tsx` | 10 | Restrições do atalho Alt+Shift+H · ignora o atalho durante composição IME (isComposing=true) · ignora o atalho quando keyCode === 229 (IME legacy) · ignora o atalho enquanto compositionstart estiver ativo (IME em sibling field) … |
 | `src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx` | 9 | useTimeConfiguration — HK-024: erro de leitura não vira ausência de configuração · configuração carregada: devolve a linha do usuário e nenhum erro · configuração inexistente: row nulo e nenhum erro (comportamento segue como hoje) · falha de leitura: expõe o erro em vez de fingir que não há configuração … |
 | `src/lib/__tests__/surveyDates.test.ts` | 9 | compareSurveyDates · retorna ok quando o round-trip preserva as datas · detecta shift em start_date (ex.: dia 22 virou dia 21) · detecta shift em ambos os campos … |
 | `src/lib/ponto/__tests__/cltCompliance.test.ts` | 9 | analyzeCltCompliance · returns no violations when journey is compliant (8h + 1h break + >11h rest) · flags missing break when journey exceeds 6h · flags short break when below 60min for >6h journey … |
 | `src/lib/ponto/__tests__/compensation.test.ts` | 9 | evaluateCompensation · saldo zero → ok e mensagem neutra · saldo positivo < 80% → ok · saldo positivo entre 80% e 100% → warning … |
 | `src/lib/ponto/__tests__/pontoGuard.test.ts` | 9 | evaluatePontoGuard · permite quando require_location=false, mesmo sem GPS · permite quando require_location=false e fora do perímetro · bloqueia com missing_location quando exige GPS mas não tem sinal … |
-| `src/test/regressions/hardening-bypass-mocks.test.tsx` | 9 | useCareerProgress · não inventa dados quando o colaborador não tem trilha registrada · calcula progresso real a partir de requirements_status × requirements do degrau atual · rotas protegidas por papel … |
 | `src/test/regressions/notificacoes-custom-range-time-bounds.test.ts` | 9 | matchesDateRange — recorte inclusivo no fuso local · inclui item criado às 00:00:00 do dia inicial · inclui item criado às 23:59:59.999 do dia final · exclui item criado às 23:59 do dia anterior ao from … |
 | `src/test/regressions/notificacoes-invalid-url-params.test.tsx` | 9 | Notificacoes — params inválidos na URL caem no default · cat inválido (cat=hacker) → seleciona  · status inválido (status=banana) → unreadOnly=false e remove da URL · range inválido (range=lifetime) → dateRange= … |
 | `src/test/regressions/pinned-dnd-fallback.test.tsx` | 9 | useDndFallbackDetection · activates fallback after 3 consecutive no-drop outcomes · resets failure counter on a successful drag · manual enable persists across hook re-mount … |

@@ -902,11 +902,11 @@
   {
    "arquivo": "src/test/regressions/hardening-bypass-mocks.test.tsx",
    "tipo": "unit",
-   "linhas": 122,
+   "linhas": 139,
    "testa": [
     "src/hooks/useCareerProgress.ts"
    ],
-   "casos": 7
+   "casos": 8
   },
   {
    "arquivo": "src/test/regressions/hardening-lote3-contracts.test.ts",

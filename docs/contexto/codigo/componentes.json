@@ -2564,7 +2564,7 @@
     "HoursBankCard"
    ],
    "export_default": null,
-   "linhas": 189,
+   "linhas": 190,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAbsences",
@@ -3734,7 +3734,7 @@
     "user_roles"
    ],
    "edges": [],
-   "usado_por": 94,
+   "usado_por": 96,
    "orfao": false
   },
   {
@@ -4682,9 +4682,12 @@
     "PunchCardProps"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 107,
    "dominio": "pages/ponto",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useShiftConfig"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -4741,9 +4744,12 @@
     "TodayStatusCardProps"
    ],
    "export_default": null,
-   "linhas": 52,
+   "linhas": 57,
    "dominio": "pages/ponto",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useShiftConfig"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

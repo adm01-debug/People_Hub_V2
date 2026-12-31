@@ -3065,7 +3065,10 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/ponto/usePonto.ts",
-   "src/hooks/useGeolocation.ts"
+   "src/hooks/ponto/useShiftConfig.ts",
+   "src/hooks/useAuth.tsx",
+   "src/hooks/useGeolocation.ts",
+   "src/pages/ponto/constants.ts"
   ],
   "src/pages/ponto/RecentEventsCard.tsx": [
    "src/components/ui/card.tsx",
@@ -3091,6 +3094,8 @@
   ],
   "src/pages/ponto/TodayStatusCard.tsx": [
    "src/components/ui/card.tsx",
+   "src/hooks/ponto/useShiftConfig.ts",
+   "src/hooks/useAuth.tsx",
    "src/pages/ponto/constants.ts"
   ],
   "src/pages/ponto/useGuardedPontoAction.ts": [
