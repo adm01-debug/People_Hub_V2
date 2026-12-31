@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useCallback } from "react";
+import { useEffect, useMemo, useRef, useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Clock, History, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,18 @@ import { ClearFiltersAction } from "@/components/filters/ClearFiltersAction";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+
+const WINDOW_OPTIONS = [
+  { value: "60", label: "60 min" },
+  { value: "360", label: "6 h" },
+  { value: "1440", label: "24 h" },
+];
+
+const WINDOW_LABELS: Record<string, string> = {
+  "60": "60 min",
+  "360": "6 h",
+  "1440": "24 h",
+};
 
 const STATUS_OPTIONS = [
   { value: "all", label: "Todos" },
@@ -36,7 +48,9 @@ function truncate(text: string | null, n: number) {
 }
 
 export function CronRunsTab() {
-  const { entries, loading, error, isAdmin, reload } = useCronRuns({ minutes: 60 });
+  const [minutes, setMinutes] = useState(60);
+  const { entries, loading, error, isAdmin, reload } = useCronRuns({ minutes });
+  const windowLabel = WINDOW_LABELS[String(minutes)] ?? `${minutes} min`;
   const [searchParams, setSearchParams] = useSearchParams();
   const highlightRunId = searchParams.get("runid");
 
@@ -146,13 +160,22 @@ export function CronRunsTab() {
             Execuções de jobs agendados
           </CardTitle>
           <CardDescription>
-            Últimos 60 min de <code className="text-xs">cron.job_run_details</code>. Janela rolante.
+            Últimos {windowLabel} de <code className="text-xs">cron.job_run_details</code>. Janela rolante.
           </CardDescription>
         </div>
-        <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-          Atualizar
-        </Button>
+        <div className="flex items-center gap-2">
+          <NativeSelect
+            value={String(minutes)}
+            onValueChange={(v) => setMinutes(Number(v))}
+            options={WINDOW_OPTIONS}
+            aria-label="Janela de tempo"
+            className="w-[110px]"
+          />
+          <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+            Atualizar
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Métricas agregadas */}
@@ -223,7 +246,7 @@ export function CronRunsTab() {
         ) : entries.length === 0 ? (
           <EmptyState
             icon={Clock}
-            title="Nenhuma execução nos últimos 60 min"
+            title={`Nenhuma execução nos últimos ${windowLabel}`}
             description="Jobs agendados aparecerão aqui assim que rodarem."
           />
         ) : filtered.length === 0 ? (
