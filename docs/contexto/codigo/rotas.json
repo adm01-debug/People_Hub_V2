@@ -30,6 +30,7 @@
     "useAuth",
     "useCallback",
     "useCareerProgress",
+    "useChart",
     "useCmdKShortcuts",
     "useContext",
     "useDashboard",
@@ -159,7 +160,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 114
+   "arquivos_puxados": 115
   },
   {
    "protegida": false,
@@ -910,6 +911,7 @@
     "useAnnounceSuccess",
     "useAuth",
     "useCallback",
+    "useChart",
     "useClimateComments",
     "useClimateHeatmap",
     "useClimateList",
@@ -1111,7 +1113,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 147
+   "arquivos_puxados": 148
   },
   {
    "protegida": true,
@@ -1581,6 +1583,7 @@
     "useAuth",
     "useCallback",
     "useCareerProgress",
+    "useChart",
     "useCmdKShortcuts",
     "useContext",
     "useDashboard",
@@ -1710,7 +1713,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 114
+   "arquivos_puxados": 115
   },
   {
    "protegida": true,
@@ -1786,6 +1789,7 @@
     "useAnnounceSuccess",
     "useAuth",
     "useCallback",
+    "useChart",
     "useCmdKShortcuts",
     "useContext",
     "useDndFallbackDetection",
@@ -1900,7 +1904,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 102
+   "arquivos_puxados": 103
   },
   {
    "protegida": true,
@@ -1922,6 +1926,7 @@
     "useAnnounceSuccess",
     "useAuth",
     "useCallback",
+    "useChart",
     "useCmdKShortcuts",
     "useContext",
     "useDndFallbackDetection",
@@ -2032,7 +2037,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 107
+   "arquivos_puxados": 108
   },
   {
    "protegida": true,
@@ -2447,6 +2452,7 @@
     "useAnnounceSuccess",
     "useAuth",
     "useCallback",
+    "useChart",
     "useCmdKShortcuts",
     "useContext",
     "useDndFallbackDetection",
@@ -2573,7 +2579,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 119
+   "arquivos_puxados": 120
   },
   {
    "protegida": true,

@@ -422,10 +422,12 @@
    "src/hooks/useFeedbacks.ts"
   ],
   "src/components/charts/FeedbackTrendChart.tsx": [
-   "src/components/charts/recharts-fixes.tsx"
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/chart.tsx"
   ],
   "src/components/charts/OKRProgressChart.tsx": [
-   "src/components/charts/recharts-fixes.tsx"
+   "src/components/charts/recharts-fixes.tsx",
+   "src/components/ui/chart.tsx"
   ],
   "src/components/charts/OneOnOneFrequencyChart.tsx": [
    "src/components/charts/recharts-fixes.tsx"

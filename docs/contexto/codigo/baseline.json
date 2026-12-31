@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "85fe4bff6185c1b74fe5a802ae10fd72e8b89835",
+  "commit": "453413f188f7672cfdda9a439417026651cf544f",
   "branch": "main",
-  "data_commit": "2026-12-30T21:25:11-03:00",
+  "data_commit": "2026-12-30T21:48:22-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "453413f",
+    "data": "2026-12-30",
+    "assunto": "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)"
+   },
    {
     "sha": "85fe4bf",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "f9109ea",
     "data": "2026-12-30",
     "assunto": "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)"
-   },
-   {
-    "sha": "2d36db8",
-    "data": "2026-12-30",
-    "assunto": "feat(clima): conclui o construtor de enquetes da etapa C (#49)"
    }
   ],
-  "arquivos_mudados_7d": 205,
+  "arquivos_mudados_7d": 207,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/test/regressions",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "pasta": "src/components/ponto",
@@ -164,6 +164,10 @@
     "mudancas": 6
    },
    {
+    "pasta": "src/components/charts",
+    "mudancas": 5
+   },
+   {
     "pasta": "src/components/configuracoes",
     "mudancas": 4
    },
@@ -177,10 +181,6 @@
    },
    {
     "pasta": "package.json",
-    "mudancas": 3
-   },
-   {
-    "pasta": "src/components/charts",
     "mudancas": 3
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 31
+    "commits": 32
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 971,
-  "arquivos_codigo": 712,
-  "linhas_codigo": 104079,
+  "arquivos_total": 972,
+  "arquivos_codigo": 713,
+  "linhas_codigo": 104144,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 130,
   "migrations": 173,
   "cron_jobs": 6,
-  "testes": 149,
+  "testes": 150,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 45
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 298,
-   "linhas": 36445
+   "linhas": 36432
   },
   "src/hooks": {
    "arquivos": 105,
@@ -403,8 +403,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 85,
-   "linhas": 10474
+   "arquivos": 86,
+   "linhas": 10552
   },
   "supabase/functions": {
    "arquivos": 17,
@@ -579,7 +579,6 @@
    "src/components/ui/accordion.tsx",
    "src/components/ui/breadcrumb.tsx",
    "src/components/ui/carousel.tsx",
-   "src/components/ui/chart.tsx",
    "src/components/ui/context-menu.tsx",
    "src/components/ui/drawer.tsx",
    "src/components/ui/hover-card.tsx",

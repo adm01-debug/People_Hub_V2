@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "85fe4bff6185c1b74fe5a802ae10fd72e8b89835",
+  "sha": "453413f188f7672cfdda9a439417026651cf544f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 00:28 UTC",
-  "files_total": 977,
-  "code_files": 886,
-  "code_lines": 116650
+  "generated_at": "2026-12-31 00:56 UTC",
+  "files_total": 978,
+  "code_files": 887,
+  "code_lines": 116715
  },
  "version": "1.3.2",
- "facts_hash": "00293fdc15b6c409",
+ "facts_hash": "2b0fdf58c16157fa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 426,
+   ".tsx": 427,
    ".ts": 259,
    ".sql": 173,
    ".mjs": 21,
@@ -22763,7 +22763,7 @@
      "get_my_email",
      "replace_user_pinned"
     ],
-    "deps_count": 111
+    "deps_count": 112
    },
    {
     "path": "/admin/feature-flags",
@@ -22964,7 +22964,7 @@
      "notify_user",
      "submit_opinion_message"
     ],
-    "deps_count": 138
+    "deps_count": 139
    },
    {
     "path": "/configuracoes/*",
@@ -23064,7 +23064,7 @@
      "get_my_email",
      "notify_user"
     ],
-    "deps_count": 92
+    "deps_count": 93
    },
    {
     "path": "/metas/*",
@@ -23086,7 +23086,7 @@
      "get_okr_metrics",
      "get_okr_periods"
     ],
-    "deps_count": 97
+    "deps_count": 98
    },
    {
     "path": "/meu-perfil",
@@ -23178,7 +23178,7 @@
      "get_one_on_one_metrics",
      "notify_user"
     ],
-    "deps_count": 110
+    "deps_count": 111
    },
    {
     "path": "/pdi, /pdi/*",
@@ -25485,7 +25485,7 @@
   {
    "module": "src/components",
    "files": 298,
-   "lines": 36445,
+   "lines": 36432,
    "tables": [
     "absences",
     "avatars",
@@ -26201,8 +26201,8 @@
   },
   {
    "module": "src/test",
-   "files": 85,
-   "lines": 10474,
+   "files": 86,
+   "lines": 10552,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26217,11 +26217,11 @@
    ],
    "docs": [
     "a11y-aria-roles.test.tsx: Regressão de ARIA: a suíte de a11y (src/test/a11y/pages.test.tsx) pegava dois erros estruturais que quebravam o CI: - ListSkeleton usava aria-label num <div> sem role permitido (aria-prohibited-attr); - AgendaWeekGrid usava role=\"grid\" sem role=\"row\" (aria-required-children/parent). Guardamos a estr …",
+    "chart-ui-kit-wiring.test.tsx: Regressão: o kit `@/components/ui/chart` (ChartContainer/ChartTooltip/ChartLegend) precisa ficar ligado ao Recharts nos gráficos que o usam. Sem o ChartContainer, o `config` não gera as CSS vars `--color-*` e as séries renderizam sem cor.",
     "clima-comments-no-pii.test.tsx: E2E (component-level): a aba Comentários do /clima exibe APENAS o texto livre do respondente — nunca user_id, nome ou email. Regressão aqui = vazamento de PII com impacto LGPD direto.",
     "clima-pulse-tab.test.tsx: Regressão: a aba \"Pesquisa contínua\" (/clima) precisa mostrar a série de pulso com sua linha do tempo, exibir o estado vazio quando não há série e disparar `generatePulseOccurrence` no botão de nova rodada.",
     "dashboard-cmdk-same-tab-reorder-sync.test.tsx: Regressão: ao reordenar um favorito no Dashboard (PinnedShortcuts), a lista renderizada pelo Cmd+K (PinnedSection) deve refletir a nova ordem IMEDIATAMENTE na mesma aba — sem reload, sem storage event, sem polling. Isso valida o contrato do singleton em `usePinnedSearches`: ambos os consumidores ass …",
-    "dashboard-feature-flag-v2.test.tsx: Regression: `new-dashboard-v2` (feature flag) must reorder the Dashboard without regressing the default layout. The hook `useFeatureFlag` was shipped without any consumer — this covers the wiring added in `src/pages/Dashboard.tsx`: - flag off → \"Headcount por Departamento\" aparece antes de \"Sentimen …",
-    "dashboard-pinned-fallback-reorder.test.tsx: Regressão: fallback de DnD no Dashboard PinnedShortcuts. Cobre: - Banner aparece quando fallback está ativo (manual). - 3 falhas consecutivas de drag ativam fallback automaticamente. - Menu MoreVertical sempre disponível e exibe ações de reordenação. - Clique em \"Mover para cima\" no menu altera a or …"
+    "dashboard-feature-flag-v2.test.tsx: Regression: `new-dashboard-v2` (feature flag) must reorder the Dashboard without regressing the default layout. The hook `useFeatureFlag` was shipped without any consumer — this covers the wiring added in `src/pages/Dashboard.tsx`: - flag off → \"Headcount por Departamento\" aparece antes de \"Sentimen …"
    ],
    "deps": [
     "@tanstack/react-query",
@@ -26254,6 +26254,7 @@
     "src/test/regressions/announce-success-delay-param.test.tsx",
     "src/test/regressions/architecture-guards.test.ts",
     "src/test/regressions/audit-log-reload-and-reset.test.tsx",
+    "src/test/regressions/chart-ui-kit-wiring.test.tsx",
     "src/test/regressions/clima-comments-no-pii.test.tsx",
     "src/test/regressions/clima-no-ref-warning.test.tsx",
     "src/test/regressions/clima-pulse-tab.test.tsx",
@@ -26321,8 +26322,7 @@
     "src/test/regressions/survey-group-comparison.test.ts",
     "src/test/regressions/survey-question-types.test.ts",
     "src/test/regressions/training-announce-delay.test.tsx",
-    "src/test/regressions/training-due-date-no-shift.test.tsx",
-    "src/test/rls/feature_flags.test.ts"
+    "src/test/regressions/training-due-date-no-shift.test.tsx"
    ]
   },
   {
@@ -39432,7 +39432,7 @@
     "file": "src/components/charts/FeedbackTrendChart.tsx",
     "name": "FeedbackTrendChart",
     "params": "{ data }: Props = {}",
-    "body": "const chartData = data && data.length > 0 ? data : FALLBACK; return ( <ResponsiveContainer width=\"100%\" height={300} debounce={100}> <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}> <defs> <linearGradient id=\"colorPraise\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"> <stop offset=\"5%\" stopColor=\"hsl(142 70% 45%)\" stopOpacity={0.3} /> <stop offset=\"95%\" stopColor=\"hsl(142 70% 45%)\" stopOpacity={0} /> </linearGradient> <linearGradient id=\"colorConstructive\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\" …"
+    "body": "const chartData = data && data.length > 0 ? data : FALLBACK; return ( <ChartContainer config={chartConfig} className=\"aspect-auto h-[300px] w-full\"> <ResponsiveContainer width=\"100%\" height=\"100%\" debounce={100}> <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}> <defs> <linearGradient id=\"colorPraise\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"> <stop offset=\"5%\" stopColor=\"var(--color-praise)\" stopOpacity={0.3} /> <stop offset=\"95%\" stopColor=\"var(--color-praise)\" stopOpacity={0} …"
    },
    {
     "file": "src/components/clima/FactorsHeatmap.tsx",
@@ -41787,6 +41787,22 @@
    {
     "file": "src/test/regressions/audit-log-reload-and-reset.test.tsx",
     "name": "clicking Recarregar refetches with the same params"
+   },
+   {
+    "file": "src/test/regressions/chart-ui-kit-wiring.test.tsx",
+    "name": "kit de gráficos religado"
+   },
+   {
+    "file": "src/test/regressions/chart-ui-kit-wiring.test.tsx",
+    "name": "ChartContainer injeta as CSS vars de cor do config"
+   },
+   {
+    "file": "src/test/regressions/chart-ui-kit-wiring.test.tsx",
+    "name": "FeedbackTrendChart usa o kit e mantém os rótulos das séries"
+   },
+   {
+    "file": "src/test/regressions/chart-ui-kit-wiring.test.tsx",
+    "name": "OKRProgressChart usa o kit e mantém os rótulos das séries"
    },
    {
     "file": "src/test/regressions/clima-comments-no-pii.test.tsx",
@@ -60185,7 +60201,7 @@
   },
   "src/components/charts/FeedbackTrendChart.tsx": {
    "path": "src/components/charts/FeedbackTrendChart.tsx",
-   "lines": 70,
+   "lines": 73,
    "exports": [
     "interface FeedbackTrendDatum",
     "function FeedbackTrendChart"
@@ -60194,13 +60210,13 @@
     {
      "name": "FeedbackTrendChart",
      "params": "{ data }: Props = {}",
-     "body": "const chartData = data && data.length > 0 ? data : FALLBACK; return ( <ResponsiveContainer width=\"100%\" height={300} debounce={100}> <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}> <defs> <linearGradient id=\"colorPraise\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"> <stop offset=\"5%\" stopColor=\"hsl(142 70% 45%)\" stopOpacity={0.3} /> <stop offset=\"95%\" stopColor=\"hsl(142 70% 45%)\" stopOpacity={0} /> </linearGradient> <linearGradient id=\"colorConstructive\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\" …"
+     "body": "const chartData = data && data.length > 0 ? data : FALLBACK; return ( <ChartContainer config={chartConfig} className=\"aspect-auto h-[300px] w-full\"> <ResponsiveContainer width=\"100%\" height=\"100%\" debounce={100}> <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}> <defs> <linearGradient id=\"colorPraise\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"> <stop offset=\"5%\" stopColor=\"var(--color-praise)\" stopOpacity={0.3} /> <stop offset=\"95%\" stopColor=\"var(--color-praise)\" stopOpacity={0} …"
     }
    ]
   },
   "src/components/charts/OKRProgressChart.tsx": {
    "path": "src/components/charts/OKRProgressChart.tsx",
-   "lines": 88,
+   "lines": 72,
    "exports": [
     "interface OKRBucket",
     "function OKRProgressChart"
@@ -71897,6 +71913,18 @@
     "clicking Recarregar refetches with the same params"
    ]
   },
+  "src/test/regressions/chart-ui-kit-wiring.test.tsx": {
+   "path": "src/test/regressions/chart-ui-kit-wiring.test.tsx",
+   "lines": 78,
+   "is_test": true,
+   "doc": "Regressão: o kit `@/components/ui/chart` (ChartContainer/ChartTooltip/ChartLegend) precisa ficar ligado ao Recharts nos gráficos que o usam. Sem o ChartContainer, o `config` não gera as CSS vars `--color-*` e as séries renderizam sem cor.",
+   "tests": [
+    "kit de gráficos religado",
+    "ChartContainer injeta as CSS vars de cor do config",
+    "FeedbackTrendChart usa o kit e mantém os rótulos das séries",
+    "OKRProgressChart usa o kit e mantém os rótulos das séries"
+   ]
+  },
   "src/test/regressions/clima-comments-no-pii.test.tsx": {
    "path": "src/test/regressions/clima-comments-no-pii.test.tsx",
    "lines": 149,
@@ -75241,10 +75269,21 @@
   }
  },
  "git": {
-  "sha": "85fe4bff6185c1b74fe5a802ae10fd72e8b89835",
+  "sha": "453413f188f7672cfdda9a439417026651cf544f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "453413f",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)",
+    "files": [
+     "src/components/charts/FeedbackTrendChart.tsx",
+     "src/components/charts/OKRProgressChart.tsx",
+     "src/test/regressions/chart-ui-kit-wiring.test.tsx"
+    ]
+   },
    {
     "sha": "85fe4bf",
     "date": "2026-12-30",
@@ -75689,15 +75728,6 @@
      "supabase/functions/notify-sensitive-action-bursts/index.ts",
      "supabase/functions/public-api/index.ts"
     ]
-   },
-   {
-    "sha": "8351a54",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(ponto): usar a meta diária de time_configurations no heatmap da equipe (#46)",
-    "files": [
-     "src/components/ponto/TeamAttendanceHeatmap.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -75730,6 +75760,10 @@
     3
    ],
    [
+    "src/components/charts/OKRProgressChart.tsx",
+    2
+   ],
+   [
     ".gitignore",
     2
    ],
@@ -75747,10 +75781,6 @@
    ],
    [
     "src/components/clima/FactorsHeatmap.tsx",
-    2
-   ],
-   [
-    "src/components/ponto/TeamAttendanceHeatmap.tsx",
     2
    ],
    [

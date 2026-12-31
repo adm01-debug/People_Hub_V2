@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 340,
- "orfaos": 14,
+ "orfaos": 13,
  "nomes_duplicados": {
   "SummaryGrid": [
    "src/pages/status/SummaryGrid.tsx",
@@ -702,7 +702,7 @@
     "FeedbackTrendDatum"
    ],
    "export_default": null,
-   "linhas": 70,
+   "linhas": 73,
    "dominio": "components/charts",
    "hooks_locais": [],
    "tabelas": [],
@@ -717,7 +717,7 @@
     "OKRProgressChart"
    ],
    "export_default": null,
-   "linhas": 88,
+   "linhas": 72,
    "dominio": "components/charts",
    "hooks_locais": [],
    "tabelas": [],
@@ -3270,8 +3270,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 2,
+   "orfao": false
   },
   {
    "arquivo": "src/components/ui/checkbox.tsx",

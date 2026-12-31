@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `85fe4bff61` · branch `main` · 2026-12-31 00:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `453413f188` · branch `main` · 2026-12-31 00:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1291,7 +1291,7 @@ _nenhum item encontrado_
   ```
 - **FeedbackTrendChart({ data }: Props = {})** — `src/components/charts/FeedbackTrendChart.tsx`
   ```
-  const chartData = data && data.length > 0 ? data : FALLBACK; return ( <ResponsiveContainer width="100%" height={300} debounce={100}> <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}> <defs> <linearGradient id="colorPraise" x1="0" y1="0" x2="0" y2="1"> <stop offset="5%" stopColor="hsl(142 70% 45%)" stopOpacity={0.3} /> <stop offset="95%" stopColor="hsl(142 70% 45%)" stopOpacity={0} /> </linearGradient> <linearGradient id="colorConstructive" x1="0" y1="0" x2="0" y2=" …
+  const chartData = data && data.length > 0 ? data : FALLBACK; return ( <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full"> <ResponsiveContainer width="100%" height="100%" debounce={100}> <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}> <defs> <linearGradient id="colorPraise" x1="0" y1="0" x2="0" y2="1"> <stop offset="5%" stopColor="var(--color-praise)" stopOpacity={0.3} /> <stop offset="95%" stopColor="var(--color-praise)" stopOpacity={0} …
   ```
 - **scoreClass(score: number | null)** — `src/components/clima/FactorsHeatmap.tsx`
   ```
@@ -1956,7 +1956,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (833 testes em 128 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (837 testes em 129 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2043,6 +2043,7 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useCleanupRunLog.test.ts` | 4 | useCleanupRunLog · não chama RPC quando usuário não é admin · mapeia campos out_* do RPC para o formato do hook · propaga erro do RPC |
 | `src/lib/__tests__/dates-roundtrip-day22.test.ts` | 4 | roundtrip dia 22 — TZ=${tz} · ${input} → ${expected} · formatLocalDateBR começa SEMPRE com  · CONTRA-EXEMPLO:  |
 | `src/pages/__tests__/AdminIntegracoes.test.tsx` | 4 | AdminIntegracoes · renderiza abas Tokens, Webhooks e Relatórios · alterna para aba Webhooks e mostra botão de novo webhook · alterna para aba Relatórios e mostra botão de novo relatório |
+| `src/test/regressions/chart-ui-kit-wiring.test.tsx` | 4 | kit de gráficos religado · ChartContainer injeta as CSS vars de cor do config · FeedbackTrendChart usa o kit e mantém os rótulos das séries · OKRProgressChart usa o kit e mantém os rótulos das séries |
 | `src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — limpar tudo via  · dois cliques em  · o estado interno do singleton é zerado e persiste como vazio em localStorage · clicar em  |
 | `src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — sincronização imediata da ordem na mesma aba · clicar em  · dois cliques de  · reorder programático via API do hook propaga para Dashboard e Cmd+K simultaneamente |
 | `src/test/regressions/dashboard-radar-axes.test.tsx` | 4 | Dashboard radar axes regression · renders without axis-identity invariant when competencies have data · renders without axis-identity invariant when competencies are empty (Dashboard guards radar with empty state) · renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay) |

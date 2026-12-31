@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (85)",
+   "co-localizado (*.test) (86)",
    "co-localizado (__tests__) (43)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)",
    "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)",
    "chore: remover cache local da ferramenta do versionamento (#76)",
    "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)",
-   "feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)",
-   "fix(infra): cron das notificacoes apontava para o projeto Supabase errado (#70)"
+   "feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)"
   ]
  },
  "pr_template": null,

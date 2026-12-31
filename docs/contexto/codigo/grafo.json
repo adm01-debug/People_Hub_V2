@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 563,
- "arestas": 2340,
+ "arestas": 2342,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -175,7 +175,6 @@
   "src/components/ui/aspect-ratio.tsx",
   "src/components/ui/breadcrumb.tsx",
   "src/components/ui/carousel.tsx",
-  "src/components/ui/chart.tsx",
   "src/components/ui/context-menu.tsx",
   "src/components/ui/drawer.tsx",
   "src/components/ui/hover-card.tsx",

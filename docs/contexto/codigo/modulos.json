@@ -337,7 +337,7 @@
    "modulo": "components/charts",
    "arquivos": 12,
    "testes": 0,
-   "linhas": 907,
+   "linhas": 894,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4267,7 +4267,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 85,
+   "testes": 86,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
