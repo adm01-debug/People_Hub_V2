@@ -26,18 +26,6 @@ function formatDateBR(yyyyMmDd: string): string {
   return `${d}/${m}/${y}`;
 }
 
-function isoDayOffset(offsetDays: number): string {
-  const today = new Date();
-  const target = new Date(
-    Date.UTC(
-      today.getUTCFullYear(),
-      today.getUTCMonth(),
-      today.getUTCDate() + offsetDays,
-    ),
-  );
-  return target.toISOString().slice(0, 10);
-}
-
 type Marker = "D-7" | "D-3" | "D-1" | "D+0" | "D+7" | string;
 
 const MARKER_BY_OFFSET: Record<number, Marker> = {

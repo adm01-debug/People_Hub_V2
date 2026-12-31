@@ -318,7 +318,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | BE-024 | aberto | **E117** | - |
 | BE-029 | parcial | **E117** | - |
 | BE-035 | não verificável | **E001** | - |
-| BE-036 | aberto | **E120** | - |
+| BE-036 | resolvido (E120) | **E120** | eslint.config.js bloco Deno + baseline regenerado (30 → 30, sha novo; `isoDayOffset` morto removido) |
 | BE-037 | aberto | **E177** | - |
 | BE-038 | aberto | **E178** | - |
 | BE-039 | aberto | **E178** | - |

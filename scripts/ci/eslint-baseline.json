@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "command": "eslint . --format json",
   "eslintVersion": "9.32.0",
-  "eslintConfigSha256": "96239f49988d17a6bcf916307e0bc230181b461b489f3210a5147a6218cb0c86",
+  "eslintConfigSha256": "27109f45acd81cb5c29b194f16e77d9f8733d5a9611489930fae7b2ee822ad8d",
   "files": [
     {
       "path": "scripts/protected-routes-report.mjs",

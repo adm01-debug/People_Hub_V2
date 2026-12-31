@@ -118,7 +118,7 @@ E116,Fazer a suíte de regressão reprovar o workflow quando um teste quebra,Ond
 E117,Tirar o branch inexistente do gatilho e impedir pipelines concorrentes,Onda 5,EA-025 BE-024 EA-026 BE-029,ci,R3,P,E116,E120 E121 E123,,sim,pendente,,,,
 E118,Rodar no CI os testes das funções de servidor,Onda 5,EA-027 BE-006 TS-031 AG-019,ci,R3,M,E117,E120 E121 E122,D44,sim,pendente,,,,
 E119,Ligar no CI o guard de integridade das instruções de agente,Onda 5,AG-020,ci,R3,P,E117,E120 E121 E122,,sim,pendente,,,,
-E120,Fazer o lint tratar o código das funções de servidor como Deno,Onda 5,BE-036,ci,R1,P,,E118 E119 E121,,nao,pendente,,,,
+E120,Fazer o lint tratar o código das funções de servidor como Deno,Onda 5,BE-036,ci,R1,P,,E118 E119 E121,,nao,concluido,copilot,164,nao,2026-12-31
 E121,Corrigir o cálculo de cobertura que conta arquivos de teste,Onda 5,TS-037,testes,R1,P,,E119 E120 E123,,nao,pendente,,,,
 E122,"Medir a cobertura real e travar o piso, ou declarar a meta como intenção",Onda 5,EA-041 BE-045 AG-038,ci,R3,P,E121,E118 E119 E120,D12,sim,pendente,,,,
 E123,Mover as bibliotecas de teste para dependências de desenvolvimento e medir as vulnerabilidades de produção,Onda 5,EA-051 EA-090 LC-004 AG-039,codigo-front,R1,P,E095,E120 E121 E126,,nao,pendente,,,,
