@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 550,
- "arestas": 2330,
+ "arestas": 2332,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 164
+   "importado_por": 165
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -74,7 +74,7 @@
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 29
+   "importado_por": 30
   },
   {
    "arquivo": "src/components/a11y/LiveAnnouncer.tsx",

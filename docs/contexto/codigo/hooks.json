@@ -746,7 +746,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 102,
+   "linhas": 148,
    "dominio": "hooks",
    "tabelas": [
     "profiles",
@@ -757,6 +757,7 @@
    ],
    "edges": [],
    "hooks_internos": [
+    "useCallback",
     "useContext",
     "useEffect",
     "useState"

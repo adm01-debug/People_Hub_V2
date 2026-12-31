@@ -244,7 +244,7 @@
    "modulo": "components/auth",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 45,
+   "linhas": 76,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -268,7 +268,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "alert"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -1975,7 +1977,7 @@
    "modulo": "hooks",
    "arquivos": 80,
    "testes": 0,
-   "linhas": 12304,
+   "linhas": 12350,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

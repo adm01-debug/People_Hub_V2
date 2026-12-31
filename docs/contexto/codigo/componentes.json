@@ -599,7 +599,7 @@
     "ProtectedRoute"
    ],
    "export_default": null,
-   "linhas": 45,
+   "linhas": 76,
    "dominio": "components/auth",
    "hooks_locais": [
     "useAuth"
@@ -3166,7 +3166,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 164,
+   "usado_por": 165,
    "orfao": false
   },
   {
@@ -3723,7 +3723,7 @@
     "Profile"
    ],
    "export_default": null,
-   "linhas": 102,
+   "linhas": 148,
    "dominio": "hooks",
    "hooks_locais": [
     "useAuth"

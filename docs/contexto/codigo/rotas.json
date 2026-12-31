@@ -660,6 +660,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useCancelLeaveRequest",
     "useContext",
     "useDecideApproval",
@@ -700,7 +701,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14
+   "arquivos_puxados": 15
   },
   {
    "protegida": true,
@@ -716,6 +717,7 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
+    "useCallback",
     "useContext",
     "useEffect",
     "useLocation",
@@ -738,7 +740,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 12
+   "arquivos_puxados": 13
   },
   {
    "protegida": true,

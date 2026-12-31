@@ -260,11 +260,11 @@
   {
    "arquivo": "src/hooks/__tests__/useAuth.test.tsx",
    "tipo": "unit",
-   "linhas": 32,
+   "linhas": 114,
    "testa": [
     "src/hooks/useAuth.tsx"
    ],
-   "casos": 1
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/__tests__/useCleanupRunLog.test.ts",

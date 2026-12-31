@@ -498,11 +498,11 @@
   "papeis_no_codigo": [
    {
     "papel": "admin",
-    "ocorrencias": 43
+    "ocorrencias": 44
    },
    {
     "papel": "alert",
-    "ocorrencias": 23
+    "ocorrencias": 24
    },
    {
     "papel": "status",
@@ -510,7 +510,7 @@
    },
    {
     "papel": "gestor",
-    "ocorrencias": 11
+    "ocorrencias": 12
    },
    {
     "papel": "group",
@@ -533,12 +533,12 @@
     "ocorrencias": 4
    },
    {
-    "papel": "system",
+    "papel": "colaborador",
     "ocorrencias": 3
    },
    {
-    "papel": "colaborador",
-    "ocorrencias": 2
+    "papel": "system",
+    "ocorrencias": 3
    },
    {
     "papel": "columnheader",

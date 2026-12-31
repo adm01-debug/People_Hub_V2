@@ -385,6 +385,7 @@
    "src/hooks/useViewPreferences.ts"
   ],
   "src/components/auth/ProtectedRoute.tsx": [
+   "src/components/ui/button.tsx",
    "src/components/ui/skeleton.tsx",
    "src/hooks/useAuth.tsx"
   ],
@@ -1978,7 +1979,8 @@
    "src/components/a11y/live-announcer-context.ts"
   ],
   "src/hooks/useAuth.tsx": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/useCalibration.ts": [
    "src/hooks/useAuth.tsx",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b06f778b074e776f4edf08af72921caa198054b9",
+  "commit": "8ce99a621cee2741d68338c41f5ac220d1290a15",
   "branch": "main",
-  "data_commit": "2026-12-31T03:46:04-03:00",
+  "data_commit": "2026-12-31T04:04:37-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "8ce99a6",
+    "data": "2026-12-31",
+    "assunto": "fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)"
+   },
    {
     "sha": "b06f778",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "2577e5b",
     "data": "2026-12-30",
     "assunto": "feat(ia): edge function engagement-insights (resumo, risco e liderança) (#62)"
-   },
-   {
-    "sha": "0258ab1",
-    "data": "2026-12-30",
-    "assunto": "feat(ia): base de dados da camada de insights (ai_insights, risco e liderança) (#58)"
    }
   ],
-  "arquivos_mudados_7d": 267,
+  "arquivos_mudados_7d": 270,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 38
+    "commits": 39
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 994,
   "arquivos_codigo": 701,
-  "linhas_codigo": 102763,
+  "linhas_codigo": 102922,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 285,
-   "linhas": 34805
+   "linhas": 34836
   },
   "src/hooks": {
    "arquivos": 105,
-   "linhas": 15471
+   "linhas": 15599
   },
   "src/integrations": {
    "arquivos": 3,

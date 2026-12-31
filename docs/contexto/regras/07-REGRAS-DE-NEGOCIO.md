@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b06f778b07` · branch `main` · 2026-12-31 06:48 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ce99a621c` · branch `main` · 2026-12-31 07:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1709,6 +1709,7 @@ _nenhum item encontrado_
 | Falha ao copiar | `src/components/audit/JobDetailsSheet.tsx` |
 | ; import { Skeleton } from  | `src/components/audit/SecurityAlertSettingsCard.tsx` |
 |                className= | `src/components/audit/SurveyDateDiagnosticsView.tsx` |
+|  className= | `src/components/auth/ProtectedRoute.tsx` |
 | Acesso negado | `src/components/auth/ProtectedRoute.tsx` |
 | Informe o título do plano | `src/components/clima/ActionPlanFormDialog.tsx` |
 |  className= | `src/components/clima/ActionPlansTab.tsx` |
@@ -1954,7 +1955,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (850 testes em 130 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (854 testes em 130 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2009,6 +2010,7 @@ _nenhum item encontrado_
 | `src/test/regressions/survey-group-comparison.test.ts` | 7 | comparacao de grupos de pesquisa · expoe as quatro dimensoes suportadas pela RPC · tem rotulo em portugues para cada dimensao · nao repete dimensao e cobre exatamente as chaves dos rotulos … |
 | `src/components/layout/__tests__/KeyboardShortcutsDialog.test.tsx` | 6 | KeyboardShortcutsProvider —  · opens the dialog when  · does NOT open the dialog when typing  · does NOT open the dialog when typing  … |
 | `src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts` | 6 | pinnedReorderAnnounce · announceReorderResult sem oldIndex anuncia apenas posição final · announceReorderResult com oldIndex inclui origem · announceReorderResult ignora oldIndex igual ao newIndex … |
+| `src/hooks/__tests__/useAuth.test.tsx` | 6 | useAuth · should initialize with loading state · carrega papeis e perfil com sucesso · erro ao ler papeis marca loadError e nao grava papeis vazios … |
 | `src/test/a11y/live-announcer.test.tsx` | 6 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
 | `src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx` | 6 | Dashboard PinnedShortcuts — fallback de DnD · ativar fallback manual exibe banner no Dashboard · 3 falhas consecutivas de drag ativam fallback automaticamente · menu MoreVertical é renderizado em cada card e abre opções de reordenação … |
 | `src/test/regressions/hardening-lote3-contracts.test.ts` | 6 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · notify-sensitive-action-bursts nao promove JWT comum a service_role … |
@@ -2072,7 +2074,6 @@ _nenhum item encontrado_
 | `src/test/regressions/pdi-mutations-error-announce.test.tsx` | 3 | PDI mutations error announces — regression · announces  · announces  |
 | `src/test/regressions/radar-axes.test.tsx` | 3 | Radar axes regression · renders PerformanceRadarChart without axis-identity invariant · renders Avaliacao page without axis-identity invariant |
 | `src/test/regressions/training-due-date-no-shift.test.tsx` | 3 | TrainingCard due_date — TZ=${tz} · exibe ${c.expected} para due_date=${c.dueDate} sem shift · nunca exibe o dia anterior (shift -1) nem o próximo (shift +1) |
-| `src/hooks/__tests__/useAuth.test.tsx` | 2 | useAuth · should initialize with loading state |
 | `src/pages/__tests__/Organizacao.test.tsx` | 2 | Organizacao · renderiza abas de estrutura organizacional |
 | `src/test/a11y/pages.test.tsx` | 2 | a11y: %s · não tem violações WCAG 2 A/AA |
 | `src/test/regressions/announce-success-delay-param.test.tsx` | 2 | announceSuccess — delay tests · usa 120ms por padrão (vazio em ~80ms, presente após delay) |
@@ -2188,6 +2189,8 @@ _nenhum item encontrado_
 | * Estado + persistência: `./rate-limit-hits/useRateLimitFilters`. | `src/components/audit/RateLimitHitsTab.tsx` |
 | UI modular: `./rate-limit-hits/*`. | `src/components/audit/RateLimitHitsTab.tsx` |
 | * Estado + persistência dos filtros de "hits de rate limit". | `src/components/audit/rate-limit-hits/useRateLimitFilters.ts` |
+| Enquanto os papeis do usuario atual nao chegaram, nao da para decidir permissao. | `src/components/auth/ProtectedRoute.tsx` |
+| Falha de leitura nao e ausencia de permissao: avisar e oferecer nova tentativa. | `src/components/auth/ProtectedRoute.tsx` |
 | "Invariant failed: Specifying a(n) angleAxisId requires a corresponding | `src/components/charts/recharts-fixes.tsx` |
 | Click puro (sem drag) não navega — apenas evita propagar para o Link. | `src/components/dashboard/PinnedShortcuts.tsx` |
 | anonimato e limite de pares. Mantido separado do `CycleForm` para preservar | `src/components/evaluation/CycleConfigFields.tsx` |
@@ -2210,6 +2213,7 @@ _nenhum item encontrado_
 | \|            \|               \| validation error. Errors | `src/hooks/useAnnounce.ts` |
 | client-side validation that blocks the user's intent. | `src/hooks/useAnnounce.ts` |
 | including the required regression tests (success + error + delay). | `src/hooks/useAnnounce.ts` |
+| * Falha ao ler perfil ou papeis: nao confundir com "sem permissao". */ | `src/hooks/useAuth.tsx` |
 | * Mesma regra de "PlanoCarreira": requisito marcado como `done` conta como concluído. */ | `src/hooks/useCareerProgress.ts` |
 | e da amostragem rotativa — o cliente apenas dispara e reporta. | `src/hooks/useClimate.ts` |
 | O RPC aplica k-anonimato (mínimo 3 respondentes) — células suprimidas | `src/hooks/useClimate.ts` |
