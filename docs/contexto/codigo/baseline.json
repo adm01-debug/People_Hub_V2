@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d9a1d00526a537ca5773e8bae757c33396d7482a",
+  "commit": "3314c61695a272aec7d4693a4d51260ebc355ca4",
   "branch": "main",
-  "data_commit": "2026-12-30T23:31:12-03:00",
+  "data_commit": "2026-12-31T00:50:27-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "3314c61",
+    "data": "2026-12-31",
+    "assunto": "chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)"
+   },
    {
     "sha": "d9a1d00",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "c835c6d",
     "data": "2026-12-30",
     "assunto": "feat(clima): aba Planos de Ação com deep-link dos fatores críticos (#56)"
-   },
-   {
-    "sha": "5e479bb",
-    "data": "2026-12-30",
-    "assunto": "feat(clima): aba de comparacao de grupos com export CSV (#53)"
    }
   ],
-  "arquivos_mudados_7d": 229,
+  "arquivos_mudados_7d": 231,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 35
+    "commits": 36
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 962,
+  "arquivos_total": 960,
   "arquivos_codigo": 701,
   "linhas_codigo": 102702,
   "rotas": 35,

@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "d9a1d00526a537ca5773e8bae757c33396d7482a",
+  "sha": "3314c61695a272aec7d4693a4d51260ebc355ca4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 02:35 UTC",
-  "files_total": 967,
+  "generated_at": "2026-12-31 03:52 UTC",
+  "files_total": 966,
   "code_files": 876,
   "code_lines": 115308
  },
@@ -75276,10 +75276,20 @@
   }
  },
  "git": {
-  "sha": "d9a1d00526a537ca5773e8bae757c33396d7482a",
+  "sha": "3314c61695a272aec7d4693a4d51260ebc355ca4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "3314c61",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)",
+    "files": [
+     "public/placeholder.svg",
+     "tsconfig.strict.json"
+    ]
+   },
    {
     "sha": "d9a1d00",
     "date": "2026-12-30",
@@ -75731,17 +75741,6 @@
      "src/lib/survey-config.ts",
      "src/test/regressions/survey-question-types.test.ts",
      "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql"
-    ]
-   },
-   {
-    "sha": "03acb11",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(ci): alinhar gates de regressao com a regra canonica e Node 20+ (#44)",
-    "files": [
-     ".github/workflows/regressions.yml",
-     "scripts/stderr-warnings-report.mjs",
-     "src/test/regressions/dates-timezone-shift.test.ts"
     ]
    }
   ],

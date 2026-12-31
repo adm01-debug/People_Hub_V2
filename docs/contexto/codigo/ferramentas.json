@@ -7,7 +7,7 @@
    "SQL (174)",
    "Markdown (45)",
    "JavaScript (23)",
-   "JSON (16)",
+   "JSON (15)",
    "YAML (8)",
    "Python (5)",
    "Shell (4)"
@@ -95,7 +95,6 @@
   "tsconfig.app.json",
   "tsconfig.json",
   "tsconfig.node.json",
-  "tsconfig.strict.json",
   "vite.config.ts",
   "vitest.config.ts"
  ],

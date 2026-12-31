@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d9a1d00526a537ca5773e8bae757c33396d7482a` (2026-12-30T23:31:12-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3314c61695a272aec7d4693a4d51260ebc355ca4` (2026-12-31T00:50:27-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (674), SQL (174), Markdown (45), JavaScript (23), JSON (16), YAML (8), Python (5), Shell (4)
+- linguagens: TypeScript (674), SQL (174), Markdown (45), JavaScript (23), JSON (15), YAML (8), Python (5), Shell (4)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 962 |
+| arquivos_total | 960 |
 | arquivos_codigo | 701 |
 | linhas_codigo | 102702 |
 | rotas | 35 |
@@ -198,8 +198,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 5628 nós · 15469 arestas · 429 comunidades · grafo do commit `d9a1d005`
-- comunidades maiores: react (194), lucide-react (181), snapshot.py (108), cn (99), GlobalSearch.tsx (89), vitest (88), useAnnounce (85), ReportRunner.tsx (84), gerar.mjs (81), @tanstack/react-query (74), usePinnedSearches.ts (68), dependencies (66)
+- 5619 nós · 15461 arestas · 436 comunidades · grafo do commit `3314c616`
+- comunidades maiores: lucide-react (107), react (104), AiInsightsCard.tsx (93), vitest (82), button.tsx (81), gerar.mjs (81), input.tsx (79), react-router-dom (76), generate.py (73), usePinnedSearches.ts (70), skeleton.tsx (67), dependencies (66)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), asArray() (src/lib/rpc.ts), formatLocalDateBR() (src/lib/dates.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -258,6 +258,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `3314c61` chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)
 - 2026-12-30 `d9a1d00` chore(ui): remove 14 componentes sem nenhum consumidor (#84)
 - 2026-12-30 `df2665d` feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)
 - 2026-12-30 `8ec199b` fix(sec): exigir autorizacao na edge function send-email (#80)
@@ -272,7 +273,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `9d7e9d3` feat(ui): escala tipografica semantica do dashboard de clima (#71)
 - 2026-12-30 `c0f1b0c` fix(seo): restaurar noindex, CSP dura, og-cover próprio e bloqueio de crawlers (#69)
 - 2026-12-30 `17059af` docs(agentes): alinhar os 6 guias com o estado real do repo (#68)
-- 2026-12-30 `09ee252` fix(ai_insights): indice unico com NULLS NOT DISTINCT para o cache deduplicar (#64)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
