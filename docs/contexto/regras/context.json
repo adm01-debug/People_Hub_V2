@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "c47b0a5caecc7fdaf943e832247d35a18c15bb1f",
+  "sha": "b813d430f5d343e0946a099eca91f28f3d33e920",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 09:41 UTC",
-  "files_total": 1017,
+  "generated_at": "2026-12-31 09:56 UTC",
+  "files_total": 1036,
   "code_files": 893,
   "code_lines": 117706
  },
@@ -76692,10 +76692,42 @@
   }
  },
  "git": {
-  "sha": "c47b0a5caecc7fdaf943e832247d35a18c15bb1f",
+  "sha": "b813d430f5d343e0946a099eca91f28f3d33e920",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "b813d43",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(docs): resgatar os 24 documentos de contexto gerados (#103)",
+    "files": [
+     "docs/contexto/00-INDEX.md",
+     "docs/contexto/codigo/GRAPH_REPORT.md",
+     "docs/contexto/codigo/INDEX.md",
+     "docs/contexto/codigo/banco.json",
+     "docs/contexto/codigo/baseline.json",
+     "docs/contexto/codigo/componentes.json",
+     "docs/contexto/codigo/convencoes.json",
+     "docs/contexto/codigo/edge-functions.json",
+     "docs/contexto/codigo/ferramentas.json",
+     "docs/contexto/codigo/grafo-arestas.json",
+     "docs/contexto/codigo/grafo-graphify.json",
+     "docs/contexto/codigo/grafo.json",
+     "docs/contexto/codigo/hooks.json",
+     "docs/contexto/codigo/logica.json",
+     "docs/contexto/codigo/manifest.json",
+     "docs/contexto/codigo/modulos.json",
+     "docs/contexto/codigo/rotas.json",
+     "docs/contexto/codigo/scripts.json",
+     "docs/contexto/codigo/testes.json",
+     "docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md",
+     "docs/contexto/regras/10-ACESSO-E-SEGURANCA.md",
+     "docs/contexto/regras/11-GLOSSARIO-E-LACUNAS.md",
+     "docs/contexto/regras/context.json",
+     "docs/contexto/regras/manifest.json"
+    ]
+   },
    {
     "sha": "c47b0a5",
     "date": "2026-12-31",
@@ -77061,88 +77093,9 @@
     "files": [
      "supabase/migrations/20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql"
     ]
-   },
-   {
-    "sha": "9f9a444",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(ui): eliminar tamanhos de fonte abaixo de 12px (#73)",
-    "files": [
-     "src/components/agenda/AgendaItem.tsx",
-     "src/components/audit/AnalyzeHotTablesCard.tsx",
-     "src/components/audit/JobDetailsSheet.tsx",
-     "src/components/audit/JobHistoryView.tsx",
-     "src/components/audit/SecurityAuditActorDialog.tsx",
-     "src/components/audit/audit-log/PersonCells.tsx",
-     "src/components/calibration/CalibrationItemsTable.tsx",
-     "src/components/clima/ClimaMetricCard.tsx",
-     "src/components/clima/FactorsHeatmap.tsx",
-     "src/components/clima/KeywordCloud.tsx",
-     "src/components/clima/PillarsTab.tsx",
-     "src/components/clima/SentimentBadge.tsx",
-     "src/components/configuracoes/AccessibilityTab.tsx",
-     "src/components/dashboard/ActivityList.tsx",
-     "src/components/dashboard/EvolutionCard.tsx",
-     "src/components/dashboard/PinnedShortcuts.tsx",
-     "src/components/evaluation/EvaluationForm.tsx",
-     "src/components/evaluation/GenerateEvaluationsDialog.tsx",
-     "src/components/layout/AppHeader.tsx",
-     "src/components/layout/AppSidebar.tsx",
-     "src/components/layout/GlobalSearch.tsx",
-     "src/components/layout/MobileNav.tsx",
-     "src/components/layout/RealtimeStatusDot.tsx",
-     "src/components/layout/global-search/ClearConfirmingBanner.tsx",
-     "src/components/layout/global-search/PinnedSection.tsx",
-     "src/components/layout/global-search/ResultsSection.tsx",
-     "src/components/layout/global-search/SearchFooterHint.tsx",
-     "src/components/nine-box/NineBoxGrid.tsx",
-     "src/components/notifications/NotificationsBell.tsx",
-     "src/components/objectives/ObjectiveCard.tsx",
-     "src/components/objectives/ObjectiveForm.tsx",
-     "src/components/pdi/PDIPlanCard.tsx",
-     "src/components/pdi/PDITimeline.tsx",
-     "src/components/pinned/PinnedFilters.tsx",
-     "src/components/pinned/PinnedListItem.tsx",
-     "src/components/ponto/AiInsightsCard.tsx",
-     "src/components/ponto/CltComplianceCard.tsx",
-     "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-     "src/components/ponto/CompensationAlertsUserDialog.tsx",
-     "src/components/ponto/HolidaysCard.tsx",
-     "src/components/ponto/HoursBankCard.tsx",
-     "src/components/ponto/MirrorVerifierCard.tsx",
-     "src/components/ponto/TeamAttendanceHeatmap.tsx",
-     "src/components/ponto/history/PontoHistoryChart.tsx",
-     "src/components/ponto/history/PontoHistoryFilters.tsx",
-     "src/components/ponto/history/PontoHistoryRow.tsx",
-     "src/components/ponto/history/PontoHistoryTotals.tsx",
-     "src/components/reports/DevDashboardKPIs.tsx",
-     "src/components/status/RealtimeTestChecklist.tsx",
-     "src/components/trainings/BulkEnrollDialog.tsx",
-     "src/components/trainings/TrainingForm.tsx",
-     "src/pages/Dashboard.tsx",
-     "src/pages/OneOnOne.tsx",
-     "src/pages/PeopleAnalytics.tsx",
-     "src/pages/PlanoCarreira.tsx",
-     "src/pages/avaliacao/CalibrationTab.tsx",
-     "src/pages/avaliacao/CyclesTab.tsx",
-     "src/pages/notificacoes-historico/HistoricoList.tsx",
-     "src/pages/notificacoes/components/CountBadge.tsx",
-     "src/pages/notificacoes/components/NotificacoesFiltersBar.tsx",
-     "src/pages/notificacoes/components/NotificationsList.tsx",
-     "src/pages/ponto/PunchCard.tsx",
-     "src/pages/status/ChannelsCard.tsx",
-     "src/pages/status/SummaryGrid.tsx",
-     "src/pages/treinamentos/CatalogTab.tsx",
-     "src/pages/treinamentos/TrilhasTab.tsx",
-     "tailwind.config.ts"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "src/pages/Dashboard.tsx",
-    3
-   ],
    [
     "src/components/configuracoes/OrganizationTab.tsx",
     2
@@ -77152,23 +77105,11 @@
     2
    ],
    [
-    "src/components/layout/AppSidebar.tsx",
-    2
-   ],
-   [
-    "src/components/evaluation/EvaluationForm.tsx",
-    2
-   ],
-   [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     2
    ],
    [
-    "src/components/ponto/HoursBankCard.tsx",
-    2
-   ],
-   [
-    "src/pages/ponto/PunchCard.tsx",
+    "src/pages/Dashboard.tsx",
     2
    ],
    [
@@ -77180,43 +77121,59 @@
     2
    ],
    [
-    "src/components/layout/RealtimeStatusDot.tsx",
-    2
-   ],
-   [
-    "src/components/objectives/ObjectiveForm.tsx",
-    2
-   ],
-   [
     ".impeccable/hook.cache.json",
     2
    ],
    [
-    "src/pages/AdminIntegracoes.tsx",
+    "docs/contexto/00-INDEX.md",
     1
    ],
    [
-    "supabase/functions/webhook-dispatch/index.ts",
+    "docs/contexto/codigo/GRAPH_REPORT.md",
     1
    ],
    [
-    "supabase/migrations/20270106090000_webhook_circuit.sql",
+    "docs/contexto/codigo/INDEX.md",
     1
    ],
    [
-    "supabase/functions/ponto-reminders/index.ts",
+    "docs/contexto/codigo/banco.json",
     1
    ],
    [
-    "supabase/migrations/20270106100000_ponto_reminders_cron.sql",
+    "docs/contexto/codigo/baseline.json",
     1
    ],
    [
-    "supabase/migrations/20270106110000_compensation_alerts_cron.sql",
+    "docs/contexto/codigo/componentes.json",
     1
    ],
    [
-    "supabase/migrations/20270106120000_notify_cron_failures_cron.sql",
+    "docs/contexto/codigo/convencoes.json",
+    1
+   ],
+   [
+    "docs/contexto/codigo/edge-functions.json",
+    1
+   ],
+   [
+    "docs/contexto/codigo/ferramentas.json",
+    1
+   ],
+   [
+    "docs/contexto/codigo/grafo-arestas.json",
+    1
+   ],
+   [
+    "docs/contexto/codigo/grafo-graphify.json",
+    1
+   ],
+   [
+    "docs/contexto/codigo/grafo.json",
+    1
+   ],
+   [
+    "docs/contexto/codigo/hooks.json",
     1
    ]
   ]

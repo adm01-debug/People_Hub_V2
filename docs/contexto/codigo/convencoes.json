@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(docs): resgatar os 24 documentos de contexto gerados (#103)",
    "feat(webhooks): drenar a fila de entregas com worker próprio (#81)",
    "fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)",
    "fix(ponto): agendar o cron de alertas de compensacao que nunca existiu (#83)",
-   "feat(cron): agendar notify-cron-failures a cada 5 minutos (#85)",
-   "feat(configuracoes): persistir dados da organizacao (tira placeholder \"em breve\") (#86)"
+   "feat(cron): agendar notify-cron-failures a cada 5 minutos (#85)"
   ]
  },
  "pr_template": null,

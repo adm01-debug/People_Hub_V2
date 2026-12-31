@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c47b0a5caecc7fdaf943e832247d35a18c15bb1f",
+  "commit": "b813d430f5d343e0946a099eca91f28f3d33e920",
   "branch": "main",
-  "data_commit": "2026-12-31T06:38:26-03:00",
+  "data_commit": "2026-12-31T06:53:32-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "b813d43",
+    "data": "2026-12-31",
+    "assunto": "chore(docs): resgatar os 24 documentos de contexto gerados (#103)"
+   },
    {
     "sha": "c47b0a5",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "453413f",
     "data": "2026-12-30",
     "assunto": "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)"
-   },
-   {
-    "sha": "85fe4bf",
-    "data": "2026-12-30",
-    "assunto": "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)"
    }
   ],
-  "arquivos_mudados_7d": 307,
+  "arquivos_mudados_7d": 331,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -150,6 +150,10 @@
    {
     "pasta": "src/components/ponto",
     "mudancas": 19
+   },
+   {
+    "pasta": "docs/contexto/codigo",
+    "mudancas": 18
    },
    {
     "pasta": "src/components/ui",
@@ -184,16 +188,12 @@
     "mudancas": 6
    },
    {
-    "pasta": "src/components/charts",
+    "pasta": "docs/contexto/regras",
     "mudancas": 5
    },
    {
-    "pasta": "src/components/dashboard",
-    "mudancas": 4
-   },
-   {
-    "pasta": ".github/workflows/contexto.yml",
-    "mudancas": 3
+    "pasta": "src/components/charts",
+    "mudancas": 5
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 55
+    "commits": 56
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1011,
+  "arquivos_total": 1017,
   "arquivos_codigo": 711,
   "linhas_codigo": 104504,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 159,
   "workflows": 6,
   "scripts": 15,
-  "docs_md": 78
+  "docs_md": 82
  },
  "por_pasta": {
   "eslint.config.js": {

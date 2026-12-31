@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c47b0a5caecc7fdaf943e832247d35a18c15bb1f` (2026-12-31T06:38:26-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b813d430f5d343e0946a099eca91f28f3d33e920` (2026-12-31T06:53:32-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (684), SQL (181), Markdown (78), JavaScript (23), JSON (15), YAML (8), Python (5), Shell (4)
+- linguagens: TypeScript (684), SQL (181), Markdown (82), JavaScript (23), JSON (17), YAML (8), Python (5), Shell (4)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1011 |
+| arquivos_total | 1017 |
 | arquivos_codigo | 711 |
 | linhas_codigo | 104504 |
 | rotas | 35 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 159 |
 | workflows | 6 |
 | scripts | 15 |
-| docs_md | 78 |
+| docs_md | 82 |
 
 ## Onde ficam as coisas
 - telas: src/pages (33)
@@ -203,8 +203,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6066 nós · 16062 arestas · 489 comunidades · grafo do commit `c47b0a5c`
-- comunidades maiores: snapshot.py (108), lucide-react (104), react (99), vitest (85), gerar.mjs (81), native-select.tsx (76), usePinnedSearches.ts (76), dependencies (66), @tanstack/react-query (66), input.tsx (65), CompensationAlertsHistoryCard.tsx (64), useAuth (63)
+- 6544 nós · 16628 arestas · 482 comunidades · grafo do commit `b813d430`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (133), App.tsx (116), snapshot.py (108), cn (104), vitest (101), AiInsightsCard.tsx (82), gerar.mjs (81), GlobalSearch.tsx (79), input.tsx (78), generate.py (71), PinnedShortcuts.tsx (69)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), asArray() (src/lib/rpc.ts), formatLocalDateBR() (src/lib/dates.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -259,10 +259,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/rpcs.md` — Dicionário de Funções SQL (RPCs) (21 linhas)
 - `docs/runbook-restore.md` — Runbook: Recuperação de Dados (Restore) (28 linhas)
 - `docs/slo.md` — SLO (Service Level Objectives) — RH360 (38 linhas)
-- subpastas de docs/: docs/plano-execucao-2026-12-25 (33), docs/estado (12), docs/agentes (7), docs/adr (3), docs/contexto (2)
+- subpastas de docs/: docs/plano-execucao-2026-12-25 (33), docs/estado (12), docs/agentes (7), docs/contexto (6), docs/adr (3)
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `b813d43` chore(docs): resgatar os 24 documentos de contexto gerados (#103)
 - 2026-12-31 `c47b0a5` feat(webhooks): drenar a fila de entregas com worker próprio (#81)
 - 2026-12-31 `dabe953` fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)
 - 2026-12-31 `8028b24` fix(ponto): agendar o cron de alertas de compensacao que nunca existiu (#83)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `4d3c187` fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)
 - 2026-12-31 `0af1ee9` fix(ponto): erro ao carregar a configuracao do ponto nao vira configuracao ausente (E026) (#96)
 - 2026-12-31 `a7e9f20` feat(clima): colaborador enxerga a aba Opinioes e envia mensagem anonima (E018) (#95)
-- 2026-12-31 `88f6028` fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
