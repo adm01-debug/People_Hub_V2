@@ -55,6 +55,14 @@ describe("hardening lote 3", () => {
     expect(src).toMatch(/r\.is_active \?/);
   });
 
+  it("AdminIntegracoes abre dentro do AppLayout (menu e cabecalho)", () => {
+    const src = read("src/pages/AdminIntegracoes.tsx");
+    expect(src).toMatch(/import \{ AppLayout \} from "@\/components\/layout";/);
+    expect(src).toMatch(/<AppLayout>\s*<div className="container mx-auto max-w-5xl/);
+    expect(src).toMatch(/<\/Tabs>\s*<\/div>\s*<\/AppLayout>/);
+    expect(src.match(/AppLayout/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+  });
+
   it("SecurityTab conclui o enrollment TOTP (challengeAndVerify + QR)", () => {
     const src = read("src/components/configuracoes/SecurityTab.tsx");
     expect(src).toMatch(/factorType: 'totp'/);

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { AppLayout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -494,6 +495,7 @@ export default function AdminIntegracoes() {
   const qc = useQueryClient();
 
   return (
+    <AppLayout>
     <div className="container mx-auto max-w-5xl space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
@@ -525,5 +527,6 @@ export default function AdminIntegracoes() {
         <TabsContent value="reports" className="mt-4"><ReportsTab /></TabsContent>
       </Tabs>
     </div>
+    </AppLayout>
   );
 }
