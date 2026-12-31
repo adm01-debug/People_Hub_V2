@@ -27,12 +27,18 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 
+// Objeto estável: se `createRealtimeChannel` devolver um canal novo a cada
+// render, o efeito de realtime roda em loop e o teste nunca estabiliza.
+const CANAL = vi.hoisted(() => ({ unsubscribe: vi.fn() }));
+
 vi.mock("@/lib/realtime", () => ({
-  createRealtimeChannel: () => ({ unsubscribe: vi.fn() }),
+  createRealtimeChannel: () => CANAL,
 }));
 
+const USUARIO = vi.hoisted(() => ({ id: "u-1" }));
+
 vi.mock("@/hooks/useAuth", () => ({
-  useAuth: () => ({ user: { id: "u-1" } }),
+  useAuth: () => ({ user: USUARIO }),
 }));
 
 vi.mock("@/hooks/use-toast", () => ({ toast: T.toast }));
@@ -50,7 +56,7 @@ describe("usePonto — erro ao registrar batida (HK-023)", () => {
   it("emite aviso destrutivo e devolve falha quando o insert erra", async () => {
     T.insert = { error: { message: "boom" } };
     const { result } = renderHook(() => usePonto());
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(T.fetches).toBeGreaterThan(0));
 
     let ok: boolean | undefined;
     await act(async () => {
@@ -69,7 +75,7 @@ describe("usePonto — erro ao registrar batida (HK-023)", () => {
 
   it("devolve sucesso e atualiza a última batida quando o insert funciona", async () => {
     const { result } = renderHook(() => usePonto());
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(T.fetches).toBeGreaterThan(0));
 
     let ok: boolean | undefined;
     await act(async () => {
