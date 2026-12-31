@@ -393,6 +393,9 @@ const REALTIME_TABLES = [
   "pdi_plans",
 ] as const;
 
+/** Janela de agrupamento das alterações em tempo real (E088 / HK-032). */
+const REALTIME_INVALIDATE_DELAY_MS = 1_500;
+
 export function useDashboard() {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -416,12 +419,20 @@ export function useDashboard() {
 
   useEffect(() => {
     if (!user) return;
-    const invalidate = () => qc.invalidateQueries({ queryKey: dashboardKeys.all });
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const invalidate = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        qc.invalidateQueries({ queryKey: dashboardKeys.all });
+      }, REALTIME_INVALIDATE_DELAY_MS);
+    };
     const ch = createRealtimeChannel(
       `dashboard-rt-${user.id}`,
       REALTIME_TABLES.map((table) => ({ table, onChange: invalidate })),
     );
     return () => {
+      if (timer) clearTimeout(timer);
       supabase.removeChannel(ch);
     };
   }, [user, qc]);
