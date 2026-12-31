@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
+import { useI18n } from "@/hooks/useI18n";
 import { 
   Tooltip, 
   TooltipContent, 
@@ -36,114 +37,114 @@ import {
 const menuItems = [
   { 
     title: "Dashboard", 
-    url: "/", 
+    url: "/", i18nKey: "dashboard", 
     icon: LayoutDashboard,
     description: "Visão geral"
   },
   { 
     title: "Plano de Carreira", 
-    url: "/plano-carreira", 
+    url: "/plano-carreira", i18nKey: "plano_carreira", 
     icon: TrendingUp,
     description: "Cargos e salários"
   },
   { 
     title: "PDI", 
-    url: "/pdi", 
+    url: "/pdi", i18nKey: "pdi", 
     icon: Target,
     description: "Plano de desenvolvimento"
   },
   { 
     title: "Avaliação de Desempenho", 
-    url: "/avaliacao", 
+    url: "/avaliacao", i18nKey: "avaliacao", 
     icon: ClipboardCheck,
     description: "Ciclos e avaliações"
   },
   { 
     title: "Sucessão e Talentos", 
-    url: "/sucessao", 
+    url: "/sucessao", i18nKey: "sucessao", 
     icon: Crown,
     description: "Cargos-chave e talent pools"
   },
   { 
     title: "Metas e OKRs", 
-    url: "/metas", 
+    url: "/metas", i18nKey: "metas", 
     icon: BarChart3,
     description: "Objetivos e resultados"
   },
   { 
     title: "1:1", 
-    url: "/one-on-one", 
+    url: "/one-on-one", i18nKey: "one_on_one", 
     icon: Users,
     description: "Reuniões individuais"
   },
   { 
     title: "Reconhecimento", 
-    url: "/reconhecimento", 
+    url: "/reconhecimento", i18nKey: "reconhecimento", 
     icon: Sparkles,
     description: "Elogios e valores"
   },
   { 
     title: "Feedback", 
-    url: "/feedback", 
+    url: "/feedback", i18nKey: "feedback", 
     icon: MessageSquare,
     description: "Feedback contínuo"
   },
   { 
     title: "Pesquisa de Clima", 
-    url: "/clima", 
+    url: "/clima", i18nKey: "clima", 
     icon: BarChart3,
     description: "Engajamento"
   },
   {
     title: "Treinamentos", 
-    url: "/treinamentos", 
+    url: "/treinamentos", i18nKey: "treinamentos", 
     icon: GraduationCap,
     description: "Cursos e trilhas"
   },
   {
     title: "Ponto Eletrônico",
-    url: "/ponto",
+    url: "/ponto", i18nKey: "ponto",
     icon: Clock4,
     description: "Registro de jornada"
   },
   {
     title: "Agenda",
-    url: "/agenda",
+    url: "/agenda", i18nKey: "agenda",
     icon: CalendarClock,
     description: "Treinamentos + 1:1"
   },
   {
     title: "Ausências",
-    url: "/ausencias",
+    url: "/ausencias", i18nKey: "ausencias",
     icon: CalendarX,
     description: "Solicitações e aprovações"
   },
   {
     title: "Meu Perfil",
-    url: "/meu-perfil",
+    url: "/meu-perfil", i18nKey: "meu_perfil",
     icon: UserCircle,
     description: "Dados pessoais e documentos"
   },
 ];
 
 const bottomMenuItems = [
-  { title: "Favoritos", url: "/configuracoes/favoritos", icon: Star },
-  { title: "Status do Sistema", url: "/status", icon: Activity, role: "admin" },
-  { title: "Configurações", url: "/configuracoes", icon: Settings },
+  { title: "Favoritos", url: "/configuracoes/favoritos", i18nKey: "favoritos", icon: Star },
+  { title: "Status do Sistema", url: "/status", i18nKey: "status_sistema", icon: Activity, role: "admin" },
+  { title: "Configurações", url: "/configuracoes", i18nKey: "configuracoes", icon: Settings },
 ];
 
 
 
 const analyticsMenuItem = {
   title: "People Analytics",
-  url: "/analytics",
+  url: "/analytics", i18nKey: "analytics",
   icon: PieChart,
   description: "Indicadores consolidados",
 };
 
 const reportMenuItem = {
   title: "Relatórios",
-  url: "/relatorios/desenvolvimento",
+  url: "/relatorios/desenvolvimento", i18nKey: "relatorios",
   icon: BarChart3,
   description: "Treinamentos & PDI",
 };
@@ -156,6 +157,12 @@ interface AppSidebarProps {
 export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
   const location = useLocation();
   const { profile, roles, signOut } = useAuth();
+  const { t } = useI18n();
+  // Cadeia de fallback: traducao carregada > texto hardcoded do item > chave.
+  const tr = (key: string, fallback: string) => {
+    const valor = t(`nav:${key}`);
+    return valor === `nav:${key}` ? fallback : valor;
+  };
   const initials = (profile?.full_name ?? "?")
     .split(" ")
     .map((p) => p[0])
@@ -164,10 +171,10 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     .join("")
     .toUpperCase();
   const roleLabel = roles.includes("admin")
-    ? "Administrador"
+    ? t("nav:role_admin")
     : roles.includes("gestor")
-    ? "Gestor"
-    : "Colaborador";
+    ? t("nav:role_gestor")
+    : t("nav:role_colaborador");
   const canSeeReports = roles.includes("admin") || roles.includes("gestor");
   const mainNavItems = canSeeReports
     ? [...menuItems, analyticsMenuItem, reportMenuItem]
@@ -176,7 +183,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     ...mainNavItems,
     { 
       title: "Multiplique-se", 
-      url: "https://multiplique-se.com",
+      url: "https://multiplique-se.com", i18nKey: "multiplique_se",
       icon: ExternalLink,
       description: "Treinamentos Externos",
       external: true
@@ -221,7 +228,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
       </div>
 
       {/* Navigation */}
-      <nav id="app-sidebar-nav" aria-label="Navegação principal" className="flex-1 overflow-y-auto scrollbar-thin py-4 px-3">
+      <nav id="app-sidebar-nav" aria-label={t("nav:nav_principal")} className="flex-1 overflow-y-auto scrollbar-thin py-4 px-3">
         <div className="space-y-1">
           {navItems.map((item) => (
             <Tooltip key={item.url} delayDuration={0}>
@@ -239,9 +246,9 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                     <item.icon className="h-5 w-5 flex-shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:rotate-[5deg]" />
                     {!collapsed && (
                       <div className="flex flex-col">
-                        <span className="text-sm font-medium">{item.title}</span>
+                        <span className="text-sm font-medium">{tr(item.i18nKey, item.title)}</span>
                         <span className="text-overline leading-tight text-sidebar-muted">
-                          {item.description}
+                          {tr('desc_' + item.i18nKey, item.description)}
                         </span>
                       </div>
                     )}
@@ -253,7 +260,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                       if ('vibrate' in navigator) navigator.vibrate(5);
                     }}
                     aria-current={isActive(item.url) ? "page" : undefined}
-                    aria-label={item.title}
+                    aria-label={tr(item.i18nKey, item.title)}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-300 group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background",
                       isActive(item.url)
@@ -268,14 +275,14 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                     )} />
                     {!collapsed && (
                       <div className="flex flex-col">
-                        <span className="text-sm font-medium">{item.title}</span>
+                        <span className="text-sm font-medium">{tr(item.i18nKey, item.title)}</span>
                         <span className={cn(
                           "text-overline leading-tight",
                           isActive(item.url) 
                             ? "text-sidebar-primary-foreground/70" 
                             : "text-sidebar-muted"
                         )}>
-                          {item.description}
+                          {tr('desc_' + item.i18nKey, item.description)}
                         </span>
                       </div>
                     )}
@@ -287,8 +294,8 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
               </TooltipTrigger>
               {collapsed && (
                 <TooltipContent side="right" className="flex flex-col">
-                  <span className="font-medium">{item.title}</span>
-                  <span className="text-xs text-muted-foreground">{item.description}</span>
+                  <span className="font-medium">{tr(item.i18nKey, item.title)}</span>
+                  <span className="text-xs text-muted-foreground">{tr('desc_' + item.i18nKey, item.description)}</span>
                 </TooltipContent>
               )}
             </Tooltip>
@@ -306,7 +313,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
               <NavLink
                 to={item.url}
                 aria-current={isActive(item.url) ? "page" : undefined}
-                aria-label={item.title}
+                aria-label={tr(item.i18nKey, item.title)}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar-background",
                   isActive(item.url)
@@ -316,11 +323,11 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                 )}
               >
                 <item.icon className="h-5 w-5 flex-shrink-0" />
-                {!collapsed && <span className="text-sm font-medium">{item.title}</span>}
+                {!collapsed && <span className="text-sm font-medium">{tr(item.i18nKey, item.title)}</span>}
               </NavLink>
             </TooltipTrigger>
             {collapsed && (
-              <TooltipContent side="right">{item.title}</TooltipContent>
+              <TooltipContent side="right">{tr(item.i18nKey, item.title)}</TooltipContent>
             )}
           </Tooltip>
         ))}

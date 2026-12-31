@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, useState, useCallback, ReactNode, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -87,10 +88,19 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
+// Fallback sem provider: devolve a propria chave (sem traduzir) em vez de quebrar
+// a tela. Mantem componentes isolados (tests, stories) funcionando.
+const FALLBACK_I18N: I18nContextValue = {
+  locale: DEFAULT_LOCALE,
+  setLocale: () => {},
+  t: (key, vars) => interpolate(key, vars),
+  loading: false,
+  availableLocales: [],
+};
+
 export function useI18n() {
   const ctx = useContext(I18nContext);
-  if (!ctx) throw new Error("useI18n must be used inside <I18nProvider>");
-  return ctx;
+  return ctx ?? FALLBACK_I18N;
 }
 
 export function useTranslation() {
