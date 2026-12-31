@@ -1,13 +1,13 @@
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-} from "recharts";
+import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer } from "recharts";
 import { CartesianGrid } from "./recharts-fixes";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 
 export interface FeedbackTrendDatum {
   month: string;
@@ -30,40 +30,43 @@ interface Props {
   data?: FeedbackTrendDatum[];
 }
 
+/** Série → rótulo e cor do tema (`--chart-*` em `src/index.css`). */
+const chartConfig = {
+  praise: { label: "Elogios", color: "hsl(var(--chart-3))" },
+  constructive: { label: "Construtivos", color: "hsl(var(--chart-4))" },
+  suggestion: { label: "Sugestões", color: "hsl(var(--chart-5))" },
+} satisfies ChartConfig;
+
 export function FeedbackTrendChart({ data }: Props = {}) {
   const chartData = data && data.length > 0 ? data : FALLBACK;
   return (
-    <ResponsiveContainer width="100%" height={300} debounce={100}>
-      <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-        <defs>
-          <linearGradient id="colorPraise" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="hsl(142 70% 45%)" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="hsl(142 70% 45%)" stopOpacity={0} />
-          </linearGradient>
-          <linearGradient id="colorConstructive" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="hsl(38 92% 50%)" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="hsl(38 92% 50%)" stopOpacity={0} />
-          </linearGradient>
-          <linearGradient id="colorSuggestion" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="hsl(210 90% 55%)" stopOpacity={0.3} />
-            <stop offset="95%" stopColor="hsl(210 90% 55%)" stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-        <XAxis dataKey="month" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
-        <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} allowDecimals={false} />
-        <Tooltip
-          contentStyle={{
-            backgroundColor: "hsl(var(--card))",
-            border: "1px solid hsl(var(--border))",
-            borderRadius: "8px",
-          }}
-        />
-        <Legend />
-        <Area type="monotone" dataKey="praise" name="Elogios" stroke="hsl(142 70% 45%)" fill="url(#colorPraise)" strokeWidth={2} />
-        <Area type="monotone" dataKey="constructive" name="Construtivos" stroke="hsl(38 92% 50%)" fill="url(#colorConstructive)" strokeWidth={2} />
-        <Area type="monotone" dataKey="suggestion" name="Sugestões" stroke="hsl(210 90% 55%)" fill="url(#colorSuggestion)" strokeWidth={2} />
-      </AreaChart>
-    </ResponsiveContainer>
+    <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
+      <ResponsiveContainer width="100%" height="100%" debounce={100}>
+        <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="colorPraise" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--color-praise)" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="var(--color-praise)" stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id="colorConstructive" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--color-constructive)" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="var(--color-constructive)" stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id="colorSuggestion" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor="var(--color-suggestion)" stopOpacity={0.3} />
+              <stop offset="95%" stopColor="var(--color-suggestion)" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+          <XAxis dataKey="month" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
+          <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} allowDecimals={false} />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <ChartLegend content={<ChartLegendContent />} />
+          <Area type="monotone" dataKey="praise" name="Elogios" stroke="var(--color-praise)" fill="url(#colorPraise)" strokeWidth={2} />
+          <Area type="monotone" dataKey="constructive" name="Construtivos" stroke="var(--color-constructive)" fill="url(#colorConstructive)" strokeWidth={2} />
+          <Area type="monotone" dataKey="suggestion" name="Sugestões" stroke="var(--color-suggestion)" fill="url(#colorSuggestion)" strokeWidth={2} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </ChartContainer>
   );
 }
