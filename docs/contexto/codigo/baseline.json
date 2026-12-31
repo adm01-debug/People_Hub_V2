@@ -1,0 +1,587 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "c47b0a5caecc7fdaf943e832247d35a18c15bb1f",
+  "branch": "main",
+  "data_commit": "2026-12-31T06:38:26-03:00",
+  "remote": "https://github.com/adm01-debug/People_Hub_V2",
+  "ultimos_commits": [
+   {
+    "sha": "c47b0a5",
+    "data": "2026-12-31",
+    "assunto": "feat(webhooks): drenar a fila de entregas com worker próprio (#81)"
+   },
+   {
+    "sha": "dabe953",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)"
+   },
+   {
+    "sha": "8028b24",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): agendar o cron de alertas de compensacao que nunca existiu (#83)"
+   },
+   {
+    "sha": "73fb2e0",
+    "data": "2026-12-31",
+    "assunto": "feat(cron): agendar notify-cron-failures a cada 5 minutos (#85)"
+   },
+   {
+    "sha": "18db51c",
+    "data": "2026-12-31",
+    "assunto": "feat(configuracoes): persistir dados da organizacao (tira placeholder \"em breve\") (#86)"
+   },
+   {
+    "sha": "272209c",
+    "data": "2026-12-31",
+    "assunto": "feat(i18n): semear traduções do menu e ligar useI18n no sidebar (#87)"
+   },
+   {
+    "sha": "de2f14a",
+    "data": "2026-12-31",
+    "assunto": "fix: exibir erro real ao falhar carga de avaliacoes e relatorio de desenvolvimento (#102)"
+   },
+   {
+    "sha": "a2be15c",
+    "data": "2026-12-31",
+    "assunto": "feat(E017): corrigir papel inexistente nas regras do canal de opinioes (#97)"
+   },
+   {
+    "sha": "3b0be5b",
+    "data": "2026-12-31",
+    "assunto": "fix(dashboard): avisar e permitir retry quando as consultas principais falham (E035/HK-007) (#101)"
+   },
+   {
+    "sha": "f0a5c92",
+    "data": "2026-12-31",
+    "assunto": "fix: E034 - registro do Ponto exibe a meta diaria configurada (#100)"
+   },
+   {
+    "sha": "455e097",
+    "data": "2026-12-31",
+    "assunto": "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)"
+   },
+   {
+    "sha": "4d3c187",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)"
+   },
+   {
+    "sha": "0af1ee9",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): erro ao carregar a configuracao do ponto nao vira configuracao ausente (E026) (#96)"
+   },
+   {
+    "sha": "a7e9f20",
+    "data": "2026-12-31",
+    "assunto": "feat(clima): colaborador enxerga a aba Opinioes e envia mensagem anonima (E018) (#95)"
+   },
+   {
+    "sha": "88f6028",
+    "data": "2026-12-31",
+    "assunto": "fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)"
+   },
+   {
+    "sha": "7d1f159",
+    "data": "2026-12-31",
+    "assunto": "fix(header): indicador de status realtime so vira link para admin (E030) (#93)"
+   },
+   {
+    "sha": "8ce99a6",
+    "data": "2026-12-31",
+    "assunto": "fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)"
+   },
+   {
+    "sha": "b06f778",
+    "data": "2026-12-31",
+    "assunto": "fix(metas): trimestres gerados a partir da data atual (E006) (#91)"
+   },
+   {
+    "sha": "3978005",
+    "data": "2026-12-31",
+    "assunto": "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)"
+   },
+   {
+    "sha": "3314c61",
+    "data": "2026-12-31",
+    "assunto": "chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)"
+   },
+   {
+    "sha": "d9a1d00",
+    "data": "2026-12-30",
+    "assunto": "chore(ui): remove 14 componentes sem nenhum consumidor (#84)"
+   },
+   {
+    "sha": "df2665d",
+    "data": "2026-12-30",
+    "assunto": "feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)"
+   },
+   {
+    "sha": "8ec199b",
+    "data": "2026-12-30",
+    "assunto": "fix(sec): exigir autorizacao na edge function send-email (#80)"
+   },
+   {
+    "sha": "453413f",
+    "data": "2026-12-30",
+    "assunto": "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)"
+   },
+   {
+    "sha": "85fe4bf",
+    "data": "2026-12-30",
+    "assunto": "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)"
+   }
+  ],
+  "arquivos_mudados_7d": 307,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "src/test/regressions",
+    "mudancas": 36
+   },
+   {
+    "pasta": "src/components/clima",
+    "mudancas": 33
+   },
+   {
+    "pasta": "docs/plano-execucao-2026-12-25/etapas",
+    "mudancas": 28
+   },
+   {
+    "pasta": "src/components/ponto",
+    "mudancas": 19
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 14
+   },
+   {
+    "pasta": "src/components/layout",
+    "mudancas": 13
+   },
+   {
+    "pasta": "src/integrations/supabase",
+    "mudancas": 9
+   },
+   {
+    "pasta": "src/pages/ponto",
+    "mudancas": 8
+   },
+   {
+    "pasta": "src/pages/Clima.tsx",
+    "mudancas": 7
+   },
+   {
+    "pasta": "src/components/audit",
+    "mudancas": 6
+   },
+   {
+    "pasta": "src/components/configuracoes",
+    "mudancas": 6
+   },
+   {
+    "pasta": "src/hooks/ponto",
+    "mudancas": 6
+   },
+   {
+    "pasta": "src/components/charts",
+    "mudancas": 5
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 4
+   },
+   {
+    "pasta": ".github/workflows/contexto.yml",
+    "mudancas": 3
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/Clima.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/components/clima/index.ts",
+    "mudancas": 5
+   },
+   {
+    "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/agentes/banco.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/contexto-ia.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/github-ci.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/mapa-repo.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "docs/agentes/regras-dominio.md",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "scripts/ci/types-drift.unit.mjs",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/App.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/components/clima/ClimaMetricCard.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/components/clima/PillarsTab.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/components/evaluation/EvaluationForm.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/components/ponto/HoursBankCard.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/pages/AdminIntegracoes.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "src/pages/Dashboard.tsx",
+    "mudancas": 3
+   },
+   {
+    "arquivo": "tailwind.config.ts",
+    "mudancas": 3
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 2
+   },
+   {
+    "arquivo": ".github/workflows/regressions.yml",
+    "mudancas": 2
+   },
+   {
+    "arquivo": ".github/workflows/types-sync.yml",
+    "mudancas": 2
+   },
+   {
+    "arquivo": "docs/agentes/lovable.md",
+    "mudancas": 2
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 55
+   },
+   {
+    "autor": "Copilot",
+    "commits": 2
+   },
+   {
+    "autor": "Copilot App",
+    "commits": 1
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 1011,
+  "arquivos_codigo": 711,
+  "linhas_codigo": 104504,
+  "rotas": 35,
+  "rotas_http_backend": 0,
+  "vistas_por_id": 0,
+  "itens_menu": 24,
+  "modulos": 54,
+  "componentes": 328,
+  "hooks": 110,
+  "edge_functions": 15,
+  "tabelas": 131,
+  "migrations": 181,
+  "cron_jobs": 10,
+  "testes": 159,
+  "workflows": 6,
+  "scripts": 15,
+  "docs_md": 78
+ },
+ "por_pasta": {
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 126
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 7
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 1504
+  },
+  "scripts/ci": {
+   "arquivos": 14,
+   "linhas": 3468
+  },
+  "scripts/lib": {
+   "arquivos": 2,
+   "linhas": 226
+  },
+  "scripts/protected-routes-report.mjs": {
+   "arquivos": 1,
+   "linhas": 184
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 3,
+   "linhas": 2553
+  },
+  "scripts/stderr-warnings-report.mjs": {
+   "arquivos": 1,
+   "linhas": 186
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 2,
+   "linhas": 2766
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 144
+  },
+  "src/components": {
+   "arquivos": 286,
+   "linhas": 35061
+  },
+  "src/hooks": {
+   "arquivos": 108,
+   "linhas": 16053
+  },
+  "src/integrations": {
+   "arquivos": 3,
+   "linhas": 8219
+  },
+  "src/lib": {
+   "arquivos": 50,
+   "linhas": 5591
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 6
+  },
+  "src/pages": {
+   "arquivos": 120,
+   "linhas": 13756
+  },
+  "src/schemas": {
+   "arquivos": 1,
+   "linhas": 45
+  },
+  "src/test": {
+   "arquivos": 92,
+   "linhas": 11155
+  },
+  "supabase/functions": {
+   "arquivos": 18,
+   "linhas": 3231
+  },
+  "tailwind.config.ts": {
+   "arquivos": 1,
+   "linhas": 161
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 23
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 39
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 8163
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2152
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 1833
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 929
+  },
+  {
+   "arquivo": "src/hooks/useClimate.ts",
+   "linhas": 764
+  },
+  {
+   "arquivo": "scripts/ci/lint-ratchet.mjs",
+   "linhas": 651
+  },
+  {
+   "arquivo": "src/pages/Organizacao.tsx",
+   "linhas": 626
+  },
+  {
+   "arquivo": "src/pages/MeuPerfil.tsx",
+   "linhas": 532
+  },
+  {
+   "arquivo": "src/pages/AdminIntegracoes.tsx",
+   "linhas": 530
+  },
+  {
+   "arquivo": "src/lib/ponto/history.ts",
+   "linhas": 486
+  },
+  {
+   "arquivo": "src/components/dashboard/PinnedShortcuts.tsx",
+   "linhas": 464
+  },
+  {
+   "arquivo": "src/hooks/useDashboard.ts",
+   "linhas": 461
+  },
+  {
+   "arquivo": "src/components/audit/CleanupIndexComparisonCard.tsx",
+   "linhas": 460
+  },
+  {
+   "arquivo": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+   "linhas": 440
+  },
+  {
+   "arquivo": "scripts/ci/typecheck-ratchet.mjs",
+   "linhas": 433
+  },
+  {
+   "arquivo": "src/lib/realtime.ts",
+   "linhas": 433
+  },
+  {
+   "arquivo": "src/hooks/useTrainings.ts",
+   "linhas": 427
+  },
+  {
+   "arquivo": "src/components/layout/AppSidebar.tsx",
+   "linhas": 422
+  },
+  {
+   "arquivo": "src/components/audit/CleanupRecentDurationCard.tsx",
+   "linhas": 414
+  },
+  {
+   "arquivo": "src/components/audit/JobHistoryView.tsx",
+   "linhas": 405
+  },
+  {
+   "arquivo": "src/hooks/pinned/serverSync.ts",
+   "linhas": 404
+  },
+  {
+   "arquivo": "src/components/clima/SurveyForm.tsx",
+   "linhas": 398
+  },
+  {
+   "arquivo": "src/hooks/useRecognition.ts",
+   "linhas": 386
+  },
+  {
+   "arquivo": "src/hooks/useSuccession.ts",
+   "linhas": 359
+  },
+  {
+   "arquivo": "supabase/functions/notify-training-deadlines/index.ts",
+   "linhas": 355
+  }
+ ],
+ "qualidade": {
+  "any": 21,
+  "console_log": 31,
+  "ts_ignore": 0,
+  "eslint_disable": 1,
+  "todos": 3,
+  "arquivos_acima_500_linhas": 9
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 190,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 224,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linha": 570,
+   "tipo": "TODO",
+   "texto": "\", \"http\", \"import\")) and \"://\" not in c:"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [
+   "Multiplique-se -> https://multiplique-se.com"
+  ],
+  "edges_orfas": [
+   "notify-sensitive-action-bursts",
+   "public-api",
+   "send-email"
+  ],
+  "edges_chamadas_sem_pasta": [],
+  "tabelas_sem_rls": [],
+  "tabelas_usadas_sem_definicao": [],
+  "tabelas_com_drift_migration_vs_types": [],
+  "rpcs_sem_definicao": [],
+  "componentes_orfaos": [],
+  "componentes_com_nome_duplicado": [
+   "SummaryGrid"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "DEV",
+   "TZ",
+   "VITE_SUPABASE_PUBLISHABLE_KEY",
+   "VITE_SUPABASE_URL"
+  ],
+  "ciclos_de_import": 0,
+  "possiveis_segredos_no_codigo": []
+ },
+ "erros_do_gerador": []
+}
