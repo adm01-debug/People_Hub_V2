@@ -41,3 +41,6 @@ __pycache__/
 # Worktrees isolados de subagentes (ferramenta Agent, isolation: "worktree") — estado local da sessão
 .claude/worktrees/
 tsconfig*.tsbuildinfo
+
+# cache local da ferramenta impeccable
+.impeccable/
