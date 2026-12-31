@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "3314c61695a272aec7d4693a4d51260ebc355ca4",
+  "sha": "397800520dd36c119a33297f5394568618c19170",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 03:52 UTC",
-  "files_total": 966,
+  "generated_at": "2026-12-31 06:24 UTC",
+  "files_total": 1000,
   "code_files": 876,
   "code_lines": 115308
  },
@@ -75276,10 +75276,52 @@
   }
  },
  "git": {
-  "sha": "3314c61695a272aec7d4693a4d51260ebc355ca4",
+  "sha": "397800520dd36c119a33297f5394568618c19170",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "3978005",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/CONCLUIDOS_NA_AUDITORIA.md",
+     "docs/plano-execucao-2026-12-25/DECISOES.md",
+     "docs/plano-execucao-2026-12-25/EXCLUIDOS.md",
+     "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
+     "docs/plano-execucao-2026-12-25/etapas/00-preparacao.md",
+     "docs/plano-execucao-2026-12-25/etapas/01-onda-1-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/01-onda-1-b.md",
+     "docs/plano-execucao-2026-12-25/etapas/01-onda-1-c.md",
+     "docs/plano-execucao-2026-12-25/etapas/01-onda-1-d.md",
+     "docs/plano-execucao-2026-12-25/etapas/02-onda-2-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/02-onda-2-b.md",
+     "docs/plano-execucao-2026-12-25/etapas/02-onda-2-c.md",
+     "docs/plano-execucao-2026-12-25/etapas/02-onda-2-d.md",
+     "docs/plano-execucao-2026-12-25/etapas/03-onda-3-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/03-onda-3-b.md",
+     "docs/plano-execucao-2026-12-25/etapas/03-onda-3-c.md",
+     "docs/plano-execucao-2026-12-25/etapas/03-onda-3-d.md",
+     "docs/plano-execucao-2026-12-25/etapas/04-onda-4-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/04-onda-4-b.md",
+     "docs/plano-execucao-2026-12-25/etapas/04-onda-4-c.md",
+     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-b.md",
+     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
+     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-d.md",
+     "docs/plano-execucao-2026-12-25/etapas/06-onda-6-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/06-onda-6-b.md",
+     "docs/plano-execucao-2026-12-25/etapas/07-onda-7-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/07-onda-7-b.md",
+     "docs/plano-execucao-2026-12-25/etapas/08-onda-8-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/08-onda-8-b.md",
+     "docs/plano-execucao-2026-12-25/etapas/09-fechamento-a.md",
+     "docs/plano-execucao-2026-12-25/etapas/09-fechamento-b.md",
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
    {
     "sha": "3314c61",
     "date": "2026-12-31",
@@ -75727,27 +75769,12 @@
      "src/test/regressions/clima-pulse-tab.test.tsx",
      "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
     ]
-   },
-   {
-    "sha": "2d36db8",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(clima): conclui o construtor de enquetes da etapa C (#49)",
-    "files": [
-     "src/components/clima/QuestionEditor.tsx",
-     "src/components/clima/QuestionInput.tsx",
-     "src/components/clima/SurveyResponseDialog.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/lib/survey-config.ts",
-     "src/test/regressions/survey-question-types.test.ts",
-     "supabase/migrations/20260728130000_7a1c4f2e-9d63-4b18-8e05-2c9a7f6b1d34.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    7
+    6
    ],
    [
     "src/pages/Clima.tsx",

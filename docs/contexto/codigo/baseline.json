@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3314c61695a272aec7d4693a4d51260ebc355ca4",
+  "commit": "397800520dd36c119a33297f5394568618c19170",
   "branch": "main",
-  "data_commit": "2026-12-31T00:50:27-03:00",
+  "data_commit": "2026-12-31T03:20:38-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "3978005",
+    "data": "2026-12-31",
+    "assunto": "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)"
+   },
    {
     "sha": "3314c61",
     "data": "2026-12-31",
@@ -126,18 +131,17 @@
     "sha": "7abf31d",
     "data": "2026-12-30",
     "assunto": "chore(merge): trazer merge da main para a branch da #57"
-   },
-   {
-    "sha": "c835c6d",
-    "data": "2026-12-30",
-    "assunto": "feat(clima): aba Planos de Ação com deep-link dos fatores críticos (#56)"
    }
   ],
-  "arquivos_mudados_7d": 231,
+  "arquivos_mudados_7d": 265,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
     "mudancas": 32
+   },
+   {
+    "pasta": "docs/plano-execucao-2026-12-25/etapas",
+    "mudancas": 28
    },
    {
     "pasta": "src/test/regressions",
@@ -189,10 +193,6 @@
    },
    {
     "pasta": "src/components/trainings",
-    "mudancas": 3
-   },
-   {
-    "pasta": "src/pages/notificacoes",
     "mudancas": 3
    }
   ],
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 36
+    "commits": 37
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 960,
+  "arquivos_total": 994,
   "arquivos_codigo": 701,
   "linhas_codigo": 102702,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 151,
   "workflows": 6,
   "scripts": 15,
-  "docs_md": 45
+  "docs_md": 78
  },
  "por_pasta": {
   "eslint.config.js": {

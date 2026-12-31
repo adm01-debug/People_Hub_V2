@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)",
    "chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)",
    "chore(ui): remove 14 componentes sem nenhum consumidor (#84)",
    "feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)",
-   "fix(sec): exigir autorizacao na edge function send-email (#80)",
-   "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)"
+   "fix(sec): exigir autorizacao na edge function send-email (#80)"
   ]
  },
  "pr_template": null,
