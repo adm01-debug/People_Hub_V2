@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "87a69f7fde8eb3c309e66042b2e46493551018ce",
+  "commit": "2cda0997aa6f73c7ffb121efc5fd20aad3132a4b",
   "branch": "main",
-  "data_commit": "2026-12-31T20:35:04-03:00",
+  "data_commit": "2026-12-31T20:55:30-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "2cda099",
+    "data": "2026-12-31",
+    "assunto": "chore(deps): move pacotes de teste para devDependencies (E123) (#169)"
+   },
    {
     "sha": "87a69f7",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "e5dda51",
     "data": "2026-12-31",
     "assunto": "chore(limpeza): unificar hook useCleanupRunLog na versao canonica (#142)"
-   },
-   {
-    "sha": "213dc92",
-    "data": "2026-12-31",
-    "assunto": "chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)"
    }
   ],
-  "arquivos_mudados_7d": 444,
+  "arquivos_mudados_7d": 445,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -164,12 +164,12 @@
     "mudancas": 17
    },
    {
-    "pasta": "src/components/ui",
+    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 16
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 15
+    "pasta": "src/components/ui",
+    "mudancas": 16
    },
    {
     "pasta": "src/lib/ponto",
@@ -178,6 +178,10 @@
    {
     "pasta": "src/hooks/ponto",
     "mudancas": 10
+   },
+   {
+    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    "mudancas": 9
    },
    {
     "pasta": "src/components/configuracoes",
@@ -190,24 +194,20 @@
    {
     "pasta": "src/pages/ponto",
     "mudancas": 9
-   },
-   {
-    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 8
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 15
+    "mudancas": 16
+   },
+   {
+    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    "mudancas": 9
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 9
-   },
-   {
-    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 8
    },
    {
     "arquivo": "docs/agentes/mapa-repo.md",
@@ -218,15 +218,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 5
-   },
-   {
     "arquivo": "package-lock.json",
-    "mudancas": 5
+    "mudancas": 6
    },
    {
     "arquivo": "package.json",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "AGENTS.md",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 117
+    "commits": 118
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1051,
+  "arquivos_total": 1052,
   "arquivos_codigo": 745,
   "linhas_codigo": 108642,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 190,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 85
+  "docs_md": 86
  },
  "por_pasta": {
   "eslint.config.js": {

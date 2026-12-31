@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "87a69f7fde8eb3c309e66042b2e46493551018ce",
+  "sha": "2cda0997aa6f73c7ffb121efc5fd20aad3132a4b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 23:43 UTC",
-  "files_total": 1070,
+  "generated_at": "2026-12-31 23:55 UTC",
+  "files_total": 1071,
   "code_files": 927,
   "code_lines": 121844
  },
@@ -66,11 +66,6 @@
     "role": "Gráficos Recharts",
     "in": "package.json"
    },
-   "vitest": {
-    "version": "^4.1.6",
-    "role": "Testes Vitest",
-    "in": "package.json"
-   },
    "zod": {
     "version": "^3.25.76",
     "role": "Validação de schemas (Zod)",
@@ -84,6 +79,11 @@
    "vite": {
     "version": "^5.4.19",
     "role": "Bundler Vite",
+    "in": "package.json"
+   },
+   "vitest": {
+    "version": "^4.1.6",
+    "role": "Testes Vitest",
     "in": "package.json"
    }
   },
@@ -77896,10 +77896,24 @@
   }
  },
  "git": {
-  "sha": "87a69f7fde8eb3c309e66042b2e46493551018ce",
+  "sha": "2cda0997aa6f73c7ffb121efc5fd20aad3132a4b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "2cda099",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(deps): move pacotes de teste para devDependencies (E123) (#169)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e123.md",
+     "docs/slo.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "87a69f7",
     "date": "2026-12-31",
@@ -78225,30 +78239,28 @@
      "src/lib/ponto/hoursBank.ts",
      "src/test/regressions/ponto-ai-insights-session.test.tsx"
     ]
-   },
-   {
-    "sha": "0f0a256",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)",
-    "files": [
-     "src/pages/AdminIntegracoes.tsx",
-     "src/test/regressions/hardening-lote3-contracts.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    6
+    7
    ],
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    6
+    7
    ],
    [
     "docs/agentes/mapa-repo.md",
     4
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e149.md",
@@ -78271,12 +78283,16 @@
     2
    ],
    [
-    "src/test/regressions/hardening-lote3-contracts.test.ts",
+    "src/lib/ponto/hoursBank.ts",
     2
    ],
    [
-    "src/lib/ponto/hoursBank.ts",
-    2
+    "docs/plano-execucao-2026-12-25/verificacao-e123.md",
+    1
+   ],
+   [
+    "docs/slo.md",
+    1
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e121.md",
@@ -78304,18 +78320,6 @@
    ],
    [
     "eslint.config.js",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e080.md",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-onda-4.md",
-    1
-   ],
-   [
-    "src/components/layout/AppSidebar.test.tsx",
     1
    ]
   ]

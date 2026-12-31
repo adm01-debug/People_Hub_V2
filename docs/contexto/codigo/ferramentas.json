@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (718)",
    "SQL (181)",
-   "Markdown (85)",
+   "Markdown (86)",
    "JavaScript (23)",
    "JSON (14)",
    "YAML (8)",
@@ -53,8 +53,8 @@
    "test:coverage": "vitest run --coverage",
    "typecheck": "tsc -b --force"
   },
-  "dependencias": 54,
-  "dev_dependencias": 21,
+  "dependencias": 47,
+  "dev_dependencias": 28,
   "principais": {
    "@supabase/supabase-js": "^2.103.3",
    "@tanstack/react-query": "^5.83.0",
@@ -67,7 +67,6 @@
    "react-router-dom": "^7.18.4",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
-   "vitest": "^4.1.6",
    "zod": "^3.25.76"
   },
   "engines": null,
@@ -362,13 +361,13 @@
   {
    "arquivo": "docs/slo.md",
    "titulo": "SLO (Service Level Objectives) — RH360",
-   "linhas": 38
+   "linhas": 45
   }
  ],
  "docs_em_subpastas": [
   {
    "pasta": "docs/plano-execucao-2026-12-25",
-   "arquivos_md": 38
+   "arquivos_md": 39
   },
   {
    "pasta": "docs/estado",
