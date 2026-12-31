@@ -111,10 +111,6 @@
     {
       "path": "src/pages/ponto/useGuardedPontoAction.ts",
       "sha256": "93c5f508d95fa713aa850002c64b2ca0c50c2d632b4b2ad45e63514cf02e4137"
-    },
-    {
-      "path": "supabase/functions/engagement-insights/index.ts",
-      "sha256": "f31967f1b1f5408f2f523934510c888d78807bc5d3bd03e90da3b6f9210b9755"
     }
   ],
   "issues": [
@@ -551,34 +547,6 @@
       "spanHash": "3293dffb4fa6af7d7252360f738ad1b0f9dd662e662e03aaa496c290c4168ca2",
       "lineHash": "c78f3d300f51766aab08fa11e9730816cc8ce9342acf300894f1c1c5a2a00882",
       "contextHash": "b1eb4566c8f94aaba880f6ecfd85d43ca9ac015c4e63e4615f4642cd236e8310"
-    },
-    {
-      "file": "supabase/functions/engagement-insights/index.ts",
-      "line": 300,
-      "column": 38,
-      "endLine": 300,
-      "endColumn": 95,
-      "severity": 2,
-      "ruleId": "no-restricted-syntax",
-      "messageId": "restrictedSyntax",
-      "message": "Não corte data em UTC à mão (`new Date(...).toISOString().slice(0, 10)`). Entre 21h e meia-noite no horário de Brasília o dia UTC já virou e o arquivo/limite sai com a data de amanhã. Use `toLocalDateString(...)` de `@/lib/dates`.",
-      "spanHash": "4c64bacdf2385d4eb54c89c31274ed014127b6d4751ad66a287a8dbcb1fc93ee",
-      "lineHash": "bb73582e96674ee43ee40ccfb0085856e6343aacb11a022e82b02d2f69cb3c1d",
-      "contextHash": "eff42cac59222baa0af731e1526c9f34f303985a0ae2e86335b3a7f1d3597916"
-    },
-    {
-      "file": "supabase/functions/engagement-insights/index.ts",
-      "line": 301,
-      "column": 34,
-      "endLine": 301,
-      "endColumn": 64,
-      "severity": 2,
-      "ruleId": "no-restricted-syntax",
-      "messageId": "restrictedSyntax",
-      "message": "Não corte data em UTC à mão (`new Date(...).toISOString().slice(0, 10)`). Entre 21h e meia-noite no horário de Brasília o dia UTC já virou e o arquivo/limite sai com a data de amanhã. Use `toLocalDateString(...)` de `@/lib/dates`.",
-      "spanHash": "143fa13de82895141d8149de84353efc9504bdcccf5f7b27d69f0e3a4b80ef7c",
-      "lineHash": "fa31080ceca12c16b52c7e877e2c06d568d9738dc47f9b83e9e99a5ab4160dc4",
-      "contextHash": "db4d9dfd6275c97682801812e54f11c3b160987701ee8e968384424478e42888"
     }
   ]
 }

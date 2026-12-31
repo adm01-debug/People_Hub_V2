@@ -18,6 +18,14 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// Mesmo algoritmo de toLocalDateString (@/lib/dates): edge function não pode importar alias "@/".
+function toLocalDateString(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL_SUMMARY = "google/gemini-3.5-flash";
 const MODEL_RECOMMENDATION = "openai/gpt-5.4-mini";
@@ -297,8 +305,8 @@ Deno.serve(async (req) => {
     if (body.persist === true) {
       const { data: userData } = await caller.auth.getUser();
       const periodForRow = {
-        period_start: periodStart ?? new Date(Date.now() - 180 * 86400000).toISOString().slice(0, 10),
-        period_end: periodEnd ?? new Date().toISOString().slice(0, 10),
+        period_start: periodStart ?? toLocalDateString(new Date(Date.now() - 180 * 86400000)),
+        period_end: periodEnd ?? toLocalDateString(new Date()),
       };
       const rows: Record<string, unknown>[] = [];
 
