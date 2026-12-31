@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { parseLocalDate } from "@/lib/dates";
+import { parseLocalDate, toLocalDateString } from "@/lib/dates";
 import { asArray } from "@/lib/rpc";
 
 export interface DevReportFilters {
@@ -43,7 +43,10 @@ interface PdiActionRow {
 
 export interface DevReportData {
   loading: boolean;
+  error: string | null;
   refetch: () => void;
+  /** true quando alguma consulta bateu no teto de 1000 linhas */
+  truncated: boolean;
   // Raw counts
   enrollments: EnrollmentRow[];
   actions: PdiActionRow[];
@@ -67,6 +70,21 @@ export interface DevReportData {
 
 const MONTHS_PT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
+const QUERY_LIMIT = 1000;
+
+/**
+ * Faixa realmente buscada no banco. O grafico mensal sempre cobre 6 meses
+ * terminando em filters.to, entao a consulta precisa comecar no menor entre
+ * filters.from e o primeiro dia desse sexto mes.
+ */
+function queryRange(from: string, to: string): { from: string; to: string } {
+  const end = new Date(`${to}T00:00:00`);
+  const sixMonthsBack = new Date(end.getFullYear(), end.getMonth() - 5, 1);
+  const firstOfSix = toLocalDateString(sixMonthsBack);
+  const start = !from || firstOfSix < from ? firstOfSix : from;
+  return { from: start, to };
+}
+
 function inRange(iso: string | null | undefined, from: string, to: string): boolean {
   if (!iso) return false;
   const t = new Date(iso).getTime();
@@ -79,30 +97,60 @@ export function useDevelopmentReport(filters: DevReportFilters): DevReportData {
   const [enrollments, setEnrollments] = useState<EnrollmentRow[]>([]);
   const [actions, setActions] = useState<PdiActionRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [truncated, setTruncated] = useState(false);
+
+  const range = useMemo(() => queryRange(filters.from, filters.to), [filters.from, filters.to]);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
+    setError(null);
+    const rangeStart = `${range.from}T00:00:00`;
+    const rangeEnd = `${range.to}T23:59:59`;
     const [enrollRes, actionsRes] = await Promise.all([
       supabase
         .from("training_enrollments")
         .select(
           "id, user_id, status, enrolled_at, completed_at, user:profiles!training_enrollments_user_id_fkey(id, full_name, department)"
         )
+        .or(
+          `and(enrolled_at.gte.${rangeStart},enrolled_at.lte.${rangeEnd}),and(completed_at.gte.${rangeStart},completed_at.lte.${rangeEnd})`
+        )
         .order("enrolled_at", { ascending: false })
-        .limit(1000),
+        .limit(QUERY_LIMIT),
+      // Acoes concluidas so interessam dentro do periodo; as nao concluidas
+      // entram sempre, porque "atrasada" nao depende da janela escolhida.
       supabase
         .from("pdi_actions")
         .select(
           "id, plan_id, completed, completed_at, due_date, created_at, plan:pdi_plans!pdi_actions_plan_id_fkey(id, employee_id, employee:profiles!pdi_plans_employee_id_fkey(id, full_name, department))"
         )
+        .or(
+          `completed.eq.false,and(completed_at.gte.${rangeStart},completed_at.lte.${rangeEnd})`
+        )
         .order("created_at", { ascending: false })
-        .limit(1000),
+        .limit(QUERY_LIMIT),
     ]);
 
-    setEnrollments(asArray<EnrollmentRow>(enrollRes.data));
-    setActions(asArray<PdiActionRow>(actionsRes.data));
+    // Fronteira banco -> UI: sem leitura de error, uma falha vira lista vazia
+    // e o relatorio aparece zerado como se nao houvesse dado.
+    const failure = enrollRes.error ?? actionsRes.error;
+    if (failure) {
+      setEnrollments([]);
+      setActions([]);
+      setTruncated(false);
+      setError(failure.message || "Erro desconhecido ao carregar o relatório");
+      setLoading(false);
+      return;
+    }
+
+    const enrollRows = asArray<EnrollmentRow>(enrollRes.data);
+    const actionRows = asArray<PdiActionRow>(actionsRes.data);
+    setEnrollments(enrollRows);
+    setActions(actionRows);
+    setTruncated(enrollRows.length >= QUERY_LIMIT || actionRows.length >= QUERY_LIMIT);
     setLoading(false);
-  }, []);
+  }, [range.from, range.to]);
 
   useEffect(() => {
     void fetchAll();
@@ -296,7 +344,9 @@ export function useDevelopmentReport(filters: DevReportFilters): DevReportData {
 
   return {
     loading,
+    error,
     refetch: fetchAll,
+    truncated,
     enrollments: filteredEnrollments,
     actions: filteredActions,
     departments,

@@ -19,8 +19,26 @@ const pulseTrendMock = vi.hoisted(() => ({
   error: null as string | null,
 }));
 
+const usePulseTrendSpy = vi.hoisted(() => vi.fn());
+
 vi.mock("@/hooks/usePulseTrend", () => ({
-  usePulseTrend: () => pulseTrendMock,
+  usePulseTrend: (...args: unknown[]) => {
+    usePulseTrendSpy(...args);
+    return pulseTrendMock;
+  },
+}));
+
+const taxonomyMock = vi.hoisted(() => ({
+  factors: [] as { id: string; name: string }[],
+}));
+
+vi.mock("@/hooks/useEngagement", () => ({
+  useEngagementTaxonomy: () => ({
+    pillars: [],
+    factors: taxonomyMock.factors,
+    loading: false,
+    error: null,
+  }),
 }));
 
 // O gráfico usa Recharts + ResponsiveContainer, que mede o DOM (zero no jsdom).
@@ -79,6 +97,8 @@ const SERIES = [
 
 describe("E2E: aba Pesquisa contínua", () => {
   beforeEach(() => {
+    usePulseTrendSpy.mockClear();
+    taxonomyMock.factors = [];
     pulseTrendMock.points = [
       {
         surveyId: ROOT_ID,
@@ -140,6 +160,30 @@ describe("E2E: aba Pesquisa contínua", () => {
     expect(onGenerateNext).toHaveBeenCalledWith(
       "bbbbbbbb-1111-4111-8111-111111111111",
     );
+  });
+
+  it("oculta o seletor de fator quando não há fatores cadastrados", () => {
+    renderWithProviders(<PulseSurveysTab surveys={SERIES} />);
+    expect(screen.queryByRole("combobox", { name: /selecionar fator/i })).toBeNull();
+    expect(usePulseTrendSpy).toHaveBeenLastCalledWith(12, null);
+  });
+
+  it("trocar de fator consulta a tendência com o fator escolhido", async () => {
+    taxonomyMock.factors = [
+      { id: "f-lideranca", name: "Liderança" },
+      { id: "f-reconhecimento", name: "Reconhecimento" },
+    ];
+    renderWithProviders(<PulseSurveysTab surveys={SERIES} />);
+
+    const select = await screen.findByRole("combobox", { name: /selecionar fator/i });
+    expect(select).toHaveTextContent("Média geral");
+    expect(usePulseTrendSpy).toHaveBeenLastCalledWith(12, null);
+
+    await userEvent.selectOptions(select, "f-lideranca");
+    await waitFor(() => expect(usePulseTrendSpy).toHaveBeenLastCalledWith(12, "f-lideranca"));
+
+    await userEvent.selectOptions(select, "");
+    await waitFor(() => expect(usePulseTrendSpy).toHaveBeenLastCalledWith(12, null));
   });
 
   it("não oferece o botão de nova rodada para quem não é admin", () => {

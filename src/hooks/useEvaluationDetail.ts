@@ -17,10 +17,12 @@ export function useEvaluationDetail(evaluationId: string | null) {
   const [competencies, setCompetencies] = useState<Competency[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!evaluationId) return;
     setLoading(true);
+    setError(null);
     const [evalRes, ratingsRes, compsRes] = await Promise.all([
       supabase
         .from("evaluations")
@@ -35,6 +37,17 @@ export function useEvaluationDetail(evaluationId: string | null) {
       supabase.from("evaluation_ratings").select("*").eq("evaluation_id", evaluationId),
       supabase.from("competencies").select("*").order("name"),
     ]);
+
+    // Sem leitura de error, uma falha das 3 consultas vira formulário vazio.
+    const failure = evalRes.error ?? ratingsRes.error ?? compsRes.error;
+    if (failure) {
+      setEvaluation(null);
+      setRatings([]);
+      setCompetencies([]);
+      setError(failure.message || "Erro desconhecido ao carregar a avaliação");
+      setLoading(false);
+      return;
+    }
 
     // Fronteira banco → UI: só aceitamos um objeto real; joins podem vir nulos.
     const evalRow = evalRes.data && typeof evalRes.data === "object" && !Array.isArray(evalRes.data)
@@ -133,5 +146,5 @@ export function useEvaluationDetail(evaluationId: string | null) {
     [evaluationId, evaluation, user, load, announce]
   );
 
-  return { evaluation, ratings, competencies, loading, saving, save, refetch: load };
+  return { evaluation, ratings, competencies, loading, error, saving, save, refetch: load };
 }

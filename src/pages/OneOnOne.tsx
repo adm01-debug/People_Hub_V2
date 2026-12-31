@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Users, Calendar, CheckCircle2, AlertCircle, ArrowRight, CalendarDays } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -47,6 +47,9 @@ export function OneOnOne() {
   const [defaultReport, setDefaultReport] = useState<string | undefined>();
   const [createOpen, setCreateOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState("agenda");
+  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
+  const [scrollRetry, setScrollRetry] = useState(0);
 
   useEffect(() => {
     if (searchParams.get("action") === "new") {
@@ -125,9 +128,31 @@ export function OneOnOne() {
     return map;
   }, [meetings]);
 
+  useEffect(() => {
+    if (!scrollTarget) return;
+    // O painel da aba destino so monta no commit seguinte a troca; sem o card
+    // no DOM, agenda nova tentativa para o proximo ciclo de render.
+    const el = document.getElementById(`one-on-one-card-${scrollTarget}`);
+    if (!el) {
+      const retry = window.setTimeout(() => setScrollRetry((n) => n + 1), 0);
+      return () => window.clearTimeout(retry);
+    }
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setScrollTarget(null);
+  }, [scrollTarget, activeTab, scrollRetry]);
+
+  const handleOpenMeeting = useCallback(
+    (m: typeof meetings[number]) => {
+      setActiveTab(upcoming.some((u) => u.id === m.id) ? "upcoming" : "past");
+      setScrollTarget(m.id);
+    },
+    [upcoming],
+  );
+
   const renderCard = (m: typeof meetings[number]) => (
     <OneOnOneCard
       key={m.id}
+      id={`one-on-one-card-${m.id}`}
       meeting={m}
       currentUserId={user?.id ?? ""}
       onAddTopic={(t) => addTopic(m.id, t)}
@@ -189,7 +214,7 @@ export function OneOnOne() {
           </Card>
         </div>
 
-        <Tabs defaultValue="agenda" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="agenda"><CalendarDays className="h-4 w-4 mr-1.5" />Agenda</TabsTrigger>
             <TabsTrigger value="upcoming">Próximas</TabsTrigger>
@@ -208,9 +233,7 @@ export function OneOnOne() {
                 confirmAttendance({ id: m.id, manager_id: m.manager_id, scheduled_at: m.scheduled_at })
               }
               onComplete={(m) => completeMeeting(m.id)}
-              onOpenMeeting={() => {
-                /* abrir detalhes futuramente; por ora a aba "Próximas" mantém o card completo */
-              }}
+              onOpenMeeting={handleOpenMeeting}
             />
           </TabsContent>
 

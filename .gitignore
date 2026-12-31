@@ -44,3 +44,6 @@ tsconfig*.tsbuildinfo
 
 # cache local da ferramenta impeccable
 .impeccable/
+
+# relatorios gerados pelo CI (publicados como artefato regression-reports)
+reports/

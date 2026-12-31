@@ -2,10 +2,22 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
 import { createRealtimeChannel } from "@/lib/realtime";
 import type { Cycle, Competency, EvaluationRow, Rating } from "./evaluations.types";
 
 export type { Cycle, Competency, EvaluationRow, Rating };
+
+/** `PostgrestError` nao estende `Error`; extrai a mensagem sem depender do prototipo. */
+function getErrorMessage(err: unknown): string {
+  if (typeof err === "string") return err;
+  if (err && typeof err === "object" && "message" in err) {
+    const msg = (err as { message?: unknown }).message;
+    if (typeof msg === "string" && msg) return msg;
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return "Erro desconhecido";
+}
 
 /** Chaves de cache centralizadas. */
 export const evaluationKeys = {
@@ -107,6 +119,17 @@ export function useEvaluationsList() {
     enabled: !!user,
     staleTime: 30_000,
   });
+
+  // Toast em falha — TanStack não faz isso sozinho.
+  useEffect(() => {
+    const failure = cyclesQuery.error ?? competenciesQuery.error ?? evaluationsQuery.error;
+    if (!failure) return;
+    toast({
+      title: "Erro ao carregar avaliações",
+      description: getErrorMessage(failure),
+      variant: "destructive",
+    });
+  }, [cyclesQuery.error, competenciesQuery.error, evaluationsQuery.error]);
 
   // Realtime: invalida a raiz — ciclos/competências mudam raramente mas se
   // mudarem via admin (outro cliente), refletem sem F5.

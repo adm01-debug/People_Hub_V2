@@ -171,6 +171,26 @@ async function fetchDashboardMain(uid: string): Promise<DashboardMainPayload> {
       .limit(5),
   ]);
 
+  // HK-007: nenhuma das consultas principais verificava `.error` — uma falha de
+  // RLS, rede ou permissão devolvia `data: null` e o Dashboard exibia KPIs zerados
+  // como se estivesse tudo certo. Falha explícita aqui ativa o aviso + retry.
+  const mainFailures = [
+    objectivesRes,
+    feedbacksMonthRes,
+    feedbacksPrevRes,
+    feedbacksTrendRes,
+    oneOnOnesRes,
+    enrollmentsRes,
+    evaluationsAsEvalueeRes,
+    evaluationsPendingRes,
+    activeSurveyRes,
+    pdiActionsRes,
+  ] as { error: { message?: string } | null }[];
+  const mainFailure = mainFailures.find((res) => res?.error);
+  if (mainFailure?.error) {
+    throw new Error(mainFailure.error.message || "Falha ao carregar o painel");
+  }
+
   const objectives = (objectivesRes.data ?? []) as RawObjective[];
   const feedbackTrendRows = (feedbacksTrendRes.data ?? []) as RawFeedbackTrendRow[];
   const oneOnOnes = (oneOnOnesRes.data ?? []) as RawOneOnOne[];
@@ -373,6 +393,9 @@ const REALTIME_TABLES = [
   "pdi_plans",
 ] as const;
 
+/** Janela de agrupamento das alterações em tempo real (E088 / HK-032). */
+const REALTIME_INVALIDATE_DELAY_MS = 1_500;
+
 export function useDashboard() {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -396,12 +419,20 @@ export function useDashboard() {
 
   useEffect(() => {
     if (!user) return;
-    const invalidate = () => qc.invalidateQueries({ queryKey: dashboardKeys.all });
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const invalidate = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        qc.invalidateQueries({ queryKey: dashboardKeys.all });
+      }, REALTIME_INVALIDATE_DELAY_MS);
+    };
     const ch = createRealtimeChannel(
       `dashboard-rt-${user.id}`,
       REALTIME_TABLES.map((table) => ({ table, onChange: invalidate })),
     );
     return () => {
+      if (timer) clearTimeout(timer);
       supabase.removeChannel(ch);
     };
   }, [user, qc]);
@@ -410,6 +441,12 @@ export function useDashboard() {
 
   return {
     loading: mainQuery.isPending,
+    mainError: mainQuery.error
+      ? mainQuery.error instanceof Error
+        ? mainQuery.error.message
+        : "Falha ao carregar o painel"
+      : null,
+    reloadMain: () => qc.invalidateQueries({ queryKey: dashboardKeys.main(user?.id) }),
     kpis: main?.kpis ?? EMPTY_KPIS,
     feedbackTrend: main?.feedbackTrend ?? [],
     oneOnOneFreq: main?.oneOnOneFreq ?? [],

@@ -38,9 +38,13 @@ const numeric = (raw: string, fallback: number) => {
 };
 
 /**
- * Campos de configuração 360º de um ciclo: tipo, escala, pesos por avaliador,
+ * Campos de configuração 360º de um ciclo: tipo, pesos por avaliador,
  * anonimato e limite de pares. Mantido separado do `CycleForm` para preservar
  * o limite de tamanho de componente e permitir reuso em um futuro wizard.
+ *
+ * A escala de notas não é editável: o sistema usa 1 a 5 (`DEFAULT_CYCLE_CONFIG`)
+ * para que todos os ciclos sejam comparáveis. `scale_min`/`scale_max` continuam
+ * em `CycleConfigValue` porque são persistidos no banco e lidos pelo formulário.
  */
 export function CycleConfigFields({ value, onChange, className }: CycleConfigFieldsProps) {
   const showPeer = value.cycle_kind !== "90";
@@ -61,31 +65,6 @@ export function CycleConfigFields({ value, onChange, className }: CycleConfigFie
             label: CYCLE_KIND_LABEL[k],
           }))}
         />
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="scale-min">Nota mínima</Label>
-          <Input
-            id="scale-min"
-            type="number"
-            min={0}
-            max={9}
-            value={value.scale_min}
-            onChange={(e) => onChange({ scale_min: numeric(e.target.value, value.scale_min) })}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="scale-max">Nota máxima</Label>
-          <Input
-            id="scale-max"
-            type="number"
-            min={1}
-            max={10}
-            value={value.scale_max}
-            onChange={(e) => onChange({ scale_max: numeric(e.target.value, value.scale_max) })}
-          />
-        </div>
       </div>
 
       <fieldset className="space-y-3 rounded-md border border-border p-3">

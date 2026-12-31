@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { useCleanupRunLog } from "@/hooks/useCleanupDiagnostics";
+import type { useCleanupRunLog } from "@/hooks/useCleanupRunLog";
 import { fmtMs, fmtNum } from "./format";
 
 type RunLog = ReturnType<typeof useCleanupRunLog>;

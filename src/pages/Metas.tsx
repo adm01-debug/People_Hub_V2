@@ -38,6 +38,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 import { KpiCard } from "@/components/dashboard/KpiCard";
 import { buildCsv, downloadCsv } from "@/lib/csv";
+import { toLocalDateString } from "@/lib/dates";
 
 export function Metas() {
   const [scope, setScope] = useState<"mine" | "team" | "company" | "all">("all");
@@ -62,7 +63,7 @@ export function Metas() {
         { separator: "," },
       );
 
-      downloadCsv(`objetivos_okrs_${new Date().toISOString().slice(0, 10)}.csv`, csvContent);
+      downloadCsv(`objetivos_okrs_${toLocalDateString(new Date())}.csv`, csvContent);
       toast.success("Exportação concluída!");
     } catch (e) {
       toast.error("Erro ao exportar: " + (e instanceof Error ? e.message : "erro desconhecido"));

@@ -15,7 +15,7 @@ Ler quando precisar saber onde fica algo antes de buscar por texto.
 | RPCs do banco | `docs/rpcs.md` — **desatualizado**: 3 das 7 RPCs listadas não existem (`docs/estado/08`); a verdade é `src/integrations/supabase/types.ts` |
 | Plano de produto / backlog grande | `.lovable/plan.md` (plano do Lovable) e `CHANGELOG.md` |
 | Restore / incidente de banco | `docs/runbook-restore.md`, `docs/slo.md` |
-| Relatórios gerados pelo CI | `reports/` (`protected-routes-report.md`, `stderr-warnings-report.md`) — saída de script, não editar à mão |
+| Relatórios gerados pelo CI | `reports/` (`protected-routes-report.md`, `stderr-warnings-report.md`) — saída de script, não versionada; baixe o artefato `regression-reports` da execução mais recente do CI (job de Node 22) |
 
 ## Mapa rápido
 
@@ -24,7 +24,7 @@ Ler quando precisar saber onde fica algo antes de buscar por texto.
 | `src/pages/` | 32 páginas de topo + subpastas por domínio (`avaliacao/`, `dashboard/`, `ponto/`, `notificacoes/`, `people-analytics/`, `status/`, `treinamentos/`…) |
 | `src/components/` | UI por domínio: `agenda/`, `audit/`, `auth/`, `calibration/`, `charts/`, `clima/`, `dashboard/`, `evaluation/`, `feedback/`, `nine-box/`, `objectives/`, `oneonone/`, `pdi/`, `pim/`, `ponto/`, `recognition/`, `reports/`, `router/`, `succession/`, `trainings/` + `ui/` (shadcn) |
 | `src/hooks/` | 72 hooks de dados/negócio (TanStack Query) + 4 arquivos de tipo (`*.types.ts`) + `pinned/`, `ponto/`, `__tests__/` |
-| `src/lib/` | funções puras: `dates.ts` (parse de coluna `date`), `dashboard/`, `evaluation/`, `ponto/`, `routerFutureFlags.ts` |
+| `src/lib/` | funções puras: `dates.ts` (parse de coluna `date`), `dashboard/`, `ponto/`, `routerFutureFlags.ts` |
 | `src/schemas/` | schemas zod de formulário |
 | `src/integrations/supabase/` | `client.ts` e `types.ts` — **gerados, não editar** |
 | `src/integrations/lovable/` | `index.ts` (auth social do Lovable) — **gerado, não editar** |
@@ -39,7 +39,7 @@ Ler quando precisar saber onde fica algo antes de buscar por texto.
 
 Automação nova vive em `scripts/<nome>/`, um subdiretório por automação, cada um com `README.md` dizendo o
 que faz, como rodar e que secrets usa. Os três scripts soltos na raiz de `scripts/` são legado do CI de
-regressão. Scripts em `scripts/`; a saída deles em `docs/` ou `reports/` — nunca misturar os dois. Não use
+regressão. Scripts em `scripts/`; a saída deles em `reports/` (ignorada pelo git, publicada como artefato `regression-reports` do CI) ou em `docs/` quando curada à mão — nunca misturar os dois. Não use
 `supabase/scripts` (o CLI do Supabase é dono de `supabase/`) nem `src/scripts` (entra no bundle).
 **Leia o README da automação antes de alterar.**
 
@@ -56,9 +56,10 @@ suficiente; não há gerenciador paralelo para sincronizar.
 - typecheck: `npm run typecheck` (que é `tsc -b --force`). O `-b` resolve as `references` do
   `tsconfig.json` raiz (`files: []` + `references`), então cobre `src/`; um `tsc --noEmit` puro no raiz **não
   cobre nada**. Até a PR #67 o `ci.yml` rodava exatamente esse no-op; hoje roda `npm run typecheck`. Para
-  checar só um projeto: `npx tsc --noEmit -p tsconfig.app.json`. `tsconfig.strict.json` é a meta
-  (strict + strictNullChecks), não o estado atual (o raiz tem `strictNullChecks: false`) — quem o usa no CI
-  é o `typecheck-ratchet`, com baseline 0;
+  checar só um projeto: `npx tsc --noEmit -p tsconfig.app.json`. O `tsconfig.json` raiz só tem `files: []` +
+  `references` (não existe `tsconfig.strict.json`); o `strict: true` está em `tsconfig.app.json` e
+  `tsconfig.node.json`. Quem roda no CI é o `typecheck-ratchet`, que executa `tsc -b --force` e compara com o
+  baseline em `scripts/ci/typecheck-baseline.json` (0 erros);
 - lint dos arquivos tocados: `npx eslint <arquivos>` (regras `no-restricted-syntax`/`no-restricted-imports`
   em `eslint.config.js` barram armadilhas reais de Recharts e de datas — ver `regras-dominio.md`);
 - guardas locais antes do PR: `node --test scripts/ci/*.unit.mjs` e

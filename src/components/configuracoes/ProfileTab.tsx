@@ -9,6 +9,16 @@ import { useAuth } from "@/hooks/useAuth";
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
+/** Extrai o caminho no bucket `avatars` só quando o avatar está na pasta do próprio usuário. */
+function previousAvatarPath(url: string | null, userId: string): string | null {
+  if (!url) return null;
+  const marker = "/storage/v1/object/public/avatars/";
+  const idx = url.indexOf(marker);
+  if (idx === -1) return null;
+  const path = decodeURIComponent(url.slice(idx + marker.length).split("?")[0]);
+  return path.startsWith(`${userId}/`) ? path : null;
+}
+
 export function ProfileTab() {
   const { user, profile, refreshProfile } = useAuth();
   const [name, setName] = useState("");
@@ -39,6 +49,7 @@ export function ProfileTab() {
     }
 
     setUploadingAvatar(true);
+    const previousAvatarUrl = profile?.avatar_url ?? null;
     try {
       const fileExt = (file.name.split('.').pop() ?? 'jpg').toLowerCase();
       // Pasta por usuario: a policy do bucket exige (storage.foldername(name))[1] = auth.uid().
@@ -62,6 +73,11 @@ export function ProfileTab() {
       if (updateError) throw updateError;
 
       await refreshProfile();
+      const previousPath = previousAvatarPath(previousAvatarUrl, user.id);
+      if (previousPath) {
+        // Falha ao remover a foto antiga não desfaz a troca nem mostra erro.
+        await supabase.storage.from("avatars").remove([previousPath]).catch(() => undefined);
+      }
       toast.success("Foto de perfil atualizada!");
     } catch (error) {
       toast.error("Erro ao subir imagem: " + (error instanceof Error ? error.message : "erro desconhecido"));

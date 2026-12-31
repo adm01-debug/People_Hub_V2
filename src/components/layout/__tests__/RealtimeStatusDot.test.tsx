@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { RealtimeStatusDot } from "@/components/layout/RealtimeStatusDot";
 
 const mockUseRealtimeStatus = vi.fn(() => "connected" as const);
@@ -28,7 +29,7 @@ function renderInRouter() {
   return render(
     <RealtimeStatusDot />,
     {
-      wrapper: ({ children }) => <>{children}</>,
+      wrapper: ({ children }) => <MemoryRouter>{children}</MemoryRouter>,
     },
   );
 }

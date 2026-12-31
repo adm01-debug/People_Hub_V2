@@ -72,7 +72,7 @@ export function SurveysTab({
               key={s.id}
               survey={s}
               isAdmin={isAdmin}
-              totalProfiles={totalProfiles || s.respondent_count}
+              totalProfiles={totalProfiles}
               alreadyAnswered={hasAnswered(s.id)}
               onRespond={() => onRespond(s)}
               onEditQuestions={() => onEditQuestions(s)}

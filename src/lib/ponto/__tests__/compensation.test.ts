@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { evaluateCompensation, type CompensationRules } from "../compensation";
+import { compensationWindowStart, evaluateCompensation, type CompensationRules } from "../compensation";
 import type { HoursBankSummary } from "../hoursBank";
 
 const emptySummary = (balanceMin: number): HoursBankSummary => ({
@@ -81,5 +81,46 @@ describe("evaluateCompensation", () => {
     expect(r.severity).toBe("critical");
     expect(r.overCapMin).toBe(120);
     expect(Number.isFinite(r.utilizationPct)).toBe(true);
+  });
+});
+
+describe("compensationWindowStart", () => {
+  const NOW = new Date(2026, 6, 15, 12, 0, 0); // 15/07/2026 local
+
+  const monthsBack = (months: number) => {
+    const expected = new Date(2026, 6 - months, 1);
+    return `${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, "0")}-${String(expected.getDate()).padStart(2, "0")}`;
+  };
+  const asKey = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  it("90 dias → mínimo de 6 meses (fevereiro de 2026)", () => {
+    expect(asKey(compensationWindowStart(NOW, 90))).toBe(monthsBack(6));
+  });
+
+  it("180 dias → 6 meses (fevereiro de 2026)", () => {
+    expect(asKey(compensationWindowStart(NOW, 180))).toBe(monthsBack(6));
+  });
+
+  it("365 dias → 13 meses arredondados para cima (junho de 2025)", () => {
+    expect(asKey(compensationWindowStart(NOW, 365))).toBe(monthsBack(13));
+  });
+
+  it("12 meses (360 dias) → 12 meses", () => {
+    expect(asKey(compensationWindowStart(NOW, 360))).toBe(monthsBack(12));
+  });
+
+  it("sem janela informada usa padrão de 180 dias", () => {
+    expect(asKey(compensationWindowStart(NOW))).toBe(monthsBack(6));
+  });
+
+  it("janela inválida (0 ou NaN) cai no padrão de 180 dias", () => {
+    expect(asKey(compensationWindowStart(NOW, 0))).toBe(monthsBack(6));
+    expect(asKey(compensationWindowStart(NOW, Number.NaN))).toBe(monthsBack(6));
+  });
+
+  it("vira o ano corretamente (março de 2026 - 6 meses → setembro de 2025)", () => {
+    const mar = new Date(2026, 2, 10);
+    expect(asKey(compensationWindowStart(mar, 180))).toBe("2025-09-01");
   });
 });

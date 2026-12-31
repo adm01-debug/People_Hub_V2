@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { AppLayout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -215,6 +216,25 @@ function WebhooksTab() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["webhook_subscriptions"] }),
   });
 
+  const retryMut = useMutation({
+    mutationFn: async (deliveryId: string) => {
+      const { error } = await supabase
+        .from("webhook_deliveries")
+        .update({ status: "pending", next_retry_at: new Date().toISOString() })
+        .eq("id", deliveryId)
+        .in("status", ["failed", "abandoned"]);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Entrega reenfileirada; o worker processa em até 1 minuto");
+      qc.invalidateQueries({ queryKey: ["webhook_deliveries"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const pendingCount = deliveries.filter((d) => d.status === "pending").length;
+  const failedCount = deliveries.filter((d) => d.status === "failed").length;
+
   return (
     <div className="space-y-4">
       <Card>
@@ -263,7 +283,11 @@ function WebhooksTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Entregas recentes</CardTitle>
+          <CardTitle className="flex items-center gap-3">
+            Entregas recentes
+            {pendingCount > 0 && <Badge variant="secondary">{pendingCount} na fila</Badge>}
+            {failedCount > 0 && <Badge variant="destructive">{failedCount} falhando</Badge>}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {deliveries.length === 0 ? (
@@ -281,6 +305,17 @@ function WebhooksTab() {
                       {d.attempt_count} tent. · {d.last_response_code ?? "—"} ·{" "}
                       {new Date(d.created_at).toLocaleString()}
                     </span>
+                    {d.status !== "delivered" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label="Reenviar entrega"
+                        disabled={retryMut.isPending}
+                        onClick={() => retryMut.mutate(d.id)}
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -460,6 +495,7 @@ export default function AdminIntegracoes() {
   const qc = useQueryClient();
 
   return (
+    <AppLayout>
     <div className="container mx-auto max-w-5xl space-y-6 p-6">
       <div className="flex items-center justify-between">
         <div>
@@ -491,5 +527,6 @@ export default function AdminIntegracoes() {
         <TabsContent value="reports" className="mt-4"><ReportsTab /></TabsContent>
       </Tabs>
     </div>
+    </AppLayout>
   );
 }

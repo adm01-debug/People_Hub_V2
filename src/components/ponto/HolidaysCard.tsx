@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { CalendarDays, Trash2, Plus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useHolidays, createHoliday, deleteHoliday, type Holiday } from "@/hooks/ponto/useHolidays";
+import { HolidaysLoadWarning } from "@/components/ponto/HolidaysLoadWarning";
 import { toast } from "@/hooks/use-toast";
 
 function toISODate(d: Date): string {
@@ -31,20 +32,12 @@ export function HolidaysCard() {
     return { fromISO: toISODate(from), toISO: toISODate(to) };
   }, []);
 
-  const { holidays, loading } = useHolidays(fromISO, toISO);
-  const [reloadKey, setReloadKey] = useState(0);
+  const { holidays, loading, error, reload } = useHolidays(fromISO, toISO);
   const [draft, setDraft] = useState({
     date: toISODate(new Date()),
     name: "",
     scope: "nacional" as Holiday["scope"],
   });
-
-  // Refetch when reloadKey mudar
-  const { holidays: fresh } = useHolidays(
-    fromISO + (reloadKey ? `#${reloadKey}` : ""),
-    toISO,
-  );
-  const displayed = reloadKey ? fresh : holidays;
 
   async function handleCreate() {
     if (!draft.name.trim()) {
@@ -55,7 +48,7 @@ export function HolidaysCard() {
     if (res.ok) {
       toast({ title: "Feriado criado", description: `${draft.name} registrado.` });
       setDraft({ date: toISODate(new Date()), name: "", scope: "nacional" });
-      setReloadKey((k) => k + 1);
+      reload();
     } else {
       toast({ title: "Erro ao criar feriado", description: res.error, variant: "destructive" });
     }
@@ -65,7 +58,7 @@ export function HolidaysCard() {
     const res = await deleteHoliday(id);
     if (res.ok) {
       toast({ title: "Feriado removido" });
-      setReloadKey((k) => k + 1);
+      reload();
     } else {
       toast({ title: "Erro ao remover", description: res.error, variant: "destructive" });
     }
@@ -127,15 +120,24 @@ export function HolidaysCard() {
           </div>
         )}
 
+        {error && (
+          <div className="mb-4">
+            <HolidaysLoadWarning error={error} onRetry={reload} />
+          </div>
+        )}
         {loading ? (
           <p className="text-sm text-muted-foreground">Carregando feriados…</p>
-        ) : displayed.length === 0 ? (
+        ) : error ? (
+          <p className="text-sm text-muted-foreground text-center py-8">
+            Não foi possível listar os feriados. Use “Tentar novamente” acima.
+          </p>
+        ) : holidays.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-8">
             Nenhum feriado registrado no período.
           </p>
         ) : (
           <ul className="divide-y">
-            {displayed.map((h) => (
+            {holidays.map((h) => (
               <li key={h.id} className="flex items-center justify-between gap-4 py-3">
                 <div className="flex items-center gap-4 min-w-0">
                   <div className="w-16 text-center shrink-0">

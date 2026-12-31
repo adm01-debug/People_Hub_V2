@@ -6,6 +6,12 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useViewPreferences } from "@/hooks/useViewPreferences";
 import { AgendaWeekGrid } from "./AgendaWeekGrid";
+import {
+  AGENDA_FIRST_HOUR,
+  AGENDA_LAST_HOUR,
+  AGENDA_VISIBLE_DAYS,
+} from "./AgendaWeekGrid";
+import { AgendaOutsideGridList } from "./AgendaOutsideGridList";
 import { AgendaDayList } from "./AgendaDayList";
 import { OneOnOneForm } from "./OneOnOneForm";
 import type { OneOnOne, ProfileLite } from "@/hooks/oneonone.types";
@@ -25,6 +31,8 @@ type ViewMode = "day" | "week";
 interface AgendaPrefs {
   mode: ViewMode;
 }
+
+const DEFAULT_AGENDA_PREFS: AgendaPrefs = { mode: "week" };
 
 const validatePrefs = (raw: unknown): AgendaPrefs | null => {
   if (!raw || typeof raw !== "object") return null;
@@ -49,10 +57,10 @@ export function AgendaView({
 }: Props) {
   const { values, setValues } = useViewPreferences<AgendaPrefs>(
     "oneonone-agenda",
-    { mode: "week" },
+    DEFAULT_AGENDA_PREFS,
     validatePrefs,
   );
-  const mode = values.mode;
+  const mode = values?.mode ?? "week";
   const setMode = useCallback(
     (m: ViewMode) => setValues({ mode: m }),
     [setValues],
@@ -69,6 +77,27 @@ export function AgendaView({
     [cursor],
   );
 
+  // Semana inteira (segunda a domingo)
+  const weekMeetings = useMemo(() => {
+    const start = weekStart.getTime();
+    const end = endOfDay(addDays(weekStart, 6)).getTime();
+    return meetings.filter((m) => {
+      const t = new Date(m.scheduled_at).getTime();
+      return t >= start && t <= end;
+    });
+  }, [meetings, weekStart]);
+
+  // Reuniões que não têm célula na grade (fim de semana ou fora de 08h–20h)
+  const outsideGridMeetings = useMemo(() => {
+    const gridEnd = addDays(weekStart, AGENDA_VISIBLE_DAYS).getTime();
+    return weekMeetings.filter((m) => {
+      const d = new Date(m.scheduled_at);
+      if (d.getTime() >= gridEnd) return true;
+      const hour = d.getHours();
+      return hour < AGENDA_FIRST_HOUR || hour > AGENDA_LAST_HOUR;
+    });
+  }, [weekMeetings, weekStart]);
+
   // Filtra meetings do período visível
   const visibleMeetings = useMemo(() => {
     if (mode === "day") {
@@ -80,7 +109,7 @@ export function AgendaView({
       });
     }
     const start = weekStart.getTime();
-    const end = endOfDay(addDays(weekStart, 4)).getTime();
+    const end = endOfDay(addDays(weekStart, AGENDA_VISIBLE_DAYS - 1)).getTime();
     return meetings.filter((m) => {
       const t = new Date(m.scheduled_at).getTime();
       return t >= start && t <= end;
@@ -96,7 +125,7 @@ export function AgendaView({
   const periodLabel =
     mode === "day"
       ? format(cursor, "EEEE, d 'de' MMMM 'de' yyyy", { locale: ptBR })
-      : `${format(weekStart, "d MMM", { locale: ptBR })} – ${format(addDays(weekStart, 4), "d MMM yyyy", { locale: ptBR })}`;
+      : `${format(weekStart, "d MMM", { locale: ptBR })} – ${format(addDays(weekStart, 6), "d MMM yyyy", { locale: ptBR })}`;
 
   const handleSelectSlot = (date: Date, hour: number) => {
     setDefaultDate(date);
@@ -148,13 +177,23 @@ export function AgendaView({
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div>
           {mode === "week" ? (
-            <AgendaWeekGrid
-              weekStart={weekStart}
-              meetings={visibleMeetings}
-              currentUserId={currentUserId}
-              onSelectSlot={handleSelectSlot}
-              onSelectMeeting={onOpenMeeting}
-            />
+            <>
+              <AgendaWeekGrid
+                weekStart={weekStart}
+                meetings={visibleMeetings}
+                currentUserId={currentUserId}
+                onSelectSlot={handleSelectSlot}
+                onSelectMeeting={onOpenMeeting}
+              />
+              <div className="mt-4">
+                <AgendaOutsideGridList
+                  meetings={outsideGridMeetings}
+                  reports={reports}
+                  currentUserId={currentUserId}
+                  onOpenMeeting={onOpenMeeting}
+                />
+              </div>
+            </>
           ) : (
             <AgendaDayList
               date={cursor}

@@ -9,6 +9,7 @@ import { ShieldCheck, ShieldAlert, Loader2, Search } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { hashMirrorCanonical } from "@/lib/ponto/mirrorCanonical";
 
 /**
  * Verificador de integridade do Espelho de Ponto
@@ -28,10 +29,6 @@ function pad(n: number): string {
 }
 function toIso(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-async function sha256Hex(text: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 function normalizeHash(input: string): string {
   return input.trim().toLowerCase().replace(/\s+/g, "");
@@ -82,13 +79,7 @@ export function MirrorVerifierCard() {
       // conjunto de marcações + identidade + período; se algum dia isso mudar,
       // manter as duas fontes sincronizadas).
       const entries = data ?? [];
-      const canonical = JSON.stringify({
-        userId: user.id,
-        period: `${year}-${pad(month + 1)}`,
-        entries: entries.map((e) => ({ t: e.type, at: e.entry_at })),
-      });
-
-      const actual = await sha256Hex(canonical);
+      const actual = await hashMirrorCanonical({ userId: user.id, year, month, entries });
       setResult({ match: actual === provided, expected: actual, actual: provided });
     } catch (err) {
       toast({

@@ -25,7 +25,7 @@ async function fetchCompetencyRadar(): Promise<{ subject: string; score: number 
 
 export function useAvaliacaoData() {
   const { user } = useAuth();
-  const { cycles, competencies, evaluations, loading } = useEvaluationsList();
+  const { cycles, evaluations, loading } = useEvaluationsList();
 
   const activeCycle = cycles.find((c) => c.status === "active");
 
@@ -74,8 +74,6 @@ export function useAvaliacaoData() {
 
   return {
     cycles,
-    competencies,
-    evaluations,
     loading,
     activeCycle,
     myToDo,

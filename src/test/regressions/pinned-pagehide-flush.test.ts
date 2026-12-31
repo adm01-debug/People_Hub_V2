@@ -1,16 +1,16 @@
 /**
- * Regressão: flush de mutações pendentes no `pagehide` via `navigator.sendBeacon`
- * (com fallback para `fetch keepalive`). Garante que mudanças locais nos
- * favoritos do Cmd+K sejam entregues ao backend mesmo quando o usuário fecha
- * a aba/preview antes do debounce de 500ms (`schedulePush`) disparar.
+ * Regressão (E087 / HK-025): flush de mutações pendentes no `pagehide` via
+ * `fetch keepalive` com o token da sessão no header Authorization. A RPC
+ * `replace_user_pinned` exige usuário logado — o antigo `navigator.sendBeacon`
+ * mandava apenas o anon key e era rejeitado. Sem token, não envia nada.
  *
  * Cenários cobertos:
- * 1. `pagehide` com push pendente (timer ativo) → cancela timer e envia via sendBeacon.
- * 2. sendBeacon retorna `false` → fallback para `fetch` com `keepalive: true`.
- * 3. Ausência de `navigator.sendBeacon` → fallback direto para `fetch keepalive`.
- * 4. Sem sessão ativa → `pagehide` não dispara entrega (no-op).
- * 5. Sem mutação pendente → `pagehide` é no-op (não chama beacon nem fetch).
- * 6. Payload do beacon contém `_items` na ordem correta com shape esperado pelo RPC.
+ * 1. `pagehide` com push pendente → cancela timer e envia fetch keepalive com Bearer do token.
+ * 2. Sem token da sessão → `pagehide` não envia (no-op).
+ * 3. Sem sessão ativa → `pagehide` não envia (no-op).
+ * 4. Sem mutação pendente → `pagehide` é no-op.
+ * 5. Payload contém `_items` com shape esperado pelo RPC e ordem preservada.
+ * 6. `navigator.sendBeacon` nunca é usado (mesmo quando disponível).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "@/test/mocks/supabase";
@@ -18,11 +18,18 @@ import { supabaseMock } from "@/test/mocks/supabase";
 
 
 
-function setupSupabaseMock(opts: { userId?: string | null } = {}) {
+const SESSION_TOKEN = "jwt-pagehide-token";
+
+function setupSupabaseMock(opts: { userId?: string | null; accessToken?: string | null } = {}) {
   const userId = opts.userId === undefined ? "user-pagehide" : opts.userId;
+  const accessToken = opts.accessToken === undefined ? SESSION_TOKEN : opts.accessToken;
   supabaseMock.auth.getSession = vi.fn(() =>
     Promise.resolve({
-      data: { session: userId ? { user: { id: userId } } : null },
+      data: {
+        session: userId
+          ? { user: { id: userId }, access_token: accessToken ?? undefined }
+          : null,
+      },
       error: null,
     }),
   ) as unknown as typeof supabaseMock.auth.getSession;
@@ -113,12 +120,10 @@ afterEach(() => {
   }
 });
 
-type SendBeaconMock = ReturnType<typeof vi.fn<(url: string | URL, data?: BodyInit | null) => boolean>>;
-
 describe("pinned pagehide flush", () => {
-  it("envia via sendBeacon quando há push pendente no pagehide", async () => {
+  it("envia via fetch keepalive com Bearer do token quando há push pendente no pagehide", async () => {
     setupSupabaseMock();
-    const sendBeacon: SendBeaconMock = vi.fn(() => true);
+    const sendBeacon = vi.fn(() => true);
     Object.defineProperty(window.navigator, "sendBeacon", {
       configurable: true,
       writable: true,
@@ -132,82 +137,39 @@ describe("pinned pagehide flush", () => {
     sync.schedulePush([SAMPLE_ITEM]);
     // Antes do debounce (500ms): timer está pendente.
     expect(supabaseMock.rpc).not.toHaveBeenCalled();
-    expect(sendBeacon).not.toHaveBeenCalled();
-
-    // Dispara pagehide antes do debounce expirar.
-    fireEvent("pagehide");
-
-    // Beacon foi chamado com a URL do RPC e blob JSON.
-    expect(sendBeacon).toHaveBeenCalledTimes(1);
-    const [url, blob] = sendBeacon.mock.calls[0];
-    expect(String(url)).toContain("/rest/v1/rpc/replace_user_pinned");
-    expect(blob).toBeInstanceOf(Blob);
-    expect((blob as Blob).type).toBe("application/json");
-
-    // Fetch fallback NÃO deve ser usado quando beacon retornou true.
     expect(fetchSpy).not.toHaveBeenCalled();
-    // RPC do supabase também não foi chamado (timer foi cancelado).
-    expect(supabaseMock.rpc).not.toHaveBeenCalled();
-  });
 
-  it("usa fetch keepalive como fallback quando sendBeacon retorna false", async () => {
-    setupSupabaseMock();
-    const sendBeacon: SendBeaconMock = vi.fn(() => false);
-    Object.defineProperty(window.navigator, "sendBeacon", {
-      configurable: true,
-      writable: true,
-      value: sendBeacon,
-    });
-    const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(new Response(""));
-
-    const sync = await freshImport();
-    await vi.advanceTimersByTimeAsync(0);
-
-    sync.schedulePush([SAMPLE_ITEM]);
     fireEvent("pagehide");
 
-    expect(sendBeacon).toHaveBeenCalledTimes(1);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [, init] = fetchSpy.mock.calls[0];
-    expect(init).toMatchObject({
-      method: "POST",
-      keepalive: true,
-    });
-    expect((init as RequestInit).headers).toMatchObject({
-      "Content-Type": "application/json",
-    });
-  });
-
-  it("usa fetch keepalive direto quando navigator.sendBeacon não existe", async () => {
-    setupSupabaseMock();
-    // Garante ausência de sendBeacon (simula browser legado).
-    Object.defineProperty(window.navigator, "sendBeacon", {
-      configurable: true,
-      writable: true,
-      value: undefined,
-    });
-    const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(new Response(""));
-
-    const sync = await freshImport();
-    await vi.advanceTimersByTimeAsync(0);
-
-    sync.schedulePush([SAMPLE_ITEM]);
-    fireEvent("pagehide");
-
+    expect(sendBeacon).not.toHaveBeenCalled();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const [url, init] = fetchSpy.mock.calls[0];
     expect(String(url)).toContain("/rest/v1/rpc/replace_user_pinned");
-    expect((init as RequestInit).keepalive).toBe(true);
+    expect(init).toMatchObject({ method: "POST", keepalive: true });
+    expect((init as RequestInit).headers).toMatchObject({
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${SESSION_TOKEN}`,
+    });
+    // Timer foi cancelado; a RPC do supabase não é chamada depois.
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(supabaseMock.rpc).not.toHaveBeenCalled();
+  });
+
+  it("não envia quando a sessão ativa não tem access_token", async () => {
+    setupSupabaseMock({ accessToken: null });
+    const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(new Response(""));
+
+    const sync = await freshImport();
+    await vi.advanceTimersByTimeAsync(0);
+
+    sync.schedulePush([SAMPLE_ITEM]);
+    fireEvent("pagehide");
+
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("é no-op quando não há sessão ativa", async () => {
     setupSupabaseMock({ userId: null });
-    const sendBeacon: SendBeaconMock = vi.fn(() => true);
-    Object.defineProperty(window.navigator, "sendBeacon", {
-      configurable: true,
-      writable: true,
-      value: sendBeacon,
-    });
     const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(new Response(""));
 
     const sync = await freshImport();
@@ -217,18 +179,11 @@ describe("pinned pagehide flush", () => {
     sync.schedulePush([SAMPLE_ITEM]);
     fireEvent("pagehide");
 
-    expect(sendBeacon).not.toHaveBeenCalled();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("é no-op quando não há mutação pendente", async () => {
     setupSupabaseMock();
-    const sendBeacon: SendBeaconMock = vi.fn(() => true);
-    Object.defineProperty(window.navigator, "sendBeacon", {
-      configurable: true,
-      writable: true,
-      value: sendBeacon,
-    });
     const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(new Response(""));
 
     await freshImport();
@@ -236,20 +191,13 @@ describe("pinned pagehide flush", () => {
 
     fireEvent("pagehide");
 
-    expect(sendBeacon).not.toHaveBeenCalled();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("payload do beacon contém _items com shape correto e ordem preservada", async () => {
+  it("payload contém _items com shape correto e ordem preservada", async () => {
     setupSupabaseMock();
-    const sendBeacon: SendBeaconMock = vi.fn(() => true);
-    Object.defineProperty(window.navigator, "sendBeacon", {
-      configurable: true,
-      writable: true,
-      value: sendBeacon,
-    });
+    const fetchSpy = vi.spyOn(window, "fetch").mockResolvedValue(new Response(""));
 
-    // Forçamos o import e o setup do singleton para garantir que ele veja o mock do sendBeacon
     const sync = await freshImport();
     await vi.advanceTimersByTimeAsync(0);
 
@@ -261,12 +209,21 @@ describe("pinned pagehide flush", () => {
     sync.schedulePush(items);
     fireEvent("pagehide");
 
-    expect(sendBeacon).toHaveBeenCalledTimes(1);
-    const [, blob] = sendBeacon.mock.calls[0];
-    expect(blob).toBeInstanceOf(Blob);
-    
-    // Como ler o Blob de forma síncrona/confiável no JSDOM é difícil, 
-    // confiamos que o teste de "envia via sendBeacon" já validou o fluxo.
-    // Aqui apenas garantimos que o beacon foi chamado.
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [, init] = fetchSpy.mock.calls[0];
+    const payload = JSON.parse(String((init as RequestInit).body));
+    expect(payload._items).toHaveLength(2);
+    expect(payload._items[0]).toMatchObject({
+      kind: "objective",
+      item_id: "a",
+      label: "A",
+      path: "/a",
+    });
+    expect(payload._items[1]).toMatchObject({
+      kind: "training",
+      item_id: "b",
+      label: "B",
+      sublabel: "sub",
+    });
   });
 });

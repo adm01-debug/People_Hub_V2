@@ -100,7 +100,7 @@ export function ExplainHistoryCard({
                     <TableCell className="text-right font-mono text-sm">{fmtNum(e.total_cost)}</TableCell>
                     <TableCell className="text-right font-mono text-sm">{fmtMs(e.actual_time_ms)}</TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm">Ver</Button>
+                      <Button variant="ghost" size="sm" onClick={(ev) => { ev.stopPropagation(); onOpenEntry(e); }}>Ver</Button>
                     </TableCell>
                   </TableRow>
                 ))}

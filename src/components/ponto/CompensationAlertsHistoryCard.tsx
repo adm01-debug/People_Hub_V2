@@ -23,6 +23,7 @@ import {
 } from "recharts";
 import { CartesianGrid } from "@/components/charts/recharts-fixes";
 import { csvEscape, downloadCsv } from "@/lib/csv";
+import { toLocalDateString } from "@/lib/dates";
 
 interface AlertRow {
   id: string;
@@ -54,6 +55,9 @@ const DEFAULT_FILTERS: FiltersState = {
 
 const SEVERITIES: readonly SeverityFilter[] = ["all", "critical", "warning", "ok"];
 const PERIODS: readonly PeriodFilter[] = ["24h", "7d", "30d", "all"];
+
+/** Teto de linhas da consulta; ao atingi-lo a lista exibida esta cortada. */
+const ALERT_LIMIT = 200;
 
 function validateFilters(raw: unknown): FiltersState | null {
   if (!raw || typeof raw !== "object") return null;
@@ -124,7 +128,7 @@ export function CompensationAlertsHistoryCard() {
       .from("compensation_alert_log")
       .select("id,user_id,balance_min,over_cap_min,under_cap_min,severity,notified,notes,created_at")
       .order("created_at", { ascending: false })
-      .limit(200);
+      .limit(ALERT_LIMIT);
 
     const hours = PERIOD_HOURS[period];
     if (hours !== null) {
@@ -216,7 +220,7 @@ export function CompensationAlertsHistoryCard() {
       );
     }
     downloadCsv(
-      `alertas-compensacao-${new Date().toISOString().slice(0, 10)}.csv`,
+      `alertas-compensacao-${toLocalDateString(new Date())}.csv`,
       lines.join("\n"),
     );
   };
@@ -263,6 +267,7 @@ export function CompensationAlertsHistoryCard() {
           </CardTitle>
           <CardDescription>
             {rows.length} registros — críticos: {counts.critical} · atenção: {counts.warning} · ok: {counts.ok}
+            {rows.length === ALERT_LIMIT && " · mostrando os 200 mais recentes"}
           </CardDescription>
         </div>
         <div className="flex items-center gap-2 flex-wrap">

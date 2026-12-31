@@ -20,6 +20,7 @@ import {
   type AdjustmentType,
 } from "@/hooks/ponto/useTimeAdjustments";
 import { Loader2 } from "lucide-react";
+import { toLocalDateString } from "@/lib/dates";
 
 const schema = z.object({
   date: z.string().min(1, "Informe a data"),
@@ -105,7 +106,7 @@ export function NewAdjustmentDialog({ trigger }: { trigger?: React.ReactNode }) 
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                max={new Date().toISOString().slice(0, 10)}
+                max={toLocalDateString(new Date())}
                 required
               />
               {errors.date && <p className="text-xs text-destructive">{errors.date}</p>}

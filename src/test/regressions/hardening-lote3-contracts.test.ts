@@ -33,6 +33,15 @@ describe("hardening lote 3", () => {
     expect(src).toMatch(/\.select\("id,full_name,email/);
   });
 
+  it("public-api confere error nas consultas e responde 500 sem vazar detalhe", () => {
+    const src = read("supabase/functions/public-api/index.ts");
+    expect(src).not.toMatch(/const \{ data \} = await/);
+    expect(src).not.toMatch(/as any/);
+    const checks = src.match(/if \(error\) \{\s*status = 500;\s*body = \{ error: "Internal server error" \};/g) ?? [];
+    expect(checks.length).toBe(3);
+    expect(src).toMatch(/await supabase\.from\("api_audit_log"\)\.insert\(/);
+  });
+
   it("notify-sensitive-action-bursts nao promove JWT comum a service_role", () => {
     const src = read("supabase/functions/notify-sensitive-action-bursts/index.ts");
     expect(src).not.toMatch(/probe\.status === 200/);
@@ -40,10 +49,38 @@ describe("hardening lote 3", () => {
     expect(src).toMatch(/bearer === serviceRoleKey/);
   });
 
+  it("notify-* devolvem JSON de erro (500) em falha inesperada, nunca corpo vazio", () => {
+    const functions = [
+      "notify-cron-failures",
+      "notify-one-on-one-reminders",
+      "notify-sensitive-action-bursts",
+      "notify-training-deadlines",
+    ];
+    for (const fn of functions) {
+      const src = read(`supabase/functions/${fn}/index.ts`);
+      expect(src, fn).toMatch(/\} catch \(err\) \{/);
+      expect(src, fn).toContain(`console.error("${fn} error", err);`);
+      expect(src, fn).toMatch(/return jsonResponse\(\{ error: [^}]+\}, 500\);/);
+    }
+  });
+
+  it("notify-sensitive-action-bursts nao le SUPABASE_ANON_KEY", () => {
+    const src = read("supabase/functions/notify-sensitive-action-bursts/index.ts");
+    expect(src).not.toMatch(/SUPABASE_ANON_KEY/);
+  });
+
   it("AdminIntegracoes nao depende de disabled em <a> para bloquear relatorio inativo", () => {
     const src = read("src/pages/AdminIntegracoes.tsx");
     expect(src).not.toMatch(/asChild\s+disabled=\{!r\.is_active\}/);
     expect(src).toMatch(/r\.is_active \?/);
+  });
+
+  it("AdminIntegracoes abre dentro do AppLayout (menu e cabecalho)", () => {
+    const src = read("src/pages/AdminIntegracoes.tsx");
+    expect(src).toMatch(/import \{ AppLayout \} from "@\/components\/layout";/);
+    expect(src).toMatch(/<AppLayout>\s*<div className="container mx-auto max-w-5xl/);
+    expect(src).toMatch(/<\/Tabs>\s*<\/div>\s*<\/AppLayout>/);
+    expect(src.match(/AppLayout/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
   });
 
   it("SecurityTab conclui o enrollment TOTP (challengeAndVerify + QR)", () => {

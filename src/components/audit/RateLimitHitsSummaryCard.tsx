@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Crown, Filter, BarChart3, CheckCircle2, XCircle, MinusCircle, FlaskConical } from "lucide-react";
+import { useEffect, useMemo } from "react";
+import { Crown, Filter, BarChart3, CheckCircle2, XCircle, MinusCircle } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -16,16 +16,9 @@ interface RateLimitHitsSummaryCardProps {
 }
 
 export function RateLimitHitsSummaryCard({ onFilterRecipient, reloadKey }: RateLimitHitsSummaryCardProps) {
-  const { topRecipient: realTopRecipient, hourlyBuckets, loading, error, isAdmin, reload } = useRateLimitHitsSummary();
-  const [simulateMissingProfile, setSimulateMissingProfile] = useState(false);
-
-  const topRecipient = useMemo(() => {
-    if (!simulateMissingProfile || !realTopRecipient) return realTopRecipient;
-    return { ...realTopRecipient, recipient_name: null, recipient_email: null };
-  }, [simulateMissingProfile, realTopRecipient]);
-
+  const { topRecipient, hourlyBuckets, loading, error, isAdmin, reload } = useRateLimitHitsSummary();
   // Reload when parent signals (e.g. user clicked "Atualizar")
-  useMemo(() => {
+  useEffect(() => {
     if (reloadKey === undefined) return;
     void reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,14 +157,7 @@ export function RateLimitHitsSummaryCard({ onFilterRecipient, reloadKey }: RateL
           </div>
         )}
 
-        {!loading && !error && (
-          <ValidationChecklist
-            topRecipient={topRecipient}
-            simulateMissingProfile={simulateMissingProfile}
-            onToggleSimulate={() => setSimulateMissingProfile((v) => !v)}
-            hasRealRecipient={!!realTopRecipient}
-          />
-        )}
+        {!loading && !error && <ValidationChecklist topRecipient={topRecipient} />}
       </CardContent>
     </Card>
   );
@@ -237,14 +223,8 @@ function statusLabel(status: CheckStatus) {
 
 function ValidationChecklist({
   topRecipient,
-  simulateMissingProfile,
-  onToggleSimulate,
-  hasRealRecipient,
 }: {
   topRecipient: ReturnType<typeof useRateLimitHitsSummary>["topRecipient"];
-  simulateMissingProfile: boolean;
-  onToggleSimulate: () => void;
-  hasRealRecipient: boolean;
 }) {
   const checks = useMemo(() => computeChecks(topRecipient), [topRecipient]);
   const okCount = checks.filter((c) => c.status === "ok").length;
@@ -254,7 +234,7 @@ function ValidationChecklist({
       <summary className="cursor-pointer text-sm font-medium text-muted-foreground select-none flex items-center justify-between gap-2">
         <span>Diagnóstico do join com profiles</span>
         <span className="text-xs font-mono">
-          ({okCount}/{checks.length} ok){simulateMissingProfile ? " · simulação ativa" : ""}
+          ({okCount}/{checks.length} ok)
         </span>
       </summary>
       <div className="mt-3 space-y-3">
@@ -275,23 +255,6 @@ function ValidationChecklist({
             </li>
           ))}
         </ul>
-        <div className="pt-1 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">
-            {simulateMissingProfile
-              ? "Mostrando o top destinatário sem nome/email para validar o fallback."
-              : "Force o cenário em que o perfil não existe para validar o fallback de UUID."}
-          </span>
-          <Button
-            variant={simulateMissingProfile ? "default" : "outline"}
-            size="sm"
-            onClick={onToggleSimulate}
-            disabled={!hasRealRecipient}
-            aria-pressed={simulateMissingProfile}
-          >
-            <FlaskConical className="h-3.5 w-3.5 mr-1.5" />
-            {simulateMissingProfile ? "Restaurar perfil real" : "Simular perfil inexistente"}
-          </Button>
-        </div>
       </div>
     </details>
   );

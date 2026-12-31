@@ -15,8 +15,12 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: globals.node },
   },
   {
+    // Funcoes de servidor (supabase/functions/**, Deno) tem bloco proprio abaixo: rodam em Deno, nao
+    // no navegador, e nao usam React. Sem esta exclusao elas eram analisadas com `globals.browser`
+    // e sem `Deno`, entao `Deno.env`/`Deno.serve` nem eram reconhecidos como globais.
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
+    ignores: ["supabase/functions/**"],
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
@@ -52,8 +56,8 @@ export default tseslint.config(
           message: "Não use `new Date(x.start_date|end_date|due_date)` — colunas Postgres `date` (YYYY-MM-DD) sofrem shift de fuso. Use `parseLocalDate(x.start_date)` de `@/lib/dates`.",
         },
         {
-          selector: "NewExpression[callee.name='Date'][arguments.length=1] > MemberExpression.arguments[computed=true][property.value=/^(start_date|end_date|due_date)$/]",
-          message: "Não use `new Date(x[\"start_date\"|\"end_date\"|\"due_date\"])` — colunas Postgres `date` (YYYY-MM-DD) sofrem shift de fuso. Use `parseLocalDate(...)` de `@/lib/dates`.",
+          selector: "MemberExpression[property.name='slice'][object.callee.property.name=/(toISOString|toJSON)/][object.callee.object.type='NewExpression'][object.callee.object.callee.name='Date']",
+          message: "Não corte data em UTC à mão (`new Date(...).toISOString().slice(0, 10)`). Entre 21h e meia-noite no horário de Brasília o dia UTC já virou e o arquivo/limite sai com a data de amanhã. Use `toLocalDateString(...)` de `@/lib/dates`.",
         },
       ],
       "no-restricted-imports": [
@@ -86,6 +90,30 @@ export default tseslint.config(
     },
   },
   {
+    // Funcoes de servidor (Supabase Edge Functions): rodam em Deno, fora do navegador.
+    // `globals` (15.15.0) nao traz o conjunto do Deno; entao declara-se aqui, na versao, o que as
+    // funcoes deste repositorio usam (Deno.env, Deno.serve, Deno.test). `es2022`/`es2023` cobrem
+    // `Response`, `ReadableStream` etc.; `node` cobre `process` do Node em codigo compartilhado.
+    // Regras recomendadas de TS sim, de React nao (react-hooks/react-refresh e as regras de
+    // recharts/data de navegador ficam so no bloco de `src`).
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    files: ["supabase/functions/**/*.{ts,tsx}"],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: "module",
+      globals: {
+        ...globals.es2023,
+        ...globals.node,
+        Deno: "readonly",
+      },
+    },
+    rules: {
+      // `no-undef` do ESLint nao entende tipos do TS (`Request`, `Deno`): o TS ja cobre nomes.
+      "no-undef": "off",
+    },
+  },
+
+  {
     // recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them.
     files: ["src/components/charts/recharts-fixes.tsx"],
     rules: {
@@ -108,10 +136,31 @@ export default tseslint.config(
     },
   },
   {
-    // Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`.
+    // Canonical date helpers — implementação dos parsers. Isenta só a regra de
+    // `new Date(...date)`; a de corte de data em UTC continua valendo aqui.
     files: ["src/lib/dates.ts"],
     rules: {
-      "no-restricted-syntax": "off",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "MemberExpression[property.name='slice'][object.callee.property.name=/(toISOString|toJSON)/][object.callee.object.type='NewExpression'][object.callee.object.callee.name='Date']",
+          message: "Não corte data em UTC à mão. Use `toLocalDateString(...)`.",
+        },
+      ],
+    },
+  },
+  {
+    // Testes montam datas esperadas de propósito (ex.: provar o comportamento em UTC), por isso
+    // ficam isentos da regra de corte de data em UTC.
+    files: ["src/**/*.test.{ts,tsx}", "src/**/__tests__/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ExportNamedDeclaration[source.value='recharts'] ExportSpecifier[exported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]",
+          message: "Do not re-export Recharts axes from recharts-fixes. Import them directly from 'recharts'.",
+        },
+      ],
     },
   },
   {

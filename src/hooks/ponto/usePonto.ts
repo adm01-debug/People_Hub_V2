@@ -4,6 +4,19 @@ import { useAuth } from "@/hooks/useAuth";
 import { createRealtimeChannel } from "@/lib/realtime";
 import type { Database } from "@/integrations/supabase/types";
 import { buildPontoInsert } from "@/lib/ponto/buildPontoInsert";
+import { toast } from "@/hooks/use-toast";
+import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
+import { getErrorMessage } from "@/lib/postgrest-error";
+
+/**
+ * Janela mínima (dias) do histórico carregado. Cobre as janelas analíticas
+ * dos cards (no máximo 90 dias) e serve de piso quando `compensation_window_days`
+ * ainda não chegou da configuração.
+ */
+const MIN_HISTORY_DAYS = 180;
+
+/** Páginas por consulta: a API deixa de devolver um lote único a partir daqui. */
+const HISTORY_PAGE_SIZE = 1000;
 
 export type TimeEntry = Database["public"]["Tables"]["time_entries"]["Row"];
 export type PontoStatus = "outside" | "working" | "break";
@@ -56,22 +69,55 @@ export function usePonto() {
   const [loading, setLoading] = useState(true);
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [lastEntry, setLastEntry] = useState<{ type: string; time: string } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  // A janela do banco de horas é configurável; a consulta precisa cobri-la,
+  // senão saldo e análises do período ficam truncados (AP-020).
+  // Consome só o número: `useShiftConfig` devolve um objeto novo a cada render e
+  // usá-lo como dependência recriaria `fetchEntries` em loop.
+  const { config: shiftConfig } = useShiftConfig(user?.id ?? null);
+  const configuredWindowDays = shiftConfig?.compensationWindowDays;
+  const windowDays = useMemo(
+    () => Math.max(MIN_HISTORY_DAYS, configuredWindowDays ?? MIN_HISTORY_DAYS),
+    [configuredWindowDays],
+  );
 
   const fetchEntries = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    const { data, error } = await supabase
-      .from("time_entries")
-      .select("*")
-      .eq("user_id", user.id)
-      .order("entry_at", { ascending: false })
-      .limit(200);
+    // Filtro por período inteiro no lugar do antigo teto fixo de 200 linhas:
+    // 200 marcacoes cobriam ~50 dias, muito menos que as janelas da tela (AP-020).
+    const since = new Date();
+    since.setDate(since.getDate() - windowDays);
+    since.setHours(0, 0, 0, 0);
+    const sinceISO = since.toISOString();
 
-    if (!error && data) {
-      setEntries(data);
+    try {
+      const rows: TimeEntry[] = [];
+      for (let from = 0; ; from += HISTORY_PAGE_SIZE) {
+        const { data, error } = await supabase
+          .from("time_entries")
+          .select("*")
+          .eq("user_id", user.id)
+          .gte("entry_at", sinceISO)
+          .order("entry_at", { ascending: false })
+          .range(from, from + HISTORY_PAGE_SIZE - 1);
+
+        if (error) throw error;
+        const page = (data ?? []) as TimeEntry[];
+        rows.push(...page);
+        if (page.length < HISTORY_PAGE_SIZE) break;
+      }
+      setEntries(rows);
+      setLoadError(null);
+    } catch (err) {
+      // `PostgrestError` nao estende `Error`: sem o helper a mensagem real some.
+      const msg = getErrorMessage(err);
+      setLoadError(msg === "Erro desconhecido" ? "Falha ao carregar o histórico." : msg);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-  }, [user]);
+  }, [user, windowDays]);
 
   useEffect(() => {
     fetchEntries();
@@ -99,7 +145,7 @@ export function usePonto() {
         distanceMeters: number | null;
       },
     ) => {
-      if (!user) return;
+      if (!user) return false;
       try {
         const device: Pick<Navigator, "userAgent" | "platform"> | null =
           typeof navigator !== "undefined" ? navigator : null;
@@ -123,8 +169,15 @@ export function usePonto() {
 
         if ("vibrate" in navigator) navigator.vibrate([50, 30, 50]);
         await fetchEntries();
+        return true;
       } catch (err) {
         console.error("Error recording point:", err);
+        toast({
+          title: "Batida não registrada",
+          description: "Tente de novo.",
+          variant: "destructive",
+        });
+        return false;
       }
     },
     [user, fetchEntries],
@@ -137,6 +190,7 @@ export function usePonto() {
     lastEntry,
     setLastEntry,
     handleAction,
+    loadError,
     refresh: fetchEntries,
   };
 }

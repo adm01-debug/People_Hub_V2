@@ -26,18 +26,6 @@ function formatDateBR(yyyyMmDd: string): string {
   return `${d}/${m}/${y}`;
 }
 
-function isoDayOffset(offsetDays: number): string {
-  const today = new Date();
-  const target = new Date(
-    Date.UTC(
-      today.getUTCFullYear(),
-      today.getUTCMonth(),
-      today.getUTCDate() + offsetDays,
-    ),
-  );
-  return target.toISOString().slice(0, 10);
-}
-
 type Marker = "D-7" | "D-3" | "D-1" | "D+0" | "D+7" | string;
 
 const MARKER_BY_OFFSET: Record<number, Marker> = {
@@ -142,6 +130,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
+  try {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
@@ -351,4 +340,8 @@ Deno.serve(async (req) => {
     skipped_duplicates: skippedDuplicates,
     errors,
   });
+  } catch (err) {
+    console.error("notify-training-deadlines error", err);
+    return jsonResponse({ error: err instanceof Error ? err.message : String(err) }, 500);
+  }
 });

@@ -1,16 +1,16 @@
-import { TrendingUp, ChevronRight, CheckCircle2, Circle, Star, Info, Loader2, DollarSign, Lightbulb, ExternalLink } from "lucide-react";
+import { TrendingUp, ChevronRight, CheckCircle2, Circle, Star, Loader2, DollarSign, Lightbulb, ExternalLink } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
+import { formatLocalDateBR } from "@/lib/dates";
 
 type CareerStep = Database["public"]["Tables"]["career_steps"]["Row"];
 
@@ -21,14 +21,14 @@ interface CareerStepWithPath extends CareerStep {
 interface TimelineStep {
   level: string;
   status: "completed" | "current" | "next" | "future";
-  date: string;
+  dateLabel: string | null;
+  dateCaption: string | null;
   current: boolean;
 }
 
 interface RequirementView {
   name: string;
   status: string;
-  description: string;
 }
 
 export function PlanoCarreira() {
@@ -48,7 +48,7 @@ export function PlanoCarreira() {
       try {
         const { data: progress } = await supabase
           .from("user_career_progress")
-          .select("id, step_id, requirements_status, career_steps(path_id, order_index, level_name, salary_range_min, salary_range_max, evolution_tips, requirements, path:career_paths(name))")
+          .select("id, step_id, requirements_status, started_at, expected_next_step_date, career_steps(path_id, order_index, level_name, salary_range_min, salary_range_max, evolution_tips, requirements, path:career_paths(name))")
           .eq("user_id", user.id)
           .maybeSingle();
 
@@ -67,12 +67,20 @@ export function PlanoCarreira() {
             .order("order_index", { ascending: true });
 
           if (allSteps) {
-            setSteps(allSteps.map((s): TimelineStep => ({
-              level: s.level_name,
-              status: s.order_index < currentOrder ? "completed" : s.order_index === currentOrder ? "current" : s.order_index === currentOrder + 1 ? "next" : "future",
-              date: s.order_index <= currentOrder ? "Definido" : "-",
-              current: s.order_index === currentOrder,
-            })));
+            const startedLabel = formatLocalDateBR(progress.started_at);
+            const nextStepLabel = formatLocalDateBR(progress.expected_next_step_date);
+            setSteps(allSteps.map((s): TimelineStep => {
+              const status: TimelineStep["status"] = s.order_index < currentOrder ? "completed" : s.order_index === currentOrder ? "current" : s.order_index === currentOrder + 1 ? "next" : "future";
+              const dateLabel = status === "current" ? startedLabel : status === "next" && progress.expected_next_step_date ? nextStepLabel : null;
+              const dateCaption = status === "current" ? "Desde" : status === "next" && progress.expected_next_step_date ? "Previsão" : null;
+              return {
+                level: s.level_name,
+                status,
+                dateLabel,
+                dateCaption,
+                current: status === "current",
+              };
+            }));
 
             const next = allSteps.find((s) => s.order_index === currentOrder + 1) ?? null;
             setNextLevel(next);
@@ -82,7 +90,6 @@ export function PlanoCarreira() {
               setRequirements((next.requirements as unknown[]).map((r): RequirementView => ({
                 name: String(r),
                 status: statusMap[String(r)] || "pending",
-                description: "Requisito para o próximo nível.",
               })));
             }
           }
@@ -175,7 +182,11 @@ export function PlanoCarreira() {
                   </div>
                   <div className="flex flex-col md:items-center text-left md:text-center">
                     <p className={`text-sm font-bold ${step.current ? "text-primary" : "text-foreground"}`}>{step.level}</p>
-                    <p className="text-overline text-muted-foreground uppercase font-semibold">{step.date}</p>
+                    {step.dateLabel && (
+                      <p className="text-overline text-muted-foreground uppercase font-semibold">
+                        <span className="text-muted-foreground/80">{step.dateCaption}: </span>{step.dateLabel}
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}
@@ -231,18 +242,6 @@ export function PlanoCarreira() {
                               {req.name}
                             </p>
                             <div className="flex items-center gap-2">
-                              <TooltipProvider>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <div className="h-6 w-6 rounded-full flex items-center justify-center text-muted-foreground hover:text-primary transition-colors" onClick={(e) => e.stopPropagation()}>
-                                      <Info className="h-4 w-4" />
-                                    </div>
-                                  </TooltipTrigger>
-                                  <TooltipContent>
-                                    <p className="text-xs max-w-xs">{req.description}</p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </TooltipProvider>
                               {req.status !== "done" && (
                                 <Link to="/pdi?action=new" onClick={(e) => e.stopPropagation()}>
                                   <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10" title="Criar ação no PDI">

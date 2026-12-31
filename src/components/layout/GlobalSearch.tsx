@@ -57,7 +57,7 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
-  const { data, loading } = useGlobalSearchIndex(open);
+  const { data, loading, error: searchError } = useGlobalSearchIndex(open);
   const { items: recentItems, add: addRecent, clear: clearRecent } = useRecentSearches();
   const {
     items: pinnedItems,
@@ -201,9 +201,11 @@ export function GlobalSearch() {
           <CommandEmpty>
             {isCommandMode
               ? "Nenhum comando encontrado."
-              : loading
-                ? "Carregando..."
-                : isEmptyQuery
+              : searchError
+                ? "Não foi possível carregar a busca."
+                : loading
+                  ? "Carregando..."
+                  : isEmptyQuery
                   ? "Comece a digitar ou use '>' para comandos."
                   : "Nenhum resultado encontrado."}
           </CommandEmpty>

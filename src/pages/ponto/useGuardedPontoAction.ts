@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { toast } from "@/hooks/use-toast";
 import { evaluatePerimeter } from "@/lib/ponto/perimeter";
 import { evaluatePontoGuard } from "@/lib/ponto/pontoGuard";
@@ -19,12 +19,11 @@ export interface UseGuardedPontoActionArgs {
     type: PontoActionType,
     location?: GeoPayload | null,
     perimeter?: { status: "inside" | "outside" | "unknown"; distanceMeters: number | null },
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 }
 
 export interface UseGuardedPontoActionResult {
-  geoPayload: GeoPayload | null;
-  guardedHandleAction: (type: PontoActionType) => Promise<void>;
+  guardedHandleAction: (type: PontoActionType) => Promise<boolean>;
 }
 
 /**
@@ -37,14 +36,17 @@ export function useGuardedPontoAction({
   geo,
   handleAction,
 }: UseGuardedPontoActionArgs): UseGuardedPontoActionResult {
-  const geoPayload: GeoPayload | null =
-    geo.status === "granted" && geo.position
-      ? {
-          latitude: geo.position.latitude,
-          longitude: geo.position.longitude,
-          accuracy: geo.position.accuracy,
-        }
-      : null;
+  const geoPayload: GeoPayload | null = useMemo(
+    () =>
+      geo.status === "granted" && geo.position
+        ? {
+            latitude: geo.position.latitude,
+            longitude: geo.position.longitude,
+            accuracy: geo.position.accuracy,
+          }
+        : null,
+    [geo.status, geo.position],
+  );
 
   const perimeter = evaluatePerimeter({
     position: geo.position ?? null,
@@ -75,9 +77,9 @@ export function useGuardedPontoAction({
           description: guard.message,
           variant: "destructive",
         });
-        return;
+        return false;
       }
-      await handleAction(type, geoPayload, {
+      return handleAction(type, geoPayload, {
         status: perimeter.status,
         distanceMeters: perimeter.distanceMeters,
       });
@@ -85,5 +87,5 @@ export function useGuardedPontoAction({
     [perimeterConfig, geoPayload, perimeter.status, perimeter.distanceMeters, handleAction],
   );
 
-  return { geoPayload, guardedHandleAction };
+  return { guardedHandleAction };
 }

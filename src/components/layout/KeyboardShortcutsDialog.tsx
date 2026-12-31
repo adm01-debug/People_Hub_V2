@@ -112,7 +112,7 @@ export function KeyboardShortcutsDialog({ open, onOpenChange }: KeyboardShortcut
         { action: "Reordenar fixado selecionado", keys: [alt, "↑/↓"] },
         { action: "Mover fixado para topo / base", keys: [alt, "Home/End"] },
         { action: "Desfazer última alteração nos fixados", keys: [mod, "Z"], hint: "Funciona com a busca aberta e o campo de texto vazio" },
-        { action: "Gerenciar fixados", keys: [mod, "Shift", "P"], hint: "Disponível na busca quando o limite de 10 fixados é atingido" },
+        { action: "Gerenciar fixados", keys: [mod, "Shift", "P"], hint: "Disponível na busca quando o limite de fixados é atingido" },
         { action: "Fechar busca", keys: ["Esc"] },
       ],
     },

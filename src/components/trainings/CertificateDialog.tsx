@@ -19,7 +19,7 @@ export function CertificateDialog({ training, learnerName, open, onOpenChange }:
         year: "numeric",
       })
     : "—";
-  const verifyCode = training.enrollment.id.slice(0, 8).toUpperCase();
+  const certificateCode = training.enrollment.id.slice(0, 8).toUpperCase();
 
   const downloadPdf = async () => {
     const { default: jsPDF } = await import("jspdf");
@@ -82,9 +82,9 @@ export function CertificateDialog({ training, learnerName, open, onOpenChange }:
     doc.setTextColor(110, 110, 130);
     doc.text(`Emitido em ${date}`, w / 2, h - 35, { align: "center" });
     doc.setFontSize(9);
-    doc.text(`Código de verificação: ${verifyCode}`, w / 2, h - 28, { align: "center" });
+    doc.text(`Código do certificado: ${certificateCode}`, w / 2, h - 28, { align: "center" });
 
-    doc.save(`certificado-${verifyCode}.pdf`);
+    doc.save(`certificado-${certificateCode}.pdf`);
   };
 
   return (
@@ -104,7 +104,7 @@ export function CertificateDialog({ training, learnerName, open, onOpenChange }:
           <p className="text-sm text-muted-foreground">concluiu com sucesso o curso</p>
           <h3 className="text-xl font-semibold text-primary">{training.title}</h3>
           <p className="text-sm text-muted-foreground pt-4">Emitido em {date}</p>
-          <p className="text-xs text-muted-foreground">Código de verificação: {verifyCode}</p>
+          <p className="text-xs text-muted-foreground">Código do certificado: {certificateCode}</p>
         </div>
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => window.print()}>

@@ -17,16 +17,16 @@ export function NotificationsTab() {
           <Bell className="h-5 w-5" />
           Notificações
         </CardTitle>
-        <CardDescription>Configure suas preferências de notificação</CardDescription>
+        <CardDescription>Ainda não é possível alterar estas preferências</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {settings.map((item) => (
-          <div key={item.label} className="flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-muted/5 transition-all">
+          <div key={item.label} className="flex items-center justify-between p-4 rounded-lg border bg-card opacity-70">
             <div className="space-y-0.5">
               <p className="font-medium text-sm">{item.label}</p>
               <p className="text-xs text-muted-foreground">{item.desc}</p>
             </div>
-            <Switch defaultChecked />
+            <Switch defaultChecked disabled aria-label={item.label} />
           </div>
         ))}
       </CardContent>

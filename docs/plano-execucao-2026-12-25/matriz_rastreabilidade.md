@@ -42,14 +42,14 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | EA-051 | não verificável | E123, **E124**, E145 | - |
 | EA-052 | aberto | **E179** | D39 |
 | EA-053 | aberto | **E128** | D10 |
-| EA-055 | aberto | **E093**, E115 | - |
-| EA-058 | parcial | **E095**, E115 | - |
+| EA-055 | resolvido | **E093** (#137) | - |
+| EA-058 | resolvido | **E095** (#143) | - |
 | EA-059 | aberto | E011, **E031** | D17 |
-| EA-061 | PR aberta | **E101**, E115 | D07 |
+| EA-061 | em andamento | **E101**, E115 | D07 |
 | EA-063 | parcial | **E138** | D37 |
-| EA-064 | aberto | **E103** | - |
+| EA-064 | resolvido | **E103** (#151) | - |
 | EA-067 | parcial | **E066** | D03 |
-| EA-068 | parcial | **E079**, E092 | - |
+| EA-068 | resolvido | **E079** (#130), E092 | - |
 | EA-069 | PR aberta | **E075** | D06 |
 | EA-074 | não verificável | **E002** | D01 |
 | EA-075 | não verificável | E004, **E074** | D01, D03 |
@@ -58,7 +58,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | EA-079 | aberto | E186, **E189**, E190 | D36 |
 | EA-086 | parcial | **E034** | - |
 | EA-087 | parcial | **E177**, E198 | - |
-| EA-088 | parcial | **E079** | - |
+| EA-088 | resolvido | **E079** (#130) | - |
 | EA-089 | aberto | **E128** | D10 |
 | EA-090 | não verificável | **E123** | - |
 | EA-092 | não verificável | **E003** | D01 |
@@ -70,7 +70,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | RM-004 | aberto | **E148** | - |
 | RM-005 | parcial | **E082** | - |
 | RM-007 | aberto | E082, **E091**, E092 | - |
-| RM-008 | aberto | **E149**, E159 | - |
+| RM-008 | resolvido | **E149** (#165) | - |
 | RM-009 | parcial | **E153** | D19 |
 | RM-010 | aberto | **E195** | D19, D21, D32 |
 | RM-011 | aberto | **E153** | D19 |
@@ -106,7 +106,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | AG-007 | aberto | **E182** | - |
 | AG-008 | PR aberta | **E022** | - |
 | AG-009 | não verificável | E005, E146, **E158** | D01 |
-| AG-010 | parcial | **E079** | - |
+| AG-010 | resolvido | **E079** (#130) | - |
 | AG-011 | aberto | **E177** | - |
 | AG-012 | não verificável | **E002** | D01 |
 | AG-013 | não verificável | **E127** | D15 |
@@ -142,8 +142,8 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | AG-046 | aberto | **E157** | - |
 | AG-047 | não verificável | **E144** | - |
 | AG-048 | aberto | **E184** | D41 |
-| AG-049 | aberto | **E103** | - |
-| PR-002 | aberto | **E062** | - |
+| AG-049 | resolvido | **E103** (#151) | - |
+| PR-002 | resolvido | **E062** (#121) | - |
 | PR-006 | aberto | **E047** | - |
 | PR-007 | aberto | **E046** | - |
 | PR-008 | aberto | **E046** | - |
@@ -151,74 +151,74 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | PR-011 | aberto | **E034** | - |
 | PR-012 | aberto | **E033**, E064 | - |
 | PR-013 | aberto | **E033** | - |
-| PR-015 | aberto | **E090** | - |
-| PR-016 | aberto | **E062** | - |
+| PR-015 | resolvido | **E090** (#136) | - |
+| PR-016 | resolvido | **E062** (#121) | - |
 | PR-017 | aberto | **E049** | - |
 | PR-018 | aberto | **E049** | - |
-| PR-019 | aberto | **E097** | - |
-| PR-020 | aberto | **E096** | - |
-| PR-021 | aberto | **E096** | - |
+| PR-019 | resolvido | **E097** (#140) | - |
+| PR-020 | resolvido | **E096** (#139) | - |
+| PR-021 | resolvido | **E096** (#139) | - |
 | PR-022 | aberto | **E063** | D28 |
 | PR-026 | não verificável | **E003** | D01 |
 | PR-028 | não verificável | E001, **E144** | - |
 | PR-029 | aberto | **E192** | - |
 | UI-002 | aberto | **E028** | - |
-| UI-003 | aberto | **E109** | - |
-| UI-005 | aberto | **E053** | - |
-| UI-006 | aberto | **E052** | - |
-| UI-007 | aberto | **E114** | - |
-| UI-008 | parcial | **E094** | - |
-| UI-010 | PR aberta | **E101** | D07 |
-| UI-011 | aberto | **E056** | D08 |
+| UI-003 | resolvido | **E109** (#147) | - |
+| UI-005 | resolvido | **E053** (#126) | - |
+| UI-006 | resolvido | **E052** (#125) | - |
+| UI-007 | resolvido | **E114** (#160) | - |
+| UI-008 | resolvido | **E094** (#138) | - |
+| UI-010 | em andamento | **E101** | D07 |
+| UI-011 | resolvido | **E056** (#129) | D08 |
 | UI-012 | parcial | **E024**, E032 | D09 |
 | UI-013 | aberto | **E030** | - |
 | UI-014 | aberto | **E049** | - |
-| UI-016 | aberto | **E097** | - |
+| UI-016 | resolvido | **E097** (#140) | - |
 | UI-021 | aberto | **E029** | D27 |
-| UI-024 | PR aberta | **E057**, E064 | - |
-| UI-026 | aberto | E086, **E188** | - |
+| UI-024 | resolvido | **E057** (#86) | - |
+| UI-026 | parcial | E086 (#132), **E188** | - |
 | UI-028 | aberto | **E192** | - |
 | HK-001 | aberto | **E192** | - |
-| HK-002 | aberto | **E096** | - |
+| HK-002 | resolvido | **E096** (#139) | - |
 | HK-003 | aberto | **E027** | - |
 | HK-005 | aberto | **E041** | - |
-| HK-006 | aberto | **E099** | - |
+| HK-006 | resolvido | **E099** (#142) | - |
 | HK-007 | aberto | **E035**, E064 | - |
 | HK-008 | aberto | **E036** | - |
 | HK-009 | aberto | **E036** | - |
 | HK-010 | aberto | **E036** | - |
 | HK-012 | aberto | **E037** | - |
-| HK-013 | aberto | **E108** | - |
-| HK-014 | PR aberta | **E101** | D07 |
+| HK-013 | resolvido | **E108** (#148) | - |
+| HK-014 | em andamento | **E101** | D07 |
 | HK-015 | aberto | **E037** | - |
 | HK-016 | aberto | **E100**, E115 | D29 |
 | HK-017 | aberto | **E037** | - |
 | HK-018 | aberto | **E040** | - |
 | HK-019 | aberto | **E040** | - |
-| HK-020 | aberto | **E054** | D30 |
-| HK-021 | aberto | **E096** | - |
+| HK-020 | resolvido | **E054** (#127) | D30 |
+| HK-021 | resolvido | **E096** (#139) | - |
 | HK-022 | aberto | **E038** | - |
 | HK-023 | aberto | **E025**, E032 | - |
 | HK-024 | aberto | **E026** | - |
-| HK-025 | aberto | **E087** | - |
+| HK-025 | resolvido | **E087** (#133) | - |
 | HK-026 | não verificável | E003, **E141** | D01 |
 | HK-027 | PR aberta | E012, **E015** | - |
 | HK-028 | aberto | E014, **E015** | - |
-| HK-032 | aberto | **E088** | - |
+| HK-032 | resolvido | **E088** (#134) | - |
 | LB-001 | aberto | **E128** | D10 |
 | LB-002 | parcial | E002, **E141** | D01 |
-| LB-006 | aberto | **E098** | - |
-| LB-007 | aberto | **E097** | - |
-| LB-009 | aberto | **E093** | - |
-| LB-010 | aberto | **E107** | - |
-| LB-011 | aberto | **E107** | - |
-| LB-012 | aberto | **E106** | - |
-| LB-015 | aberto | **E105** | - |
+| LB-006 | resolvido | **E098** (#141) | - |
+| LB-007 | resolvido | **E097** (#140) | - |
+| LB-009 | resolvido | **E093** (#137) | - |
+| LB-010 | resolvido | **E107** (#153) | - |
+| LB-011 | resolvido | **E107** (#153) | - |
+| LB-012 | resolvido | **E106** (#152) | - |
+| LB-015 | resolvido | **E105** (#156) | - |
 | LB-016 | parcial | **E181** | - |
 | LB-017 | parcial | **E194** | D35, D36, D43, D46 |
-| LB-018 | aberto | **E105** | - |
+| LB-018 | resolvido | **E105** (#156) | - |
 | LB-019 | parcial | **E139** | D37 |
-| LB-022 | aberto | **E097** | - |
+| LB-022 | resolvido | **E097** (#140) | - |
 | LB-023 | aberto | **E058** | - |
 | LB-024 | aberto | **E060** | - |
 | LB-025 | aberto | **E058** | - |
@@ -226,7 +226,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | LB-027 | aberto | **E193** | - |
 | AP-002 | aberto | **E194** | D35, D36, D43, D46 |
 | AP-003 | aberto | **E194** | D35, D36, D43, D46 |
-| AP-004 | aberto | **E051** | - |
+| AP-004 | resolvido | **E051** (#124) | - |
 | AP-005 | aberto | E050, **E072** | D45 |
 | AP-006 | aberto | **E194** | D35, D36, D43, D46 |
 | AP-008 | aberto | **E194** | D35, D36, D43, D46 |
@@ -235,31 +235,31 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | AP-011 | aberto | **E061** | - |
 | AP-012 | aberto | **E194** | D35, D36, D43, D46 |
 | AP-013 | aberto | **E061** | - |
-| AP-015 | aberto | **E099** | - |
+| AP-015 | resolvido | **E099** (#142) | - |
 | AP-016 | aberto | **E043** | - |
 | AP-017 | aberto | **E194** | D35, D36, D43, D46 |
 | AP-018 | aberto | **E050** | - |
 | AP-020 | aberto | **E042**, E064 | - |
 | AP-021 | parcial | **E034** | - |
-| AP-023 | aberto | **E113** | - |
-| AP-024 | parcial | **E089** | D34 |
-| AP-025 | aberto | **E089** | D34 |
+| AP-023 | resolvido | **E113** (#159) | - |
+| AP-024 | resolvido | **E089** (#135) | D34 |
+| AP-025 | resolvido | **E089** (#135) | D34 |
 | AP-027 | aberto | **E043** | - |
 | AP-028 | aberto | **E039** | - |
 | AP-029 | aberto | **E038** | - |
 | AP-030 | aberto | E174, **E175**, E176 | D33 |
-| AP-031 | aberto | **E110** | - |
-| AP-032 | aberto | **E111** | - |
+| AP-031 | resolvido | **E110** (#154) | - |
+| AP-032 | resolvido | **E111** (#157) | - |
 | AP-033 | parcial | **E194** | D35, D36, D43, D46 |
 | AP-034 | aberto | **E043** | - |
 | AP-035 | aberto | **E044** | - |
-| AP-036 | aberto | **E112** | - |
+| AP-036 | resolvido | **E112** (#158) | - |
 | AP-038 | aberto | **E194** | D35, D36, D43, D46 |
 | AP-039 | parcial | E014, **E015** | - |
 | CN-001 | parcial | **E082** | - |
 | CN-002 | aberto | **E048** | - |
-| CN-003 | aberto | **E054** | D30 |
-| CN-004 | aberto | **E055** | D31 |
+| CN-003 | resolvido | **E054** (#127) | D30 |
+| CN-004 | resolvido | **E055** (#128) | D31 |
 | CN-006 | aberto | **E006**, E032 | - |
 | CN-007 | aberto | **E183** | D26 |
 | CN-008 | parcial | **E183** | D26 |
@@ -276,7 +276,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | DB-007 | aberto | E187, **E189** | D18 |
 | DB-008 | não verificável | **E004** | D01 |
 | DB-009 | não verificável | E002, **E197** | D01 |
-| DB-010 | não verificável | E080, E081, **E091** | - |
+| DB-010 | em andamento | E080, **E081**, E091 | - |
 | DB-011 | aberto | E013, **E015** | - |
 | DB-012 | parcial | E065, **E074** | D03 |
 | DB-013 | PR aberta | E012, **E015** | - |
@@ -305,12 +305,12 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | BE-008 | aberto | **E072** | D45 |
 | BE-011 | PR aberta | **E067** | D03 |
 | BE-012 | PR aberta | **E068** | D03 |
-| BE-013 | aberto | **E070** | - |
+| BE-013 | resolvido | **E070** (#144) | - |
 | BE-014 | aberto | **E069** | D04 |
-| BE-015 | aberto | **E070** | - |
+| BE-015 | resolvido | **E070** (#144) | - |
 | BE-016 | aberto | **E078** | D28 |
 | BE-017 | PR aberta | **E073** | D03 |
-| BE-018 | parcial | **E079** | - |
+| BE-018 | resolvido | **E079** (#130) | - |
 | BE-019 | aberto | **E077** | D05 |
 | BE-020 | aberto | E007, **E008** | D02 |
 | BE-021 | não verificável | **E023** | - |
@@ -318,7 +318,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | BE-024 | aberto | **E117** | - |
 | BE-029 | parcial | **E117** | - |
 | BE-035 | não verificável | **E001** | - |
-| BE-036 | aberto | **E120** | - |
+| BE-036 | resolvido (E120) | **E120** | eslint.config.js bloco Deno + baseline regenerado (30 → 30, sha novo; `isoDayOffset` morto removido) |
 | BE-037 | aberto | **E177** | - |
 | BE-038 | aberto | **E178** | - |
 | BE-039 | aberto | **E178** | - |
@@ -332,15 +332,15 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | BE-047 | não verificável | **E179** | D39 |
 | BE-049 | aberto | **E181** | - |
 | BE-050 | aberto | **E181** | - |
-| BE-054 | aberto | **E102** | - |
-| BE-055 | aberto | **E104** | - |
-| BE-056 | aberto | **E103** | - |
+| BE-054 | resolvido | **E102** (#146) | - |
+| BE-055 | resolvido | **E104** (#150) | - |
+| BE-056 | resolvido | **E103** (#151) | - |
 | BE-057 | não verificável | **E004** | D01 |
 | BE-058 | não verificável | **E004** | D01 |
 | BE-059 | não verificável | E004, **E065** | D01, D03 |
 | BE-062 | aberto | **E193** | - |
-| VM-001 | aberto | **E093** | - |
-| VM-004 | parcial | E094, **E095** | - |
+| VM-001 | resolvido | **E093** (#137) | - |
+| VM-004 | resolvido | E094 (#138), **E095** (#143) | - |
 | VM-007 | PR aberta | **E067** | D03 |
 | VM-008 | PR aberta | **E068** | D03 |
 | VM-009 | PR aberta | E022, **E073** | D03 |
@@ -396,9 +396,9 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | LC-012 | parcial | **E024** | D09 |
 | LC-013 | parcial | E084, **E091** | - |
 | LC-017 | parcial | **E139** | D37 |
-| LC-019 | PR aberta | **E101** | D07 |
+| LC-019 | em andamento | **E101** | D07 |
 | LC-021 | parcial | **E140** | - |
-| LC-022 | aberto | **E103** | - |
+| LC-022 | resolvido | **E103** (#151) | - |
 | LC-023 | parcial | **E181** | - |
 | LC-024 | parcial | **E181** | - |
 | LC-027 | parcial | **E191** | - |

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Inbox } from "lucide-react";
+import { AlertTriangle, Inbox } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,7 +33,7 @@ export default function PDIEmployee() {
   const { employeeId } = useParams<{ employeeId: string }>();
   const { user } = useAuth();
   const announce = useAnnounce();
-  const { profile, plans, metrics, loading } = usePDIByEmployee(employeeId);
+  const { profile, plans, metrics, loading, profileError } = usePDIByEmployee(employeeId);
   const [createOpen, setCreateOpen] = useState(false);
 
   const { values, setValues } = useViewPreferences<{ tab: TabKey }>(
@@ -78,6 +78,18 @@ export default function PDIEmployee() {
   return (
     <AppLayout>
       <div className="space-y-6 animate-fade-in">
+        {profileError && !loading && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span>
+              Não foi possível carregar os dados deste colaborador. {profileError}
+            </span>
+          </div>
+        )}
+
         <PDIEmployeeHeader
           profile={profile}
           action={

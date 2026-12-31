@@ -48,8 +48,10 @@ async function fetchTimeConfiguration(
     .or(userId ? `user_id.eq.${userId},user_id.is.null` : "user_id.is.null")
     .limit(2);
 
-  // Falha de rede/RLS não deve quebrar a UI de ponto — o caller aplica defaults.
-  if (error) return null;
+  // Falha de rede/RLS não pode ser confundida com "não existe configuração"
+  // (HK-024): relança para que o TanStack marque `isError` e cada consumidor
+  // aplique a regra mais restritiva, jamais o padrão permissivo.
+  if (error) throw error;
 
   const rows = (data ?? []) as TimeConfigurationRow[];
   return (
@@ -74,5 +76,13 @@ export function useTimeConfiguration(userId: string | null | undefined) {
     [queryClient, userId],
   );
 
-  return { row: query.data ?? null, loading: query.isPending, invalidate };
+  return {
+    row: query.data ?? null,
+    loading: query.isPending,
+    // `error` distingue "não há configuração" (row null, sem erro) de
+    // "não foi possível ler" (erro) — HK-024.
+    error: query.error,
+    refetch: query.refetch,
+    invalidate,
+  };
 }

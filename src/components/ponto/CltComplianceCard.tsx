@@ -101,6 +101,11 @@ export function CltComplianceCard({ entries, className }: CltComplianceCardProps
             ))}
           </ul>
         )}
+        {!clean && violations.length > 8 && (
+          <p className="px-6 py-3 text-xs text-muted-foreground border-t">
+            +{violations.length - 8} outras violações no período — exibindo as 8 primeiras.
+          </p>
+        )}
       </CardContent>
     </Card>
   );

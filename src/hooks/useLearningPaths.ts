@@ -237,15 +237,21 @@ export function useLearningPaths() {
 export function useLearningLeaderboard(limit = 10) {
   const [rows, setRows] = useState<LeaderboardRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
       setLoading(true);
-      const { data, error } = await supabase.rpc("get_learning_leaderboard", { _limit: limit });
+      setError(null);
+      const { data, error: rpcError } = await supabase.rpc("get_learning_leaderboard", {
+        _limit: limit,
+      });
       if (!active) return;
-      if (error) {
-        console.error("[useLearningLeaderboard]", error);
+      if (rpcError) {
+        // Zerar a lista sem avisar fazia a tela dizer "ainda nao ha pontuacao"
+        // quando o ranking simplesmente falhou.
+        setError(rpcError.message);
         setRows([]);
       } else {
         setRows(
@@ -267,5 +273,5 @@ export function useLearningLeaderboard(limit = 10) {
     };
   }, [limit]);
 
-  return { rows, loading };
+  return { rows, loading, error };
 }

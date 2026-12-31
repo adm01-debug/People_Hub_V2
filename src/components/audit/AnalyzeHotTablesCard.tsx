@@ -114,7 +114,7 @@ export function AnalyzeHotTablesCard({ className }: Props) {
               <p className="font-medium mt-0.5">
                 {derived.nextRun
                   ? safeFormatDistanceToNow(derived.nextRun, { addSuffix: true, locale: ptBR })
-                  : "domingos 03:15 UTC"}
+                  : job.schedule}
               </p>
             </div>
           </div>

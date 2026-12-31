@@ -111,7 +111,12 @@ export function useCleanupIndexComparison(windowDays = 30) {
       const row = ((cmpRes.data as RpcRow[]) ?? [])[0];
       setData(row ? mapComparison(row) : null);
     }
-    if (!runsRes.error) {
+    if (runsRes.error) {
+      // Nao apaga o erro da 1a RPC: o card mostra uma unica mensagem e a
+      // comparacao e o dado principal; a falha da lista entra como sufixo.
+      const runsMessage = runsRes.error.message;
+      setError((prev) => (prev ? prev : runsMessage));
+    } else {
       setRuns(((runsRes.data as RpcRow[]) ?? []).map(mapRun));
     }
     setLoading(false);
