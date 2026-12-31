@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(sec): exigir autorizacao na edge function send-email (#80)",
    "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)",
    "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)",
    "chore: remover cache local da ferramenta do versionamento (#76)",
-   "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)",
-   "feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)"
+   "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)"
   ]
  },
  "pr_template": null,

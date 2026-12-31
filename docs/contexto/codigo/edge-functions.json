@@ -414,7 +414,7 @@
    "nome": "send-email",
    "entrada": "supabase/functions/send-email/index.ts",
    "arquivos": 1,
-   "linhas": 87,
+   "linhas": 106,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -424,6 +424,7 @@
    ],
    "rpcs": [],
    "env": [
+    "CRON_SECRET",
     "RESEND_API_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "453413f188f7672cfdda9a439417026651cf544f",
+  "commit": "8ec199bea7cdff07e01aa971a8c96f81f814c931",
   "branch": "main",
-  "data_commit": "2026-12-30T21:48:22-03:00",
+  "data_commit": "2026-12-30T22:54:07-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "8ec199b",
+    "data": "2026-12-30",
+    "assunto": "fix(sec): exigir autorizacao na edge function send-email (#80)"
+   },
    {
     "sha": "453413f",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "2b8be06",
     "data": "2026-12-30",
     "assunto": "feat(realtime): publicar time_entries e training_reviews no supabase_realtime (#48)"
-   },
-   {
-    "sha": "f9109ea",
-    "data": "2026-12-30",
-    "assunto": "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)"
    }
   ],
-  "arquivos_mudados_7d": 207,
+  "arquivos_mudados_7d": 209,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 32
+    "commits": 33
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 972,
+  "arquivos_total": 973,
   "arquivos_codigo": 713,
-  "linhas_codigo": 104144,
+  "linhas_codigo": 104163,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -408,7 +408,7 @@
   },
   "supabase/functions": {
    "arquivos": 17,
-   "linhas": 2926
+   "linhas": 2945
   },
   "tailwind.config.ts": {
    "arquivos": 1,

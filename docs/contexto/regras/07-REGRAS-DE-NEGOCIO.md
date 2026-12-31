@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `453413f188` · branch `main` · 2026-12-31 00:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ec199bea7` · branch `main` · 2026-12-31 01:59 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1570,6 +1570,7 @@ _nenhum item encontrado_
 | `MODEL_SUMMARY` | `"google/gemini-3.5-flash"` | `supabase/functions/engagement-insights/index.ts` |
 | `MODEL_RECOMMENDATION` | `"openai/gpt-5.4-mini"` | `supabase/functions/engagement-insights/index.ts` |
 | `WINDOW_MIN` | `10` | `supabase/functions/ponto-reminders/index.ts` |
+| `DEFAULT_FROM` | `"RH360 <no-reply@rh360.app>"` | `supabase/functions/send-email/index.ts` |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
