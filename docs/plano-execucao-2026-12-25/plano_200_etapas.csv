@@ -47,8 +47,8 @@ E045,Não mostrar 100% de adesão quando o total de pessoas é zero,Onda 2,CN-01
 E046,Mostrar datas reais e tirar o tooltip genérico no Plano de Carreira,Onda 2,PR-007 PR-008,codigo-front,R1,P,,E044 E045 E047,,nao,concluido,copilot,112,nao,2026-01-06
 E047,Fazer o clique numa reunião da Agenda de 1:1 abrir a reunião,Onda 2,PR-006,codigo-front,R1,P,,E045 E046 E049,,nao,concluido,copilot,113,nao,2026-01-06
 E048,Listar as reuniões de 1:1 que caem fora da grade de horário,Onda 2,CN-002,codigo-front,R1,P,E047,E046 E049 E050,,nao,concluido,copilot,114,nao,2026-01-06
-E049,"Corrigir três textos fixos: versão no 404, legenda de treinamento e limite de fixados",Onda 2,PR-017 PR-018 UI-014,codigo-front,R1,P,,E047 E048 E050,,nao,pendente,,,,
-E050,Corrigir os textos fixos das telas de Auditoria (agenda dos jobs e limite de notificações),Onda 2,AP-018 AP-009 AP-005,codigo-front,R1,P,,E048 E049 E052,,nao,pendente,,,,
+E049,"Corrigir três textos fixos: versão no 404, legenda de treinamento e limite de fixados",Onda 2,PR-017 PR-018 UI-014,codigo-front,R1,P,,E047 E048 E050,,nao,concluido,copilot,119,nao,2026-01-06
+E050,Corrigir os textos fixos das telas de Auditoria (agenda dos jobs e limite de notificações),Onda 2,AP-018 AP-009 AP-005,codigo-front,R1,P,,E048 E049 E052,,nao,concluido,copilot,120,nao,2026-01-06
 E051,Permitir escolher a janela das execuções de jobs,Onda 2,AP-004,codigo-front,R1,P,E050,E049 E052 E053,,nao,pendente,,,,
 E052,Completar os nomes das páginas nos breadcrumbs,Onda 2,UI-006,codigo-front,R1,P,,E050 E051 E053,,nao,pendente,,,,
 E053,Fazer os avisos (toasts) acompanharem o tema escolhido,Onda 2,UI-005,codigo-front,R1,P,,E051 E052 E054,,nao,pendente,,,,
@@ -58,10 +58,10 @@ E056,Tirar os botões de preferência de notificação que não gravam nada,Onda
 E057,Fazer a aba Organização gravar os dados da empresa,Onda 2,UI-024,codigo-front,R3,M,,E055 E056 E058,,sim,pendente,,,,
 E058,"Usar a data local, não UTC, nos filtros e no arquivo exportado do ponto",Onda 2,LB-023 LB-025,codigo-front,R1,P,,E056 E057 E059,,nao,concluido,copilot,115,nao,2026-01-06
 E059,Usar a data local no nome dos arquivos exportados (seis usos),Onda 2,LB-026,codigo-front,R1,P,,E057 E058 E061,,nao,concluido,copilot,115,nao,2026-01-06
-E060,Fazer o lint barrar data em UTC cortada à mão,Onda 2,LB-024,ci,R1,P,E058 E059,E057 E061 E062,,nao,pendente,,,,
-E061,Tirar o botão de simulação e consertar o botão Ver nas telas de diagnóstico,Onda 2,AP-011 AP-013,codigo-front,R1,P,,E059 E060 E062,,nao,pendente,,,,
-E062,"Abrir Ausências, execução de relatório e sinalizadores com menu e cabeçalho",Onda 2,PR-002 PR-016,codigo-front,R1,P,,E060 E061 E063,,nao,pendente,,,,
-E063,Pedir confirmação no botão que reenvia os alertas de prazo,Onda 2,PR-022,codigo-front,R1,P,,E060 E061 E062,D28,nao,pendente,,,,
+E060,Fazer o lint barrar data em UTC cortada à mão,Onda 2,LB-024,ci,R1,P,E058 E059,E057 E061 E062,,nao,concluido,copilot,116,nao,2026-01-06
+E061,Tirar o botão de simulação e consertar o botão Ver nas telas de diagnóstico,Onda 2,AP-011 AP-013,codigo-front,R1,P,,E059 E060 E062,,nao,concluido,copilot,118,nao,2026-01-06
+E062,"Abrir Ausências, execução de relatório e sinalizadores com menu e cabeçalho",Onda 2,PR-002 PR-016,codigo-front,R1,P,,E060 E061 E063,,nao,concluido,copilot,121,nao,2026-01-06
+E063,Pedir confirmação no botão que reenvia os alertas de prazo,Onda 2,PR-022,codigo-front,R1,P,,E060 E061 E062,D28,nao,concluido,copilot,122,nao,2026-01-06
 E064,Verificação da Onda 2 em produção,Onda 2,PR-012 HK-007 AP-020 UI-024,verificacao,R0,P,E033 E034 E035 E036 E037 E042 E057 E062,,,nao,pendente,,,,
 E065,Criar o segredo dos agendamentos no cofre do banco e nas funções,Onda 3,BE-059 DB-012 LC-006,operacional,R3,P,E004,E067 E068 E069,D03,sim,pendente,,,,
 E066,Reagendar por migration nova os lembretes de prazo de treinamento e de 1:1,Onda 3,EA-007 EA-008 EA-067 BE-001 VB-004 AG-005,migration,R3,P,E004,E067 E068 E070,D03,sim,pendente,,,,
