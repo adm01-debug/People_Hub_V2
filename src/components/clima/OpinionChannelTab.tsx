@@ -36,7 +36,8 @@ const STATUS_OPTIONS = [
 
 export function OpinionChannelTab() {
   const { hasRole } = useAuth();
-  const canModerate = hasRole("admin") || hasRole("gestor");
+  // D22: só administradores (o papel de RH) moderam o canal; gestor não lê as opiniões do time.
+  const canModerate = hasRole("admin");
   const [status, setStatus] = useState<OpinionMessageStatus | "all">("all");
   const [search, setSearch] = useState("");
   const [composing, setComposing] = useState(false);
