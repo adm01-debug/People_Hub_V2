@@ -18,7 +18,15 @@ import { useGuardedPontoAction } from "./ponto/useGuardedPontoAction";
 
 const Ponto = () => {
   const currentTime = useCurrentTime();
-  const { status, lastEntry, handleAction, entries, loading: loadingEntries } = usePonto();
+  const {
+    status,
+    lastEntry,
+    handleAction,
+    entries,
+    loading: loadingEntries,
+    loadError,
+    refresh: refreshEntries,
+  } = usePonto();
   const geo = useGeolocation(true);
   const { adjustments, isLoading: loadingAdjustments } = useTimeAdjustments();
   const { user, hasRole } = useAuth();
@@ -58,6 +66,8 @@ const Ponto = () => {
               entries={entries}
               loadingEntries={loadingEntries}
               adjustments={adjustments}
+              loadError={loadError}
+              onRetry={refreshEntries}
             />
           </TabsContent>
 

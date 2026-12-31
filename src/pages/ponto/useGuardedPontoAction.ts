@@ -19,12 +19,12 @@ export interface UseGuardedPontoActionArgs {
     type: PontoActionType,
     location?: GeoPayload | null,
     perimeter?: { status: "inside" | "outside" | "unknown"; distanceMeters: number | null },
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 }
 
 export interface UseGuardedPontoActionResult {
   geoPayload: GeoPayload | null;
-  guardedHandleAction: (type: PontoActionType) => Promise<void>;
+  guardedHandleAction: (type: PontoActionType) => Promise<boolean>;
 }
 
 /**
@@ -75,9 +75,9 @@ export function useGuardedPontoAction({
           description: guard.message,
           variant: "destructive",
         });
-        return;
+        return false;
       }
-      await handleAction(type, geoPayload, {
+      return handleAction(type, geoPayload, {
         status: perimeter.status,
         distanceMeters: perimeter.distanceMeters,
       });
