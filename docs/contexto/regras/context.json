@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "30ae86b5a28b0ba6e9f68c45703cf60fc6a80be5",
+  "sha": "b75bc6b254341a001aa91995e875b23b045d82e3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 23:13 UTC",
-  "files_total": 1068,
+  "generated_at": "2026-12-31 23:19 UTC",
+  "files_total": 1069,
   "code_files": 927,
-  "code_lines": 121780
+  "code_lines": 121844
  },
  "version": "1.3.2",
- "facts_hash": "45ba3dd4cb8a80bc",
+ "facts_hash": "a6428bdd8aca56d4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25955,7 +25955,7 @@
   {
    "module": "src/components",
    "files": 288,
-   "lines": 35279,
+   "lines": 35296,
    "tables": [
     "absences",
     "avatars",
@@ -26134,7 +26134,7 @@
   {
    "module": "src/hooks",
    "files": 110,
-   "lines": 16338,
+   "lines": 16341,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26671,7 +26671,7 @@
   {
    "module": "src/test",
    "files": 115,
-   "lines": 13458,
+   "lines": 13502,
    "tables": [
     "feature_flags",
     "notifications",
@@ -31399,6 +31399,10 @@
    {
     "file": "src/hooks/usePinnedSearches.ts",
     "text": "principal para evitar re-render da lista quando apenas o histórico muda."
+   },
+   {
+    "file": "src/hooks/usePulseTrend.ts",
+    "text": "Sem `factorId`, devolve a média geral; com `factorId`, apenas aquele fator."
    },
    {
     "file": "src/hooks/useRateLimitHitTypes.ts",
@@ -42996,6 +43000,14 @@
    {
     "file": "src/test/regressions/clima-pulse-tab.test.tsx",
     "name": "dispara generatePulseOccurrence com a última ocorrência da série"
+   },
+   {
+    "file": "src/test/regressions/clima-pulse-tab.test.tsx",
+    "name": "oculta o seletor de fator quando não há fatores cadastrados"
+   },
+   {
+    "file": "src/test/regressions/clima-pulse-tab.test.tsx",
+    "name": "trocar de fator consulta a tendência com o fator escolhido"
    },
    {
     "file": "src/test/regressions/clima-pulse-tab.test.tsx",
@@ -62407,7 +62419,7 @@
   },
   "src/components/clima/PulseSurveysTab.tsx": {
    "path": "src/components/clima/PulseSurveysTab.tsx",
-   "lines": 216,
+   "lines": 233,
    "exports": [
     "function PulseSurveysTab"
    ],
@@ -68502,13 +68514,16 @@
   },
   "src/hooks/usePulseTrend.ts": {
    "path": "src/hooks/usePulseTrend.ts",
-   "lines": 75,
+   "lines": 78,
    "exports": [
     "interface PulseTrendPoint",
     "function usePulseTrend"
    ],
    "rpc": [
     "get_pulse_trend"
+   ],
+   "rule_comments": [
+    "Sem `factorId`, devolve a média geral; com `factorId`, apenas aquele fator."
    ],
    "hooks": [
     "usePulseTrend"
@@ -74154,7 +74169,7 @@
   },
   "src/test/regressions/clima-pulse-tab.test.tsx": {
    "path": "src/test/regressions/clima-pulse-tab.test.tsx",
-   "lines": 150,
+   "lines": 194,
    "is_test": true,
    "doc": "Regressão: a aba \"Pesquisa contínua\" (/clima) precisa mostrar a série de pulso com sua linha do tempo, exibir o estado vazio quando não há série e disparar `generatePulseOccurrence` no botão de nova rodada.",
    "tests": [
@@ -74162,6 +74177,8 @@
     "mostra estado vazio quando não existe pesquisa de pulso",
     "lista as rodadas da série e respeita o k-anonimato no gráfico",
     "dispara generatePulseOccurrence com a última ocorrência da série",
+    "oculta o seletor de fator quando não há fatores cadastrados",
+    "trocar de fator consulta a tendência com o fator escolhido",
     "não oferece o botão de nova rodada para quem não é admin"
    ]
   },
@@ -77879,10 +77896,24 @@
   }
  },
  "git": {
-  "sha": "30ae86b5a28b0ba6e9f68c45703cf60fc6a80be5",
+  "sha": "b75bc6b254341a001aa91995e875b23b045d82e3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "b75bc6b",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e149.md",
+     "src/components/clima/PulseSurveysTab.tsx",
+     "src/hooks/usePulseTrend.ts",
+     "src/test/regressions/clima-pulse-tab.test.tsx"
+    ]
+   },
    {
     "sha": "30ae86b",
     "date": "2026-12-31",
@@ -78203,26 +78234,16 @@
      "src/hooks/pinned/serverSync.ts",
      "src/test/regressions/pinned-pagehide-flush.test.ts"
     ]
-   },
-   {
-    "sha": "b2b3cd6",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(perfil): remover foto anterior do avatar ao trocar (#132)",
-    "files": [
-     "src/components/configuracoes/ProfileTab.tsx",
-     "src/test/regressions/profile-avatar-remove.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    4
+    5
    ],
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    4
+    5
    ],
    [
     "docs/agentes/mapa-repo.md",
@@ -78253,6 +78274,22 @@
     2
    ],
    [
+    "docs/plano-execucao-2026-12-25/verificacao-e149.md",
+    1
+   ],
+   [
+    "src/components/clima/PulseSurveysTab.tsx",
+    1
+   ],
+   [
+    "src/hooks/usePulseTrend.ts",
+    1
+   ],
+   [
+    "src/test/regressions/clima-pulse-tab.test.tsx",
+    1
+   ],
+   [
     "docs/plano-execucao-2026-12-25/verificacao-e120.md",
     1
    ],
@@ -78278,22 +78315,6 @@
    ],
    [
     "src/components/ponto/CompensationRulesCard.tsx",
-    1
-   ],
-   [
-    "src/lib/ponto/__tests__/compensation.test.ts",
-    1
-   ],
-   [
-    "src/lib/ponto/compensation.ts",
-    1
-   ],
-   [
-    "src/components/status/RealtimeTestChecklist.test.tsx",
-    1
-   ],
-   [
-    "src/components/status/RealtimeTestChecklist.tsx",
     1
    ]
   ]

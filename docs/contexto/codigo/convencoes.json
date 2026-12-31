@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)",
    "ci(eslint): trata funcoes de servidor como Deno (E120, BE-036) (#164)",
    "docs(plano): registra verificacao E080 de tokens de API (DB-010)",
    "docs(plano): registra verificacao da Onda 4 (E115)",
-   "fix(nav): menu lateral marca so o item ativo mais especifico (E114)",
-   "fix(ponto): janela de compensacao usa prazo real do perfil (E113)"
+   "fix(nav): menu lateral marca so o item ativo mais especifico (E114)"
   ]
  },
  "pr_template": null,

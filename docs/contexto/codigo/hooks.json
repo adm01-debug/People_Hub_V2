@@ -1310,11 +1310,12 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/components/clima/ActionPlanFormDialog.tsx",
     "src/components/clima/FactorsHeatmap.tsx",
     "src/components/clima/PillarsTab.tsx",
+    "src/components/clima/PulseSurveysTab.tsx",
     "src/components/clima/QuestionEditor.tsx"
    ],
    "coberto_por_testes": 0
@@ -2257,7 +2258,7 @@
    "hooks_exportados": [
     "usePulseTrend"
    ],
-   "linhas": 75,
+   "linhas": 78,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [

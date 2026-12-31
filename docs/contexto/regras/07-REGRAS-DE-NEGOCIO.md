@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `30ae86b5a2` · branch `main` · 2026-12-31 23:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b75bc6b254` · branch `main` · 2026-12-31 23:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1952,7 +1952,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1044 testes em 167 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1046 testes em 167 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2008,6 +2008,7 @@ _nenhum item encontrado_
 | `src/test/a11y/live-announcer.test.tsx` | 7 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
 | `src/test/regressions/architecture-guards.test.ts` | 7 | E029 — rota /demo/feedback-announce só em DEV · registra a rota sob um guard de import.meta.env.DEV · Guardas de arquitetura · não usa utilitários de cor hard-coded fora dos primitivos shadcn … |
 | `src/test/regressions/clima-comments-no-pii.test.tsx` | 7 | E2E: CommentsTab (admin) não exibe PII do respondente · renderiza apenas texto livre — sem user_id, email ou nome em nenhum card · sanity-check: o detector de PII reconhece os padrões testados · contato foo@bar.com aqui … |
+| `src/test/regressions/clima-pulse-tab.test.tsx` | 7 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dates-timezone-shift.test.ts` | 7 | com TZ=${tz} · parseLocalDate( · toLocalDateString preserva o dia ao serializar de volta · round-trip start_date → Date → string mantém  … |
 | `src/test/regressions/header-tooltips.test.tsx` | 7 | AppHeader tooltips — tema e notificações · tooltip do tema aparece no hover com título  · tooltip do tema aparece ao receber foco via teclado · aria-label do botão de tema inclui  … |
 | `src/test/regressions/realtime-suppressed-warns.test.ts` | 7 | createRealtimeChannel — throttle de warns suprimidos · primeiro CHANNEL_ERROR sempre loga (não há nada suprimido ainda) · warns dentro da janela de 60s não logam e incrementam o contador suprimido · ao expirar a janela de 60s, próximo warn inclui contagem de warns suprimidos … |
@@ -2035,7 +2036,6 @@ _nenhum item encontrado_
 | `src/hooks/ponto/__tests__/usePonto-period.test.tsx` | 5 | usePonto — periodo integral do historico (E042/AP-020) · devolve as 360 marcacoes de 90 dias, sem teto de 200 · filtra por entry_at >= inicio da janela em vez de limitar linhas · pagina com range ate esgotar o periodo … |
 | `src/lib/__tests__/dates-db-bridge.test.ts` | 5 | dateFromDb/dateToDb — TZ=${tz} · dateFromDb( · round-trip preserva a string YYYY-MM-DD · dateToDb usa componentes locais — Date(2026, 3, 22) →  … |
 | `src/lib/ponto/__tests__/mirrorCanonical.test.ts` | 5 | mirrorCanonical · monta o mesmo texto canônico do código anterior · produz o mesmo hash SHA-256 do código anterior · zera o mês e omite campos extras das marcações … |
-| `src/test/regressions/clima-pulse-tab.test.tsx` | 5 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx` | 5 | Dashboard PinnedShortcuts — navegação por teclado · Tab percorre link, alça de reordenar e demais controles do card · Enter no botão Desafixar remove o item do estado · Espaço no botão Desafixar remove o item do estado … |
 | `src/test/regressions/dashboard-pinned-order-sync.test.tsx` | 5 | Dashboard PinnedShortcuts — ordem espelha o singleton (Cmd+K) · renderiza na ordem do hook após pins sequenciais (mais recente primeiro) · reordenar via API do hook reflete imediatamente no widget · unpin no widget remove o card e preserva ordem dos restantes … |
 | `src/test/regressions/lgpd-privacy-tab.test.tsx` | 5 | aba Privacidade (LGPD) · exporta os dados chamando a edge function de exportação · só habilita a exclusão depois de digitar o e-mail do titular · exclui a conta, encerra a sessão e volta para o login … |
@@ -2271,6 +2271,7 @@ _nenhum item encontrado_
 | * Per-user configurable limit for pinned items in Cmd+K. | `src/hooks/usePinnedLimit.ts` |
 | a camada de badge/toast não re-renderize a lista quando apenas o metadado | `src/hooks/usePinnedSearches.ts` |
 | principal para evitar re-render da lista quando apenas o histórico muda. | `src/hooks/usePinnedSearches.ts` |
+| Sem `factorId`, devolve a média geral; com `factorId`, apenas aquele fator. | `src/hooks/usePulseTrend.ts` |
 | populate the "Tipo" filter in the Rate Limit Hits tab so the options stay | `src/hooks/useRateLimitHitTypes.ts` |
 | * Throttling: para evitar spam, no máximo 1 toast inicial a cada | `src/hooks/useRealtimeInstabilityToast.ts` |
 | já visível continuam permitidas (mesmo `id`); apenas a primeira exibição | `src/hooks/useRealtimeInstabilityToast.ts` |

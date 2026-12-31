@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "30ae86b5a28b0ba6e9f68c45703cf60fc6a80be5",
+  "commit": "b75bc6b254341a001aa91995e875b23b045d82e3",
   "branch": "main",
-  "data_commit": "2026-12-31T20:12:56-03:00",
+  "data_commit": "2026-12-31T20:19:34-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "b75bc6b",
+    "data": "2026-12-31",
+    "assunto": "feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)"
+   },
    {
     "sha": "30ae86b",
     "data": "2026-12-31",
@@ -126,26 +131,21 @@
     "sha": "f70be37",
     "data": "2026-12-31",
     "assunto": "chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)"
-   },
-   {
-    "sha": "46f0ec9",
-    "data": "2026-12-31",
-    "assunto": "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)"
    }
   ],
-  "arquivos_mudados_7d": 441,
+  "arquivos_mudados_7d": 442,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 64
+    "mudancas": 65
+   },
+   {
+    "pasta": "src/components/clima",
+    "mudancas": 36
    },
    {
     "pasta": "src/components/ponto",
     "mudancas": 36
-   },
-   {
-    "pasta": "src/components/clima",
-    "mudancas": 35
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "pasta": "src/lib/ponto",
@@ -192,14 +192,14 @@
     "mudancas": 9
    },
    {
-    "pasta": "src/pages/Clima.tsx",
+    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 7
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -210,12 +210,12 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/Clima.tsx",
+    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 7
    },
    {
-    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 6
+    "arquivo": "src/pages/Clima.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "AGENTS.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 114
+    "commits": 115
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1049,
+  "arquivos_total": 1050,
   "arquivos_codigo": 745,
-  "linhas_codigo": 108578,
+  "linhas_codigo": 108642,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 190,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 83
+  "docs_md": 84
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35279
+   "linhas": 35296
   },
   "src/hooks": {
    "arquivos": 110,
-   "linhas": 16338
+   "linhas": 16341
   },
   "src/integrations": {
    "arquivos": 3,
@@ -400,7 +400,7 @@
   },
   "src/test": {
    "arquivos": 115,
-   "linhas": 13458
+   "linhas": 13502
   },
   "supabase/functions": {
    "arquivos": 18,

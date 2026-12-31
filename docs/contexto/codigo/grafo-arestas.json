@@ -601,6 +601,7 @@
    "src/components/ui/native-select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/hooks/useClimate.ts",
+   "src/hooks/useEngagement.ts",
    "src/hooks/usePulseTrend.ts",
    "src/lib/dates.ts"
   ],

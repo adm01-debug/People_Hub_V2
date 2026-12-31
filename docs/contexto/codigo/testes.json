@@ -859,12 +859,12 @@
   {
    "arquivo": "src/test/regressions/clima-pulse-tab.test.tsx",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 194,
    "testa": [
     "src/components/clima/PulseSurveysTab.tsx",
     "src/hooks/useClimate.ts"
    ],
-   "casos": 4
+   "casos": 6
   },
   {
    "arquivo": "src/test/regressions/clima-survey-dates.test.tsx",

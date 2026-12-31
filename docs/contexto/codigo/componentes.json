@@ -1066,9 +1066,10 @@
     "PulseSurveysTab"
    ],
    "export_default": null,
-   "linhas": 216,
+   "linhas": 233,
    "dominio": "components/clima",
    "hooks_locais": [
+    "useEngagementTaxonomy",
     "usePulseTrend"
    ],
    "tabelas": [],
