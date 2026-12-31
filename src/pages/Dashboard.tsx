@@ -5,6 +5,7 @@ import { EvolutionCard } from "@/components/dashboard/EvolutionCard";
 import { FeatureCard } from "@/components/dashboard/FeatureCard";
 import { HeadcountWidget } from "@/components/dashboard/HeadcountWidget";
 import { useDashboard } from "@/hooks/useDashboard";
+import { useFeatureFlag } from "@/hooks/useFeatureFlag";
 import { DashboardHeader } from "./dashboard/DashboardHeader";
 import { KpiGrid } from "./dashboard/KpiGrid";
 import { SentimentScoreCards } from "./dashboard/SentimentScoreCards";
@@ -43,6 +44,7 @@ export function Dashboard() {
     activities,
     upcoming,
   } = useDashboard();
+  const newDashboardV2 = useFeatureFlag("new-dashboard-v2");
 
   return (
     <AppLayout>
@@ -111,13 +113,16 @@ export function Dashboard() {
         </section>
 
         <KpiGrid loading={loading} kpis={kpis} />
-        <HeadcountWidget />
+        {/* `new-dashboard-v2` (feature flag): headcount por departamento no layout novo;
+            fora do roll-out a seção continua na posição original. */}
+        {!newDashboardV2 && <HeadcountWidget />}
         <SentimentScoreCards loading={loading} kpis={kpis} />
         <ChartsRowPrimary
           loading={loading}
           feedbackTrend={feedbackTrend}
           objectivesBars={objectivesBars}
         />
+        {newDashboardV2 && <HeadcountWidget />}
         <ChartsRowSecondary
           loading={loading}
           oneOnOneFreq={oneOnOneFreq}
