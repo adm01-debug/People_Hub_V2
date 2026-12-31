@@ -1363,6 +1363,7 @@
    "src/hooks/ponto/useTimeAdjustments.ts"
   ],
   "src/components/ponto/AiInsightsCard.tsx": [
+   "src/components/ponto/HolidaysLoadWarning.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -1379,6 +1380,7 @@
   ],
   "src/components/ponto/AnalyticsCard.tsx": [
    "src/components/charts/recharts-fixes.tsx",
+   "src/components/ponto/HolidaysLoadWarning.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/native-select.tsx",
    "src/hooks/ponto/useAbsences.ts",
@@ -1417,6 +1419,7 @@
    "src/hooks/useCompensationAlertsByUser.ts"
   ],
   "src/components/ponto/CompensationRulesCard.tsx": [
+   "src/components/ponto/HolidaysLoadWarning.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
@@ -1429,6 +1432,7 @@
    "src/lib/ponto/hoursBank.ts"
   ],
   "src/components/ponto/HolidaysCard.tsx": [
+   "src/components/ponto/HolidaysLoadWarning.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -1439,7 +1443,11 @@
    "src/hooks/use-toast.ts",
    "src/hooks/useAuth.tsx"
   ],
+  "src/components/ponto/HolidaysLoadWarning.tsx": [
+   "src/components/ui/button.tsx"
+  ],
   "src/components/ponto/HoursBankCard.tsx": [
+   "src/components/ponto/HolidaysLoadWarning.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/native-select.tsx",
    "src/hooks/ponto/useAbsences.ts",
@@ -1931,7 +1939,8 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/ponto/useHolidays.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/postgrest-error.ts"
   ],
   "src/hooks/ponto/useManagerAbsences.ts": [
    "src/hooks/ponto/useAbsences.ts",

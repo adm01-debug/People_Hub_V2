@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cf35261d02c2120eb65d3db0c849cfce59e30f1b",
+  "sha": "45e9ec92b15d27243afefd6f850989b520269e32",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 10:16 UTC",
-  "files_total": 1038,
-  "code_files": 895,
-  "code_lines": 118003
+  "generated_at": "2026-12-31 10:37 UTC",
+  "files_total": 1042,
+  "code_files": 899,
+  "code_lines": 118243
  },
  "version": "1.3.2",
- "facts_hash": "3b7f6e0d01a1590c",
+ "facts_hash": "0a7813bd200ffd86",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,8 +161,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 424,
-   ".ts": 262,
+   ".tsx": 427,
+   ".ts": 263,
    ".sql": 181,
    ".mjs": 21,
    ".py": 5,
@@ -23653,7 +23653,7 @@
      "notify_user",
      "resend_compensation_alert"
     ],
-    "deps_count": 125
+    "deps_count": 127
    },
    {
     "path": "/realtime-status, /status",
@@ -24929,7 +24929,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 292,
+  "components_count": 293,
   "hooks": [
    {
     "name": "useContacts",
@@ -25912,8 +25912,8 @@
   },
   {
    "module": "src/components",
-   "files": 286,
-   "lines": 35069,
+   "files": 287,
+   "lines": 35123,
    "tables": [
     "absences",
     "avatars",
@@ -26092,7 +26092,7 @@
   {
    "module": "src/hooks",
    "files": 108,
-   "lines": 16086,
+   "lines": 16098,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26342,8 +26342,8 @@
   },
   {
    "module": "src/lib",
-   "files": 50,
-   "lines": 5591,
+   "files": 51,
+   "lines": 5602,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -26353,6 +26353,7 @@
     "logger.ts: LogLevel, logger",
     "okr.ts: KeyResult, getPeriodOptions, getCurrentPeriod, computeKRProgress, computeObjectiveProgress",
     "pendingMutationMarker.ts: setPendingMarker, clearPendingMarker, getPendingMarker, PENDING_MARKER_KEY",
+    "postgrest-error.ts: getErrorMessage",
     "realtime.ts: RealtimePostgresEvent, realtimeStatusEmitter, TableSubscription, RealtimeStatus, createRealtimeChannel, RealtimeChannelStatus",
     "reportQuery.ts: REPORT_EXPORT_MAX_ROWS, resolveViewName, sanitizeSearchTerm, buildSearchOr, pickTextColumns, ReportPage",
     "resilience.ts: CircuitState, withCircuitBreaker",
@@ -26381,7 +26382,7 @@
     "logger.ts: Logger configurável por nível. Configuração (ordem de precedência): 1. `localStorage[\"hr:log-level\"]` — runtime override (sem rebuild) 2. `import.meta.env.VITE_LOG_LEVEL` — build-time 3. Default: \"debug\" em DEV, \"warn\" em produção Valores aceitos: \"silent\" | \"error\" | \"warn\" | \"info\" | \"debug\" Uso: …",
     "okr.ts: Lógica de negócios para OKRs (Objectives and Key Results)",
     "pendingMutationMarker.ts: Marcador \"mutação pendente\" para o singleton de favoritos. Gravado em `localStorage` sempre que `schedulePush` é chamado e limpo quando o servidor confirma `synced`. Permite que outras abas (ou o próprio reload inicial) detectem que existem mudanças locais ainda não pushed e evitem sobrescrever via …",
-    "reportQuery.ts: Camada de acesso a dados dos relatórios dinâmicos (`report_definitions`). Toda a paginação, contagem e filtragem acontece no servidor (PostgREST): trazer a view inteira para o browser não escala — uma view de headcount ou de ponto pode ter centenas de milhares de linhas, e o antigo `.limit(1000)` si …"
+    "postgrest-error.ts: `PostgrestError` nao estende `Error`; extrai a mensagem sem depender do prototipo."
    ],
    "deps": [
     "@supabase/supabase-js",
@@ -26403,6 +26404,7 @@
     "src/lib/okr.test.ts",
     "src/lib/okr.ts",
     "src/lib/pendingMutationMarker.ts",
+    "src/lib/postgrest-error.ts",
     "src/lib/realtime.ts",
     "src/lib/reportQuery.ts",
     "src/lib/resilience.test.ts",
@@ -26631,8 +26633,8 @@
   },
   {
    "module": "src/test",
-   "files": 94,
-   "lines": 11389,
+   "files": 96,
+   "lines": 11552,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26712,6 +26714,8 @@
     "src/test/regressions/high-contrast-input-focus-block.test.tsx",
     "src/test/regressions/high-contrast-shortcut-restrictions.test.tsx",
     "src/test/regressions/high-contrast-toggle.test.tsx",
+    "src/test/regressions/holidays-load-errors.test.tsx",
+    "src/test/regressions/holidays-reload.test.tsx",
     "src/test/regressions/job-history-view.test.tsx",
     "src/test/regressions/lgpd-privacy-tab.test.tsx",
     "src/test/regressions/load-errors-search-ranking-pdi.test.tsx",
@@ -26750,9 +26754,7 @@
     "src/test/regressions/radar-axes.test.tsx",
     "src/test/regressions/rate-limit-summary-payload.test.tsx",
     "src/test/regressions/realtime-channel-status.test.ts",
-    "src/test/regressions/realtime-reconnect.test.ts",
-    "src/test/regressions/realtime-subscribed-logs.test.ts",
-    "src/test/regressions/realtime-suppressed-warns.test.ts"
+    "src/test/regressions/realtime-reconnect.test.ts"
    ]
   },
   {
@@ -30308,6 +30310,10 @@
    {
     "file": "src/components/ponto/HolidaysCard.tsx",
     "msg": "Informe o nome do feriado"
+   },
+   {
+    "file": "src/components/ponto/HolidaysLoadWarning.tsx",
+    "msg": "\n      className="
    },
    {
     "file": "src/components/ponto/ManagerAbsencesQueue.tsx",
@@ -43149,6 +43155,34 @@
    {
     "file": "src/test/regressions/high-contrast-toggle.test.tsx",
     "name": "toggles "
+   },
+   {
+    "file": "src/test/regressions/holidays-load-errors.test.tsx",
+    "name": "E038 — feriados que falham ao carregar não passam em silêncio"
+   },
+   {
+    "file": "src/test/regressions/holidays-load-errors.test.tsx",
+    "name": "o hook expõe a mensagem do PostgrestError"
+   },
+   {
+    "file": "src/test/regressions/holidays-load-errors.test.tsx",
+    "name": "o hook não acusa erro quando a consulta funciona"
+   },
+   {
+    "file": "src/test/regressions/holidays-load-errors.test.tsx",
+    "name": "o card mostra o aviso e não a lista vazia quando falha"
+   },
+   {
+    "file": "src/test/regressions/holidays-reload.test.tsx",
+    "name": "E039 — recarregar feriados usa as mesmas datas"
+   },
+   {
+    "file": "src/test/regressions/holidays-reload.test.tsx",
+    "name": "monta com uma única consulta"
+   },
+   {
+    "file": "src/test/regressions/holidays-reload.test.tsx",
+    "name": "excluir um feriado recarrega com as mesmas datas, sem hack na data"
    },
    {
     "file": "src/test/regressions/job-history-view.test.tsx",
@@ -63551,7 +63585,7 @@
   },
   "src/components/ponto/AiInsightsCard.tsx": {
    "path": "src/components/ponto/AiInsightsCard.tsx",
-   "lines": 209,
+   "lines": 213,
    "exports": [
     "function AiInsightsCard"
    ],
@@ -63577,7 +63611,7 @@
   },
   "src/components/ponto/AnalyticsCard.tsx": {
    "path": "src/components/ponto/AnalyticsCard.tsx",
-   "lines": 206,
+   "lines": 208,
    "exports": [
     "function AnalyticsCard"
    ],
@@ -63668,14 +63702,14 @@
   },
   "src/components/ponto/CompensationRulesCard.tsx": {
    "path": "src/components/ponto/CompensationRulesCard.tsx",
-   "lines": 143,
+   "lines": 149,
    "exports": [
     "function CompensationRulesCard"
    ]
   },
   "src/components/ponto/HolidaysCard.tsx": {
    "path": "src/components/ponto/HolidaysCard.tsx",
-   "lines": 177,
+   "lines": 179,
    "exports": [
     "function HolidaysCard"
    ],
@@ -63694,9 +63728,19 @@
     "admin"
    ]
   },
+  "src/components/ponto/HolidaysLoadWarning.tsx": {
+   "path": "src/components/ponto/HolidaysLoadWarning.tsx",
+   "lines": 38,
+   "exports": [
+    "function HolidaysLoadWarning"
+   ],
+   "errors": [
+    "\n      className="
+   ]
+  },
   "src/components/ponto/HoursBankCard.tsx": {
    "path": "src/components/ponto/HoursBankCard.tsx",
-   "lines": 190,
+   "lines": 192,
    "exports": [
     "function HoursBankCard"
    ],
@@ -69171,7 +69215,7 @@
   },
   "src/hooks/ponto/useHolidays.ts": {
    "path": "src/hooks/ponto/useHolidays.ts",
-   "lines": 80,
+   "lines": 92,
    "exports": [
     "interface Holiday",
     "function useHolidays",
@@ -69839,6 +69883,14 @@
     "const PENDING_MARKER_KEY"
    ],
    "doc": "Marcador \"mutação pendente\" para o singleton de favoritos. Gravado em `localStorage` sempre que `schedulePush` é chamado e limpo quando o servidor confirma `synced`. Permite que outras abas (ou o próprio reload inicial) detectem que existem mudanças locais ainda não pushed e evitem sobrescrever via …"
+  },
+  "src/lib/postgrest-error.ts": {
+   "path": "src/lib/postgrest-error.ts",
+   "lines": 11,
+   "exports": [
+    "function getErrorMessage"
+   ],
+   "doc": "`PostgrestError` nao estende `Error`; extrai a mensagem sem depender do prototipo."
   },
   "src/lib/realtime.ts": {
    "path": "src/lib/realtime.ts",
@@ -73689,6 +73741,27 @@
     "toggles "
    ]
   },
+  "src/test/regressions/holidays-load-errors.test.tsx": {
+   "path": "src/test/regressions/holidays-load-errors.test.tsx",
+   "lines": 80,
+   "is_test": true,
+   "tests": [
+    "E038 — feriados que falham ao carregar não passam em silêncio",
+    "o hook expõe a mensagem do PostgrestError",
+    "o hook não acusa erro quando a consulta funciona",
+    "o card mostra o aviso e não a lista vazia quando falha"
+   ]
+  },
+  "src/test/regressions/holidays-reload.test.tsx": {
+   "path": "src/test/regressions/holidays-reload.test.tsx",
+   "lines": 83,
+   "is_test": true,
+   "tests": [
+    "E039 — recarregar feriados usa as mesmas datas",
+    "monta com uma única consulta",
+    "excluir um feriado recarrega com as mesmas datas, sem hack na data"
+   ]
+  },
   "src/test/regressions/job-history-view.test.tsx": {
    "path": "src/test/regressions/job-history-view.test.tsx",
    "lines": 133,
@@ -76763,10 +76836,28 @@
   }
  },
  "git": {
-  "sha": "cf35261d02c2120eb65d3db0c849cfce59e30f1b",
+  "sha": "45e9ec92b15d27243afefd6f850989b520269e32",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "45e9ec9",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)",
+    "files": [
+     "src/components/ponto/AiInsightsCard.tsx",
+     "src/components/ponto/AnalyticsCard.tsx",
+     "src/components/ponto/CompensationRulesCard.tsx",
+     "src/components/ponto/HolidaysCard.tsx",
+     "src/components/ponto/HolidaysLoadWarning.tsx",
+     "src/components/ponto/HoursBankCard.tsx",
+     "src/hooks/ponto/useHolidays.ts",
+     "src/lib/postgrest-error.ts",
+     "src/test/regressions/holidays-load-errors.test.tsx",
+     "src/test/regressions/holidays-reload.test.tsx"
+    ]
+   },
    {
     "sha": "cf35261",
     "date": "2026-12-31",
@@ -77158,19 +77249,13 @@
      ".gitignore",
      ".impeccable/hook.cache.json"
     ]
-   },
-   {
-    "sha": "f8813b7",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/components/ponto/HoursBankCard.tsx",
+    2
+   ],
    [
     "src/integrations/supabase/types.ts",
     2
@@ -77182,6 +77267,42 @@
    [
     "src/pages/Ponto.tsx",
     2
+   ],
+   [
+    "src/components/ponto/AiInsightsCard.tsx",
+    1
+   ],
+   [
+    "src/components/ponto/AnalyticsCard.tsx",
+    1
+   ],
+   [
+    "src/components/ponto/CompensationRulesCard.tsx",
+    1
+   ],
+   [
+    "src/components/ponto/HolidaysCard.tsx",
+    1
+   ],
+   [
+    "src/components/ponto/HolidaysLoadWarning.tsx",
+    1
+   ],
+   [
+    "src/hooks/ponto/useHolidays.ts",
+    1
+   ],
+   [
+    "src/lib/postgrest-error.ts",
+    1
+   ],
+   [
+    "src/test/regressions/holidays-load-errors.test.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/holidays-reload.test.tsx",
+    1
    ],
    [
     "src/components/layout/GlobalSearch.tsx",
@@ -77209,46 +77330,6 @@
    ],
    [
     "src/test/regressions/load-errors-search-ranking-pdi.test.tsx",
-    1
-   ],
-   [
-    "src/components/audit/RateLimitHitsSummaryCard.tsx",
-    1
-   ],
-   [
-    "src/components/audit/RateLimitHitsTab.tsx",
-    1
-   ],
-   [
-    "src/hooks/useRateLimitHitTypes.ts",
-    1
-   ],
-   [
-    "src/hooks/useRateLimitHitsSummary.ts",
-    1
-   ],
-   [
-    "src/test/regressions/rate-limit-summary-payload.test.tsx",
-    1
-   ],
-   [
-    "docs/contexto/00-INDEX.md",
-    1
-   ],
-   [
-    "docs/contexto/codigo/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "docs/contexto/codigo/INDEX.md",
-    1
-   ],
-   [
-    "docs/contexto/codigo/banco.json",
-    1
-   ],
-   [
-    "docs/contexto/codigo/baseline.json",
     1
    ]
   ]

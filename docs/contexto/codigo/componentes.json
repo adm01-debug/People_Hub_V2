@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 328,
+ "total": 329,
  "orfaos": 0,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -2358,7 +2358,7 @@
     "AiInsightsCard"
    ],
    "export_default": null,
-   "linhas": 209,
+   "linhas": 213,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAbsences",
@@ -2379,7 +2379,7 @@
     "AnalyticsCard"
    ],
    "export_default": null,
-   "linhas": 206,
+   "linhas": 208,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAbsences",
@@ -2447,7 +2447,7 @@
     "CompensationRulesCard"
    ],
    "export_default": null,
-   "linhas": 143,
+   "linhas": 149,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAbsences",
@@ -2550,7 +2550,7 @@
     "HolidaysCard"
    ],
    "export_default": null,
-   "linhas": 177,
+   "linhas": 179,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth",
@@ -2562,12 +2562,26 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/ponto/HolidaysLoadWarning.tsx",
+   "exports": [
+    "HolidaysLoadWarning"
+   ],
+   "export_default": null,
+   "linhas": 38,
+   "dominio": "components/ponto",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 5,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/ponto/HoursBankCard.tsx",
    "exports": [
     "HoursBankCard"
    ],
    "export_default": null,
-   "linhas": 190,
+   "linhas": 192,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAbsences",
@@ -3170,7 +3184,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 167,
+   "usado_por": 168,
    "orfao": false
   },
   {

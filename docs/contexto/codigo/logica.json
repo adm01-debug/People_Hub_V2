@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 35,
+ "total": 36,
  "por_camada": {
   "integrations": 3,
-  "lib": 28,
+  "lib": 29,
   "python": 3,
   "schemas": 1
  },
@@ -889,6 +889,29 @@
     "pages"
    ],
    "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/postgrest-error.ts",
+   "camada": "lib",
+   "exports": [
+    "getErrorMessage"
+   ],
+   "export_default": null,
+   "linhas": 11,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "hooks/ponto"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {

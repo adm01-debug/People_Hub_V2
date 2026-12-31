@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf35261d02` · branch `main` · 2026-12-31 10:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45e9ec92b1` · branch `main` · 2026-12-31 10:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1751,6 +1751,7 @@ _nenhum item encontrado_
 | Erro ao criar feriado | `src/components/ponto/HolidaysCard.tsx` |
 | Erro ao remover | `src/components/ponto/HolidaysCard.tsx` |
 | Informe o nome do feriado | `src/components/ponto/HolidaysCard.tsx` |
+|        className= | `src/components/ponto/HolidaysLoadWarning.tsx` |
 | >             <AlertCircle className= | `src/components/ponto/ManagerAbsencesQueue.tsx` |
 | Erro ao registrar decisão | `src/components/ponto/ManagerAbsencesQueue.tsx` |
 | >             <AlertCircle className= | `src/components/ponto/ManagerAdjustmentsQueue.tsx` |
@@ -1978,7 +1979,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (904 testes em 140 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (911 testes em 142 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2078,6 +2079,7 @@ _nenhum item encontrado_
 | `src/test/regressions/dashboard-radar-axes.test.tsx` | 4 | Dashboard radar axes regression · renders without axis-identity invariant when competencies have data · renders without axis-identity invariant when competencies are empty (Dashboard guards radar with empty state) · renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay) |
 | `src/test/regressions/db-storage-card.test.tsx` | 4 | DbStorageCard — regression · shows empty state when no tables are returned · renders db size, top-10 percentage and per-table proportion · shows error message when RPC fails |
 | `src/test/regressions/evaluation-load-errors.test.tsx` | 4 | erros de carga em avaliação e relatório (E036) · relatório: falha em training_enrollments expõe error e não finge relatório zerado · formulário: falha em evaluation_ratings expõe error e zera o estado · lista: falha em evaluations dispara toast destrutivo em vez de lista vazia silenciosa |
+| `src/test/regressions/holidays-load-errors.test.tsx` | 4 | E038 — feriados que falham ao carregar não passam em silêncio · o hook expõe a mensagem do PostgrestError · o hook não acusa erro quando a consulta funciona · o card mostra o aviso e não a lista vazia quando falha |
 | `src/test/regressions/job-history-view.test.tsx` | 4 | JobHistoryView · renders timeline with all entries and computes succeeded percentage · Investigar button navigates to runs view with the runid · calls get_cron_job_history with the jobid and double minutes from URL |
 | `src/test/regressions/load-errors-search-ranking-pdi.test.tsx` | 4 | erro de carga em busca, ranking e PDI · expõe falha da busca global em vez de indice vazio · expõe falha do ranking de aprendizagem · expõe falha do perfil no PDI por colaborador |
 | `src/test/regressions/notificacoes-custom-range-persistence.test.tsx` | 4 | Notificacoes — persistência de range custom + datas ao alternar e recarregar · hidrata range=custom + from/to a partir da URL · preserva customFrom/To ao alternar custom → 90d → all → custom · usa localStorage como fallback ao recarregar sem URL params |
@@ -2101,6 +2103,7 @@ _nenhum item encontrado_
 | `src/test/regressions/dashboard-main-error.test.tsx` | 3 | Dashboard main error regression (HK-007) · exibe aviso com botão de retry quando as consultas principais falham · não exibe o aviso quando as consultas principais funcionam |
 | `src/test/regressions/e2e-session-switch-notifications.test.tsx` | 3 | E2E session switch — anúncio aria-live por usuário · anuncia notificação para A, depois faz logout/login em B e anuncia para B · não vaza notificação de A para a sessão de B após troca de usuário |
 | `src/test/regressions/high-contrast-toggle.test.tsx` | 3 | regression: high contrast toggle persists to DOM and localStorage · activates  · toggles  |
+| `src/test/regressions/holidays-reload.test.tsx` | 3 | E039 — recarregar feriados usa as mesmas datas · monta com uma única consulta · excluir um feriado recarrega com as mesmas datas, sem hack na data |
 | `src/test/regressions/notificacoes-url-precedence.test.tsx` | 3 | Notificacoes — URL params têm precedência sobre localStorage · aplica cat e status da URL em vez dos valores do localStorage · usa localStorage como fallback quando a URL não traz os params |
 | `src/test/regressions/notifications-bell-unread-and-announce.test.tsx` | 3 | NotificationsBell — unreadCount + LiveAnnouncer + logs · atualiza badge unreadCount, anuncia texto correto e emite logs ao receber INSERT · incrementa badge para 2 e re-anuncia em segundo INSERT |
 | `src/test/regressions/organization-settings-tab.test.tsx` | 3 | OrganizationTab — organização persistida (não é mais placeholder) · mostra o nome vindo do banco, não um valor hardcoded · salva via upsert na tabela organization_settings |

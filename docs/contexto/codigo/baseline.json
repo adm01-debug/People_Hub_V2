@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf35261d02c2120eb65d3db0c849cfce59e30f1b",
+  "commit": "45e9ec92b15d27243afefd6f850989b520269e32",
   "branch": "main",
-  "data_commit": "2026-12-31T07:16:05-03:00",
+  "data_commit": "2026-12-31T07:37:15-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "45e9ec9",
+    "data": "2026-12-31",
+    "assunto": "fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)"
+   },
    {
     "sha": "cf35261",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "d9a1d00",
     "data": "2026-12-30",
     "assunto": "chore(ui): remove 14 componentes sem nenhum consumidor (#84)"
-   },
-   {
-    "sha": "df2665d",
-    "data": "2026-12-30",
-    "assunto": "feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)"
    }
   ],
-  "arquivos_mudados_7d": 342,
+  "arquivos_mudados_7d": 348,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 38
+    "mudancas": 40
    },
    {
     "pasta": "src/components/clima",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/ponto",
-    "mudancas": 19
+    "mudancas": 25
    },
    {
     "pasta": "docs/contexto/codigo",
@@ -176,15 +176,15 @@
     "mudancas": 8
    },
    {
+    "pasta": "src/hooks/ponto",
+    "mudancas": 7
+   },
+   {
     "pasta": "src/pages/Clima.tsx",
     "mudancas": 7
    },
    {
     "pasta": "src/components/configuracoes",
-    "mudancas": 6
-   },
-   {
-    "pasta": "src/hooks/ponto",
     "mudancas": 6
    },
    {
@@ -215,6 +215,10 @@
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/components/ponto/HoursBankCard.tsx",
     "mudancas": 4
    },
    {
@@ -266,7 +270,7 @@
     "mudancas": 3
    },
    {
-    "arquivo": "src/components/ponto/HoursBankCard.tsx",
+    "arquivo": "src/components/ponto/AiInsightsCard.tsx",
     "mudancas": 3
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": ".github/workflows/types-sync.yml",
     "mudancas": 2
-   },
-   {
-    "arquivo": "docs/agentes/lovable.md",
-    "mudancas": 2
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 58
+    "commits": 59
    },
    {
     "autor": "Copilot",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1019,
-  "arquivos_codigo": 713,
-  "linhas_codigo": 104801,
+  "arquivos_total": 1023,
+  "arquivos_codigo": 717,
+  "linhas_codigo": 105041,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 328,
+  "componentes": 329,
   "hooks": 110,
   "edge_functions": 15,
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 161,
+  "testes": 163,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -375,20 +375,20 @@
    "linhas": 144
   },
   "src/components": {
-   "arquivos": 286,
-   "linhas": 35069
+   "arquivos": 287,
+   "linhas": 35123
   },
   "src/hooks": {
    "arquivos": 108,
-   "linhas": 16086
+   "linhas": 16098
   },
   "src/integrations": {
    "arquivos": 3,
    "linhas": 8219
   },
   "src/lib": {
-   "arquivos": 50,
-   "linhas": 5591
+   "arquivos": 51,
+   "linhas": 5602
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -403,8 +403,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 94,
-   "linhas": 11389
+   "arquivos": 96,
+   "linhas": 11552
   },
   "supabase/functions": {
    "arquivos": 18,
