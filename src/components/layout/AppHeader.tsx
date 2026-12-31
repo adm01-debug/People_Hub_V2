@@ -59,7 +59,24 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
       "favoritos": "Favoritos",
       "status": "Status",
       "notificacoes": "Notificações",
-      "historico": "Histórico"
+      "historico": "Histórico",
+      "meu-perfil": "Meu Perfil",
+      "ausencias": "Ausências",
+      "sucessao": "Sucessão",
+      "analytics": "People Analytics",
+      "reconhecimento": "Reconhecimento",
+      "ponto": "Ponto",
+      "plano-carreira": "Plano de Carreira",
+      "admin": "Administração",
+      "integracoes": "Integrações",
+      "feature-flags": "Feature Flags",
+      "organizacao": "Organização",
+      "visao-geral": "Visão Geral",
+      "employee": "Colaborador",
+      "ajuda": "Ajuda",
+      "demo": "Demonstração",
+      "realtime-status": "Status em Tempo Real",
+      "realtime": "Tempo Real"
     };
 
     paths.forEach((p, _i) => {
