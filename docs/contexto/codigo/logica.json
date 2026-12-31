@@ -768,10 +768,11 @@
    "exports": [
     "HoursBankDay",
     "HoursBankSummary",
-    "computeHoursBank"
+    "computeHoursBank",
+    "pontoAiInsightsKey"
    ],
    "export_default": null,
-   "linhas": 119,
+   "linhas": 124,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

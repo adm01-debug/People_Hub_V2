@@ -1457,7 +1457,7 @@
    "modulo": "components/ponto",
    "arquivos": 27,
    "testes": 0,
-   "linhas": 5035,
+   "linhas": 5042,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1550,6 +1550,7 @@
     "lib/ponto"
    ],
    "pacotes_externos": [
+    "@tanstack/react-query",
     "date-fns",
     "jspdf",
     "jspdf-autotable",
@@ -3003,7 +3004,7 @@
    "modulo": "lib/ponto",
    "arquivos": 9,
    "testes": 9,
-   "linhas": 1196,
+   "linhas": 1201,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4295,7 +4296,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 114,
+   "testes": 115,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0f0a2561f2b3dd196bf7d408bdf0ee2e49b62a9a",
+  "commit": "d078ba1ac6693fa770a07c50c34bf12445a6cd24",
   "branch": "main",
-  "data_commit": "2026-12-31T15:20:47-03:00",
+  "data_commit": "2026-12-31T15:34:15-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "d078ba1",
+    "data": "2026-12-31",
+    "assunto": "feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)"
+   },
    {
     "sha": "0f0a256",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "b66e1ec",
     "data": "2026-12-31",
     "assunto": "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)"
-   },
-   {
-    "sha": "bc0a940",
-    "data": "2026-12-31",
-    "assunto": "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)"
    }
   ],
-  "arquivos_mudados_7d": 394,
+  "arquivos_mudados_7d": 396,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "pasta": "src/components/clima",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/ponto",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
@@ -230,6 +230,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/components/ponto/AiInsightsCard.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/ponto/HoursBankCard.tsx",
     "mudancas": 4
    },
@@ -290,10 +294,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "src/components/ponto/AiInsightsCard.tsx",
-    "mudancas": 3
-   },
-   {
     "arquivo": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
     "mudancas": 3
    }
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 88
+    "commits": 89
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1044,
-  "arquivos_codigo": 738,
-  "linhas_codigo": 107383,
+  "arquivos_total": 1045,
+  "arquivos_codigo": 739,
+  "linhas_codigo": 107487,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 183,
+  "testes": 184,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35262
+   "linhas": 35269
   },
   "src/hooks": {
    "arquivos": 109,
@@ -388,7 +388,7 @@
   },
   "src/lib": {
    "arquivos": 52,
-   "linhas": 5668
+   "linhas": 5673
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -403,8 +403,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 114,
-   "linhas": 13321
+   "arquivos": 115,
+   "linhas": 13413
   },
   "supabase/functions": {
    "arquivos": 18,

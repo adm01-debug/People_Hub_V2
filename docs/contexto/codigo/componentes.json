@@ -2375,7 +2375,7 @@
     "AiInsightsCard"
    ],
    "export_default": null,
-   "linhas": 213,
+   "linhas": 220,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAbsences",

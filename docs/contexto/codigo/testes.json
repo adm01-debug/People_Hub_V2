@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 183,
+ "total": 184,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 180
+  "unit": 181
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 114
+   "arquivos": 115
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -1527,6 +1527,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/regressions/ponto-ai-insights-session.test.tsx",
+   "tipo": "unit",
+   "linhas": 92,
+   "testa": [
+    "src/components/ponto/AiInsightsCard.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/regressions/ponto-geo-status-badge.test.tsx",
    "tipo": "unit",
    "linhas": 52,
@@ -1875,6 +1884,7 @@
   "src/components/oneonone/AgendaWeekGrid.tsx": 1,
   "src/components/pinned/PinEmployeeButton.tsx": 1,
   "src/components/pinned/pinnedReorderAnnounce.ts": 1,
+  "src/components/ponto/AiInsightsCard.tsx": 1,
   "src/components/ponto/CltComplianceCard.tsx": 1,
   "src/components/ponto/CompensationAlertsHistoryCard.tsx": 1,
   "src/components/ponto/HolidaysCard.tsx": 2,
