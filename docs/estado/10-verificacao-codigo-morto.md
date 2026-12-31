@@ -17,7 +17,7 @@ inteiro exceto `node_modules/`, `dist/` e `.git/`.
 
 | # | Alvo | Veredito |
 |---|---|---|
-| 1 | `src/hooks/useFeatureFlag.ts` | ✅ CONFIRMADO |
+| 1 | `src/hooks/useFeatureFlag.ts` | ✅ CONFIRMADO → 🟢 RESOLVIDO |
 | 2 | `src/schemas/index.ts` | ✅ CONFIRMADO |
 | 3 | `src/components/NavLink.tsx` | ✅ CONFIRMADO |
 | 4 | `src/components/charts/OKRProgressChart.tsx` | ✅ CONFIRMADO (com ressalva de barrel) |
@@ -39,7 +39,23 @@ como "código morto" derrubaria o RLS do sistema inteiro.
 
 ## Item a item
 
-### 1. `src/hooks/useFeatureFlag.ts` — ✅ CONFIRMADO
+### 1. `src/hooks/useFeatureFlag.ts` — ✅ CONFIRMADO — 🟢 RESOLVIDO
+
+> **Atualização (03/01/2027): o fio foi ligado.** O hook agora tem consumidor
+> real e uma tela de gestão:
+>
+> - `src/pages/Dashboard.tsx:118` e `:125` — `useFeatureFlag("new-dashboard-v2")`
+>   alterna a posição do `HeadcountWidget` (antes/depois do bloco de sentimento).
+> - `src/pages/AdminFeatureFlags.tsx` — tela em `/admin/feature-flags`
+>   (`src/App.tsx`, rota protegida por `Protected role="admin"`) para ligar,
+>   desligar e ajustar o rollout de cada flag.
+> - `src/components/configuracoes/OrganizationTab.tsx` — card "Funcionalidades"
+>   com entrada para a tela (só admin vê).
+> - Regressão: `src/test/regressions/dashboard-feature-flag-v2.test.tsx`
+>   prova a troca de posição com a flag em `false` e em `true`.
+>
+> Texto original abaixo, preservado como registro histórico.
+
 
 **Comandos rodados:**
 
@@ -632,7 +648,7 @@ Estes resistiram a todos os padrões e podem ser tratados como código morto rea
 
 **Frontend (17 arquivos, ≈2.000 linhas)**
 
-- `src/hooks/useFeatureFlag.ts` — hook sem chamador; a tabela `feature_flags`
+- ~~`src/hooks/useFeatureFlag.ts` — hook sem chamador~~ **RESOLVIDO** (ver item 1); a tabela `feature_flags`
   fica sem leitor.
 - `src/schemas/index.ts` — os 10 símbolos exportados sem uma única referência.
 - `src/components/NavLink.tsx` — os `<NavLink>` do app vêm de `react-router-dom`.
