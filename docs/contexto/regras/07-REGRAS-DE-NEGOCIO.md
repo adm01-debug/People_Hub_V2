@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `60e4f3d045` · branch `main` · 2026-12-31 17:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `674b85cd03` · branch `main` · 2026-12-31 17:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1983,7 +1983,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (973 testes em 157 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (976 testes em 158 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2112,6 +2112,7 @@ _nenhum item encontrado_
 | `src/test/regressions/audit-diagnostics-buttons.test.tsx` | 3 | E061 - botoes de diagnostico (auditoria) · nao exibe o botao de simular perfil inexistente no resumo de rate limit · clicar em Ver no historico de EXPLAIN abre a entrada uma unica vez |
 | `src/test/regressions/audit-log-reload-and-reset.test.tsx` | 3 | AuditLogTab — reload + reset to page 1 on filter change · resets _offset to 0 when an audit filter changes after navigating pages · clicking Recarregar refetches with the same params |
 | `src/test/regressions/breadcrumb-labels.test.tsx` | 3 | AppHeader breadcrumbs — rótulos das páginas · em %s mostra  · em %s mostra os níveis %j |
+| `src/test/regressions/certificate-code-label.test.tsx` | 3 | certificado — rótulo e payload (E054 / D30) · mostra  · concluir progresso grava completed_at sem persistir cert:// |
 | `src/test/regressions/clima-no-ref-warning.test.tsx` | 3 | regressão: /clima sem warning de refs em function components · não emite  · sanity-check: o detector reconhece o formato real do warning do React |
 | `src/test/regressions/clima-survey-dates.test.tsx` | 3 | regressão: pesquisa de clima preserva datas iguais (dia 22) · toLocalDateString + parseLocalDate roundtrip mantém dia 22 sem shift de timezone · SurveyForm submete start_date e end_date no formato YYYY-MM-DD local |
 | `src/test/regressions/cron-failure-notifications.test.ts` | 3 | cron failure notifications · notifies all admins for a new failure with type=system and link=cron-failure://{runid} · skips notification when link already exists (dedupe) |

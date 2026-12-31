@@ -2720,7 +2720,7 @@
     "useTrainingMutations",
     "useTrainingsList"
    ],
-   "linhas": 427,
+   "linhas": 425,
    "dominio": "hooks",
    "tabelas": [
     "training_enrollments",
@@ -2764,7 +2764,7 @@
     "src/pages/treinamentos/TrilhasTab.tsx",
     "src/pages/treinamentos/helpers.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/useUnsavedChangesWarning.ts",

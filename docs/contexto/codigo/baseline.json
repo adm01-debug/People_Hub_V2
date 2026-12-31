@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "60e4f3d0451a4f6ee42143585cc05209c2da6ae0",
+  "commit": "674b85cd03cfa8654c23416ad67d65d360ba5006",
   "branch": "main",
-  "data_commit": "2026-12-31T14:11:34-03:00",
+  "data_commit": "2026-12-31T14:24:07-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "674b85c",
+    "data": "2026-12-31",
+    "assunto": "fix(treinamentos): rotulo de codigo do certificado e sem cert:// persistido (E054) (#127)"
+   },
    {
     "sha": "60e4f3d",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "b813d43",
     "data": "2026-12-31",
     "assunto": "chore(docs): resgatar os 24 documentos de contexto gerados (#103)"
-   },
-   {
-    "sha": "c47b0a5",
-    "data": "2026-12-31",
-    "assunto": "feat(webhooks): drenar a fila de entregas com worker próprio (#81)"
    }
   ],
-  "arquivos_mudados_7d": 384,
+  "arquivos_mudados_7d": 386,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 54
+    "mudancas": 55
    },
    {
     "pasta": "src/components/clima",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 79
+    "commits": 80
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1039,
-  "arquivos_codigo": 733,
-  "linhas_codigo": 106938,
+  "arquivos_total": 1040,
+  "arquivos_codigo": 734,
+  "linhas_codigo": 107065,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 178,
+  "testes": 179,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -380,7 +380,7 @@
   },
   "src/hooks": {
    "arquivos": 109,
-   "linhas": 16335
+   "linhas": 16333
   },
   "src/integrations": {
    "arquivos": 3,
@@ -403,8 +403,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 109,
-   "linhas": 12889
+   "arquivos": 110,
+   "linhas": 13018
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -490,7 +490,7 @@
   },
   {
    "arquivo": "src/hooks/useTrainings.ts",
-   "linhas": 427
+   "linhas": 425
   },
   {
    "arquivo": "src/components/layout/AppSidebar.tsx",
@@ -526,7 +526,7 @@
   }
  ],
  "qualidade": {
-  "any": 23,
+  "any": 24,
   "console_log": 31,
   "ts_ignore": 0,
   "eslint_disable": 1,
