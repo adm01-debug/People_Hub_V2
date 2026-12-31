@@ -47,7 +47,7 @@ const Ponto = () => {
         <PontoHeader currentTime={currentTime} />
 
         <Tabs defaultValue="register" className="w-full">
-          <PontoTabsBar canReview={canReview} />
+          <PontoTabsBar canReview={canReview} geoStatus={geo.status} />
 
           <TabsContent value="register" className="mt-0 outline-none">
             <RegisterTab
