@@ -16,6 +16,7 @@ import {
   useLeaveBalance,
 } from "@/hooks/useLeaveWorkflow";
 import { useAuth } from "@/hooks/useAuth";
+import { AppLayout } from "@/components/layout";
 
 export default function AusenciasWorkflow() {
   const { user } = useAuth();
@@ -48,7 +49,8 @@ export default function AusenciasWorkflow() {
   }
 
   return (
-    <div className="container mx-auto py-8 space-y-6">
+    <AppLayout>
+      <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
       <div>
         <h1 className="text-3xl font-bold">Ausências e Aprovações</h1>
         <p className="text-muted-foreground">Solicite ausências e revise pedidos da sua equipe.</p>
@@ -163,6 +165,7 @@ export default function AusenciasWorkflow() {
           </Card>
         </TabsContent>
       </Tabs>
-    </div>
+      </div>
+    </AppLayout>
   );
 }

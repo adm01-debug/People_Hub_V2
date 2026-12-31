@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Flag, RefreshCw } from "lucide-react";
+import { AppLayout } from "@/components/layout";
 
 interface FeatureFlag {
   id: string;
@@ -90,7 +91,8 @@ export default function AdminFeatureFlags() {
   };
 
   return (
-    <div className="container mx-auto max-w-5xl space-y-6 p-6">
+    <AppLayout>
+      <div className="max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Funcionalidades</h1>
@@ -195,6 +197,7 @@ export default function AdminFeatureFlags() {
           )}
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </AppLayout>
   );
 }
