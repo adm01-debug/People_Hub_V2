@@ -23,6 +23,9 @@ import { RateLimitTable } from "./rate-limit-hits/RateLimitTable";
 import { RateLimitPagination } from "./rate-limit-hits/RateLimitPagination";
 import { AlertSinceBanner } from "./rate-limit-hits/AlertSinceBanner";
 
+/** Limite por minuto aplicado pela função SQL `public.notify_user` (migration 20260420171630_...sql). */
+const NOTIFY_USER_RATE_LIMIT = 20;
+
 /**
  * Aba de "Limites de notificação atingidos" — orquestrador enxuto.
  *
@@ -144,7 +147,7 @@ export function RateLimitHitsTab() {
               Limites de notificação atingidos
             </CardTitle>
             <CardDescription>
-              Tentativas que excederam 20 notificações/minuto. Útil para detectar loops ou abuso.
+              {`Tentativas que excederam ${NOTIFY_USER_RATE_LIMIT} notificações/minuto. Útil para detectar loops ou abuso.`}
             </CardDescription>
           </div>
           <div className="flex gap-2">
@@ -221,7 +224,7 @@ export function RateLimitHitsTab() {
               <EmptyState
                 icon={AlertTriangle}
                 title="Nenhum limite atingido"
-                description="Quando alguém ultrapassar 20 notificações por minuto, aparecerá aqui."
+                description={`Quando alguém ultrapassar ${NOTIFY_USER_RATE_LIMIT} notificações por minuto, aparecerá aqui.`}
               />
             )
           ) : (

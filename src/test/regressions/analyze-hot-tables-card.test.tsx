@@ -57,6 +57,18 @@ describe("AnalyzeHotTablesCard — regression", () => {
     expect(screen.queryByText(/não roda há mais de 8 dias/i)).not.toBeInTheDocument();
   });
 
+  it("falls back to the cron schedule expression when there is no previous run", async () => {
+    mockJobs(jobsWith({ last_start_time: null, last_status: null, last_duration_s: null }));
+    renderWithProviders(<AnalyzeHotTablesCard />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Estatísticas do otimizador/i)).toBeInTheDocument();
+    });
+    // Sem execução anterior, mostra a expressão de agendamento vinda de useCronJobs (não um horário fixo)
+    expect(screen.getByText("15 3 * * 0")).toBeInTheDocument();
+    expect(screen.getAllByText("nunca").length).toBeGreaterThan(0);
+  });
+
   it("shows stale warning when last run is older than 8 days", async () => {
     const nineDaysAgo = new Date(Date.now() - 9 * 24 * 60 * 60_000).toISOString();
     mockJobs(jobsWith({ last_start_time: nineDaysAgo }));
