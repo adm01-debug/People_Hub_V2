@@ -614,11 +614,59 @@ de vagas publicadas e intencional.
 
 ### 8. MÉDIO — Dois crons redundantes sobre a mesma função de limpeza
 
-`cleanup-notification-rate-limits` (`*/10 * * * *`, `20260420171042_c4043c5b-….sql:13`) e `cleanup-rate-limits-every-15min` (`*/15 * * * *`, `20260712212750_f23eb44b-….sql:2`) chamam a mesma `cleanup_notification_rate_limits`, com assinaturas diferentes. A segunda é criada condicionalmente mas **não desagenda a primeira**. `NAO_VERIFICADO` se ambas coexistem.
+`cleanup-notification-rate-limits` (`*/10 * * * *`, `20260420171042_c4043c5b-….sql:13`) e `cleanup-rate-limits-every-15min` (`*/15 * * * *`, `20260712212750_f23eb44b-….sql:2`) chamam a mesma `cleanup_notification_rate_limits`, com assinaturas diferentes. A segunda é criada condicionalmente mas **não desagenda a primeira**.
+
+**CONFIRMADO e RESOLVIDO em `20270107120700` (PR #89).** Mapa completo dos
+`cron.schedule`/`cron.unschedule` do repositório (6 ocorrências em 5
+migrations): `20260420171042:9` desagenda antes de agendar (modelo correto),
+`20260422111634:26` também desagenda, `20260712212750:2` **agenda sem
+desagendar** — a fonte do problema — e `20260712212703:81` e
+`20261229184500:101` tratam de jobs alheios a este achado. A correção executa
+`cron.unschedule` do job `*/10`, mantendo o de `*/15`, que é o único que
+registra em `cleanup_run_log` (alimenta o histórico e a checagem de staleness).
+Provado em Postgres 17 com stub do schema `cron`: antes havia 2 jobs, depois
+sobrou só o de `*/15`, e uma segunda execução não altera nada (idempotente).
+O `IF _jobid IS NOT NULL` antes do `PERFORM` é o que garante a idempotência —
+sem ele, `cron.unschedule(NULL)` em job inexistente levantaria exceção.
 
 ### 9. MÉDIO — RLS de 8 tabelas de dados pessoais depende de SQL dinâmico
 
 As tabelas `employee_*` (endereços, documentos com `doc_number`/`file_path`, dependentes com CPF, contatos de emergência) só recebem RLS e policies via `EXECUTE format(...)` dentro de `DO $$` — `20260717114339_004c34fa-….sql:167-191`. Falha parcial desse bloco deixaria tabelas com PII **sem RLS** e com `GRANT SELECT, INSERT, UPDATE, DELETE … TO authenticated` (linha 176) já concedido. Verificação em banco obrigatória.
+
+**INVALIDADO — falso positivo.** O bloco não é `EXECUTE format(...)`, é um
+`DO $$ ... FOREACH t IN ARRAY ARRAY[...] ... LOOP` que emite DDL estático
+(`GRANT`, `ALTER TABLE … ENABLE ROW LEVEL SECURITY`, `CREATE POLICY`,
+`CREATE TRIGGER trg_<t>_updated`). O único ponto que poderia falhar no meio
+seria o `EXECUTE FUNCTION public.set_updated_at()` de cada trigger, caso a
+função não existisse. Ela existe: `public.set_updated_at()` é definida em
+`20260717105218_89697e38-….sql` (09:52), **51 minutos antes** de
+`20260717114339` (11:43), e aparece em outras 8 migrations posteriores. Logo o
+laço percorre as 8 tabelas inteiras — não há falha parcial e não há ação a
+tomar. A verificação em bancos vivo continua válida como confirmação, mas para
+de ser bloqueante.
+
+### 9-bis. `handle_new_user` — provisão de usuário não idempotente (fechado)
+
+`public.handle_new_user()` (`20260418012306_b4fac754-….sql:61-76`) é a
+definição **única** da função, `RETURNS TRIGGER`, `SECURITY DEFINER`,
+`SET search_path = public`, com dois `INSERT` **sem `ON CONFLICT`**
+(`profiles`, depois `user_roles` com o papel `colaborador`).
+
+Não existe bug ativo: nenhum caminho reexecuta os dois `INSERT` na mesma
+transação. `has_role` é `STABLE` e, chamada ali, não enxerga a linha ainda não
+commitada; e os seeds posteriores que tocam `user_roles`
+(`20260418134057`, `20260418164747`) já usam `ON CONFLICT`. O risco é de
+retry do GoTrue, reimport de usuários ou restore de backup — nesses casos o
+trigger roda de novo para um id que já tem profile e o **cadastro falha** com
+`duplicate key`, derrubando a criação do usuário.
+
+**Corrigido em `20270107120800` (PR #89)** como defesa em profundidade:
+`ON CONFLICT (id) DO NOTHING` em `profiles` e
+`ON CONFLICT (user_id, role) DO NOTHING` em `user_roles` (a constraint é
+`UNIQUE (user_id, role)` sem nome, por isso as colunas). Provado em Postgres 17:
+o corpo antigo lança `duplicate key` na segunda passada, a versão corrigida
+passa sem erro e um usuário novo continua provisionado com o papel
+`colaborador`. Nenhum comportamento observável muda nos caminhos normais.
 
 ### 10. MÉDIO — Alta taxa de redefinição de funções críticas
 
