@@ -38,9 +38,18 @@ cd <YOUR_PROJECT_NAME>
 # Step 3: Install the necessary dependencies.
 npm i
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Step 4: Configure the environment variables (names only in .env.example, no values).
+# Copy .env.example to .env and fill in your Supabase project values.
+cp .env.example .env
+
+# Step 5: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
+
+Environment variables: see [`.env.example`](.env.example) for the full list of
+names (nothing prefilled). `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`
+are required; `VITE_LOG_LEVEL` is optional. `VITE_SUPABASE_PROJECT_ID` is not
+read by the code in this repository.
 
 **Edit a file directly in GitHub**
 
