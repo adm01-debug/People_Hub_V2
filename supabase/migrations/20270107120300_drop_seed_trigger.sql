@@ -17,12 +17,12 @@
 --
 -- Os REVOKE de 20260514211523:11 e 20260514211556:3 NAO impedem o trigger:
 -- a funcao e SECURITY DEFINER e executa com os privilegios do dono. E nao ha
--- nenhum chamador de seed_first_user_data() em src/ nem em supabase/functions/,
--- nem no supabase/seed.sql (que e o mecanismo correto de seed local).
+-- nenhum chamador de seed_first_user_data() em src/ nem em supabase/functions/.
 --
 -- Remover o trigger e a funcao nao perde funcionalidade: o unico efeito era
--- popular dados ficticios. Ambientes de desenvolvimento devem usar
--- supabase/seed.sql.
+-- popular dados ficticios automaticamente no primeiro signup. Se algum dia for
+-- necessario popular dados de demonstracao, criar supabase/seed.sql (que nao
+-- existe hoje) ou uma migration explicita.
 
 DROP TRIGGER IF EXISTS seed_first_user_data_trigger ON public.profiles;
 DROP FUNCTION IF EXISTS public.seed_first_user_data();
