@@ -1212,7 +1212,7 @@
    "modulo": "components/oneonone",
    "arquivos": 11,
    "testes": 0,
-   "linhas": 1077,
+   "linhas": 1079,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3064,7 +3064,7 @@
    "modulo": "pages",
    "arquivos": 33,
    "testes": 0,
-   "linhas": 7602,
+   "linhas": 7625,
    "itens_menu": [
     "1:1",
     "Agenda",
@@ -4294,7 +4294,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 101,
+   "testes": 102,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

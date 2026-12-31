@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b66e1ec625` · branch `main` · 2026-12-31 12:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1b0b0b1c05` · branch `main` · 2026-12-31 13:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1979,7 +1979,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (938 testes em 148 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (941 testes em 149 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2112,6 +2112,7 @@ _nenhum item encontrado_
 | `src/test/regressions/holidays-reload.test.tsx` | 3 | E039 — recarregar feriados usa as mesmas datas · monta com uma única consulta · excluir um feriado recarrega com as mesmas datas, sem hack na data |
 | `src/test/regressions/notificacoes-url-precedence.test.tsx` | 3 | Notificacoes — URL params têm precedência sobre localStorage · aplica cat e status da URL em vez dos valores do localStorage · usa localStorage como fallback quando a URL não traz os params |
 | `src/test/regressions/notifications-bell-unread-and-announce.test.tsx` | 3 | NotificationsBell — unreadCount + LiveAnnouncer + logs · atualiza badge unreadCount, anuncia texto correto e emite logs ao receber INSERT · incrementa badge para 2 e re-anuncia em segundo INSERT |
+| `src/test/regressions/one-on-one-agenda-open.test.tsx` | 3 | 1:1 — clique na Agenda abre a reunião · reunião futura troca para a aba Próximas e rola até o cartão · reunião passada troca para a aba Histórico e rola até o cartão |
 | `src/test/regressions/organization-settings-tab.test.tsx` | 3 | OrganizationTab — organização persistida (não é mais placeholder) · mostra o nome vindo do banco, não um valor hardcoded · salva via upsert na tabela organization_settings |
 | `src/test/regressions/pdi-mutations-error-announce.test.tsx` | 3 | PDI mutations error announces — regression · announces  · announces  |
 | `src/test/regressions/radar-axes.test.tsx` | 3 | Radar axes regression · renders PerformanceRadarChart without axis-identity invariant · renders Avaliacao page without axis-identity invariant |

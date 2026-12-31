@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 169,
+ "total": 170,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 166
+  "unit": 167
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 101
+   "arquivos": 102
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -1268,6 +1268,16 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/regressions/one-on-one-agenda-open.test.tsx",
+   "tipo": "unit",
+   "linhas": 171,
+   "testa": [
+    "src/components/ui/tooltip.tsx",
+    "src/pages/OneOnOne.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/regressions/opinion-channel-colaborador.test.tsx",
    "tipo": "unit",
    "linhas": 110,
@@ -1738,7 +1748,7 @@
   "src/components/ui/command.tsx": 4,
   "src/components/ui/skeletons.tsx": 1,
   "src/components/ui/tabs.tsx": 1,
-  "src/components/ui/tooltip.tsx": 15,
+  "src/components/ui/tooltip.tsx": 16,
   "src/hooks/pdi.types.ts": 1,
   "src/hooks/pinned/serverSync.ts": 2,
   "src/hooks/ponto/useHolidays.ts": 1,
@@ -1816,7 +1826,7 @@
   "src/pages/Metas.tsx": 3,
   "src/pages/Notificacoes.tsx": 13,
   "src/pages/NotificacoesHistorico.tsx": 1,
-  "src/pages/OneOnOne.tsx": 3,
+  "src/pages/OneOnOne.tsx": 4,
   "src/pages/Organizacao.tsx": 1,
   "src/pages/PDI.tsx": 4,
   "src/pages/PDIEmployee.tsx": 1,

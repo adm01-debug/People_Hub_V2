@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b66e1ec625bceebfa5974916c660e2292ee8c22a",
+  "commit": "1b0b0b1c051900b71fdf115a8410aa5633600b97",
   "branch": "main",
-  "data_commit": "2026-12-31T09:30:07-03:00",
+  "data_commit": "2026-12-31T10:09:07-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "1b0b0b1",
+    "data": "2026-12-31",
+    "assunto": "feat(oneonone): clique na agenda abre e rola ate a reuniao (#113)"
+   },
    {
     "sha": "b66e1ec",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "a7e9f20",
     "data": "2026-12-31",
     "assunto": "feat(clima): colaborador enxerga a aba Opinioes e envia mensagem anonima (E018) (#95)"
-   },
-   {
-    "sha": "88f6028",
-    "data": "2026-12-31",
-    "assunto": "fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)"
    }
   ],
-  "arquivos_mudados_7d": 358,
+  "arquivos_mudados_7d": 360,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 45
+    "mudancas": 46
    },
    {
     "pasta": "src/components/clima",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 65
+    "commits": 66
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1029,
-  "arquivos_codigo": 723,
-  "linhas_codigo": 105888,
+  "arquivos_total": 1030,
+  "arquivos_codigo": 724,
+  "linhas_codigo": 106084,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 169,
+  "testes": 170,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 287,
-   "linhas": 35142
+   "linhas": 35144
   },
   "src/hooks": {
    "arquivos": 109,
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13787
+   "linhas": 13810
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 101,
-   "linhas": 12134
+   "arquivos": 102,
+   "linhas": 12305
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -521,8 +521,8 @@
    "linhas": 361
   },
   {
-   "arquivo": "src/hooks/useSuccession.ts",
-   "linhas": 359
+   "arquivo": "src/pages/OneOnOne.tsx",
+   "linhas": 360
   }
  ],
  "qualidade": {

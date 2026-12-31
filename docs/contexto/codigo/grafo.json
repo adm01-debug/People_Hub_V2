@@ -65,12 +65,12 @@
    "importado_por": 33
   },
   {
-   "arquivo": "src/hooks/useRecentSearches.ts",
+   "arquivo": "src/components/ui/tooltip.tsx",
    "importado_por": 31
   },
   {
-   "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 30
+   "arquivo": "src/hooks/useRecentSearches.ts",
+   "importado_por": 31
   },
   {
    "arquivo": "src/lib/logger.ts",
