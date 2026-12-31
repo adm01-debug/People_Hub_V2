@@ -5,8 +5,3 @@ export function extractTrainingId(link: string | null): string | null {
   const m = link.match(TRAINING_ID_RE);
   return m?.[1] ?? null;
 }
-
-export function csvEscape(value: string): string {
-  if (/[",\n;]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
-}

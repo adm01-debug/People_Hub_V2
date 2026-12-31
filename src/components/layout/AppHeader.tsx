@@ -25,12 +25,11 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
-  const { theme, resolvedTheme, setTheme, highContrast, toggleHighContrast } = useTheme();
+  const { theme, setTheme, highContrast, toggleHighContrast } = useTheme();
   const announce = useAnnounce();
   const location = useLocation();
   const { setOpen: setShortcutsOpen } = useKeyboardShortcutsDialog();
   const navigate = useNavigate();
-  const isDark = resolvedTheme === "dark";
 
   const handleToggleHighContrast = () => {
     toggleHighContrast();
@@ -333,9 +332,6 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
             })}
           </DropdownMenuContent>
         </DropdownMenu>
-
-        {/* keep isDark referenced for potential future use */}
-        <span className="sr-only" aria-hidden="true">{isDark ? "Modo escuro ativo" : "Modo claro ativo"}</span>
       </div>
     </header>
   );
