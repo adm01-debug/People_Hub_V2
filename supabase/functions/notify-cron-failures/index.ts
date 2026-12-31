@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
+  try {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
@@ -155,4 +156,8 @@ Deno.serve(async (req) => {
     errors,
     admins_count: adminIds.length,
   });
+  } catch (err) {
+    console.error("notify-cron-failures error", err);
+    return jsonResponse({ error: err instanceof Error ? err.message : String(err) }, 500);
+  }
 });

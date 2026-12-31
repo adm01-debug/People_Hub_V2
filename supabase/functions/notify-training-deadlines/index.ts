@@ -142,6 +142,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
+  try {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
@@ -351,4 +352,8 @@ Deno.serve(async (req) => {
     skipped_duplicates: skippedDuplicates,
     errors,
   });
+  } catch (err) {
+    console.error("notify-training-deadlines error", err);
+    return jsonResponse({ error: err instanceof Error ? err.message : String(err) }, 500);
+  }
 });
