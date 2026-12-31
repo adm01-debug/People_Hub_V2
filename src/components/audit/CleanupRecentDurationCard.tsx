@@ -163,7 +163,7 @@ export function CleanupRecentDurationCard() {
             <EmptyState
               icon={Activity}
               title="Sem execuções na janela"
-              description={`O cron roda a cada 5 min — aguarde ou execute manualmente abaixo. Janela: últimos ${minutes} min.`}
+              description={`O cron roda periodicamente — aguarde ou execute manualmente abaixo. Janela: últimos ${minutes} min.`}
             />
           ) : (
             <div className="space-y-4">
