@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "command": "eslint . --format json",
   "eslintVersion": "9.32.0",
-  "eslintConfigSha256": "bb47ecc75d05e94e0599c905c400e0b2064f3eec6c6f47d8dc22d6309c5abaaf",
+  "eslintConfigSha256": "96239f49988d17a6bcf916307e0bc230181b461b489f3210a5147a6218cb0c86",
   "files": [
     {
       "path": "scripts/protected-routes-report.mjs",
@@ -14,7 +14,7 @@
     },
     {
       "path": "src/components/audit/audit-log/PersonCells.tsx",
-      "sha256": "b3ef39fb2a5529be779a9282623a59fcec499ddfb28a9f30491e6e98ead70019"
+      "sha256": "703914d56a9062875a394c4f208800edf3081c23e0da0162c0574a310be3b97b"
     },
     {
       "path": "src/components/audit/CronRunsTab.tsx",
@@ -22,7 +22,7 @@
     },
     {
       "path": "src/components/audit/JobHistoryView.tsx",
-      "sha256": "7f5d48cad8fb59d24147f370a2c5c2f0956f711976a4b2e653f450a5a97c1c6f"
+      "sha256": "2f6369d6c259ffac1b7160ef6b75f33f1b01ee4b069ffe3bd341aa3bd6e4d094"
     },
     {
       "path": "src/components/audit/rate-limit-hits/useRateLimitFilters.ts",
@@ -46,7 +46,7 @@
     },
     {
       "path": "src/components/evaluation/EvaluationForm.tsx",
-      "sha256": "653ed2847770d3fc5c73add41afd9f231ee7addddce157e67ac0df187fc3a234"
+      "sha256": "650c6fda537b9f97e88a46e1d5b2fde7a2d1d28cf6566c359928d7a449e73746"
     },
     {
       "path": "src/components/layout/global-search/QuickCommandsList.tsx",
@@ -54,7 +54,7 @@
     },
     {
       "path": "src/components/nine-box/NineBoxGrid.tsx",
-      "sha256": "c96cfba2bb51a0efe94f4f9a4c44ed289663eb6fea3b2aabf9d07804283387cf"
+      "sha256": "52aecc92780bdd3d94d936cdc60614d8ad95f7ea15c30627ec412b7561a2c87f"
     },
     {
       "path": "src/components/objectives/KRProgressDialog.tsx",
@@ -81,14 +81,6 @@
       "sha256": "7f6f3b157f0c08880937ae41d5e61647703c7163c3d8444656de711fb0576faf"
     },
     {
-      "path": "src/components/ui/navigation-menu.tsx",
-      "sha256": "92736fbbe66e31d1b981d10436f9048c76f4b91d8b89e93b679ef2eb54204770"
-    },
-    {
-      "path": "src/components/ui/sidebar.tsx",
-      "sha256": "5754b54ecb6151d7a138426a44a1057a4937ac5a173dfbd1f596a6c9d75b851b"
-    },
-    {
       "path": "src/components/ui/sonner.tsx",
       "sha256": "39db0f3ae28e391dd1bc2c22f08dba062a37c3788b8edb726a12e93d0d265599"
     },
@@ -106,11 +98,7 @@
     },
     {
       "path": "src/hooks/useAuth.tsx",
-      "sha256": "d8180db606c3d3d73e870ae00dcc046e00850c3b0c5141c784548c2ca2cafee8"
-    },
-    {
-      "path": "src/hooks/useI18n.tsx",
-      "sha256": "3043770a7c211a1b13dfd67fd32fa82b059c7332a95e138125d8e8cb789ea4c9"
+      "sha256": "6579b78b1398a22e3bef0642d5d31ac71a2895e3f7c6ec592fb323b8b246cc9a"
     },
     {
       "path": "src/hooks/useSentimentAnalysis.ts",
@@ -122,7 +110,11 @@
     },
     {
       "path": "src/pages/ponto/useGuardedPontoAction.ts",
-      "sha256": "548253b4a03a0129e9324231aa9fd9566a09b5d61f1ec174436b38249378db2d"
+      "sha256": "93c5f508d95fa713aa850002c64b2ca0c50c2d632b4b2ad45e63514cf02e4137"
+    },
+    {
+      "path": "supabase/functions/engagement-insights/index.ts",
+      "sha256": "f31967f1b1f5408f2f523934510c888d78807bc5d3bd03e90da3b6f9210b9755"
     }
   ],
   "issues": [
@@ -296,9 +288,9 @@
     },
     {
       "file": "src/components/evaluation/EvaluationForm.tsx",
-      "line": 123,
+      "line": 124,
       "column": 6,
-      "endLine": 123,
+      "endLine": 124,
       "endColumn": 42,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -421,34 +413,6 @@
       "contextHash": "e097239aa32de9f5149ac477568dfac5a56872804e65fbfe6905a6a2993a801b"
     },
     {
-      "file": "src/components/ui/navigation-menu.tsx",
-      "line": 111,
-      "column": 3,
-      "endLine": 111,
-      "endColumn": 29,
-      "severity": 1,
-      "ruleId": "react-refresh/only-export-components",
-      "messageId": "namedExport",
-      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
-      "spanHash": "1756cdb9ca2930ca98feabb48f7923bd5c33182bda54c6a60dc8caf7f63d4aef",
-      "lineHash": "8d97e80966e59141660d713d6ba84b7a46564dc0434ebb04c429cf30aec6336d",
-      "contextHash": "143db73fb7b09175748b09339ad673008ee9e53f6ae31b89baf30f9728b557a0"
-    },
-    {
-      "file": "src/components/ui/sidebar.tsx",
-      "line": 636,
-      "column": 3,
-      "endLine": 636,
-      "endColumn": 13,
-      "severity": 1,
-      "ruleId": "react-refresh/only-export-components",
-      "messageId": "namedExport",
-      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
-      "spanHash": "6702640cfed282dfa84c93ad8d98ecf1ac5f466bda3fac7ecbdfc01ad3d27c2b",
-      "lineHash": "f59b7e7e97c4e124045bf442533c7edf0204bab97a8fc5800f341f1159dd72e6",
-      "contextHash": "4610c9aef1450a5be8c14dd34ee4e4e042de14708546070f51f32a42baabf45c"
-    },
-    {
       "file": "src/components/ui/sonner.tsx",
       "line": 30,
       "column": 19,
@@ -520,9 +484,9 @@
     },
     {
       "file": "src/hooks/useAuth.tsx",
-      "line": 97,
+      "line": 143,
       "column": 17,
-      "endLine": 97,
+      "endLine": 143,
       "endColumn": 24,
       "severity": 1,
       "ruleId": "react-refresh/only-export-components",
@@ -531,34 +495,6 @@
       "spanHash": "9f56fe55fcbb095046c2b61e1fe74c52bd6b04befc16ac8c0d0b16fe628c6202",
       "lineHash": "caf747ffd6d628da464f6b8373b8c225c23950016c296fae19f269fcef7f5b49",
       "contextHash": "816a020645ffe92b9262e0aca44937c064b38f7a7cacd5331706640a068c47c1"
-    },
-    {
-      "file": "src/hooks/useI18n.tsx",
-      "line": 90,
-      "column": 17,
-      "endLine": 90,
-      "endColumn": 24,
-      "severity": 1,
-      "ruleId": "react-refresh/only-export-components",
-      "messageId": "namedExport",
-      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
-      "spanHash": "ff7e34f7323a755df634b9a5026fe8b20e949a6043f96485fea0c1838f169c99",
-      "lineHash": "51552b462d8bb3a78f745b7f2ff0f9bf7e946992971d7779ee9f064c9eea9092",
-      "contextHash": "5ef5f7b04b9e76f50f0f576f65d233c828501e03aff2ed1c442566b325fadd0b"
-    },
-    {
-      "file": "src/hooks/useI18n.tsx",
-      "line": 96,
-      "column": 17,
-      "endLine": 96,
-      "endColumn": 31,
-      "severity": 1,
-      "ruleId": "react-refresh/only-export-components",
-      "messageId": "namedExport",
-      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
-      "spanHash": "93ed5dbb3dd76c23ec2922e9a4129a984a3d56863b0650dae15fd524dc957aa8",
-      "lineHash": "5275d112652fa809763c0dad813c58297111690cec102c6103840fce21dbc5a8",
-      "contextHash": "b6816d0cde21857089197c52f8d69b6c366a3f3a2946b06d16c1a835e5f50ef1"
     },
     {
       "file": "src/hooks/useSentimentAnalysis.ts",
@@ -615,6 +551,34 @@
       "spanHash": "3293dffb4fa6af7d7252360f738ad1b0f9dd662e662e03aaa496c290c4168ca2",
       "lineHash": "c78f3d300f51766aab08fa11e9730816cc8ce9342acf300894f1c1c5a2a00882",
       "contextHash": "b1eb4566c8f94aaba880f6ecfd85d43ca9ac015c4e63e4615f4642cd236e8310"
+    },
+    {
+      "file": "supabase/functions/engagement-insights/index.ts",
+      "line": 300,
+      "column": 38,
+      "endLine": 300,
+      "endColumn": 95,
+      "severity": 2,
+      "ruleId": "no-restricted-syntax",
+      "messageId": "restrictedSyntax",
+      "message": "Não corte data em UTC à mão (`new Date(...).toISOString().slice(0, 10)`). Entre 21h e meia-noite no horário de Brasília o dia UTC já virou e o arquivo/limite sai com a data de amanhã. Use `toLocalDateString(...)` de `@/lib/dates`.",
+      "spanHash": "4c64bacdf2385d4eb54c89c31274ed014127b6d4751ad66a287a8dbcb1fc93ee",
+      "lineHash": "bb73582e96674ee43ee40ccfb0085856e6343aacb11a022e82b02d2f69cb3c1d",
+      "contextHash": "eff42cac59222baa0af731e1526c9f34f303985a0ae2e86335b3a7f1d3597916"
+    },
+    {
+      "file": "supabase/functions/engagement-insights/index.ts",
+      "line": 301,
+      "column": 34,
+      "endLine": 301,
+      "endColumn": 64,
+      "severity": 2,
+      "ruleId": "no-restricted-syntax",
+      "messageId": "restrictedSyntax",
+      "message": "Não corte data em UTC à mão (`new Date(...).toISOString().slice(0, 10)`). Entre 21h e meia-noite no horário de Brasília o dia UTC já virou e o arquivo/limite sai com a data de amanhã. Use `toLocalDateString(...)` de `@/lib/dates`.",
+      "spanHash": "143fa13de82895141d8149de84353efc9504bdcccf5f7b27d69f0e3a4b80ef7c",
+      "lineHash": "fa31080ceca12c16b52c7e877e2c06d568d9738dc47f9b83e9e99a5ab4160dc4",
+      "contextHash": "db4d9dfd6275c97682801812e54f11c3b160987701ee8e968384424478e42888"
     }
   ]
 }

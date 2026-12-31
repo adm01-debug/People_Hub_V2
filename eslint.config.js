@@ -52,8 +52,8 @@ export default tseslint.config(
           message: "Não use `new Date(x.start_date|end_date|due_date)` — colunas Postgres `date` (YYYY-MM-DD) sofrem shift de fuso. Use `parseLocalDate(x.start_date)` de `@/lib/dates`.",
         },
         {
-          selector: "NewExpression[callee.name='Date'][arguments.length=1] > MemberExpression.arguments[computed=true][property.value=/^(start_date|end_date|due_date)$/]",
-          message: "Não use `new Date(x[\"start_date\"|\"end_date\"|\"due_date\"])` — colunas Postgres `date` (YYYY-MM-DD) sofrem shift de fuso. Use `parseLocalDate(...)` de `@/lib/dates`.",
+          selector: "MemberExpression[property.name='slice'][object.callee.property.name=/(toISOString|toJSON)/][object.callee.object.type='NewExpression'][object.callee.object.callee.name='Date']",
+          message: "Não corte data em UTC à mão (`new Date(...).toISOString().slice(0, 10)`). Entre 21h e meia-noite no horário de Brasília o dia UTC já virou e o arquivo/limite sai com a data de amanhã. Use `toLocalDateString(...)` de `@/lib/dates`.",
         },
       ],
       "no-restricted-imports": [
@@ -108,10 +108,31 @@ export default tseslint.config(
     },
   },
   {
-    // Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`.
+    // Canonical date helpers — implementação dos parsers. Isenta só a regra de
+    // `new Date(...date)`; a de corte de data em UTC continua valendo aqui.
     files: ["src/lib/dates.ts"],
     rules: {
-      "no-restricted-syntax": "off",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "MemberExpression[property.name='slice'][object.callee.property.name=/(toISOString|toJSON)/][object.callee.object.type='NewExpression'][object.callee.object.callee.name='Date']",
+          message: "Não corte data em UTC à mão. Use `toLocalDateString(...)`.",
+        },
+      ],
+    },
+  },
+  {
+    // Testes montam datas esperadas de propósito (ex.: provar o comportamento em UTC), por isso
+    // ficam isentos da regra de corte de data em UTC.
+    files: ["src/**/*.test.{ts,tsx}", "src/**/__tests__/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ExportNamedDeclaration[source.value='recharts'] ExportSpecifier[exported.name=/^(PolarAngleAxis|PolarRadiusAxis|XAxis|YAxis)$/]",
+          message: "Do not re-export Recharts axes from recharts-fixes. Import them directly from 'recharts'.",
+        },
+      ],
     },
   },
   {
