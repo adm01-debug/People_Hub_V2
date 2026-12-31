@@ -93,27 +93,27 @@ E091,"Aplicar em produção as demais migrations aprovadas da onda (pulso, tempo
 E092,Verificação da Onda 3 em produção,Onda 3,EA-093 EA-014 EA-068 RM-007,verificacao,R0,P,E074 E076 E079 E091 E078,,,nao,pendente,,,,
 E093,Remover os schemas de validação que nenhum formulário usa,Onda 4,EA-055 LB-009 VM-001,limpeza,R0,P,,E094 E095 E096,,nao,concluido,copilot,137,nao,2026-12-31
 E094,Remover o último componente gerado sem uso e as animações que só ele pedia,Onda 4,UI-008 VM-004,limpeza,R0,P,,E093 E096 E097,,nao,concluido,copilot,138,nao,2026-12-31
-E095,Desinstalar as 10 dependências que ficaram sem uso depois da limpeza de componentes,Onda 4,EA-058 VM-004,limpeza,R1,P,E094 E053,E093 E096 E097,,nao,pendente,,,,
+E095,Desinstalar as 10 dependências que ficaram sem uso depois da limpeza de componentes,Onda 4,EA-058 VM-004,limpeza,R1,P,E094 E053,E093 E096 E097,,nao,concluido,copilot,143,nao,2026-12-31
 E096,Remover quatro exports de hooks que ninguém consome,Onda 4,HK-002 HK-021 PR-020 PR-021,limpeza,R0,P,,E094 E095 E097,,nao,concluido,copilot,139,nao,2026-12-31
 E097,Remover código morto de páginas e do cabeçalho e corrigir um comentário errado,Onda 4,PR-019 LB-022 UI-016 LB-007,limpeza,R0,P,,E095 E096 E098,,nao,concluido,copilot,140,nao,2026-12-31
 E098,Remover a máquina de estados de avaliação usada só pelo próprio teste,Onda 4,LB-006,limpeza,R0,P,,E096 E097 E099,,nao,concluido,copilot,141,nao,2026-12-31
 E099,Unificar os dois hooks de mesmo nome do registro de limpeza,Onda 4,HK-006 AP-015,codigo-front,R1,P,E041,E097 E098 E100,,nao,concluido,copilot,142,nao,2026-12-31
 E100,"Ligar o cancelamento de pedido de ausência, que já existe no banco",Onda 4,HK-016,codigo-front,R1,M,E062,E098 E099 E101,D29,nao,pendente,,,,
 E101,Resolver a camada de tradução sem uso: remover ou adotar,Onda 4,EA-061 UI-010 HK-014 LC-019,limpeza,R1,M,,E099 E100 E102,D07,nao,pendente,,,,
-E102,Remover o script de QA manual que nada chama,Onda 4,BE-054,limpeza,R0,P,,E100 E101 E104,,nao,pendente,,,,
-E103,Parar de versionar os relatórios gerados pelo CI,Onda 4,EA-064 BE-056 LC-022 AG-049,limpeza,R0,P,,E100 E101 E104,,nao,pendente,,,,
-E104,Fazer o relatório de rotas protegidas enxergar as rotas com exigência de papel,Onda 4,BE-055,ci,R1,P,,E102 E103 E105,,nao,pendente,,,,
-E105,Tirar da configuração de TypeScript e de Tailwind o que não vale para o código,Onda 4,LB-015 LB-018,limpeza,R1,P,,E104 E106 E107,,nao,pendente,,,,
-E106,Validar as variáveis de ambiente na entrada do app,Onda 4,LB-012,codigo-front,R1,P,,E104 E105 E107,,nao,pendente,,,,
-E107,Criar o modelo de variáveis de ambiente só com nomes,Onda 4,LB-010 LB-011,docs,R0,P,,E105 E106 E108,,nao,pendente,,,,
-E108,Tirar o atalho que desliga a checagem de tipos na consulta de headcount,Onda 4,HK-013,codigo-front,R1,P,,E106 E107 E109,,nao,pendente,,,,
-E109,Limpar o temporizador do anúncio de sucesso ao sair da tela,Onda 4,UI-003,codigo-front,R1,P,,E107 E108 E110,,nao,pendente,,,,
-E110,Usar uma única função para montar o conteúdo assinado do espelho de ponto,Onda 4,AP-031,codigo-front,R1,P,,E108 E109 E112,,nao,pendente,,,,
-E111,Usar uma única função para a consolidação mensal do ponto,Onda 4,AP-032,codigo-front,R1,M,E110,E109 E112 E113,,nao,pendente,,,,
-E112,"Marcar sozinho, no checklist de tempo real, os passos que só conferem estado de canal",Onda 4,AP-036,codigo-front,R1,M,,E110 E111 E113,,nao,pendente,,,,
-E113,Derivar a janela das regras de compensação do prazo configurado,Onda 4,AP-023,codigo-front,R1,P,,E111 E112 E114,,nao,pendente,,,,
-E114,Marcar um único item ativo no menu lateral em Configurações,Onda 4,UI-007,codigo-front,R1,P,E101,E111 E112 E113,,nao,pendente,,,,
-E115,Verificação da Onda 4,Onda 4,EA-055 EA-058 EA-061 HK-016,verificacao,R0,P,E093 E095 E101 E100 E103 E111,,,nao,pendente,,,,
+E102,Remover o script de QA manual que nada chama,Onda 4,BE-054,limpeza,R0,P,,E100 E101 E104,,nao,concluido,copilot,146,nao,2026-12-31
+E103,Parar de versionar os relatórios gerados pelo CI,Onda 4,EA-064 BE-056 LC-022 AG-049,limpeza,R0,P,,E100 E101 E104,,nao,concluido,copilot,151,nao,2026-12-31
+E104,Fazer o relatório de rotas protegidas enxergar as rotas com exigência de papel,Onda 4,BE-055,ci,R1,P,,E102 E103 E105,,nao,concluido,copilot,150,nao,2026-12-31
+E105,Tirar da configuração de TypeScript e de Tailwind o que não vale para o código,Onda 4,LB-015 LB-018,limpeza,R1,P,,E104 E106 E107,,nao,concluido,copilot,156,nao,2026-12-31
+E106,Validar as variáveis de ambiente na entrada do app,Onda 4,LB-012,codigo-front,R1,P,,E104 E105 E107,,nao,concluido,copilot,152,nao,2026-12-31
+E107,Criar o modelo de variáveis de ambiente só com nomes,Onda 4,LB-010 LB-011,docs,R0,P,,E105 E106 E108,,nao,concluido,copilot,153,nao,2026-12-31
+E108,Tirar o atalho que desliga a checagem de tipos na consulta de headcount,Onda 4,HK-013,codigo-front,R1,P,,E106 E107 E109,,nao,concluido,copilot,148,nao,2026-12-31
+E109,Limpar o temporizador do anúncio de sucesso ao sair da tela,Onda 4,UI-003,codigo-front,R1,P,,E107 E108 E110,,nao,concluido,copilot,147,nao,2026-12-31
+E110,Usar uma única função para montar o conteúdo assinado do espelho de ponto,Onda 4,AP-031,codigo-front,R1,P,,E108 E109 E112,,nao,concluido,copilot,154,nao,2026-12-31
+E111,Usar uma única função para a consolidação mensal do ponto,Onda 4,AP-032,codigo-front,R1,M,E110,E109 E112 E113,,nao,concluido,copilot,157,nao,2026-12-31
+E112,"Marcar sozinho, no checklist de tempo real, os passos que só conferem estado de canal",Onda 4,AP-036,codigo-front,R1,M,,E110 E111 E113,,nao,concluido,copilot,158,nao,2026-12-31
+E113,Derivar a janela das regras de compensação do prazo configurado,Onda 4,AP-023,codigo-front,R1,P,,E111 E112 E114,,nao,concluido,copilot,159,nao,2026-12-31
+E114,Marcar um único item ativo no menu lateral em Configurações,Onda 4,UI-007,codigo-front,R1,P,E101,E111 E112 E113,,nao,concluido,copilot,160,nao,2026-12-31
+E115,Verificação da Onda 4,Onda 4,EA-055 EA-058 EA-061 HK-016,verificacao,R0,P,E093 E095 E101 E100 E103 E111,,,nao,concluido,copilot,__PR115__,nao,2026-12-31
 E116,Fazer a suíte de regressão reprovar o workflow quando um teste quebra,Onda 5,EA-024 BE-005 AG-017,ci,R3,P,,E120 E121 E122,,sim,pendente,,,,
 E117,Tirar o branch inexistente do gatilho e impedir pipelines concorrentes,Onda 5,EA-025 BE-024 EA-026 BE-029,ci,R3,P,E116,E120 E121 E123,,sim,pendente,,,,
 E118,Rodar no CI os testes das funções de servidor,Onda 5,EA-027 BE-006 TS-031 AG-019,ci,R3,M,E117,E120 E121 E122,D44,sim,pendente,,,,
