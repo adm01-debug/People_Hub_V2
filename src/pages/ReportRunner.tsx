@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { ArrowLeft, ArrowUpDown, ChevronDown, ChevronUp, Download, RefreshCw, Search } from "lucide-react";
 import { downloadCsv } from "@/lib/csv";
+import { toLocalDateString } from "@/lib/dates";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   REPORT_EXPORT_MAX_ROWS,
@@ -174,7 +175,7 @@ export default function ReportRunner() {
         allColumns,
       });
       const csv = toCSV(all, cols);
-      downloadCsv(`${def.code}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+      downloadCsv(`${def.code}-${toLocalDateString(new Date())}.csv`, csv);
       logExec.mutate(all.length);
       toast.success(
         all.length >= REPORT_EXPORT_MAX_ROWS

@@ -11,6 +11,7 @@ import { HolidaysLoadWarning } from "@/components/ponto/HolidaysLoadWarning";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
+import { toLocalDateString } from "@/lib/dates";
 
 interface Props {
   entries: TimeEntry[];
@@ -29,8 +30,8 @@ export function CompensationRulesCard({ entries }: Props) {
   // Fonte única: mesma query cacheada de `time_configurations`.
   const { config } = useShiftConfig(user?.id);
   const today = new Date();
-  const fromISO = new Date(today.getFullYear(), today.getMonth() - 6, 1).toISOString().slice(0, 10);
-  const toISO = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().slice(0, 10);
+  const fromISO = toLocalDateString(new Date(today.getFullYear(), today.getMonth() - 6, 1));
+  const toISO = toLocalDateString(new Date(today.getFullYear(), today.getMonth() + 1, 0));
   const {
     nonWorkingDates: holidayNonWorking,
     error: holidaysError,

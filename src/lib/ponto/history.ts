@@ -12,6 +12,7 @@
  */
 import type { TimeEntry } from "@/hooks/ponto/usePonto";
 import type { TimeAdjustment } from "@/hooks/ponto/useTimeAdjustments";
+import { toLocalDateString } from "@/lib/dates";
 
 // ---------------------------------------------------------------------------
 // Constantes de domínio
@@ -479,7 +480,7 @@ export function buildExportRows(
 }
 
 export function exportFileBase(dateRange: DateRange): string {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateString(new Date());
   const rangeSuffix = dateRange === "all" ? "todos" : `${dateRange}d`;
   return `ponto-historico-${rangeSuffix}-${today}`;
 }

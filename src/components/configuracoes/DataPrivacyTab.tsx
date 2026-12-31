@@ -19,6 +19,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { toLocalDateString } from "@/lib/dates";
 
 export function DataPrivacyTab() {
   const { user, signOut } = useAuth();
@@ -50,7 +51,7 @@ export function DataPrivacyTab() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `meus-dados-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `meus-dados-${toLocalDateString(new Date())}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
