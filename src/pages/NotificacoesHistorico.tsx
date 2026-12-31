@@ -11,6 +11,7 @@ import { csvEscape, downloadCsv } from "@/lib/csv";
 import { extractTrainingId } from "./notificacoes-historico/helpers";
 import type { ProfileLite, ReadFilter } from "./notificacoes-historico/types";
 import { useHistoryData } from "./notificacoes-historico/useHistoryData";
+import { toLocalDateString } from "@/lib/dates";
 
 export default function NotificacoesHistorico() {
   const { user, hasRole } = useAuth();
@@ -80,7 +81,7 @@ export default function NotificacoesHistorico() {
       );
     }
     downloadCsv(
-      `historico-notificacoes-${new Date().toISOString().slice(0, 10)}.csv`,
+      `historico-notificacoes-${toLocalDateString(new Date())}.csv`,
       lines.join("\n"),
     );
   }

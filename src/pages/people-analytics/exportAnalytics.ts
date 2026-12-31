@@ -1,5 +1,6 @@
 import { buildCsv, buildCsvSections, downloadCsv } from "@/lib/csv";
 import type { PeopleAnalytics } from "@/hooks/usePeopleAnalytics";
+import { toLocalDateString } from "@/lib/dates";
 
 const pct = (v: number | null | undefined) => (v === null || v === undefined ? "" : Number(v).toFixed(1));
 
@@ -78,6 +79,6 @@ export function exportPeopleAnalyticsCsv(data: PeopleAnalytics, periodDays: numb
     },
   ];
 
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = toLocalDateString(new Date());
   downloadCsv(`people-analytics-${periodDays}d-${stamp}.csv`, buildCsvSections(sections));
 }

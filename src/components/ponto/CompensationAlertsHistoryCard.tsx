@@ -23,6 +23,7 @@ import {
 } from "recharts";
 import { CartesianGrid } from "@/components/charts/recharts-fixes";
 import { csvEscape, downloadCsv } from "@/lib/csv";
+import { toLocalDateString } from "@/lib/dates";
 
 interface AlertRow {
   id: string;
@@ -219,7 +220,7 @@ export function CompensationAlertsHistoryCard() {
       );
     }
     downloadCsv(
-      `alertas-compensacao-${new Date().toISOString().slice(0, 10)}.csv`,
+      `alertas-compensacao-${toLocalDateString(new Date())}.csv`,
       lines.join("\n"),
     );
   };
