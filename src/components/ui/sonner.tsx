@@ -1,16 +1,16 @@
 import * as React from "react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/hooks/useThemeContext";
 import { Toaster as Sonner, toast } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = React.forwardRef<HTMLElement, ToasterProps>((props, ref) => {
-  const { theme = "system" } = useTheme();
+  const { resolvedTheme } = useTheme();
 
   return (
     <Sonner
       ref={ref as React.Ref<HTMLElement>}
-      theme={theme as ToasterProps["theme"]}
+      theme={resolvedTheme}
       className="toaster group"
       toastOptions={{
         classNames: {
