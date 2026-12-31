@@ -119,7 +119,9 @@ const App = () => (
                     <Route path="/plano-carreira" element={<Protected><PlanoCarreira /></Protected>} />
                     <Route path="/realtime-status" element={<Protected role="admin"><Status /></Protected>} />
                     <Route path="/ajuda/realtime" element={<Protected><AjudaRealtime /></Protected>} />
-                    <Route path="/demo/feedback-announce" element={<Protected><DemoFeedbackAnnounce /></Protected>} />
+                    {import.meta.env.DEV && (
+                      <Route path="/demo/feedback-announce" element={<Protected><DemoFeedbackAnnounce /></Protected>} />
+                    )}
                     <Route path="/ponto" element={<Protected><Ponto /></Protected>} />
                    <Route path="/configuracoes/organizacao" element={<Protected><Organizacao /></Protected>} />
                    <Route path="/admin/integracoes" element={<Protected role="admin"><AdminIntegracoes /></Protected>} />
