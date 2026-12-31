@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import { LiveAnnouncer } from "@/components/a11y/LiveAnnouncer";
 import { useAnnounce, useAnnounceSuccess } from "@/hooks/useAnnounce";
@@ -72,5 +72,30 @@ describe("LiveAnnouncer", () => {
 
   it("useAnnounceSuccess is a no-op outside of provider (no throw)", () => {
     expect(() => render(<SuccessTrigger msg="x" />)).not.toThrow();
+  });
+
+  it("cancels pending success announcements when unmounted before the delay", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const { unmount } = render(
+        <LiveAnnouncer>
+          <SuccessTrigger msg="saved" />
+        </LiveAnnouncer>,
+      );
+      act(() => {
+        screen.getByText("fire-success").click();
+        screen.getByText("fire-success").click();
+      });
+      unmount();
+      const raf = vi.spyOn(window, "requestAnimationFrame");
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(raf).not.toHaveBeenCalled();
+      expect(document.body.querySelector('[role="alert"]')).toBeNull();
+      raf.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
