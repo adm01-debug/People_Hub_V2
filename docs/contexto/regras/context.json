@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "efa3c921fbc0a2c4c9be2550dc7178154913c996",
+  "sha": "0e9708045ed64219ac64502b65a93bd7716029dc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 11:21 UTC",
-  "files_total": 1044,
-  "code_files": 901,
-  "code_lines": 118543
+  "generated_at": "2026-12-31 11:40 UTC",
+  "files_total": 1045,
+  "code_files": 902,
+  "code_lines": 118706
  },
  "version": "1.3.2",
- "facts_hash": "42a034213c622b9e",
+ "facts_hash": "77758c7912ffb361",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 429,
+   ".tsx": 430,
    ".ts": 263,
    ".sql": 181,
    ".mjs": 21,
@@ -25913,7 +25913,7 @@
   {
    "module": "src/components",
    "files": 287,
-   "lines": 35123,
+   "lines": 35133,
    "tables": [
     "absences",
     "avatars",
@@ -26633,8 +26633,8 @@
   },
   {
    "module": "src/test",
-   "files": 97,
-   "lines": 11650,
+   "files": 98,
+   "lines": 11803,
    "tables": [
     "feature_flags",
     "notifications",
@@ -36684,6 +36684,11 @@
     "value": "480"
    },
    {
+    "file": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+    "name": "ALERT_LIMIT",
+    "value": "200"
+   },
+   {
     "file": "src/components/ponto/CompensationAlertsUserDialog.tsx",
     "name": "PAGE_SIZE",
     "value": "25"
@@ -44235,6 +44240,30 @@
     "name": "nunca exibe o dia anterior (shift -1) nem o próximo (shift +1)"
    },
    {
+    "file": "src/test/regressions/truncated-lists-notice.test.tsx",
+    "name": "E043 — avisar quando uma lista exibida foi cortada"
+   },
+   {
+    "file": "src/test/regressions/truncated-lists-notice.test.tsx",
+    "name": "CLT: com mais de 8 violações exibe o aviso de quantas ficaram de fora"
+   },
+   {
+    "file": "src/test/regressions/truncated-lists-notice.test.tsx",
+    "name": "CLT: com exatamente 8 violações a lista não está cortada"
+   },
+   {
+    "file": "src/test/regressions/truncated-lists-notice.test.tsx",
+    "name": "Alertas de compensação: ao atingir o teto de 200 linhas avisa que a lista está cortada"
+   },
+   {
+    "file": "src/test/regressions/truncated-lists-notice.test.tsx",
+    "name": "Alertas de compensação: abaixo do teto não avisa corte"
+   },
+   {
+    "file": "src/test/regressions/truncated-lists-notice.test.tsx",
+    "name": "Saúde da limpeza: a descrição informa que os totais são das últimas 100 execuções"
+   },
+   {
     "file": "src/test/rls/feature_flags.test.ts",
     "name": "RLS: feature_flags"
    },
@@ -50681,10 +50710,6 @@
    }
   },
   "pagination": [
-   {
-    "file": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-    "limit": "200"
-   },
    {
     "file": "src/hooks/useActionPlans.ts",
     "limit": "200"
@@ -60654,7 +60679,7 @@
   },
   "src/components/audit/CleanupHealthCard.tsx": {
    "path": "src/components/audit/CleanupHealthCard.tsx",
-   "lines": 109,
+   "lines": 110,
    "exports": [
     "function CleanupHealthCard"
    ]
@@ -63670,7 +63695,7 @@
   },
   "src/components/ponto/CltComplianceCard.tsx": {
    "path": "src/components/ponto/CltComplianceCard.tsx",
-   "lines": 108,
+   "lines": 113,
    "exports": [
     "function CltComplianceCard"
    ],
@@ -63680,7 +63705,7 @@
   },
   "src/components/ponto/CompensationAlertsHistoryCard.tsx": {
    "path": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-   "lines": 440,
+   "lines": 444,
    "exports": [
     "function CompensationAlertsHistoryCard"
    ],
@@ -63719,6 +63744,12 @@
     ", { _alert_id: id });\n      if (rErr) {\n        toast.error(",
     "Não enviado: "
    ],
+   "params": [
+    {
+     "name": "ALERT_LIMIT",
+     "value": "200"
+    }
+   ],
    "role_checks": [
     "admin"
    ],
@@ -63728,9 +63759,6 @@
      "params": "raw: unknown",
      "body": "if (!raw || typeof raw !== \"object\") return null; const r = raw as Partial<FiltersState>; const severity = SEVERITIES.includes(r.severity as SeverityFilter) ? (r.severity as SeverityFilter) : \"all\"; const period = PERIODS.includes(r.period as PeriodFilter) ? (r.period as PeriodFilter) : \"7d\"; const selectedDay = typeof r.selectedDay === \"string\" && /^\\d{4}-\\d{2}-\\d{2}$/.test(r.selectedDay) ? r.selectedDay : null; return { severity, period, selectedDay };"
     }
-   ],
-   "pagination": [
-    "200"
    ]
   },
   "src/components/ponto/CompensationAlertsUserDialog.tsx": {
@@ -74843,6 +74871,19 @@
     "nunca exibe o dia anterior (shift -1) nem o próximo (shift +1)"
    ]
   },
+  "src/test/regressions/truncated-lists-notice.test.tsx": {
+   "path": "src/test/regressions/truncated-lists-notice.test.tsx",
+   "lines": 153,
+   "is_test": true,
+   "tests": [
+    "E043 — avisar quando uma lista exibida foi cortada",
+    "CLT: com mais de 8 violações exibe o aviso de quantas ficaram de fora",
+    "CLT: com exatamente 8 violações a lista não está cortada",
+    "Alertas de compensação: ao atingir o teto de 200 linhas avisa que a lista está cortada",
+    "Alertas de compensação: abaixo do teto não avisa corte",
+    "Saúde da limpeza: a descrição informa que os totais são das últimas 100 execuções"
+   ]
+  },
   "src/test/rls/feature_flags.test.ts": {
    "path": "src/test/rls/feature_flags.test.ts",
    "lines": 22,
@@ -76929,10 +76970,22 @@
   }
  },
  "git": {
-  "sha": "efa3c921fbc0a2c4c9be2550dc7178154913c996",
+  "sha": "0e9708045ed64219ac64502b65a93bd7716029dc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "0e97080",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(ponto): avisar quando uma lista exibida foi cortada (E043) (#110)",
+    "files": [
+     "src/components/audit/CleanupHealthCard.tsx",
+     "src/components/ponto/CltComplianceCard.tsx",
+     "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+     "src/test/regressions/truncated-lists-notice.test.tsx"
+    ]
+   },
    {
     "sha": "efa3c92",
     "date": "2026-12-31",
@@ -77334,16 +77387,6 @@
      "supabase/functions/gdpr-export-user-data/index.ts",
      "supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql"
     ]
-   },
-   {
-    "sha": "8ec199b",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(sec): exigir autorizacao na edge function send-email (#80)",
-    "files": [
-     "deno.lock",
-     "supabase/functions/send-email/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -77370,6 +77413,22 @@
    [
     "src/pages/Ponto.tsx",
     2
+   ],
+   [
+    "src/components/audit/CleanupHealthCard.tsx",
+    1
+   ],
+   [
+    "src/components/ponto/CltComplianceCard.tsx",
+    1
+   ],
+   [
+    "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/truncated-lists-notice.test.tsx",
+    1
    ],
    [
     "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
@@ -77409,22 +77468,6 @@
    ],
    [
     "src/lib/postgrest-error.ts",
-    1
-   ],
-   [
-    "src/test/regressions/holidays-load-errors.test.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/holidays-reload.test.tsx",
-    1
-   ],
-   [
-    "src/components/layout/GlobalSearch.tsx",
-    1
-   ],
-   [
-    "src/hooks/useGlobalSearchIndex.ts",
     1
    ]
   ]

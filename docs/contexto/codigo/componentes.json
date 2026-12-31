@@ -296,7 +296,7 @@
     "CleanupHealthCard"
    ],
    "export_default": null,
-   "linhas": 109,
+   "linhas": 110,
    "dominio": "components/audit",
    "hooks_locais": [
     "useCleanupRunLog"
@@ -2398,7 +2398,7 @@
     "CltComplianceCard"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 113,
    "dominio": "components/ponto",
    "hooks_locais": [],
    "tabelas": [],
@@ -2412,7 +2412,7 @@
     "CompensationAlertsHistoryCard"
    ],
    "export_default": null,
-   "linhas": 440,
+   "linhas": 444,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth"

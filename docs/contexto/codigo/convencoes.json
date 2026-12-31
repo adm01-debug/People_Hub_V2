@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (97)",
+   "co-localizado (*.test) (98)",
    "co-localizado (__tests__) (47)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(ponto): avisar quando uma lista exibida foi cortada (E043) (#110)",
    "fix(ponto): calcular historico e banco de horas sobre o periodo inteiro (E042) (#109)",
    "fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)",
    "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)",
-   "fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)",
-   "fix(erros): expor falha de carga na busca global, no ranking e no PDI (#105)"
+   "fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)"
   ]
  },
  "pr_template": null,

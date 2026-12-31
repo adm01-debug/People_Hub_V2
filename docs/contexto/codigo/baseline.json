@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "efa3c921fbc0a2c4c9be2550dc7178154913c996",
+  "commit": "0e9708045ed64219ac64502b65a93bd7716029dc",
   "branch": "main",
-  "data_commit": "2026-12-31T08:19:03-03:00",
+  "data_commit": "2026-12-31T08:39:07-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0e97080",
+    "data": "2026-12-31",
+    "assunto": "feat(ponto): avisar quando uma lista exibida foi cortada (E043) (#110)"
+   },
    {
     "sha": "efa3c92",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "8ce99a6",
     "data": "2026-12-31",
     "assunto": "fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)"
-   },
-   {
-    "sha": "b06f778",
-    "data": "2026-12-31",
-    "assunto": "fix(metas): trimestres gerados a partir da data atual (E006) (#91)"
    }
   ],
-  "arquivos_mudados_7d": 351,
+  "arquivos_mudados_7d": 353,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 41
+    "mudancas": 42
    },
    {
     "pasta": "src/components/clima",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/ponto",
-    "mudancas": 25
+    "mudancas": 27
    },
    {
     "pasta": "docs/contexto/codigo",
@@ -168,12 +168,12 @@
     "mudancas": 10
    },
    {
-    "pasta": "src/integrations/supabase",
+    "pasta": "src/components/audit",
     "mudancas": 9
    },
    {
-    "pasta": "src/components/audit",
-    "mudancas": 8
+    "pasta": "src/integrations/supabase",
+    "mudancas": 9
    },
    {
     "pasta": "src/pages/ponto",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 62
+    "commits": 63
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1025,
-  "arquivos_codigo": 719,
-  "linhas_codigo": 105341,
+  "arquivos_total": 1026,
+  "arquivos_codigo": 720,
+  "linhas_codigo": 105504,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 165,
+  "testes": 166,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 287,
-   "linhas": 35123
+   "linhas": 35133
   },
   "src/hooks": {
    "arquivos": 109,
@@ -403,8 +403,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 97,
-   "linhas": 11650
+   "arquivos": 98,
+   "linhas": 11803
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -478,7 +478,7 @@
   },
   {
    "arquivo": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-   "linhas": 440
+   "linhas": 444
   },
   {
    "arquivo": "scripts/ci/typecheck-ratchet.mjs",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `efa3c921fb` · branch `main` · 2026-12-31 11:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0e9708045e` · branch `main` · 2026-12-31 11:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1517,6 +1517,7 @@ _nenhum item encontrado_
 | `DAILY_TARGET_MIN` | `480` | `src/components/ponto/AiInsightsCard.tsx` |
 | `WINDOW_DAYS` | `30` | `src/components/ponto/AiInsightsCard.tsx` |
 | `DAILY_TARGET_MIN` | `480` | `src/components/ponto/AnalyticsCard.tsx` |
+| `ALERT_LIMIT` | `200` | `src/components/ponto/CompensationAlertsHistoryCard.tsx` |
 | `PAGE_SIZE` | `25` | `src/components/ponto/CompensationAlertsUserDialog.tsx` |
 | `DAILY_TARGET_MIN` | `480` | `src/components/ponto/HoursBankCard.tsx` |
 | `DEFAULT_DAILY_TARGET_MIN` | `480` | `src/components/ponto/TeamAttendanceHeatmap.tsx` |
@@ -1648,7 +1649,6 @@ _nenhum item encontrado_
 
 | Limite | Arquivo |
 |---|---|
-| 200 | `src/components/ponto/CompensationAlertsHistoryCard.tsx` |
 | 200 | `src/hooks/useActionPlans.ts` |
 | 1 | `src/hooks/useCareerProgress.ts` |
 | 1 | `src/hooks/useDashboard.ts` |
@@ -1980,7 +1980,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (920 testes em 144 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (926 testes em 145 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2047,6 +2047,7 @@ _nenhum item encontrado_
 | `src/test/regressions/mutations-announce.test.tsx` | 6 | mutations announce — regression · announces  · announces  · announces  … |
 | `src/test/regressions/pinned-cross-tab-storage-sync.test.ts` | 6 | pinned cross-tab storage sync · aba B reflete reorder feito pela aba A · aba B vê o item desafixado pela aba A · aba B esvazia quando aba A limpa (newValue=null) … |
 | `src/test/regressions/survey-question-types.test.ts` | 6 | etapa C - metadados das perguntas · le opcoes do formato legado (array puro) e do formato com metadados · deriva o slider com padrao 0-10 e respeita min/max/step informados · monta a matriz com colunas padrao quando so ha linhas … |
+| `src/test/regressions/truncated-lists-notice.test.tsx` | 6 | E043 — avisar quando uma lista exibida foi cortada · CLT: com mais de 8 violações exibe o aviso de quantas ficaram de fora · CLT: com exatamente 8 violações a lista não está cortada · Alertas de compensação: ao atingir o teto de 200 linhas avisa que a lista está cortada … |
 | `src/components/layout/global-search/__tests__/ResultsSection.pinned-indicator.test.tsx` | 5 | ResultsSection — pinned indicator · shows  · does not show badge when nothing is pinned · applies primary border highlight to pinned rows … |
 | `src/hooks/__tests__/useCompensationAlertsByUser.test.ts` | 5 | useCompensationAlertsByUser · permanece disabled sem userId · mapeia linhas e total_count corretamente · propaga erro do supabase … |
 | `src/hooks/__tests__/useNotifications.cooldown-flows.test.ts` | 5 | createNotification cooldown — fluxos reais · reação repetida em feedback (mesmo emoji) em rajada → 1 RPC · reação com emoji diferente após 1s → 2 RPCs · update de KR mesmo valor em rajada → 1 RPC; mudar valor → 2 RPCs … |

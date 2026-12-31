@@ -117,12 +117,12 @@
    "importado_por": 19
   },
   {
-   "arquivo": "src/hooks/useClimate.ts",
+   "arquivo": "src/hooks/ponto/usePonto.ts",
    "importado_por": 18
   },
   {
-   "arquivo": "src/hooks/ponto/usePonto.ts",
-   "importado_por": 17
+   "arquivo": "src/hooks/useClimate.ts",
+   "importado_por": 18
   },
   {
    "arquivo": "src/lib/storage-keys.ts",

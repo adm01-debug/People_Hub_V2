@@ -457,7 +457,7 @@
     "src/pages/ponto/RegisterTab.tsx",
     "src/pages/ponto/useGuardedPontoAction.ts"
    ],
-   "coberto_por_testes": 4
+   "coberto_por_testes": 5
   },
   {
    "arquivo": "src/hooks/ponto/useShiftConfig.ts",
