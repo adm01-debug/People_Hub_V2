@@ -8,7 +8,7 @@ import { Sparkles, AlertTriangle, CheckCircle2, Info, AlertCircle, Lightbulb } f
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { computeHoursBank } from "@/lib/ponto/hoursBank";
+import { computeHoursBank, pontoAiInsightsKey } from "@/lib/ponto/hoursBank";
 import type { WorkedMinutesEntry } from "@/lib/ponto/workedMinutes";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
 import { HolidaysLoadWarning } from "@/components/ponto/HolidaysLoadWarning";
@@ -51,10 +51,6 @@ const SEVERITY_META: Record<Severity, { icon: typeof Info; className: string }> 
 
 interface Props {
   entries: WorkedMinutesEntry[];
-}
-
-export function pontoAiInsightsKey(userId: string | null | undefined) {
-  return ["ponto-ai-insights", userId ?? "anon"] as const;
 }
 
 /**
