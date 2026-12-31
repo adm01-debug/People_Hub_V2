@@ -887,7 +887,7 @@
     "src/components/audit/cleanup-diagnostics/PlanSummary.tsx",
     "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useCleanupIndexComparison.ts",

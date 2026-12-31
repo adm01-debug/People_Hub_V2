@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `929b1aff59` · branch `main` · 2026-12-31 14:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `421accd10a` · branch `main` · 2026-12-31 15:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1282,9 +1282,9 @@ _nenhum item encontrado_
   ```
   if (!topRecipient) { return [ { id: "recipient-id", label: "Recipient ID presente", status: "na", detail: "sem topRecipient" }, { id: "profile-join", label: "Join com profiles encontrou registro", status: "na", detail: "sem topRecipient" }, { id: "friendly-name", label: "Nome amigável disponível", status: "na", detail: "sem topRecipient" }, { id: "uuid-fallback", label: "Fallback de UUID truncado em uso", status: "na", detail: "sem topRecipient" }, ]; } const hasId = !!topRecipient.recipient_id; …
   ```
-- **ValidationChecklist({ topRecipient, simulateMissingProfile, onToggleSimulate, hasRealRecipient, }: { topRecipient: ReturnType<typeof useRate)** — `src/components/audit/RateLimitHitsSummaryCard.tsx`
+- **ValidationChecklist({ topRecipient, }: { topRecipient: ReturnType<typeof useRateLimitHitsSummary>["topRecipient"]; })** — `src/components/audit/RateLimitHitsSummaryCard.tsx`
   ```
-  void;
+  const checks = useMemo(() => computeChecks(topRecipient), [topRecipient]); const okCount = checks.filter((c) => c.status === "ok").length; return ( <details className="mt-4 rounded-lg border border-border/60 bg-muted/20 px-3 py-2"> <summary className="cursor-pointer text-sm font-medium text-muted-foreground select-none flex items-center justify-between gap-2"> <span>Diagnóstico do join com profiles</span> <span className="text-xs font-mono"> ({okCount}/{checks.length} ok) </span> </summary> <div …
   ```
 - **validate(values: typeof DEFAULTS)** — `src/components/audit/SecurityAlertSettingsCard.tsx`
   ```
@@ -1982,7 +1982,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (949 testes em 151 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (952 testes em 152 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2106,6 +2106,7 @@ _nenhum item encontrado_
 | `src/pages/__tests__/AusenciasWorkflow.test.tsx` | 3 | AusenciasWorkflow · renderiza título e abas de solicitação/aprovação · mostra formulário de nova solicitação por padrão |
 | `src/test/regressions/a11y-aria-roles.test.tsx` | 3 | a11y: estrutura ARIA · ListSkeleton expõe role=status junto do aria-label · AgendaWeekGrid tem cabeçalho e linhas dentro do grid |
 | `src/test/regressions/announce-noop-without-provider.test.tsx` | 3 | useAnnounce* — no-op fora do LiveAnnouncer · não lança exceção e não altera o DOM ao chamar os helpers sem provider · contraprova: dentro do <LiveAnnouncer> o anúncio chega ao role= |
+| `src/test/regressions/audit-diagnostics-buttons.test.tsx` | 3 | E061 - botoes de diagnostico (auditoria) · nao exibe o botao de simular perfil inexistente no resumo de rate limit · clicar em Ver no historico de EXPLAIN abre a entrada uma unica vez |
 | `src/test/regressions/audit-log-reload-and-reset.test.tsx` | 3 | AuditLogTab — reload + reset to page 1 on filter change · resets _offset to 0 when an audit filter changes after navigating pages · clicking Recarregar refetches with the same params |
 | `src/test/regressions/clima-no-ref-warning.test.tsx` | 3 | regressão: /clima sem warning de refs em function components · não emite  · sanity-check: o detector reconhece o formato real do warning do React |
 | `src/test/regressions/clima-survey-dates.test.tsx` | 3 | regressão: pesquisa de clima preserva datas iguais (dia 22) · toLocalDateString + parseLocalDate roundtrip mantém dia 22 sem shift de timezone · SurveyForm submete start_date e end_date no formato YYYY-MM-DD local |
@@ -2234,7 +2235,8 @@ _nenhum item encontrado_
 |---|---|
 | Os scripts de automacao (scripts/**/*.mjs, ~3.000 linhas) eram varridos sem nenhuma regra: | `eslint.config.js` |
 | recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them. | `eslint.config.js` |
-| Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`. | `eslint.config.js` |
+| Canonical date helpers — implementação dos parsers. Isenta só a regra de | `eslint.config.js` |
+| ficam isentos da regra de corte de data em UTC. | `eslint.config.js` |
 | 700 kB: o chunk de charts (Recharts) fica proximo do limite antigo de 500 kB | `vite.config.ts` |
 | * Este arquivo controla apenas estado local (seleção, sheets, busy) e wiring. | `src/components/audit/CleanupDiagnosticsView.tsx` |
 | * Estado + persistência: `./rate-limit-hits/useRateLimitFilters`. | `src/components/audit/RateLimitHitsTab.tsx` |
@@ -2335,6 +2337,7 @@ _nenhum item encontrado_
 | * O componente de página consome apenas valores derivados + setters — nada | `src/pages/notificacoes/useNotificacoesFilters.ts` |
 | O certificado carrega jsPDF apenas quando ha um treinamento selecionado. | `src/pages/treinamentos/TreinamentosDialogs.tsx` |
 | A IA apenas redige a explicação e prioriza as recomendações. | `supabase/functions/engagement-insights/index.ts` |
+| Mesmo algoritmo de toLocalDateString (@/lib/dates): edge function não pode importar alias "@/". | `supabase/functions/engagement-insights/index.ts` |
 | Somente a service_role (chave exata) ou o segredo de cron autorizam a execucao. | `supabase/functions/notify-sensitive-action-bursts/index.ts` |
 | Sends training deadline notifications at D-7, D-3, D-1, D+0, D+7. | `supabase/functions/notify-training-deadlines/index.ts` |
 | Compacta amostra para no máximo 60 dias | `supabase/functions/ponto-insights/index.ts` |

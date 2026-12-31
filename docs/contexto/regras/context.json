@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "929b1aff59cf6042d1f5063e5cd6a55a90c8adc1",
+  "sha": "421accd10aa5f638823c1b38452864a135a7b7ed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 14:51 UTC",
-  "files_total": 1052,
-  "code_files": 909,
-  "code_lines": 119593
+  "generated_at": "2026-12-31 15:07 UTC",
+  "files_total": 1053,
+  "code_files": 910,
+  "code_lines": 119682
  },
  "version": "1.3.2",
- "facts_hash": "85e3157a2f180f9d",
+ "facts_hash": "fbafc135ddcbbd6b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 436,
+   ".tsx": 437,
    ".ts": 264,
    ".sql": 181,
    ".mjs": 21,
@@ -25740,7 +25740,7 @@
   {
    "module": "(raiz)",
    "files": 5,
-   "lines": 356,
+   "lines": 377,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -25913,7 +25913,7 @@
   {
    "module": "src/components",
    "files": 288,
-   "lines": 35259,
+   "lines": 35222,
    "tables": [
     "absences",
     "avatars",
@@ -26634,8 +26634,8 @@
   },
   {
    "module": "src/test",
-   "files": 103,
-   "lines": 12427,
+   "files": 104,
+   "lines": 12524,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26686,6 +26686,7 @@
     "src/test/regressions/announce-noop-without-provider.test.tsx",
     "src/test/regressions/announce-success-delay-param.test.tsx",
     "src/test/regressions/architecture-guards.test.ts",
+    "src/test/regressions/audit-diagnostics-buttons.test.tsx",
     "src/test/regressions/audit-log-reload-and-reset.test.tsx",
     "src/test/regressions/chart-ui-kit-wiring.test.tsx",
     "src/test/regressions/cleanup-comparison-runs-error.test.tsx",
@@ -26754,14 +26755,13 @@
     "src/test/regressions/pinned-limit-keyboard-announce.test.tsx",
     "src/test/regressions/pinned-pagehide-flush.test.ts",
     "src/test/regressions/pinned-reorder-persistence.test.tsx",
-    "src/test/regressions/pinned-storage-compat.test.ts",
-    "src/test/regressions/pinned-undo.test.tsx"
+    "src/test/regressions/pinned-storage-compat.test.ts"
    ]
   },
   {
    "module": "supabase/functions",
    "files": 18,
-   "lines": 3231,
+   "lines": 3239,
    "tables": [
     "absences",
     "ai_insights",
@@ -31214,7 +31214,11 @@
    },
    {
     "file": "eslint.config.js",
-    "text": "Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`."
+    "text": "Canonical date helpers — implementação dos parsers. Isenta só a regra de"
+   },
+   {
+    "file": "eslint.config.js",
+    "text": "ficam isentos da regra de corte de data em UTC."
    },
    {
     "file": "vite.config.ts",
@@ -31615,6 +31619,10 @@
    {
     "file": "supabase/functions/engagement-insights/index.ts",
     "text": "A IA apenas redige a explicação e prioriza as recomendações."
+   },
+   {
+    "file": "supabase/functions/engagement-insights/index.ts",
+    "text": "Mesmo algoritmo de toLocalDateString (@/lib/dates): edge function não pode importar alias \"@/\"."
    },
    {
     "file": "supabase/functions/notify-sensitive-action-bursts/index.ts",
@@ -40104,8 +40112,8 @@
    {
     "file": "src/components/audit/RateLimitHitsSummaryCard.tsx",
     "name": "ValidationChecklist",
-    "params": "{ topRecipient, simulateMissingProfile, onToggleSimulate, hasRealRecipient, }: { topRecipient: ReturnType<typeof useRate",
-    "body": "void;"
+    "params": "{ topRecipient, }: { topRecipient: ReturnType<typeof useRateLimitHitsSummary>[\"topRecipient\"]; }",
+    "body": "const checks = useMemo(() => computeChecks(topRecipient), [topRecipient]); const okCount = checks.filter((c) => c.status === \"ok\").length; return ( <details className=\"mt-4 rounded-lg border border-border/60 bg-muted/20 px-3 py-2\"> <summary className=\"cursor-pointer text-sm font-medium text-muted-foreground select-none flex items-center justify-between gap-2\"> <span>Diagnóstico do join com profiles</span> <span className=\"text-xs font-mono\"> ({okCount}/{checks.length} ok) </span> </summary> <div …"
    },
    {
     "file": "src/components/audit/SecurityAlertSettingsCard.tsx",
@@ -42636,6 +42644,18 @@
    {
     "file": "src/test/regressions/architecture-guards.test.ts",
     "name": "não gera CSV manualmente — usa o utilitário central @/lib/csv"
+   },
+   {
+    "file": "src/test/regressions/audit-diagnostics-buttons.test.tsx",
+    "name": "E061 - botoes de diagnostico (auditoria)"
+   },
+   {
+    "file": "src/test/regressions/audit-diagnostics-buttons.test.tsx",
+    "name": "nao exibe o botao de simular perfil inexistente no resumo de rate limit"
+   },
+   {
+    "file": "src/test/regressions/audit-diagnostics-buttons.test.tsx",
+    "name": "clicar em Ver no historico de EXPLAIN abre a entrada uma unica vez"
    },
    {
     "file": "src/test/regressions/audit-log-reload-and-reset.test.tsx",
@@ -59295,14 +59315,15 @@
  "code_files": {
   "eslint.config.js": {
    "path": "eslint.config.js",
-   "lines": 126,
+   "lines": 147,
    "exports": [
     "default tseslint"
    ],
    "rule_comments": [
     "Os scripts de automacao (scripts/**/*.mjs, ~3.000 linhas) eram varridos sem nenhuma regra:",
     "recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them.",
-    "Canonical date helpers — implementação dos parsers, isenta da regra de `new Date(...date)`."
+    "Canonical date helpers — implementação dos parsers. Isenta só a regra de",
+    "ficam isentos da regra de corte de data em UTC."
    ]
   },
   "postcss.config.js": {
@@ -61122,7 +61143,7 @@
   },
   "src/components/audit/RateLimitHitsSummaryCard.tsx": {
    "path": "src/components/audit/RateLimitHitsSummaryCard.tsx",
-   "lines": 299,
+   "lines": 262,
    "exports": [
     "function RateLimitHitsSummaryCard"
    ],
@@ -61181,8 +61202,8 @@
     },
     {
      "name": "ValidationChecklist",
-     "params": "{ topRecipient, simulateMissingProfile, onToggleSimulate, hasRealRecipient, }: { topRecipient: ReturnType<typeof useRate",
-     "body": "void;"
+     "params": "{ topRecipient, }: { topRecipient: ReturnType<typeof useRateLimitHitsSummary>[\"topRecipient\"]; }",
+     "body": "const checks = useMemo(() => computeChecks(topRecipient), [topRecipient]); const okCount = checks.filter((c) => c.status === \"ok\").length; return ( <details className=\"mt-4 rounded-lg border border-border/60 bg-muted/20 px-3 py-2\"> <summary className=\"cursor-pointer text-sm font-medium text-muted-foreground select-none flex items-center justify-between gap-2\"> <span>Diagnóstico do join com profiles</span> <span className=\"text-xs font-mono\"> ({okCount}/{checks.length} ok) </span> </summary> <div …"
     }
    ]
   },
@@ -73534,6 +73555,16 @@
     "notify_user"
    ]
   },
+  "src/test/regressions/audit-diagnostics-buttons.test.tsx": {
+   "path": "src/test/regressions/audit-diagnostics-buttons.test.tsx",
+   "lines": 97,
+   "is_test": true,
+   "tests": [
+    "E061 - botoes de diagnostico (auditoria)",
+    "nao exibe o botao de simular perfil inexistente no resumo de rate limit",
+    "clicar em Ver no historico de EXPLAIN abre a entrada uma unica vez"
+   ]
+  },
   "src/test/regressions/audit-log-reload-and-reset.test.tsx": {
    "path": "src/test/regressions/audit-log-reload-and-reset.test.tsx",
    "lines": 93,
@@ -75291,7 +75322,7 @@
   },
   "supabase/functions/engagement-insights/index.ts": {
    "path": "supabase/functions/engagement-insights/index.ts",
-   "lines": 331,
+   "lines": 339,
    "tables": [
     {
      "table": "ai_insights",
@@ -75461,7 +75492,8 @@
     }
    ],
    "rule_comments": [
-    "A IA apenas redige a explicação e prioriza as recomendações."
+    "A IA apenas redige a explicação e prioriza as recomendações.",
+    "Mesmo algoritmo de toLocalDateString (@/lib/dates): edge function não pode importar alias \"@/\"."
    ],
    "doc": "Edge Function: engagement-insights Camada de IA da Etapa G (\"estilo Axel AI\"). Os números NUNCA são inventados aqui: chegam já calculados pelas RPCs determinísticas get_engagement_risk_scores / get_leadership_scores. A IA apenas redige a explicação e prioriza as recomendações. Modos: { kind: \"risk_a …",
    "uses_service_role": true
@@ -77223,10 +77255,32 @@
   }
  },
  "git": {
-  "sha": "929b1aff59cf6042d1f5063e5cd6a55a90c8adc1",
+  "sha": "421accd10aa5f638823c1b38452864a135a7b7ed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "421accd",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(lint): seletor real de data em UTC e baseline regerado (E060) (#116)",
+    "files": [
+     "eslint.config.js",
+     "scripts/ci/eslint-baseline.json",
+     "supabase/functions/engagement-insights/index.ts"
+    ]
+   },
+   {
+    "sha": "327ba6c",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(auditoria): remove simulação de perfil inexistente e ativa botão Ver no histórico de EXPLAIN (#118)",
+    "files": [
+     "src/components/audit/RateLimitHitsSummaryCard.tsx",
+     "src/components/audit/cleanup-diagnostics/ExplainHistoryCard.tsx",
+     "src/test/regressions/audit-diagnostics-buttons.test.tsx"
+    ]
+   },
    {
     "sha": "929b1af",
     "date": "2026-12-31",
@@ -77584,32 +77638,16 @@
      "src/pages/Clima.tsx",
      "src/test/regressions/opinion-channel-colaborador.test.tsx"
     ]
-   },
-   {
-    "sha": "88f6028",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)",
-    "files": [
-     "src/App.tsx",
-     "src/test/regressions/architecture-guards.test.ts"
-    ]
-   },
-   {
-    "sha": "7d1f159",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(header): indicador de status realtime so vira link para admin (E030) (#93)",
-    "files": [
-     "src/components/layout/RealtimeStatusDot.tsx",
-     "src/components/layout/__tests__/RealtimeStatusDot.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     6
+   ],
+   [
+    "src/components/audit/RateLimitHitsSummaryCard.tsx",
+    2
    ],
    [
     "src/components/ponto/CompensationAlertsHistoryCard.tsx",
@@ -77644,6 +77682,26 @@
     2
    ],
    [
+    "eslint.config.js",
+    1
+   ],
+   [
+    "scripts/ci/eslint-baseline.json",
+    1
+   ],
+   [
+    "supabase/functions/engagement-insights/index.ts",
+    1
+   ],
+   [
+    "src/components/audit/cleanup-diagnostics/ExplainHistoryCard.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/audit-diagnostics-buttons.test.tsx",
+    1
+   ],
+   [
     "src/components/oneonone/AgendaOutsideGridList.tsx",
     1
    ],
@@ -77661,30 +77719,6 @@
    ],
    [
     "src/components/configuracoes/DataPrivacyTab.tsx",
-    1
-   ],
-   [
-    "src/components/ponto/NewAdjustmentDialog.tsx",
-    1
-   ],
-   [
-    "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
-    1
-   ],
-   [
-    "src/lib/ponto/history.ts",
-    1
-   ],
-   [
-    "src/pages/Metas.tsx",
-    1
-   ],
-   [
-    "src/pages/NotificacoesHistorico.tsx",
-    1
-   ],
-   [
-    "src/pages/ReportRunner.tsx",
     1
    ]
   ]

@@ -138,7 +138,7 @@
    "modulo": "components/audit",
    "arquivos": 39,
    "testes": 0,
-   "linhas": 6173,
+   "linhas": 6136,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4296,7 +4296,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 103,
+   "testes": 104,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

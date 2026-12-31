@@ -40,7 +40,7 @@
    "nome": "engagement-insights",
    "entrada": "supabase/functions/engagement-insights/index.ts",
    "arquivos": 1,
-   "linhas": 331,
+   "linhas": 339,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

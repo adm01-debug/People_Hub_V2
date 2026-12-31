@@ -500,7 +500,7 @@
     "RateLimitHitsSummaryCard"
    ],
    "export_default": null,
-   "linhas": 299,
+   "linhas": 262,
    "dominio": "components/audit",
    "hooks_locais": [
     "useRateLimitHitsSummary"

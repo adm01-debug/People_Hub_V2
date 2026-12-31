@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "929b1aff59cf6042d1f5063e5cd6a55a90c8adc1",
+  "commit": "421accd10aa5f638823c1b38452864a135a7b7ed",
   "branch": "main",
-  "data_commit": "2026-12-31T11:37:10-03:00",
+  "data_commit": "2026-12-31T11:55:44-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "421accd",
+    "data": "2026-12-31",
+    "assunto": "fix(lint): seletor real de data em UTC e baseline regerado (E060) (#116)"
+   },
+   {
+    "sha": "327ba6c",
+    "data": "2026-12-31",
+    "assunto": "fix(auditoria): remove simulação de perfil inexistente e ativa botão Ver no histórico de EXPLAIN (#118)"
+   },
    {
     "sha": "929b1af",
     "data": "2026-12-31",
@@ -121,23 +131,13 @@
     "sha": "3b0be5b",
     "data": "2026-12-31",
     "assunto": "fix(dashboard): avisar e permitir retry quando as consultas principais falham (E035/HK-007) (#101)"
-   },
-   {
-    "sha": "f0a5c92",
-    "data": "2026-12-31",
-    "assunto": "fix: E034 - registro do Ponto exibe a meta diaria configurada (#100)"
-   },
-   {
-    "sha": "455e097",
-    "data": "2026-12-31",
-    "assunto": "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)"
    }
   ],
-  "arquivos_mudados_7d": 368,
+  "arquivos_mudados_7d": 370,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
     "pasta": "src/components/clima",
@@ -164,12 +164,12 @@
     "mudancas": 14
    },
    {
-    "pasta": "src/hooks/ponto",
-    "mudancas": 10
+    "pasta": "src/components/audit",
+    "mudancas": 11
    },
    {
-    "pasta": "src/components/audit",
-    "mudancas": 9
+    "pasta": "src/hooks/ponto",
+    "mudancas": 10
    },
    {
     "pasta": "src/integrations/supabase",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 69
+    "commits": 71
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1033,
-  "arquivos_codigo": 727,
-  "linhas_codigo": 106391,
+  "arquivos_total": 1034,
+  "arquivos_codigo": 728,
+  "linhas_codigo": 106480,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 172,
+  "testes": 173,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -336,7 +336,7 @@
  "por_pasta": {
   "eslint.config.js": {
    "arquivos": 1,
-   "linhas": 126
+   "linhas": 147
   },
   "postcss.config.js": {
    "arquivos": 1,
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35259
+   "linhas": 35222
   },
   "src/hooks": {
    "arquivos": 109,
@@ -403,12 +403,12 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 103,
-   "linhas": 12427
+   "arquivos": 104,
+   "linhas": 12524
   },
   "supabase/functions": {
    "arquivos": 18,
-   "linhas": 3231
+   "linhas": 3239
   },
   "tailwind.config.ts": {
    "arquivos": 1,

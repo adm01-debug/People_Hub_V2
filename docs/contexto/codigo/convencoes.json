@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (103)",
+   "co-localizado (*.test) (104)",
    "co-localizado (__tests__) (48)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(lint): seletor real de data em UTC e baseline regerado (E060) (#116)",
+   "fix(auditoria): remove simulação de perfil inexistente e ativa botão Ver no histórico de EXPLAIN (#118)",
    "chore(plano): marcar etapas E044-E048, E058 e E059 como concluidas (#117)",
    "feat(oneonone): listar reunioes 1:1 fora do horario da grade (E048) (#114)",
-   "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)",
-   "feat(oneonone): clique na agenda abre e rola ate a reuniao (#113)",
-   "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)"
+   "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)"
   ]
  },
  "pr_template": null,
