@@ -37,4 +37,33 @@ describe("AppSidebar", () => {
     // Sem traducao, o aria-label seria "Dashboard" (title hardcoded do item).
     expect(getByLabelText("Painel Traduzido")).toBeTruthy();
   });
+
+  it("em /configuracoes/favoritos so Favoritos fica marcado com aria-current", () => {
+    const { container, getByLabelText } = renderWithProviders(
+      <AppSidebar collapsed={false} onToggle={vi.fn()} />,
+      { route: "/configuracoes/favoritos" }
+    );
+    expect(getByLabelText("Favoritos").getAttribute("aria-current")).toBe("page");
+    expect(getByLabelText("Configurações").getAttribute("aria-current")).toBeNull();
+    const ativos = Array.from(container.querySelectorAll("[aria-current='page']"));
+    expect(ativos).toHaveLength(1);
+  });
+
+  it("em /configuracoes so Configuracoes fica marcado com aria-current", () => {
+    const { getByLabelText } = renderWithProviders(
+      <AppSidebar collapsed={false} onToggle={vi.fn()} />,
+      { route: "/configuracoes" }
+    );
+    expect(getByLabelText("Configurações").getAttribute("aria-current")).toBe("page");
+    expect(getByLabelText("Favoritos").getAttribute("aria-current")).toBeNull();
+  });
+
+  it("em /configuracoes/usuarios Configuracoes fica marcado mesmo em subrota", () => {
+    const { getByLabelText } = renderWithProviders(
+      <AppSidebar collapsed={false} onToggle={vi.fn()} />,
+      { route: "/configuracoes/usuarios" }
+    );
+    expect(getByLabelText("Configurações").getAttribute("aria-current")).toBe("page");
+    expect(getByLabelText("Favoritos").getAttribute("aria-current")).toBeNull();
+  });
 });
