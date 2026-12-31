@@ -11,6 +11,29 @@ export interface KeyResult {
 }
 
 /**
+ * Devolve os trimestres (no formato "Q1 2027") do ano anterior, do atual e do
+ * seguinte a data informada, em ordem cronologica.
+ */
+export const getPeriodOptions = (base: Date = new Date()): string[] => {
+  const year = base.getFullYear();
+  const options: string[] = [];
+  for (let y = year - 1; y <= year + 1; y++) {
+    for (let q = 1; q <= 4; q++) {
+      options.push(`Q${q} ${y}`);
+    }
+  }
+  return options;
+};
+
+/**
+ * Devolve o trimestre corrente no formato "Q1 2027".
+ */
+export const getCurrentPeriod = (base: Date = new Date()): string => {
+  const quarter = Math.floor(base.getMonth() / 3) + 1;
+  return `Q${quarter} ${base.getFullYear()}`;
+};
+
+/**
  * Calcula o progresso de um Key Result específico.
  * @returns Progresso de 0 a 100
  */
