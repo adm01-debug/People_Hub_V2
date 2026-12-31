@@ -56,7 +56,8 @@ export function SurveyCard({
   onGenerateNext,
 }: Props) {
   const badge = STATUS_BADGE[survey.status];
-  const responseRate = totalProfiles > 0 ? Math.round((survey.respondent_count / totalProfiles) * 100) : 0;
+  const responseRate =
+    totalProfiles > 0 ? Math.round((survey.respondent_count / totalProfiles) * 100) : null;
   const isPulse = survey.survey_kind === "pulse";
   const recurrenceLabel = RECURRENCE_LABEL[survey.recurrence];
   const [generating, setGenerating] = useState(false);
@@ -114,8 +115,16 @@ export function SurveyCard({
         <div className="flex items-center gap-3 shrink-0">
           <div className="text-right hidden sm:block">
             <p className="text-xs text-muted-foreground">Adesão</p>
-            <p className="text-sm font-semibold">{responseRate}%</p>
-            <Progress value={responseRate} className="h-1.5 w-24 mt-1" />
+            {responseRate === null ? (
+              <p className="text-sm font-semibold" title="Total de pessoas não informado">
+                —
+              </p>
+            ) : (
+              <>
+                <p className="text-sm font-semibold">{responseRate}%</p>
+                <Progress value={responseRate} className="h-1.5 w-24 mt-1" />
+              </>
+            )}
           </div>
 
           {survey.status === "active" && !isAdmin && (
