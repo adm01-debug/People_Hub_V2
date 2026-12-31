@@ -11,8 +11,9 @@ import { toLocalDateString } from "@/lib/dates";
 import { useObjectiveMutations } from "@/hooks/useObjectiveMutations";
 import type { ObjectiveScope } from "@/hooks/objectives.types";
 import { cn } from "@/lib/utils";
+import { getCurrentPeriod, getPeriodOptions } from "@/lib/okr";
 
-const periodOptions = ["Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "Q1 2025", "Q2 2025", "Q3 2025", "Q4 2025"];
+const periodOptions = getPeriodOptions();
 
 const scopeOptions = [
   { value: "individual", label: "Individual" },
@@ -34,7 +35,7 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [scope, setScope] = useState<ObjectiveScope>("individual");
-  const [period, setPeriod] = useState("Q1 2026");
+  const [period, setPeriod] = useState(getCurrentPeriod());
   const [team, setTeam] = useState("");
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
@@ -44,7 +45,7 @@ export function ObjectiveForm({ trigger, open: controlledOpen, onOpenChange }: O
   const dateRangeInvalid = !!(startDate && endDate && endDate < startDate);
 
   const reset = () => {
-    setTitle(""); setDescription(""); setScope("individual"); setPeriod("Q1 2026"); setTeam("");
+    setTitle(""); setDescription(""); setScope("individual"); setPeriod(getCurrentPeriod()); setTeam("");
     setStartDate(undefined); setEndDate(undefined);
     setStep(1);
   };

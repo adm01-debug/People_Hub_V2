@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeKRProgress, computeObjectiveProgress, KeyResult } from "./okr";
+import { computeKRProgress, computeObjectiveProgress, getCurrentPeriod, getPeriodOptions, KeyResult } from "./okr";
 
 describe("computeKRProgress", () => {
   it("should calculate correct progress for positive growth", () => {
@@ -61,3 +61,40 @@ describe("computeObjectiveProgress", () => {
   });
 });
 
+describe("getPeriodOptions", () => {
+  it("inclui 2027 quando a data e 31/12/2026", () => {
+    const options = getPeriodOptions(new Date(2026, 11, 31));
+    expect(options).toContain("Q1 2027");
+    expect(options).toContain("Q4 2027");
+    expect(options).toHaveLength(12);
+    expect(options[0]).toBe("Q1 2025");
+    expect(options[options.length - 1]).toBe("Q4 2027");
+  });
+
+  it("oferece o trimestre corrente em 01/01/2027", () => {
+    const options = getPeriodOptions(new Date(2027, 0, 1));
+    expect(options).toContain("Q1 2027");
+    expect(options[0]).toBe("Q1 2026");
+    expect(options[options.length - 1]).toBe("Q4 2028");
+  });
+
+  it("alcanca 2029 quando a data e 15/07/2028", () => {
+    const options = getPeriodOptions(new Date(2028, 6, 15));
+    expect(options).toContain("Q4 2029");
+    expect(options[0]).toBe("Q1 2027");
+  });
+});
+
+describe("getCurrentPeriod", () => {
+  it("devolve Q4 2026 em 31/12/2026", () => {
+    expect(getCurrentPeriod(new Date(2026, 11, 31))).toBe("Q4 2026");
+  });
+
+  it("devolve Q1 2027 em 01/01/2027", () => {
+    expect(getCurrentPeriod(new Date(2027, 0, 1))).toBe("Q1 2027");
+  });
+
+  it("devolve Q3 2028 em 15/07/2028", () => {
+    expect(getCurrentPeriod(new Date(2028, 6, 15))).toBe("Q3 2028");
+  });
+});
