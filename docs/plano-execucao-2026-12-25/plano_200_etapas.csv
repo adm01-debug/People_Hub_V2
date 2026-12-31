@@ -42,11 +42,11 @@ E040,"Corrigir a aba de limite de notificações: erro escondido, chamada duplic
 E041,Mostrar erro na comparação de limpeza quando a lista de execuções falha,Onda 2,HK-005,codigo-front,R1,P,,E039 E040 E042,,nao,concluido,copilot,108,nao,2026-01-05
 E042,"Calcular histórico e banco de horas sobre o período inteiro, não só as 200 últimas marcações",Onda 2,AP-020,codigo-front,R1,M,,E040 E041 E043,,nao,concluido,copilot,109,nao,2026-01-05
 E043,"Avisar quando uma lista foi cortada (violações CLT, alertas de compensação, execuções de limpeza)",Onda 2,AP-027 AP-034 AP-016,codigo-front,R1,P,,E041 E042 E044,,nao,concluido,copilot,110,nao,2026-01-05
-E044,Aplicar o período na consulta do relatório de desenvolvimento e avisar no limite de 1000 linhas,Onda 2,AP-035,codigo-front,R1,P,E036,E042 E043 E045,,nao,pendente,,,,
-E045,Não mostrar 100% de adesão quando o total de pessoas é zero,Onda 2,CN-014,codigo-front,R1,P,,E043 E044 E046,,nao,pendente,,,,
-E046,Mostrar datas reais e tirar o tooltip genérico no Plano de Carreira,Onda 2,PR-007 PR-008,codigo-front,R1,P,,E044 E045 E047,,nao,pendente,,,,
-E047,Fazer o clique numa reunião da Agenda de 1:1 abrir a reunião,Onda 2,PR-006,codigo-front,R1,P,,E045 E046 E049,,nao,pendente,,,,
-E048,Listar as reuniões de 1:1 que caem fora da grade de horário,Onda 2,CN-002,codigo-front,R1,P,E047,E046 E049 E050,,nao,pendente,,,,
+E044,Aplicar o período na consulta do relatório de desenvolvimento e avisar no limite de 1000 linhas,Onda 2,AP-035,codigo-front,R1,P,E036,E042 E043 E045,,nao,concluido,copilot,112,nao,2026-01-06
+E045,Não mostrar 100% de adesão quando o total de pessoas é zero,Onda 2,CN-014,codigo-front,R1,P,,E043 E044 E046,,nao,concluido,copilot,112,nao,2026-01-06
+E046,Mostrar datas reais e tirar o tooltip genérico no Plano de Carreira,Onda 2,PR-007 PR-008,codigo-front,R1,P,,E044 E045 E047,,nao,concluido,copilot,112,nao,2026-01-06
+E047,Fazer o clique numa reunião da Agenda de 1:1 abrir a reunião,Onda 2,PR-006,codigo-front,R1,P,,E045 E046 E049,,nao,concluido,copilot,113,nao,2026-01-06
+E048,Listar as reuniões de 1:1 que caem fora da grade de horário,Onda 2,CN-002,codigo-front,R1,P,E047,E046 E049 E050,,nao,concluido,copilot,114,nao,2026-01-06
 E049,"Corrigir três textos fixos: versão no 404, legenda de treinamento e limite de fixados",Onda 2,PR-017 PR-018 UI-014,codigo-front,R1,P,,E047 E048 E050,,nao,pendente,,,,
 E050,Corrigir os textos fixos das telas de Auditoria (agenda dos jobs e limite de notificações),Onda 2,AP-018 AP-009 AP-005,codigo-front,R1,P,,E048 E049 E052,,nao,pendente,,,,
 E051,Permitir escolher a janela das execuções de jobs,Onda 2,AP-004,codigo-front,R1,P,E050,E049 E052 E053,,nao,pendente,,,,
@@ -56,8 +56,8 @@ E054,Chamar o código do certificado pelo que ele é e parar de gravar link fals
 E055,Esconder a escala de avaliação configurável enquanto o formulário só trabalha de 1 a 5,Onda 2,CN-004,codigo-front,R1,P,,E053 E054 E056,D31,nao,pendente,,,,
 E056,Tirar os botões de preferência de notificação que não gravam nada,Onda 2,UI-011,codigo-front,R1,P,,E054 E055 E057,D08,nao,pendente,,,,
 E057,Fazer a aba Organização gravar os dados da empresa,Onda 2,UI-024,codigo-front,R3,M,,E055 E056 E058,,sim,pendente,,,,
-E058,"Usar a data local, não UTC, nos filtros e no arquivo exportado do ponto",Onda 2,LB-023 LB-025,codigo-front,R1,P,,E056 E057 E059,,nao,pendente,,,,
-E059,Usar a data local no nome dos arquivos exportados (seis usos),Onda 2,LB-026,codigo-front,R1,P,,E057 E058 E061,,nao,pendente,,,,
+E058,"Usar a data local, não UTC, nos filtros e no arquivo exportado do ponto",Onda 2,LB-023 LB-025,codigo-front,R1,P,,E056 E057 E059,,nao,concluido,copilot,115,nao,2026-01-06
+E059,Usar a data local no nome dos arquivos exportados (seis usos),Onda 2,LB-026,codigo-front,R1,P,,E057 E058 E061,,nao,concluido,copilot,115,nao,2026-01-06
 E060,Fazer o lint barrar data em UTC cortada à mão,Onda 2,LB-024,ci,R1,P,E058 E059,E057 E061 E062,,nao,pendente,,,,
 E061,Tirar o botão de simulação e consertar o botão Ver nas telas de diagnóstico,Onda 2,AP-011 AP-013,codigo-front,R1,P,,E059 E060 E062,,nao,pendente,,,,
 E062,"Abrir Ausências, execução de relatório e sinalizadores com menu e cabeçalho",Onda 2,PR-002 PR-016,codigo-front,R1,P,,E060 E061 E063,,nao,pendente,,,,
