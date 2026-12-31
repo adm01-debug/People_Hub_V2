@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "45e9ec92b15d27243afefd6f850989b520269e32",
+  "sha": "add45210ba8d6e898a82925f89ef30729a135f96",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 10:37 UTC",
+  "generated_at": "2026-12-31 10:51 UTC",
   "files_total": 1042,
   "code_files": 899,
   "code_lines": 118243
@@ -76836,10 +76836,19 @@
   }
  },
  "git": {
-  "sha": "45e9ec92b15d27243afefd6f850989b520269e32",
+  "sha": "add45210ba8d6e898a82925f89ef30729a135f96",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "add4521",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
    {
     "sha": "45e9ec9",
     "date": "2026-12-31",
@@ -77239,29 +77248,19 @@
     "files": [
      ".github/workflows/contexto.yml"
     ]
-   },
-   {
-    "sha": "1007f3b",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore: remover cache local da ferramenta do versionamento (#76)",
-    "files": [
-     ".gitignore",
-     ".impeccable/hook.cache.json"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    3
+   ],
    [
     "src/components/ponto/HoursBankCard.tsx",
     2
    ],
    [
     "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     2
    ],
    [

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "45e9ec92b15d27243afefd6f850989b520269e32",
+  "commit": "add45210ba8d6e898a82925f89ef30729a135f96",
   "branch": "main",
-  "data_commit": "2026-12-31T07:37:15-03:00",
+  "data_commit": "2026-12-31T07:46:33-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "add4521",
+    "data": "2026-12-31",
+    "assunto": "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)"
+   },
    {
     "sha": "45e9ec9",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "3314c61",
     "data": "2026-12-31",
     "assunto": "chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)"
-   },
-   {
-    "sha": "d9a1d00",
-    "data": "2026-12-30",
-    "assunto": "chore(ui): remove 14 componentes sem nenhum consumidor (#84)"
    }
   ],
   "arquivos_mudados_7d": 348,
@@ -242,6 +242,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "mudancas": 3
+   },
+   {
     "arquivo": "package-lock.json",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": ".github/workflows/regressions.yml",
     "mudancas": 2
-   },
-   {
-    "arquivo": ".github/workflows/types-sync.yml",
-    "mudancas": 2
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 59
+    "commits": 60
    },
    {
     "autor": "Copilot",
