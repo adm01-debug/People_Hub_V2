@@ -40,7 +40,7 @@ function isWeekend(d: Date): boolean {
  * - Dia útil: meta = `targetMinPerDay`. Delta = worked - target.
  * - Dia futuro: pulado (não pesa no saldo). Dia atual entra parcialmente com
  *   `now` como corte — evita "débito artificial" antes do fim do expediente.
- * - Feriados NÃO são considerados (fora do escopo — projeto não tem tabela).
+ * - Feriados entram por `nonWorkingDates` (chaves AAAA-MM-DD), tratados como dia não útil.
  */
 export function computeHoursBank(args: {
   entries: WorkedMinutesEntry[];
