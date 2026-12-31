@@ -5,6 +5,9 @@ const T = vi.hoisted(() => ({
   select: { data: [] as unknown[], error: null as null | { message: string } },
   insert: { error: null as null | { message: string } },
   toast: vi.fn(),
+  // O `T.select` é lido só no último `then`, então mudar o objeto no meio do
+  // teste não basta: o hook precisa disparar um novo SELECT.
+  fetches: 0,
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -15,8 +18,10 @@ vi.mock("@/integrations/supabase/client", () => {
   builder.order = chain;
   builder.limit = chain;
   builder.insert = () => Promise.resolve(T.insert);
-  builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
-    Promise.resolve(T.select).then(resolve, reject);
+  builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
+    T.fetches += 1;
+    return Promise.resolve(T.select).then(resolve, reject);
+  };
   return {
     supabase: { from: () => builder, removeChannel: vi.fn() },
   };
@@ -35,6 +40,7 @@ vi.mock("@/hooks/use-toast", () => ({ toast: T.toast }));
 import { usePonto } from "@/hooks/ponto/usePonto";
 
 beforeEach(() => {
+  T.fetches = 0;
   T.select = { data: [], error: null };
   T.insert = { error: null };
   T.toast.mockClear();
@@ -90,9 +96,12 @@ describe("usePonto — erro ao carregar o histórico", () => {
     await waitFor(() => expect(result.current.loadError).toBe("sem rede"));
 
     T.select = { data: [], error: null };
+    const antes = T.fetches;
     await act(async () => {
       await result.current.refresh();
     });
+
+    expect(T.fetches).toBeGreaterThan(antes);
     await waitFor(() => expect(result.current.loadError).toBeNull());
   });
 });
