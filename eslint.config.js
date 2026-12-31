@@ -15,8 +15,12 @@ export default tseslint.config(
     languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: globals.node },
   },
   {
+    // Funcoes de servidor (supabase/functions/**, Deno) tem bloco proprio abaixo: rodam em Deno, nao
+    // no navegador, e nao usam React. Sem esta exclusao elas eram analisadas com `globals.browser`
+    // e sem `Deno`, entao `Deno.env`/`Deno.serve` nem eram reconhecidos como globais.
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
+    ignores: ["supabase/functions/**"],
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
@@ -85,6 +89,30 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Funcoes de servidor (Supabase Edge Functions): rodam em Deno, fora do navegador.
+    // `globals` (15.15.0) nao traz o conjunto do Deno; entao declara-se aqui, na versao, o que as
+    // funcoes deste repositorio usam (Deno.env, Deno.serve, Deno.test). `es2022`/`es2023` cobrem
+    // `Response`, `ReadableStream` etc.; `node` cobre `process` do Node em codigo compartilhado.
+    // Regras recomendadas de TS sim, de React nao (react-hooks/react-refresh e as regras de
+    // recharts/data de navegador ficam so no bloco de `src`).
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    files: ["supabase/functions/**/*.{ts,tsx}"],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: "module",
+      globals: {
+        ...globals.es2023,
+        ...globals.node,
+        Deno: "readonly",
+      },
+    },
+    rules: {
+      // `no-undef` do ESLint nao entende tipos do TS (`Request`, `Deno`): o TS ja cobre nomes.
+      "no-undef": "off",
+    },
+  },
+
   {
     // recharts-fixes.tsx itself MUST import the originals from 'recharts' to wrap them.
     files: ["src/components/charts/recharts-fixes.tsx"],
