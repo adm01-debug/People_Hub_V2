@@ -3,7 +3,7 @@
   "command": "tsc -b --force",
   "tscVersion": "5.8.3",
   "tsconfigSha256": {
-    "tsconfig.json": "406e63e666958bb699aae6562e561a0cec963ee3dfe771c644ace7d97304974f",
+    "tsconfig.json": "52701c1efe1381059c4bae8cd369c29f2506b44c0237c6953a981be2fdc01da9",
     "tsconfig.app.json": "09310cdd9e5e5def39fcd285c9ef56096ed4e76797e8e9faee60d4f87ef3b72d",
     "tsconfig.node.json": "a96b9ba5e40d95b92adf56431fdf9cbe25b5c2557621f0666615bff6889dfc50"
   },
