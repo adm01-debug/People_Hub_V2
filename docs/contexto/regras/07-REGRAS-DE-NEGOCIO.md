@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `add45210ba` · branch `main` · 2026-12-31 10:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf49f7b9d7` · branch `main` · 2026-12-31 11:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1979,7 +1979,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (911 testes em 142 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (915 testes em 143 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2074,6 +2074,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/dates-roundtrip-day22.test.ts` | 4 | roundtrip dia 22 — TZ=${tz} · ${input} → ${expected} · formatLocalDateBR começa SEMPRE com  · CONTRA-EXEMPLO:  |
 | `src/pages/__tests__/AdminIntegracoes.test.tsx` | 4 | AdminIntegracoes · renderiza abas Tokens, Webhooks e Relatórios · alterna para aba Webhooks e mostra botão de novo webhook · alterna para aba Relatórios e mostra botão de novo relatório |
 | `src/test/regressions/chart-ui-kit-wiring.test.tsx` | 4 | kit de gráficos religado · ChartContainer injeta as CSS vars de cor do config · FeedbackTrendChart usa o kit e mantém os rótulos das séries · OKRProgressChart usa o kit e mantém os rótulos das séries |
+| `src/test/regressions/cleanup-comparison-runs-error.test.tsx` | 4 | E041 — falha na lista de execuções de limpeza não passa em silêncio · o hook expõe o erro quando só get_cleanup_job_runs falha · o erro da comparação tem precedência sobre o da lista · sem erro nas duas RPCs o hook não acusa nada |
 | `src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — limpar tudo via  · dois cliques em  · o estado interno do singleton é zerado e persiste como vazio em localStorage · clicar em  |
 | `src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — sincronização imediata da ordem na mesma aba · clicar em  · dois cliques de  · reorder programático via API do hook propaga para Dashboard e Cmd+K simultaneamente |
 | `src/test/regressions/dashboard-radar-axes.test.tsx` | 4 | Dashboard radar axes regression · renders without axis-identity invariant when competencies have data · renders without axis-identity invariant when competencies are empty (Dashboard guards radar with empty state) · renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay) |

@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (96)",
+   "co-localizado (*.test) (97)",
    "co-localizado (__tests__) (46)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)",
    "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)",
    "fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)",
    "fix(erros): expor falha de carga na busca global, no ranking e no PDI (#105)",
-   "fix(alertas): expor falha dos tipos e nao gravar payload cru no resumo (#104)",
-   "chore(docs): resgatar os 24 documentos de contexto gerados (#103)"
+   "fix(alertas): expor falha dos tipos e nao gravar payload cru no resumo (#104)"
   ]
  },
  "pr_template": null,

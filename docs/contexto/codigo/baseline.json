@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "add45210ba8d6e898a82925f89ef30729a135f96",
+  "commit": "cf49f7b9d70f09043b88c2546f072a33e9ef3184",
   "branch": "main",
-  "data_commit": "2026-12-31T07:46:33-03:00",
+  "data_commit": "2026-12-31T08:00:19-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "cf49f7b",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)"
+   },
    {
     "sha": "add4521",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "3978005",
     "data": "2026-12-31",
     "assunto": "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)"
-   },
-   {
-    "sha": "3314c61",
-    "data": "2026-12-31",
-    "assunto": "chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)"
    }
   ],
-  "arquivos_mudados_7d": 348,
+  "arquivos_mudados_7d": 350,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 40
+    "mudancas": 41
    },
    {
     "pasta": "src/components/clima",
@@ -218,6 +218,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/ponto/HoursBankCard.tsx",
     "mudancas": 4
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "docs/agentes/regras-dominio.md",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 3
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 60
+    "commits": 61
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1023,
-  "arquivos_codigo": 717,
-  "linhas_codigo": 105041,
+  "arquivos_total": 1024,
+  "arquivos_codigo": 718,
+  "linhas_codigo": 105144,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 163,
+  "testes": 164,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -380,7 +380,7 @@
   },
   "src/hooks": {
    "arquivos": 108,
-   "linhas": 16098
+   "linhas": 16103
   },
   "src/integrations": {
    "arquivos": 3,
@@ -403,8 +403,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 96,
-   "linhas": 11552
+   "arquivos": 97,
+   "linhas": 11650
   },
   "supabase/functions": {
    "arquivos": 18,
