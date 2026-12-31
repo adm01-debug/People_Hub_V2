@@ -416,6 +416,21 @@ Não há tabelas nem views fantasma. Os únicos objetos declaradamente removidos
 
 ## Achados e riscos ordenados por gravidade
 
+> **Atualizacao 2027-01-07 (PR #89).** Os achados 1, 3, 4, 5, 6 e 7 tem estado
+> resolvido abaixo de cada titulo. Duas conclusoes mudaram o diagnostico:
+>
+> - **Existem DOIS lotes de `REVOKE` em massa**, nao um: 14/05/2026
+>   (`20260514211540`) e 23/07/2026 (`20260723153721`). O achado 1 cobria so o
+>   segundo; o primeiro e a causa do achado 3.
+> - **ACL padrao de funcao no PostgreSQL e `{=X/postgres, postgres=X/postgres}`**,
+>   onde `=X/postgres` e `EXECUTE` para `PUBLIC`. Consequencia pratica: um
+>   `REVOKE ... FROM authenticated` **sozinho nao remove nada** se o grant de
+>   `PUBLIC` continuar de pe. Provado em Postgres 17: depois de
+>   `GRANT ... TO authenticated` e `REVOKE ... FROM authenticated`, a ACL volta a
+>   `{=X/postgres, postgres=X/postgres}` e `has_function_privilege` continua
+>   `true`. Isso explica por que parte das funcoes continua funcionando apesar
+>   dos revokes e por que so as que perderam `PUBLIC` quebraram de fato.
+
 ### 1. CRÍTICO — `EXECUTE` revogado de `authenticated` em funções usadas dentro de policies RLS
 
 `20260723153721_0470eb19-a51b-4fdb-a5a8-f4b319d0a58c.sql:3-7` declara:
@@ -433,6 +448,25 @@ REVOKE EXECUTE ON FUNCTION public.log_security_event(text, text, uuid, uuid, jso
 O comentário no topo do arquivo afirma que essas funções "são usadas apenas por RLS policies/triggers … não devem ser chamáveis diretamente". Em PostgreSQL, a expressão de uma policy é avaliada no contexto de privilégios do papel que executa a query — o efeito real desse `REVOKE` sobre policies precisa ser confirmado no banco. **Se o privilégio for exigido, praticamente toda leitura/escrita de `authenticated` no schema falha.** Como este é o risco de maior alcance do documento e não pode ser resolvido por leitura de SQL, fica marcado `NAO_VERIFICADO` — mas é o primeiro item a testar.
 
 Efeito colateral já certo pela declaração: qualquer chamada direta do frontend a `rpc('has_role')`, `rpc('is_manager_of')`, `rpc('is_profile_related')`, `rpc('get_my_manager_id')` ou `rpc('log_security_event')` retorna erro de permissão.
+
+**RESOLVIDO em `20270107120400` (PR #89).** O `NAO_VERIFICADO` acima foi
+respondido por prova em Postgres 17: **a policy exige o privilegio do papel que
+executa a query**, e a leitura falha com `permission denied for function
+has_role`. Ciclo medido com `SELECT count(*) FROM evaluation_cycles` como
+`authenticated`:
+
+| Fase | Acao | `proacl` de `has_role` | Resultado |
+|---|---|---|---|
+| 1 | Aplicar `20270107120400` | `{=X/postgres, postgres=X/postgres, authenticated=X/postgres}` | `1` |
+| 2 | Simular `20260723153721` (`REVOKE ... FROM authenticated, PUBLIC`) | `{postgres=X/postgres}` | `ERROR: permission denied for function has_role` |
+| 3 | Reaplicar `20270107120400` | `{postgres=X/postgres, authenticated=X/postgres}` | `1` |
+
+Alcance: `has_role` aparece em **179 linhas de policy** e `is_manager_of` em
+**17**. Nenhuma chamada `rpc()` real a essas funcoes existe no `src/` — o impacto
+e 100% via RLS. Outro agente ja havia detectado o problema em
+`20270105090000_lgpd_own_audit_rpc.sql:2` e criado `log_own_security_event()` como
+substituta de `log_security_event` — ou seja, **resolveu 1 das 5 funcoes**. A
+`20270107120400` reconcede as 5.
 
 ### 2. CRÍTICO — Crons apontando para outro projeto Supabase e com credencial rejeitada
 
@@ -468,6 +502,53 @@ PR, regra 8**.
 
 Nenhuma migration posterior reconcede. **Toda tela do frontend que chamar essas RPCs com o token do usuário recebe erro de permissão.** Esta é a lista prioritária para o cruzamento com as chamadas do frontend.
 
+**RESOLVIDO em `20270107120000` e `20270107120500` (PR #89).** O cruzamento foi
+feito: das funcoes revogadas, **8 tem chamador real no frontend** e as outras nao
+tem (logo nao ha bug nas demais).
+
+Reconcedidas em `20270107120000` (#89) — as 4 de clima, todas com autorizacao
+interna propria:
+
+| Funcao | Chamador |
+|---|---|
+| `get_climate_metrics(uuid)` | `useClimateMetrics` |
+| `get_survey_text_responses(uuid,text,int,int)` | `useSurveyTextResponses` |
+| `get_survey_keyword_cloud(uuid,int)` | `useSurveyKeywordCloud` |
+| `get_climate_enps_history()` | `useClimateEnpsHistory` |
+
+Reconcedidas em `20270107120500` (#89) — as 4 RPCs de diagnostico revogadas no
+lote de 14/05, todas `SECURITY DEFINER` com `has_role(admin)` interno:
+
+| Funcao | Chamador | Autorizacao interna |
+|---|---|---|
+| `get_cron_job_history(bigint,int)` | `useCronJobHistory.ts:32` | `has_role(auth.uid(),'admin')` |
+| `get_cleanup_recent_runs(int)` | `useCleanupRecentRuns.ts:28` | `RAISE EXCEPTION 'admin only'` |
+| `get_cleanup_run_log(int)` | `useCleanupRunLog.ts:30`, `useCleanupDiagnostics.ts:81` | `WHERE has_role(auth.uid(),'admin')` |
+| `update_security_alert_settings(text,int,int,int)` | `useSecurityAlertSettings.ts:68` | `RAISE EXCEPTION 'not authorized'` |
+
+Provado em Postgres 17: `has_function_privilege` das 4 vai de `false` para `true`
+depois de aplicar; reaplicar e idempotente; chamada de admin devolve valor.
+
+**Verificadas e SEM correcao necessaria** — as 6 RPCs cujo `GRANT` e de abril/2026
+(`get_security_audit_log`, `get_rate_limit_hits` — 3 assinaturas —,
+`get_rate_limit_hits_summary`, `get_cron_run_details`, `get_cron_jobs_status`,
+`get_rate_limit_hit_types`). O `REVOKE ... FROM authenticated` de 14/05 **nao** as
+quebrou porque a ACL ainda carrega `=X/postgres` (`PUBLIC`). Provado em Postgres 17:
+`apos_revoke_so_authenticated=true`.
+
+**Sem chamador no frontend, logo sem bug** (nao reconcedidas de proposito):
+`get_cron_failures_recent`, `cleanup_notification_rate_limits`,
+`run_cleanup_rate_limits_logged`, `explain_cleanup_rate_limits`,
+`get_cleanup_job_runs`, `compare_cleanup_duration_around_index`,
+`get_cleanup_explain_log`, `recalc_training_rating`, `seed_first_user_data`,
+`handle_new_user`, `audit_user_roles`, `_cleanup_index_created_at`,
+`audit_feedback_delete`, `_cleanup_job_id`, `notify_sensitive_action_burst`,
+`get_recent_sensitive_action_bursts`, `get_user_email`,
+`audit_profile_update_by_other`. As de trigger (`check_absence_overlap`,
+`sync_asset_status`, `check_cleanup_staleness`) rodam com os privilegios do dono
+por serem `SECURITY DEFINER`. `enqueue_webhook` e revogada de proposito; a fila e
+drenada por worker (PR #81).
+
 ### 4. ALTO — `ALTER DEFAULT PRIVILEGES` cria uma armadilha silenciosa para funções novas
 
 `20260514211503_bcb215de-5898-437e-ae24-459732c8d8d7.sql:2`:
@@ -478,11 +559,31 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE EXECUTE ON FUNCTIONS FROM publi
 
 A partir dessa migration, qualquer função criada **sem `GRANT EXECUTE … TO authenticated` explícito** fica inacessível ao frontend. `notify_user` — redefinida 6 vezes, a última em `20260421173634_6d6c2d63-….sql:1`, portanto **antes** desse default — nunca recebe `GRANT` nem `REVOKE` explícito para `authenticated` em nenhuma migration. Seu estado efetivo depende do privilégio herdado no momento da criação: `NAO_VERIFICADO`.
 
+**RESOLVIDO em `20270107120100` (PR #89).** `notify_user` recebeu `GRANT EXECUTE
+... TO authenticated`. A lista canonica do que o frontend precisa esta em
+`20260514211556_0f53f326-….sql:5+`: `get_my_email`, `has_role`,
+`log_security_event`, `is_profile_related`, `get_my_manager_id`, `is_manager_of`,
+`notify_user`, `replace_user_pinned`.
+
 ### 5. ALTO — Trigger `SECURITY DEFINER` que escreve em `auth.users` com dados fictícios
 
 `seed_first_user_data()` (última versão em `20260418164747_570f4ded-a057-40a4-800a-371ef9156620.sql:1`, 3 redefinições) é `SECURITY DEFINER` e faz `INSERT INTO auth.users` (linha 26) criando dois usuários demo — `ana.demo@empresa.com` e `carlos.demo@empresa.com`, com `encrypted_password = ''` — mais feedbacks, objetivos, key results, pesquisa de clima "Pulse Q1 2026" e respostas simuladas (linhas 41-95). O gatilho é `count(*) = 1` em `public.profiles`.
 
 Escrever diretamente em `auth.users` contorna o GoTrue; contas com senha vazia em `auth.users` são um vetor a auditar. E qualquer métrica de clima/feedback/OKR num ambiente que passou por esse seed contém **dados fictícios indistinguíveis dos reais** exceto pelo sufixo `(demo)` no nome.
+
+**RESOLVIDO em `20270107120300` (PR #89).** Trigger e funcao removidos
+(`DROP TRIGGER` / `DROP FUNCTION`). Provado em Postgres 17 em duas etapas:
+
+1. **Bug confirmado** — com o trigger ativo, o 1o signup produz
+   `INSERT 0 1` no log do trigger, `auth.users` passa a ter **3 linhas**
+   (`ana.demo@empresa.com` e `carlos.demo@empresa.com` com
+   `encrypted_password = ''`), `climate_surveys=1`, `survey_responses=35`,
+   `feedbacks=4`, `objectives=2`.
+2. **Correcao confirmada** — depois da migration, `triggers=NENHUM` e
+   `funcao=NULL`.
+
+Observacao: o `REVOKE` de funcao de trigger nao impede o trigger de rodar; o
+gatilho real era a existencia do trigger, nao a permissao.
 
 ### 6. ALTO — Concessão de papel `admin` a UUID hardcoded
 
@@ -494,11 +595,22 @@ INSERT INTO public.user_roles (user_id, role) VALUES ('b26445db-68ec-42ff-a6d0-8
 
 Um UUID de usuário específico recebe `admin` de forma permanente e versionada, sem comentário justificando. Aplicar as migrations em qualquer ambiente concede admin a esse ID.
 
+**ANULADO na pratica — sem efeito liquido.** A migration que insere
+(`20260419142059:1`) roda **6 minutos depois** de uma que remove
+(`20260419141853:1`, `DELETE`). No banco real o UUID nao tem o papel: o efeito
+liquido das duas migrations e zero. Nao ha correcao a aplicar; o achado fica
+registrado para que ninguem reative a insercao.
+
 ### 7. MÉDIO — Policies `USING (true)` sem cláusula `TO` (valem para `PUBLIC`, incluindo `anon`)
 
 `20260517125848_cbefea4d-….sql:42` (`career_paths`), `:43` (`career_steps`), `20260520120749_fb4bb64f-….sql:79` (`time_configurations`). A única barreira contra leitura anônima é a ausência de `GRANT SELECT … TO anon` nessas tabelas — defesa frágil e implícita.
 
 `20260717115336_e779bc2e-….sql:27` (`vacancies`) também omite `TO`, e aí existe `GRANT SELECT … TO anon` (linha 24) — leitura anônima de vagas publicadas é efetiva por design. Note que a policy avalia `has_role(auth.uid(),'admin')` num ramo `OR`, e `has_role` teve `EXECUTE` revogado de `PUBLIC` (achado 1).
+
+**RESOLVIDO em `20270107120200` (PR #89)** para as 3 tabelas internas:
+`ALTER POLICY ... TO authenticated` em `career_paths`, `career_steps` e
+`time_configurations`. `vacancies` **nao** foi alterada porque a leitura anonima
+de vagas publicadas e intencional.
 
 ### 8. MÉDIO — Dois crons redundantes sobre a mesma função de limpeza
 
