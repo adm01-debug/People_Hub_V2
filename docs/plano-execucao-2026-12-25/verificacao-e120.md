@@ -54,7 +54,7 @@ Distribuição do baseline: `react-refresh/only-export-components` 11, `react-ho
       `ignores` do bloco de navegador e `files` do bloco Deno) — critério ≥ 2
 - [x] `node scripts/ci/lint-ratchet.mjs` → exit 0 (`baseline=30, atual=30, novas=0`)
 - [x] Baseline regenerado; `eslintConfigSha256` novo; issues 30 → 30 registrado acima e na PR
-- [ ] CI da PR verde e PR mergeada na main (nº registrado)
+- [x] CI da PR verde e PR mergeada na main: PR [#164](https://github.com/adm01-debug/People_Hub_V2/pull/164) — checks `build`, `Sem divida nova de lint ou de tipo`, `a11y`, `Route + smoke regressions (Node 22)` e `(Node 24)`, `Devin Review` todos `SUCCESS` no head `9780960d41b6c76eb9bca9e823c016728ea83fee`
 - [x] Inventário atualizado: BE-036 → resolvido (E120)
 
 ## Observações
