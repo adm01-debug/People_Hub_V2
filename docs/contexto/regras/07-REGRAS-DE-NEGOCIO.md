@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7d1f159e30` · branch `main` · 2026-12-31 07:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `88f6028026` · branch `main` · 2026-12-31 07:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1956,7 +1956,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (857 testes em 131 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (859 testes em 131 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2003,6 +2003,7 @@ _nenhum item encontrado_
 | `src/components/pinned/__tests__/PinEmployeeButton.test.tsx` | 7 | PinEmployeeButton · renders with aria-label including employee name · does not render when employeeName is empty · does not render when employeeName is null … |
 | `src/hooks/__tests__/useNotifications.cooldown.test.ts` | 7 | createNotification cooldown · 1ª chamada dispara RPC · 2ª chamada idêntica dentro de 5s é bloqueada · 3ª chamada após 5s passa novamente … |
 | `src/lib/ponto/__tests__/hoursBank.test.ts` | 7 | computeHoursBank · sem marcações, saldo é integralmente negativo pelos dias úteis · meta cumprida exatamente em todos os dias úteis zera saldo · horas extras em fim de semana contam como positivas … |
+| `src/test/regressions/architecture-guards.test.ts` | 7 | E029 — rota /demo/feedback-announce só em DEV · registra a rota sob um guard de import.meta.env.DEV · Guardas de arquitetura · não usa utilitários de cor hard-coded fora dos primitivos shadcn … |
 | `src/test/regressions/clima-comments-no-pii.test.tsx` | 7 | E2E: CommentsTab (admin) não exibe PII do respondente · renderiza apenas texto livre — sem user_id, email ou nome em nenhum card · sanity-check: o detector de PII reconhece os padrões testados · contato foo@bar.com aqui … |
 | `src/test/regressions/dates-timezone-shift.test.ts` | 7 | com TZ=${tz} · parseLocalDate( · toLocalDateString preserva o dia ao serializar de volta · round-trip start_date → Date → string mantém  … |
 | `src/test/regressions/header-tooltips.test.tsx` | 7 | AppHeader tooltips — tema e notificações · tooltip do tema aparece no hover com título  · tooltip do tema aparece ao receber foco via teclado · aria-label do botão de tema inclui  … |
@@ -2028,7 +2029,6 @@ _nenhum item encontrado_
 | `src/lib/__tests__/dates-db-bridge.test.ts` | 5 | dateFromDb/dateToDb — TZ=${tz} · dateFromDb( · round-trip preserva a string YYYY-MM-DD · dateToDb usa componentes locais — Date(2026, 3, 22) →  … |
 | `src/lib/evaluation/stateMachine.test.ts` | 5 | Evaluation State Machine · should transition from draft to sent on SEND event · should not allow SUBMIT_SELF from draft status · should allow FINALIZE only from manager_evaluation_done … |
 | `src/test/regressions/analyze-hot-tables-card.test.tsx` | 5 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · shows stale warning when last run is older than 8 days · shows  … |
-| `src/test/regressions/architecture-guards.test.ts` | 5 | Guardas de arquitetura · não usa utilitários de cor hard-coded fora dos primitivos shadcn · não importa @radix-ui/react-select (banido em favor de NativeSelect) · não faz INSERT direto na tabela notifications … |
 | `src/test/regressions/clima-pulse-tab.test.tsx` | 5 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx` | 5 | Dashboard PinnedShortcuts — navegação por teclado · Tab percorre link, alça de reordenar e demais controles do card · Enter no botão Desafixar remove o item do estado · Espaço no botão Desafixar remove o item do estado … |
 | `src/test/regressions/dashboard-pinned-order-sync.test.tsx` | 5 | Dashboard PinnedShortcuts — ordem espelha o singleton (Cmd+K) · renderiza na ordem do hook após pins sequenciais (mais recente primeiro) · reordenar via API do hook reflete imediatamente no widget · unpin no widget remove o card e preserva ordem dos restantes … |

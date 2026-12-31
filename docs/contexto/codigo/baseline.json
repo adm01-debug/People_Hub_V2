@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7d1f159e3043333027608c3453d700e0c339b831",
+  "commit": "88f60280269e94c3da2c2bd85104995ead4a258a",
   "branch": "main",
-  "data_commit": "2026-12-31T04:17:37-03:00",
+  "data_commit": "2026-12-31T04:39:56-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "88f6028",
+    "data": "2026-12-31",
+    "assunto": "fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)"
+   },
    {
     "sha": "7d1f159",
     "data": "2026-12-31",
@@ -126,25 +131,20 @@
     "sha": "e3f5967",
     "data": "2026-12-30",
     "assunto": "fix(contexto): autentica o fetch da branch `contexto` — repo privado deixava o workflow quebrado (#38)"
-   },
-   {
-    "sha": "06007b4",
-    "data": "2026-12-30",
-    "assunto": "chore(deps): consolida bumps pendentes do Dependabot (#61)"
    }
   ],
-  "arquivos_mudados_7d": 271,
+  "arquivos_mudados_7d": 272,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
     "mudancas": 32
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/etapas",
-    "mudancas": 28
+    "pasta": "src/test/regressions",
+    "mudancas": 29
    },
    {
-    "pasta": "src/test/regressions",
+    "pasta": "docs/plano-execucao-2026-12-25/etapas",
     "mudancas": 28
    },
    {
@@ -192,7 +192,7 @@
     "mudancas": 3
    },
    {
-    "pasta": "src/components/objectives",
+    "pasta": "src/App.tsx",
     "mudancas": 3
    }
   ],
@@ -250,6 +250,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 3
+   },
+   {
     "arquivo": "src/components/clima/ClimaMetricCard.tsx",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "scripts/ai-context/gerar.unit.mjs",
     "mudancas": 2
-   },
-   {
-    "arquivo": "scripts/ci/agents-md-integrity.unit.mjs",
-    "mudancas": 2
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 40
+    "commits": 41
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 995,
   "arquivos_codigo": 702,
-  "linhas_codigo": 103010,
+  "linhas_codigo": 103038,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -372,7 +372,7 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 142
+   "linhas": 144
   },
   "src/components": {
    "arquivos": 286,
@@ -404,7 +404,7 @@
   },
   "src/test": {
    "arquivos": 87,
-   "linhas": 10664
+   "linhas": 10690
   },
   "supabase/functions": {
    "arquivos": 17,

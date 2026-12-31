@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7d1f159e3043333027608c3453d700e0c339b831` (2026-12-31T04:17:37-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `88f60280269e94c3da2c2bd85104995ead4a258a` (2026-12-31T04:39:56-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 995 |
 | arquivos_codigo | 702 |
-| linhas_codigo | 103010 |
+| linhas_codigo | 103038 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -198,7 +198,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 5987 nós · 15863 arestas · 461 comunidades · grafo do commit `7d1f159e`
+- 5987 nós · 15863 arestas · 461 comunidades · grafo do commit `88f60280`
 - comunidades maiores: react (180), lucide-react (167), snapshot.py (106), cn (84), empty-state.tsx (82), gerar.mjs (81), generate.py (75), useAuth (73), react-router-dom (72), routes-smoke.test.tsx (69), usePinnedSearches.ts (68), dependencies (66)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), asArray() (src/lib/rpc.ts), formatLocalDateBR() (src/lib/dates.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -217,8 +217,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (3)
 - package.json (3)
 - scripts/ci/types-drift.unit.mjs (3)
+- src/App.tsx (3)
 - src/components/clima/ClimaMetricCard.tsx (3)
-- src/components/clima/PillarsTab.tsx (3)
 
 ## Workflows
 - `a11y.yml` — Accessibility Tests (pull_request, push)
@@ -258,6 +258,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `88f6028` fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)
 - 2026-12-31 `7d1f159` fix(header): indicador de status realtime so vira link para admin (E030) (#93)
 - 2026-12-31 `8ce99a6` fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)
 - 2026-12-31 `b06f778` fix(metas): trimestres gerados a partir da data atual (E006) (#91)
@@ -272,7 +273,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `f8813b7` fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)
 - 2026-12-30 `18bc681` feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)
 - 2026-12-30 `730d68e` fix(infra): cron das notificacoes apontava para o projeto Supabase errado (#70)
-- 2026-12-30 `9f9a444` feat(ui): eliminar tamanhos de fonte abaixo de 12px (#73)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
