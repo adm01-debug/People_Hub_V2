@@ -297,8 +297,6 @@ export function useTrainingMutations() {
       };
       if (isComplete) {
         update.completed_at = new Date().toISOString();
-        const title = (enrRow as { trainings?: { title?: string } }).trainings?.title ?? "curso";
-        update.certificate_url = `cert://${enrollmentId}/${encodeURIComponent(title)}`;
       }
       const { error } = await supabase
         .from("training_enrollments")
