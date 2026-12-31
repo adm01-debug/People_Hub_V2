@@ -65,12 +65,28 @@ function formatTime(t: string | null): string | null {
  * (user_id = uid) e, na ausência, cai para a configuração global (user_id NULL).
  * Persiste alterações com upsert idempotente e invalida o cache compartilhado.
  */
+/**
+ * Regra mais restritiva aplicada quando a configuração existe mas não pôde ser
+ * lida (HK-024): nunca presumir permissões. Espelha `DEFAULT_SHIFT_CONFIG`
+ * apenas em duração/intervalo, que não concedem nada.
+ */
+export const RESTRICTIVE_SHIFT_CONFIG: ShiftConfig = {
+  ...DEFAULT_SHIFT_CONFIG,
+  allowOvertime: false,
+  requirePhoto: true,
+  maxPositiveHours: 0,
+  maxNegativeHours: 0,
+};
+
 export function useShiftConfig(userId: string | null | undefined) {
-  const { row, loading, invalidate } = useTimeConfiguration(userId);
+  const { row, loading, error, refetch, invalidate } = useTimeConfiguration(userId);
   const [saving, setSaving] = useState(false);
 
   const config = useMemo<ShiftConfig | null>(() => {
     if (loading) return null;
+    // Erro de leitura não é ausência de configuração: aplica a regra mais
+    // restritiva para não liberar benefício que não se sabe se existe.
+    if (error) return RESTRICTIVE_SHIFT_CONFIG;
     if (!row) return DEFAULT_SHIFT_CONFIG;
     return {
       id: row.id,
@@ -85,7 +101,7 @@ export function useShiftConfig(userId: string | null | undefined) {
       maxPositiveHours: row.max_positive_balance_hours ?? 40,
       maxNegativeHours: row.max_negative_balance_hours ?? 20,
     };
-  }, [row, loading]);
+  }, [row, loading, error]);
 
   const save = useCallback(
     async (patch: Partial<ShiftConfig>): Promise<{ ok: boolean; error?: string }> => {
@@ -116,5 +132,5 @@ export function useShiftConfig(userId: string | null | undefined) {
     [config, invalidate],
   );
 
-  return { config, loading, saving, save, reload: invalidate };
+  return { config, loading, error, saving, save, reload: invalidate, refetch };
 }
