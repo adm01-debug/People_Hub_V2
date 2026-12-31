@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "4ab309f4ec00942569a63f90d297bcb331ac8497",
+  "sha": "fc28793a81547bfb42ee6e0917f7851f26c4ca27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 22:26 UTC",
-  "files_total": 1065,
+  "generated_at": "2026-12-31 22:44 UTC",
+  "files_total": 1066,
   "code_files": 927,
   "code_lines": 121764
  },
@@ -77879,10 +77879,21 @@
   }
  },
  "git": {
-  "sha": "4ab309f4ec00942569a63f90d297bcb331ac8497",
+  "sha": "fc28793a81547bfb42ee6e0917f7851f26c4ca27",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "fc28793",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): registra verificacao da Onda 4 (E115)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-onda-4.md"
+    ]
+   },
    {
     "sha": "4ab309f",
     "date": "2026-12-31",
@@ -78197,22 +78208,20 @@
      "src/test/regressions/hardening-lote3-contracts.test.ts",
      "supabase/functions/public-api/index.ts"
     ]
-   },
-   {
-    "sha": "0c4bb72",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(configuracoes): desabilita preferencias de notificacao sem gravacao (E056) (#129)",
-    "files": [
-     "src/components/configuracoes/NotificationsTab.tsx",
-     "src/test/regressions/notifications-tab-disabled.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/agentes/mapa-repo.md",
     4
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    3
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    3
    ],
    [
     "src/test/regressions/hardening-lote3-contracts.test.ts",
@@ -78227,16 +78236,12 @@
     2
    ],
    [
-    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    2
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    2
-   ],
-   [
     "src/lib/ponto/hoursBank.ts",
     2
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-onda-4.md",
+    1
    ],
    [
     "src/components/layout/AppSidebar.test.tsx",
@@ -78284,10 +78289,6 @@
    ],
    [
     "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
-    1
-   ],
-   [
-    "src/lib/ponto/monthlyConsolidation.ts",
     1
    ]
   ]

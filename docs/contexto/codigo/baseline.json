@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4ab309f4ec00942569a63f90d297bcb331ac8497",
+  "commit": "fc28793a81547bfb42ee6e0917f7851f26c4ca27",
   "branch": "main",
-  "data_commit": "2026-12-31T19:22:37-03:00",
+  "data_commit": "2026-12-31T19:39:26-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "fc28793",
+    "data": "2026-12-31",
+    "assunto": "docs(plano): registra verificacao da Onda 4 (E115)"
+   },
    {
     "sha": "4ab309f",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "0f0a256",
     "data": "2026-12-31",
     "assunto": "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)"
-   },
-   {
-    "sha": "28cc464",
-    "data": "2026-12-31",
-    "assunto": "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)"
    }
   ],
-  "arquivos_mudados_7d": 438,
+  "arquivos_mudados_7d": 439,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "pasta": "src/hooks/ponto",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -242,6 +242,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/ponto/AiInsightsCard.tsx",
     "mudancas": 4
    },
@@ -278,10 +282,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 3
-   },
-   {
     "arquivo": "scripts/ci/eslint-baseline.json",
     "mudancas": 3
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 111
+    "commits": 112
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1046,
+  "arquivos_total": 1047,
   "arquivos_codigo": 745,
   "linhas_codigo": 108562,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 190,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 80
+  "docs_md": 81
  },
  "por_pasta": {
   "eslint.config.js": {
