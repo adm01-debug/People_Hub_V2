@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { todaysWorkedMinutes } from "@/lib/ponto/workedMinutes";
+import { hashMirrorCanonical } from "@/lib/ponto/mirrorCanonical";
 import { ABSENCE_TYPE_LABEL, enumerateDates, type AbsenceType } from "@/hooks/ponto/useAbsences";
 
 /**
@@ -33,12 +34,6 @@ function fmtHM(min: number): string {
   const sign = min < 0 ? "-" : "";
   const abs = Math.abs(min);
   return `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
-}
-
-async function sha256Hex(text: string): Promise<string> {
-  const enc = new TextEncoder().encode(text);
-  const buf = await crypto.subtle.digest("SHA-256", enc);
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function SignedMirrorCard() {
@@ -144,12 +139,7 @@ export function SignedMirrorCard() {
       // período e marcações). Totais são derivados e variam com a hora de
       // referência do dia corrente, então ficam fora da assinatura para que
       // o verificador consiga reproduzir o hash de forma determinística.
-      const canonical = JSON.stringify({
-        userId: user.id,
-        period: `${year}-${pad(month + 1)}`,
-        entries: entries.map((e) => ({ t: e.type, at: e.entry_at })),
-      });
-      const hash = await sha256Hex(canonical);
+      const hash = await hashMirrorCanonical({ userId: user.id, year, month, entries });
       const generatedAt = new Date();
 
       // PDF
