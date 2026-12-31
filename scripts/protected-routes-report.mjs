@@ -30,14 +30,21 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 // ─── 1. Extrair rotas protegidas de App.tsx ────────────────────────────────
 const appSrc = fs.readFileSync(APP_TSX, "utf8");
 
-// Casa <Route path="..." element={<Protected><Componente ... /></Protected>} />
+// Casa <Route path="..." element={<Protected ...><Componente ... /></Protected>} />
+// e captura o atributo opcional role="..." quando existir.
 const routeRegex =
-  /<Route\s+path="([^"]+)"\s+element=\{<Protected>\s*<([A-Z][A-Za-z0-9_]*)\b[^>]*\/>\s*<\/Protected>\}\s*\/>/g;
+  /<Route\s+path="([^"]+)"\s+element=\{<Protected([^>]*)>\s*<([A-Z][A-Za-z0-9_]*)\b[^>]*\/>\s*<\/Protected>\}\s*\/>/g;
+const roleAttrRegex = /\brole="([^"]+)"/;
 
 const protectedRoutes = [];
 let match;
 while ((match = routeRegex.exec(appSrc)) !== null) {
-  protectedRoutes.push({ path: match[1], component: match[2] });
+  const roleMatch = roleAttrRegex.exec(match[2]);
+  protectedRoutes.push({
+    path: match[1],
+    component: match[3],
+    role: roleMatch ? roleMatch[1] : null,
+  });
 }
 
 // ─── 2. Ler resultado do Vitest (JSON reporter) ────────────────────────────
@@ -80,7 +87,7 @@ if (fs.existsSync(VITEST_JSON)) {
 }
 
 // ─── 3. Cruzar rotas × resultados ──────────────────────────────────────────
-const rows = protectedRoutes.map(({ path: routePath, component }) => {
+const rows = protectedRoutes.map(({ path: routePath, component, role }) => {
   const r = componentResults.get(component);
   const tested = !!r;
   const mounted = r?.mounted ?? null;
@@ -90,6 +97,7 @@ const rows = protectedRoutes.map(({ path: routePath, component }) => {
   return {
     path: routePath,
     component,
+    role,
     tested,
     mounted,
     noConsoleError,
@@ -149,11 +157,11 @@ if (!summary.vitestJsonFound) {
 lines.push("");
 lines.push("## Routes");
 lines.push("");
-lines.push("| Path | Component | Tested | Mount | No console.error | No router warn | Status |");
-lines.push("|---|---|:-:|:-:|:-:|:-:|---|");
+lines.push("| Path | Component | Role | Tested | Mount | No console.error | No router warn | Status |");
+lines.push("|---|---|---|:-:|:-:|:-:|:-:|---|");
 for (const r of rows) {
   lines.push(
-    `| \`${r.path}\` | \`${r.component}\` | ${icon(r.tested)} | ${icon(r.mounted)} | ${icon(r.noConsoleError)} | ${icon(r.noRoutingWarn)} | ${statusLabel[r.status]} |`,
+    `| \`${r.path}\` | \`${r.component}\` | ${r.role ? `\`${r.role}\`` : "—"} | ${icon(r.tested)} | ${icon(r.mounted)} | ${icon(r.noConsoleError)} | ${icon(r.noRoutingWarn)} | ${statusLabel[r.status]} |`,
   );
 }
 lines.push("");
