@@ -45,8 +45,29 @@ function withinWindow(nowMin: number, targetMin: number): boolean {
   return Math.abs(nowMin - targetMin) <= WINDOW_MIN;
 }
 
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  // Sem este guard qualquer pessoa chamaria a função e dispararia lembretes de ponto
+  // para toda a base, usando a service_role da função.
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const headerSecret = req.headers.get("x-cron-secret");
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  const okBySecret = !!cronSecret && headerSecret === cronSecret;
+  const okByService = !!bearer && bearer === serviceRoleKey;
+
+  if (!okBySecret && !okByService) {
+    return jsonResponse({ error: "Unauthorized" }, 401);
+  }
 
   try {
     const supabase = createClient(
