@@ -1,0 +1,163 @@
+# Apêndice: itens excluídos do plano
+
+> Parte do [plano de 200 etapas](PLANO_200_ETAPAS.md) do People Hub V2. Três grupos: resolvidos depois da auditoria, observações que não pedem mudança e o que a auditoria já dava como concluído.
+
+## 1. Conferidos pelo planejador em 31/12/2026
+
+- **EA-019** CI vermelho: 29 das 30 últimas execuções falharam (02 a 16/08/2026). Conferido pelo planejador em 31/12/2026, checks da main 3314c61 verdes (build, a11y, regressões Node 22 e 24, catracas).
+- **BE-033** Resultado real dos checks de CI não verificado. Mesma conferência de EA-019.
+- **BE-032** Versões de action "v7" sem confirmação de que existem. Os workflows concluíram com sucesso na main 3314c61, logo as versões de action resolvem.
+- **AG-023** Vercel pausado: nada do que foi mergeado desde dezembro pode ser conferido em produção. Conferido pelo planejador em 31/12/2026, produção do Vercel publicada e pronta na main 3314c61; os guias que ainda dizem "pausado" são corrigidos em E182.
+- **LC-007** Deploy no Vercel pausado: verificações em produção ficam pendentes. Mesma conferência de AG-023.
+
+## 2. Resolvidos na main depois da auditoria
+
+- **EA-015** Chave anon de outro projeto escrita dentro de migrations. Resolvido na main (PR #70).
+- **EA-017** Autorização errada no alerta de rajada (qualquer usuário logado passava). Resolvido na main (PR #47).
+- **EA-018** MFA não podia ser concluído pela tela. Resolvido na main (PR #47).
+- **EA-020** Lint com 35 erros. Resolvido na main (PR #84).
+- **EA-021** Typecheck do CI marcado ✅ era um comando que não checava nada. Resolvido na main (PR #67).
+- **EA-022** Gate de acessibilidade com 2 violações de axe. Resolvido na main (PR #42).
+- **EA-023** Gate de datas reprovava por causa de um comentário. Resolvido na main (PR #44).
+- **EA-031** Um teste travava a suíte inteira (laço de efeito na aba de Auditoria). Resolvido na main (PR #47, #84).
+- **EA-032** Rota duplicada /realtime-status sem exigência de papel. Resolvido na main (PR #45).
+- **EA-033** Progresso de carreira inventado no Dashboard. Resolvido na main (PR #45).
+- **EA-034** Botão `disabled` sem efeito num link de relatório. Resolvido na main (conferido no código em 31/12/2026).
+- **EA-035** Relatório desativado continuava executável pela URL. Resolvido na main (conferido no código em 31/12/2026).
+- **EA-044** Bucket de avatares em uso sem regra de acesso nem declaração no repositório. Resolvido na main (PR #66).
+- **EA-045** Arquivo de avatar gravado sem pasta do usuário. Resolvido na main (conferido no código em 31/12/2026).
+- **EA-048** Assinatura realtime de time_entries em tabela não publicada. Resolvido na main (PR #48).
+- **EA-049** Assinatura realtime de training_reviews em tabela não publicada. Resolvido na main (PR #48).
+- **EA-054** useFeatureFlag sem consumidor. Resolvido na main (PR #75).
+- **EA-056** NavLink.tsx sem consumidor. Resolvido na main (PR #84).
+- **EA-057** OKRProgressChart sem consumidor. Resolvido na main (PR #78).
+- **EA-060** Dois grafos de dependência (bun no CI × npm no resto). Resolvido na main (PR #67).
+- **EA-062** robots.txt liberava indexação de um sistema interno de RH. Resolvido na main (PR #69).
+- **EA-065** Supabase Realtime parcial (assinaturas em tabelas não publicadas). Resolvido na main (PR #48).
+- **EA-066** send-email operava com chave de serviço sem autorização própria. Resolvido na main (PR #80).
+- **EA-070** LGPD: exportar e excluir dados implementados e sem tela. Resolvido na main (PR #79).
+- **EA-073** Supabase Storage parcial e sem policy. Resolvido na main (PR #66).
+- **EA-081** Consertar o gate de datas do CI. Resolvido na main (PR #44).
+- **EA-082** Zerar os 35 erros de lint e as 2 violações de axe. Resolvido na main (PR #42).
+- **EA-083** Fechar o bypass de papel em /realtime-status. Resolvido na main (conferido no código em 31/12/2026).
+- **EA-084** Remover o dado fictício de carreira. Resolvido na main (conferido no código em 31/12/2026).
+- **EA-085** Corrigir is_active no ReportRunner. Resolvido na main (conferido no código em 31/12/2026).
+- **EA-091** Corrigir a autorização do alerta de rajada. Resolvido na main (PR #47).
+- **EA-095** LGPD: expor ou remover exportação/exclusão de dados. Resolvido na main (PR #79).
+- **EA-097** Criar policy para o bucket avatars e versionar os buckets. Resolvido na main (PR #66).
+- **EA-098** Publicar 3 tabelas no realtime ou remover as assinaturas. Resolvido na main (PR #48).
+- **RM-018** Etapa E , Planos de ação (geral). Resolvido na main (PR #56).
+- **PR-003** Lista de aprovações pendentes tipada como any. Resolvido na main (conferido no código em 31/12/2026).
+- **PR-009** /realtime-status dava acesso ao monitor sem exigir admin. Resolvido na main (PR #45).
+- **PR-014** Botão 'Executar' de relatório inativo continuava clicável. Resolvido na main (PR #45, #47).
+- **UI-001** Gate de admin de /status era contornável por /realtime-status. Resolvido na main (PR #45).
+- **UI-009** Gráfico OKRProgressChart com série inventada e sem uso. Resolvido na main (PR #67, #78).
+- **UI-022** MotionCard (autoral) sem nenhum uso. Resolvido na main (PR #84).
+- **UI-023** src/components/NavLink.tsx sem consumidor. Resolvido na main (PR #84).
+- **UI-025** Nome do arquivo de avatar gerado com Math.random. Resolvido na main (PR #66).
+- **HK-004** Progresso de carreira mostrava dados fictícios fixos. Resolvido na main (PR #45).
+- **HK-011** Hook de feature flags sem nenhum consumidor. Resolvido na main (PR #75).
+- **LB-020** Imagens de compartilhamento apontavam para sandbox do Lovable. Resolvido na main (PR #69).
+- **LB-021** index.html declarava lang="en" em produto todo em português. Resolvido na main (PR #69).
+- **AP-001** Laço de efeito na aba de log de auditoria. Resolvido na main (PR #47).
+- **AP-022** Análise de horas com meta de 480 min fixa. Resolvido na main (PR #45).
+- **CN-005** Card "Evolução Profissional" mostrava números fabricados. Resolvido na main (PR #45).
+- **CN-010** Planos de ação ligados à pesquisa (Etapa E). Resolvido na main (PR #56).
+- **CN-011** Canal de opiniões anônimo (Etapa F). Resolvido na main (conferido no código em 31/12/2026).
+- **DB-019** Policies USING(true) sem TO em career_paths, career_steps e time_configurations. Resolvido na main (PR #89).
+- **BE-002** Bypass de autorização na função de alerta de rajada de ações sensíveis. Resolvido na main (PR #47).
+- **BE-004** Função de envio de e-mail sem autorização e com remetente livre. Resolvido na main (PR #80).
+- **BE-009** Exclusão de conta (LGPD) implementada sem nenhuma tela que a chame. Resolvido na main (PR #79).
+- **BE-010** Exportação dos próprios dados (LGPD) implementada sem nenhuma tela que a chame. Resolvido na main (PR #79).
+- **BE-022** Migrations de cron apontavam para outro projeto Supabase, com JWT público escrito no arquivo. Resolvido na main (PR #70).
+- **BE-025** Gate de lint do ci.yml falhava (35 erros de ESLint). Resolvido na main (conferido no código em 31/12/2026).
+- **BE-026** Matriz Node 18 incompatível com o Vitest 4. Resolvido na main (PR #44).
+- **BE-027** a11y.yml falhava: 2 testes de acessibilidade reprovados (Metas e 1:1). Resolvido na main (PR #42).
+- **BE-028** Dependabot não cobria o bun e o bun.lock estava congelado. Resolvido na main (PR #67).
+- **BE-034** Typecheck do CI era um no-op (a auditoria mediu `tsc --noEmit` exit 0 sem notar). Resolvido na main (PR #67).
+- **BE-048** slo.md com data de atualização defasada. Resolvido na main (PR #67).
+- **BE-053** stderr-warnings-report rodava sobre entrada ausente quando o gate falhava. Resolvido na main (PR #44).
+- **BE-060** Dúvida se `bun install` resolvia a mesma árvore que `npm ci`. Resolvido na main (PR #67).
+- **VM-002** src/components/NavLink.tsx: wrapper nunca adotado. Resolvido na main (PR #84).
+- **VM-003** OKRProgressChart sem consumidor (só re-export no barrel). Resolvido na main (PR #67).
+- **VM-005** gdpr-delete-user sem chamador. Resolvido na main (PR #79).
+- **VM-006** gdpr-export-user-data sem chamador. Resolvido na main (PR #79).
+- **VM-014** `generate_due_pulse_occurrences` sem chamador. Resolvido na main (PR #41).
+- **TS-008** Suíte de acessibilidade com 2 falhas (Metas e OneOnOne). Resolvido na main (PR #42).
+- **TS-010** Teste audit-log-reload-and-reset não termina (trava a suíte). Resolvido na main (PR #47).
+- **TS-011** Diretório .husky existe mas está vazio (sem hooks ativos). Resolvido na main (conferido no código em 31/12/2026).
+- **TS-027** Plano de carreira: useCareerProgress sem teste. Resolvido na main (PR #45).
+- **LC-008** src/components/ui/chart.tsx sem nenhum importador. Resolvido na main (PR #78).
+- **LC-009** Bucket 'avatars' sem declaração, sem policy e sem isolamento por usuário. Resolvido na main (PR #66).
+- **LC-014** robots.txt liberava indexação total e index.html não tinha noindex. Resolvido na main (PR #69).
+- **LC-015** public/placeholder.svg sem nenhuma referência. Resolvido na main (PR #88).
+- **LC-018** index.html com imagem social em bucket de sandbox do Lovable, twitter:site @Lovable e lang='en'. Resolvido na main (PR #69).
+- **LC-020** dependabot.yml não cobria o gerenciador usado pelo CI (bun). Resolvido na main (PR #67).
+- **LC-026** ESTADO_ATUAL afirmava 'OAuth externo não existe' e omitia o Lovable Cloud Auth. Resolvido na main (conferido no código em 31/12/2026).
+- **LC-028** Doc 07 pedia rotação da chave anon como item crítico (já rebaixado no executivo). Resolvido na main (conferido no código em 31/12/2026).
+- **LC-036** ESTADO_ATUAL dizia 9 módulos sem consumidor; a própria lista soma 18. Resolvido na main (PR #75, #84).
+
+## 3. Sem ação
+
+Observações, falsos positivos da própria auditoria e registros de método que não pedem nenhuma mudança no sistema.
+
+- **EA-001** useI18n contado duas vezes na contagem (🟨 no doc 02 e 🟦 no doc 05).
+- **EA-050** Assinatura realtime de notification_rate_limits (falso positivo da auditoria).
+- **EA-071** Login social aceita Apple e Microsoft no código, mas só Google tem botão.
+- **EA-072** SSO corporativo / SAML / LDAP não existe.
+- **EA-078** src/vite-env.d.ts ficou fora dos lotes.
+- **EA-080** Método de detecção de componentes órfãos em ui/ estava errado.
+- **RM-001** Performance: sem árvore de OKRs nem KPIs/iniciativas como entidades.
+- **RM-006** Tabelas pulse_programs e pulse_dispatches não foram criadas (modelagem reinterpretada).
+- **RM-035** Ordem de valor A → C → B → D → E → G → F → H.
+- **AG-014** Gatilho do contexto cita `.env.example`, arquivo que não existe.
+- **AG-021** Sem workflow de deploy, de banco, de análise de segurança ou de lint dos workflows.
+- **PR-001** Rota /dashboard duplica a rota /.
+- **PR-004** Rotas com curinga /* sem rotas aninhadas.
+- **PR-005** Controle de acesso de gestor/admin feito dentro da página, não na rota.
+- **PR-023** /ajuda/realtime é manual de diagnóstico contado como feature.
+- **PR-024** /status e /realtime-status são monitor de conectividade, não produto.
+- **PR-025** Denominador do briefing da auditoria (116) difere do real (119 arquivos).
+- **PR-027** ✅ das páginas cobre só a ligação, não o miolo de hooks e componentes filhos.
+- **UI-004** Alto contraste tem 3 pontos de entrada (header, botão flutuante, aba).
+- **UI-015** Duas portas para 'Favoritos' (página própria e aba de Configurações).
+- **UI-017** /dashboard sem item de menu (duplicata de /).
+- **UI-018** /treinamentos/visao-geral sem link no menu lateral.
+- **UI-019** /notificacoes/historico 'sem nenhum link'.
+- **UI-020** /ajuda/realtime 'sem nenhum link'.
+- **UI-027** 45 arquivos de ui/ lidos só por cabeçalho+grep; index.css por estrutura; 10 testes não abertos.
+- **HK-029** UUID zerado usado como valor mágico ao sincronizar itens de trilha.
+- **HK-030** Padrões de ciclo e de turno copiados do banco para o front.
+- **HK-031** Duas formas de chamar RPC (supabase.rpc e typedRpc).
+- **HK-033** Testes de hooks ficaram fora da auditoria.
+- **LB-003** Dois nomes quase iguais no contrato: time_entries e time_records.
+- **LB-004** View public_profiles nunca pode ser fonte de relatório dinâmico.
+- **LB-005** Funções internas (_cleanup_*) aparecem no contrato público.
+- **LB-008** getRealtimeDebugMetrics sem import, exposto só em window.
+- **LB-013** client.ts usa localStorage no escopo do módulo, sem guarda de window.
+- **LB-014** Cobertura de testes exclui src/integrations.
+- **AP-007** Somatórios e proporções de consultas lentas e armazenamento no cliente.
+- **AP-014** Linhas sintetizadas após "Executar cleanup".
+- **AP-019** Card de impacto serve a um único índice (nome no título).
+- **AP-026** Limites da CLT (11h/1h/10h) como texto fixo.
+- **AP-037** DEFAULTS e RANGES do formulário de alerta de burst.
+- **CN-016** Defaults do formulário de treinamento (4h, capa ).
+- **DB-003** create_api_token marcada 'Alto , ver Achados' sem achado correspondente.
+- **DB-005** get_security_audit_by_actor: 'controle de admin só interno à função'.
+- **DB-015** verify_api_token, get_current_shift e funções de trigger restritas a service_role.
+- **DB-023** Duas convenções de domínio no mesmo schema (enum nativo e TEXT + CHECK).
+- **DB-027** Limites do método: só 14 de 164 migrations lidas integralmente; SQL dinâmico contado à mão.
+- **VB-008** 3 erros de método do próprio verificador, já corrigidos no documento.
+- **BE-030** Nenhum job com filtro `paths:`.
+- **BE-031** Nenhum workflow rotulado como obsoleto.
+- **BE-051** ADR 0003: `increment_version()` sem search_path (1 exceção).
+- **BE-052** protected-routes-report.mjs não tem script no package.json.
+- **BE-061** Comportamento do PostgREST com JWT de usuário no header apikey não testado.
+- **VM-012** "38 funções SQL nunca chamadas" tratado como código morto (refutado).
+- **VM-019** Redação "nada drena webhook_deliveries" pode ser lida como "nada usa a tabela".
+- **TS-036** retry: 2 no CI tende a mascarar flakes.
+- **LC-016** Sem PWA e sem service worker.
+- **LC-025** dist/ fora do Git.
+- **LC-030** '7 funções nunca chamadas' × '⬛ 6' (falso positivo de contradição).
+- **LC-033** 1.085 testes × 1.077 passando (falso positivo de contradição).
+- **LC-034** 113 de 114 × 114 de 114 arquivos executados (falso positivo de contradição).

@@ -1,0 +1,410 @@
+# Matriz de rastreabilidade
+
+> Parte do [plano de 200 etapas](PLANO_200_ETAPAS.md) do People Hub V2. Cada ID do inventário (auditoria de estado de 16/08/2026, reconferida na main em 31/12/2026) aponta para as etapas que o resolvem ou para o motivo de exclusão. A etapa em negrito é a que fecha o item.
+
+Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e documentos soltos · PR = anexo 01 · HK = 02 · AP = 03 · CN = 04 · UI = 05 · LB = 06 · DB = 07 · BE = 08 · TS = 09 · VM = 10 · VB = 11 · LC = 12.
+
+## Itens em aberto
+
+| ID | Estado em 31/12 | Etapas | Decisão |
+|---|---|---|---|
+| EA-002 | aberto | E013, **E015**, E032, E199 | - |
+| EA-003 | PR aberta | E012, **E015** | - |
+| EA-004 | PR aberta | E012, **E015** | - |
+| EA-005 | aberto | E014, **E015** | - |
+| EA-006 | não verificável | **E003** | D01 |
+| EA-007 | parcial | E066, **E074** | D03 |
+| EA-008 | parcial | E066, **E074** | D03 |
+| EA-009 | PR aberta | E067, **E074** | D03 |
+| EA-010 | PR aberta | E068, **E074** | D03 |
+| EA-011 | aberto | E069, **E074** | D03, D04 |
+| EA-012 | PR aberta | E073, **E074** | D03 |
+| EA-013 | aberto | **E077** | D05 |
+| EA-014 | PR aberta | E075, **E076**, E092 | D06 |
+| EA-016 | não verificável | **E004** | D01 |
+| EA-024 | parcial | **E116**, E145, E199 | - |
+| EA-025 | aberto | **E117** | - |
+| EA-026 | aberto | **E117** | - |
+| EA-027 | aberto | **E118** | D44 |
+| EA-028 | aberto | **E134** | - |
+| EA-029 | aberto | **E129** | - |
+| EA-030 | aberto | **E135** | - |
+| EA-036 | parcial | **E034** | - |
+| EA-037 | aberto | **E177**, E190 | - |
+| EA-038 | aberto | **E177** | - |
+| EA-039 | aberto | **E072** | D45 |
+| EA-040 | aberto | **E178** | - |
+| EA-041 | aberto | **E122** | D12 |
+| EA-042 | parcial | **E125** | D13 |
+| EA-043 | aberto | **E180** | D42, D47 |
+| EA-046 | aberto | E185, **E189**, E190 | D16 |
+| EA-047 | aberto | **E013** | - |
+| EA-051 | não verificável | E123, **E124**, E145 | - |
+| EA-052 | aberto | **E179** | D39 |
+| EA-053 | aberto | **E128** | D10 |
+| EA-055 | aberto | **E093**, E115 | - |
+| EA-058 | parcial | **E095**, E115 | - |
+| EA-059 | aberto | E011, **E031** | D17 |
+| EA-061 | PR aberta | **E101**, E115 | D07 |
+| EA-063 | parcial | **E138** | D37 |
+| EA-064 | aberto | **E103** | - |
+| EA-067 | parcial | **E066** | D03 |
+| EA-068 | parcial | **E079**, E092 | - |
+| EA-069 | PR aberta | **E075** | D06 |
+| EA-074 | não verificável | **E002** | D01 |
+| EA-075 | não verificável | E004, **E074** | D01, D03 |
+| EA-076 | não verificável | **E144** | - |
+| EA-077 | não verificável | **E131** | D11 |
+| EA-079 | aberto | E186, **E189**, E190 | D36 |
+| EA-086 | parcial | **E034** | - |
+| EA-087 | parcial | **E177**, E198 | - |
+| EA-088 | parcial | **E079** | - |
+| EA-089 | aberto | **E128** | D10 |
+| EA-090 | não verificável | **E123** | - |
+| EA-092 | não verificável | **E003** | D01 |
+| EA-093 | parcial | **E074**, E092, E198, E199 | D03 |
+| EA-094 | PR aberta | **E022** | - |
+| EA-096 | parcial | **E183**, E197, E200 | D26 |
+| RM-002 | parcial | **E147** | D20 |
+| RM-003 | aberto | E147, **E158**, E159 | D20 |
+| RM-004 | aberto | **E148** | - |
+| RM-005 | parcial | **E082** | - |
+| RM-007 | aberto | E082, **E091**, E092 | - |
+| RM-008 | aberto | **E149**, E159 | - |
+| RM-009 | parcial | **E153** | D19 |
+| RM-010 | aberto | **E195** | D19, D21, D32 |
+| RM-011 | aberto | **E153** | D19 |
+| RM-012 | aberto | **E195** | D19, D21, D32 |
+| RM-013 | aberto | E151, E152, **E158**, E159 | D19 |
+| RM-014 | aberto | **E195** | D19, D21, D32 |
+| RM-015 | aberto | E150, **E158** | - |
+| RM-016 | parcial | **E146** | - |
+| RM-017 | aberto | **E195** | D19, D21, D32 |
+| RM-019 | PR aberta | **E012** | - |
+| RM-020 | parcial | **E146** | - |
+| RM-021 | aberto | E017, **E031** | D22 |
+| RM-022 | aberto | **E018**, E032 | - |
+| RM-023 | parcial | **E083** | D23 |
+| RM-024 | aberto | **E155** | - |
+| RM-025 | aberto | **E083**, E159 | D23 |
+| RM-026 | parcial | **E154** | D24 |
+| RM-027 | aberto | E019, **E031** | - |
+| RM-028 | aberto | E019, **E031** | - |
+| RM-029 | aberto | **E020** | - |
+| RM-030 | não verificável | **E085** | - |
+| RM-031 | parcial | **E156** | D25 |
+| RM-032 | aberto | **E156** | D25 |
+| RM-033 | aberto | **E156** | D25 |
+| RM-034 | aberto | **E183** | D26 |
+| RM-036 | aberto | **E183**, E200 | D26 |
+| AG-001 | aberto | **E002** | D01 |
+| AG-002 | aberto | **E130** | D11 |
+| AG-003 | aberto | **E128** | D10 |
+| AG-004 | aberto | E007, E008, **E009** | D02, D38 |
+| AG-005 | aberto | **E066** | D03 |
+| AG-006 | aberto | **E182** | - |
+| AG-007 | aberto | **E182** | - |
+| AG-008 | PR aberta | **E022** | - |
+| AG-009 | não verificável | E005, E146, **E158** | D01 |
+| AG-010 | parcial | **E079** | - |
+| AG-011 | aberto | **E177** | - |
+| AG-012 | não verificável | **E002** | D01 |
+| AG-013 | não verificável | **E127** | D15 |
+| AG-015 | não verificável | **E126** | D14 |
+| AG-016 | aberto | **E182** | - |
+| AG-017 | aberto | E116, **E182** | - |
+| AG-018 | aberto | **E181** | - |
+| AG-019 | aberto | **E118** | D44 |
+| AG-020 | aberto | **E119** | - |
+| AG-022 | aberto | **E180** | D42, D47 |
+| AG-024 | não verificável | **E004** | D01 |
+| AG-025 | aberto | **E182** | - |
+| AG-026 | aberto | **E182** | - |
+| AG-027 | aberto | **E182** | - |
+| AG-028 | aberto | **E134** | - |
+| AG-029 | não verificável | **E142** | D38 |
+| AG-030 | não verificável | **E009** | D02, D38 |
+| AG-031 | aberto | **E182** | - |
+| AG-032 | não verificável | **E001** | - |
+| AG-033 | aberto | **E180** | D42, D47 |
+| AG-034 | aberto | **E180** | D42, D47 |
+| AG-035 | aberto | **E178** | - |
+| AG-036 | aberto | **E177** | - |
+| AG-037 | aberto | **E179** | D39 |
+| AG-038 | aberto | **E122** | D12 |
+| AG-039 | não verificável | **E123** | - |
+| AG-040 | aberto | **E181** | - |
+| AG-041 | aberto | **E181** | - |
+| AG-042 | aberto | **E181** | - |
+| AG-043 | não verificável | **E143** | D40 |
+| AG-044 | aberto | **E143** | D40 |
+| AG-045 | não verificável | **E143** | D40 |
+| AG-046 | aberto | **E157** | - |
+| AG-047 | não verificável | **E144** | - |
+| AG-048 | aberto | **E184** | D41 |
+| AG-049 | aberto | **E103** | - |
+| PR-002 | aberto | **E062** | - |
+| PR-006 | aberto | **E047** | - |
+| PR-007 | aberto | **E046** | - |
+| PR-008 | aberto | **E046** | - |
+| PR-010 | aberto | **E029** | D27 |
+| PR-011 | aberto | **E034** | - |
+| PR-012 | aberto | **E033**, E064 | - |
+| PR-013 | aberto | **E033** | - |
+| PR-015 | aberto | **E090** | - |
+| PR-016 | aberto | **E062** | - |
+| PR-017 | aberto | **E049** | - |
+| PR-018 | aberto | **E049** | - |
+| PR-019 | aberto | **E097** | - |
+| PR-020 | aberto | **E096** | - |
+| PR-021 | aberto | **E096** | - |
+| PR-022 | aberto | **E063** | D28 |
+| PR-026 | não verificável | **E003** | D01 |
+| PR-028 | não verificável | E001, **E144** | - |
+| PR-029 | aberto | **E192** | - |
+| UI-002 | aberto | **E028** | - |
+| UI-003 | aberto | **E109** | - |
+| UI-005 | aberto | **E053** | - |
+| UI-006 | aberto | **E052** | - |
+| UI-007 | aberto | **E114** | - |
+| UI-008 | parcial | **E094** | - |
+| UI-010 | PR aberta | **E101** | D07 |
+| UI-011 | aberto | **E056** | D08 |
+| UI-012 | parcial | **E024**, E032 | D09 |
+| UI-013 | aberto | **E030** | - |
+| UI-014 | aberto | **E049** | - |
+| UI-016 | aberto | **E097** | - |
+| UI-021 | aberto | **E029** | D27 |
+| UI-024 | PR aberta | **E057**, E064 | - |
+| UI-026 | aberto | E086, **E188** | - |
+| UI-028 | aberto | **E192** | - |
+| HK-001 | aberto | **E192** | - |
+| HK-002 | aberto | **E096** | - |
+| HK-003 | aberto | **E027** | - |
+| HK-005 | aberto | **E041** | - |
+| HK-006 | aberto | **E099** | - |
+| HK-007 | aberto | **E035**, E064 | - |
+| HK-008 | aberto | **E036** | - |
+| HK-009 | aberto | **E036** | - |
+| HK-010 | aberto | **E036** | - |
+| HK-012 | aberto | **E037** | - |
+| HK-013 | aberto | **E108** | - |
+| HK-014 | PR aberta | **E101** | D07 |
+| HK-015 | aberto | **E037** | - |
+| HK-016 | aberto | **E100**, E115 | D29 |
+| HK-017 | aberto | **E037** | - |
+| HK-018 | aberto | **E040** | - |
+| HK-019 | aberto | **E040** | - |
+| HK-020 | aberto | **E054** | D30 |
+| HK-021 | aberto | **E096** | - |
+| HK-022 | aberto | **E038** | - |
+| HK-023 | aberto | **E025**, E032 | - |
+| HK-024 | aberto | **E026** | - |
+| HK-025 | aberto | **E087** | - |
+| HK-026 | não verificável | E003, **E141** | D01 |
+| HK-027 | PR aberta | E012, **E015** | - |
+| HK-028 | aberto | E014, **E015** | - |
+| HK-032 | aberto | **E088** | - |
+| LB-001 | aberto | **E128** | D10 |
+| LB-002 | parcial | E002, **E141** | D01 |
+| LB-006 | aberto | **E098** | - |
+| LB-007 | aberto | **E097** | - |
+| LB-009 | aberto | **E093** | - |
+| LB-010 | aberto | **E107** | - |
+| LB-011 | aberto | **E107** | - |
+| LB-012 | aberto | **E106** | - |
+| LB-015 | aberto | **E105** | - |
+| LB-016 | parcial | **E181** | - |
+| LB-017 | parcial | **E194** | D35, D36, D43, D46 |
+| LB-018 | aberto | **E105** | - |
+| LB-019 | parcial | **E139** | D37 |
+| LB-022 | aberto | **E097** | - |
+| LB-023 | aberto | **E058** | - |
+| LB-024 | aberto | **E060** | - |
+| LB-025 | aberto | **E058** | - |
+| LB-026 | aberto | **E059** | - |
+| LB-027 | aberto | **E193** | - |
+| AP-002 | aberto | **E194** | D35, D36, D43, D46 |
+| AP-003 | aberto | **E194** | D35, D36, D43, D46 |
+| AP-004 | aberto | **E051** | - |
+| AP-005 | aberto | E050, **E072** | D45 |
+| AP-006 | aberto | **E194** | D35, D36, D43, D46 |
+| AP-008 | aberto | **E194** | D35, D36, D43, D46 |
+| AP-009 | aberto | **E050** | - |
+| AP-010 | aberto | **E040** | - |
+| AP-011 | aberto | **E061** | - |
+| AP-012 | aberto | **E194** | D35, D36, D43, D46 |
+| AP-013 | aberto | **E061** | - |
+| AP-015 | aberto | **E099** | - |
+| AP-016 | aberto | **E043** | - |
+| AP-017 | aberto | **E194** | D35, D36, D43, D46 |
+| AP-018 | aberto | **E050** | - |
+| AP-020 | aberto | **E042**, E064 | - |
+| AP-021 | parcial | **E034** | - |
+| AP-023 | aberto | **E113** | - |
+| AP-024 | parcial | **E089** | D34 |
+| AP-025 | aberto | **E089** | D34 |
+| AP-027 | aberto | **E043** | - |
+| AP-028 | aberto | **E039** | - |
+| AP-029 | aberto | **E038** | - |
+| AP-030 | aberto | E174, **E175**, E176 | D33 |
+| AP-031 | aberto | **E110** | - |
+| AP-032 | aberto | **E111** | - |
+| AP-033 | parcial | **E194** | D35, D36, D43, D46 |
+| AP-034 | aberto | **E043** | - |
+| AP-035 | aberto | **E044** | - |
+| AP-036 | aberto | **E112** | - |
+| AP-038 | aberto | **E194** | D35, D36, D43, D46 |
+| AP-039 | parcial | E014, **E015** | - |
+| CN-001 | parcial | **E082** | - |
+| CN-002 | aberto | **E048** | - |
+| CN-003 | aberto | **E054** | D30 |
+| CN-004 | aberto | **E055** | D31 |
+| CN-006 | aberto | **E006**, E032 | - |
+| CN-007 | aberto | **E183** | D26 |
+| CN-008 | parcial | **E183** | D26 |
+| CN-009 | parcial | **E183** | D26 |
+| CN-012 | parcial | **E083** | D23 |
+| CN-013 | parcial | **E156** | D25 |
+| CN-014 | aberto | **E045** | - |
+| CN-015 | aberto | **E195** | D19, D21, D32 |
+| CN-017 | PR aberta | E012, **E015** | - |
+| DB-001 | aberto | E007, **E008** | D02 |
+| DB-002 | aberto | **E182**, E196 | - |
+| DB-004 | parcial | E021, **E031** | D18 |
+| DB-006 | aberto | E187, **E189** | D18 |
+| DB-007 | aberto | E187, **E189** | D18 |
+| DB-008 | não verificável | **E004** | D01 |
+| DB-009 | não verificável | E002, **E197** | D01 |
+| DB-010 | não verificável | E080, E081, **E091** | - |
+| DB-011 | aberto | E013, **E015** | - |
+| DB-012 | parcial | E065, **E074** | D03 |
+| DB-013 | PR aberta | E012, **E015** | - |
+| DB-014 | aberto | E014, **E015** | - |
+| DB-016 | PR aberta | E012, **E015** | - |
+| DB-017 | PR aberta | E005, E012, **E016** | D01, D17 |
+| DB-018 | aberto | E011, **E031** | D17 |
+| DB-020 | aberto | E071, **E074** | D03 |
+| DB-021 | não verificável | **E005** | D01 |
+| DB-022 | aberto | E005, E186, **E189** | D01, D36 |
+| DB-024 | aberto | **E010** | D17 |
+| DB-025 | não verificável | **E005** | D01 |
+| DB-026 | não verificável | **E005** | D01 |
+| VB-001 | parcial | E005, **E185** | D01, D16 |
+| VB-002 | PR aberta | E012, **E015**, E196 | - |
+| VB-003 | não verificável | **E003** | D01 |
+| VB-004 | parcial | **E066**, E196 | D03 |
+| VB-005 | aberto | **E182** | - |
+| VB-006 | aberto | **E182** | - |
+| VB-007 | aberto | **E182** | - |
+| BE-001 | parcial | E066, **E074** | D03 |
+| BE-003 | PR aberta | **E022** | - |
+| BE-005 | parcial | **E116** | - |
+| BE-006 | aberto | **E118** | D44 |
+| BE-007 | aberto | **E177** | - |
+| BE-008 | aberto | **E072** | D45 |
+| BE-011 | PR aberta | **E067** | D03 |
+| BE-012 | PR aberta | **E068** | D03 |
+| BE-013 | aberto | **E070** | - |
+| BE-014 | aberto | **E069** | D04 |
+| BE-015 | aberto | **E070** | - |
+| BE-016 | aberto | **E078** | D28 |
+| BE-017 | PR aberta | **E073** | D03 |
+| BE-018 | parcial | **E079** | - |
+| BE-019 | aberto | **E077** | D05 |
+| BE-020 | aberto | E007, **E008** | D02 |
+| BE-021 | não verificável | **E023** | - |
+| BE-023 | aberto | **E128** | D10 |
+| BE-024 | aberto | **E117** | - |
+| BE-029 | parcial | **E117** | - |
+| BE-035 | não verificável | **E001** | - |
+| BE-036 | aberto | **E120** | - |
+| BE-037 | aberto | **E177** | - |
+| BE-038 | aberto | **E178** | - |
+| BE-039 | aberto | **E178** | - |
+| BE-040 | aberto | **E178** | - |
+| BE-041 | não verificável | **E178** | - |
+| BE-042 | aberto | **E180** | D42, D47 |
+| BE-043 | aberto | **E181** | - |
+| BE-044 | aberto | **E180** | D42, D47 |
+| BE-045 | aberto | **E122** | D12 |
+| BE-046 | parcial | **E125** | D13 |
+| BE-047 | não verificável | **E179** | D39 |
+| BE-049 | aberto | **E181** | - |
+| BE-050 | aberto | **E181** | - |
+| BE-054 | aberto | **E102** | - |
+| BE-055 | aberto | **E104** | - |
+| BE-056 | aberto | **E103** | - |
+| BE-057 | não verificável | **E004** | D01 |
+| BE-058 | não verificável | **E004** | D01 |
+| BE-059 | não verificável | E004, **E065** | D01, D03 |
+| BE-062 | aberto | **E193** | - |
+| VM-001 | aberto | **E093** | - |
+| VM-004 | parcial | E094, **E095** | - |
+| VM-007 | PR aberta | **E067** | D03 |
+| VM-008 | PR aberta | **E068** | D03 |
+| VM-009 | PR aberta | E022, **E073** | D03 |
+| VM-010 | parcial | **E077** | D05 |
+| VM-011 | PR aberta | E075, **E076** | D06 |
+| VM-013 | não verificável | E004, **E072** | D01, D45 |
+| VM-015 | aberto | E186, **E189** | D36 |
+| VM-016 | aberto | E186, **E189** | D36 |
+| VM-017 | aberto | **E194** | D35, D36, D43, D46 |
+| VM-018 | aberto | **E192** | - |
+| VM-020 | não verificável | **E004** | D01 |
+| TS-001 | aberto | **E133** | - |
+| TS-002 | aberto | **E134** | - |
+| TS-003 | aberto | **E129** | - |
+| TS-004 | aberto | **E129** | - |
+| TS-005 | aberto | **E135** | - |
+| TS-006 | aberto | **E136** | - |
+| TS-007 | aberto | **E173**, E176, E197 | - |
+| TS-009 | aberto | **E172** | - |
+| TS-012 | aberto | **E160** | - |
+| TS-013 | aberto | E130, **E132** | D11 |
+| TS-014 | parcial | **E161** | - |
+| TS-015 | parcial | **E148** | - |
+| TS-016 | aberto | **E162** | - |
+| TS-017 | aberto | **E163** | - |
+| TS-018 | aberto | **E164** | - |
+| TS-019 | aberto | **E165** | - |
+| TS-020 | aberto | **E166** | - |
+| TS-021 | aberto | **E166** | - |
+| TS-022 | aberto | **E167** | - |
+| TS-023 | aberto | **E168** | - |
+| TS-024 | aberto | **E169** | - |
+| TS-025 | aberto | **E169** | - |
+| TS-026 | aberto | **E170** | - |
+| TS-028 | aberto | **E167** | - |
+| TS-029 | aberto | **E194** | D35, D36, D43, D46 |
+| TS-030 | aberto | **E172** | - |
+| TS-031 | parcial | **E118** | D44 |
+| TS-032 | aberto | **E171** | - |
+| TS-033 | aberto | **E135** | - |
+| TS-034 | aberto | **E137** | - |
+| TS-035 | aberto | **E136** | - |
+| TS-037 | aberto | **E121** | - |
+| TS-038 | aberto | E130, **E131**, E145, E199 | D11 |
+| LC-001 | aberto | **E191** | - |
+| LC-002 | aberto | **E191** | - |
+| LC-003 | aberto | **E138**, E145 | D37 |
+| LC-004 | parcial | E123, **E124** | - |
+| LC-005 | aberto | **E179** | D39 |
+| LC-006 | parcial | E065, **E074** | D03 |
+| LC-010 | aberto | E185, **E189** | D16 |
+| LC-011 | aberto | **E013** | - |
+| LC-012 | parcial | **E024** | D09 |
+| LC-013 | parcial | E084, **E091** | - |
+| LC-017 | parcial | **E139** | D37 |
+| LC-019 | PR aberta | **E101** | D07 |
+| LC-021 | parcial | **E140** | - |
+| LC-022 | aberto | **E103** | - |
+| LC-023 | parcial | **E181** | - |
+| LC-024 | parcial | **E181** | - |
+| LC-027 | parcial | **E191** | - |
+| LC-029 | aberto | **E191** | - |
+| LC-031 | aberto | **E191** | - |
+| LC-032 | aberto | **E192** | - |
+| LC-035 | aberto | **E185** | D16 |
+| LC-037 | aberto | **E192** | - |
+| LC-038 | aberto | **E192** | - |
