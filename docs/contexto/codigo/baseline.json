@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d078ba1ac6693fa770a07c50c34bf12445a6cd24",
+  "commit": "46f0ec9a8cf3a94b7ba9b84af3d5738ea138eb5a",
   "branch": "main",
-  "data_commit": "2026-12-31T15:34:15-03:00",
+  "data_commit": "2026-12-31T15:42:17-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "46f0ec9",
+    "data": "2026-12-31",
+    "assunto": "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)"
+   },
    {
     "sha": "d078ba1",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "1b0b0b1",
     "data": "2026-12-31",
     "assunto": "feat(oneonone): clique na agenda abre e rola ate a reuniao (#113)"
-   },
-   {
-    "sha": "b66e1ec",
-    "data": "2026-12-31",
-    "assunto": "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)"
    }
   ],
-  "arquivos_mudados_7d": 396,
+  "arquivos_mudados_7d": 397,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -222,6 +222,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "docs/agentes/mapa-repo.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "package-lock.json",
     "mudancas": 4
    },
@@ -262,10 +266,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "docs/agentes/mapa-repo.md",
-    "mudancas": 3
-   },
-   {
     "arquivo": "docs/agentes/regras-dominio.md",
     "mudancas": 3
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 89
+    "commits": 90
    },
    {
     "autor": "Copilot",
@@ -314,14 +314,14 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1045,
-  "arquivos_codigo": 739,
-  "linhas_codigo": 107487,
+  "arquivos_total": 1044,
+  "arquivos_codigo": 738,
+  "linhas_codigo": 107442,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
-  "modulos": 54,
+  "modulos": 53,
   "componentes": 330,
   "hooks": 110,
   "edge_functions": 15,
@@ -397,10 +397,6 @@
   "src/pages": {
    "arquivos": 120,
    "linhas": 13865
-  },
-  "src/schemas": {
-   "arquivos": 1,
-   "linhas": 45
   },
   "src/test": {
    "arquivos": 115,

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 555,
+ "nos": 554,
  "arestas": 2379,
  "hubs": [
   {
@@ -173,8 +173,7 @@
   "src/components/ui/use-toast.ts",
   "src/hooks/use-mobile.tsx",
   "src/lib/evaluation/stateMachine.ts",
-  "src/lib/routerFutureFlags.ts",
-  "src/schemas/index.ts"
+  "src/lib/routerFutureFlags.ts"
  ],
  "modulos_mais_acoplados": [
   {

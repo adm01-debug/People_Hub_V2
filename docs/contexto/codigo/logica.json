@@ -1,12 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 36,
+ "total": 35,
  "por_camada": {
   "integrations": 3,
   "lib": 29,
-  "python": 3,
-  "schemas": 1
+  "python": 3
  },
  "arquivos": [
   {
@@ -1237,38 +1236,6 @@
     "pages/status",
     "pages/treinamentos"
    ],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/schemas/index.ts",
-   "camada": "schemas",
-   "exports": [
-    "FeedbackInput",
-    "ObjectiveInput",
-    "OneOnOneInput",
-    "SurveyInput",
-    "dateSchema",
-    "feedbackSchema",
-    "idSchema",
-    "objectiveSchema",
-    "oneOnOneSchema",
-    "surveySchema"
-   ],
-   "export_default": null,
-   "linhas": 45,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [
-    "zod"
-   ],
-   "zod_schemas": 4,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
    "coberto_por_testes": 0,
    "orfao": false
   }

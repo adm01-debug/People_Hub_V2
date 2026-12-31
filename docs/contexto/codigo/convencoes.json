@@ -40,11 +40,11 @@
  "nomenclatura": {
   "componentes": "PascalCase (88%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (92%)",
+  "servicos": "camelCase (91%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (85%)"
  },
- "barrels_index": 11,
+ "barrels_index": 10,
  "extensao_componentes": [
   ".tsx (330)"
  ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)",
    "feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)",
    "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)",
    "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)",
-   "fix(favoritos): flush no pagehide com o token da sessão (#133)",
-   "fix(perfil): remover foto anterior do avatar ao trocar (#132)"
+   "fix(favoritos): flush no pagehide com o token da sessão (#133)"
   ]
  },
  "pr_template": null,

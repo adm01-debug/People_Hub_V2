@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d078ba1ac6` · branch `main` · 2026-12-31 18:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `46f0ec9a8c` · branch `main` · 2026-12-31 18:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1137,30 +1137,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **passwordSchema** (`src/pages/ResetPassword.tsx`, z.string):
   ```ts
   
-  ```
-- **idSchema** (`src/schemas/index.ts`, z.string):
-  ```ts
-  
-  ```
-- **dateSchema** (`src/schemas/index.ts`, z.string):
-  ```ts
-  
-  ```
-- **feedbackSchema** (`src/schemas/index.ts`, z.object):
-  ```ts
-  { to_id: idSchema, message: z.string().min(10, "A mensagem deve ter pelo menos 10 caracteres"), type: z.enum(["praise", "improvement", "observation"]), is_public: z.boolean().default(false), }
-  ```
-- **surveySchema** (`src/schemas/index.ts`, z.object):
-  ```ts
-  { title: z.string().min(3, "O título deve ter pelo menos 3 caracteres"), description: z.string().optional(), start_date: dateSchema, end_date: dateSchema, is_active: z.boolean().default(true), }
-  ```
-- **objectiveSchema** (`src/schemas/index.ts`, z.object):
-  ```ts
-  { title: z.string().min(5, "O objetivo deve ter pelo menos 5 caracteres"), description: z.string().optional(), cycle_id: idSchema, owner_id: idSchema, target_date: dateSchema.optional(), }
-  ```
-- **oneOnOneSchema** (`src/schemas/index.ts`, z.object):
-  ```ts
-  { employee_id: idSchema, scheduled_at: dateSchema, notes: z.string().optional(), status: z.enum(["scheduled", "completed", "cancelled"]).default("scheduled"), }
   ```
 
 ### F.2 react-hook-form (register/rules)
