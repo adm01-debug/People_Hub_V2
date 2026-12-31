@@ -24,6 +24,28 @@ export interface CompensationEvaluation {
   messages: string[];
 }
 
+const MIN_COMPENSATION_WINDOW_MONTHS = 6;
+
+/**
+ * Data inicial (local) da busca de feriados do cartão de compensação.
+ *
+ * A janela configurada (`compensationWindowDays`, padrão 180) é convertida em
+ * meses arredondados para cima, com mínimo de 6 meses — o primeiro dia da
+ * janela (dia 1 do mês de início) é usado como piso. Assim, quem tem prazo de
+ * compensação maior que seis meses considera feriados de todo o período.
+ */
+export function compensationWindowStart(
+  now: Date,
+  windowDays: number = 180,
+): Date {
+  const days = Number.isFinite(windowDays) && windowDays > 0 ? windowDays : 180;
+  const months = Math.max(
+    MIN_COMPENSATION_WINDOW_MONTHS,
+    Math.ceil(days / 30),
+  );
+  return new Date(now.getFullYear(), now.getMonth() - months, 1);
+}
+
 /**
  * Avalia o saldo atual contra as regras configuradas.
  *
