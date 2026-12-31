@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `397800520d` · branch `main` · 2026-12-31 06:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b06f778b07` · branch `main` · 2026-12-31 06:48 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1954,7 +1954,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (842 testes em 130 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (850 testes em 130 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1962,6 +1962,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/reportQuery.test.ts` | 23 | resolveViewName · aceita view com prefixo v_ · remove o schema qualificado · rejeita tabelas operacionais … |
 | `src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx` | 19 | Notificacoes — detecção de De > Até no intervalo personalizado · sanitizeCustomRange (unitário) · detecta De > Até em datas próximas e zera ambos · detecta De > Até com diferença grande (virada de ano) … |
 | `src/lib/__tests__/auditDiff.test.ts` | 17 | diffAuditPayload · returns empty list when both null · returns empty list when objects are deeply equal · detects a single changed field … |
+| `src/lib/okr.test.ts` | 16 | computeKRProgress · should calculate correct progress for positive growth · should handle start value > 0 · should cap progress at 100 … |
 | `src/components/layout/global-search/__tests__/buildPinnableMap.test.ts` | 15 | normalizeValue · lowercases input · trims surrounding whitespace · collapses internal whitespace … |
 | `src/lib/__tests__/rpc.test.ts` | 14 | asArray · retorna o próprio array quando o payload é válido · retorna [] para payload malformado: %s · preserva a referência do array original (sem cópia desnecessária) … |
 | `supabase/functions/notify-sensitive-action-bursts/index.test.ts` | 14 | T1: 4 ações em 5min — não dispara (count < 5) · T2: 5 ações variadas em 5min — dispara com link enriquecido · T3: 7 ações em 8min — dispara com count=7 na mensagem · T4: 5 ações em 15min (3 fora + 2 dentro) — não dispara … |
@@ -1991,7 +1992,6 @@ _nenhum item encontrado_
 | `src/test/regressions/realtime-channel-status.test.ts` | 9 | getRealtimeChannelStatus — snapshot público de debug · retorna null para um canal que nunca existiu · snapshot inicial expõe attempts=0 e lastStatus=PENDING · após SUBSCRIBED, lastStatus reflete e attempts permanece 0 … |
 | `src/components/layout/__tests__/GlobalSearch.keyboard-reorder.test.tsx` | 8 | GlobalSearch keyboard reorder · Alt+↓ moves the selected pinned item one position down · Alt+↑ moves the selected pinned item one position up · Alt+Home moves the last item to the top … |
 | `src/hooks/__tests__/useRealtimeInstabilityToast.test.tsx` | 8 | useRealtimeInstabilityToast · não exibe toast com 3 ou menos erros consecutivos · exibe toast.warning ao ultrapassar 3 erros (4ª falha) · também conta TIMED_OUT como erro consecutivo … |
-| `src/lib/okr.test.ts` | 8 | computeKRProgress · should calculate correct progress for positive growth · should handle start value > 0 · should cap progress at 100 … |
 | `src/lib/__tests__/logger.test.ts` | 8 | logger · respeita o nível  · nível  · nível  … |
 | `src/lib/__tests__/storage-keys.compat.test.ts` | 8 | unwrapEnvelope compatibility · accepts current envelope as non-migrated · accepts older envelope (v < current) and flags migrated:true when data is valid · rejects newer envelope (v > current) without modifying storage … |
 | `src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx` | 8 | Dashboard PinnedShortcuts — reorder por teclado (Alt+Setas) · Alt+Seta para baixo no link move o card uma posição abaixo · Alt+Seta para cima no link move o card uma posição acima · Alt+Home move o card para o topo e Alt+End para o final … |

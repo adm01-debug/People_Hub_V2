@@ -460,11 +460,11 @@
   {
    "arquivo": "src/lib/okr.test.ts",
    "tipo": "unit",
-   "linhas": 64,
+   "linhas": 101,
    "testa": [
     "src/lib/okr.ts"
    ],
-   "casos": 6
+   "casos": 12
   },
   {
    "arquivo": "src/lib/ponto/__tests__/buildPontoInsert.test.ts",

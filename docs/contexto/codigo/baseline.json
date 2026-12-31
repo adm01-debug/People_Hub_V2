@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "397800520dd36c119a33297f5394568618c19170",
+  "commit": "b06f778b074e776f4edf08af72921caa198054b9",
   "branch": "main",
-  "data_commit": "2026-12-31T03:20:38-03:00",
+  "data_commit": "2026-12-31T03:46:04-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "b06f778",
+    "data": "2026-12-31",
+    "assunto": "fix(metas): trimestres gerados a partir da data atual (E006) (#91)"
+   },
    {
     "sha": "3978005",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "0258ab1",
     "data": "2026-12-30",
     "assunto": "feat(ia): base de dados da camada de insights (ai_insights, risco e liderança) (#58)"
-   },
-   {
-    "sha": "7abf31d",
-    "data": "2026-12-30",
-    "assunto": "chore(merge): trazer merge da main para a branch da #57"
    }
   ],
-  "arquivos_mudados_7d": 265,
+  "arquivos_mudados_7d": 267,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -192,7 +192,7 @@
     "mudancas": 3
    },
    {
-    "pasta": "src/components/trainings",
+    "pasta": "src/components/objectives",
     "mudancas": 3
    }
   ],
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 37
+    "commits": 38
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 994,
   "arquivos_codigo": 701,
-  "linhas_codigo": 102702,
+  "linhas_codigo": 102763,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 285,
-   "linhas": 34804
+   "linhas": 34805
   },
   "src/hooks": {
    "arquivos": 105,
@@ -388,7 +388,7 @@
   },
   "src/lib": {
    "arquivos": 50,
-   "linhas": 5531
+   "linhas": 5591
   },
   "src/main.tsx": {
    "arquivos": 1,

@@ -572,10 +572,12 @@
    "exports": [
     "KeyResult",
     "computeKRProgress",
-    "computeObjectiveProgress"
+    "computeObjectiveProgress",
+    "getCurrentPeriod",
+    "getPeriodOptions"
    ],
    "export_default": null,
-   "linhas": 37,
+   "linhas": 60,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -584,7 +586,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
     "components/objectives"
    ],

@@ -1103,6 +1103,7 @@
    "src/hooks/objectives.types.ts",
    "src/hooks/useObjectiveMutations.ts",
    "src/lib/dates.ts",
+   "src/lib/okr.ts",
    "src/lib/utils.ts"
   ],
   "src/components/objectives/index.ts": [

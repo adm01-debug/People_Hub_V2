@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "397800520dd36c119a33297f5394568618c19170",
+  "sha": "b06f778b074e776f4edf08af72921caa198054b9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 06:24 UTC",
+  "generated_at": "2026-12-31 06:48 UTC",
   "files_total": 1000,
   "code_files": 876,
-  "code_lines": 115308
+  "code_lines": 115369
  },
  "version": "1.3.2",
- "facts_hash": "8541b4edb8c96fb1",
+ "facts_hash": "ad3ed61d3942a62f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25528,7 +25528,7 @@
   {
    "module": "src/components",
    "files": 285,
-   "lines": 34804,
+   "lines": 34805,
    "tables": [
     "absences",
     "avatars",
@@ -25956,7 +25956,7 @@
   {
    "module": "src/lib",
    "files": 50,
-   "lines": 5531,
+   "lines": 5591,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -25964,7 +25964,7 @@
     "csv.ts: csvEscape, CsvColumn, BuildCsvOptions, buildCsv, buildCsvSections, downloadCsv",
     "dates.ts: safeFormatDistanceToNow, toLocalDateString, parseLocalDate, formatLocalDateBR, dateFromDb, dateToDb",
     "logger.ts: LogLevel, logger",
-    "okr.ts: KeyResult, computeKRProgress, computeObjectiveProgress",
+    "okr.ts: KeyResult, getPeriodOptions, getCurrentPeriod, computeKRProgress, computeObjectiveProgress",
     "pendingMutationMarker.ts: setPendingMarker, clearPendingMarker, getPendingMarker, PENDING_MARKER_KEY",
     "realtime.ts: RealtimePostgresEvent, realtimeStatusEmitter, TableSubscription, RealtimeStatus, createRealtimeChannel, RealtimeChannelStatus",
     "reportQuery.ts: REPORT_EXPORT_MAX_ROWS, resolveViewName, sanitizeSearchTerm, buildSearchOr, pickTextColumns, ReportPage",
@@ -40681,6 +40681,38 @@
    {
     "file": "src/lib/okr.test.ts",
     "name": "should return 0 if no KRs"
+   },
+   {
+    "file": "src/lib/okr.test.ts",
+    "name": "getPeriodOptions"
+   },
+   {
+    "file": "src/lib/okr.test.ts",
+    "name": "inclui 2027 quando a data e 31/12/2026"
+   },
+   {
+    "file": "src/lib/okr.test.ts",
+    "name": "oferece o trimestre corrente em 01/01/2027"
+   },
+   {
+    "file": "src/lib/okr.test.ts",
+    "name": "alcanca 2029 quando a data e 15/07/2028"
+   },
+   {
+    "file": "src/lib/okr.test.ts",
+    "name": "getCurrentPeriod"
+   },
+   {
+    "file": "src/lib/okr.test.ts",
+    "name": "devolve Q4 2026 em 31/12/2026"
+   },
+   {
+    "file": "src/lib/okr.test.ts",
+    "name": "devolve Q1 2027 em 01/01/2027"
+   },
+   {
+    "file": "src/lib/okr.test.ts",
+    "name": "devolve Q3 2028 em 15/07/2028"
    },
    {
     "file": "src/lib/resilience.test.ts",
@@ -61874,7 +61906,7 @@
   },
   "src/components/objectives/ObjectiveForm.tsx": {
    "path": "src/components/objectives/ObjectiveForm.tsx",
-   "lines": 215,
+   "lines": 216,
    "exports": [
     "function ObjectiveForm"
    ]
@@ -68574,7 +68606,7 @@
   },
   "src/lib/okr.test.ts": {
    "path": "src/lib/okr.test.ts",
-   "lines": 64,
+   "lines": 101,
    "is_test": true,
    "tests": [
     "computeKRProgress",
@@ -68584,14 +68616,24 @@
     "should not have negative progress",
     "computeObjectiveProgress",
     "should calculate average progress of multiple KRs",
-    "should return 0 if no KRs"
+    "should return 0 if no KRs",
+    "getPeriodOptions",
+    "inclui 2027 quando a data e 31/12/2026",
+    "oferece o trimestre corrente em 01/01/2027",
+    "alcanca 2029 quando a data e 15/07/2028",
+    "getCurrentPeriod",
+    "devolve Q4 2026 em 31/12/2026",
+    "devolve Q1 2027 em 01/01/2027",
+    "devolve Q3 2028 em 15/07/2028"
    ]
   },
   "src/lib/okr.ts": {
    "path": "src/lib/okr.ts",
-   "lines": 37,
+   "lines": 60,
    "exports": [
     "interface KeyResult",
+    "const getPeriodOptions",
+    "const getCurrentPeriod",
     "const computeKRProgress",
     "const computeObjectiveProgress"
    ],
@@ -75276,10 +75318,21 @@
   }
  },
  "git": {
-  "sha": "397800520dd36c119a33297f5394568618c19170",
+  "sha": "b06f778b074e776f4edf08af72921caa198054b9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "b06f778",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(metas): trimestres gerados a partir da data atual (E006) (#91)",
+    "files": [
+     "src/components/objectives/ObjectiveForm.tsx",
+     "src/lib/okr.test.ts",
+     "src/lib/okr.ts"
+    ]
+   },
    {
     "sha": "3978005",
     "date": "2026-12-31",
@@ -75752,36 +75805,15 @@
     "files": [
      "supabase/migrations/20260728120000_00f2b193-40b5-4c40-9f08-ea85700d7d97.sql"
     ]
-   },
-   {
-    "sha": "f9109ea",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(clima): aba Pesquisa continua com tendencia do pulso (Etapa B) (#41)",
-    "files": [
-     "src/components/charts/PulseTrendChart.tsx",
-     "src/components/charts/index.ts",
-     "src/components/clima/PulseSurveysTab.tsx",
-     "src/components/clima/index.ts",
-     "src/hooks/usePulseTrend.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/Clima.tsx",
-     "src/test/regressions/clima-pulse-tab.test.tsx",
-     "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    6
-   ],
-   [
-    "src/pages/Clima.tsx",
     5
    ],
    [
-    "src/components/clima/index.ts",
+    "src/pages/Clima.tsx",
     4
    ],
    [
@@ -75799,6 +75831,14 @@
    [
     "src/components/clima/PillarsTab.tsx",
     3
+   ],
+   [
+    "src/components/clima/index.ts",
+    3
+   ],
+   [
+    "src/components/objectives/ObjectiveForm.tsx",
+    2
    ],
    [
     "src/components/charts/OKRProgressChart.tsx",
@@ -75846,10 +75886,6 @@
    ],
    [
     "src/components/clima/ActionPlansTab.tsx",
-    2
-   ],
-   [
-    "src/components/clima/PlanCard.tsx",
     2
    ]
   ]
