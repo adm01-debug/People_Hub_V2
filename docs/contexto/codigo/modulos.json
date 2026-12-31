@@ -925,8 +925,8 @@
   {
    "modulo": "components/layout",
    "arquivos": 32,
-   "testes": 9,
-   "linhas": 3412,
+   "testes": 10,
+   "linhas": 3439,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

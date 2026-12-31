@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ce99a621c` · branch `main` · 2026-12-31 07:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7d1f159e30` · branch `main` · 2026-12-31 07:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1887,6 +1887,7 @@ _nenhum item encontrado_
 | `admin` | `src/components/configuracoes/OrganizationTab.tsx` |
 | `admin` | `src/components/layout/AppSidebar.tsx` |
 | `gestor` | `src/components/layout/AppSidebar.tsx` |
+| `admin` | `src/components/layout/RealtimeStatusDot.tsx` |
 | `admin` | `src/components/ponto/CompensationAlertsHistoryCard.tsx` |
 | `admin` | `src/components/ponto/HolidaysCard.tsx` |
 | `admin` | `src/components/ponto/ShiftConfigCard.tsx` |
@@ -1955,7 +1956,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (854 testes em 130 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (857 testes em 131 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2058,6 +2059,7 @@ _nenhum item encontrado_
 | `src/test/regressions/realtime-subscribed-logs.test.ts` | 4 | createRealtimeChannel — logs SUBSCRIBED / reconexão · primeira conexão: SUBSCRIBED loga sem sufixo de tentativas · reconexão: loga warn de CHANNEL_ERROR e depois SUBSCRIBED com contagem de tentativas · offline prolongado: várias falhas dentro da janela de throttle (60s) emitem apenas 1 warn |
 | `src/test/regressions/slow-queries-card.test.tsx` | 4 | SlowQueriesCard — regression · renders empty state when pg_stat_statements returns no rows · highlights hot queries when total_ms ≥ 1000 or mean_ms ≥ 100 · shows error message when RPC returns an error |
 | `src/components/layout/AppSidebar.test.tsx` | 3 | AppSidebar · renderiza itens do rodapé disponíveis para qualquer usuário · oculta  |
+| `src/components/layout/__tests__/RealtimeStatusDot.test.tsx` | 3 | RealtimeStatusDot (E030) · admin recebe link para /status com convite no rotulo acessivel · usuario sem papel admin ve o indicador sem link e sem convite |
 | `src/lib/resilience.test.ts` | 3 | Circuit Breaker · should return result on success · should open after failures |
 | `src/pages/__tests__/AusenciasWorkflow.test.tsx` | 3 | AusenciasWorkflow · renderiza título e abas de solicitação/aprovação · mostra formulário de nova solicitação por padrão |
 | `src/test/regressions/a11y-aria-roles.test.tsx` | 3 | a11y: estrutura ARIA · ListSkeleton expõe role=status junto do aria-label · AgendaWeekGrid tem cabeçalho e linhas dentro do grid |

@@ -763,7 +763,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 93,
+   "usado_por": 94,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/auth/ProtectedRoute.tsx",
@@ -774,6 +774,7 @@
     "src/components/configuracoes/ProfileTab.tsx",
     "src/components/feedback/FeedbackCard.tsx",
     "src/components/layout/AppSidebar.tsx",
+    "src/components/layout/RealtimeStatusDot.tsx",
     "src/components/objectives/ObjectiveCard.tsx",
     "src/components/ponto/AbsencesCard.tsx",
     "src/components/ponto/AiInsightsCard.tsx",
@@ -793,8 +794,7 @@
     "src/hooks/ponto/useTimeAdjustments.ts",
     "src/hooks/useActionPlans.ts",
     "src/hooks/useAgenda.ts",
-    "src/hooks/useCalibration.ts",
-    "src/hooks/useCareerProgress.ts"
+    "src/hooks/useCalibration.ts"
    ],
    "coberto_por_testes": 3
   },

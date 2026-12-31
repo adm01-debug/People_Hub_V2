@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8ce99a621cee2741d68338c41f5ac220d1290a15",
+  "commit": "7d1f159e3043333027608c3453d700e0c339b831",
   "branch": "main",
-  "data_commit": "2026-12-31T04:04:37-03:00",
+  "data_commit": "2026-12-31T04:17:37-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "7d1f159",
+    "data": "2026-12-31",
+    "assunto": "fix(header): indicador de status realtime so vira link para admin (E030) (#93)"
+   },
    {
     "sha": "8ce99a6",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "06007b4",
     "data": "2026-12-30",
     "assunto": "chore(deps): consolida bumps pendentes do Dependabot (#61)"
-   },
-   {
-    "sha": "2577e5b",
-    "data": "2026-12-30",
-    "assunto": "feat(ia): edge function engagement-insights (resumo, risco e liderança) (#62)"
    }
   ],
-  "arquivos_mudados_7d": 270,
+  "arquivos_mudados_7d": 271,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/layout",
-    "mudancas": 9
+    "mudancas": 11
    },
    {
     "pasta": "src/integrations/supabase",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 39
+    "commits": 40
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 994,
-  "arquivos_codigo": 701,
-  "linhas_codigo": 102922,
+  "arquivos_total": 995,
+  "arquivos_codigo": 702,
+  "linhas_codigo": 103010,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 130,
   "migrations": 174,
   "cron_jobs": 6,
-  "testes": 151,
+  "testes": 152,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 78
@@ -375,8 +375,8 @@
    "linhas": 142
   },
   "src/components": {
-   "arquivos": 285,
-   "linhas": 34836
+   "arquivos": 286,
+   "linhas": 34924
   },
   "src/hooks": {
    "arquivos": 105,

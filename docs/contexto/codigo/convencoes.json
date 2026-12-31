@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (87)",
-   "co-localizado (__tests__) (43)",
+   "co-localizado (__tests__) (44)",
    "outro (21)"
   ],
   "edge_functions": "supabase/functions",
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(header): indicador de status realtime so vira link para admin (E030) (#93)",
    "fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)",
    "fix(metas): trimestres gerados a partir da data atual (E006) (#91)",
    "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)",
-   "chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)",
-   "chore(ui): remove 14 componentes sem nenhum consumidor (#84)"
+   "chore: remove tsconfig.strict.json e public/placeholder.svg sem consumidor (#88)"
   ]
  },
  "pr_template": null,

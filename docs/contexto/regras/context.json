@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8ce99a621cee2741d68338c41f5ac220d1290a15",
+  "sha": "7d1f159e3043333027608c3453d700e0c339b831",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 07:06 UTC",
-  "files_total": 1000,
-  "code_files": 876,
-  "code_lines": 115528
+  "generated_at": "2026-12-31 07:19 UTC",
+  "files_total": 1001,
+  "code_files": 877,
+  "code_lines": 115616
  },
  "version": "1.3.2",
- "facts_hash": "6838d6f6cc0f9064",
+ "facts_hash": "ae2948cf1800b3e3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 415,
+   ".tsx": 416,
    ".ts": 259,
    ".sql": 174,
    ".mjs": 21,
@@ -24552,7 +24552,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 291,
+  "components_count": 292,
   "hooks": [
    {
     "name": "useContacts",
@@ -25527,8 +25527,8 @@
   },
   {
    "module": "src/components",
-   "files": 285,
-   "lines": 34836,
+   "files": 286,
+   "lines": 34924,
    "tables": [
     "absences",
     "avatars",
@@ -30448,6 +30448,10 @@
    {
     "file": "src/components/layout/AppSidebar.tsx",
     "value": "gestor"
+   },
+   {
+    "file": "src/components/layout/RealtimeStatusDot.tsx",
+    "value": "admin"
    },
    {
     "file": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
@@ -40173,6 +40177,18 @@
    {
     "file": "src/components/layout/__tests__/KeyboardShortcutsDialog.test.tsx",
     "name": "ignores "
+   },
+   {
+    "file": "src/components/layout/__tests__/RealtimeStatusDot.test.tsx",
+    "name": "RealtimeStatusDot (E030)"
+   },
+   {
+    "file": "src/components/layout/__tests__/RealtimeStatusDot.test.tsx",
+    "name": "admin recebe link para /status com convite no rotulo acessivel"
+   },
+   {
+    "file": "src/components/layout/__tests__/RealtimeStatusDot.test.tsx",
+    "name": "usuario sem papel admin ve o indicador sem link e sem convite"
    },
    {
     "file": "src/components/layout/__tests__/header-tooltips.test.ts",
@@ -61494,7 +61510,7 @@
   },
   "src/components/layout/RealtimeStatusDot.tsx": {
    "path": "src/components/layout/RealtimeStatusDot.tsx",
-   "lines": 136,
+   "lines": 163,
    "exports": [
     "function RealtimeStatusDot"
    ],
@@ -61509,6 +61525,9 @@
      "value": "reconnecting",
      "kind": "compara"
     }
+   ],
+   "role_checks": [
+    "admin"
    ],
    "calc_fns": [
     {
@@ -61598,6 +61617,19 @@
     "does NOT open the dialog when typing ",
     "does NOT open the dialog when typing ",
     "ignores "
+   ]
+  },
+  "src/components/layout/__tests__/RealtimeStatusDot.test.tsx": {
+   "path": "src/components/layout/__tests__/RealtimeStatusDot.test.tsx",
+   "lines": 61,
+   "is_test": true,
+   "role_checks": [
+    "admin"
+   ],
+   "tests": [
+    "RealtimeStatusDot (E030)",
+    "admin recebe link para /status com convite no rotulo acessivel",
+    "usuario sem papel admin ve o indicador sem link e sem convite"
    ]
   },
   "src/components/layout/__tests__/header-tooltips.test.ts": {
@@ -75366,10 +75398,20 @@
   }
  },
  "git": {
-  "sha": "8ce99a621cee2741d68338c41f5ac220d1290a15",
+  "sha": "7d1f159e3043333027608c3453d700e0c339b831",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "7d1f159",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(header): indicador de status realtime so vira link para admin (E030) (#93)",
+    "files": [
+     "src/components/layout/RealtimeStatusDot.tsx",
+     "src/components/layout/__tests__/RealtimeStatusDot.test.tsx"
+    ]
+   },
    {
     "sha": "8ce99a6",
     "date": "2026-12-31",
@@ -75846,15 +75888,6 @@
      "src/pages/Clima.tsx",
      "src/test/regressions/survey-group-comparison.test.ts"
     ]
-   },
-   {
-    "sha": "17b3680",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)",
-    "files": [
-     "supabase/migrations/20260728140000_c1f7a05b-3e94-4d2a-b7c8-5a9d2e4f6b71.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -75885,6 +75918,10 @@
    [
     "src/components/clima/index.ts",
     3
+   ],
+   [
+    "src/components/layout/RealtimeStatusDot.tsx",
+    2
    ],
    [
     "src/components/objectives/ObjectiveForm.tsx",
@@ -75932,10 +75969,6 @@
    ],
    [
     "src/components/clima/ActionPlanFormDialog.tsx",
-    2
-   ],
-   [
-    "src/components/clima/ActionPlansTab.tsx",
     2
    ]
   ]

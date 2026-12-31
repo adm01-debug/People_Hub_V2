@@ -919,6 +919,7 @@
   ],
   "src/components/layout/RealtimeStatusDot.tsx": [
    "src/components/ui/tooltip.tsx",
+   "src/hooks/useAuth.tsx",
    "src/hooks/useRealtimeStatus.ts",
    "src/lib/realtime.ts",
    "src/lib/utils.ts"
