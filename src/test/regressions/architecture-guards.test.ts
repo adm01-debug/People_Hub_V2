@@ -52,6 +52,32 @@ function scan(
 const isUiPrimitive = (p: string) => p.includes("components/ui/");
 const isTest = (p: string) => /\.test\.tsx?$/.test(p) || p.includes("src/test/");
 
+/**
+ * E029 (PR-010/UI-021, decisão D27A): a rota de demonstração de anúncio de
+ * feedback existe apenas para validar o `LiveAnnouncer` em desenvolvimento.
+ * Ela é acessível a qualquer usuário autenticado, então não pode ir a produção.
+ */
+describe("E029 — rota /demo/feedback-announce só em DEV", () => {
+  const APP_LINES = readFileSync(join(SRC, "App.tsx"), "utf8").split("\n");
+
+  it("registra a rota sob um guard de import.meta.env.DEV", () => {
+    const routeLine = APP_LINES.findIndex((l) => l.includes('path="/demo/feedback-announce"'));
+    expect(routeLine, "rota /demo/feedback-announce ausente em App.tsx").toBeGreaterThan(-1);
+
+    // Procura, de trás para frente a partir da rota, o guard DEV e o fechamento dele.
+    const before = APP_LINES.slice(0, routeLine);
+    let guardIdx = -1;
+    let closeIdx = -1;
+    for (let i = before.length - 1; i >= 0; i -= 1) {
+      if (closeIdx === -1 && before[i].trim() === ")}") closeIdx = i;
+      if (guardIdx === -1 && before[i].includes("import.meta.env.DEV")) guardIdx = i;
+      if (guardIdx !== -1 && closeIdx !== -1) break;
+    }
+    expect(guardIdx, "rota não está sob um guard de import.meta.env.DEV").toBeGreaterThan(-1);
+    expect(guardIdx, "rota não está sob um guard de import.meta.env.DEV").toBeGreaterThan(closeIdx);
+  });
+});
+
 describe("Guardas de arquitetura", () => {
   it("não usa utilitários de cor hard-coded fora dos primitivos shadcn", () => {
     // Tokens semânticos garantem dark mode e temas de acessibilidade.
