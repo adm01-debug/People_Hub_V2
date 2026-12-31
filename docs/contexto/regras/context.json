@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "fc28793a81547bfb42ee6e0917f7851f26c4ca27",
+  "sha": "95a938e257728aeba12ac972fbaed0f4e4fdd4ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 22:44 UTC",
-  "files_total": 1066,
+  "generated_at": "2026-12-31 22:54 UTC",
+  "files_total": 1067,
   "code_files": 927,
   "code_lines": 121764
  },
@@ -77879,10 +77879,21 @@
   }
  },
  "git": {
-  "sha": "fc28793a81547bfb42ee6e0917f7851f26c4ca27",
+  "sha": "95a938e257728aeba12ac972fbaed0f4e4fdd4ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "95a938e",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): registra verificacao E080 de tokens de API (DB-010)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e080.md"
+    ]
+   },
    {
     "sha": "fc28793",
     "date": "2026-12-31",
@@ -78198,34 +78209,20 @@
      "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
      "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
     ]
-   },
-   {
-    "sha": "2886062",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(public-api): retorna 500 generico quando a consulta falha (#130)",
-    "files": [
-     "src/test/regressions/hardening-lote3-contracts.test.ts",
-     "supabase/functions/public-api/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/agentes/mapa-repo.md",
+    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     4
    ],
    [
-    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    3
-   ],
-   [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    3
+    4
    ],
    [
-    "src/test/regressions/hardening-lote3-contracts.test.ts",
-    3
+    "docs/agentes/mapa-repo.md",
+    4
    ],
    [
     "src/components/ponto/SignedMirrorCard.tsx",
@@ -78236,8 +78233,16 @@
     2
    ],
    [
+    "src/test/regressions/hardening-lote3-contracts.test.ts",
+    2
+   ],
+   [
     "src/lib/ponto/hoursBank.ts",
     2
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e080.md",
+    1
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-onda-4.md",
@@ -78285,10 +78290,6 @@
    ],
    [
     "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts",
-    1
-   ],
-   [
-    "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
     1
    ]
   ]

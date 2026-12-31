@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fc28793a81547bfb42ee6e0917f7851f26c4ca27",
+  "commit": "95a938e257728aeba12ac972fbaed0f4e4fdd4ea",
   "branch": "main",
-  "data_commit": "2026-12-31T19:39:26-03:00",
+  "data_commit": "2026-12-31T19:50:57-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "95a938e",
+    "data": "2026-12-31",
+    "assunto": "docs(plano): registra verificacao E080 de tokens de API (DB-010)"
+   },
    {
     "sha": "fc28793",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "d078ba1",
     "data": "2026-12-31",
     "assunto": "feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)"
-   },
-   {
-    "sha": "0f0a256",
-    "data": "2026-12-31",
-    "assunto": "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)"
    }
   ],
-  "arquivos_mudados_7d": 439,
+  "arquivos_mudados_7d": 440,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -168,12 +168,12 @@
     "mudancas": 16
    },
    {
-    "pasta": "src/lib/ponto",
+    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 12
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 11
+    "pasta": "src/lib/ponto",
+    "mudancas": 12
    },
    {
     "pasta": "src/hooks/ponto",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -215,6 +215,10 @@
    },
    {
     "arquivo": "AGENTS.md",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 5
    },
    {
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "docs/agentes/regras-dominio.md",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 112
+    "commits": 113
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1047,
+  "arquivos_total": 1048,
   "arquivos_codigo": 745,
   "linhas_codigo": 108562,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 190,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 81
+  "docs_md": 82
  },
  "por_pasta": {
   "eslint.config.js": {

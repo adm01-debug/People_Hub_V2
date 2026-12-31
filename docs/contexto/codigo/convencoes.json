@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(plano): registra verificacao E080 de tokens de API (DB-010)",
    "docs(plano): registra verificacao da Onda 4 (E115)",
    "fix(nav): menu lateral marca so o item ativo mais especifico (E114)",
    "fix(ponto): janela de compensacao usa prazo real do perfil (E113)",
-   "feat(status): checklist realtime marca login pelo sistema (E112)",
-   "fix(ponto): consolidacao mensal via parseLocalDate (E111)"
+   "feat(status): checklist realtime marca login pelo sistema (E112)"
   ]
  },
  "pr_template": null,
