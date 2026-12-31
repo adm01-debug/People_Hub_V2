@@ -33,6 +33,15 @@ describe("hardening lote 3", () => {
     expect(src).toMatch(/\.select\("id,full_name,email/);
   });
 
+  it("public-api confere error nas consultas e responde 500 sem vazar detalhe", () => {
+    const src = read("supabase/functions/public-api/index.ts");
+    expect(src).not.toMatch(/const \{ data \} = await/);
+    expect(src).not.toMatch(/as any/);
+    const checks = src.match(/if \(error\) \{\s*status = 500;\s*body = \{ error: "Internal server error" \};/g) ?? [];
+    expect(checks.length).toBe(3);
+    expect(src).toMatch(/await supabase\.from\("api_audit_log"\)\.insert\(/);
+  });
+
   it("notify-sensitive-action-bursts nao promove JWT comum a service_role", () => {
     const src = read("supabase/functions/notify-sensitive-action-bursts/index.ts");
     expect(src).not.toMatch(/probe\.status === 200/);

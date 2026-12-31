@@ -37,19 +37,34 @@ Deno.serve(async (req: Request) => {
   try {
     if (path === "employees" || path === "") {
       requireScope(tokenInfo.scopes, "read:employees");
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("id,full_name,email,department_id,job_title_id")
         .limit(1000);
-      body = { data };
+      if (error) {
+        status = 500;
+        body = { error: "Internal server error" };
+      } else {
+        body = { data };
+      }
     } else if (path === "vacancies") {
       requireScope(tokenInfo.scopes, "read:vacancies");
-      const { data } = await supabase.from("vacancies").select("*").eq("status", "published");
-      body = { data };
+      const { data, error } = await supabase.from("vacancies").select("*").eq("status", "published");
+      if (error) {
+        status = 500;
+        body = { error: "Internal server error" };
+      } else {
+        body = { data };
+      }
     } else if (path === "departments") {
       requireScope(tokenInfo.scopes, "read:organization");
-      const { data } = await supabase.from("departments").select("*").eq("is_active", true);
-      body = { data };
+      const { data, error } = await supabase.from("departments").select("*").eq("is_active", true);
+      if (error) {
+        status = 500;
+        body = { error: "Internal server error" };
+      } else {
+        body = { data };
+      }
     } else {
       status = 404;
       body = { error: `Endpoint not found: ${path}` };
