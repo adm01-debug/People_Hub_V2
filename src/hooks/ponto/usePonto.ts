@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { createRealtimeChannel } from "@/lib/realtime";
 import type { Database } from "@/integrations/supabase/types";
 import { buildPontoInsert } from "@/lib/ponto/buildPontoInsert";
+import { toast } from "@/hooks/use-toast";
 
 export type TimeEntry = Database["public"]["Tables"]["time_entries"]["Row"];
 export type PontoStatus = "outside" | "working" | "break";
@@ -56,6 +57,7 @@ export function usePonto() {
   const [loading, setLoading] = useState(true);
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [lastEntry, setLastEntry] = useState<{ type: string; time: string } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const fetchEntries = useCallback(async () => {
     if (!user) return;
@@ -67,8 +69,11 @@ export function usePonto() {
       .order("entry_at", { ascending: false })
       .limit(200);
 
-    if (!error && data) {
+    if (error) {
+      setLoadError(error.message ?? "Falha ao carregar o histórico.");
+    } else if (data) {
       setEntries(data);
+      setLoadError(null);
     }
     setLoading(false);
   }, [user]);
@@ -99,7 +104,7 @@ export function usePonto() {
         distanceMeters: number | null;
       },
     ) => {
-      if (!user) return;
+      if (!user) return false;
       try {
         const device: Pick<Navigator, "userAgent" | "platform"> | null =
           typeof navigator !== "undefined" ? navigator : null;
@@ -123,8 +128,15 @@ export function usePonto() {
 
         if ("vibrate" in navigator) navigator.vibrate([50, 30, 50]);
         await fetchEntries();
+        return true;
       } catch (err) {
         console.error("Error recording point:", err);
+        toast({
+          title: "Batida não registrada",
+          description: "Tente de novo.",
+          variant: "destructive",
+        });
+        return false;
       }
     },
     [user, fetchEntries],
@@ -137,6 +149,7 @@ export function usePonto() {
     lastEntry,
     setLastEntry,
     handleAction,
+    loadError,
     refresh: fetchEntries,
   };
 }
