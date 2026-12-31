@@ -29,7 +29,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json", "html"],
       include: ["src/**/*"],
-      exclude: ["src/test/**/*", "src/**/*.test.tsx", "src/integrations/**/*"],
+      exclude: ["src/test/**/*", "src/**/*.{test,spec}.{ts,tsx}", "src/**/__tests__/**", "src/integrations/**/*"],
     },
   },
   resolve: {
