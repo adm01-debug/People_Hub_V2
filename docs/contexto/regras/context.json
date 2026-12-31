@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "316558230a38540b84502c576a1cdaf8692c9ee6",
+  "sha": "60e4f3d0451a4f6ee42143585cc05209c2da6ae0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 16:39 UTC",
-  "files_total": 1057,
-  "code_files": 914,
-  "code_lines": 120010
+  "generated_at": "2026-12-31 17:32 UTC",
+  "files_total": 1058,
+  "code_files": 915,
+  "code_lines": 120140
  },
  "version": "1.3.2",
- "facts_hash": "b1e45647c4c44901",
+ "facts_hash": "be070440be78385d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 441,
+   ".tsx": 442,
    ".ts": 264,
    ".sql": 181,
    ".mjs": 21,
@@ -23113,10 +23113,21 @@
     "path": "/admin/feature-flags",
     "file": "src/pages/AdminFeatureFlags.tsx",
     "component": "AdminFeatureFlags",
-    "tables_transitive": [],
+    "tables_transitive": [
+     "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
+     "objectives",
+     "profiles",
+     "trainings",
+     "user_preferences",
+     "user_roles"
+    ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 8
+    "rpc_transitive": [
+     "get_my_email"
+    ],
+    "deps_count": 69
    },
    {
     "path": "/admin/integracoes",
@@ -23131,10 +23142,21 @@
     "path": "/admin/relatorios/:code",
     "file": "src/pages/ReportRunner.tsx",
     "component": "ReportRunner",
-    "tables_transitive": [],
+    "tables_transitive": [
+     "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
+     "objectives",
+     "profiles",
+     "trainings",
+     "user_preferences",
+     "user_roles"
+    ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 14
+    "rpc_transitive": [
+     "get_my_email"
+    ],
+    "deps_count": 75
    },
    {
     "path": "/agenda",
@@ -23204,9 +23226,15 @@
     "file": "src/pages/AusenciasWorkflow.tsx",
     "component": "AusenciasWorkflow",
     "tables_transitive": [
+     "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "leave_approvals",
      "leave_types",
+     "objectives",
      "profiles",
+     "trainings",
+     "user_preferences",
      "user_roles"
     ],
     "invokes_transitive": [],
@@ -23217,7 +23245,7 @@
      "leave_balance_remaining",
      "submit_leave_request"
     ],
-    "deps_count": 15
+    "deps_count": 74
    },
    {
     "path": "/auth",
@@ -24383,6 +24411,13 @@
      "admin"
     ],
     "file": "src/App.tsx"
+   },
+   {
+    "path": "/admin/relatorios/:code",
+    "component": "ReportRunner",
+    "guard": "",
+    "roles": [],
+    "file": "src/test/regressions/pages-with-app-layout.test.tsx"
    },
    {
     "path": "/agenda",
@@ -26453,7 +26488,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13839,
+   "lines": 13862,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26634,8 +26669,8 @@
   },
   {
    "module": "src/test",
-   "files": 108,
-   "lines": 12782,
+   "files": 109,
+   "lines": 12889,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26747,6 +26782,7 @@
     "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
     "src/test/regressions/opinion-channel-colaborador.test.tsx",
     "src/test/regressions/organization-settings-tab.test.tsx",
+    "src/test/regressions/pages-with-app-layout.test.tsx",
     "src/test/regressions/pdi-announce-delay.test.tsx",
     "src/test/regressions/pdi-list-realtime.test.tsx",
     "src/test/regressions/pdi-mutations-error-announce.test.tsx",
@@ -26754,8 +26790,7 @@
     "src/test/regressions/pinned-cross-device-sync.test.ts",
     "src/test/regressions/pinned-cross-tab-storage-sync.test.ts",
     "src/test/regressions/pinned-dnd-fallback.test.tsx",
-    "src/test/regressions/pinned-limit-keyboard-announce.test.tsx",
-    "src/test/regressions/pinned-pagehide-flush.test.ts"
+    "src/test/regressions/pinned-limit-keyboard-announce.test.tsx"
    ]
   },
   {
@@ -43857,6 +43892,30 @@
    {
     "file": "src/test/regressions/organization-settings-tab.test.tsx",
     "name": "salva via upsert na tabela organization_settings"
+   },
+   {
+    "file": "src/test/regressions/pages-with-app-layout.test.tsx",
+    "name": "Páginas renderizadas dentro do AppLayout (E062)"
+   },
+   {
+    "file": "src/test/regressions/pages-with-app-layout.test.tsx",
+    "name": "Ausências e Aprovações aparece dentro do AppLayout"
+   },
+   {
+    "file": "src/test/regressions/pages-with-app-layout.test.tsx",
+    "name": "Funcionalidades (feature flags) aparece dentro do AppLayout"
+   },
+   {
+    "file": "src/test/regressions/pages-with-app-layout.test.tsx",
+    "name": "ReportRunner: relatório não encontrado mantém o AppLayout"
+   },
+   {
+    "file": "src/test/regressions/pages-with-app-layout.test.tsx",
+    "name": "ReportRunner: fonte de dados inválida mantém o AppLayout"
+   },
+   {
+    "file": "src/test/regressions/pages-with-app-layout.test.tsx",
+    "name": "ReportRunner: carregando definição mantém o AppLayout"
    },
    {
     "file": "src/test/regressions/pdi-announce-delay.test.tsx",
@@ -71416,7 +71475,7 @@
   },
   "src/pages/AdminFeatureFlags.tsx": {
    "path": "src/pages/AdminFeatureFlags.tsx",
-   "lines": 201,
+   "lines": 204,
    "exports": [
     "function AdminFeatureFlags"
    ],
@@ -71595,7 +71654,7 @@
   },
   "src/pages/AusenciasWorkflow.tsx": {
    "path": "src/pages/AusenciasWorkflow.tsx",
-   "lines": 169,
+   "lines": 172,
    "exports": [
     "function AusenciasWorkflow"
    ]
@@ -72281,7 +72340,7 @@
   },
   "src/pages/ReportRunner.tsx": {
    "path": "src/pages/ReportRunner.tsx",
-   "lines": 340,
+   "lines": 357,
    "exports": [
     "function ReportRunner"
    ],
@@ -74662,6 +74721,40 @@
     "OrganizationTab — organização persistida (não é mais placeholder)",
     "mostra o nome vindo do banco, não um valor hardcoded",
     "salva via upsert na tabela organization_settings"
+   ]
+  },
+  "src/test/regressions/pages-with-app-layout.test.tsx": {
+   "path": "src/test/regressions/pages-with-app-layout.test.tsx",
+   "lines": 107,
+   "is_test": true,
+   "routes": [
+    {
+     "path": "/admin/relatorios/:code",
+     "component": "ReportRunner",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/admin/relatorios/:code",
+     "component": "ReportRunner",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/admin/relatorios/:code",
+     "component": "ReportRunner",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "doc": "Regressão (E062): páginas que ficavam fora do layout principal. `AusenciasWorkflow`, `ReportRunner` e `AdminFeatureFlags` eram renderizadas sem `<AppLayout>`, perdendo menu lateral, cabeçalho e landmarks de navegação. Este teste garante que cada página (incluindo os retornos antecipados do ReportRun …",
+   "tests": [
+    "Páginas renderizadas dentro do AppLayout (E062)",
+    "Ausências e Aprovações aparece dentro do AppLayout",
+    "Funcionalidades (feature flags) aparece dentro do AppLayout",
+    "ReportRunner: relatório não encontrado mantém o AppLayout",
+    "ReportRunner: fonte de dados inválida mantém o AppLayout",
+    "ReportRunner: carregando definição mantém o AppLayout"
    ]
   },
   "src/test/regressions/pdi-announce-delay.test.tsx": {
@@ -77382,10 +77475,22 @@
   }
  },
  "git": {
-  "sha": "316558230a38540b84502c576a1cdaf8692c9ee6",
+  "sha": "60e4f3d0451a4f6ee42143585cc05209c2da6ae0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "60e4f3d",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(ui): envolver paginas de ausencias, relatorios e feature flags no AppLayout (E062) (#121)",
+    "files": [
+     "src/pages/AdminFeatureFlags.tsx",
+     "src/pages/AusenciasWorkflow.tsx",
+     "src/pages/ReportRunner.tsx",
+     "src/test/regressions/pages-with-app-layout.test.tsx"
+    ]
+   },
    {
     "sha": "3165582",
     "date": "2026-12-31",
@@ -77743,26 +77848,16 @@
      "src/hooks/useI18n.tsx",
      "supabase/migrations/20270106140000_i18n_translations_seed.sql"
     ]
-   },
-   {
-    "sha": "de2f14a",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix: exibir erro real ao falhar carga de avaliacoes e relatorio de desenvolvimento (#102)",
-    "files": [
-     "src/components/evaluation/EvaluationForm.tsx",
-     "src/hooks/useDevelopmentReport.ts",
-     "src/hooks/useEvaluationDetail.ts",
-     "src/hooks/useEvaluationsList.ts",
-     "src/pages/RelatorioDesenvolvimento.tsx",
-     "src/test/regressions/evaluation-load-errors.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     6
+   ],
+   [
+    "src/pages/ReportRunner.tsx",
+    2
    ],
    [
     "src/components/audit/RateLimitHitsTab.tsx",
@@ -77781,12 +77876,16 @@
     2
    ],
    [
-    "src/hooks/useDevelopmentReport.ts",
-    2
+    "src/pages/AdminFeatureFlags.tsx",
+    1
    ],
    [
-    "src/pages/RelatorioDesenvolvimento.tsx",
-    2
+    "src/pages/AusenciasWorkflow.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/pages-with-app-layout.test.tsx",
+    1
    ],
    [
     "package-lock.json",
@@ -77830,14 +77929,6 @@
    ],
    [
     "src/components/audit/AnalyzeHotTablesCard.tsx",
-    1
-   ],
-   [
-    "src/components/audit/CleanupRecentDurationCard.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/analyze-hot-tables-card.test.tsx",
     1
    ]
   ]

@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 177,
+ "total": 178,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 174
+  "unit": 175
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 108
+   "arquivos": 109
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -1347,6 +1347,17 @@
    "casos": 2
   },
   {
+   "arquivo": "src/test/regressions/pages-with-app-layout.test.tsx",
+   "tipo": "unit",
+   "linhas": 107,
+   "testa": [
+    "src/pages/AdminFeatureFlags.tsx",
+    "src/pages/AusenciasWorkflow.tsx",
+    "src/pages/ReportRunner.tsx"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/test/regressions/pdi-announce-delay.test.tsx",
    "tipo": "unit",
    "linhas": 46,
@@ -1891,10 +1902,11 @@
   "src/lib/storage-keys.ts": 11,
   "src/lib/survey-config.ts": 1,
   "src/lib/surveyDates.ts": 1,
+  "src/pages/AdminFeatureFlags.tsx": 1,
   "src/pages/AdminIntegracoes.tsx": 1,
   "src/pages/Agenda.tsx": 1,
   "src/pages/AjudaRealtime.tsx": 1,
-  "src/pages/AusenciasWorkflow.tsx": 1,
+  "src/pages/AusenciasWorkflow.tsx": 2,
   "src/pages/Avaliacao.tsx": 4,
   "src/pages/Clima.tsx": 5,
   "src/pages/Configuracoes.tsx": 3,
@@ -1912,6 +1924,7 @@
   "src/pages/PlanoCarreira.tsx": 2,
   "src/pages/Ponto.tsx": 1,
   "src/pages/RelatorioDesenvolvimento.tsx": 2,
+  "src/pages/ReportRunner.tsx": 1,
   "src/pages/Status.tsx": 1,
   "src/pages/Treinamentos.tsx": 3,
   "src/pages/TreinamentosVisaoGeral.tsx": 1,
@@ -1921,13 +1934,11 @@
  },
  "sem_teste": {
   "telas": [
-   "src/pages/AdminFeatureFlags.tsx",
    "src/pages/Auth.tsx",
    "src/pages/MeuPerfil.tsx",
    "src/pages/NotFound.tsx",
    "src/pages/PeopleAnalytics.tsx",
    "src/pages/Reconhecimento.tsx",
-   "src/pages/ReportRunner.tsx",
    "src/pages/ResetPassword.tsx",
    "src/pages/Sucessao.tsx"
   ],

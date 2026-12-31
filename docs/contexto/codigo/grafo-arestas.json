@@ -2396,6 +2396,7 @@
    "src/index.css"
   ],
   "src/pages/AdminFeatureFlags.tsx": [
+   "src/components/layout/index.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2432,6 +2433,7 @@
    "src/lib/realtime.ts"
   ],
   "src/pages/AusenciasWorkflow.tsx": [
+   "src/components/layout/index.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2757,6 +2759,7 @@
    "src/lib/dates.ts"
   ],
   "src/pages/ReportRunner.tsx": [
+   "src/components/layout/index.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",

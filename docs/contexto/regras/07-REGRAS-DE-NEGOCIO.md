@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `316558230a` · branch `main` · 2026-12-31 16:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `60e4f3d045` · branch `main` · 2026-12-31 17:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1983,7 +1983,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (967 testes em 156 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (973 testes em 157 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2049,6 +2049,7 @@ _nenhum item encontrado_
 | `src/test/regressions/high-contrast-bootstrap.test.tsx` | 6 | Bootstrap de alto contraste em entrada direta de rota · aplica .hc em <html> ao entrar diretamente em %s quando localStorage= · NÃO aplica .hc quando localStorage= · NÃO aplica .hc quando não há valor salvo e prefers-contrast é normal … |
 | `src/test/regressions/high-contrast-input-focus-block.test.tsx` | 6 | Alt+Shift+H bloqueado quando foco está em input/textarea · NÃO alterna .hc quando <input type= · NÃO alterna .hc quando <input type= · NÃO alterna .hc quando <textarea> está focado … |
 | `src/test/regressions/mutations-announce.test.tsx` | 6 | mutations announce — regression · announces  · announces  · announces  … |
+| `src/test/regressions/pages-with-app-layout.test.tsx` | 6 | Páginas renderizadas dentro do AppLayout (E062) · Ausências e Aprovações aparece dentro do AppLayout · Funcionalidades (feature flags) aparece dentro do AppLayout · ReportRunner: relatório não encontrado mantém o AppLayout … |
 | `src/test/regressions/pinned-cross-tab-storage-sync.test.ts` | 6 | pinned cross-tab storage sync · aba B reflete reorder feito pela aba A · aba B vê o item desafixado pela aba A · aba B esvazia quando aba A limpa (newValue=null) … |
 | `src/test/regressions/survey-question-types.test.ts` | 6 | etapa C - metadados das perguntas · le opcoes do formato legado (array puro) e do formato com metadados · deriva o slider com padrao 0-10 e respeita min/max/step informados · monta a matriz com colunas padrao quando so ha linhas … |
 | `src/test/regressions/training-fire-alerts-confirm.test.tsx` | 6 | E063 - confirmacao ao reprocessar notificacoes de prazo · nao chama onFire ao clicar no botao e explica o efeito no dialogo · chama onFire uma unica vez ao confirmar · cancelar nao chama onFire … |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "316558230a38540b84502c576a1cdaf8692c9ee6",
+  "commit": "60e4f3d0451a4f6ee42143585cc05209c2da6ae0",
   "branch": "main",
-  "data_commit": "2026-12-31T13:30:52-03:00",
+  "data_commit": "2026-12-31T14:11:34-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "60e4f3d",
+    "data": "2026-12-31",
+    "assunto": "feat(ui): envolver paginas de ausencias, relatorios e feature flags no AppLayout (E062) (#121)"
+   },
    {
     "sha": "3165582",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "c47b0a5",
     "data": "2026-12-31",
     "assunto": "feat(webhooks): drenar a fila de entregas com worker próprio (#81)"
-   },
-   {
-    "sha": "dabe953",
-    "data": "2026-12-31",
-    "assunto": "fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)"
    }
   ],
-  "arquivos_mudados_7d": 382,
+  "arquivos_mudados_7d": 384,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 53
+    "mudancas": 54
    },
    {
     "pasta": "src/components/clima",
@@ -238,6 +238,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/pages/ReportRunner.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "docs/agentes/banco.md",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/pages/Metas.tsx",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/pages/ReportRunner.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 78
+    "commits": 79
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1038,
-  "arquivos_codigo": 732,
-  "linhas_codigo": 106808,
+  "arquivos_total": 1039,
+  "arquivos_codigo": 733,
+  "linhas_codigo": 106938,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 177,
+  "testes": 178,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13839
+   "linhas": 13862
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 108,
-   "linhas": 12782
+   "arquivos": 109,
+   "linhas": 12889
   },
   "supabase/functions": {
    "arquivos": 18,

@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (108)",
+   "co-localizado (*.test) (109)",
    "co-localizado (__tests__) (48)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(ui): envolver paginas de ausencias, relatorios e feature flags no AppLayout (E062) (#121)",
    "feat(ui): toasts seguem o tema escolhido (#126)",
    "feat(ui): traduz nomes das páginas nos breadcrumbs (#125)",
    "feat(auditoria): permite escolher a janela das execuções de jobs (#124)",
-   "chore(plano): marcar E049, E050, E060, E061, E062 e E063 como concluidas (#123)",
-   "feat(treinamentos): confirmar antes de reprocessar notificacoes de prazo (E063) (#122)"
+   "chore(plano): marcar E049, E050, E060, E061, E062 e E063 como concluidas (#123)"
   ]
  },
  "pr_template": null,

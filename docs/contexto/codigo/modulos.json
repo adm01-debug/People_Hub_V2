@@ -3065,7 +3065,7 @@
    "modulo": "pages",
    "arquivos": 33,
    "testes": 0,
-   "linhas": 7627,
+   "linhas": 7650,
    "itens_menu": [
     "1:1",
     "Agenda",
@@ -4295,7 +4295,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 108,
+   "testes": 109,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
