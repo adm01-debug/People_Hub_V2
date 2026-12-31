@@ -17,6 +17,7 @@ import { BarChart3 } from "lucide-react";
 import { computeHoursBank } from "@/lib/ponto/hoursBank";
 import type { WorkedMinutesEntry } from "@/lib/ponto/workedMinutes";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
+import { HolidaysLoadWarning } from "@/components/ponto/HolidaysLoadWarning";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { useAuth } from "@/hooks/useAuth";
@@ -55,7 +56,7 @@ export function AnalyticsCard({ entries }: Props) {
     return { fromISO: toISODate(from), toISO: toISODate(to) };
   }, [windowDays]);
 
-  const { nonWorkingDates } = useHolidays(fromISO, toISO);
+  const { nonWorkingDates, error: holidaysError, reload: reloadHolidays } = useHolidays(fromISO, toISO);
   const { approvedDates } = useAbsences(user?.id);
   const { config: shiftConfig } = useShiftConfig(user?.id);
 
@@ -125,6 +126,7 @@ export function AnalyticsCard({ entries }: Props) {
         />
       </CardHeader>
       <CardContent className="space-y-8">
+        <HolidaysLoadWarning error={holidaysError} onRetry={reloadHolidays} />
         <section aria-labelledby="chart-daily">
           <h3 id="chart-daily" className="text-sm font-semibold mb-2">
             Horas trabalhadas vs meta (por dia)

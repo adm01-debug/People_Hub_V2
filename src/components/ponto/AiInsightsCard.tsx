@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { computeHoursBank } from "@/lib/ponto/hoursBank";
 import type { WorkedMinutesEntry } from "@/lib/ponto/workedMinutes";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
+import { HolidaysLoadWarning } from "@/components/ponto/HolidaysLoadWarning";
 import { useAbsences } from "@/hooks/ponto/useAbsences";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { useAuth } from "@/hooks/useAuth";
@@ -71,7 +72,7 @@ export function AiInsightsCard({ entries }: Props) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }, []);
 
-  const { nonWorkingDates } = useHolidays(fromISO, toISO);
+  const { nonWorkingDates, error: holidaysError, reload: reloadHolidays } = useHolidays(fromISO, toISO);
   const { approvedDates } = useAbsences(user?.id);
   const { config: shiftConfig } = useShiftConfig(user?.id);
 
@@ -145,6 +146,9 @@ export function AiInsightsCard({ entries }: Props) {
         </Button>
       </CardHeader>
       <CardContent>
+        <div className="mb-4">
+          <HolidaysLoadWarning error={holidaysError} onRetry={reloadHolidays} />
+        </div>
         {loading ? (
           <div className="space-y-3">
             <Skeleton className="h-16 w-full rounded-xl" />
