@@ -17,6 +17,8 @@ import AusenciasWorkflow from "@/pages/AusenciasWorkflow";
 import AdminFeatureFlags from "@/pages/AdminFeatureFlags";
 import ReportRunner from "@/pages/ReportRunner";
 
+let originalFromImpl: ((...args: unknown[]) => unknown) | undefined;
+
 function setReportDefinition(result: { data: unknown; error: unknown } | "pending") {
   supabaseMock.from.mockImplementation(((table: string) => {
     const originalFrom = originalFromImpl!;
@@ -40,7 +42,7 @@ function expectInsideAppLayout() {
   expect(document.querySelector("main#main-content")).toBeTruthy();
 }
 
-const originalFromImpl = supabaseMock.from.getMockImplementation();
+originalFromImpl = (supabaseMock.from as unknown as { getMockImplementation: () => ((...args: unknown[]) => unknown) | undefined }).getMockImplementation();
 
 const authMock = supabaseMock.auth as unknown as Record<string, unknown>;
 authMock.getUser = vi.fn().mockResolvedValue({
