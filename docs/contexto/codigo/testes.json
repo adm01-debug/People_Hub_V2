@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 158,
+ "total": 159,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 155
+  "unit": 156
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 91
+   "arquivos": 92
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -199,11 +199,11 @@
   {
    "arquivo": "src/components/layout/AppSidebar.test.tsx",
    "tipo": "unit",
-   "linhas": 23,
+   "linhas": 41,
    "testa": [
     "src/components/layout/AppSidebar.tsx"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/components/layout/global-search/__tests__/buildPinnableMap.test.ts",
@@ -1211,6 +1211,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/test/regressions/organization-settings-tab.test.tsx",
+   "tipo": "unit",
+   "linhas": 76,
+   "testa": [
+    "src/components/configuracoes/OrganizationTab.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/regressions/pdi-announce-delay.test.tsx",
    "tipo": "unit",
    "linhas": 46,
@@ -1601,6 +1610,7 @@
   "src/components/clima/PulseSurveysTab.tsx": 1,
   "src/components/clima/SurveyForm.tsx": 1,
   "src/components/configuracoes/DataPrivacyTab.tsx": 1,
+  "src/components/configuracoes/OrganizationTab.tsx": 1,
   "src/components/dashboard/PinnedShortcuts.tsx": 6,
   "src/components/layout/AppHeader.tsx": 1,
   "src/components/layout/AppSidebar.tsx": 1,
@@ -1769,6 +1779,7 @@
    "src/hooks/useObjectivesList.ts",
    "src/hooks/useOneOnOnesList.ts",
    "src/hooks/useOrganization.ts",
+   "src/hooks/useOrganizationSettings.ts",
    "src/hooks/usePDIByEmployee.ts",
    "src/hooks/usePeopleAnalytics.ts",
    "src/hooks/usePIM.ts",
@@ -1810,7 +1821,8 @@
    "ponto-insights",
    "ponto-reminders",
    "public-api",
-   "send-email"
+   "send-email",
+   "webhook-dispatch"
   ],
   "servicos": []
  }

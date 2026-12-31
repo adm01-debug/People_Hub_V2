@@ -286,7 +286,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 89,
+   "usado_por": 90,
    "usado_por_modulos": [
     "components/clima",
     "components/configuracoes",
@@ -321,7 +321,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 8136,
+   "linhas": 8163,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

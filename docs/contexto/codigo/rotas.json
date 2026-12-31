@@ -44,6 +44,7 @@
     "useGlobalSearchOpenControls",
     "useHeadcountPorDepartamento",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -74,6 +75,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -93,6 +95,7 @@
     "useGlobalSearchOpenControls",
     "useHeadcountPorDepartamento",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -110,6 +113,7 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
@@ -120,6 +124,8 @@
     "feature_flags",
     "feedback_reactions",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "one_on_ones",
@@ -160,7 +166,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 115
+   "arquivos_puxados": 116
   },
   {
    "protegida": false,
@@ -317,6 +323,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -332,6 +339,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -343,6 +351,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -356,6 +365,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -372,10 +382,13 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "one_on_ones",
@@ -407,7 +420,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 85
+   "arquivos_puxados": 86
   },
   {
    "protegida": true,
@@ -436,6 +449,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -451,6 +465,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -462,6 +477,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -474,6 +490,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -490,10 +507,13 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -523,7 +543,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 76
+   "arquivos_puxados": 77
   },
   {
    "protegida": true,
@@ -552,6 +572,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -568,6 +589,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -579,6 +601,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -591,6 +614,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -608,10 +632,13 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -642,7 +669,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 86
+   "arquivos_puxados": 87
   },
   {
    "protegida": true,
@@ -776,6 +803,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -806,6 +834,7 @@
     "useSyncExternalStore",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast",
     "useUnsavedChangesWarning"
    ],
@@ -826,6 +855,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -844,6 +874,7 @@
     "useRemovalHistory",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast",
     "useUnsavedChangesWarning"
    ],
@@ -856,6 +887,8 @@
     "evaluation_ratings",
     "evaluations",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "nine_box_configs",
     "nine_box_placements",
     "notifications",
@@ -890,7 +923,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 126
+   "arquivos_puxados": 127
   },
   {
    "protegida": true,
@@ -938,6 +971,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useInsightsRefreshToken",
     "useJobTitles",
@@ -985,6 +1019,7 @@
     "useSurveyGroupComparison",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -1014,6 +1049,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useInsightsRefreshToken",
     "useJobTitles",
     "useKeyboardShortcutsDialog",
@@ -1047,6 +1083,7 @@
     "useStoredInsights",
     "useSurveyGroupComparison",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
@@ -1060,6 +1097,8 @@
     "engagement_pillars",
     "feedback_reactions",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "job_titles",
     "locations",
     "notifications",
@@ -1116,7 +1155,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 148
+   "arquivos_puxados": 149
   },
   {
    "protegida": true,
@@ -1156,14 +1195,17 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useLocation",
     "useManagePinnedShortcut",
     "useMemo",
+    "useMutation",
     "useNavigate",
     "useNotifications",
+    "useOrganizationSettings",
     "usePendingFocusFirstPin",
     "usePinnedClearShortcut",
     "usePinnedLimit",
@@ -1171,6 +1213,8 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
+    "useQueryClient",
     "useRateLimitFilters",
     "useRateLimitHitTypes",
     "useRateLimitHits",
@@ -1195,7 +1239,9 @@
     "useSyncToasts",
     "useTheme",
     "useToast",
-    "useUndoMutationToast"
+    "useTranslation",
+    "useUndoMutationToast",
+    "useUpdateOrganizationSettings"
    ],
    "hooks_locais": [
     "useAnnounce",
@@ -1218,10 +1264,12 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
     "useNotifications",
+    "useOrganizationSettings",
     "usePendingFocusFirstPin",
     "usePinnedClearShortcut",
     "usePinnedLimit",
@@ -1246,13 +1294,18 @@
     "useSyncToasts",
     "useTheme",
     "useToast",
-    "useUndoMutationToast"
+    "useTranslation",
+    "useUndoMutationToast",
+    "useUpdateOrganizationSettings"
    ],
    "tabelas": [
     "climate_surveys",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
+    "organization_settings",
     "profiles",
     "security_alert_settings",
     "trainings",
@@ -1306,7 +1359,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 181
+   "arquivos_puxados": 183
   },
   {
    "protegida": true,
@@ -1335,6 +1388,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -1350,6 +1404,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -1363,6 +1418,7 @@
     "useSyncExternalStore",
     "useSyncToasts",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -1375,6 +1431,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -1393,10 +1450,13 @@
     "useSearchShortcut",
     "useSyncToasts",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -1429,7 +1489,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 97
+   "arquivos_puxados": 98
   },
   {
    "protegida": true,
@@ -1460,6 +1520,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useJobTitles",
     "useKeyboardShortcutsDialog",
@@ -1494,6 +1555,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -1508,6 +1570,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useJobTitles",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -1529,12 +1592,15 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "departments",
     "employment_statuses",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "job_titles",
     "locations",
     "notifications",
@@ -1567,7 +1633,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 84
+   "arquivos_puxados": 85
   },
   {
    "protegida": true,
@@ -1604,6 +1670,7 @@
     "useGlobalSearchOpenControls",
     "useHeadcountPorDepartamento",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -1634,6 +1701,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -1653,6 +1721,7 @@
     "useGlobalSearchOpenControls",
     "useHeadcountPorDepartamento",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -1670,6 +1739,7 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
@@ -1680,6 +1750,8 @@
     "feature_flags",
     "feedback_reactions",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "one_on_ones",
@@ -1720,7 +1792,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 115
+   "arquivos_puxados": 116
   },
   {
    "protegida": true,
@@ -1810,6 +1882,7 @@
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
     "useHighlightFromQuery",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -1841,6 +1914,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -1858,6 +1932,7 @@
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
     "useHighlightFromQuery",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -1875,11 +1950,14 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedback_reactions",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -1911,7 +1989,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 103
+   "arquivos_puxados": 104
   },
   {
    "protegida": true,
@@ -1942,6 +2020,7 @@
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
     "useHighlightFromQuery",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -1974,6 +2053,7 @@
     "useSyncExternalStore",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -1987,6 +2067,7 @@
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
     "useHighlightFromQuery",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -2006,10 +2087,13 @@
     "useRemovalHistory",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "key_result_updates",
     "key_results",
     "notifications",
@@ -2044,7 +2128,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 109
   },
   {
    "protegida": true,
@@ -2080,6 +2164,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLanguagesCatalog",
@@ -2113,6 +2198,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast",
     "useWorkExperience"
    ],
@@ -2133,6 +2219,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLanguagesCatalog",
     "useLiveAnnouncer",
@@ -2153,6 +2240,7 @@
     "useRemovalHistory",
     "useSkillsCatalog",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast",
     "useWorkExperience"
    ],
@@ -2160,6 +2248,8 @@
     "employee_languages",
     "employee_skills",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "languages_catalog",
     "notifications",
     "objectives",
@@ -2191,7 +2281,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 88
+   "arquivos_puxados": 89
   },
   {
    "protegida": true,
@@ -2220,6 +2310,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -2236,6 +2327,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -2248,6 +2340,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -2260,6 +2353,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -2277,10 +2371,13 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -2312,7 +2409,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 97
+   "arquivos_puxados": 98
   },
   {
    "protegida": true,
@@ -2342,6 +2439,7 @@
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
     "useHistoryData",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -2357,6 +2455,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -2370,6 +2469,7 @@
     "useTheme",
     "useTrainingMutations",
     "useTrainingsList",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -2383,6 +2483,7 @@
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
     "useHistoryData",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -2401,10 +2502,13 @@
     "useTheme",
     "useTrainingMutations",
     "useTrainingsList",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -2437,7 +2541,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 89
+   "arquivos_puxados": 90
   },
   {
    "protegida": true,
@@ -2472,6 +2576,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -2505,6 +2610,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -2521,6 +2627,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -2540,11 +2647,14 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedback_reactions",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "one_on_one_actions",
@@ -2586,7 +2696,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 120
+   "arquivos_puxados": 121
   },
   {
    "protegida": true,
@@ -2615,6 +2725,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -2648,6 +2759,7 @@
     "useSyncExternalStore",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -2660,6 +2772,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -2680,10 +2793,13 @@
     "useRemovalHistory",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "pdi_actions",
@@ -2716,7 +2832,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 107
+   "arquivos_puxados": 108
   },
   {
    "protegida": true,
@@ -2745,6 +2861,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -2777,6 +2894,7 @@
     "useSyncExternalStore",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -2789,6 +2907,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -2809,10 +2928,13 @@
     "useRemovalHistory",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "pdi_actions",
@@ -2847,7 +2969,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 107
+   "arquivos_puxados": 108
   },
   {
    "protegida": true,
@@ -2876,6 +2998,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -2891,6 +3014,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -2903,6 +3027,7 @@
     "useSyncExternalStore",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -2915,6 +3040,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -2932,11 +3058,14 @@
     "useRemovalHistory",
     "useTheme",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "career_steps",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -2967,7 +3096,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 81
   },
   {
    "protegida": true,
@@ -3002,6 +3131,7 @@
     "useGuardedPontoAction",
     "useHighContrastShortcut",
     "useHolidays",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -3040,6 +3170,7 @@
     "useTimeAdjustments",
     "useTimeConfiguration",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -3058,6 +3189,7 @@
     "useGuardedPontoAction",
     "useHighContrastShortcut",
     "useHolidays",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -3083,6 +3215,7 @@
     "useTimeAdjustments",
     "useTimeConfiguration",
     "useToast",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
@@ -3090,6 +3223,8 @@
     "compensation_alert_log",
     "feedbacks",
     "holidays",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -3132,7 +3267,7 @@
     "textbox",
     "toolbar"
    ],
-   "arquivos_puxados": 151
+   "arquivos_puxados": 152
   },
   {
    "protegida": true,
@@ -3161,6 +3296,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -3176,6 +3312,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeMonitor",
     "useRealtimeStatus",
@@ -3188,6 +3325,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -3200,6 +3338,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -3217,10 +3356,13 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -3250,7 +3392,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 87
+   "arquivos_puxados": 88
   },
   {
    "protegida": true,
@@ -3279,6 +3421,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -3308,6 +3451,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -3320,6 +3464,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -3337,11 +3482,14 @@
     "useRecognition",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "company_values",
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -3374,7 +3522,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 92
+   "arquivos_puxados": 93
   },
   {
    "protegida": true,
@@ -3404,6 +3552,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -3419,6 +3568,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -3431,6 +3581,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -3444,6 +3595,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -3460,10 +3612,13 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "pdi_actions",
@@ -3499,7 +3654,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 94
+   "arquivos_puxados": 95
   },
   {
    "protegida": false,
@@ -3557,6 +3712,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -3572,6 +3728,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeMonitor",
     "useRealtimeStatus",
@@ -3584,6 +3741,7 @@
     "useState",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -3596,6 +3754,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -3613,10 +3772,13 @@
     "useRecentSearches",
     "useRemovalHistory",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -3646,7 +3808,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 87
+   "arquivos_puxados": 88
   },
   {
    "protegida": true,
@@ -3675,6 +3837,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -3704,6 +3867,7 @@
     "useSuccession",
     "useSyncExternalStore",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -3716,6 +3880,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -3733,10 +3898,13 @@
     "useRemovalHistory",
     "useSuccession",
     "useTheme",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -3771,7 +3939,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 90
+   "arquivos_puxados": 91
   },
   {
    "protegida": true,
@@ -3801,6 +3969,7 @@
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
     "useHighlightFromQuery",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLearningLeaderboard",
@@ -3818,6 +3987,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -3832,6 +4002,7 @@
     "useTheme",
     "useTrainingMutations",
     "useTrainingsList",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "hooks_locais": [
@@ -3845,6 +4016,7 @@
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
     "useHighlightFromQuery",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLearningLeaderboard",
     "useLearningPaths",
@@ -3865,10 +4037,13 @@
     "useTheme",
     "useTrainingMutations",
     "useTrainingsList",
+    "useTranslation",
     "useUndoMutationToast"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "learning_badges",
     "learning_path_enrollments",
     "learning_path_items",
@@ -3910,7 +4085,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 117
+   "arquivos_puxados": 118
   },
   {
    "protegida": true,
@@ -3940,6 +4115,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useId",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
@@ -3955,6 +4131,7 @@
     "usePinnedSearches",
     "usePinnedSearchesSyncStatus",
     "usePinnedUndoStack",
+    "useQuery",
     "useRealtimeInstabilityToast",
     "useRealtimeStatus",
     "useRecentSearches",
@@ -3968,6 +4145,7 @@
     "useTheme",
     "useTrainingMutations",
     "useTrainingsList",
+    "useTranslation",
     "useUndoMutationToast",
     "useVisaoGeralData"
    ],
@@ -3982,6 +4160,7 @@
     "useGlobalSearchIndex",
     "useGlobalSearchOpenControls",
     "useHighContrastShortcut",
+    "useI18n",
     "useKeyboardShortcutsDialog",
     "useLiveAnnouncer",
     "useManagePinnedShortcut",
@@ -4000,11 +4179,14 @@
     "useTheme",
     "useTrainingMutations",
     "useTrainingsList",
+    "useTranslation",
     "useUndoMutationToast",
     "useVisaoGeralData"
    ],
    "tabelas": [
     "feedbacks",
+    "i18n_languages",
+    "i18n_translations",
     "notifications",
     "objectives",
     "profiles",
@@ -4038,7 +4220,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 92
+   "arquivos_puxados": 93
   }
  ],
  "rotas_http_backend": [],

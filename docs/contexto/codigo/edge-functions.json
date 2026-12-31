@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 14,
+ "total": 15,
  "verify_jwt_false": [
   "migrate-helper"
  ],
@@ -186,8 +186,8 @@
    "usa_shared": [],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -218,8 +218,8 @@
    "usa_shared": [],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -352,7 +352,7 @@
    "nome": "ponto-reminders",
    "entrada": "supabase/functions/ponto-reminders/index.ts",
    "arquivos": 1,
-   "linhas": 187,
+   "linhas": 208,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -368,6 +368,7 @@
     "notify_user"
    ],
    "env": [
+    "CRON_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -377,8 +378,8 @@
    "usa_shared": [],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -442,6 +443,35 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
+   "testes": 0
+  },
+  {
+   "nome": "webhook-dispatch",
+   "entrada": "supabase/functions/webhook-dispatch/index.ts",
+   "arquivos": 1,
+   "linhas": 224,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS"
+   ],
+   "tabelas": [
+    "webhook_deliveries",
+    "webhook_subscriptions"
+   ],
+   "rpcs": [],
+   "env": [
+    "CRON_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [],
+   "chamada_pelo_front": [],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": true,
+   "orfa": false,
    "testes": 0
   }
  ],

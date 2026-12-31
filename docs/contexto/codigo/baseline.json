@@ -2,11 +2,41 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "de2f14ab33cbe8f0ca881fbbec9678f574902466",
+  "commit": "c47b0a5caecc7fdaf943e832247d35a18c15bb1f",
   "branch": "main",
-  "data_commit": "2026-12-31T06:34:33-03:00",
+  "data_commit": "2026-12-31T06:38:26-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "c47b0a5",
+    "data": "2026-12-31",
+    "assunto": "feat(webhooks): drenar a fila de entregas com worker próprio (#81)"
+   },
+   {
+    "sha": "dabe953",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)"
+   },
+   {
+    "sha": "8028b24",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): agendar o cron de alertas de compensacao que nunca existiu (#83)"
+   },
+   {
+    "sha": "73fb2e0",
+    "data": "2026-12-31",
+    "assunto": "feat(cron): agendar notify-cron-failures a cada 5 minutos (#85)"
+   },
+   {
+    "sha": "18db51c",
+    "data": "2026-12-31",
+    "assunto": "feat(configuracoes): persistir dados da organizacao (tira placeholder \"em breve\") (#86)"
+   },
+   {
+    "sha": "272209c",
+    "data": "2026-12-31",
+    "assunto": "feat(i18n): semear traduções do menu e ligar useI18n no sidebar (#87)"
+   },
    {
     "sha": "de2f14a",
     "data": "2026-12-31",
@@ -101,43 +131,13 @@
     "sha": "85fe4bf",
     "data": "2026-12-30",
     "assunto": "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)"
-   },
-   {
-    "sha": "1007f3b",
-    "data": "2026-12-30",
-    "assunto": "chore: remover cache local da ferramenta do versionamento (#76)"
-   },
-   {
-    "sha": "f8813b7",
-    "data": "2026-12-30",
-    "assunto": "fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)"
-   },
-   {
-    "sha": "18bc681",
-    "data": "2026-12-30",
-    "assunto": "feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)"
-   },
-   {
-    "sha": "730d68e",
-    "data": "2026-12-30",
-    "assunto": "fix(infra): cron das notificacoes apontava para o projeto Supabase errado (#70)"
-   },
-   {
-    "sha": "9f9a444",
-    "data": "2026-12-30",
-    "assunto": "feat(ui): eliminar tamanhos de fonte abaixo de 12px (#73)"
-   },
-   {
-    "sha": "187ea8f",
-    "data": "2026-12-30",
-    "assunto": "perf(build): carregar jsPDF sob demanda e remover manualChunks (#72)"
    }
   ],
-  "arquivos_mudados_7d": 295,
+  "arquivos_mudados_7d": 307,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "pasta": "src/components/clima",
@@ -157,11 +157,11 @@
    },
    {
     "pasta": "src/components/layout",
-    "mudancas": 11
+    "mudancas": 13
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "pasta": "src/pages/ponto",
@@ -176,15 +176,15 @@
     "mudancas": 6
    },
    {
+    "pasta": "src/components/configuracoes",
+    "mudancas": 6
+   },
+   {
     "pasta": "src/hooks/ponto",
     "mudancas": 6
    },
    {
     "pasta": "src/components/charts",
-    "mudancas": 5
-   },
-   {
-    "pasta": "src/components/configuracoes",
     "mudancas": 5
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/Clima.tsx",
@@ -270,6 +270,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "src/pages/AdminIntegracoes.tsx",
+    "mudancas": 3
+   },
+   {
     "arquivo": "src/pages/Dashboard.tsx",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "docs/agentes/lovable.md",
     "mudancas": 2
-   },
-   {
-    "arquivo": "docs/agentes/vercel-deploy.md",
-    "mudancas": 2
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 49
+    "commits": 55
    },
    {
     "autor": "Copilot",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1002,
-  "arquivos_codigo": 708,
-  "linhas_codigo": 103952,
+  "arquivos_total": 1011,
+  "arquivos_codigo": 711,
+  "linhas_codigo": 104504,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
   "componentes": 328,
-  "hooks": 109,
-  "edge_functions": 14,
-  "tabelas": 130,
-  "migrations": 175,
-  "cron_jobs": 6,
-  "testes": 158,
+  "hooks": 110,
+  "edge_functions": 15,
+  "tabelas": 131,
+  "migrations": 181,
+  "cron_jobs": 10,
+  "testes": 159,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 78
@@ -376,15 +376,15 @@
   },
   "src/components": {
    "arquivos": 286,
-   "linhas": 34964
+   "linhas": 35061
   },
   "src/hooks": {
-   "arquivos": 107,
-   "linhas": 15980
+   "arquivos": 108,
+   "linhas": 16053
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 8192
+   "linhas": 8219
   },
   "src/lib": {
    "arquivos": 50,
@@ -396,19 +396,19 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13722
+   "linhas": 13756
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 91,
-   "linhas": 11079
+   "arquivos": 92,
+   "linhas": 11155
   },
   "supabase/functions": {
-   "arquivos": 17,
-   "linhas": 2986
+   "arquivos": 18,
+   "linhas": 3231
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -426,7 +426,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 8136
+   "linhas": 8163
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -458,7 +458,7 @@
   },
   {
    "arquivo": "src/pages/AdminIntegracoes.tsx",
-   "linhas": 496
+   "linhas": 530
   },
   {
    "arquivo": "src/lib/ponto/history.ts",
@@ -494,7 +494,7 @@
   },
   {
    "arquivo": "src/components/layout/AppSidebar.tsx",
-   "linhas": 415
+   "linhas": 422
   },
   {
    "arquivo": "src/components/audit/CleanupRecentDurationCard.tsx",
@@ -531,7 +531,7 @@
   "ts_ignore": 0,
   "eslint_disable": 1,
   "todos": 3,
-  "arquivos_acima_500_linhas": 8
+  "arquivos_acima_500_linhas": 9
  },
  "todos": [
   {
@@ -560,10 +560,7 @@
    "Multiplique-se -> https://multiplique-se.com"
   ],
   "edges_orfas": [
-   "notify-compensation-alerts",
-   "notify-cron-failures",
    "notify-sensitive-action-bursts",
-   "ponto-reminders",
    "public-api",
    "send-email"
   ],

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `de2f14ab33` · branch `main` · 2026-12-31 09:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c47b0a5cae` · branch `main` · 2026-12-31 09:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -279,6 +279,10 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `storage.objects` | Usuario envia o proprio avatar | INSERT | authenticated | permissive |  | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` |
 | `storage.objects` | Usuario atualiza o proprio avatar | UPDATE | authenticated | permissive | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` | `bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text` |
 | `storage.objects` | Usuario ou admin exclui avatar | DELETE | authenticated | permissive | `bucket_id = 'avatars' AND ( (storage.foldername(name))[1] = auth.uid()::text OR public.has_role(auth.uid(), 'admin') )` |  |
+| `organization_settings` | org_settings read authenticated | SELECT | authenticated | permissive | `true` |  |
+| `organization_settings` | org_settings write admin | INSERT | authenticated | permissive |  | `public.has_role(auth.uid(), 'admin')` |
+| `organization_settings` | org_settings update admin | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
+| `organization_settings` | org_settings delete admin | DELETE | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` |  |
 | `opinion_channel_messages` | Rh le mensagens do canal | SELECT | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR EXISTS (SELECT 1 FROM public.opinion_channel_authors a WHERE a.message_id = id AND a.author_id = auth.uid())` |  |
 | `opinion_channel_messages` | Autor cria mensagem | INSERT | authenticated | permissive |  | `true` |
 | `opinion_channel_messages` | Rh modera mensagens | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin')` | `public.has_role(auth.uid(), 'admin')` |
@@ -595,7 +599,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `transportation_vouchers` | `created_at` | default now() |
 | `career_paths` | `id` | PK; default gen_random_uuid() |
 | `career_paths` | `name` | obrigatório |
-| … +687 linhas — lista completa em `context.json` | | |
+| … +692 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -695,6 +699,9 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_action_plan_task_completion | BEFORE INSERT OR UPDATE | `action_plan_tasks` | `sync_action_plan_task_completion` |  |
 | trg_action_plans_updated | BEFORE UPDATE | `action_plans` | `update_updated_at_column` |  |
 | trg_ai_insights_updated | BEFORE UPDATE | `ai_insights` | `update_updated_at_column` |  |
+| trg_profiles_enqueue_webhook | AFTER INSERT OR UPDATE | `profiles` | `tg_enqueue_employee_webhook` |  |
+| trg_org_settings_updated_at | BEFORE UPDATE | `organization_settings` | `set_updated_at` |  |
+| trg_org_settings_updated_by | BEFORE INSERT OR UPDATE | `organization_settings` | `set_org_settings_updated_by` |  |
 | trg_opinion_channel_messages_updated | BEFORE UPDATE | `opinion_channel_messages` | `update_updated_at_column` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
@@ -866,6 +873,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `SUBSCRIBED` | compara | `src/hooks/useRealtimeInstabilityToast.ts`<br>`src/lib/realtime.ts` |
 | `status` | `Status` | escreve | `src/lib/auditDiff.ts` |
 | `status` | `TIMED_OUT` | compara | `src/hooks/useClimate.ts`<br>`src/hooks/useFeedbacks.ts`<br>`src/hooks/useNotifications.ts`<br>`src/hooks/useRealtimeInstabilityToast.ts`<br>`src/lib/realtime.ts` |
+| `status` | `abandoned` | escreve | `supabase/functions/webhook-dispatch/index.ts` |
 | `status` | `active` | compara, escreve, filtra | `src/components/clima/CommentsTab.tsx`<br>`src/components/clima/PulseSurveysTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/hooks/useClimate.ts`<br>… +7 |
 | `status` | `all` | compara, escreve | `src/components/clima/ActionPlansTab.tsx`<br>`src/components/clima/OpinionChannelTab.tsx`<br>`src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/hooks/ponto/useManagerAbsences.ts`<br>… +1 |
 | `status` | `answered` | compara, escreve | `src/components/clima/OpinionMessageCard.tsx`<br>`src/hooks/useOpinionChannel.ts` |
@@ -879,14 +887,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `closed` | compara | `src/components/clima/CommentsTab.tsx`<br>`src/components/clima/SurveyCard.tsx`<br>`src/hooks/useCalibration.ts`<br>`src/hooks/useClimate.ts`<br>`src/pages/avaliacao/CalibrationTab.tsx`<br>… +1 |
 | `status` | `completed` | compara, escreve | `src/components/clima/PlanCard.tsx`<br>`src/components/oneonone/AgendaMeetingChip.tsx`<br>`src/components/pdi/PDIPlanCard.tsx`<br>`src/components/trainings/EnrollmentProgressDialog.tsx`<br>`src/components/trainings/TrainingCard.tsx`<br>… +12 |
 | `status` | `current` | compara | `src/pages/PlanoCarreira.tsx` |
-| `status` | `delivered` | compara | `src/pages/AdminIntegracoes.tsx` |
+| `status` | `delivered` | compara, escreve | `src/pages/AdminIntegracoes.tsx`<br>`supabase/functions/webhook-dispatch/index.ts` |
 | `status` | `denied` | compara | `src/components/ponto/LocationCard.tsx` |
 | `status` | `discussed` | escreve | `src/components/calibration/CalibrationItemsTable.tsx` |
 | `status` | `done` | compara | `src/pages/PlanoCarreira.tsx` |
 | `status` | `draft` | compara, escreve | `src/components/clima/ActionPlanFormDialog.tsx`<br>`src/components/clima/DimensionsTab.tsx`<br>`src/components/clima/GroupComparisonTab.tsx`<br>`src/components/clima/HeatmapTab.tsx`<br>`src/components/clima/PillarsTab.tsx`<br>… +9 |
 | `status` | `error` | compara, escreve | `src/components/pinned/SyncStatusBadge.tsx`<br>`src/components/ponto/LocationCard.tsx`<br>`src/hooks/pinned/store.ts`<br>`src/pages/pinned-searches/useSyncToasts.ts` |
 | `status` | `fail` | compara | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
-| `status` | `failed` | compara | `src/components/audit/AnalyzeHotTablesCard.tsx`<br>`src/components/audit/CleanupRecentDurationCard.tsx`<br>`src/components/audit/CronJobsTab.tsx`<br>`src/components/audit/CronRunsTab.tsx`<br>`src/components/audit/JobDetailsSheet.tsx`<br>… +2 |
+| `status` | `failed` | compara, filtra | `src/components/audit/AnalyzeHotTablesCard.tsx`<br>`src/components/audit/CleanupRecentDurationCard.tsx`<br>`src/components/audit/CronJobsTab.tsx`<br>`src/components/audit/CronRunsTab.tsx`<br>`src/components/audit/JobDetailsSheet.tsx`<br>… +2 |
 | `status` | `future` | compara | `src/pages/PlanoCarreira.tsx` |
 | `status` | `granted` | compara | `src/components/ponto/LocationCard.tsx`<br>`src/pages/ponto/useGuardedPontoAction.ts` |
 | `status` | `idle` | compara | `src/components/layout/RealtimeStatusDot.tsx`<br>`src/hooks/pinned/store.ts` |
@@ -901,7 +909,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `ok` | compara | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
 | `status` | `outside` | compara | `src/components/ponto/LocationCard.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/lib/ponto/history.ts`<br>`src/pages/ponto/PunchCard.tsx` |
 | `status` | `pendente` | compara, escreve | `src/components/ponto/AbsencesCard.tsx`<br>`src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/evaluations.types.ts`<br>`src/hooks/ponto/useTimeAdjustments.ts`<br>`src/hooks/useDashboard.ts`<br>… +4 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/evaluations.types.ts`<br>`src/hooks/ponto/useTimeAdjustments.ts`<br>`src/hooks/useDashboard.ts`<br>… +6 |
 | `status` | `published` | filtra | `supabase/functions/public-api/index.ts` |
 | `status` | `reconnecting` | compara | `src/components/layout/RealtimeStatusDot.tsx` |
 | `status` | `rejected` | compara | `src/components/ponto/AdjustmentsList.tsx`<br>`src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/lib/ponto/history.ts` |
@@ -1568,6 +1576,8 @@ _nenhum item encontrado_
 | `MODEL_RECOMMENDATION` | `"openai/gpt-5.4-mini"` | `supabase/functions/engagement-insights/index.ts` |
 | `WINDOW_MIN` | `10` | `supabase/functions/ponto-reminders/index.ts` |
 | `DEFAULT_FROM` | `"RH360 <no-reply@rh360.app>"` | `supabase/functions/send-email/index.ts` |
+| `BATCH_SIZE` | `25` | `supabase/functions/webhook-dispatch/index.ts` |
+| `DELIVERY_TIMEOUT_MS` | `10` | `supabase/functions/webhook-dispatch/index.ts` |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -1790,7 +1800,6 @@ _nenhum item encontrado_
 | .       setTimeout(() => announce( | `src/hooks/useFeedbacks.ts` |
 | Dados incompletos | `src/hooks/useFeedbacks.ts` |
 | Não autenticado | `src/hooks/useFeedbacks.ts` |
-| useI18n must be used inside <I18nProvider> | `src/hooks/useI18n.tsx` |
 | Erro ao carregar nuvem de palavras:  | `src/hooks/useKeywordCloud.ts` |
 | Não foi possível carregar as trilhas de aprendizagem | `src/hooks/useLearningPaths.ts` |
 | Erro ao remover posicionamento:  | `src/hooks/useNineBox.ts` |
@@ -1822,6 +1831,7 @@ _nenhum item encontrado_
 | Sessão expirada | `src/hooks/useOpinionChannel.ts` |
 | Erro ao remover: ${e.message} | `src/hooks/useOrganization.ts` |
 | Erro ao salvar: ${e.message} | `src/hooks/useOrganization.ts` |
+| Não foi possível salvar: ${error.message} | `src/hooks/useOrganizationSettings.ts` |
 | Erro ao carregar PDIs | `src/hooks/usePDIList.ts` |
 | Conflito de edição | `src/hooks/usePDIMutations.ts` |
 | Erro ao atualizar | `src/hooks/usePDIMutations.ts` |
@@ -1966,7 +1976,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (892 testes em 137 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (896 testes em 138 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2054,6 +2064,7 @@ _nenhum item encontrado_
 | `src/test/regressions/pinned-cross-device-sync.test.ts` | 5 | pinned cross-device sync · disparou replace_user_pinned após mutação local (debounced 500ms) · evento Realtime de outro device refaz fetch e propaga · migração: localStorage com itens + servidor vazio → push único + flag … |
 | `src/test/regressions/ponto-geo-status-badge.test.tsx` | 5 | selo de geolocalização do Ponto (E033) · mostra  · mostra  · mostra  … |
 | `src/test/regressions/routes-splat-relative.test.tsx` | 5 | splat aninhado: /%s/*  (v7_relativeSplatPath) · resolve paths relativos a partir do match efetivo na raiz do splat · renderiza filho aninhado em /<module>/detail e resolve relativos ao detail · resolve relativos corretamente em rota com param dinâmico … |
+| `src/components/layout/AppSidebar.test.tsx` | 4 | AppSidebar · renderiza itens do rodapé disponíveis para qualquer usuário · oculta  · usa a traducao de t() como rotulo do item de menu |
 | `src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx` | 4 | GlobalSearch — first-pin focus · focuses the first pin button when opened with focusTarget=first-pin · keeps focus on input when opened without focusTarget · falls back to input focus when focusTarget=first-pin but no results |
 | `src/components/layout/global-search/__tests__/PinToggleButton.refocus.test.tsx` | 4 | PinToggleButton — refocus cmdk input · refocuses [cmdk-input] after click · restores caret/selection after refocus · does not throw when no [cmdk-input] is present |
 | `src/hooks/__tests__/useCleanupRunLog.test.ts` | 4 | useCleanupRunLog · não chama RPC quando usuário não é admin · mapeia campos out_* do RPC para o formato do hook · propaga erro do RPC |
@@ -2073,7 +2084,6 @@ _nenhum item encontrado_
 | `src/test/regressions/realtime-reconnect.test.ts` | 4 | createRealtimeChannel — backoff reconnect · reconnects with exponential backoff after CHANNEL_ERROR · SUBSCRIBED resets the attempts counter · unsubscribe cancels pending reconnect |
 | `src/test/regressions/realtime-subscribed-logs.test.ts` | 4 | createRealtimeChannel — logs SUBSCRIBED / reconexão · primeira conexão: SUBSCRIBED loga sem sufixo de tentativas · reconexão: loga warn de CHANNEL_ERROR e depois SUBSCRIBED com contagem de tentativas · offline prolongado: várias falhas dentro da janela de throttle (60s) emitem apenas 1 warn |
 | `src/test/regressions/slow-queries-card.test.tsx` | 4 | SlowQueriesCard — regression · renders empty state when pg_stat_statements returns no rows · highlights hot queries when total_ms ≥ 1000 or mean_ms ≥ 100 · shows error message when RPC returns an error |
-| `src/components/layout/AppSidebar.test.tsx` | 3 | AppSidebar · renderiza itens do rodapé disponíveis para qualquer usuário · oculta  |
 | `src/components/layout/__tests__/RealtimeStatusDot.test.tsx` | 3 | RealtimeStatusDot (E030) · admin recebe link para /status com convite no rotulo acessivel · usuario sem papel admin ve o indicador sem link e sem convite |
 | `src/lib/resilience.test.ts` | 3 | Circuit Breaker · should return result on success · should open after failures |
 | `src/pages/__tests__/AusenciasWorkflow.test.tsx` | 3 | AusenciasWorkflow · renderiza título e abas de solicitação/aprovação · mostra formulário de nova solicitação por padrão |
@@ -2089,6 +2099,7 @@ _nenhum item encontrado_
 | `src/test/regressions/high-contrast-toggle.test.tsx` | 3 | regression: high contrast toggle persists to DOM and localStorage · activates  · toggles  |
 | `src/test/regressions/notificacoes-url-precedence.test.tsx` | 3 | Notificacoes — URL params têm precedência sobre localStorage · aplica cat e status da URL em vez dos valores do localStorage · usa localStorage como fallback quando a URL não traz os params |
 | `src/test/regressions/notifications-bell-unread-and-announce.test.tsx` | 3 | NotificationsBell — unreadCount + LiveAnnouncer + logs · atualiza badge unreadCount, anuncia texto correto e emite logs ao receber INSERT · incrementa badge para 2 e re-anuncia em segundo INSERT |
+| `src/test/regressions/organization-settings-tab.test.tsx` | 3 | OrganizationTab — organização persistida (não é mais placeholder) · mostra o nome vindo do banco, não um valor hardcoded · salva via upsert na tabela organization_settings |
 | `src/test/regressions/pdi-mutations-error-announce.test.tsx` | 3 | PDI mutations error announces — regression · announces  · announces  |
 | `src/test/regressions/radar-axes.test.tsx` | 3 | Radar axes regression · renders PerformanceRadarChart without axis-identity invariant · renders Avaliacao page without axis-identity invariant |
 | `src/test/regressions/training-due-date-no-shift.test.tsx` | 3 | TrainingCard due_date — TZ=${tz} · exibe ${c.expected} para due_date=${c.dueDate} sem shift · nunca exibe o dia anterior (shift -1) nem o próximo (shift +1) |
@@ -2161,6 +2172,7 @@ _nenhum item encontrado_
 | `notify_user` | `supabase/functions/notify-training-deadlines/index.ts` |
 | `sendNotification` | `supabase/functions/notify-training-deadlines/index.ts` |
 | `notify_user` | `supabase/functions/ponto-reminders/index.ts` |
+| `notify` | `supabase/functions/webhook-dispatch/index.ts` |
 | `notify` | `supabase/migrations/20260418221041_c8294261-d295-4235-bfd7-fb38be6e099a.sql` |
 | `notify_user` | `supabase/migrations/20260418221041_c8294261-d295-4235-bfd7-fb38be6e099a.sql` |
 | `notify_user` | `supabase/migrations/20260419103942_244ea7cc-28bb-4aa8-bd83-e3c44c85a09d.sql` |
@@ -2194,6 +2206,8 @@ _nenhum item encontrado_
 | `notify_user` | `supabase/migrations/20260712212310_f96efbd5-700c-48a3-bb65-fbab6d677f30.sql` |
 | `notify_user` | `supabase/migrations/20260712212703_808a372f-e742-41e9-b7ef-a9451d849fbf.sql` |
 | `notify_user` | `supabase/migrations/20260717114943_8932512b-64ff-4d18-b7d0-f6de7163768a.sql` |
+| `notify` | `supabase/migrations/20270106110000_compensation_alerts_cron.sql` |
+| `notify` | `supabase/migrations/20270106120000_notify_cron_failures_cron.sql` |
 
 ## N. Regras citadas em comentários do código
 
@@ -2304,5 +2318,6 @@ _nenhum item encontrado_
 | Somente a service_role (chave exata) ou o segredo de cron autorizam a execucao. | `supabase/functions/notify-sensitive-action-bursts/index.ts` |
 | Sends training deadline notifications at D-7, D-3, D-1, D+0, D+7. | `supabase/functions/notify-training-deadlines/index.ts` |
 | Compacta amostra para no máximo 60 dias | `supabase/functions/ponto-insights/index.ts` |
+| nao pode ficar preso em pending para sempre. | `supabase/functions/webhook-dispatch/index.ts` |
 | (apenas admins) | `supabase/migrations/20260419104353_55daeea4-24c6-41f8-8472-fe0118ff3c43.sql` |
 | INTO _cfg FROM public.nine_box_configs WHERE is_default ORDER BY created_at LIMIT 1; | `supabase/migrations/20260726160634_a1f973d6-86f4-4f41-ae30-b8825109f5ef.sql` |

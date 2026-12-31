@@ -1247,10 +1247,12 @@
     "OrganizationTab"
    ],
    "export_default": null,
-   "linhas": 105,
+   "linhas": 177,
    "dominio": "components/configuracoes",
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useOrganizationSettings",
+    "useUpdateOrganizationSettings"
    ],
    "tabelas": [],
    "edges": [],
@@ -1572,10 +1574,11 @@
     "AppSidebar"
    ],
    "export_default": null,
-   "linhas": 415,
+   "linhas": 422,
    "dominio": "components/layout",
    "hooks_locais": [
-    "useAuth"
+    "useAuth",
+    "useI18n"
    ],
    "tabelas": [],
    "edges": [],
@@ -3387,7 +3390,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 45,
+   "usado_por": 46,
    "orfao": false
   },
   {
@@ -3534,7 +3537,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 81,
+   "usado_por": 82,
    "orfao": false
   },
   {
@@ -3743,7 +3746,7 @@
     "I18nProvider"
    ],
    "export_default": null,
-   "linhas": 100,
+   "linhas": 110,
    "dominio": "hooks",
    "hooks_locais": [
     "useI18n",
@@ -3754,7 +3757,7 @@
     "i18n_translations"
    ],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -3793,7 +3796,7 @@
     "AdminIntegracoes"
    ],
    "export_default": "AdminIntegracoes",
-   "linhas": 496,
+   "linhas": 530,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `de2f14ab33` · branch `main` · 2026-12-31 09:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c47b0a5cae` · branch `main` · 2026-12-31 09:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -90,6 +90,7 @@
 | `opinion_channel_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `opinion_channel_replies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `organization_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
+| `organization_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | migration |
 | `pay_grades` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `payroll_records` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
 | `pdi_actions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
@@ -251,7 +252,9 @@
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
-_nenhum item encontrado_
+| Tabela | Colunas | Valores | Origem |
+|---|---|---|---|
+| `i18n_translations` | `language_code, namespace, key, value, description` | `('pt-BR', 'nav', 'dashboard', 'Dashboard', 'Item do menu lateral'), ('pt-BR', 'nav', 'plano_carreira', 'Plano de Carreira', 'Item do menu lateral'), ('pt-BR', 'nav', 'pdi', 'PDI', 'Item do menu lateral'), ('pt-BR', 'nav', 'avaliacao', 'Avaliação de Desempenho', 'Item do menu lateral'), ('pt-BR', 'nav', 'sucessao', 'Sucessão e Talentos', 'Item do menu lateral'), ('pt-BR', 'nav', 'metas', 'Metas e O …` | `supabase/migrations/20270106140000_i18n_translations_seed.sql` |
 
 ## Auditoria de consistência (código × schema) — trate como NÃO VERIFICADO
 
@@ -339,7 +342,7 @@ _nenhum item encontrado_
 - `v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 144/146 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
+- 145/147 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

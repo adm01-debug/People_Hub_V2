@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 175,
+ "migrations": 181,
  "seeds": [],
  "avisos": [
   "3 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -227,12 +227,14 @@
   "resend_compensation_alert",
   "run_cleanup_rate_limits_logged",
   "seed_first_user_data",
+  "set_org_settings_updated_by",
   "set_updated_at",
   "start_employee_onboarding",
   "submit_leave_request",
   "submit_opinion_message",
   "sync_action_plan_task_completion",
   "sync_asset_status",
+  "tg_enqueue_employee_webhook",
   "update_security_alert_settings",
   "update_updated_at_column",
   "validate_user_view_preferences",
@@ -667,6 +669,20 @@
    "funcao": "set_updated_at"
   },
   {
+   "nome": "trg_org_settings_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "organization_settings",
+   "funcao": "set_updated_at"
+  },
+  {
+   "nome": "trg_org_settings_updated_by",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "organization_settings",
+   "funcao": "set_org_settings_updated_by"
+  },
+  {
    "nome": "trg_pay_grades_updated_at",
    "quando": "before",
    "evento": "update",
@@ -714,6 +730,13 @@
    "evento": "update",
    "tabela": "profiles",
    "funcao": "audit_profile_update_by_other"
+  },
+  {
+   "nome": "trg_profiles_enqueue_webhook",
+   "quando": "after",
+   "evento": "insert or update",
+   "tabela": "profiles",
+   "funcao": "tg_enqueue_employee_webhook"
   },
   {
    "nome": "trg_profiles_updated_at",
@@ -927,6 +950,18 @@
    "migration": "20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql"
   },
   {
+   "nome": "notify-compensation-alerts-daily",
+   "agenda": "0 22 * * 1-5",
+   "migration": "20270106110000_compensation_alerts_cron.sql",
+   "chama_edge": "notify-compensation-alerts"
+  },
+  {
+   "nome": "notify-cron-failures-every-5min",
+   "agenda": "*/5 * * * *",
+   "migration": "20270106120000_notify_cron_failures_cron.sql",
+   "chama_edge": "notify-cron-failures"
+  },
+  {
    "nome": "notify-one-on-one-reminders-hourly",
    "agenda": "0 * * * *",
    "migration": "20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql",
@@ -937,6 +972,18 @@
    "agenda": "0 12 * * *",
    "migration": "20260422111634_14cf3e7e-d0b6-4591-95e9-be0289f1c2e5.sql",
    "chama_edge": "notify-training-deadlines"
+  },
+  {
+   "nome": "ponto-reminders-every-5min",
+   "agenda": "*/5 * * * *",
+   "migration": "20270106100000_ponto_reminders_cron.sql",
+   "chama_edge": "ponto-reminders"
+  },
+  {
+   "nome": "webhook-dispatch-every-minute",
+   "agenda": "* * * * *",
+   "migration": "20270106090000_webhook_circuit.sql",
+   "chama_edge": "webhook-dispatch"
   }
  ],
  "buckets": [
@@ -11174,6 +11221,104 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "organization_settings": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "description": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "key": {
+     "tipo": "text",
+     "nn": true,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "updated_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "value": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "''",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "org_settings delete admin",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "org_settings read authenticated",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "org_settings update admin",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "org_settings write admin",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "updated_by->auth"
+   ],
+   "criada_em": "20270106130000_organization_settings.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "description": "string | null",
+    "key": "string",
+    "updated_at": "string",
+    "updated_by": "string | null",
+    "value": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_org_settings_updated_at",
+    "trg_org_settings_updated_by"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "pay_grades": {
    "colunas": {
     "created_at": {
@@ -11856,6 +12001,7 @@
    "triggers": [
     "seed_first_user_data_trigger",
     "trg_audit_profile_update_by_other",
+    "trg_profiles_enqueue_webhook",
     "trg_profiles_updated_at"
    ],
    "sem_rls": false,
@@ -15795,7 +15941,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "webhook-dispatch"
+   ],
    "triggers": [
     "trg_wh_del_updated_at"
    ],
@@ -15918,7 +16066,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "webhook-dispatch"
+   ],
    "triggers": [
     "trg_wh_sub_updated_at"
    ],

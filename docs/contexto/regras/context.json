@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "de2f14ab33cbe8f0ca881fbbec9678f574902466",
+  "sha": "c47b0a5caecc7fdaf943e832247d35a18c15bb1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 09:37 UTC",
-  "files_total": 1008,
-  "code_files": 884,
-  "code_lines": 116739
+  "generated_at": "2026-12-31 09:41 UTC",
+  "files_total": 1017,
+  "code_files": 893,
+  "code_lines": 117706
  },
  "version": "1.3.2",
- "facts_hash": "26ff7b1a7c5b2dc0",
+ "facts_hash": "f7324391b8ebff8c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,9 +161,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 421,
-   ".ts": 260,
-   ".sql": 175,
+   ".tsx": 422,
+   ".ts": 262,
+   ".sql": 181,
    ".mjs": 21,
    ".py": 5,
    ".js": 2
@@ -9794,6 +9794,56 @@
     "comment": "",
     "origin": "migration"
    },
+   "organization_settings": {
+    "columns": [
+     {
+      "name": "key",
+      "type": "TEXT NOT NULL PRIMARY KEY CHECK (key ~ '^[a-z0-9_]+$')",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270106130000_organization_settings.sql"
+     },
+     {
+      "name": "value",
+      "type": "TEXT NOT NULL DEFAULT ''",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270106130000_organization_settings.sql"
+     },
+     {
+      "name": "description",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270106130000_organization_settings.sql"
+     },
+     {
+      "name": "updated_by",
+      "type": "UUID REFERENCES auth.users(id) ON DELETE SET NULL",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/migrations/20270106130000_organization_settings.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMPTZ NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270106130000_organization_settings.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "TIMESTAMPTZ NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270106130000_organization_settings.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20270106130000_organization_settings.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "public_profiles": {
     "columns": [
      {
@@ -14155,6 +14205,46 @@
     "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
    },
    {
+    "name": "org_settings read authenticated",
+    "table": "organization_settings",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "name": "org_settings write admin",
+    "table": "organization_settings",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.has_role(auth.uid(), 'admin')",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "name": "org_settings update admin",
+    "table": "organization_settings",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "public.has_role(auth.uid(), 'admin')",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "name": "org_settings delete admin",
+    "table": "organization_settings",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
     "name": "Rh le mensagens do canal",
     "table": "opinion_channel_messages",
     "cmd": "SELECT",
@@ -15111,6 +15201,33 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "trg_profiles_enqueue_webhook",
+    "when": "AFTER INSERT OR UPDATE",
+    "table": "profiles",
+    "function": "tg_enqueue_employee_webhook",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270106090000_webhook_circuit.sql"
+   },
+   {
+    "name": "trg_org_settings_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "organization_settings",
+    "function": "set_updated_at",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "name": "trg_org_settings_updated_by",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "organization_settings",
+    "function": "set_org_settings_updated_by",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
    },
    {
     "name": "trg_opinion_channel_messages_updated",
@@ -16732,6 +16849,30 @@
     "tables": [
      "security_audit_log"
     ]
+   },
+   "tg_enqueue_employee_webhook": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270106090000_webhook_circuit.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF TG_OP = 'INSERT' THEN PERFORM public.enqueue_webhook( 'employee.created', jsonb_build_object( 'id', NEW.id, 'full_name', NEW.full_name, 'email', NEW.email, 'department', NEW.department, 'job_title', NEW.job_title, 'created_at', NEW.created_at ) ); RETURN NEW; END IF; IF TG_OP = 'UPDATE' THEN IF NEW.full_name IS DISTINCT FROM OLD.full_name OR NEW.email IS DISTINCT FROM OLD.email OR NEW.department IS DISTINCT FROM OLD.department OR NEW.job_title IS DISTINCT FROM OLD.job_title THEN PERFORM public.enqueue_webhook( 'employee.updated', jsonb_build_object( 'id', NEW.id, 'full_name', NEW.full_name, 'email', NEW.email, 'department', NEW.department, 'job_title', NEW.job_title, 'updated_at', N …",
+    "raises": [],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "set_org_settings_updated_by": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN NEW.updated_by := auth.uid(); RETURN NEW; END;",
+    "raises": [],
+    "tables": []
    },
    "Args": {
     "args": "",
@@ -18908,6 +19049,12 @@
    "supabase/migrations/20261230153000_a7c4e19b-2f58-4d31-9a06-8b3d5e7c2f14.sql",
    "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql",
    "supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql",
+   "supabase/migrations/20270106090000_webhook_circuit.sql",
+   "supabase/migrations/20270106100000_ponto_reminders_cron.sql",
+   "supabase/migrations/20270106110000_compensation_alerts_cron.sql",
+   "supabase/migrations/20270106120000_notify_cron_failures_cron.sql",
+   "supabase/migrations/20270106130000_organization_settings.sql",
+   "supabase/migrations/20270106140000_i18n_translations_seed.sql",
    "supabase/migrations/20270107120000_opinion_channel_fix_role.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -19039,7 +19186,8 @@
    "opinion_channel_messages": "enabled",
    "opinion_channel_replies": "enabled",
    "opinion_channel_authors": "enabled",
-   "ai_insights": "enabled"
+   "ai_insights": "enabled",
+   "organization_settings": "enabled"
   },
   "grants": [
    {
@@ -22301,6 +22449,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "tg_enqueue_employee_webhook",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270106090000_webhook_circuit.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "organization_settings",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "insert, update, delete",
+    "object": "organization_settings",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "organization_settings",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "convert_opinion_to_action_plan",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -22853,7 +23033,14 @@
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
    }
   ],
-  "seed": [],
+  "seed": [
+   {
+    "table": "i18n_translations",
+    "columns": "language_code, namespace, key, value, description",
+    "values": "('pt-BR', 'nav', 'dashboard', 'Dashboard', 'Item do menu lateral'), ('pt-BR', 'nav', 'plano_carreira', 'Plano de Carreira', 'Item do menu lateral'), ('pt-BR', 'nav', 'pdi', 'PDI', 'Item do menu lateral'), ('pt-BR', 'nav', 'avaliacao', 'Avaliação de Desempenho', 'Item do menu lateral'), ('pt-BR', 'nav', 'sucessao', 'Sucessão e Talentos', 'Item do menu lateral'), ('pt-BR', 'nav', 'metas', 'Metas e O …",
+    "src": "supabase/migrations/20270106140000_i18n_translations_seed.sql"
+   }
+  ],
   "comments": {
    "column:trainings.notify_before_days": "Number of days before due_date to send notification (default per course)",
    "column:training_enrollments.notify_before_days": "Override for notification days (null = use training default)",
@@ -22900,6 +23087,8 @@
      "feature_flags",
      "feedback_reactions",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "one_on_ones",
      "pdi_actions",
@@ -22918,7 +23107,7 @@
      "get_my_email",
      "replace_user_pinned"
     ],
-    "deps_count": 112
+    "deps_count": 113
    },
    {
     "path": "/admin/feature-flags",
@@ -22953,6 +23142,8 @@
     "component": "Agenda",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "one_on_ones",
      "profiles",
@@ -22965,7 +23156,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 74
+    "deps_count": 75
    },
    {
     "path": "/ajuda/realtime",
@@ -22973,6 +23164,8 @@
     "component": "AjudaRealtime",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "profiles",
      "trainings",
@@ -22983,7 +23176,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 50
+    "deps_count": 51
    },
    {
     "path": "/analytics",
@@ -22991,6 +23184,8 @@
     "component": "PeopleAnalytics",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "profiles",
      "trainings",
@@ -23002,7 +23197,7 @@
      "get_my_email",
      "get_people_analytics"
     ],
-    "deps_count": 75
+    "deps_count": 76
    },
    {
     "path": "/ausencias",
@@ -23051,6 +23246,8 @@
      "evaluation_ratings",
      "evaluations",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "nine_box_configs",
      "nine_box_placements",
      "notifications",
@@ -23066,7 +23263,7 @@
      "get_my_email",
      "notify_user"
     ],
-    "deps_count": 118
+    "deps_count": 119
    },
    {
     "path": "/clima/*",
@@ -23083,6 +23280,8 @@
      "engagement_pillars",
      "feedback_reactions",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "job_titles",
      "locations",
      "notifications",
@@ -23119,7 +23318,7 @@
      "notify_user",
      "submit_opinion_message"
     ],
-    "deps_count": 139
+    "deps_count": 140
    },
    {
     "path": "/configuracoes/*",
@@ -23128,7 +23327,10 @@
     "tables_transitive": [
      "avatars",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
+     "organization_settings",
      "profiles",
      "trainings",
      "user_preferences",
@@ -23142,7 +23344,7 @@
      "get_my_email",
      "log_own_security_event"
     ],
-    "deps_count": 99
+    "deps_count": 101
    },
    {
     "path": "/configuracoes/favoritos",
@@ -23150,6 +23352,8 @@
     "component": "PinnedSearches",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "profiles",
      "trainings",
@@ -23162,7 +23366,7 @@
      "get_my_email",
      "replace_user_pinned"
     ],
-    "deps_count": 93
+    "deps_count": 94
    },
    {
     "path": "/configuracoes/organizacao",
@@ -23172,6 +23376,8 @@
      "departments",
      "employment_statuses",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "job_titles",
      "locations",
      "objectives",
@@ -23185,7 +23391,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 73
+    "deps_count": 74
    },
    {
     "path": "/demo/feedback-announce",
@@ -23210,6 +23416,8 @@
     "tables_transitive": [
      "feedback_reactions",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "notifications",
      "objectives",
      "profiles",
@@ -23223,7 +23431,7 @@
      "get_my_email",
      "notify_user"
     ],
-    "deps_count": 93
+    "deps_count": 94
    },
    {
     "path": "/metas/*",
@@ -23231,6 +23439,8 @@
     "component": "Metas",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "key_result_updates",
      "key_results",
      "objectives",
@@ -23245,7 +23455,7 @@
      "get_okr_metrics",
      "get_okr_periods"
     ],
-    "deps_count": 98
+    "deps_count": 99
    },
    {
     "path": "/meu-perfil",
@@ -23255,6 +23465,8 @@
      "employee_languages",
      "employee_skills",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "languages_catalog",
      "objectives",
      "profiles",
@@ -23267,7 +23479,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 77
+    "deps_count": 78
    },
    {
     "path": "/notificacoes",
@@ -23275,6 +23487,8 @@
     "component": "Notificacoes",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "notifications",
      "objectives",
      "profiles",
@@ -23287,7 +23501,7 @@
      "get_my_email",
      "notify_user"
     ],
-    "deps_count": 72
+    "deps_count": 73
    },
    {
     "path": "/notificacoes/historico",
@@ -23295,6 +23509,8 @@
     "component": "NotificacoesHistorico",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "notifications",
      "objectives",
      "profiles",
@@ -23310,7 +23526,7 @@
      "get_trainings_metrics",
      "notify_user"
     ],
-    "deps_count": 79
+    "deps_count": 80
    },
    {
     "path": "/one-on-one/*",
@@ -23319,6 +23535,8 @@
     "tables_transitive": [
      "feedback_reactions",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "notifications",
      "objectives",
      "one_on_one_actions",
@@ -23337,7 +23555,7 @@
      "get_one_on_one_metrics",
      "notify_user"
     ],
-    "deps_count": 111
+    "deps_count": 112
    },
    {
     "path": "/pdi, /pdi/*",
@@ -23345,6 +23563,8 @@
     "component": "PDI",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "pdi_actions",
      "pdi_plans",
@@ -23357,7 +23577,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 97
+    "deps_count": 98
    },
    {
     "path": "/pdi/employee/:employeeId",
@@ -23365,6 +23585,8 @@
     "component": "PDIEmployee",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "pdi_actions",
      "pdi_plans",
@@ -23378,7 +23600,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 97
+    "deps_count": 98
    },
    {
     "path": "/plano-carreira",
@@ -23386,6 +23608,8 @@
     "component": "PlanoCarreira",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "profiles",
      "trainings",
@@ -23396,7 +23620,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 69
+    "deps_count": 70
    },
    {
     "path": "/ponto",
@@ -23407,6 +23631,8 @@
      "compensation_alert_log",
      "feedbacks",
      "holidays",
+     "i18n_languages",
+     "i18n_translations",
      "notifications",
      "objectives",
      "profiles",
@@ -23427,7 +23653,7 @@
      "notify_user",
      "resend_compensation_alert"
     ],
-    "deps_count": 124
+    "deps_count": 125
    },
    {
     "path": "/realtime-status, /status",
@@ -23435,6 +23661,8 @@
     "component": "Status",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "profiles",
      "trainings",
@@ -23445,7 +23673,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 77
+    "deps_count": 78
    },
    {
     "path": "/reconhecimento",
@@ -23454,6 +23682,8 @@
     "tables_transitive": [
      "company_values",
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "notifications",
      "objectives",
      "profiles",
@@ -23469,7 +23699,7 @@
      "get_recognition_metrics",
      "notify_user"
     ],
-    "deps_count": 82
+    "deps_count": 83
    },
    {
     "path": "/relatorios/desenvolvimento",
@@ -23477,6 +23707,8 @@
     "component": "RelatorioDesenvolvimento",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "pdi_actions",
      "profiles",
@@ -23490,7 +23722,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 67
+    "deps_count": 68
    },
    {
     "path": "/reset-password",
@@ -23507,6 +23739,8 @@
     "component": "Sucessao",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "objectives",
      "profiles",
      "succession_candidates",
@@ -23521,7 +23755,7 @@
     "rpc_transitive": [
      "get_my_email"
     ],
-    "deps_count": 79
+    "deps_count": 80
    },
    {
     "path": "/treinamentos/*",
@@ -23529,6 +23763,8 @@
     "component": "Treinamentos",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "learning_badges",
      "learning_path_enrollments",
      "learning_path_items",
@@ -23550,7 +23786,7 @@
      "get_trainings_metrics",
      "notify_user"
     ],
-    "deps_count": 108
+    "deps_count": 109
    },
    {
     "path": "/treinamentos/visao-geral",
@@ -23558,6 +23794,8 @@
     "component": "TreinamentosVisaoGeral",
     "tables_transitive": [
      "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
      "notifications",
      "objectives",
      "profiles",
@@ -23573,7 +23811,7 @@
      "get_trainings_metrics",
      "notify_user"
     ],
-    "deps_count": 82
+    "deps_count": 83
    }
   ],
   "edge_functions": [
@@ -23868,7 +24106,7 @@
     "methods": [
      "OPTIONS"
     ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "absences",
      "holidays",
@@ -23877,6 +24115,7 @@
      "time_entries"
     ],
     "env": [
+     "CRON_SECRET",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
@@ -23940,6 +24179,32 @@
     "doc": "Edge function: send-email Envia e-mail baseado em template (email_templates) com interpolação {{var}}. Requer secret RESEND_API_KEY. Se ausente, salva no log e retorna aviso. Protegida por header x-cron-secret (CRON_SECRET) OU Authorization Bearer com SERVICE_ROLE_KEY.",
     "errors": [],
     "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
+    "name": "webhook-dispatch",
+    "file": "supabase/functions/webhook-dispatch/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "webhook_deliveries",
+     "webhook_subscriptions"
+    ],
+    "env": [
+     "CRON_SECRET",
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "Worker de entrega de webhooks. Drena a fila public.webhook_deliveries: pega os registros devidos (status pending/failed com next_retry_at vencido), assina o corpo com HMAC-SHA256 usando o secret da assinatura e faz POST no target_url. Protegida por x-cron-secret (CRON_SECRET) ou Authorization Bearer …",
+    "errors": [],
+    "side_effects": [
+     "notify"
+    ],
     "webhook_events": [],
     "idempotency": false
    }
@@ -25079,6 +25344,14 @@
     "file": "src/hooks/useOrganization.ts"
    },
    {
+    "name": "useOrganizationSettings",
+    "file": "src/hooks/useOrganizationSettings.ts"
+   },
+   {
+    "name": "useUpdateOrganizationSettings",
+    "file": "src/hooks/useOrganizationSettings.ts"
+   },
+   {
     "name": "usePDIByEmployee",
     "file": "src/hooks/usePDIByEmployee.ts"
    },
@@ -25640,7 +25913,7 @@
   {
    "module": "src/components",
    "files": 286,
-   "lines": 34964,
+   "lines": 35061,
    "tables": [
     "absences",
     "avatars",
@@ -25818,8 +26091,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 107,
-   "lines": 15980,
+   "files": 108,
+   "lines": 16053,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -25868,6 +26141,7 @@
     "one_on_ones",
     "opinion_channel_messages",
     "opinion_channel_replies",
+    "organization_settings",
     "pay_grades",
     "pdi_actions",
     "pdi_plans",
@@ -25938,6 +26212,7 @@
    ],
    "docs": [
     "evaluations.types.ts: Tipo de ciclo: 90º (auto+gestor), 180º (+pares), 360º (+liderados).",
+    "useI18n.tsx: eslint-disable react-refresh/only-export-components",
     "useSurveyDateDiagnostics.ts: Hook admin-only que carrega `start_date` / `end_date` brutos das pesquisas de clima (formato YYYY-MM-DD do Postgres) e calcula o round-trip `parseLocalDate → toLocalDateString` para detectar drift de fuso. Não modifica nada — apenas leitura para a tela de diagnóstico em Configurações → Auditoria.",
     "useRealtimeInstabilityToast.test.tsx: Regressão: o hook `useRealtimeInstabilityToast` deve: - Mostrar um `toast.warning` apenas após MAIS de 3 erros consecutivos (CHANNEL_ERROR ou TIMED_OUT) num mesmo canal — ou seja, na 4ª falha. - Dispensar o toast e emitir um `toast.success` quando o canal volta para `SUBSCRIBED`. - Resetar o contado …"
    ],
@@ -26010,6 +26285,7 @@
     "src/hooks/useOneOnOnesList.ts",
     "src/hooks/useOpinionChannel.ts",
     "src/hooks/useOrganization.ts",
+    "src/hooks/useOrganizationSettings.ts",
     "src/hooks/usePDIByEmployee.ts",
     "src/hooks/usePDIList.ts",
     "src/hooks/usePDIMutations.ts",
@@ -26036,14 +26312,13 @@
     "src/hooks/useTheme.tsx",
     "src/hooks/useThemeContext.ts",
     "src/hooks/useTrainings.ts",
-    "src/hooks/useUnsavedChangesWarning.ts",
-    "src/hooks/useViewPreferences.ts"
+    "src/hooks/useUnsavedChangesWarning.ts"
    ]
   },
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 8192,
+   "lines": 8219,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -26175,7 +26450,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13722,
+   "lines": 13756,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26356,8 +26631,8 @@
   },
   {
    "module": "src/test",
-   "files": 91,
-   "lines": 11079,
+   "files": 92,
+   "lines": 11155,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26457,6 +26732,7 @@
     "src/test/regressions/notifications-channel.test.tsx",
     "src/test/regressions/notifications-insert-aria-live.test.tsx",
     "src/test/regressions/opinion-channel-colaborador.test.tsx",
+    "src/test/regressions/organization-settings-tab.test.tsx",
     "src/test/regressions/pdi-announce-delay.test.tsx",
     "src/test/regressions/pdi-list-realtime.test.tsx",
     "src/test/regressions/pdi-mutations-error-announce.test.tsx",
@@ -26476,14 +26752,13 @@
     "src/test/regressions/realtime-subscribed-logs.test.ts",
     "src/test/regressions/realtime-suppressed-warns.test.ts",
     "src/test/regressions/routes-navigation.test.tsx",
-    "src/test/regressions/routes-smoke.test.tsx",
-    "src/test/regressions/routes-splat-relative.test.tsx"
+    "src/test/regressions/routes-smoke.test.tsx"
    ]
   },
   {
    "module": "supabase/functions",
-   "files": 17,
-   "lines": 2986,
+   "files": 18,
+   "lines": 3231,
    "tables": [
     "absences",
     "ai_insights",
@@ -26501,7 +26776,9 @@
     "training_enrollments",
     "trainings",
     "user_roles",
-    "vacancies"
+    "vacancies",
+    "webhook_deliveries",
+    "webhook_subscriptions"
    ],
    "exports": [],
    "docs": [
@@ -26533,13 +26810,14 @@
     "supabase/functions/ponto-insights/index.ts",
     "supabase/functions/ponto-reminders/index.ts",
     "supabase/functions/public-api/index.ts",
-    "supabase/functions/send-email/index.ts"
+    "supabase/functions/send-email/index.ts",
+    "supabase/functions/webhook-dispatch/index.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 175,
-   "lines": 12785,
+   "files": 181,
+   "lines": 13200,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -27141,6 +27419,14 @@
      "src/hooks/useOpinionChannel.ts"
     ]
    },
+   "organization_settings": {
+    "select": [
+     "src/hooks/useOrganizationSettings.ts"
+    ],
+    "upsert": [
+     "src/hooks/useOrganizationSettings.ts"
+    ]
+   },
    "pay_grades": {
     "select": [
      "src/hooks/useOrganization.ts"
@@ -27489,12 +27775,21 @@
    },
    "webhook_deliveries": {
     "select": [
-     "src/pages/AdminIntegracoes.tsx"
+     "src/pages/AdminIntegracoes.tsx",
+     "supabase/functions/webhook-dispatch/index.ts"
+    ],
+    "update": [
+     "src/pages/AdminIntegracoes.tsx",
+     "supabase/functions/webhook-dispatch/index.ts"
+    ],
+    "ref": [
+     "supabase/functions/webhook-dispatch/index.ts"
     ]
    },
    "webhook_subscriptions": {
     "select": [
-     "src/pages/AdminIntegracoes.tsx"
+     "src/pages/AdminIntegracoes.tsx",
+     "supabase/functions/webhook-dispatch/index.ts"
     ],
     "ref": [
      "src/pages/AdminIntegracoes.tsx"
@@ -27819,6 +28114,12 @@
     "id",
     "status"
    ],
+   "organization_settings": [
+    "description",
+    "key",
+    "updated_at",
+    "value"
+   ],
    "pay_grades": [
     "currency",
     "id",
@@ -28016,11 +28317,18 @@
     "event_type",
     "id",
     "last_response_code",
+    "next_retry_at",
+    "payload",
     "status",
     "subscription_id"
    ],
    "webhook_subscriptions": [
-    "id"
+    "headers",
+    "id",
+    "is_active",
+    "max_retries",
+    "secret",
+    "target_url"
    ]
   },
   "env": {
@@ -28063,7 +28371,9 @@
     "supabase/functions/notify-one-on-one-reminders/index.ts",
     "supabase/functions/notify-sensitive-action-bursts/index.ts",
     "supabase/functions/notify-training-deadlines/index.ts",
-    "supabase/functions/send-email/index.ts"
+    "supabase/functions/ponto-reminders/index.ts",
+    "supabase/functions/send-email/index.ts",
+    "supabase/functions/webhook-dispatch/index.ts"
    ],
    "DB_URL": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -28163,7 +28473,8 @@
     "supabase/functions/notify-training-deadlines/index.ts",
     "supabase/functions/ponto-reminders/index.ts",
     "supabase/functions/public-api/index.ts",
-    "supabase/functions/send-email/index.ts"
+    "supabase/functions/send-email/index.ts",
+    "supabase/functions/webhook-dispatch/index.ts"
    ],
    "SUPABASE_SNAPSHOT_PUBLICACAO": [
     "scripts/supabase_snapshot/snapshot.py"
@@ -28181,7 +28492,8 @@
     "supabase/functions/notify-training-deadlines/index.ts",
     "supabase/functions/ponto-reminders/index.ts",
     "supabase/functions/public-api/index.ts",
-    "supabase/functions/send-email/index.ts"
+    "supabase/functions/send-email/index.ts",
+    "supabase/functions/webhook-dispatch/index.ts"
    ],
    "TRAINING_SECONDARY_OFFSETS": [
     "supabase/functions/notify-training-deadlines/index.ts"
@@ -30194,10 +30506,6 @@
     "msg": "Não autenticado"
    },
    {
-    "file": "src/hooks/useI18n.tsx",
-    "msg": "useI18n must be used inside <I18nProvider>"
-   },
-   {
     "file": "src/hooks/useKeywordCloud.ts",
     "msg": "Erro ao carregar nuvem de palavras: "
    },
@@ -30320,6 +30628,10 @@
    {
     "file": "src/hooks/useOrganization.ts",
     "msg": "Erro ao salvar: ${e.message}"
+   },
+   {
+    "file": "src/hooks/useOrganizationSettings.ts",
+    "msg": "Não foi possível salvar: ${error.message}"
    },
    {
     "file": "src/hooks/usePDIList.ts",
@@ -31296,6 +31608,10 @@
    {
     "file": "supabase/functions/ponto-insights/index.ts",
     "text": "Compacta amostra para no máximo 60 dias"
+   },
+   {
+    "file": "supabase/functions/webhook-dispatch/index.ts",
+    "text": "nao pode ficar preso em pending para sempre."
    },
    {
     "file": "supabase/migrations/20260419104353_55daeea4-24c6-41f8-8472-fe0118ff3c43.sql",
@@ -36241,6 +36557,31 @@
     "table": "ai_insights",
     "column": "(tabela)",
     "rule": "CONSTRAINT ai_insights_periodo_valido CHECK (period_end >= period_start)"
+   },
+   {
+    "table": "organization_settings",
+    "column": "key",
+    "rule": "PK; CHECK key ~ '^[a-z0-9_]+$'"
+   },
+   {
+    "table": "organization_settings",
+    "column": "value",
+    "rule": "default ''"
+   },
+   {
+    "table": "organization_settings",
+    "column": "updated_by",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "organization_settings",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "organization_settings",
+    "column": "updated_at",
+    "rule": "default now()"
    }
   ],
   "params": [
@@ -36618,6 +36959,16 @@
     "file": "supabase/functions/send-email/index.ts",
     "name": "DEFAULT_FROM",
     "value": "\"RH360 <no-reply@rh360.app>\""
+   },
+   {
+    "file": "supabase/functions/webhook-dispatch/index.ts",
+    "name": "BATCH_SIZE",
+    "value": "25"
+   },
+   {
+    "file": "supabase/functions/webhook-dispatch/index.ts",
+    "name": "DELIVERY_TIMEOUT_MS",
+    "value": "10"
    }
   ],
   "transition_maps": [
@@ -38778,6 +39129,24 @@
    {
     "file": "src/pages/AdminIntegracoes.tsx",
     "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/pages/AdminIntegracoes.tsx",
+    "field": "status",
+    "value": "pending",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/AdminIntegracoes.tsx",
+    "field": "status",
+    "value": "failed",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/AdminIntegracoes.tsx",
+    "field": "status",
     "value": "delivered",
     "kind": "compara"
    },
@@ -38786,6 +39155,18 @@
     "field": "status",
     "value": "failed",
     "kind": "compara"
+   },
+   {
+    "file": "src/pages/AdminIntegracoes.tsx",
+    "field": "status",
+    "value": "delivered",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/AdminIntegracoes.tsx",
+    "field": "status",
+    "value": "failed",
+    "kind": "filtra"
    },
    {
     "file": "src/pages/DemoFeedbackAnnounce.tsx",
@@ -39602,6 +39983,24 @@
     "field": "status",
     "value": "published",
     "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/webhook-dispatch/index.ts",
+    "field": "status",
+    "value": "abandoned",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/webhook-dispatch/index.ts",
+    "field": "status",
+    "value": "delivered",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/webhook-dispatch/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "filtra"
    }
   ],
   "calc_fns": [
@@ -40250,6 +40649,10 @@
    {
     "file": "src/components/layout/AppSidebar.test.tsx",
     "name": "oculta "
+   },
+   {
+    "file": "src/components/layout/AppSidebar.test.tsx",
+    "name": "usa a traducao de t() como rotulo do item de menu"
    },
    {
     "file": "src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx",
@@ -43156,6 +43559,18 @@
     "name": "gestor não modera o canal (D22: só admin)"
    },
    {
+    "file": "src/test/regressions/organization-settings-tab.test.tsx",
+    "name": "OrganizationTab — organização persistida (não é mais placeholder)"
+   },
+   {
+    "file": "src/test/regressions/organization-settings-tab.test.tsx",
+    "name": "mostra o nome vindo do banco, não um valor hardcoded"
+   },
+   {
+    "file": "src/test/regressions/organization-settings-tab.test.tsx",
+    "name": "salva via upsert na tabela organization_settings"
+   },
+   {
     "file": "src/test/regressions/pdi-announce-delay.test.tsx",
     "name": "PDI announces — delay de 120ms (sucesso)"
    },
@@ -43951,6 +44366,10 @@
     "call": "notify_user"
    },
    {
+    "file": "supabase/functions/webhook-dispatch/index.ts",
+    "call": "notify"
+   },
+   {
     "file": "supabase/migrations/20260418221041_c8294261-d295-4235-bfd7-fb38be6e099a.sql",
     "call": "notify"
    },
@@ -44081,6 +44500,14 @@
    {
     "file": "supabase/migrations/20260717114943_8932512b-64ff-4d18-b7d0-f6de7163768a.sql",
     "call": "notify_user"
+   },
+   {
+    "file": "supabase/migrations/20270106110000_compensation_alerts_cron.sql",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/migrations/20270106120000_notify_cron_failures_cron.sql",
+    "call": "notify"
    }
   ],
   "db_policies": [
@@ -46765,6 +47192,46 @@
     "src": "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
    },
    {
+    "name": "org_settings read authenticated",
+    "table": "organization_settings",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "true",
+    "check": "",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "name": "org_settings write admin",
+    "table": "organization_settings",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "public.has_role(auth.uid(), 'admin')",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "name": "org_settings update admin",
+    "table": "organization_settings",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "public.has_role(auth.uid(), 'admin')",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "name": "org_settings delete admin",
+    "table": "organization_settings",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "public.has_role(auth.uid(), 'admin')",
+    "check": "",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
     "name": "Rh le mensagens do canal",
     "table": "opinion_channel_messages",
     "cmd": "SELECT",
@@ -47721,6 +48188,33 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
+   },
+   {
+    "name": "trg_profiles_enqueue_webhook",
+    "when": "AFTER INSERT OR UPDATE",
+    "table": "profiles",
+    "function": "tg_enqueue_employee_webhook",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270106090000_webhook_circuit.sql"
+   },
+   {
+    "name": "trg_org_settings_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "organization_settings",
+    "function": "set_updated_at",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "name": "trg_org_settings_updated_by",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "organization_settings",
+    "function": "set_org_settings_updated_by",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
    },
    {
     "name": "trg_opinion_channel_messages_updated",
@@ -49343,6 +49837,30 @@
      "security_audit_log"
     ]
    },
+   "tg_enqueue_employee_webhook": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270106090000_webhook_circuit.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF TG_OP = 'INSERT' THEN PERFORM public.enqueue_webhook( 'employee.created', jsonb_build_object( 'id', NEW.id, 'full_name', NEW.full_name, 'email', NEW.email, 'department', NEW.department, 'job_title', NEW.job_title, 'created_at', NEW.created_at ) ); RETURN NEW; END IF; IF TG_OP = 'UPDATE' THEN IF NEW.full_name IS DISTINCT FROM OLD.full_name OR NEW.email IS DISTINCT FROM OLD.email OR NEW.department IS DISTINCT FROM OLD.department OR NEW.job_title IS DISTINCT FROM OLD.job_title THEN PERFORM public.enqueue_webhook( 'employee.updated', jsonb_build_object( 'id', NEW.id, 'full_name', NEW.full_name, 'email', NEW.email, 'department', NEW.department, 'job_title', NEW.job_title, 'updated_at', N …",
+    "raises": [],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "set_org_settings_updated_by": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN NEW.updated_by := auth.uid(); RETURN NEW; END;",
+    "raises": [],
+    "tables": []
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -50623,7 +51141,8 @@
       "compara:src/components/audit/CronRunsTab.tsx",
       "compara:src/components/audit/JobDetailsSheet.tsx",
       "compara:src/components/audit/JobHistoryView.tsx",
-      "compara:src/pages/AdminIntegracoes.tsx"
+      "compara:src/pages/AdminIntegracoes.tsx",
+      "filtra:src/pages/AdminIntegracoes.tsx"
      ],
      "running": [
       "compara:src/components/audit/CleanupRecentDurationCard.tsx",
@@ -50840,14 +51359,17 @@
       "compara:src/components/ponto/ManagerAdjustmentsQueue.tsx",
       "compara:src/components/ponto/history/PontoHistoryRow.tsx",
       "compara:src/lib/ponto/history.ts",
+      "compara:src/pages/AdminIntegracoes.tsx",
       "compara:src/pages/avaliacao/helpers.tsx",
       "escreve:src/components/ponto/history/PontoHistoryRow.tsx",
       "escreve:src/hooks/evaluations.types.ts",
       "escreve:src/hooks/ponto/useTimeAdjustments.ts",
       "escreve:src/hooks/useEvaluationMutations.ts",
       "escreve:src/hooks/useLeaveWorkflow.ts",
+      "escreve:src/pages/AdminIntegracoes.tsx",
       "filtra:src/hooks/useDashboard.ts",
-      "filtra:src/hooks/useLeaveWorkflow.ts"
+      "filtra:src/hooks/useLeaveWorkflow.ts",
+      "filtra:supabase/functions/webhook-dispatch/index.ts"
      ],
      "not_started": [
       "compara:src/pages/Metas.tsx",
@@ -50912,7 +51434,8 @@
       "escreve:src/lib/ponto/perimeter.ts"
      ],
      "delivered": [
-      "compara:src/pages/AdminIntegracoes.tsx"
+      "compara:src/pages/AdminIntegracoes.tsx",
+      "escreve:supabase/functions/webhook-dispatch/index.ts"
      ],
      "at_risk": [
       "compara:src/pages/Metas.tsx"
@@ -50940,6 +51463,9 @@
      ],
      "published": [
       "filtra:supabase/functions/public-api/index.ts"
+     ],
+     "abandoned": [
+      "escreve:supabase/functions/webhook-dispatch/index.ts"
      ]
     },
     "phase": {
@@ -52446,6 +52972,21 @@
      "authenticated: has_role(auth.uid(),'admin')"
     ]
    },
+   "organization_settings": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: true"
+    ],
+    "INSERT": [
+     "authenticated: public.has_role(auth.uid(), 'admin')"
+    ],
+    "UPDATE": [
+     "authenticated: public.has_role(auth.uid(), 'admin')"
+    ],
+    "DELETE": [
+     "authenticated: public.has_role(auth.uid(), 'admin')"
+    ]
+   },
    "pay_grades": {
     "rls": "enabled",
     "SELECT": [
@@ -53245,6 +53786,7 @@
    "supabase/functions/ponto-reminders/index.ts",
    "supabase/functions/public-api/index.ts",
    "supabase/functions/send-email/index.ts",
+   "supabase/functions/webhook-dispatch/index.ts",
    "supabase/migrations/20260421173634_6d6c2d63-0963-491a-b5dc-5d06f274e08c.sql",
    "supabase/migrations/20260421185047_b59a254c-ac6d-42c3-ac99-b36e250b9ec1.sql",
    "supabase/migrations/20260422112706_ea82e5c3-d1ef-4f22-a755-8ee4757b4754.sql",
@@ -53286,6 +53828,7 @@
    "supabase/migrations/20260728160000_5e9c1d74-3a82-4f6b-9c15-8d2e7a04b3cf.sql",
    "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
+   "supabase/migrations/20270106130000_organization_settings.sql",
    "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
   ],
   "security_definer_fns": [
@@ -53366,10 +53909,12 @@
    "resend_compensation_alert",
    "run_cleanup_rate_limits_logged",
    "seed_first_user_data",
+   "set_org_settings_updated_by",
    "start_employee_onboarding",
    "submit_leave_request",
    "submit_opinion_message",
    "sync_asset_status",
+   "tg_enqueue_employee_webhook",
    "update_security_alert_settings",
    "verify_api_token"
   ],
@@ -56637,6 +57182,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "tg_enqueue_employee_webhook",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270106090000_webhook_circuit.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "organization_settings",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "insert, update, delete",
+    "object": "organization_settings",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "organization_settings",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270106130000_organization_settings.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "convert_opinion_to_action_plan",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -57736,6 +58313,11 @@
     "created_by",
     "updated_at"
    ],
+   "organization_settings": [
+    "created_at",
+    "updated_at",
+    "updated_by"
+   ],
    "public_profiles": [
     "created_at",
     "updated_at"
@@ -58425,7 +59007,7 @@
    "`v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "144/146 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
+   "145/147 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -61413,7 +61995,7 @@
   },
   "src/components/configuracoes/OrganizationTab.tsx": {
    "path": "src/components/configuracoes/OrganizationTab.tsx",
-   "lines": 105,
+   "lines": 177,
    "exports": [
     "function OrganizationTab"
    ],
@@ -61824,17 +62406,18 @@
   },
   "src/components/layout/AppSidebar.test.tsx": {
    "path": "src/components/layout/AppSidebar.test.tsx",
-   "lines": 23,
+   "lines": 41,
    "is_test": true,
    "tests": [
     "AppSidebar",
     "renderiza itens do rodapé disponíveis para qualquer usuário",
-    "oculta "
+    "oculta ",
+    "usa a traducao de t() como rotulo do item de menu"
    ]
   },
   "src/components/layout/AppSidebar.tsx": {
    "path": "src/components/layout/AppSidebar.tsx",
-   "lines": 415,
+   "lines": 422,
    "exports": [
     "function AppSidebar"
    ],
@@ -65959,7 +66542,7 @@
   },
   "src/hooks/useI18n.tsx": {
    "path": "src/hooks/useI18n.tsx",
-   "lines": 100,
+   "lines": 110,
    "exports": [
     "function I18nProvider",
     "function useI18n",
@@ -65989,15 +66572,13 @@
      "value"
     ]
    },
-   "errors": [
-    "useI18n must be used inside <I18nProvider>"
-   ],
    "params": [
     {
      "name": "DEFAULT_LOCALE",
      "value": "\"pt-BR\""
     }
    ],
+   "doc": "eslint-disable react-refresh/only-export-components",
    "hooks": [
     "useI18n",
     "useTranslation"
@@ -66769,6 +67350,42 @@
     "useEmploymentStatuses",
     "useOrgUpsert",
     "useOrgDelete"
+   ]
+  },
+  "src/hooks/useOrganizationSettings.ts": {
+   "path": "src/hooks/useOrganizationSettings.ts",
+   "lines": 63,
+   "exports": [
+    "interface OrganizationSetting",
+    "const ORGANIZATION_SETTING_LABELS",
+    "const ORGANIZATION_SETTING_KEYS",
+    "function useOrganizationSettings",
+    "function useUpdateOrganizationSettings"
+   ],
+   "tables": [
+    {
+     "table": "organization_settings",
+     "op": "select"
+    },
+    {
+     "table": "organization_settings",
+     "op": "upsert"
+    }
+   ],
+   "table_cols": {
+    "organization_settings": [
+     "description",
+     "key",
+     "updated_at",
+     "value"
+    ]
+   },
+   "errors": [
+    "Não foi possível salvar: ${error.message}"
+   ],
+   "hooks": [
+    "useOrganizationSettings",
+    "useUpdateOrganizationSettings"
    ]
   },
   "src/hooks/usePDIByEmployee.ts": {
@@ -68969,7 +69586,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 8136,
+   "lines": 8163,
    "exports": [
     "type Json",
     "type Database",
@@ -70363,7 +70980,7 @@
   },
   "src/pages/AdminIntegracoes.tsx": {
    "path": "src/pages/AdminIntegracoes.tsx",
-   "lines": 496,
+   "lines": 530,
    "exports": [
     "function AdminIntegracoes"
    ],
@@ -70390,6 +71007,10 @@
     },
     {
      "table": "webhook_subscriptions",
+     "op": "update"
+    },
+    {
+     "table": "webhook_deliveries",
      "op": "update"
     },
     {
@@ -70443,6 +71064,21 @@
    "status_values": [
     {
      "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
      "value": "delivered",
      "kind": "compara"
     },
@@ -70450,6 +71086,16 @@
      "field": "status",
      "value": "failed",
      "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "delivered",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "filtra"
     }
    ],
    "pagination": [
@@ -73380,6 +74026,16 @@
     "gestor não modera o canal (D22: só admin)"
    ]
   },
+  "src/test/regressions/organization-settings-tab.test.tsx": {
+   "path": "src/test/regressions/organization-settings-tab.test.tsx",
+   "lines": 76,
+   "is_test": true,
+   "tests": [
+    "OrganizationTab — organização persistida (não é mais placeholder)",
+    "mostra o nome vindo do banco, não um valor hardcoded",
+    "salva via upsert na tabela organization_settings"
+   ]
+  },
   "src/test/regressions/pdi-announce-delay.test.tsx": {
    "path": "src/test/regressions/pdi-announce-delay.test.tsx",
    "lines": 46,
@@ -74792,7 +75448,7 @@
   },
   "supabase/functions/ponto-reminders/index.ts": {
    "path": "supabase/functions/ponto-reminders/index.ts",
-   "lines": 187,
+   "lines": 208,
    "tables": [
     {
      "table": "time_configurations",
@@ -74848,6 +75504,7 @@
     "notify_user"
    ],
    "env": [
+    "CRON_SECRET",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
@@ -74969,6 +75626,91 @@
     }
    ],
    "doc": "Edge function: send-email Envia e-mail baseado em template (email_templates) com interpolação {{var}}. Requer secret RESEND_API_KEY. Se ausente, salva no log e retorna aviso. Protegida por header x-cron-secret (CRON_SECRET) OU Authorization Bearer com SERVICE_ROLE_KEY.",
+   "uses_service_role": true
+  },
+  "supabase/functions/webhook-dispatch/index.ts": {
+   "path": "supabase/functions/webhook-dispatch/index.ts",
+   "lines": 224,
+   "tables": [
+    {
+     "table": "webhook_deliveries",
+     "op": "select"
+    },
+    {
+     "table": "webhook_subscriptions",
+     "op": "select"
+    },
+    {
+     "table": "webhook_deliveries",
+     "op": "update"
+    },
+    {
+     "table": "webhook_deliveries",
+     "op": "update"
+    },
+    {
+     "table": "webhook_deliveries",
+     "op": "ref"
+    }
+   ],
+   "table_cols": {
+    "webhook_deliveries": [
+     "attempt_count",
+     "event_type",
+     "id",
+     "next_retry_at",
+     "payload",
+     "status",
+     "subscription_id"
+    ],
+    "webhook_subscriptions": [
+     "headers",
+     "id",
+     "is_active",
+     "max_retries",
+     "secret",
+     "target_url"
+    ]
+   },
+   "env": [
+    "CRON_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "params": [
+    {
+     "name": "BATCH_SIZE",
+     "value": "25"
+    },
+    {
+     "name": "DELIVERY_TIMEOUT_MS",
+     "value": "10"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "abandoned",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "delivered",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "filtra"
+    }
+   ],
+   "rule_comments": [
+    "nao pode ficar preso em pending para sempre."
+   ],
+   "doc": "Worker de entrega de webhooks. Drena a fila public.webhook_deliveries: pega os registros devidos (status pending/failed com next_retry_at vencido), assina o corpo com HMAC-SHA256 usando o secret da assinatura e faz POST no target_url. Protegida por x-cron-secret (CRON_SECRET) ou Authorization Bearer …",
+   "side_effects": [
+    "notify"
+   ],
    "uses_service_role": true
   },
   "supabase/migrations/20260418012306_b4fac754-4ff8-49f8-8905-0597349c8655.sql": {
@@ -75912,6 +76654,37 @@
    "path": "supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql",
    "lines": 35
   },
+  "supabase/migrations/20270106090000_webhook_circuit.sql": {
+   "path": "supabase/migrations/20270106090000_webhook_circuit.sql",
+   "lines": 116
+  },
+  "supabase/migrations/20270106100000_ponto_reminders_cron.sql": {
+   "path": "supabase/migrations/20270106100000_ponto_reminders_cron.sql",
+   "lines": 56
+  },
+  "supabase/migrations/20270106110000_compensation_alerts_cron.sql": {
+   "path": "supabase/migrations/20270106110000_compensation_alerts_cron.sql",
+   "lines": 54,
+   "side_effects": [
+    "notify"
+   ]
+  },
+  "supabase/migrations/20270106120000_notify_cron_failures_cron.sql": {
+   "path": "supabase/migrations/20270106120000_notify_cron_failures_cron.sql",
+   "lines": 47,
+   "side_effects": [
+    "notify"
+   ]
+  },
+  "supabase/migrations/20270106130000_organization_settings.sql": {
+   "path": "supabase/migrations/20270106130000_organization_settings.sql",
+   "lines": 76,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270106140000_i18n_translations_seed.sql": {
+   "path": "supabase/migrations/20270106140000_i18n_translations_seed.sql",
+   "lines": 66
+  },
   "supabase/migrations/20270107120000_opinion_channel_fix_role.sql": {
    "path": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql",
    "lines": 181,
@@ -75919,10 +76692,74 @@
   }
  },
  "git": {
-  "sha": "de2f14ab33cbe8f0ca881fbbec9678f574902466",
+  "sha": "c47b0a5caecc7fdaf943e832247d35a18c15bb1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "c47b0a5",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(webhooks): drenar a fila de entregas com worker próprio (#81)",
+    "files": [
+     "src/pages/AdminIntegracoes.tsx",
+     "supabase/functions/webhook-dispatch/index.ts",
+     "supabase/migrations/20270106090000_webhook_circuit.sql"
+    ]
+   },
+   {
+    "sha": "dabe953",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(ponto): exigir credencial de cron e agendar o cron que faltava (#82)",
+    "files": [
+     "supabase/functions/ponto-reminders/index.ts",
+     "supabase/migrations/20270106100000_ponto_reminders_cron.sql"
+    ]
+   },
+   {
+    "sha": "8028b24",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(ponto): agendar o cron de alertas de compensacao que nunca existiu (#83)",
+    "files": [
+     "supabase/migrations/20270106110000_compensation_alerts_cron.sql"
+    ]
+   },
+   {
+    "sha": "73fb2e0",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(cron): agendar notify-cron-failures a cada 5 minutos (#85)",
+    "files": [
+     "supabase/migrations/20270106120000_notify_cron_failures_cron.sql"
+    ]
+   },
+   {
+    "sha": "18db51c",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(configuracoes): persistir dados da organizacao (tira placeholder \"em breve\") (#86)",
+    "files": [
+     "src/components/configuracoes/OrganizationTab.tsx",
+     "src/hooks/useOrganizationSettings.ts",
+     "src/integrations/supabase/types.ts",
+     "src/test/regressions/organization-settings-tab.test.tsx",
+     "supabase/migrations/20270106130000_organization_settings.sql"
+    ]
+   },
+   {
+    "sha": "272209c",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(i18n): semear traduções do menu e ligar useI18n no sidebar (#87)",
+    "files": [
+     "src/components/layout/AppSidebar.test.tsx",
+     "src/components/layout/AppSidebar.tsx",
+     "src/hooks/useI18n.tsx",
+     "supabase/migrations/20270106140000_i18n_translations_seed.sql"
+    ]
+   },
    {
     "sha": "de2f14a",
     "date": "2026-12-31",
@@ -76299,80 +77136,24 @@
      "src/pages/treinamentos/TrilhasTab.tsx",
      "tailwind.config.ts"
     ]
-   },
-   {
-    "sha": "187ea8f",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "perf(build): carregar jsPDF sob demanda e remover manualChunks (#72)",
-    "files": [
-     "src/components/ponto/SignedMirrorCard.tsx",
-     "src/components/trainings/CertificateDialog.tsx",
-     "src/pages/ponto/SettingsTab.tsx",
-     "src/pages/treinamentos/TreinamentosDialogs.tsx",
-     "vite.config.ts"
-    ]
-   },
-   {
-    "sha": "9d7e9d3",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(ui): escala tipografica semantica do dashboard de clima (#71)",
-    "files": [
-     "src/components/clima/ClimaMetricCard.tsx",
-     "src/pages/Clima.tsx",
-     "tailwind.config.ts"
-    ]
-   },
-   {
-    "sha": "c0f1b0c",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(seo): restaurar noindex, CSP dura, og-cover próprio e bloqueio de crawlers (#69)",
-    "files": [
-     "index.html",
-     "public/og-cover.svg",
-     "public/robots.txt"
-    ]
-   },
-   {
-    "sha": "17059af",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "docs(agentes): alinhar os 6 guias com o estado real do repo (#68)",
-    "files": [
-     "docs/agentes/banco.md",
-     "docs/agentes/contexto-ia.md",
-     "docs/agentes/github-ci.md",
-     "docs/agentes/lovable.md",
-     "docs/agentes/mapa-repo.md",
-     "docs/agentes/regras-dominio.md"
-    ]
-   },
-   {
-    "sha": "09ee252",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(ai_insights): indice unico com NULLS NOT DISTINCT para o cache deduplicar (#64)",
-    "files": [
-     "supabase/migrations/20261230153000_a7c4e19b-2f58-4d31-9a06-8b3d5e7c2f14.sql"
-    ]
-   },
-   {
-    "sha": "8d3cf84",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(storage): policy e bucket do avatar versionados + upload por usuario (#66)",
-    "files": [
-     "src/components/configuracoes/ProfileTab.tsx",
-     "supabase/migrations/20261230215000_c3f81a47-6d29-4be8-9a52-1f7d0e84b6a3.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/pages/Dashboard.tsx",
     3
+   ],
+   [
+    "src/components/configuracoes/OrganizationTab.tsx",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "src/components/layout/AppSidebar.tsx",
+    2
    ],
    [
     "src/components/evaluation/EvaluationForm.tsx",
@@ -76395,14 +77176,6 @@
     2
    ],
    [
-    "src/pages/ponto/SettingsTab.tsx",
-    2
-   ],
-   [
-    "src/pages/Clima.tsx",
-    2
-   ],
-   [
     "src/App.tsx",
     2
    ],
@@ -76419,35 +77192,31 @@
     2
    ],
    [
-    "src/components/clima/ClimaMetricCard.tsx",
-    2
-   ],
-   [
-    "tailwind.config.ts",
-    2
-   ],
-   [
-    "src/hooks/useDevelopmentReport.ts",
+    "src/pages/AdminIntegracoes.tsx",
     1
    ],
    [
-    "src/hooks/useEvaluationDetail.ts",
+    "supabase/functions/webhook-dispatch/index.ts",
     1
    ],
    [
-    "src/hooks/useEvaluationsList.ts",
+    "supabase/migrations/20270106090000_webhook_circuit.sql",
     1
    ],
    [
-    "src/pages/RelatorioDesenvolvimento.tsx",
+    "supabase/functions/ponto-reminders/index.ts",
     1
    ],
    [
-    "src/test/regressions/evaluation-load-errors.test.tsx",
+    "supabase/migrations/20270106100000_ponto_reminders_cron.sql",
     1
    ],
    [
-    "supabase/migrations/20270107120000_opinion_channel_fix_role.sql",
+    "supabase/migrations/20270106110000_compensation_alerts_cron.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20270106120000_notify_cron_failures_cron.sql",
     1
    ]
   ]
