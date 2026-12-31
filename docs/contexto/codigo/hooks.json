@@ -605,7 +605,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 24,
+   "usado_por": 25,
    "usado_por_arquivos": [
     "src/components/audit/JobDetailsSheet.tsx",
     "src/components/ponto/AbsencesCard.tsx",
@@ -623,6 +623,7 @@
     "src/hooks/ponto/usePonto.ts",
     "src/hooks/useCleanupDiagnostics.ts",
     "src/hooks/useEvaluationDetail.ts",
+    "src/hooks/useEvaluationsList.ts",
     "src/hooks/useObjectiveMutations.ts",
     "src/hooks/useObjectivesList.ts",
     "src/hooks/usePDIList.ts",
@@ -632,7 +633,7 @@
     "src/pages/ResetPassword.tsx",
     "src/pages/ponto/useGuardedPontoAction.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useActionPlans.ts",
@@ -1250,7 +1251,7 @@
    "hooks_exportados": [
     "useDevelopmentReport"
    ],
-   "linhas": 311,
+   "linhas": 326,
    "dominio": "hooks",
    "tabelas": [
     "pdi_actions",
@@ -1271,7 +1272,7 @@
     "src/components/reports/DevDashboardKPIs.tsx",
     "src/pages/RelatorioDesenvolvimento.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useDndFallbackDetection.ts",
@@ -1371,7 +1372,7 @@
    "hooks_exportados": [
     "useEvaluationDetail"
    ],
-   "linhas": 138,
+   "linhas": 151,
    "dominio": "hooks",
    "tabelas": [
     "competencies",
@@ -1392,7 +1393,7 @@
    "usado_por_arquivos": [
     "src/components/evaluation/EvaluationForm.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useEvaluationMutations.ts",
@@ -1424,7 +1425,7 @@
    "hooks_exportados": [
     "useEvaluationsList"
    ],
-   "linhas": 135,
+   "linhas": 158,
    "dominio": "hooks",
    "tabelas": [
     "competencies",
@@ -1445,7 +1446,7 @@
    "usado_por_arquivos": [
     "src/pages/avaliacao/useAvaliacaoData.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useFeatureFlag.ts",

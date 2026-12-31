@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a2be15cf1551c026e4c1c82e4ed9d619b23f5128",
+  "commit": "de2f14ab33cbe8f0ca881fbbec9678f574902466",
   "branch": "main",
-  "data_commit": "2026-12-31T06:31:56-03:00",
+  "data_commit": "2026-12-31T06:34:33-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "de2f14a",
+    "data": "2026-12-31",
+    "assunto": "fix: exibir erro real ao falhar carga de avaliacoes e relatorio de desenvolvimento (#102)"
+   },
    {
     "sha": "a2be15c",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "187ea8f",
     "data": "2026-12-30",
     "assunto": "perf(build): carregar jsPDF sob demanda e remover manualChunks (#72)"
-   },
-   {
-    "sha": "9d7e9d3",
-    "data": "2026-12-30",
-    "assunto": "feat(ui): escala tipografica semantica do dashboard de clima (#71)"
    }
   ],
-  "arquivos_mudados_7d": 290,
+  "arquivos_mudados_7d": 295,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "pasta": "src/components/clima",
@@ -262,6 +262,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "src/components/evaluation/EvaluationForm.tsx",
+    "mudancas": 3
+   },
+   {
     "arquivo": "src/components/ponto/HoursBankCard.tsx",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "docs/agentes/vercel-deploy.md",
     "mudancas": 2
-   },
-   {
-    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 2
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 48
+    "commits": 49
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1001,
-  "arquivos_codigo": 707,
-  "linhas_codigo": 103751,
+  "arquivos_total": 1002,
+  "arquivos_codigo": 708,
+  "linhas_codigo": 103952,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 130,
   "migrations": 175,
   "cron_jobs": 6,
-  "testes": 157,
+  "testes": 158,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 78
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 286,
-   "linhas": 34944
+   "linhas": 34964
   },
   "src/hooks": {
    "arquivos": 107,
-   "linhas": 15929
+   "linhas": 15980
   },
   "src/integrations": {
    "arquivos": 3,
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13703
+   "linhas": 13722
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 90,
-   "linhas": 10968
+   "arquivos": 91,
+   "linhas": 11079
   },
   "supabase/functions": {
    "arquivos": 17,
@@ -526,7 +526,7 @@
   }
  ],
  "qualidade": {
-  "any": 20,
+  "any": 21,
   "console_log": 31,
   "ts_ignore": 0,
   "eslint_disable": 1,

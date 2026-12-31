@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (90)",
+   "co-localizado (*.test) (91)",
    "co-localizado (__tests__) (46)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix: exibir erro real ao falhar carga de avaliacoes e relatorio de desenvolvimento (#102)",
    "feat(E017): corrigir papel inexistente nas regras do canal de opinioes (#97)",
    "fix(dashboard): avisar e permitir retry quando as consultas principais falham (E035/HK-007) (#101)",
    "fix: E034 - registro do Ponto exibe a meta diaria configurada (#100)",
-   "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)",
-   "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)"
+   "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)"
   ]
  },
  "pr_template": null,

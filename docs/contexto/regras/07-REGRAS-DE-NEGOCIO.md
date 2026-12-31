@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a2be15cf15` · branch `main` · 2026-12-31 09:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `de2f14ab33` · branch `main` · 2026-12-31 09:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1728,6 +1728,8 @@ _nenhum item encontrado_
 | Selecione um arquivo de imagem (JPG, PNG, WEBP ou GIF). | `src/components/configuracoes/ProfileTab.tsx` |
 | Código inválido:  | `src/components/configuracoes/SecurityTab.tsx` |
 | Erro ao iniciar MFA:  | `src/components/configuracoes/SecurityTab.tsx` |
+|  aria-live= | `src/components/evaluation/EvaluationForm.tsx` |
+| ; import { Badge } from  | `src/components/evaluation/EvaluationForm.tsx` |
 | Nenhuma avaliação pôde ser gerada (verifique se os colaboradores possuem gestores). | `src/components/evaluation/GenerateEvaluationsDialog.tsx` |
 |  className= | `src/components/pdi/PDIPlanForm.tsx` |
 | ; import { Button } from  | `src/components/pinned/DndFallbackBanner.tsx` |
@@ -1784,6 +1786,7 @@ _nenhum item encontrado_
 | Erro ao criar avaliações em massa:  | `src/hooks/useEvaluationMutations.ts` |
 | Erro ao criar ciclo:  | `src/hooks/useEvaluationMutations.ts` |
 | Erro ao excluir ciclo:  | `src/hooks/useEvaluationMutations.ts` |
+| Erro ao carregar avaliações | `src/hooks/useEvaluationsList.ts` |
 | .       setTimeout(() => announce( | `src/hooks/useFeedbacks.ts` |
 | Dados incompletos | `src/hooks/useFeedbacks.ts` |
 | Não autenticado | `src/hooks/useFeedbacks.ts` |
@@ -1862,6 +1865,8 @@ _nenhum item encontrado_
 | Erro ao exportar:  | `src/pages/Metas.tsx` |
 | Campo obrigatório: ${f.label} | `src/pages/Organizacao.tsx` |
 | Erro ao atualizar requisito | `src/pages/PlanoCarreira.tsx` |
+|  aria-live= | `src/pages/RelatorioDesenvolvimento.tsx` |
+| ; import { Skeleton } from  | `src/pages/RelatorioDesenvolvimento.tsx` |
 | Senha inválida | `src/pages/ResetPassword.tsx` |
 | Senhas diferentes | `src/pages/ResetPassword.tsx` |
 |                aria-live= | `src/pages/dashboard/ChartsRowSecondary.tsx` |
@@ -1961,7 +1966,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (888 testes em 136 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (892 testes em 137 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2059,6 +2064,7 @@ _nenhum item encontrado_
 | `src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — sincronização imediata da ordem na mesma aba · clicar em  · dois cliques de  · reorder programático via API do hook propaga para Dashboard e Cmd+K simultaneamente |
 | `src/test/regressions/dashboard-radar-axes.test.tsx` | 4 | Dashboard radar axes regression · renders without axis-identity invariant when competencies have data · renders without axis-identity invariant when competencies are empty (Dashboard guards radar with empty state) · renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay) |
 | `src/test/regressions/db-storage-card.test.tsx` | 4 | DbStorageCard — regression · shows empty state when no tables are returned · renders db size, top-10 percentage and per-table proportion · shows error message when RPC fails |
+| `src/test/regressions/evaluation-load-errors.test.tsx` | 4 | erros de carga em avaliação e relatório (E036) · relatório: falha em training_enrollments expõe error e não finge relatório zerado · formulário: falha em evaluation_ratings expõe error e zera o estado · lista: falha em evaluations dispara toast destrutivo em vez de lista vazia silenciosa |
 | `src/test/regressions/job-history-view.test.tsx` | 4 | JobHistoryView · renders timeline with all entries and computes succeeded percentage · Investigar button navigates to runs view with the runid · calls get_cron_job_history with the jobid and double minutes from URL |
 | `src/test/regressions/notificacoes-custom-range-persistence.test.tsx` | 4 | Notificacoes — persistência de range custom + datas ao alternar e recarregar · hidrata range=custom + from/to a partir da URL · preserva customFrom/To ao alternar custom → 90d → all → custom · usa localStorage como fallback ao recarregar sem URL params |
 | `src/test/regressions/notifications-insert-aria-live.test.tsx` | 4 | notifications INSERT → aria-live assertivo · anuncia exatamente  · ignora INSERT sem título (não anuncia string vazia/parcial) · preserva caracteres especiais e acentos no anúncio |

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 550,
- "arestas": 2344,
+ "arestas": 2347,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -86,7 +86,7 @@
   },
   {
    "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 24
+   "importado_por": 26
   },
   {
    "arquivo": "src/hooks/useTrainings.ts",

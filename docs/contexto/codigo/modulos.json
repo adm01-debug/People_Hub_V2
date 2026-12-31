@@ -747,7 +747,7 @@
    "modulo": "components/evaluation",
    "arquivos": 6,
    "testes": 0,
-   "linhas": 1022,
+   "linhas": 1042,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -789,6 +789,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "gestor"
    ],
    "diretos": {
@@ -1976,7 +1977,7 @@
    "modulo": "hooks",
    "arquivos": 80,
    "testes": 0,
-   "linhas": 12376,
+   "linhas": 12427,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3043,7 +3044,7 @@
    "modulo": "pages",
    "arquivos": 33,
    "testes": 0,
-   "linhas": 7528,
+   "linhas": 7547,
    "itens_menu": [
     "1:1",
     "Agenda",
@@ -3589,6 +3590,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "article",
     "gestor"
    ],
@@ -4264,7 +4266,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 90,
+   "testes": 91,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

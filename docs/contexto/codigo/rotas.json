@@ -879,6 +879,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "article",
     "combobox",
     "dialog",
@@ -889,7 +890,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 125
+   "arquivos_puxados": 126
   },
   {
    "protegida": true,
@@ -3487,6 +3488,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "combobox",
     "dialog",
     "gestor",
@@ -3497,7 +3499,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 93
+   "arquivos_puxados": 94
   },
   {
    "protegida": false,
