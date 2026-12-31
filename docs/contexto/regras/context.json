@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "1d186d20a57972390201d239d2309e5b1edfce62",
+  "sha": "87a69f7fde8eb3c309e66042b2e46493551018ce",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 23:34 UTC",
-  "files_total": 1069,
+  "generated_at": "2026-12-31 23:43 UTC",
+  "files_total": 1070,
   "code_files": 927,
   "code_lines": 121844
  },
@@ -77896,10 +77896,22 @@
   }
  },
  "git": {
-  "sha": "1d186d20a57972390201d239d2309e5b1edfce62",
+  "sha": "87a69f7fde8eb3c309e66042b2e46493551018ce",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "87a69f7",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): fecha registro das etapas E121 e E149 (#167)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e121.md",
+     "docs/plano-execucao-2026-12-25/verificacao-e149.md"
+    ]
+   },
    {
     "sha": "1d186d2",
     "date": "2026-12-31",
@@ -78223,30 +78235,24 @@
      "src/pages/AdminIntegracoes.tsx",
      "src/test/regressions/hardening-lote3-contracts.test.ts"
     ]
-   },
-   {
-    "sha": "28cc464",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)",
-    "files": [
-     "src/hooks/useDashboard.ts",
-     "src/test/regressions/dashboard-realtime-debounce.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    5
+    6
    ],
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    5
+    6
    ],
    [
     "docs/agentes/mapa-repo.md",
     4
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e149.md",
+    2
    ],
    [
     "scripts/ci/eslint-baseline.json",
@@ -78273,11 +78279,11 @@
     2
    ],
    [
-    "vitest.config.ts",
+    "docs/plano-execucao-2026-12-25/verificacao-e121.md",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/verificacao-e149.md",
+    "vitest.config.ts",
     1
    ],
    [
@@ -78310,10 +78316,6 @@
    ],
    [
     "src/components/layout/AppSidebar.test.tsx",
-    1
-   ],
-   [
-    "src/components/layout/AppSidebar.tsx",
     1
    ]
   ]
