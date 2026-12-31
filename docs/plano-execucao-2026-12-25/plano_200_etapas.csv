@@ -78,7 +78,7 @@ E076,"Aplicar a migration dos webhooks, publicar a função e conferir uma entre
 E077,Remover a função de envio de e-mail que ninguém chama,Onda 3,EA-013 BE-019 VM-010,limpeza,R2,P,,E075 E076 E078,D05,nao,pendente,,,,
 E078,Fazer o reenvio de alertas de prazo funcionar para o administrador,Onda 3,BE-016,edge,R3,M,E063,E076 E077 E079,D28,sim,pendente,,,,
 E079,"Responder erro, e não sucesso, quando a consulta da API pública falha",Onda 3,EA-068 EA-088 BE-018 AG-010,edge,R2,P,,E077 E078 E081,,nao,concluido,copilot,130,nao,2026-01-06
-E080,Verificar em banco descartável se criar e validar token de API funciona,Onda 3,DB-010,verificacao,R0,P,,,,nao,concluido,copilot,PRNUM,nao,2026-12-31
+E080,Verificar em banco descartável se criar e validar token de API funciona,Onda 3,DB-010,verificacao,R0,P,,,,nao,concluido,copilot,162,nao,2026-12-31
 E081,Se a verificação falhar: qualificar as chamadas de hash dos tokens de API,Onda 3,DB-010,migration,R3,P,E080,E079 E082 E083,,sim,pendente,,,,
 E082,Avisar os colaboradores sorteados em cada rodada do pulso,Onda 3,RM-007 CN-001 RM-005,migration,R3,P,E015,E081 E083 E084,,sim,pendente,,,,
 E083,Ligar o resumo mensal de engajamento que já existe na função de IA,Onda 3,RM-025 CN-012 RM-023,codigo-front,R2,M,E019 E020,E081 E082 E084,D23,nao,pendente,,,,
