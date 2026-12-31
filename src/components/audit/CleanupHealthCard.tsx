@@ -51,7 +51,8 @@ export function CleanupHealthCard() {
             Saúde dos cleanups automáticos
           </CardTitle>
           <CardDescription>
-            Últimas execuções da rotina de manutenção por tabela (retenção automática de dados antigos).
+            Totais e médias das últimas 100 execuções da rotina de manutenção por tabela
+            (retenção automática de dados antigos).
           </CardDescription>
         </div>
         <Button variant="outline" size="sm" onClick={reload} disabled={loading}>
