@@ -6,7 +6,7 @@
   "files": [
     {
       "path": "scripts/protected-routes-report.mjs",
-      "sha256": "a6d351d8d3884ceec83d9b618ba07c6bbab8c3ca1ca17fda0ab78586ef1b1c1c"
+      "sha256": "d007688ded8fceb3fdc9d4c2ba88b32dba19905bab4549e1192d7486dbdd8fe3"
     },
     {
       "path": "scripts/stderr-warnings-report.mjs",
@@ -18,7 +18,7 @@
     },
     {
       "path": "src/components/audit/CronRunsTab.tsx",
-      "sha256": "41a7597cf8690f48d33d1155ea284236d70e54c7acac8cb1b47637843b3bd47c"
+      "sha256": "117e7960320cfb392fe1f43bcd04ea7c8a78a0307b1bcb6d3c7f12b52e42a9de"
     },
     {
       "path": "src/components/audit/JobHistoryView.tsx",
@@ -42,7 +42,7 @@
     },
     {
       "path": "src/components/evaluation/CycleConfigFields.tsx",
-      "sha256": "350c583eaa1412b6847c30a2dfb6cf7be4a1278cd9a9cbceff177f17f94b39bc"
+      "sha256": "a81886a54c0fc839fc54d38c237a5765b4d587b47f01d75a2fd38ab9c29a769b"
     },
     {
       "path": "src/components/evaluation/EvaluationForm.tsx",
@@ -82,7 +82,7 @@
     },
     {
       "path": "src/components/ui/sonner.tsx",
-      "sha256": "39db0f3ae28e391dd1bc2c22f08dba062a37c3788b8edb726a12e93d0d265599"
+      "sha256": "e8cacd7da708d34dc1854a3607c4a621c082f0da3711fb05b596eb341ef8a176"
     },
     {
       "path": "src/components/ui/toggle.tsx",
@@ -90,7 +90,7 @@
     },
     {
       "path": "src/hooks/pinned/serverSync.ts",
-      "sha256": "a0e2aaf77bd9d92d241c28374267e24b82b18dcb50e4cf744da699334664b6d6"
+      "sha256": "0a07fc1e0dea901a812ae88a9cc94f1f689aef1f32201cb5fd3afe3c3216b964"
     },
     {
       "path": "src/hooks/pinned/storage.ts",
@@ -106,11 +106,7 @@
     },
     {
       "path": "src/hooks/useTrainings.ts",
-      "sha256": "fd3801f16dc4ed0a094c0bf91629b811f432e5f7fff9ad75f4a36ea40e751402"
-    },
-    {
-      "path": "src/pages/ponto/useGuardedPontoAction.ts",
-      "sha256": "93c5f508d95fa713aa850002c64b2ca0c50c2d632b4b2ad45e63514cf02e4137"
+      "sha256": "e4ddefe2ddf48e382556169232d39b030c8584d3a90083f513cea60511dd40d0"
     }
   ],
   "issues": [
@@ -158,9 +154,9 @@
     },
     {
       "file": "src/components/audit/CronRunsTab.tsx",
-      "line": 112,
+      "line": 126,
       "column": 6,
-      "endLine": 112,
+      "endLine": 126,
       "endColumn": 18,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -172,9 +168,9 @@
     },
     {
       "file": "src/components/audit/CronRunsTab.tsx",
-      "line": 62,
+      "line": 76,
       "column": 6,
-      "endLine": 62,
+      "endLine": 76,
       "endColumn": 8,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -438,7 +434,7 @@
     },
     {
       "file": "src/hooks/pinned/serverSync.ts",
-      "line": 172,
+      "line": 173,
       "column": 5,
       "endLine": 0,
       "endColumn": 0,
@@ -522,9 +518,9 @@
     },
     {
       "file": "src/hooks/useTrainings.ts",
-      "line": 393,
+      "line": 391,
       "column": 5,
-      "endLine": 393,
+      "endLine": 391,
       "endColumn": 7,
       "severity": 1,
       "ruleId": "react-hooks/exhaustive-deps",
@@ -533,20 +529,6 @@
       "spanHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "lineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "contextHash": "e81de1dad370d18d845a4daaec2d99219f11612695217a66ecfef00dbb23c576"
-    },
-    {
-      "file": "src/pages/ponto/useGuardedPontoAction.ts",
-      "line": 40,
-      "column": 9,
-      "endLine": 47,
-      "endColumn": 13,
-      "severity": 1,
-      "ruleId": "react-hooks/exhaustive-deps",
-      "messageId": null,
-      "message": "The 'geoPayload' conditional could make the dependencies of useCallback Hook (at line 85) change on every render. To fix this, wrap the initialization of 'geoPayload' in its own useMemo() Hook.",
-      "spanHash": "3293dffb4fa6af7d7252360f738ad1b0f9dd662e662e03aaa496c290c4168ca2",
-      "lineHash": "c78f3d300f51766aab08fa11e9730816cc8ce9342acf300894f1c1c5a2a00882",
-      "contextHash": "b1eb4566c8f94aaba880f6ecfd85d43ca9ac015c4e63e4615f4642cd236e8310"
     }
   ]
 }
