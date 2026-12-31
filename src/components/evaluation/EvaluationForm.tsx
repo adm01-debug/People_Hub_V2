@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
-import { ChevronLeft, Save, Send, Star, MessageSquare, Loader2 } from "lucide-react";
+import { AlertCircle, ChevronLeft, RefreshCw, Save, Send, Star, MessageSquare, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -26,7 +27,7 @@ interface EvaluationFormProps {
 }
 
 export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
-  const { evaluation, ratings: existing, competencies, loading, saving, save } =
+  const { evaluation, ratings: existing, competencies, loading, error, saving, save, refetch } =
     useEvaluationDetail(evaluationId);
   const [ratings, setRatings] = useState<Record<string, { rating: number; comment: string }>>({});
   const [generalComment, setGeneralComment] = useState("");
@@ -129,6 +130,25 @@ export function EvaluationForm({ evaluationId, onClose }: EvaluationFormProps) {
         <Skeleton className="h-64 w-full" />
         <Skeleton className="h-64 w-full" />
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert variant="destructive" role="alert" aria-live="polite">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Não foi possível carregar a avaliação</AlertTitle>
+        <AlertDescription className="space-y-3">
+          <p>{error}</p>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => refetch()} disabled={loading} className="gap-2">
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+              Tentar de novo
+            </Button>
+            <Button variant="ghost" size="sm" onClick={handleCloseAttempt}>Voltar</Button>
+          </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 

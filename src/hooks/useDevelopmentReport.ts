@@ -43,6 +43,7 @@ interface PdiActionRow {
 
 export interface DevReportData {
   loading: boolean;
+  error: string | null;
   refetch: () => void;
   // Raw counts
   enrollments: EnrollmentRow[];
@@ -79,9 +80,11 @@ export function useDevelopmentReport(filters: DevReportFilters): DevReportData {
   const [enrollments, setEnrollments] = useState<EnrollmentRow[]>([]);
   const [actions, setActions] = useState<PdiActionRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
+    setError(null);
     const [enrollRes, actionsRes] = await Promise.all([
       supabase
         .from("training_enrollments")
@@ -98,6 +101,17 @@ export function useDevelopmentReport(filters: DevReportFilters): DevReportData {
         .order("created_at", { ascending: false })
         .limit(1000),
     ]);
+
+    // Fronteira banco -> UI: sem leitura de error, uma falha vira lista vazia
+    // e o relatorio aparece zerado como se nao houvesse dado.
+    const failure = enrollRes.error ?? actionsRes.error;
+    if (failure) {
+      setEnrollments([]);
+      setActions([]);
+      setError(failure.message || "Erro desconhecido ao carregar o relatório");
+      setLoading(false);
+      return;
+    }
 
     setEnrollments(asArray<EnrollmentRow>(enrollRes.data));
     setActions(asArray<PdiActionRow>(actionsRes.data));
@@ -296,6 +310,7 @@ export function useDevelopmentReport(filters: DevReportFilters): DevReportData {
 
   return {
     loading,
+    error,
     refetch: fetchAll,
     enrollments: filteredEnrollments,
     actions: filteredActions,
