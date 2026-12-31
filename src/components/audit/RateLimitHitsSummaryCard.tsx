@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Crown, Filter, BarChart3, CheckCircle2, XCircle, MinusCircle, FlaskConical } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { format } from "date-fns";
@@ -25,7 +25,7 @@ export function RateLimitHitsSummaryCard({ onFilterRecipient, reloadKey }: RateL
   }, [simulateMissingProfile, realTopRecipient]);
 
   // Reload when parent signals (e.g. user clicked "Atualizar")
-  useMemo(() => {
+  useEffect(() => {
     if (reloadKey === undefined) return;
     void reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
