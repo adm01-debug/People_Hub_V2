@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ce4f1eb122fb26a7c402a510214bdd5d4bed18fc",
+  "commit": "3b703ccafb8976853132629803a72501b51bc021",
   "branch": "main",
-  "data_commit": "2026-12-31T18:52:33-03:00",
+  "data_commit": "2026-12-31T19:09:37-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "3b703cc",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): janela de compensacao usa prazo real do perfil (E113)"
+   },
+   {
+    "sha": "4880c87",
+    "data": "2026-12-31",
+    "assunto": "feat(status): checklist realtime marca login pelo sistema (E112)"
+   },
    {
     "sha": "ce4f1eb",
     "data": "2026-12-31",
@@ -121,30 +131,20 @@
     "sha": "b2e5bd3",
     "data": "2026-12-31",
     "assunto": "fix(favoritos): flush no pagehide com o token da sessão (#133)"
-   },
-   {
-    "sha": "b2b3cd6",
-    "data": "2026-12-31",
-    "assunto": "fix(perfil): remover foto anterior do avatar ao trocar (#132)"
-   },
-   {
-    "sha": "05c17c5",
-    "data": "2026-12-31",
-    "assunto": "chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)"
    }
   ],
-  "arquivos_mudados_7d": 434,
+  "arquivos_mudados_7d": 438,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
     "mudancas": 64
    },
    {
-    "pasta": "src/components/clima",
-    "mudancas": 35
+    "pasta": "src/components/ponto",
+    "mudancas": 36
    },
    {
-    "pasta": "src/components/ponto",
+    "pasta": "src/components/clima",
     "mudancas": 35
    },
    {
@@ -168,15 +168,15 @@
     "mudancas": 16
    },
    {
+    "pasta": "src/lib/ponto",
+    "mudancas": 12
+   },
+   {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 10
    },
    {
     "pasta": "src/hooks/ponto",
-    "mudancas": 10
-   },
-   {
-    "pasta": "src/lib/ponto",
     "mudancas": 10
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 108
+    "commits": 110
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1045,
-  "arquivos_codigo": 744,
-  "linhas_codigo": 108355,
+  "arquivos_total": 1046,
+  "arquivos_codigo": 745,
+  "linhas_codigo": 108524,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 189,
+  "testes": 190,
   "workflows": 6,
   "scripts": 14,
   "docs_md": 80
@@ -375,8 +375,8 @@
    "linhas": 144
   },
   "src/components": {
-   "arquivos": 287,
-   "linhas": 35135
+   "arquivos": 288,
+   "linhas": 35241
   },
   "src/hooks": {
    "arquivos": 110,
@@ -388,7 +388,7 @@
   },
   "src/lib": {
    "arquivos": 58,
-   "linhas": 6652
+   "linhas": 6715
   },
   "src/main.tsx": {
    "arquivos": 1,

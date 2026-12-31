@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ce4f1eb122fb26a7c402a510214bdd5d4bed18fc",
+  "sha": "3b703ccafb8976853132629803a72501b51bc021",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 21:56 UTC",
-  "files_total": 1064,
-  "code_files": 926,
-  "code_lines": 121557
+  "generated_at": "2026-12-31 22:21 UTC",
+  "files_total": 1065,
+  "code_files": 927,
+  "code_lines": 121726
  },
  "version": "1.3.2",
- "facts_hash": "22df4b01a1b38993",
+ "facts_hash": "9ee7436bf3198a9a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -165,7 +165,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 449,
+   ".tsx": 450,
    ".ts": 268,
    ".sql": 181,
    ".mjs": 21,
@@ -24979,7 +24979,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 293,
+  "components_count": 294,
   "hooks": [
    {
     "name": "useContacts",
@@ -25954,8 +25954,8 @@
   },
   {
    "module": "src/components",
-   "files": 287,
-   "lines": 35135,
+   "files": 288,
+   "lines": 35241,
    "tables": [
     "absences",
     "avatars",
@@ -26386,7 +26386,7 @@
   {
    "module": "src/lib",
    "files": 58,
-   "lines": 6652,
+   "lines": 6715,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -26411,7 +26411,7 @@
     "aggregate.ts: MONTH_LABELS, BAR_COLORS, FeedbackTrendKey, FeedbackTrendPoint, OneOnOneFreqPoint, ObjectiveProgressBar",
     "buildPontoInsert.ts: PontoLocation, PontoDeviceLike, PontoInsertPayload, buildPontoInsert",
     "cltCompliance.ts: CltViolationCode, CltSeverity, CltViolation, analyzeCltCompliance",
-    "compensation.ts: CompensationRules, CompensationSeverity, CompensationEvaluation, evaluateCompensation",
+    "compensation.ts: CompensationRules, CompensationSeverity, CompensationEvaluation, compensationWindowStart, evaluateCompensation",
     "history.ts: DAILY_GOAL_HOURS, GOAL_TOLERANCE_HOURS, PAGE_SIZE_OPTIONS, PageSize, DateRange, DATE_RANGE_LABELS",
     "hoursBank.ts: HoursBankDay, HoursBankSummary, computeHoursBank, pontoAiInsightsKey",
     "mirrorCanonical.ts: MirrorCanonicalEntry, MirrorCanonicalInput, buildMirrorCanonical, sha256Hex, hashMirrorCanonical",
@@ -31301,6 +31301,10 @@
     "text": "Conteúdo canônico para hash — somente campos ESTÁVEIS (identidade,"
    },
    {
+    "file": "src/components/status/RealtimeTestChecklist.tsx",
+    "text": "Passo conferido pelo sistema não pode ser desmarcado no clique"
+   },
+   {
     "file": "src/components/succession/labels.ts",
     "text": "* Variante de badge por severidade — usa apenas tokens semânticos. */"
    },
@@ -31551,6 +31555,14 @@
    {
     "file": "src/lib/ponto/compensation.ts",
     "text": "* Deadline sugerida a partir de \"hoje\" para zerar o saldo. */"
+   },
+   {
+    "file": "src/lib/ponto/compensation.ts",
+    "text": "meses arredondados para cima, com mínimo de 6 meses — o primeiro dia da"
+   },
+   {
+    "file": "src/lib/ponto/compensation.ts",
+    "text": "janela (dia 1 do mês de início) é usado como piso. Assim, quem tem prazo de"
    },
    {
     "file": "src/lib/ponto/compensation.ts",
@@ -36968,6 +36980,11 @@
     "value": "10"
    },
    {
+    "file": "src/lib/ponto/compensation.ts",
+    "name": "MIN_COMPENSATION_WINDOW_MONTHS",
+    "value": "6"
+   },
+   {
     "file": "src/lib/ponto/history.ts",
     "name": "DAILY_GOAL_HOURS",
     "value": "8"
@@ -41041,6 +41058,34 @@
     "name": "announceReorderNoOp last → última posição"
    },
    {
+    "file": "src/components/status/RealtimeTestChecklist.test.tsx",
+    "name": "RealtimeTestChecklist"
+   },
+   {
+    "file": "src/components/status/RealtimeTestChecklist.test.tsx",
+    "name": "sem canal inscrito, o passo de login fica aberto e sem selo"
+   },
+   {
+    "file": "src/components/status/RealtimeTestChecklist.test.tsx",
+    "name": "com canal PENDING ou CLOSED, o passo de login continua aberto"
+   },
+   {
+    "file": "src/components/status/RealtimeTestChecklist.test.tsx",
+    "name": "com 1 canal inscrito, o passo de login é marcado sozinho com selo do sistema"
+   },
+   {
+    "file": "src/components/status/RealtimeTestChecklist.test.tsx",
+    "name": "o clique não desmarca o passo conferido pelo sistema"
+   },
+   {
+    "file": "src/components/status/RealtimeTestChecklist.test.tsx",
+    "name": "os demais passos seguem manuais e o reset não limpa o passo do sistema"
+   },
+   {
+    "file": "src/components/status/RealtimeTestChecklist.test.tsx",
+    "name": "ignora canal disposed mesmo com lastStatus SUBSCRIBED"
+   },
+   {
     "file": "src/hooks/__tests__/useActionPlans.test.ts",
     "name": "computeTaskProgress"
    },
@@ -42291,6 +42336,38 @@
    {
     "file": "src/lib/ponto/__tests__/compensation.test.ts",
     "name": "maxPositive=0 não divide por zero"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/compensation.test.ts",
+    "name": "compensationWindowStart"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/compensation.test.ts",
+    "name": "90 dias → mínimo de 6 meses (fevereiro de 2026)"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/compensation.test.ts",
+    "name": "180 dias → 6 meses (fevereiro de 2026)"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/compensation.test.ts",
+    "name": "365 dias → 13 meses arredondados para cima (junho de 2025)"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/compensation.test.ts",
+    "name": "12 meses (360 dias) → 12 meses"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/compensation.test.ts",
+    "name": "sem janela informada usa padrão de 180 dias"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/compensation.test.ts",
+    "name": "janela inválida (0 ou NaN) cai no padrão de 180 dias"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/compensation.test.ts",
+    "name": "vira o ano corretamente (março de 2026 - 6 meses → setembro de 2025)"
    },
    {
     "file": "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
@@ -64259,7 +64336,7 @@
   },
   "src/components/ponto/CompensationRulesCard.tsx": {
    "path": "src/components/ponto/CompensationRulesCard.tsx",
-   "lines": 150,
+   "lines": 153,
    "exports": [
     "function CompensationRulesCard"
    ]
@@ -64891,11 +64968,30 @@
     "const AppRouter"
    ]
   },
+  "src/components/status/RealtimeTestChecklist.test.tsx": {
+   "path": "src/components/status/RealtimeTestChecklist.test.tsx",
+   "lines": 65,
+   "is_test": true,
+   "tests": [
+    "RealtimeTestChecklist",
+    "sem canal inscrito, o passo de login fica aberto e sem selo",
+    "com canal PENDING ou CLOSED, o passo de login continua aberto",
+    "com 1 canal inscrito, o passo de login é marcado sozinho com selo do sistema",
+    "o clique não desmarca o passo conferido pelo sistema",
+    "os demais passos seguem manuais e o reset não limpa o passo do sistema",
+    "ignora canal disposed mesmo com lastStatus SUBSCRIBED"
+   ]
+  },
   "src/components/status/RealtimeTestChecklist.tsx": {
    "path": "src/components/status/RealtimeTestChecklist.tsx",
-   "lines": 237,
+   "lines": 275,
    "exports": [
+    "interface ChecklistChannel",
+    "interface RealtimeTestChecklistProps",
     "function RealtimeTestChecklist"
+   ],
+   "rule_comments": [
+    "Passo conferido pelo sistema não pode ser desmarcado no clique"
    ]
   },
   "src/components/succession/SuccessionCandidateForm.tsx": {
@@ -71175,11 +71271,12 @@
   },
   "src/lib/ponto/compensation.ts": {
    "path": "src/lib/ponto/compensation.ts",
-   "lines": 94,
+   "lines": 116,
    "exports": [
     "interface CompensationRules",
     "type CompensationSeverity",
     "interface CompensationEvaluation",
+    "function compensationWindowStart",
     "function evaluateCompensation"
    ],
    "enums": [
@@ -71188,10 +71285,18 @@
      "values": "ok | warning | critical"
     }
    ],
+   "params": [
+    {
+     "name": "MIN_COMPENSATION_WINDOW_MONTHS",
+     "value": "6"
+    }
+   ],
    "rule_comments": [
     "* Minutos que excedem o teto positivo (0 se dentro do limite). */",
     "* Minutos que excedem o teto negativo (0 se dentro do limite). */",
     "* Deadline sugerida a partir de \"hoje\" para zerar o saldo. */",
+    "meses arredondados para cima, com mínimo de 6 meses — o primeiro dia da",
+    "janela (dia 1 do mês de início) é usado como piso. Assim, quem tem prazo de",
     "* Pure function — não faz I/O, apenas matemática determinística sobre o"
    ]
   },
@@ -71537,7 +71642,7 @@
   },
   "src/lib/ponto/__tests__/compensation.test.ts": {
    "path": "src/lib/ponto/__tests__/compensation.test.ts",
-   "lines": 86,
+   "lines": 127,
    "is_test": true,
    "tests": [
     "evaluateCompensation",
@@ -71548,7 +71653,15 @@
     "débito acima do teto → critical + underCap",
     "deadline respeita windowDays",
     "windowDays inválido (0) usa mínimo de 1 dia",
-    "maxPositive=0 não divide por zero"
+    "maxPositive=0 não divide por zero",
+    "compensationWindowStart",
+    "90 dias → mínimo de 6 meses (fevereiro de 2026)",
+    "180 dias → 6 meses (fevereiro de 2026)",
+    "365 dias → 13 meses arredondados para cima (junho de 2025)",
+    "12 meses (360 dias) → 12 meses",
+    "sem janela informada usa padrão de 180 dias",
+    "janela inválida (0 ou NaN) cai no padrão de 180 dias",
+    "vira o ano corretamente (março de 2026 - 6 meses → setembro de 2025)"
    ]
   },
   "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts": {
@@ -77744,10 +77857,32 @@
   }
  },
  "git": {
-  "sha": "ce4f1eb122fb26a7c402a510214bdd5d4bed18fc",
+  "sha": "3b703ccafb8976853132629803a72501b51bc021",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "3b703cc",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(ponto): janela de compensacao usa prazo real do perfil (E113)",
+    "files": [
+     "src/components/ponto/CompensationRulesCard.tsx",
+     "src/lib/ponto/__tests__/compensation.test.ts",
+     "src/lib/ponto/compensation.ts"
+    ]
+   },
+   {
+    "sha": "4880c87",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(status): checklist realtime marca login pelo sistema (E112)",
+    "files": [
+     "src/components/status/RealtimeTestChecklist.test.tsx",
+     "src/components/status/RealtimeTestChecklist.tsx",
+     "src/pages/Status.tsx"
+    ]
+   },
    {
     "sha": "ce4f1eb",
     "date": "2026-12-31",
@@ -78050,29 +78185,6 @@
      "src/components/evaluation/CycleConfigFields.tsx",
      "src/test/regressions/cycle-form-no-scale.test.tsx"
     ]
-   },
-   {
-    "sha": "674b85c",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(treinamentos): rotulo de codigo do certificado e sem cert:// persistido (E054) (#127)",
-    "files": [
-     "src/components/trainings/CertificateDialog.tsx",
-     "src/hooks/useTrainings.ts",
-     "src/test/regressions/certificate-code-label.test.tsx"
-    ]
-   },
-   {
-    "sha": "60e4f3d",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(ui): envolver paginas de ausencias, relatorios e feature flags no AppLayout (E062) (#121)",
-    "files": [
-     "src/pages/AdminFeatureFlags.tsx",
-     "src/pages/AusenciasWorkflow.tsx",
-     "src/pages/ReportRunner.tsx",
-     "src/test/regressions/pages-with-app-layout.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -78105,6 +78217,30 @@
     2
    ],
    [
+    "src/components/ponto/CompensationRulesCard.tsx",
+    1
+   ],
+   [
+    "src/lib/ponto/__tests__/compensation.test.ts",
+    1
+   ],
+   [
+    "src/lib/ponto/compensation.ts",
+    1
+   ],
+   [
+    "src/components/status/RealtimeTestChecklist.test.tsx",
+    1
+   ],
+   [
+    "src/components/status/RealtimeTestChecklist.tsx",
+    1
+   ],
+   [
+    "src/pages/Status.tsx",
+    1
+   ],
+   [
     "src/components/ponto/MonthlyReportCard.tsx",
     1
    ],
@@ -78130,30 +78266,6 @@
    ],
    [
     "scripts/ci/typecheck-baseline.json",
-    1
-   ],
-   [
-    "tsconfig.json",
-    1
-   ],
-   [
-    "src/components/ponto/MirrorVerifierCard.tsx",
-    1
-   ],
-   [
-    "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
-    1
-   ],
-   [
-    "src/lib/ponto/mirrorCanonical.ts",
-    1
-   ],
-   [
-    ".env.example",
-    1
-   ],
-   [
-    "README.md",
     1
    ]
   ]

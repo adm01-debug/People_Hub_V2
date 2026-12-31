@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (114)",
+   "co-localizado (*.test) (115)",
    "co-localizado (__tests__) (54)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ponto): janela de compensacao usa prazo real do perfil (E113)",
+   "feat(status): checklist realtime marca login pelo sistema (E112)",
    "fix(ponto): consolidacao mensal via parseLocalDate (E111)",
    "chore: limpeza do tsconfig/tailwind (E105) com baselines dos ratchets regenerados (#156)",
-   "refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)",
-   "docs(app): adiciona modelo .env.example sem valores e cita no README (E107) (#153)",
-   "fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)"
+   "refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)"
   ]
  },
  "pr_template": null,

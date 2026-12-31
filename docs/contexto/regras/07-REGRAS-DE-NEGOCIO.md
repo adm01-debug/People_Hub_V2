@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ce4f1eb122` · branch `main` · 2026-12-31 21:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3b703ccafb` · branch `main` · 2026-12-31 22:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1539,6 +1539,7 @@ _nenhum item encontrado_
 | `SCALE_MAX` | `5` | `src/lib/survey-config.ts` |
 | `ENPS_MIN` | `0` | `src/lib/survey-config.ts` |
 | `ENPS_MAX` | `10` | `src/lib/survey-config.ts` |
+| `MIN_COMPENSATION_WINDOW_MONTHS` | `6` | `src/lib/ponto/compensation.ts` |
 | `DAILY_GOAL_HOURS` | `8` | `src/lib/ponto/history.ts` |
 | `GOAL_TOLERANCE_HOURS` | `0.25` | `src/lib/ponto/history.ts` |
 | `EXPECTED_CHARTS` | `2` | `src/pages/Clima.tsx` |
@@ -1951,7 +1952,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1026 testes em 166 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1041 testes em 167 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1959,6 +1960,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/reportQuery.test.ts` | 23 | resolveViewName · aceita view com prefixo v_ · remove o schema qualificado · rejeita tabelas operacionais … |
 | `src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx` | 19 | Notificacoes — detecção de De > Até no intervalo personalizado · sanitizeCustomRange (unitário) · detecta De > Até em datas próximas e zera ambos · detecta De > Até com diferença grande (virada de ano) … |
 | `src/lib/__tests__/auditDiff.test.ts` | 17 | diffAuditPayload · returns empty list when both null · returns empty list when objects are deeply equal · detects a single changed field … |
+| `src/lib/ponto/__tests__/compensation.test.ts` | 17 | evaluateCompensation · saldo zero → ok e mensagem neutra · saldo positivo < 80% → ok · saldo positivo entre 80% e 100% → warning … |
 | `src/lib/ponto/__tests__/monthlyConsolidation.test.ts` | 17 | consolidateMonth · calcula trabalhado, meta e saldo de um dia util completo · dia futuro nao calcula trabalhado e mantem a meta · hoje em aberto usa now como referencia … |
 | `src/lib/okr.test.ts` | 16 | computeKRProgress · should calculate correct progress for positive growth · should handle start value > 0 · should cap progress at 100 … |
 | `src/components/layout/global-search/__tests__/buildPinnableMap.test.ts` | 15 | normalizeValue · lowercases input · trims surrounding whitespace · collapses internal whitespace … |
@@ -1983,7 +1985,6 @@ _nenhum item encontrado_
 | `src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx` | 9 | useTimeConfiguration — HK-024: erro de leitura não vira ausência de configuração · configuração carregada: devolve a linha do usuário e nenhum erro · configuração inexistente: row nulo e nenhum erro (comportamento segue como hoje) · falha de leitura: expõe o erro em vez de fingir que não há configuração … |
 | `src/lib/__tests__/surveyDates.test.ts` | 9 | compareSurveyDates · retorna ok quando o round-trip preserva as datas · detecta shift em start_date (ex.: dia 22 virou dia 21) · detecta shift em ambos os campos … |
 | `src/lib/ponto/__tests__/cltCompliance.test.ts` | 9 | analyzeCltCompliance · returns no violations when journey is compliant (8h + 1h break + >11h rest) · flags missing break when journey exceeds 6h · flags short break when below 60min for >6h journey … |
-| `src/lib/ponto/__tests__/compensation.test.ts` | 9 | evaluateCompensation · saldo zero → ok e mensagem neutra · saldo positivo < 80% → ok · saldo positivo entre 80% e 100% → warning … |
 | `src/lib/ponto/__tests__/pontoGuard.test.ts` | 9 | evaluatePontoGuard · permite quando require_location=false, mesmo sem GPS · permite quando require_location=false e fora do perímetro · bloqueia com missing_location quando exige GPS mas não tem sinal … |
 | `src/test/regressions/notificacoes-custom-range-time-bounds.test.ts` | 9 | matchesDateRange — recorte inclusivo no fuso local · inclui item criado às 00:00:00 do dia inicial · inclui item criado às 23:59:59.999 do dia final · exclui item criado às 23:59 do dia anterior ao from … |
 | `src/test/regressions/notificacoes-invalid-url-params.test.tsx` | 9 | Notificacoes — params inválidos na URL caem no default · cat inválido (cat=hacker) → seleciona  · status inválido (status=banana) → unreadOnly=false e remove da URL · range inválido (range=lifetime) → dateRange= … |
@@ -2000,6 +2001,7 @@ _nenhum item encontrado_
 | `src/test/regressions/pinned-undo.test.tsx` | 8 | usePinnedUndoStack · captura reordenação e desfaz restaurando ordem original · captura remoção e desfaz restaurando item na mesma posição · captura clear e desfaz restaurando todos os fixados … |
 | `src/components/layout/__tests__/GlobalSearch.test.tsx` | 7 | GlobalSearch · opens via Ctrl+K shortcut · filters results when typing · navigates and records recent on selecting a result … |
 | `src/components/pinned/__tests__/PinEmployeeButton.test.tsx` | 7 | PinEmployeeButton · renders with aria-label including employee name · does not render when employeeName is empty · does not render when employeeName is null … |
+| `src/components/status/RealtimeTestChecklist.test.tsx` | 7 | RealtimeTestChecklist · sem canal inscrito, o passo de login fica aberto e sem selo · com canal PENDING ou CLOSED, o passo de login continua aberto · com 1 canal inscrito, o passo de login é marcado sozinho com selo do sistema … |
 | `src/hooks/__tests__/useNotifications.cooldown.test.ts` | 7 | createNotification cooldown · 1ª chamada dispara RPC · 2ª chamada idêntica dentro de 5s é bloqueada · 3ª chamada após 5s passa novamente … |
 | `src/lib/ponto/__tests__/hoursBank.test.ts` | 7 | computeHoursBank · sem marcações, saldo é integralmente negativo pelos dias úteis · meta cumprida exatamente em todos os dias úteis zera saldo · horas extras em fim de semana contam como positivas … |
 | `src/test/a11y/live-announcer.test.tsx` | 7 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
@@ -2244,6 +2246,7 @@ _nenhum item encontrado_
 | não são necessários para o hash — o payload canônico usa apenas o | `src/components/ponto/MirrorVerifierCard.tsx` |
 | Aqui apenas: derivação de estado com useMemo, persistência de filtros e | `src/components/ponto/PontoHistoryTable.tsx` |
 | Conteúdo canônico para hash — somente campos ESTÁVEIS (identidade, | `src/components/ponto/SignedMirrorCard.tsx` |
+| Passo conferido pelo sistema não pode ser desmarcado no clique | `src/components/status/RealtimeTestChecklist.tsx` |
 | * Variante de badge por severidade — usa apenas tokens semânticos. */ | `src/components/succession/labels.ts` |
 | * Controlled open state — required in edit mode (no trigger rendered then). */ | `src/components/trainings/TrainingForm.tsx` |
 | um curso já com prazo vencido. O badge no card vai aparecer em | `src/components/trainings/TrainingForm.tsx` |
@@ -2307,6 +2310,8 @@ _nenhum item encontrado_
 | * Minutos que excedem o teto positivo (0 se dentro do limite). */ | `src/lib/ponto/compensation.ts` |
 | * Minutos que excedem o teto negativo (0 se dentro do limite). */ | `src/lib/ponto/compensation.ts` |
 | * Deadline sugerida a partir de "hoje" para zerar o saldo. */ | `src/lib/ponto/compensation.ts` |
+| meses arredondados para cima, com mínimo de 6 meses — o primeiro dia da | `src/lib/ponto/compensation.ts` |
+| janela (dia 1 do mês de início) é usado como piso. Assim, quem tem prazo de | `src/lib/ponto/compensation.ts` |
 | * Pure function — não faz I/O, apenas matemática determinística sobre o | `src/lib/ponto/compensation.ts` |
 | * Nada aqui toca DOM ou hooks — o componente React apenas orquestra. | `src/lib/ponto/history.ts` |
 | apenas os fatos; a UI decide como comunicar. | `src/lib/ponto/hoursBank.ts` |

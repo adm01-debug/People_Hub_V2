@@ -2464,7 +2464,7 @@
     "CompensationRulesCard"
    ],
    "export_default": null,
-   "linhas": 150,
+   "linhas": 153,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAbsences",
@@ -2950,10 +2950,12 @@
   {
    "arquivo": "src/components/status/RealtimeTestChecklist.tsx",
    "exports": [
-    "RealtimeTestChecklist"
+    "ChecklistChannel",
+    "RealtimeTestChecklist",
+    "RealtimeTestChecklistProps"
    ],
    "export_default": null,
-   "linhas": 237,
+   "linhas": 275,
    "dominio": "components/status",
    "hooks_locais": [],
    "tabelas": [],

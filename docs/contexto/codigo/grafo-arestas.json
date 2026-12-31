@@ -1679,6 +1679,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/lib/realtime.ts",
    "src/lib/utils.ts"
   ],
   "src/components/succession/SuccessionCandidateForm.tsx": [

@@ -1442,7 +1442,7 @@
    "modulo": "components/ponto",
    "arquivos": 27,
    "testes": 0,
-   "linhas": 4908,
+   "linhas": 4911,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1696,8 +1696,8 @@
   {
    "modulo": "components/status",
    "arquivos": 1,
-   "testes": 0,
-   "linhas": 237,
+   "testes": 1,
+   "linhas": 275,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1709,7 +1709,10 @@
    "rpcs": [],
    "buckets": [],
    "canais_realtime": [],
-   "env": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
    "flags": [],
    "papeis": [],
    "diretos": {
@@ -2951,7 +2954,7 @@
    "modulo": "lib/ponto",
    "arquivos": 11,
    "testes": 13,
-   "linhas": 1544,
+   "linhas": 1566,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
