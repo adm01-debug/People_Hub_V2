@@ -121,7 +121,7 @@ E119,Ligar no CI o guard de integridade das instruções de agente,Onda 5,AG-020
 E120,Fazer o lint tratar o código das funções de servidor como Deno,Onda 5,BE-036,ci,R1,P,,E118 E119 E121,,nao,concluido,copilot,164,nao,2026-12-31
 E121,Corrigir o cálculo de cobertura que conta arquivos de teste,Onda 5,TS-037,testes,R1,P,,E119 E120 E123,,nao,concluido,copilot,166,nao,2026-12-31
 E122,"Medir a cobertura real e travar o piso, ou declarar a meta como intenção",Onda 5,EA-041 BE-045 AG-038,ci,R3,P,E121,E118 E119 E120,D12,sim,pendente,,,,
-E123,Mover as bibliotecas de teste para dependências de desenvolvimento e medir as vulnerabilidades de produção,Onda 5,EA-051 EA-090 LC-004 AG-039,codigo-front,R1,P,E095,E120 E121 E126,,nao,em andamento,copilot,PENDENTE_PR,,2026-12-31
+E123,Mover as bibliotecas de teste para dependências de desenvolvimento e medir as vulnerabilidades de produção,Onda 5,EA-051 EA-090 LC-004 AG-039,codigo-front,R1,P,E095,E120 E121 E126,,nao,em andamento,copilot,169,,2026-12-31
 E124,Tratar as vulnerabilidades críticas e altas que sobrarem em produção,Onda 5,EA-051 LC-004,codigo-front,R1,M,E123,E121 E126 E127,,nao,pendente,,,,
 E125,Verificar vulnerabilidades toda semana no CI,Onda 5,EA-042 BE-046,ci,R3,P,E124,E121 E128 E129,D13,sim,pendente,,,,
 E126,Impedir merge na main com testes falhando,Onda 5,AG-015,infra,R3,P,E116,E123 E124 E128,D14,sim,pendente,,,,

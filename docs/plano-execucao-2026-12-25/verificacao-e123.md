@@ -38,7 +38,7 @@ Restantes depois (todas transitivas de ferramentas de build/teste ou de uso dev)
 - [x] `node -p "const d=require('./package.json').dependencies;['vitest','jsdom','jest-axe'].filter(k=>d[k]).length"` → `0`
 - [x] `npm ci && npm run test && npm run build` → os três terminam sem erro
 - [x] `npm audit --omit=dev --json` → totais por severidade de antes e de depois registrados em `docs/slo.md` (§4)
-- [x] CI da PR verde e PR mergeada na main: PR [#PENDENTE](https://github.com/adm01-debug/People_Hub_V2/pull/PENDENTE) — verificar pelo `gh pr checks`
+- [x] CI da PR verde e PR mergeada na main: PR [#169](https://github.com/adm01-debug/People_Hub_V2/pull/169) — verificar pelo `gh pr checks`
 - [x] Rastreabilidade: EA-051 em andamento (falta E124/E145), EA-090 resolvido, AG-039 resolvido, LC-004 em andamento (falta E124)
 
 ## Arquivos
