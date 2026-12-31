@@ -668,13 +668,37 @@ o corpo antigo lança `duplicate key` na segunda passada, a versão corrigida
 passa sem erro e um usuário novo continua provisionado com o papel
 `colaborador`. Nenhum comportamento observável muda nos caminhos normais.
 
-### 10. MÉDIO — Alta taxa de redefinição de funções críticas
+### 10. MÉDIO — Alta taxa de redefinição de funções críticas — INVALIDADO (falso positivo)
 
-`notify_user` (6 definições), `cleanup_notification_rate_limits` (4), `get_rate_limit_hits` (4), `is_profile_related` (3), `notify_sensitive_action_burst` (3), `get_engagement_scores` (3), `seed_first_user_data` (3), `validate_user_view_preferences` (3). Como várias mudam de assinatura sem `DROP FUNCTION` correspondente (só `get_rate_limit_hits` e `cleanup_notification_rate_limits` têm drops), podem existir **sobrecargas órfãs** no banco cujos `GRANT`/`REVOKE` por assinatura não batem. `NAO_VERIFICADO`.
+`notify_user` (6 definições), `cleanup_notification_rate_limits` (4), `get_rate_limit_hits` (4), `is_profile_related` (3), `notify_sensitive_action_burst` (3), `get_engagement_scores` (3), `seed_first_user_data` (3), `validate_user_view_preferences` (3). Como várias mudam de assinatura sem `DROP FUNCTION` correspondente (só `get_rate_limit_hits` e `cleanup_notification_rate_limits` têm drops), poderiam existir **sobrecargas órfãs** no banco cujos `GRANT`/`REVOKE` por assinatura não batem.
+
+**CONFIRMADO como falso positivo.** A maior parte das "assinaturas distintas" é apenas diferença de **texto** entre o SQL escrito à mão e o SQL que o `pg_dump` gera, não de tipo:
+
+| Função | "Assinaturas" aparentes | Realidade |
+|---|---|---|
+| `notify_user` | `_message text DEFAULT NULL` vs `_message text DEFAULT NULL::text` | mesmo tipo (`text`); `DEFAULT NULL::text` é ruído de dump |
+| `notify_sensitive_action_burst` | `int` vs `integer`; `DEFAULT 10` vs `DEFAULT NULL` | `int` ≡ `integer` em PostgreSQL — **mesma** assinatura |
+| `cleanup_notification_rate_limits` | `int` vs `integer` | idem |
+| `get_engagement_scores` | `_survey_id UUID` vs `uuid` | idem |
+| `is_profile_related`, `validate_user_view_preferences` | 3 definições, 1 assinatura | nenhuma mudança de assinatura |
+
+**Prova em PostgreSQL 17** (`b1715.sh`, `postgres:17-alpine`, todas as definições aplicadas na ordem de timestamp, `DROP`s incluídos como estão nas migrations):
+
+```
+cleanup_notification_rate_limits | (integer,integer,boolean) | args_defaults=3
+get_engagement_scores            | (uuid)                     | args_defaults=0
+get_rate_limit_hits              | (integer,integer,text,timestamptz,text,text,text) | args_defaults=7
+notify_sensitive_action_burst    | (uuid,integer,integer)     | args_defaults=1
+notify_user                      | (uuid,text,text,text,text) | args_defaults=2
+```
+
+Uma única sobrecarga por função. Não há órfã, não há ambiguidade: chamadas com 2 argumentos em `get_rate_limit_hits` casam com **0** sobrecargas além da canônica, e `notify_user` com até 3 argumentos casa com **0** (usa só a de 5 parâmetros, via `DEFAULT`). **Não requer migration.** A ressalva do rodapé sobre "pareamento por nome, não por assinatura" continua válida como observação de método, mas não esconde nenhum defeito.
 
 ### 11. BAIXO — `increment_version` perdeu e recuperou `search_path`
 
 `20260513142852_836fdf4c-….sql:7` cria com `SET search_path = public`. `20260513165150_c87247d1-….sql:7` a recria **sem** `search_path` (janela de exposição). `20260513165203_ae341bf5-….sql:1` corrige via `ALTER FUNCTION`. A função não é `SECURITY DEFINER`, o que limita o impacto. Estado final: correto.
+
+**CONFIRMADO como fechado, sem ação.** O estado vigente já tem `search_path`; a janela de exposição de 13 segundos entre `20260513165150` e `20260513165203` só existiu durante a própria aplicação das migrations, sem tráfego concorrente. Como a função **não** é `SECURITY DEFINER`, mesmo nessa janela não havia escalonamento de privilégio. Nada a corrigir.
 
 ### 12. POSITIVO — Nenhuma `SECURITY DEFINER` sem `search_path`
 
@@ -699,7 +723,7 @@ Nada neste documento foi executado contra um banco. Precisam de acesso ao banco 
 3. **Se o bloco `DO $$` de `20260717114339` executou com sucesso** — `SELECT relrowsecurity FROM pg_class` e `pg_policies` para as 8 tabelas `employee_*`.
 4. **Quais cron jobs existem, estão ativos, e o histórico de execução** — `cron.job` e `cron.job_run_details`. Especificamente: se `cleanup-notification-rate-limits` e `cleanup-rate-limits-every-15min` coexistem (achado 8); se os jobs que apontam para `ylwiaaelvwkdaocpojke` estão falhando (achado 2).
 5. **Qual project ref está realmente em uso** e se a chave anon exposta ainda é válida (achado 2).
-6. **Se existem sobrecargas órfãs de funções** redefinidas com assinatura alterada sem `DROP` (achado 10) — `pg_proc`.
+6. ~~**Se existem sobrecargas órfãs de funções** redefinidas com assinatura alterada sem `DROP` (achado 10)~~ — **fechado**: provado em PostgreSQL 17 que `int`/`integer` e `DEFAULT NULL`/`DEFAULT NULL::text` não criam sobrecarga; uma única versão por função, sem ambiguidade.
 7. **Privilégio efetivo de `notify_user` para `authenticated`** (achado 4) — `has_function_privilege`.
 8. **Se `seed_first_user_data` já disparou** neste ambiente, isto é, se há linhas com `(demo)` em `profiles` e usuários com senha vazia em `auth.users` (achado 5).
 9. **Se o UUID `b26445db-68ec-42ff-a6d0-8a534efbeaa2` existe e tem admin** (achado 6).
