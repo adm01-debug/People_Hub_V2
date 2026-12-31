@@ -56,9 +56,10 @@ suficiente; não há gerenciador paralelo para sincronizar.
 - typecheck: `npm run typecheck` (que é `tsc -b --force`). O `-b` resolve as `references` do
   `tsconfig.json` raiz (`files: []` + `references`), então cobre `src/`; um `tsc --noEmit` puro no raiz **não
   cobre nada**. Até a PR #67 o `ci.yml` rodava exatamente esse no-op; hoje roda `npm run typecheck`. Para
-  checar só um projeto: `npx tsc --noEmit -p tsconfig.app.json`. `tsconfig.strict.json` é a meta
-  (strict + strictNullChecks), não o estado atual (o raiz tem `strictNullChecks: false`) — quem o usa no CI
-  é o `typecheck-ratchet`, com baseline 0;
+  checar só um projeto: `npx tsc --noEmit -p tsconfig.app.json`. O `tsconfig.json` raiz só tem `files: []` +
+  `references` (não existe `tsconfig.strict.json`); o `strict: true` está em `tsconfig.app.json` e
+  `tsconfig.node.json`. Quem roda no CI é o `typecheck-ratchet`, que executa `tsc -b --force` e compara com o
+  baseline em `scripts/ci/typecheck-baseline.json` (0 erros);
 - lint dos arquivos tocados: `npx eslint <arquivos>` (regras `no-restricted-syntax`/`no-restricted-imports`
   em `eslint.config.js` barram armadilhas reais de Recharts e de datas — ver `regras-dominio.md`);
 - guardas locais antes do PR: `node --test scripts/ci/*.unit.mjs` e
