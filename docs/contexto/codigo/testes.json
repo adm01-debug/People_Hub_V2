@@ -1652,7 +1652,6 @@
    "src/components/layout/index.ts",
    "src/components/layout/keyboard-shortcuts-context.ts",
    "src/components/ui/form.tsx",
-   "src/components/ui/sidebar.tsx",
    "src/components/ui/use-toast.ts",
    "src/hooks/ponto/useAbsences.ts",
    "src/hooks/ponto/useHolidays.ts",

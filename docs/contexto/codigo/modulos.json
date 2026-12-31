@@ -5,13 +5,13 @@
  "modulos": [
   {
    "modulo": "components",
-   "arquivos": 2,
+   "arquivos": 1,
    "testes": 0,
-   "linhas": 114,
+   "linhas": 85,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 1,
    "hooks_locais": [],
    "hooks_definidos": [],
    "edges": [],
@@ -33,8 +33,7 @@
     "lib"
    ],
    "pacotes_externos": [
-    "lucide-react",
-    "react-router-dom"
+    "lucide-react"
    ]
   },
   {
@@ -1861,23 +1860,20 @@
   },
   {
    "modulo": "components/ui",
-   "arquivos": 53,
+   "arquivos": 40,
    "testes": 0,
-   "linhas": 4300,
+   "linhas": 2530,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 49,
+   "componentes": 37,
    "hooks_locais": [
     "useFormField",
-    "useIsMobile",
-    "useSidebar",
     "useTheme",
     "useToast"
    ],
    "hooks_definidos": [
     "useFormField",
-    "useSidebar",
     "useToast"
    ],
    "edges": [],
@@ -1889,12 +1885,7 @@
    "flags": [],
    "papeis": [
     "alert",
-    "group",
-    "link",
     "navigation",
-    "presentation",
-    "region",
-    "separator",
     "status"
    ],
    "diretos": {
@@ -1947,19 +1938,13 @@
     "lib"
    ],
    "pacotes_externos": [
-    "@radix-ui/react-accordion",
     "@radix-ui/react-alert-dialog",
-    "@radix-ui/react-aspect-ratio",
     "@radix-ui/react-avatar",
     "@radix-ui/react-checkbox",
     "@radix-ui/react-collapsible",
-    "@radix-ui/react-context-menu",
     "@radix-ui/react-dialog",
     "@radix-ui/react-dropdown-menu",
-    "@radix-ui/react-hover-card",
     "@radix-ui/react-label",
-    "@radix-ui/react-menubar",
-    "@radix-ui/react-navigation-menu",
     "@radix-ui/react-popover",
     "@radix-ui/react-progress",
     "@radix-ui/react-radio-group",
@@ -1976,14 +1961,11 @@
     "class-variance-authority",
     "cmdk",
     "date-fns",
-    "embla-carousel-react",
     "framer-motion",
-    "input-otp",
     "lucide-react",
     "next-themes",
     "react-day-picker",
     "react-hook-form",
-    "react-resizable-panels",
     "react-router-dom",
     "recharts",
     "sonner"

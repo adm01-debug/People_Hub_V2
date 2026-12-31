@@ -6,13 +6,13 @@
    "src/pages (33)"
   ],
   "componentes": [
-   "src/components (247)",
+   "src/components (234)",
    "src/pages (90)",
    "src/hooks (3)"
   ],
   "hooks": [
    "src/hooks (85)",
-   "src/components (15)",
+   "src/components (14)",
    "src/pages (10)"
   ],
   "servicos_logica": [
@@ -38,7 +38,7 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (84%)",
+  "componentes": "PascalCase (88%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (94%)",
   "edge_functions": "kebab-case (100%)",
@@ -46,7 +46,7 @@
  },
  "barrels_index": 11,
  "extensao_componentes": [
-  ".tsx (341)"
+  ".tsx (328)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(ui): remove 14 componentes sem nenhum consumidor (#84)",
    "feat(lgpd): aba Privacidade para o titular exportar e excluir os próprios dados (#79)",
    "fix(sec): exigir autorizacao na edge function send-email (#80)",
    "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)",
-   "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)",
-   "chore: remover cache local da ferramenta do versionamento (#76)"
+   "fix(infra): guard do contexto/ nao pode abortar por causa da palavra service_role (#77)"
   ]
  },
  "pr_template": null,

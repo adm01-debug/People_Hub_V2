@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 564,
- "arestas": 2350,
+ "nos": 550,
+ "arestas": 2329,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 166
+   "importado_por": 164
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -14,7 +14,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 118
+   "importado_por": 105
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -30,7 +30,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 82
+   "importado_por": 81
   },
   {
    "arquivo": "src/components/ui/native-select.tsx",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 56
+   "importado_por": 55
   },
   {
    "arquivo": "src/components/ui/empty-state.tsx",
@@ -66,7 +66,7 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 32
+   "importado_por": 31
   },
   {
    "arquivo": "src/hooks/useRecentSearches.ts",
@@ -170,21 +170,8 @@
   "maiores": []
  },
  "orfaos": [
-  "src/components/NavLink.tsx",
-  "src/components/ui/accordion.tsx",
-  "src/components/ui/aspect-ratio.tsx",
-  "src/components/ui/breadcrumb.tsx",
-  "src/components/ui/carousel.tsx",
-  "src/components/ui/context-menu.tsx",
-  "src/components/ui/drawer.tsx",
-  "src/components/ui/hover-card.tsx",
-  "src/components/ui/input-otp.tsx",
-  "src/components/ui/menubar.tsx",
-  "src/components/ui/motion-card.tsx",
-  "src/components/ui/navigation-menu.tsx",
-  "src/components/ui/resizable.tsx",
-  "src/components/ui/sidebar.tsx",
   "src/components/ui/use-toast.ts",
+  "src/hooks/use-mobile.tsx",
   "src/lib/evaluation/stateMachine.ts",
   "src/lib/routerFutureFlags.ts",
   "src/schemas/index.ts"

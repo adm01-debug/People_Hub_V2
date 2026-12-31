@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "df2665d8f8d3eace994234f9eda68f5fce7a7fe3",
+  "commit": "d9a1d00526a537ca5773e8bae757c33396d7482a",
   "branch": "main",
-  "data_commit": "2026-12-30T22:55:19-03:00",
+  "data_commit": "2026-12-30T23:31:12-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "d9a1d00",
+    "data": "2026-12-30",
+    "assunto": "chore(ui): remove 14 componentes sem nenhum consumidor (#84)"
+   },
    {
     "sha": "df2665d",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "5e479bb",
     "data": "2026-12-30",
     "assunto": "feat(clima): aba de comparacao de grupos com export CSV (#53)"
-   },
-   {
-    "sha": "17b3680",
-    "data": "2026-12-30",
-    "assunto": "feat(clima): RPC get_survey_group_comparison com k-anonimato (#52)"
    }
   ],
-  "arquivos_mudados_7d": 215,
+  "arquivos_mudados_7d": 229,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -146,6 +146,10 @@
    {
     "pasta": "src/components/ponto",
     "mudancas": 17
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 14
    },
    {
     "pasta": "src/components/layout",
@@ -189,10 +193,6 @@
    },
    {
     "pasta": "src/pages/notificacoes",
-    "mudancas": 3
-   },
-   {
-    "pasta": "src/pages/treinamentos",
     "mudancas": 3
    }
   ],
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 34
+    "commits": 35
    },
    {
     "autor": "Copilot",
@@ -314,16 +314,16 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 976,
-  "arquivos_codigo": 715,
-  "linhas_codigo": 104501,
+  "arquivos_total": 962,
+  "arquivos_codigo": 701,
+  "linhas_codigo": 102702,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 341,
-  "hooks": 110,
+  "componentes": 328,
+  "hooks": 109,
   "edge_functions": 14,
   "tabelas": 130,
   "migrations": 174,
@@ -375,8 +375,8 @@
    "linhas": 142
   },
   "src/components": {
-   "arquivos": 299,
-   "linhas": 36603
+   "arquivos": 285,
+   "linhas": 34804
   },
   "src/hooks": {
    "arquivos": 105,
@@ -449,10 +449,6 @@
    "linhas": 651
   },
   {
-   "arquivo": "src/components/ui/sidebar.tsx",
-   "linhas": 638
-  },
-  {
    "arquivo": "src/pages/Organizacao.tsx",
    "linhas": 626
   },
@@ -523,6 +519,10 @@
   {
    "arquivo": "src/hooks/useSuccession.ts",
    "linhas": 359
+  },
+  {
+   "arquivo": "supabase/functions/notify-training-deadlines/index.ts",
+   "linhas": 355
   }
  ],
  "qualidade": {
@@ -531,7 +531,7 @@
   "ts_ignore": 0,
   "eslint_disable": 1,
   "todos": 3,
-  "arquivos_acima_500_linhas": 9
+  "arquivos_acima_500_linhas": 8
  },
  "todos": [
   {
@@ -572,21 +572,7 @@
   "tabelas_usadas_sem_definicao": [],
   "tabelas_com_drift_migration_vs_types": [],
   "rpcs_sem_definicao": [],
-  "componentes_orfaos": [
-   "src/components/NavLink.tsx",
-   "src/components/ui/accordion.tsx",
-   "src/components/ui/breadcrumb.tsx",
-   "src/components/ui/carousel.tsx",
-   "src/components/ui/context-menu.tsx",
-   "src/components/ui/drawer.tsx",
-   "src/components/ui/hover-card.tsx",
-   "src/components/ui/input-otp.tsx",
-   "src/components/ui/menubar.tsx",
-   "src/components/ui/motion-card.tsx",
-   "src/components/ui/navigation-menu.tsx",
-   "src/components/ui/resizable.tsx",
-   "src/components/ui/sidebar.tsx"
-  ],
+  "componentes_orfaos": [],
   "componentes_com_nome_duplicado": [
    "SummaryGrid"
   ],

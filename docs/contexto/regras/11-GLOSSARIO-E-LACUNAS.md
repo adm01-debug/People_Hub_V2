@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df2665d8f8` · branch `main` · 2026-12-31 02:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d9a1d00526` · branch `main` · 2026-12-31 02:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -274,8 +274,6 @@ _nenhum item encontrado_
 | status | valor `future` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/PlanoCarreira.tsx` |
 | status | valor `before` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/audit/CleanupIndexComparisonCard.tsx`<br>`escreve:src/hooks/useCleanupIndexComparison.ts` |
 | status | valor `after` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/audit/CleanupIndexComparisonCard.tsx` |
-| status | valor `expanded` para `state` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/ui/sidebar.tsx` |
-| status | valor `collapsed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/ui/sidebar.tsx` |
 | coluna | coluna `entry_type` usada no código não existe no schema de `time_entries` |  |
 | coluna | coluna `recorded_at` usada no código não existe no schema de `time_entries` |  |
 | coluna | coluna `user_id` usada no código não existe no schema de `holidays` |  |

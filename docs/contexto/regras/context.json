@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "df2665d8f8d3eace994234f9eda68f5fce7a7fe3",
+  "sha": "d9a1d00526a537ca5773e8bae757c33396d7482a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 02:01 UTC",
-  "files_total": 981,
-  "code_files": 890,
-  "code_lines": 117107
+  "generated_at": "2026-12-31 02:35 UTC",
+  "files_total": 967,
+  "code_files": 876,
+  "code_lines": 115308
  },
  "version": "1.3.2",
- "facts_hash": "8742fe02307645ea",
+ "facts_hash": "8541b4edb8c96fb1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 429,
+   ".tsx": 415,
    ".ts": 259,
    ".sql": 174,
    ".mjs": 21,
@@ -24552,7 +24552,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 305,
+  "components_count": 291,
   "hooks": [
    {
     "name": "useContacts",
@@ -25527,8 +25527,8 @@
   },
   {
    "module": "src/components",
-   "files": 299,
-   "lines": 36603,
+   "files": 285,
+   "lines": 34804,
    "tables": [
     "absences",
     "avatars",
@@ -25592,19 +25592,13 @@
     "@dnd-kit/sortable",
     "@dnd-kit/utilities",
     "@hookform/resolvers",
-    "@radix-ui/react-accordion",
     "@radix-ui/react-alert-dialog",
-    "@radix-ui/react-aspect-ratio",
     "@radix-ui/react-avatar",
     "@radix-ui/react-checkbox",
     "@radix-ui/react-collapsible",
-    "@radix-ui/react-context-menu",
     "@radix-ui/react-dialog",
     "@radix-ui/react-dropdown-menu",
-    "@radix-ui/react-hover-card",
     "@radix-ui/react-label",
-    "@radix-ui/react-menubar",
-    "@radix-ui/react-navigation-menu",
     "@radix-ui/react-popover",
     "@radix-ui/react-progress",
     "@radix-ui/react-radio-group",
@@ -25612,7 +25606,13 @@
     "@radix-ui/react-separator",
     "@radix-ui/react-slider",
     "@radix-ui/react-slot",
-    "@radix-ui/react-switch"
+    "@radix-ui/react-switch",
+    "@radix-ui/react-tabs",
+    "@radix-ui/react-toast",
+    "@radix-ui/react-toggle",
+    "@radix-ui/react-toggle-group",
+    "@radix-ui/react-tooltip",
+    "@testing-library/react"
    ],
    "imports_modules": [
     "src/hooks",
@@ -25623,7 +25623,6 @@
    ],
    "file_list": [
     "src/components/ErrorBoundary.tsx",
-    "src/components/NavLink.tsx",
     "src/components/a11y/HighContrastFab.tsx",
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/components/a11y/live-announcer-context.ts",
@@ -25701,7 +25700,8 @@
     "src/components/clima/PlanCard.tsx",
     "src/components/clima/PulseSurveysTab.tsx",
     "src/components/clima/QuestionEditor.tsx",
-    "src/components/clima/QuestionInput.tsx"
+    "src/components/clima/QuestionInput.tsx",
+    "src/components/clima/SentimentBadge.tsx"
    ]
   },
   {
@@ -29916,20 +29916,12 @@
     "msg": " className={cn(alertVariants({ variant }), className)} {...props} />\n));\nAlert.displayName = "
    },
    {
-    "file": "src/components/ui/carousel.tsx",
-    "msg": "useCarousel must be used within a <Carousel />"
-   },
-   {
     "file": "src/components/ui/chart.tsx",
     "msg": "useChart must be used within a <ChartContainer />"
    },
    {
     "file": "src/components/ui/form.tsx",
     "msg": "useFormField should be used within <FormField>"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "msg": "useSidebar must be used within a SidebarProvider."
    },
    {
     "file": "src/hooks/useActionPlans.ts",
@@ -36160,21 +36152,6 @@
     "value": "2000"
    },
    {
-    "file": "src/components/ui/sidebar.tsx",
-    "name": "SIDEBAR_COOKIE_MAX_AGE",
-    "value": "60"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "name": "SIDEBAR_WIDTH",
-    "value": "\"16rem\""
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "name": "SIDEBAR_WIDTH_MOBILE",
-    "value": "\"18rem\""
-   },
-   {
     "file": "src/hooks/use-mobile.tsx",
     "name": "MOBILE_BREAKPOINT",
     "value": "768"
@@ -37715,24 +37692,6 @@
     "file": "src/components/trainings/TrainingCard.tsx",
     "field": "status",
     "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "field": "state",
-    "value": "expanded",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "field": "state",
-    "value": "collapsed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "field": "state",
-    "value": "collapsed",
     "kind": "compara"
    },
    {
@@ -40024,10 +39983,6 @@
    {
     "file": "src/components/dashboard/FeatureCard.tsx",
     "line": "transition={{ delay: idx * 0.05 }}"
-   },
-   {
-    "file": "src/components/ui/motion-card.tsx",
-    "line": "transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.32), ease: \"easeOut\" }}"
    },
    {
     "file": "src/hooks/useEngagementInsights.ts",
@@ -50847,14 +50802,6 @@
       "escreve:supabase/functions/ponto-insights/index.ts"
      ]
     },
-    "state": {
-     "expanded": [
-      "escreve:src/components/ui/sidebar.tsx"
-     ],
-     "collapsed": [
-      "compara:src/components/ui/sidebar.tsx"
-     ]
-    },
     "opinion_message_status": {
      "new": [
       "escreve:src/integrations/supabase/types.ts"
@@ -57674,20 +57621,6 @@
     ]
    },
    {
-    "kind": "status",
-    "msg": "valor `expanded` para `state` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:src/components/ui/sidebar.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `collapsed` para `state` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/ui/sidebar.tsx"
-    ]
-   },
-   {
     "kind": "coluna",
     "msg": "coluna `entry_type` usada no código não existe no schema de `time_entries`",
     "where": []
@@ -59444,10 +59377,6 @@
    "exports": [
     "class ErrorBoundary"
    ]
-  },
-  "src/components/NavLink.tsx": {
-   "path": "src/components/NavLink.tsx",
-   "lines": 29
   },
   "src/components/a11y/HighContrastFab.tsx": {
    "path": "src/components/a11y/HighContrastFab.tsx",
@@ -63453,10 +63382,6 @@
    "path": "src/components/trainings/index.ts",
    "lines": 8
   },
-  "src/components/ui/accordion.tsx": {
-   "path": "src/components/ui/accordion.tsx",
-   "lines": 53
-  },
   "src/components/ui/alert-dialog.tsx": {
    "path": "src/components/ui/alert-dialog.tsx",
    "lines": 105
@@ -63468,10 +63393,6 @@
     " className={cn(alertVariants({ variant }), className)} {...props} />\n));\nAlert.displayName = "
    ]
   },
-  "src/components/ui/aspect-ratio.tsx": {
-   "path": "src/components/ui/aspect-ratio.tsx",
-   "lines": 6
-  },
   "src/components/ui/avatar.tsx": {
    "path": "src/components/ui/avatar.tsx",
    "lines": 39
@@ -63482,10 +63403,6 @@
    "exports": [
     "interface BadgeProps"
    ]
-  },
-  "src/components/ui/breadcrumb.tsx": {
-   "path": "src/components/ui/breadcrumb.tsx",
-   "lines": 91
   },
   "src/components/ui/button.tsx": {
    "path": "src/components/ui/button.tsx",
@@ -63504,13 +63421,6 @@
   "src/components/ui/card.tsx": {
    "path": "src/components/ui/card.tsx",
    "lines": 44
-  },
-  "src/components/ui/carousel.tsx": {
-   "path": "src/components/ui/carousel.tsx",
-   "lines": 225,
-   "errors": [
-    "useCarousel must be used within a <Carousel />"
-   ]
   },
   "src/components/ui/chart.tsx": {
    "path": "src/components/ui/chart.tsx",
@@ -63534,10 +63444,6 @@
    "path": "src/components/ui/command.tsx",
    "lines": 133
   },
-  "src/components/ui/context-menu.tsx": {
-   "path": "src/components/ui/context-menu.tsx",
-   "lines": 179
-  },
   "src/components/ui/date-picker.tsx": {
    "path": "src/components/ui/date-picker.tsx",
    "lines": 74,
@@ -63549,10 +63455,6 @@
   "src/components/ui/dialog.tsx": {
    "path": "src/components/ui/dialog.tsx",
    "lines": 96
-  },
-  "src/components/ui/drawer.tsx": {
-   "path": "src/components/ui/drawer.tsx",
-   "lines": 88
   },
   "src/components/ui/dropdown-menu.tsx": {
    "path": "src/components/ui/dropdown-menu.tsx",
@@ -63572,14 +63474,6 @@
     "useFormField should be used within <FormField>"
    ]
   },
-  "src/components/ui/hover-card.tsx": {
-   "path": "src/components/ui/hover-card.tsx",
-   "lines": 28
-  },
-  "src/components/ui/input-otp.tsx": {
-   "path": "src/components/ui/input-otp.tsx",
-   "lines": 62
-  },
   "src/components/ui/input.tsx": {
    "path": "src/components/ui/input.tsx",
    "lines": 23
@@ -63587,20 +63481,6 @@
   "src/components/ui/label.tsx": {
    "path": "src/components/ui/label.tsx",
    "lines": 18
-  },
-  "src/components/ui/menubar.tsx": {
-   "path": "src/components/ui/menubar.tsx",
-   "lines": 208
-  },
-  "src/components/ui/motion-card.tsx": {
-   "path": "src/components/ui/motion-card.tsx",
-   "lines": 33,
-   "exports": [
-    "const MotionCard"
-   ],
-   "percents": [
-    "transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.32), ease: \"easeOut\" }}"
-   ]
   },
   "src/components/ui/native-select.tsx": {
    "path": "src/components/ui/native-select.tsx",
@@ -63610,10 +63490,6 @@
     "interface NativeSelectProps",
     "const NativeSelect"
    ]
-  },
-  "src/components/ui/navigation-menu.tsx": {
-   "path": "src/components/ui/navigation-menu.tsx",
-   "lines": 121
   },
   "src/components/ui/pagination.tsx": {
    "path": "src/components/ui/pagination.tsx",
@@ -63631,10 +63507,6 @@
    "path": "src/components/ui/radio-group.tsx",
    "lines": 37
   },
-  "src/components/ui/resizable.tsx": {
-   "path": "src/components/ui/resizable.tsx",
-   "lines": 38
-  },
   "src/components/ui/scroll-area.tsx": {
    "path": "src/components/ui/scroll-area.tsx",
    "lines": 39
@@ -63646,44 +63518,6 @@
   "src/components/ui/sheet.tsx": {
    "path": "src/components/ui/sheet.tsx",
    "lines": 108
-  },
-  "src/components/ui/sidebar.tsx": {
-   "path": "src/components/ui/sidebar.tsx",
-   "lines": 638,
-   "errors": [
-    "useSidebar must be used within a SidebarProvider."
-   ],
-   "params": [
-    {
-     "name": "SIDEBAR_COOKIE_MAX_AGE",
-     "value": "60"
-    },
-    {
-     "name": "SIDEBAR_WIDTH",
-     "value": "\"16rem\""
-    },
-    {
-     "name": "SIDEBAR_WIDTH_MOBILE",
-     "value": "\"18rem\""
-    }
-   ],
-   "status_values": [
-    {
-     "field": "state",
-     "value": "expanded",
-     "kind": "escreve"
-    },
-    {
-     "field": "state",
-     "value": "collapsed",
-     "kind": "compara"
-    },
-    {
-     "field": "state",
-     "value": "collapsed",
-     "kind": "compara"
-    }
-   ]
   },
   "src/components/ui/skeleton.tsx": {
    "path": "src/components/ui/skeleton.tsx",
@@ -75442,10 +75276,32 @@
   }
  },
  "git": {
-  "sha": "df2665d8f8d3eace994234f9eda68f5fce7a7fe3",
+  "sha": "d9a1d00526a537ca5773e8bae757c33396d7482a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "d9a1d00",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(ui): remove 14 componentes sem nenhum consumidor (#84)",
+    "files": [
+     "src/components/NavLink.tsx",
+     "src/components/ui/accordion.tsx",
+     "src/components/ui/aspect-ratio.tsx",
+     "src/components/ui/breadcrumb.tsx",
+     "src/components/ui/carousel.tsx",
+     "src/components/ui/context-menu.tsx",
+     "src/components/ui/drawer.tsx",
+     "src/components/ui/hover-card.tsx",
+     "src/components/ui/input-otp.tsx",
+     "src/components/ui/menubar.tsx",
+     "src/components/ui/motion-card.tsx",
+     "src/components/ui/navigation-menu.tsx",
+     "src/components/ui/resizable.tsx",
+     "src/components/ui/sidebar.tsx"
+    ]
+   },
    {
     "sha": "df2665d",
     "date": "2026-12-30",
@@ -75887,36 +75743,20 @@
      "scripts/stderr-warnings-report.mjs",
      "src/test/regressions/dates-timezone-shift.test.ts"
     ]
-   },
-   {
-    "sha": "eca09e9",
-    "date": "2026-12-30",
-    "author": "Copilot",
-    "subject": "feat(clima): aba do canal de opiniões com envio anônimo e conversão em plano",
-    "files": [
-     "src/components/clima/OpinionChannelTab.tsx",
-     "src/components/clima/OpinionComposeForm.tsx",
-     "src/components/clima/OpinionMessageCard.tsx",
-     "src/components/clima/index.ts",
-     "src/hooks/__tests__/useOpinionChannel.test.ts",
-     "src/hooks/useOpinionChannel.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/Clima.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    8
+    7
    ],
    [
     "src/pages/Clima.tsx",
-    6
+    5
    ],
    [
     "src/components/clima/index.ts",
-    5
+    4
    ],
    [
     ".github/workflows/contexto.yml",

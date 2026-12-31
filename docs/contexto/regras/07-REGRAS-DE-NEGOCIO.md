@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `df2665d8f8` · branch `main` · 2026-12-31 02:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d9a1d00526` · branch `main` · 2026-12-31 02:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -979,8 +979,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `role` | `system` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/engagement-insights/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
 | `role` | `textbox` | compara | `src/hooks/useHighContrastShortcut.ts` |
 | `role` | `user` | escreve | `supabase/functions/analyze-sentiment/index.ts`<br>`supabase/functions/engagement-insights/index.ts`<br>`supabase/functions/ponto-insights/index.ts` |
-| `state` | `collapsed` | compara | `src/components/ui/sidebar.tsx` |
-| `state` | `expanded` | escreve | `src/components/ui/sidebar.tsx` |
 | `opinion_message_status` | `new` | escreve | `src/integrations/supabase/types.ts` |
 | `action_plan_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
 | `cycle_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
@@ -1483,7 +1481,6 @@ _nenhum item encontrado_
 | `transition={{ delay: Math.min(idx * 0.05, 0.3) }}` | `src/components/clima/PillarsTab.tsx` |
 | `transition={{ delay: idx * 0.05 }}` | `src/components/dashboard/ActivityList.tsx` |
 | `transition={{ delay: idx * 0.05 }}` | `src/components/dashboard/FeatureCard.tsx` |
-| `transition={{ duration: 0.25, delay: Math.min(index * 0.04, 0.32), ease: "easeOut" }}` | `src/components/ui/motion-card.tsx` |
 | `/** Score de liderança por gestor (50% clima, 30% 1:1, 20% feedbacks). */` | `src/hooks/useEngagementInsights.ts` |
 | `const jitterFactor = 0.8 + Math.random() * 0.4; // ±20%` | `src/lib/realtime.ts` |
 | `* fica encapsulado em um único ponto, mantendo a assinatura pública 100% tipada.` | `src/lib/typedRpc.ts` |
@@ -1516,9 +1513,6 @@ _nenhum item encontrado_
 | `DAILY_TARGET_MIN` | `480` | `src/components/ponto/HoursBankCard.tsx` |
 | `DEFAULT_DAILY_TARGET_MIN` | `480` | `src/components/ponto/TeamAttendanceHeatmap.tsx` |
 | `MAX_MESSAGE` | `2000` | `src/components/recognition/RecognitionForm.tsx` |
-| `SIDEBAR_COOKIE_MAX_AGE` | `60` | `src/components/ui/sidebar.tsx` |
-| `SIDEBAR_WIDTH` | `"16rem"` | `src/components/ui/sidebar.tsx` |
-| `SIDEBAR_WIDTH_MOBILE` | `"18rem"` | `src/components/ui/sidebar.tsx` |
 | `MOBILE_BREAKPOINT` | `768` | `src/hooks/use-mobile.tsx` |
 | `TOAST_LIMIT` | `1` | `src/hooks/use-toast.ts` |
 | `TOAST_REMOVE_DELAY` | `1000000` | `src/hooks/use-toast.ts` |
@@ -1755,10 +1749,8 @@ _nenhum item encontrado_
 | Erro ao salvar | `src/components/ponto/ShiftConfigCard.tsx` |
 | Falha ao gerar espelho | `src/components/ponto/SignedMirrorCard.tsx` |
 |  className={cn(alertVariants({ variant }), className)} {...props} /> )); Alert.displayName =  | `src/components/ui/alert.tsx` |
-| useCarousel must be used within a <Carousel /> | `src/components/ui/carousel.tsx` |
 | useChart must be used within a <ChartContainer /> | `src/components/ui/chart.tsx` |
 | useFormField should be used within <FormField> | `src/components/ui/form.tsx` |
-| useSidebar must be used within a SidebarProvider. | `src/components/ui/sidebar.tsx` |
 | Informe o título da tarefa | `src/hooks/useActionPlans.ts` |
 | Informe o título do plano | `src/hooks/useActionPlans.ts` |
 | Não autenticado | `src/hooks/useActionPlans.ts` |

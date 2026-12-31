@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (688)",
+   "TypeScript (674)",
    "SQL (174)",
    "Markdown (45)",
    "JavaScript (23)",
@@ -511,7 +511,7 @@
    },
    {
     "papel": "group",
-    "ocorrencias": 10
+    "ocorrencias": 9
    },
    {
     "papel": "img",
@@ -528,10 +528,6 @@
    {
     "papel": "user",
     "ocorrencias": 4
-   },
-   {
-    "papel": "region",
-    "ocorrencias": 3
    },
    {
     "papel": "system",
@@ -566,6 +562,10 @@
     "ocorrencias": 2
    },
    {
+    "papel": "region",
+    "ocorrencias": 2
+   },
+   {
     "papel": "row",
     "ocorrencias": 2
    },
@@ -586,19 +586,11 @@
     "ocorrencias": 1
    },
    {
-    "papel": "link",
-    "ocorrencias": 1
-   },
-   {
     "papel": "main",
     "ocorrencias": 1
    },
    {
     "papel": "menuitemradio",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "presentation",
     "ocorrencias": 1
    },
    {
@@ -619,10 +611,6 @@
    },
    {
     "papel": "searchbox",
-    "ocorrencias": 1
-   },
-   {
-    "papel": "separator",
     "ocorrencias": 1
    },
    {
