@@ -47,7 +47,6 @@ Deno.serve(async (req) => {
 
   const cronSecret = Deno.env.get("CRON_SECRET");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const headerSecret = req.headers.get("x-cron-secret");
   const authHeader = req.headers.get("Authorization") ?? "";
@@ -57,12 +56,12 @@ Deno.serve(async (req) => {
   // Somente a service_role (chave exata) ou o segredo de cron autorizam a execucao.
   // Probes REST nao servem de prova: qualquer JWT valido (inclusive anon) le o que a RLS permite.
   const okByService = !!(bearer && bearer === serviceRoleKey);
-  void anonKey;
 
   if (!okBySecret && !okByService) {
     return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
+  try {
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
@@ -133,4 +132,8 @@ Deno.serve(async (req) => {
     window_minutes: settings.window_minutes,
     cooldown_minutes: settings.cooldown_minutes,
   });
+  } catch (err) {
+    console.error("notify-sensitive-action-bursts error", err);
+    return jsonResponse({ error: err instanceof Error ? err.message : String(err) }, 500);
+  }
 });

@@ -49,6 +49,26 @@ describe("hardening lote 3", () => {
     expect(src).toMatch(/bearer === serviceRoleKey/);
   });
 
+  it("notify-* devolvem JSON de erro (500) em falha inesperada, nunca corpo vazio", () => {
+    const functions = [
+      "notify-cron-failures",
+      "notify-one-on-one-reminders",
+      "notify-sensitive-action-bursts",
+      "notify-training-deadlines",
+    ];
+    for (const fn of functions) {
+      const src = read(`supabase/functions/${fn}/index.ts`);
+      expect(src, fn).toMatch(/\} catch \(err\) \{/);
+      expect(src, fn).toContain(`console.error("${fn} error", err);`);
+      expect(src, fn).toMatch(/return jsonResponse\(\{ error: [^}]+\}, 500\);/);
+    }
+  });
+
+  it("notify-sensitive-action-bursts nao le SUPABASE_ANON_KEY", () => {
+    const src = read("supabase/functions/notify-sensitive-action-bursts/index.ts");
+    expect(src).not.toMatch(/SUPABASE_ANON_KEY/);
+  });
+
   it("AdminIntegracoes nao depende de disabled em <a> para bloquear relatorio inativo", () => {
     const src = read("src/pages/AdminIntegracoes.tsx");
     expect(src).not.toMatch(/asChild\s+disabled=\{!r\.is_active\}/);
