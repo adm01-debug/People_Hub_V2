@@ -1,6 +1,17 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export function VisaoGeralHeader({
   isAdmin,
@@ -26,16 +37,32 @@ export function VisaoGeralHeader({
         </p>
       </div>
       {isAdmin && (
-        <Button
-          variant="outline"
-          onClick={onFire}
-          disabled={firing}
-          aria-busy={firing}
-          title="Reprocessa todos os marcadores (D-7, D-3, D-1, D+0, D+7) — útil para testes"
-        >
-          <Bell className="mr-2 h-4 w-4" />
-          {firing ? "Reprocessando..." : "Reprocessar notificações de prazo"}
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="outline"
+              disabled={firing}
+              aria-busy={firing}
+              title="Reprocessa todos os marcadores de prazo (D-7, D-3, D-1, D+0, D+7)"
+            >
+              <Bell className="mr-2 h-4 w-4" />
+              {firing ? "Reprocessando..." : "Reprocessar notificações de prazo"}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Reprocessar as notificações de prazo?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Todos os alertas de prazo de treinamento serão reprocessados. Isso pode gerar
+                novos avisos aos colaboradores, mesmo para prazos já avisados antes.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={onFire}>Reprocessar</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       )}
     </div>
   );
