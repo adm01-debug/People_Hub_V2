@@ -372,7 +372,9 @@ jobs:
           done
           # O guard do job `banco` roda so sobre supabase/ e antes do upload: aqui e o ultimo ponto
           # em que as tres fontes existem juntas antes de virarem commit publico.
-          if grep -rIEl 'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}(\.[A-Za-z0-9_-]{5,})?|sb_secret_|service_role|postgres(ql)?://[^ ]*:[^ @]+@' "$PUB/$CONTEXTO_DIR"; then
+          # `service_role` fica FORA do padrao: e o nome do papel do Postgres e aparece no texto das
+          # policies, das RLS e do corpo das funcoes (regras/, codigo/). Segredo e a chave, nao o papel.
+          if grep -rIEl 'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|sb_secret_|sb_publishable_|postgres(ql)?://[^ ]*:[^ @]+@' "$PUB/$CONTEXTO_DIR"; then
             echo "::error::Possível segredo em docs/contexto/ — publicação abortada"; exit 1
           fi
           # manual/ é texto humano e vive em main: a cópia na branch segue a main
