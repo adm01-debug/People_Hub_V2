@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 15,
+ "total": 14,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
@@ -102,15 +102,6 @@
    "workflows": [
     "regressions.yml"
    ],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/qa-clima-end-date.sh",
-   "descricao": "QA helper: confirma que a pesquisa de Clima criada via UI gravou `end_date = current_date + 1` (sem shift de fuso UTC-3).",
-   "linhas": 66,
-   "env": [],
-   "npm_scripts": [],
-   "workflows": [],
    "orfao": false
   },
   {

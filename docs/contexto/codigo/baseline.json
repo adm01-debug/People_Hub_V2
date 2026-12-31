@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b90a84ed08c3ddf652cc6f5bbd4ac37866884ce1",
+  "commit": "2ee17f8d47383b65bd0a4bc8b69ed2d2cd528626",
   "branch": "main",
-  "data_commit": "2026-12-31T16:58:46-03:00",
+  "data_commit": "2026-12-31T17:54:09-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "2ee17f8",
+    "data": "2026-12-31",
+    "assunto": "fix(a11y): cancelar timer do anuncio de sucesso ao desmontar o LiveAnnouncer (#147)"
+   },
+   {
+    "sha": "ed6fca7",
+    "data": "2026-12-31",
+    "assunto": "chore(scripts): remover roteiro de QA manual sem chamadores (E102) (#146)"
+   },
+   {
+    "sha": "18e96ea",
+    "data": "2026-12-31",
+    "assunto": "docs(plano): registrar conclusão das etapas E070–E099 no CSV e na matriz (#145)"
+   },
    {
     "sha": "b90a84e",
     "data": "2026-12-31",
@@ -116,24 +131,9 @@
     "sha": "94bea64",
     "data": "2026-12-31",
     "assunto": "feat(auditoria): permite escolher a janela das execuções de jobs (#124)"
-   },
-   {
-    "sha": "b5ea1c2",
-    "data": "2026-12-31",
-    "assunto": "chore(plano): marcar E049, E050, E060, E061, E062 e E063 como concluidas (#123)"
-   },
-   {
-    "sha": "4733e97",
-    "data": "2026-12-31",
-    "assunto": "feat(treinamentos): confirmar antes de reprocessar notificacoes de prazo (E063) (#122)"
-   },
-   {
-    "sha": "8d3f164",
-    "data": "2026-12-31",
-    "assunto": "fix(audit): textos fixos de agendamento e limite de notificacao (E050) (#120)"
    }
   ],
-  "arquivos_mudados_7d": 410,
+  "arquivos_mudados_7d": 413,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -168,12 +168,12 @@
     "mudancas": 16
    },
    {
-    "pasta": "src/hooks/ponto",
+    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 10
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 9
+    "pasta": "src/hooks/ponto",
+    "mudancas": 10
    },
    {
     "pasta": "src/components/configuracoes",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -278,6 +278,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    "mudancas": 3
+   },
+   {
     "arquivo": "scripts/ci/types-drift.unit.mjs",
     "mudancas": 3
    },
@@ -292,16 +296,12 @@
    {
     "arquivo": "src/components/clima/PillarsTab.tsx",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/components/configuracoes/ProfileTab.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 97
+    "commits": 100
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1041,
+  "arquivos_total": 1040,
   "arquivos_codigo": 735,
-  "linhas_codigo": 107325,
+  "linhas_codigo": 107358,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -330,7 +330,7 @@
   "cron_jobs": 10,
   "testes": 183,
   "workflows": 6,
-  "scripts": 15,
+  "scripts": 14,
   "docs_md": 82
  },
  "por_pasta": {
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 287,
-   "linhas": 35261
+   "linhas": 35269
   },
   "src/hooks": {
    "arquivos": 109,
@@ -400,7 +400,7 @@
   },
   "src/test": {
    "arquivos": 115,
-   "linhas": 13433
+   "linhas": 13458
   },
   "supabase/functions": {
    "arquivos": 18,

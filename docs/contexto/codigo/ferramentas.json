@@ -10,7 +10,7 @@
    "JSON (17)",
    "YAML (8)",
    "Python (5)",
-   "Shell (4)"
+   "Shell (3)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -504,7 +504,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 32
+    "ocorrencias": 33
    },
    {
     "papel": "status",

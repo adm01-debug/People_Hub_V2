@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b90a84ed08c3ddf652cc6f5bbd4ac37866884ce1",
+  "sha": "2ee17f8d47383b65bd0a4bc8b69ed2d2cd528626",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 20:32 UTC",
-  "files_total": 1060,
+  "generated_at": "2026-12-31 21:00 UTC",
+  "files_total": 1059,
   "code_files": 917,
-  "code_lines": 120527
+  "code_lines": 120560
  },
  "version": "1.3.2",
- "facts_hash": "415da7f588b226d3",
+ "facts_hash": "12be448906df5c56",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25950,7 +25950,7 @@
   {
    "module": "src/components",
    "files": 287,
-   "lines": 35261,
+   "lines": 35269,
    "tables": [
     "absences",
     "avatars",
@@ -26652,7 +26652,7 @@
   {
    "module": "src/test",
    "files": 115,
-   "lines": 13433,
+   "lines": 13458,
    "tables": [
     "feature_flags",
     "notifications",
@@ -42485,6 +42485,10 @@
    {
     "file": "src/test/a11y/live-announcer.test.tsx",
     "name": "useAnnounceSuccess is a no-op outside of provider (no throw)"
+   },
+   {
+    "file": "src/test/a11y/live-announcer.test.tsx",
+    "name": "cancels pending success announcements when unmounted before the delay"
    },
    {
     "file": "src/test/a11y/pages.test.tsx",
@@ -60851,7 +60855,7 @@
   },
   "src/components/a11y/LiveAnnouncer.tsx": {
    "path": "src/components/a11y/LiveAnnouncer.tsx",
-   "lines": 126,
+   "lines": 134,
    "exports": [
     "function LiveAnnouncer"
    ],
@@ -73418,7 +73422,7 @@
   },
   "src/test/a11y/live-announcer.test.tsx": {
    "path": "src/test/a11y/live-announcer.test.tsx",
-   "lines": 77,
+   "lines": 102,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent(",
@@ -73430,7 +73434,8 @@
     "announces assertive messages into role=alert",
     "useAnnounce is a no-op outside of provider (no throw)",
     "useAnnounceSuccess emits assertive after ~120ms delay",
-    "useAnnounceSuccess is a no-op outside of provider (no throw)"
+    "useAnnounceSuccess is a no-op outside of provider (no throw)",
+    "cancels pending success announcements when unmounted before the delay"
    ]
   },
   "src/test/a11y/pages.test.tsx": {
@@ -77407,10 +77412,39 @@
   }
  },
  "git": {
-  "sha": "b90a84ed08c3ddf652cc6f5bbd4ac37866884ce1",
+  "sha": "2ee17f8d47383b65bd0a4bc8b69ed2d2cd528626",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "2ee17f8",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): cancelar timer do anuncio de sucesso ao desmontar o LiveAnnouncer (#147)",
+    "files": [
+     "src/components/a11y/LiveAnnouncer.tsx",
+     "src/test/a11y/live-announcer.test.tsx"
+    ]
+   },
+   {
+    "sha": "ed6fca7",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(scripts): remover roteiro de QA manual sem chamadores (E102) (#146)",
+    "files": [
+     "scripts/qa-clima-end-date.sh"
+    ]
+   },
+   {
+    "sha": "18e96ea",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): registrar conclusão das etapas E070–E099 no CSV e na matriz (#145)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
    {
     "sha": "b90a84e",
     "date": "2026-12-31",
@@ -77698,48 +77732,20 @@
      "scripts/ci/eslint-baseline.json",
      "supabase/functions/engagement-insights/index.ts"
     ]
-   },
-   {
-    "sha": "327ba6c",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(auditoria): remove simulação de perfil inexistente e ativa botão Ver no histórico de EXPLAIN (#118)",
-    "files": [
-     "src/components/audit/RateLimitHitsSummaryCard.tsx",
-     "src/components/audit/cleanup-diagnostics/ExplainHistoryCard.tsx",
-     "src/test/regressions/audit-diagnostics-buttons.test.tsx"
-    ]
-   },
-   {
-    "sha": "929b1af",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(plano): marcar etapas E044-E048, E058 e E059 como concluidas (#117)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
-    ]
-   },
-   {
-    "sha": "0cc8a3b",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(oneonone): listar reunioes 1:1 fora do horario da grade (E048) (#114)",
-    "files": [
-     "src/components/oneonone/AgendaOutsideGridList.tsx",
-     "src/components/oneonone/AgendaView.tsx",
-     "src/components/oneonone/AgendaWeekGrid.tsx",
-     "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    3
+   ],
    [
     "src/test/regressions/hardening-lote3-contracts.test.ts",
     3
    ],
    [
-    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    3
+    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    2
    ],
    [
     "package-lock.json",
@@ -77760,6 +77766,18 @@
    [
     "src/lib/ponto/hoursBank.ts",
     2
+   ],
+   [
+    "src/components/a11y/LiveAnnouncer.tsx",
+    1
+   ],
+   [
+    "src/test/a11y/live-announcer.test.tsx",
+    1
+   ],
+   [
+    "scripts/qa-clima-end-date.sh",
+    1
    ],
    [
     "supabase/functions/notify-cron-failures/index.ts",
@@ -77795,22 +77813,6 @@
    ],
    [
     "src/hooks/useCleanupDiagnostics.ts",
-    1
-   ],
-   [
-    "src/pages/notificacoes-historico/helpers.ts",
-    1
-   ],
-   [
-    "src/hooks/use-toast.ts",
-    1
-   ],
-   [
-    "src/hooks/useAnnounce.ts",
-    1
-   ],
-   [
-    "src/pages/avaliacao/useAvaliacaoData.ts",
     1
    ]
   ]

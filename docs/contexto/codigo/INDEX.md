@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b90a84ed08c3ddf652cc6f5bbd4ac37866884ce1` (2026-12-31T16:58:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2ee17f8d47383b65bd0a4bc8b69ed2d2cd528626` (2026-12-31T17:54:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (708), SQL (181), Markdown (82), JavaScript (23), JSON (17), YAML (8), Python (5), Shell (4)
+- linguagens: TypeScript (708), SQL (181), Markdown (82), JavaScript (23), JSON (17), YAML (8), Python (5), Shell (3)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1041 |
+| arquivos_total | 1040 |
 | arquivos_codigo | 735 |
-| linhas_codigo | 107325 |
+| linhas_codigo | 107358 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -50,7 +50,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | cron_jobs | 10 |
 | testes | 183 |
 | workflows | 6 |
-| scripts | 15 |
+| scripts | 14 |
 | docs_md | 82 |
 
 ## Onde ficam as coisas
@@ -180,7 +180,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY
 
 ## Permissões / papéis
-- papéis no código: admin (58), alert (32), status (20), gestor (11), group (9), img (6), article (4), button (4), user (4), colaborador (3), system (3), columnheader (2), combobox (2), dialog (2), gridcell (2), list (2), navigation (2), region (2), row (2), rowheader (2), textbox (2), Papel (1), grid (1), main (1), menuitemradio (1), progressbar (1), radio (1), radiogroup (1), search (1), searchbox (1), toolbar (1)
+- papéis no código: admin (58), alert (33), status (20), gestor (11), group (9), img (6), article (4), button (4), user (4), colaborador (3), system (3), columnheader (2), combobox (2), dialog (2), gridcell (2), list (2), navigation (2), region (2), row (2), rowheader (2), textbox (2), Papel (1), grid (1), main (1), menuitemradio (1), progressbar (1), radio (1), radiogroup (1), search (1), searchbox (1), toolbar (1)
 - enums de papel: app_role: admin|gestor|colaborador
 - guards: src/components/auth/ProtectedRoute.tsx · rotas protegidas: 33 · públicas: /*, /reset-password
 - feature flags: new-dashboard-v2, novo-inbox
@@ -203,13 +203,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6635 nós · 16971 arestas · 498 comunidades · grafo do commit `b90a84ed`
-- comunidades maiores: Communities (489 total, 159 thin omitted) (331), react (182), lucide-react (178), App.tsx (141), snapshot.py (108), vitest (103), gerar.mjs (81), usePinnedSearches.ts (77), cn (76), react-router-dom (74), AiInsightsCard.tsx (73), realtime.ts (59)
+- 6633 nós · 16970 arestas · 474 comunidades · grafo do commit `2ee17f8d`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), cn (129), react (124), lucide-react (116), vitest (116), snapshot.py (108), utils.ts (105), ponto/PontoHistoryTable.tsx (97), input.tsx (96), @tanstack/react-query (81), gerar.mjs (81), rate-limit-hits/constants.ts (76)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/plano-execucao-2026-12-25/plano_200_etapas.csv (9)
+- docs/plano-execucao-2026-12-25/plano_200_etapas.csv (10)
 - src/integrations/supabase/types.ts (9)
 - src/pages/Clima.tsx (7)
 - AGENTS.md (5)
@@ -263,6 +263,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `2ee17f8` fix(a11y): cancelar timer do anuncio de sucesso ao desmontar o LiveAnnouncer (#147)
+- 2026-12-31 `ed6fca7` chore(scripts): remover roteiro de QA manual sem chamadores (E102) (#146)
+- 2026-12-31 `18e96ea` docs(plano): registrar conclusão das etapas E070–E099 no CSV e na matriz (#145)
 - 2026-12-31 `b90a84e` chore(deps): remover dependências sem uso (E095) (#143)
 - 2026-12-31 `802dd38` fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)
 - 2026-12-31 `8b6b74b` chore: remove state machine de avaliacao sem uso (E098) (#141)
@@ -275,9 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `0f0a256` feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)
 - 2026-12-31 `28cc464` fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)
 - 2026-12-31 `b2e5bd3` fix(favoritos): flush no pagehide com o token da sessão (#133)
-- 2026-12-31 `b2b3cd6` fix(perfil): remover foto anterior do avatar ao trocar (#132)
-- 2026-12-31 `05c17c5` chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)
-- 2026-12-31 `2886062` fix(public-api): retorna 500 generico quando a consulta falha (#130)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -617,12 +617,12 @@
   {
    "arquivo": "src/test/a11y/live-announcer.test.tsx",
    "tipo": "unit",
-   "linhas": 77,
+   "linhas": 102,
    "testa": [
     "src/components/a11y/LiveAnnouncer.tsx",
     "src/hooks/useAnnounce.ts"
    ],
-   "casos": 5
+   "casos": 6
   },
   {
    "arquivo": "src/test/a11y/pages.test.tsx",

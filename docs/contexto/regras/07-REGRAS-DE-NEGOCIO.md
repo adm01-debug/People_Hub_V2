@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b90a84ed08` · branch `main` · 2026-12-31 20:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ee17f8d47` · branch `main` · 2026-12-31 21:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1947,7 +1947,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (992 testes em 162 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (993 testes em 162 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1996,6 +1996,7 @@ _nenhum item encontrado_
 | `src/components/pinned/__tests__/PinEmployeeButton.test.tsx` | 7 | PinEmployeeButton · renders with aria-label including employee name · does not render when employeeName is empty · does not render when employeeName is null … |
 | `src/hooks/__tests__/useNotifications.cooldown.test.ts` | 7 | createNotification cooldown · 1ª chamada dispara RPC · 2ª chamada idêntica dentro de 5s é bloqueada · 3ª chamada após 5s passa novamente … |
 | `src/lib/ponto/__tests__/hoursBank.test.ts` | 7 | computeHoursBank · sem marcações, saldo é integralmente negativo pelos dias úteis · meta cumprida exatamente em todos os dias úteis zera saldo · horas extras em fim de semana contam como positivas … |
+| `src/test/a11y/live-announcer.test.tsx` | 7 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
 | `src/test/regressions/architecture-guards.test.ts` | 7 | E029 — rota /demo/feedback-announce só em DEV · registra a rota sob um guard de import.meta.env.DEV · Guardas de arquitetura · não usa utilitários de cor hard-coded fora dos primitivos shadcn … |
 | `src/test/regressions/clima-comments-no-pii.test.tsx` | 7 | E2E: CommentsTab (admin) não exibe PII do respondente · renderiza apenas texto livre — sem user_id, email ou nome em nenhum card · sanity-check: o detector de PII reconhece os padrões testados · contato foo@bar.com aqui … |
 | `src/test/regressions/dates-timezone-shift.test.ts` | 7 | com TZ=${tz} · parseLocalDate( · toLocalDateString preserva o dia ao serializar de volta · round-trip start_date → Date → string mantém  … |
@@ -2006,7 +2007,6 @@ _nenhum item encontrado_
 | `src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts` | 6 | pinnedReorderAnnounce · announceReorderResult sem oldIndex anuncia apenas posição final · announceReorderResult com oldIndex inclui origem · announceReorderResult ignora oldIndex igual ao newIndex … |
 | `src/hooks/__tests__/useAuth.test.tsx` | 6 | useAuth · should initialize with loading state · carrega papeis e perfil com sucesso · erro ao ler papeis marca loadError e nao grava papeis vazios … |
 | `src/hooks/ponto/__tests__/usePonto.test.ts` | 6 | usePonto — erro ao registrar batida (HK-023) · emite aviso destrutivo e devolve falha quando o insert erra · devolve sucesso e atualiza a última batida quando o insert funciona · usePonto — erro ao carregar o histórico … |
-| `src/test/a11y/live-announcer.test.tsx` | 6 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
 | `src/test/regressions/analyze-hot-tables-card.test.tsx` | 6 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · falls back to the cron schedule expression when there is no previous run · shows stale warning when last run is older than 8 days … |
 | `src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx` | 6 | Dashboard PinnedShortcuts — fallback de DnD · ativar fallback manual exibe banner no Dashboard · 3 falhas consecutivas de drag ativam fallback automaticamente · menu MoreVertical é renderizado em cada card e abre opções de reordenação … |
 | `src/test/regressions/high-contrast-bootstrap.test.tsx` | 6 | Bootstrap de alto contraste em entrada direta de rota · aplica .hc em <html> ao entrar diretamente em %s quando localStorage= · NÃO aplica .hc quando localStorage= · NÃO aplica .hc quando não há valor salvo e prefers-contrast é normal … |
