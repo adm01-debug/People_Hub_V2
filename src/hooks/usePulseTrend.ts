@@ -27,8 +27,11 @@ interface TrendRow {
   suppressed: boolean;
 }
 
-/** Média geral (sem fator) das ocorrências de pulso, do mais antigo ao mais novo. */
-export function usePulseTrend(months = 12) {
+/**
+ * Ocorrências de pulso do mais antigo ao mais novo.
+ * Sem `factorId`, devolve a média geral; com `factorId`, apenas aquele fator.
+ */
+export function usePulseTrend(months = 12, factorId: string | null = null) {
   const [points, setPoints] = useState<PulseTrendPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +41,7 @@ export function usePulseTrend(months = 12) {
     setLoading(true);
     (async () => {
       const { data, error: rpcError } = await supabase.rpc("get_pulse_trend", {
-        _factor_id: null,
+        _factor_id: factorId,
         _months: months,
       });
       if (cancelled) return;
@@ -66,7 +69,7 @@ export function usePulseTrend(months = 12) {
     return () => {
       cancelled = true;
     };
-  }, [months]);
+  }, [months, factorId]);
 
   const hasData = useMemo(() => points.some((p) => p.score !== null), [points]);
 

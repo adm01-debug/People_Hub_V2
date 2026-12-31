@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PulseTrendChart } from "@/components/charts/PulseTrendChart";
 import { usePulseTrend } from "@/hooks/usePulseTrend";
+import { useEngagementTaxonomy } from "@/hooks/useEngagement";
 import type { Survey } from "@/hooks/useClimate";
 
 interface Props {
@@ -49,8 +50,13 @@ export function PulseSurveysTab({ surveys, loading = false, onGenerateNext }: Pr
   );
   const series = useMemo(() => buildSeries(pulses), [pulses]);
   const [selectedRoot, setSelectedRoot] = useState<string>("");
+  const [selectedFactor, setSelectedFactor] = useState<string>("");
   const [generating, setGenerating] = useState(false);
-  const { points, hasData, loading: trendLoading, error } = usePulseTrend();
+  const { factors } = useEngagementTaxonomy();
+  const { points, hasData, loading: trendLoading, error } = usePulseTrend(
+    12,
+    selectedFactor || null,
+  );
 
   const activeRoot = selectedRoot || series[0]?.root || "";
   const active = series.find((s) => s.root === activeRoot);
@@ -112,7 +118,7 @@ export function PulseSurveysTab({ surveys, loading = false, onGenerateNext }: Pr
               respostas (k-anonimato).
             </CardDescription>
           </div>
-          <div className="w-full sm:w-64">
+          <div className="flex w-full flex-col gap-2 sm:w-64">
             <NativeSelect
               aria-label="Selecionar série de pulso"
               value={activeRoot}
@@ -122,6 +128,17 @@ export function PulseSurveysTab({ surveys, loading = false, onGenerateNext }: Pr
                 label: `${s.name} (${s.occurrences.length} rodada${s.occurrences.length > 1 ? "s" : ""})`,
               }))}
             />
+            {factors.length > 0 && (
+              <NativeSelect
+                aria-label="Selecionar fator"
+                value={selectedFactor}
+                onValueChange={setSelectedFactor}
+                options={[
+                  { value: "", label: "Média geral" },
+                  ...factors.map((f) => ({ value: f.id, label: f.name })),
+                ]}
+              />
+            )}
           </div>
         </CardHeader>
         <CardContent>
