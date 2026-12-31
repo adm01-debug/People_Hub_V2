@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f70be37eb7` · branch `main` · 2026-12-31 18:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fdb50290f1` · branch `main` · 2026-12-31 19:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1749,7 +1749,6 @@ _nenhum item encontrado_
 | Informe o título do plano | `src/hooks/useActionPlans.ts` |
 | Não autenticado | `src/hooks/useActionPlans.ts` |
 |    aria-live= | `src/hooks/useAnnounce.ts` |
-| useLiveAnnouncer must be used within LiveAnnouncer | `src/hooks/useAnnounce.ts` |
 | useAuth must be used within AuthProvider | `src/hooks/useAuth.tsx` |
 | Erro ao atualizar situação:  | `src/hooks/useCalibration.ts` |
 | Erro ao excluir sessão:  | `src/hooks/useCalibration.ts` |

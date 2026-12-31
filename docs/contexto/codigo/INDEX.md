@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f70be37eb7bee3b3db67fd19db53a3608c7ccf48` (2026-12-31T15:45:43-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fdb50290f130e7eda1717768c6cceaf283df5051` (2026-12-31T16:01:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1043 |
 | arquivos_codigo | 737 |
-| linhas_codigo | 107428 |
+| linhas_codigo | 107417 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -69,37 +69,37 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
-| components/audit | 0 | 0 | 39 | 26 | 0 | 5 |
-| components/charts | 0 | 0 | 12 | 10 | 0 | 5 |
-| components/clima | 0 | 0 | 26 | 36 | 2 | 18 |
-| components/configuracoes | 0 | 0 | 7 | 32 | 2 | 11 |
-| components/dashboard | 0 | 0 | 6 | 13 | 0 | 15 |
-| components/evaluation | 0 | 0 | 6 | 11 | 0 | 7 |
-| components/layout | 0 | 0 | 32 | 28 | 0 | 10 |
-| components/objectives | 0 | 0 | 5 | 7 | 0 | 5 |
-| components/oneonone | 0 | 0 | 12 | 6 | 0 | 3 |
-| components/pdi | 0 | 0 | 7 | 9 | 0 | 4 |
-| components/pinned | 0 | 0 | 14 | 13 | 0 | 7 |
-| components/ponto | 0 | 0 | 27 | 19 | 1 | 10 |
-| components/reports | 0 | 0 | 7 | 6 | 0 | 5 |
+| components/audit | 0 | 0 | 39 | 25 | 0 | 5 |
+| components/charts | 0 | 0 | 12 | 9 | 0 | 5 |
+| components/clima | 0 | 0 | 26 | 35 | 2 | 18 |
+| components/configuracoes | 0 | 0 | 7 | 31 | 2 | 11 |
+| components/dashboard | 0 | 0 | 6 | 12 | 0 | 15 |
+| components/evaluation | 0 | 0 | 6 | 10 | 0 | 7 |
+| components/layout | 0 | 0 | 32 | 27 | 0 | 10 |
+| components/objectives | 0 | 0 | 5 | 6 | 0 | 5 |
+| components/oneonone | 0 | 0 | 12 | 5 | 0 | 3 |
+| components/pdi | 0 | 0 | 7 | 8 | 0 | 4 |
+| components/pinned | 0 | 0 | 14 | 12 | 0 | 7 |
+| components/ponto | 0 | 0 | 27 | 18 | 1 | 10 |
+| components/reports | 0 | 0 | 7 | 5 | 0 | 5 |
 | components/succession | 0 | 0 | 5 | 2 | 0 | 6 |
-| components/trainings | 0 | 0 | 8 | 8 | 0 | 6 |
+| components/trainings | 0 | 0 | 8 | 7 | 0 | 6 |
 | components/ui | 0 | 0 | 39 | 3 | 0 | 0 |
-| hooks | 0 | 0 | 81 | 116 | 2 | 69 |
+| hooks | 0 | 0 | 81 | 115 | 2 | 69 |
 | hooks/pinned | 0 | 0 | 5 | 1 | 0 | 1 |
-| hooks/ponto | 0 | 0 | 9 | 17 | 0 | 8 |
-| lib | 0 | 0 | 18 | 10 | 0 | 5 |
-| lib/ponto | 0 | 0 | 9 | 12 | 0 | 6 |
-| pages | 23 | 35 | 33 | 154 | 5 | 80 |
-| pages/avaliacao | 0 | 0 | 10 | 16 | 0 | 12 |
-| pages/dashboard | 0 | 0 | 7 | 11 | 0 | 13 |
-| pages/notificacoes | 0 | 0 | 11 | 7 | 0 | 3 |
+| hooks/ponto | 0 | 0 | 9 | 16 | 0 | 8 |
+| lib | 0 | 0 | 18 | 9 | 0 | 5 |
+| lib/ponto | 0 | 0 | 9 | 11 | 0 | 6 |
+| pages | 23 | 35 | 33 | 153 | 5 | 80 |
+| pages/avaliacao | 0 | 0 | 10 | 15 | 0 | 12 |
+| pages/dashboard | 0 | 0 | 7 | 10 | 0 | 13 |
+| pages/notificacoes | 0 | 0 | 11 | 6 | 0 | 3 |
 | pages/notificacoes-historico | 0 | 0 | 6 | 1 | 0 | 2 |
-| pages/pinned-searches | 0 | 0 | 6 | 15 | 0 | 7 |
-| pages/ponto | 0 | 0 | 13 | 21 | 1 | 10 |
-| pages/status | 0 | 0 | 9 | 5 | 0 | 0 |
-| pages/treinamentos | 0 | 0 | 12 | 10 | 0 | 11 |
-| pages/treinamentos-visao-geral | 0 | 0 | 9 | 10 | 0 | 6 |
+| pages/pinned-searches | 0 | 0 | 6 | 14 | 0 | 7 |
+| pages/ponto | 0 | 0 | 13 | 20 | 1 | 10 |
+| pages/status | 0 | 0 | 9 | 4 | 0 | 0 |
+| pages/treinamentos | 0 | 0 | 12 | 9 | 0 | 11 |
+| pages/treinamentos-visao-geral | 0 | 0 | 9 | 9 | 0 | 6 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Dashboard.tsx (protegida)
@@ -203,8 +203,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6667 nós · 17009 arestas · 484 comunidades · grafo do commit `f70be37e`
-- comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (165), react (155), utils.ts (121), vitest (118), useAuth.tsx (114), snapshot.py (106), cn (105), button.tsx (83), gerar.mjs (81), useAuth (78), react-router-dom (74)
+- 6666 nós · 17006 arestas · 491 comunidades · grafo do commit `fdb50290`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (194), react (172), cn (126), vitest (108), snapshot.py (106), ponto/PontoHistoryTable.tsx (91), Metas.tsx (91), gerar.mjs (81), react-router-dom (80), usePinnedSearches.ts (79), generate.py (75)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -263,6 +263,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `fdb5029` chore(hooks): remove exports sem uso e memoiza payload de geolocalizacao (#139)
 - 2026-12-31 `f70be37` chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)
 - 2026-12-31 `46f0ec9` chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)
 - 2026-12-31 `d078ba1` feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `674b85c` fix(treinamentos): rotulo de codigo do certificado e sem cert:// persistido (E054) (#127)
 - 2026-12-31 `60e4f3d` feat(ui): envolver paginas de ausencias, relatorios e feature flags no AppLayout (E062) (#121)
 - 2026-12-31 `3165582` feat(ui): toasts seguem o tema escolhido (#126)
-- 2026-12-31 `3d5e5db` feat(ui): traduz nomes das páginas nos breadcrumbs (#125)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

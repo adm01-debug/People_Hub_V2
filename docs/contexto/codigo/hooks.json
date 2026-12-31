@@ -689,10 +689,9 @@
    "hooks_exportados": [
     "useAnnounce",
     "useAnnounceError",
-    "useAnnounceSuccess",
-    "useLiveAnnouncer"
+    "useAnnounceSuccess"
    ],
-   "linhas": 130,
+   "linhas": 119,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -2808,7 +2807,7 @@
    "hooks_exportados": [
     "useAvaliacaoData"
    ],
-   "linhas": 89,
+   "linhas": 87,
    "dominio": "pages/avaliacao",
    "tabelas": [],
    "rpcs": [
@@ -2943,13 +2942,14 @@
    "hooks_exportados": [
     "useGuardedPontoAction"
    ],
-   "linhas": 90,
+   "linhas": 92,
    "dominio": "pages/ponto",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
-    "useCallback"
+    "useCallback",
+    "useMemo"
    ],
    "canais_realtime": [],
    "usado_por": 1,

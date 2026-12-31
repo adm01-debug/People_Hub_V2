@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f70be37eb7bee3b3db67fd19db53a3608c7ccf48",
+  "commit": "fdb50290f130e7eda1717768c6cceaf283df5051",
   "branch": "main",
-  "data_commit": "2026-12-31T15:45:43-03:00",
+  "data_commit": "2026-12-31T16:01:24-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "fdb5029",
+    "data": "2026-12-31",
+    "assunto": "chore(hooks): remove exports sem uso e memoiza payload de geolocalizacao (#139)"
+   },
    {
     "sha": "f70be37",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "0cc8a3b",
     "data": "2026-12-31",
     "assunto": "feat(oneonone): listar reunioes 1:1 fora do horario da grade (E048) (#114)"
-   },
-   {
-    "sha": "8b51876",
-    "data": "2026-12-31",
-    "assunto": "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)"
    }
   ],
-  "arquivos_mudados_7d": 398,
+  "arquivos_mudados_7d": 401,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "src/pages/ponto",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "pasta": "src/pages/Clima.tsx",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 91
+    "commits": 92
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1043,
   "arquivos_codigo": 737,
-  "linhas_codigo": 107428,
+  "linhas_codigo": 107417,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -380,7 +380,7 @@
   },
   "src/hooks": {
    "arquivos": 109,
-   "linhas": 16335
+   "linhas": 16324
   },
   "src/integrations": {
    "arquivos": 3,
