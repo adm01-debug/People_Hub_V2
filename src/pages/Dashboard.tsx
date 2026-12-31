@@ -90,7 +90,6 @@ export function Dashboard() {
               .map((a) => ({
                 id: a.id,
                 title: a.title,
-                description: "Treinamento Interno",
                 at: a.at,
                 link: a.link,
               }))}

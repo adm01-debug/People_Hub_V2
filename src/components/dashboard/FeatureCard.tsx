@@ -11,7 +11,7 @@ import { ptBR } from "date-fns/locale";
 export interface FeatureCardItem {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   at: string | null;
   link: string;
 }
@@ -123,7 +123,9 @@ export function FeatureCard({
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate group-hover:text-primary transition-colors">{item.title}</p>
-                      <p className="text-xs text-muted-foreground truncate">{item.description}</p>
+                      {item.description?.trim() && (
+                        <p className="text-xs text-muted-foreground truncate">{item.description}</p>
+                      )}
                     </div>
                     {item.at && (
                       <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
