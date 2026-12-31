@@ -22,6 +22,7 @@ import {
   resolveViewName,
   type ReportSort,
 } from "@/lib/reportQuery";
+import { AppLayout } from "@/components/layout";
 
 interface Column { key: string; label: string }
 interface ReportDefinition {
@@ -190,18 +191,33 @@ export default function ReportRunner() {
   };
 
 
-  if (loadingDef) return <div className="p-6 text-muted-foreground">Carregando definição...</div>;
-  if (!def) return <div className="p-6">Relatório não encontrado.</div>;
+  if (loadingDef) {
+    return (
+      <AppLayout>
+        <div className="text-muted-foreground">Carregando definição...</div>
+      </AppLayout>
+    );
+  }
+  if (!def) {
+    return (
+      <AppLayout>
+        <div>Relatório não encontrado.</div>
+      </AppLayout>
+    );
+  }
   if (viewRejected) {
     return (
-      <div className="p-6 text-sm text-destructive">
-        Fonte de dados inválida para este relatório.
-      </div>
+      <AppLayout>
+        <div className="text-sm text-destructive">
+          Fonte de dados inválida para este relatório.
+        </div>
+      </AppLayout>
     );
   }
 
   return (
-    <div className="container mx-auto max-w-6xl space-y-4 p-6">
+    <AppLayout>
+      <div className="max-w-6xl mx-auto space-y-4">
       <Button variant="ghost" size="sm" asChild>
         <Link to="/admin/integracoes"><ArrowLeft className="mr-2 h-4 w-4" /> Voltar</Link>
       </Button>
@@ -334,6 +350,7 @@ export default function ReportRunner() {
           </div>
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </AppLayout>
   );
 }
