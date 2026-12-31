@@ -37,7 +37,18 @@ serve(async (req) => {
 
     console.log(`[GDPR] Iniciando deleção para usuário: ${user.id}`)
 
-    // 1. Deletar do Auth (dispara cascata nas tabelas que usam ON DELETE CASCADE)
+    // 1. Auditoria antes da remoção (o registro sobrevive porque actor_id não é FK).
+    const { error: auditError } = await supabaseClient.rpc('log_security_event', {
+      _action: 'gdpr_delete_user',
+      _target_table: 'profiles',
+      _target_id: user.id,
+      _target_user_id: user.id,
+      _old_data: { email: user.email },
+      _new_data: null,
+    })
+    if (auditError) console.warn(`[GDPR] Falha ao registrar auditoria de exclusão: ${auditError.message}`)
+
+    // 2. Deletar do Auth (dispara cascata nas tabelas que usam ON DELETE CASCADE)
     const { error: deleteError } = await supabaseClient.auth.admin.deleteUser(user.id)
     if (deleteError) {
       console.error(`[GDPR] Erro ao deletar usuário ${user.id}:`, deleteError);
