@@ -9,11 +9,15 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
 const invoke = vi.fn();
+const rpc = vi.fn(async () => ({ data: null, error: null }));
 const signOut = vi.fn(async () => {});
 const navigate = vi.fn();
 
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { functions: { invoke: (...args: unknown[]) => invoke(...args) } },
+  supabase: {
+    functions: { invoke: (...args: unknown[]) => invoke(...args) },
+    rpc: (...args: unknown[]) => (rpc as (...a: unknown[]) => unknown)(...args),
+  },
 }));
 
 vi.mock("@/hooks/useAuth", () => ({
@@ -40,6 +44,7 @@ const renderTab = () =>
 describe("aba Privacidade (LGPD)", () => {
   beforeEach(() => {
     invoke.mockReset();
+    rpc.mockClear();
     signOut.mockClear();
     navigate.mockClear();
     vi.restoreAllMocks();
@@ -57,6 +62,10 @@ describe("aba Privacidade (LGPD)", () => {
 
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("gdpr-export-user-data"));
     expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("log_own_security_event", {
+      _action: "gdpr_export_own_data",
+      _target_table: "profiles",
+    });
   });
 
   it("só habilita a exclusão depois de digitar o e-mail do titular", async () => {
@@ -84,6 +93,10 @@ describe("aba Privacidade (LGPD)", () => {
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("gdpr-delete-user"));
     await waitFor(() => expect(signOut).toHaveBeenCalled());
     expect(navigate).toHaveBeenCalledWith("/auth");
+    expect(rpc).toHaveBeenCalledWith("log_own_security_event", {
+      _action: "gdpr_delete_own_account",
+      _target_table: "profiles",
+    });
   });
 
   it("mostra o erro devolvido pela função em vez de fingir sucesso", async () => {

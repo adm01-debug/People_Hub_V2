@@ -29,12 +29,22 @@ export function DataPrivacyTab() {
 
   const canConfirmDeletion = !!user?.email && confirmationText.trim() === user.email;
 
+  // Registro do titular: log_security_event teve o EXECUTE revogado de authenticated.
+  const logOwnEvent = async (action: string) => {
+    const { error } = await supabase.rpc("log_own_security_event", {
+      _action: action,
+      _target_table: "profiles",
+    });
+    if (error) console.warn("Falha ao registrar auditoria:", error.message);
+  };
+
   const handleExport = async () => {
     setExporting(true);
     try {
       const { data, error } = await supabase.functions.invoke("gdpr-export-user-data");
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
+      await logOwnEvent("gdpr_export_own_data");
 
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -60,6 +70,10 @@ export function DataPrivacyTab() {
       const { data, error } = await supabase.functions.invoke("gdpr-delete-user");
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
+
+      // A edge function ja grava a auditoria com service_role; esta chamada cobre a
+      // falha daquela gravacao, pois a conta ainda existe neste instante.
+      await logOwnEvent("gdpr_delete_own_account");
 
       toast.success("Sua conta foi excluída.");
       await signOut();
