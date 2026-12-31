@@ -2320,7 +2320,7 @@
    "hooks_exportados": [
     "useRateLimitHitsSummary"
    ],
-   "linhas": 64,
+   "linhas": 63,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [
@@ -2338,14 +2338,14 @@
    "usado_por_arquivos": [
     "src/components/audit/RateLimitHitsSummaryCard.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useRateLimitHitTypes.ts",
    "hooks_exportados": [
     "useRateLimitHitTypes"
    ],
-   "linhas": 42,
+   "linhas": 45,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [
@@ -2362,7 +2362,7 @@
    "usado_por_arquivos": [
     "src/components/audit/RateLimitHitsTab.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useRealtimeInstabilityToast.ts",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b813d430f5` · branch `main` · 2026-12-31 09:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `32b18aec4c` · branch `main` · 2026-12-31 10:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1976,7 +1976,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (896 testes em 138 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (900 testes em 139 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2081,6 +2081,7 @@ _nenhum item encontrado_
 | `src/test/regressions/notifications-insert-aria-live.test.tsx` | 4 | notifications INSERT → aria-live assertivo · anuncia exatamente  · ignora INSERT sem título (não anuncia string vazia/parcial) · preserva caracteres especiais e acentos no anúncio |
 | `src/test/regressions/pdi-update-plan-status-announce.test.tsx` | 4 | PDI updatePlan — announces assertivos por status · status= · status= · status= |
 | `src/test/regressions/pinned-reorder-persistence.test.tsx` | 4 | usePinnedSearches — reorder persiste ordem e restaura no reload · após reorder, localStorage reflete a nova ordem dentro do envelope · ao recarregar (re-import do módulo), a ordem persistida é restaurada no singleton · múltiplos reorders consecutivos: cada escrita reflete a ordem mais recente |
+| `src/test/regressions/rate-limit-summary-payload.test.tsx` | 4 | aba de limite de notificacoes: erro escondido e payload cru (E040) · tipos: falha no RPC expoe error em vez de virar filtro vazio · resumo: hourly_buckets nao-lista renderiza vazio sem lancar · resumo: card sem topRecipient e sem buckets nao quebra o render |
 | `src/test/regressions/realtime-reconnect.test.ts` | 4 | createRealtimeChannel — backoff reconnect · reconnects with exponential backoff after CHANNEL_ERROR · SUBSCRIBED resets the attempts counter · unsubscribe cancels pending reconnect |
 | `src/test/regressions/realtime-subscribed-logs.test.ts` | 4 | createRealtimeChannel — logs SUBSCRIBED / reconexão · primeira conexão: SUBSCRIBED loga sem sufixo de tentativas · reconexão: loga warn de CHANNEL_ERROR e depois SUBSCRIBED com contagem de tentativas · offline prolongado: várias falhas dentro da janela de throttle (60s) emitem apenas 1 warn |
 | `src/test/regressions/slow-queries-card.test.tsx` | 4 | SlowQueriesCard — regression · renders empty state when pg_stat_statements returns no rows · highlights hot queries when total_ms ≥ 1000 or mean_ms ≥ 100 · shows error message when RPC returns an error |

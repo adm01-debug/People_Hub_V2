@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 159,
+ "total": 160,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 156
+  "unit": 157
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 92
+   "arquivos": 93
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -1362,6 +1362,17 @@
    "casos": 2
   },
   {
+   "arquivo": "src/test/regressions/rate-limit-summary-payload.test.tsx",
+   "tipo": "unit",
+   "linhas": 119,
+   "testa": [
+    "src/components/audit/RateLimitHitsSummaryCard.tsx",
+    "src/hooks/useRateLimitHitTypes.ts",
+    "src/hooks/useRateLimitHitsSummary.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/regressions/realtime-channel-status.test.ts",
    "tipo": "unit",
    "linhas": 167,
@@ -1600,6 +1611,7 @@
   "src/components/audit/AuditLogTab.tsx": 1,
   "src/components/audit/DbStorageCard.tsx": 1,
   "src/components/audit/JobHistoryView.tsx": 1,
+  "src/components/audit/RateLimitHitsSummaryCard.tsx": 1,
   "src/components/audit/SlowQueriesCard.tsx": 1,
   "src/components/auth/ProtectedRoute.tsx": 1,
   "src/components/charts/FeedbackTrendChart.tsx": 1,
@@ -1664,6 +1676,8 @@
   "src/hooks/usePDIMutations.ts": 3,
   "src/hooks/usePinnedSearches.ts": 12,
   "src/hooks/usePinnedUndoStack.ts": 1,
+  "src/hooks/useRateLimitHitTypes.ts": 1,
+  "src/hooks/useRateLimitHitsSummary.ts": 1,
   "src/hooks/useRealtimeInstabilityToast.ts": 1,
   "src/hooks/useRecentSearches.ts": 8,
   "src/hooks/useSecurityAuditByActor.ts": 1,
@@ -1786,8 +1800,6 @@
    "src/hooks/usePinnedLimit.ts",
    "src/hooks/usePulseTrend.ts",
    "src/hooks/useRateLimitHits.ts",
-   "src/hooks/useRateLimitHitsSummary.ts",
-   "src/hooks/useRateLimitHitTypes.ts",
    "src/hooks/useRealtimeStatus.ts",
    "src/hooks/useRecognition.ts",
    "src/hooks/useSecurityAlertSettings.ts",

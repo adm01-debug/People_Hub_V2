@@ -516,7 +516,7 @@
     "RateLimitHitsTab"
    ],
    "export_default": null,
-   "linhas": 240,
+   "linhas": 246,
    "dominio": "components/audit",
    "hooks_locais": [
     "useAnnounce",

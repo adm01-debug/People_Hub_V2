@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b813d430f5d343e0946a099eca91f28f3d33e920",
+  "commit": "32b18aec4c333470cbc52449410ad321312c54ce",
   "branch": "main",
-  "data_commit": "2026-12-31T06:53:32-03:00",
+  "data_commit": "2026-12-31T07:06:06-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "32b18ae",
+    "data": "2026-12-31",
+    "assunto": "fix(alertas): expor falha dos tipos e nao gravar payload cru no resumo (#104)"
+   },
    {
     "sha": "b813d43",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "8ec199b",
     "data": "2026-12-30",
     "assunto": "fix(sec): exigir autorizacao na edge function send-email (#80)"
-   },
-   {
-    "sha": "453413f",
-    "data": "2026-12-30",
-    "assunto": "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)"
    }
   ],
-  "arquivos_mudados_7d": 331,
+  "arquivos_mudados_7d": 336,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 36
+    "mudancas": 37
    },
    {
     "pasta": "src/components/clima",
@@ -168,16 +168,16 @@
     "mudancas": 9
    },
    {
+    "pasta": "src/components/audit",
+    "mudancas": 8
+   },
+   {
     "pasta": "src/pages/ponto",
     "mudancas": 8
    },
    {
     "pasta": "src/pages/Clima.tsx",
     "mudancas": 7
-   },
-   {
-    "pasta": "src/components/audit",
-    "mudancas": 6
    },
    {
     "pasta": "src/components/configuracoes",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 56
+    "commits": 57
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1017,
-  "arquivos_codigo": 711,
-  "linhas_codigo": 104504,
+  "arquivos_total": 1018,
+  "arquivos_codigo": 712,
+  "linhas_codigo": 104631,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 159,
+  "testes": 160,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 286,
-   "linhas": 35061
+   "linhas": 35067
   },
   "src/hooks": {
    "arquivos": 108,
-   "linhas": 16053
+   "linhas": 16055
   },
   "src/integrations": {
    "arquivos": 3,
@@ -403,8 +403,8 @@
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 92,
-   "linhas": 11155
+   "arquivos": 93,
+   "linhas": 11274
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -526,7 +526,7 @@
   }
  ],
  "qualidade": {
-  "any": 21,
+  "any": 22,
   "console_log": 31,
   "ts_ignore": 0,
   "eslint_disable": 1,
