@@ -1,6 +1,6 @@
 import { useEffect, useState, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, ArrowLeft, BarChart3, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowLeft, BarChart3, Info, RefreshCw } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -126,6 +126,16 @@ export default function RelatorioDesenvolvimento() {
           </Alert>
         ) : (
           <>
+            {report.truncated && (
+              <Alert role="status" aria-live="polite">
+                <Info className="h-4 w-4" />
+                <AlertTitle>O período tem mais registros do que o relatório carrega</AlertTitle>
+                <AlertDescription>
+                  Os números e gráficos abaixo consideram apenas os 1000 registros mais recentes de
+                  cada lista. Para ver o período completo, reduza o intervalo de datas.
+                </AlertDescription>
+              </Alert>
+            )}
             <DevDashboardKPIs kpis={report.kpis} />
             <div className="grid gap-4 lg:grid-cols-2">
               <CompletionsTrendChart data={report.completionsByMonth} />
