@@ -15,7 +15,7 @@ E013,Devolver a permissão de execução das funções usadas dentro das regras 
 E014,Devolver a permissão de execução das 18 consultas das telas de Auditoria do administrador,Onda 1,EA-005 HK-028 DB-014 AP-039,migration,R3,M,E003,E011 E012 E013,,sim,pendente,,,,
 E015,Aplicar em produção as permissões aprovadas e conferir com usuário comum e com administrador,Onda 1,EA-002 EA-003 EA-004 EA-005 DB-011 DB-013 DB-014 DB-016 VB-002 HK-027 HK-028 AP-039 CN-017,operacional,R3,P,E012 E013 E014,,,sim,pendente,,,,
 E016,Se o gatilho de dados fictícios já disparou em produção: remover as contas e os dados de demonstração,Onda 1,DB-017,operacional,R3,M,E005 E015,E017 E018 E019,D17,sim,pendente,,,,
-E017,Corrigir o papel inexistente usado nas regras do canal de opiniões,Onda 1,RM-021,migration,R3,P,E005,E014 E016 E019,D22,sim,pendente,,,,
+E017,Corrigir o papel inexistente usado nas regras do canal de opiniões,Onda 1,RM-021,migration,R3,P,E005,E014 E016 E019,D22,sim,em andamento,copilot,,,
 E018,"Mostrar a aba Opiniões ao colaborador, que hoje não tem onde enviar",Onda 1,RM-022,codigo-front,R1,P,E017,E016 E019 E020,,nao,pendente,,,,
 E019,Garantir o mínimo de respondentes nos indicadores de risco e de liderança,Onda 1,RM-027 RM-028,migration,R3,M,E005,E017 E018 E020,,sim,pendente,,,,
 E020,Parar de enviar o nome do gestor ao serviço externo de IA,Onda 1,RM-029,edge,R2,P,,E018 E019 E021,,nao,pendente,,,,
