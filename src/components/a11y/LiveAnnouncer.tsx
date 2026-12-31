@@ -46,6 +46,7 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
   const [assertiveMsg, setAssertiveMsg] = useState("");
   const politeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const assertiveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const successTimers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   const announce = useCallback((message: string, priority: AnnouncePriority = "polite") => {
     if (!message) return;
@@ -63,9 +64,12 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const pending = successTimers.current;
     return () => {
       if (politeTimer.current) clearTimeout(politeTimer.current);
       if (assertiveTimer.current) clearTimeout(assertiveTimer.current);
+      pending.forEach((timer) => clearTimeout(timer));
+      pending.clear();
     };
   }, []);
 
@@ -83,7 +87,11 @@ export function LiveAnnouncer({ children }: { children: ReactNode }) {
         announce(message, "assertive");
         return;
       }
-      setTimeout(() => announce(message, "assertive"), ms);
+      const timer = setTimeout(() => {
+        successTimers.current.delete(timer);
+        announce(message, "assertive");
+      }, ms);
+      successTimers.current.add(timer);
     },
     [announce],
   );
