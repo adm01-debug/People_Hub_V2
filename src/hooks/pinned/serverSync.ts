@@ -5,7 +5,7 @@
  * `replace_user_pinned`) e escuta Realtime para propagação cross-device.
  *
  * Resiliência:
- *  - Push debounced (500ms) + flush síncrono via `sendBeacon` no `pagehide`.
+ *  - Push debounced (500ms) + flush no `pagehide` via fetch keepalive com o token da sessão.
  *  - Retry com backoff exponencial (1s, 2s, 4s, 8s, 16s — máx 5 tentativas).
  *  - Marker `pendingMutationAt` em localStorage para detectar mutações locais
  *    pendentes e evitar que o fetch inicial sobrescreva mudanças não-pushed.
@@ -79,6 +79,7 @@ function itemsToPayload(items: RecentItem[]) {
 }
 
 let currentUserId: string | null = null;
+let sessionToken: string | null = null;
 let channel: RealtimeChannel | null = null;
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -181,11 +182,11 @@ function scheduleRetry(items: RecentItem[], error: unknown) {
 }
 
 /**
- * Push síncrono via `sendBeacon` (com fallback para `fetch keepalive`).
+ * Push via `fetch keepalive` com o token da sessão (sem token, não envia).
  * Usado no `pagehide` para garantir entrega antes do unload da aba.
  */
 function flushPushSync(items: RecentItem[]): boolean {
-  if (!currentUserId) return false;
+  if (!currentUserId || !sessionToken) return false;
   if (typeof window === "undefined") return false;
 
   try {
@@ -193,27 +194,14 @@ function flushPushSync(items: RecentItem[]): boolean {
     const apikey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
     const body = JSON.stringify({ _items: itemsToPayload(items) });
 
-    // sendBeacon não permite headers customizados, mas o anon key precisa
-    // viajar como query string OR usamos fetch keepalive (mais confiável aqui).
-    // Estratégia: tentamos sendBeacon com Blob; se falhar, fetch keepalive.
-    const blob = new Blob([body], { type: "application/json" });
-    const beaconUrl = `${url}?apikey=${encodeURIComponent(apikey)}`;
-    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-      const ok = navigator.sendBeacon(beaconUrl, blob);
-      if (ok) {
-        lastPushAt = Date.now();
-        return true;
-      }
-    }
-
-    // Fallback: fetch com keepalive (Chrome, Edge, Safari recentes).
+    // fetch keepalive com o token da sessão: replace_user_pinned exige usuário logado.
     void fetch(url, {
       method: "POST",
       keepalive: true,
       headers: {
         "Content-Type": "application/json",
         apikey,
-        Authorization: `Bearer ${apikey}`,
+        Authorization: `Bearer ${sessionToken}`,
       },
       body,
     }).catch(() => undefined);
@@ -282,6 +270,7 @@ async function onSignedIn(userId: string) {
 
 function onSignedOut() {
   currentUserId = null;
+  sessionToken = null;
   teardownChannel();
   if (pushTimer) {
     clearTimeout(pushTimer);
@@ -346,6 +335,7 @@ export function startServerSync(cb: ServerSyncCallbacks) {
 
   supabase.auth.getSession().then(({ data }) => {
     const uid = data.session?.user?.id;
+    sessionToken = data.session?.access_token ?? null;
     if (uid) void onSignedIn(uid);
   });
 
@@ -354,6 +344,7 @@ export function startServerSync(cb: ServerSyncCallbacks) {
       onSignedOut();
       return;
     }
+    sessionToken = session?.access_token ?? null;
     const uid = session?.user?.id;
     if (uid) void onSignedIn(uid);
   });
