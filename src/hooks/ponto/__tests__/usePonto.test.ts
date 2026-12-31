@@ -1,0 +1,98 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderHook, waitFor, act } from "@testing-library/react";
+
+const T = vi.hoisted(() => ({
+  select: { data: [] as unknown[], error: null as null | { message: string } },
+  insert: { error: null as null | { message: string } },
+  toast: vi.fn(),
+}));
+
+vi.mock("@/integrations/supabase/client", () => {
+  const builder: Record<string, unknown> = {};
+  const chain = () => builder;
+  builder.select = chain;
+  builder.eq = chain;
+  builder.order = chain;
+  builder.limit = chain;
+  builder.insert = () => Promise.resolve(T.insert);
+  builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+    Promise.resolve(T.select).then(resolve, reject);
+  return {
+    supabase: { from: () => builder, removeChannel: vi.fn() },
+  };
+});
+
+vi.mock("@/lib/realtime", () => ({
+  createRealtimeChannel: () => ({ unsubscribe: vi.fn() }),
+}));
+
+vi.mock("@/hooks/useAuth", () => ({
+  useAuth: () => ({ user: { id: "u-1" } }),
+}));
+
+vi.mock("@/hooks/use-toast", () => ({ toast: T.toast }));
+
+import { usePonto } from "@/hooks/ponto/usePonto";
+
+beforeEach(() => {
+  T.select = { data: [], error: null };
+  T.insert = { error: null };
+  T.toast.mockClear();
+});
+
+describe("usePonto — erro ao registrar batida (HK-023)", () => {
+  it("emite aviso destrutivo e devolve falha quando o insert erra", async () => {
+    T.insert = { error: { message: "boom" } };
+    const { result } = renderHook(() => usePonto());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.handleAction("check_in");
+    });
+
+    expect(ok).toBe(false);
+    expect(T.toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Batida não registrada",
+        variant: "destructive",
+      }),
+    );
+    expect(result.current.lastEntry).toBeNull();
+  });
+
+  it("devolve sucesso e atualiza a última batida quando o insert funciona", async () => {
+    const { result } = renderHook(() => usePonto());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.handleAction("check_in");
+    });
+
+    expect(ok).toBe(true);
+    expect(T.toast).not.toHaveBeenCalled();
+    expect(result.current.lastEntry).not.toBeNull();
+  });
+});
+
+describe("usePonto — erro ao carregar o histórico", () => {
+  it("expõe loadError em vez de engolir a falha", async () => {
+    T.select = { data: [], error: { message: "sem rede" } };
+    const { result } = renderHook(() => usePonto());
+    await waitFor(() => expect(result.current.loadError).toBe("sem rede"));
+    expect(result.current.entries).toEqual([]);
+  });
+
+  it("limpa loadError no refresh bem-sucedido", async () => {
+    T.select = { data: [], error: { message: "sem rede" } };
+    const { result } = renderHook(() => usePonto());
+    await waitFor(() => expect(result.current.loadError).toBe("sem rede"));
+
+    T.select = { data: [], error: null };
+    await act(async () => {
+      await result.current.refresh();
+    });
+    await waitFor(() => expect(result.current.loadError).toBeNull());
+  });
+});
