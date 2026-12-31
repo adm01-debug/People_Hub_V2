@@ -22,7 +22,7 @@
   ],
   "testes": [
    "co-localizado (*.test) (97)",
-   "co-localizado (__tests__) (46)",
+   "co-localizado (__tests__) (47)",
    "outro (21)"
   ],
   "edge_functions": "supabase/functions",
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(ponto): calcular historico e banco de horas sobre o periodo inteiro (E042) (#109)",
    "fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)",
    "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)",
    "fix: feriados visíveis no banco de horas e recarga confiável (E038/E039) (#106)",
-   "fix(erros): expor falha de carga na busca global, no ranking e no PDI (#105)",
-   "fix(alertas): expor falha dos tipos e nao gravar payload cru no resumo (#104)"
+   "fix(erros): expor falha de carga na busca global, no ranking e no PDI (#105)"
   ]
  },
  "pr_template": null,

@@ -424,7 +424,7 @@
    "hooks_exportados": [
     "usePonto"
    ],
-   "linhas": 156,
+   "linhas": 197,
    "dominio": "hooks/ponto",
    "tabelas": [
     "time_entries"
@@ -436,6 +436,8 @@
     "useCallback",
     "useEffect",
     "useId",
+    "useMemo",
+    "useShiftConfig",
     "useState"
    ],
    "canais_realtime": [],
@@ -455,7 +457,7 @@
     "src/pages/ponto/RegisterTab.tsx",
     "src/pages/ponto/useGuardedPontoAction.ts"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/hooks/ponto/useShiftConfig.ts",
@@ -475,7 +477,7 @@
     "useTimeConfiguration"
    ],
    "canais_realtime": [],
-   "usado_por": 10,
+   "usado_por": 11,
    "usado_por_arquivos": [
     "src/components/ponto/AiInsightsCard.tsx",
     "src/components/ponto/AnalyticsCard.tsx",
@@ -485,6 +487,7 @@
     "src/components/ponto/ShiftConfigCard.tsx",
     "src/components/ponto/SignedMirrorCard.tsx",
     "src/components/ponto/TeamAttendanceHeatmap.tsx",
+    "src/hooks/ponto/usePonto.ts",
     "src/pages/ponto/PunchCard.tsx",
     "src/pages/ponto/TodayStatusCard.tsx"
    ],

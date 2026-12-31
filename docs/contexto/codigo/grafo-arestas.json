@@ -1950,11 +1950,13 @@
    "src/hooks/ponto/useTimeConfiguration.ts"
   ],
   "src/hooks/ponto/usePonto.ts": [
+   "src/hooks/ponto/useShiftConfig.ts",
    "src/hooks/use-toast.ts",
    "src/hooks/useAuth.tsx",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/ponto/buildPontoInsert.ts",
+   "src/lib/postgrest-error.ts",
    "src/lib/realtime.ts"
   ],
   "src/hooks/ponto/useShiftConfig.ts": [

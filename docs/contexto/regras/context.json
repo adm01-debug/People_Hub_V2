@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cf49f7b9d70f09043b88c2546f072a33e9ef3184",
+  "sha": "efa3c921fbc0a2c4c9be2550dc7178154913c996",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 11:01 UTC",
-  "files_total": 1043,
-  "code_files": 900,
-  "code_lines": 118346
+  "generated_at": "2026-12-31 11:21 UTC",
+  "files_total": 1044,
+  "code_files": 901,
+  "code_lines": 118543
  },
  "version": "1.3.2",
- "facts_hash": "8106bc195d530fb2",
+ "facts_hash": "42a034213c622b9e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 428,
+   ".tsx": 429,
    ".ts": 263,
    ".sql": 181,
    ".mjs": 21,
@@ -26091,8 +26091,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 108,
-   "lines": 16103,
+   "files": 109,
+   "lines": 16300,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -31442,6 +31442,10 @@
    {
     "file": "src/hooks/ponto/usePerimeterConfig.ts",
     "text": "na área autorizada — a regra mais restritiva é exigir a localização."
+   },
+   {
+    "file": "src/hooks/ponto/usePonto.ts",
+    "text": "dos cards (no máximo 90 dias) e serve de piso quando `compensation_window_days`"
    },
    {
     "file": "src/hooks/ponto/usePonto.ts",
@@ -36870,6 +36874,16 @@
     "value": "200"
    },
    {
+    "file": "src/hooks/ponto/usePonto.ts",
+    "name": "MIN_HISTORY_DAYS",
+    "value": "180"
+   },
+   {
+    "file": "src/hooks/ponto/usePonto.ts",
+    "name": "HISTORY_PAGE_SIZE",
+    "value": "1000"
+   },
+   {
     "file": "src/lib/realtime.ts",
     "name": "BASE_DELAY_MS",
     "value": "1000"
@@ -41287,6 +41301,26 @@
    {
     "file": "src/hooks/ponto/__tests__/deriveStatusFromEntries.test.ts",
     "name": "retorna "
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
+    "name": "usePonto — periodo integral do historico (E042/AP-020)"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
+    "name": "devolve as 360 marcacoes de 90 dias, sem teto de 200"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
+    "name": "filtra por entry_at >= inicio da janela em vez de limitar linhas"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
+    "name": "pagina com range ate esgotar o periodo"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
+    "name": "usa janela de compensacao maior que 180 dias quando configurada"
    },
    {
     "file": "src/hooks/ponto/__tests__/usePonto.test.ts",
@@ -50701,10 +50735,6 @@
    },
    {
     "file": "src/hooks/useSurveyDateDiagnostics.ts",
-    "limit": "200"
-   },
-   {
-    "file": "src/hooks/ponto/usePonto.ts",
     "limit": "200"
    },
    {
@@ -69336,7 +69366,7 @@
   },
   "src/hooks/ponto/usePonto.ts": {
    "path": "src/hooks/ponto/usePonto.ts",
-   "lines": 156,
+   "lines": 197,
    "exports": [
     "type TimeEntry",
     "type PontoStatus",
@@ -69356,6 +69386,7 @@
    ],
    "table_cols": {
     "time_entries": [
+     "entry_at",
      "user_id"
     ]
    },
@@ -69370,6 +69401,16 @@
     {
      "name": "PontoActionType",
      "values": "check_in | break_start | break_end | check_out"
+    }
+   ],
+   "params": [
+    {
+     "name": "MIN_HISTORY_DAYS",
+     "value": "180"
+    },
+    {
+     "name": "HISTORY_PAGE_SIZE",
+     "value": "1000"
     }
    ],
    "status_values": [
@@ -69400,13 +69441,11 @@
     }
    ],
    "rule_comments": [
+    "dos cards (no máximo 90 dias) e serve de piso quando `compensation_window_days`",
     "Regra: percorre `entries` do MAIS RECENTE ao mais antigo e retorna o"
    ],
    "hooks": [
     "usePonto"
-   ],
-   "pagination": [
-    "200"
    ]
   },
   "src/hooks/ponto/useShiftConfig.ts": {
@@ -69635,10 +69674,37 @@
     "retorna "
    ]
   },
+  "src/hooks/ponto/__tests__/usePonto-period.test.tsx": {
+   "path": "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
+   "lines": 148,
+   "is_test": true,
+   "params": [
+    {
+     "name": "PAGE",
+     "value": "1000"
+    }
+   ],
+   "rule_comments": [
+    "janelas da tela (ate 180 dias ou `compensation_window_days`), e nao apenas"
+   ],
+   "temporal": [
+    "await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 5000 });"
+   ],
+   "tests": [
+    "usePonto — periodo integral do historico (E042/AP-020)",
+    "devolve as 360 marcacoes de 90 dias, sem teto de 200",
+    "filtra por entry_at >= inicio da janela em vez de limitar linhas",
+    "pagina com range ate esgotar o periodo",
+    "usa janela de compensacao maior que 180 dias quando configurada"
+   ]
+  },
   "src/hooks/ponto/__tests__/usePonto.test.ts": {
    "path": "src/hooks/ponto/__tests__/usePonto.test.ts",
-   "lines": 114,
+   "lines": 122,
    "is_test": true,
+   "rule_comments": [
+    "E042: o hook filtra por periodo (gte) e pagina (range) em vez de usar limit."
+   ],
    "tests": [
     "usePonto — erro ao registrar batida (HK-023)",
     "emite aviso destrutivo e devolve falha quando o insert erra",
@@ -76863,10 +76929,22 @@
   }
  },
  "git": {
-  "sha": "cf49f7b9d70f09043b88c2546f072a33e9ef3184",
+  "sha": "efa3c921fbc0a2c4c9be2550dc7178154913c996",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "efa3c92",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(ponto): calcular historico e banco de horas sobre o periodo inteiro (E042) (#109)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
+     "src/hooks/ponto/__tests__/usePonto.test.ts",
+     "src/hooks/ponto/usePonto.ts"
+    ]
+   },
    {
     "sha": "cf49f7b",
     "date": "2026-12-31",
@@ -77266,23 +77344,20 @@
      "deno.lock",
      "supabase/functions/send-email/index.ts"
     ]
-   },
-   {
-    "sha": "453413f",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(charts): religar kit ChartContainer nos gráficos OKR e de feedback (#78)",
-    "files": [
-     "src/components/charts/FeedbackTrendChart.tsx",
-     "src/components/charts/OKRProgressChart.tsx",
-     "src/test/regressions/chart-ui-kit-wiring.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    4
+    5
+   ],
+   [
+    "src/hooks/ponto/__tests__/usePonto.test.ts",
+    2
+   ],
+   [
+    "src/hooks/ponto/usePonto.ts",
+    2
    ],
    [
     "src/components/ponto/HoursBankCard.tsx",
@@ -77295,6 +77370,10 @@
    [
     "src/pages/Ponto.tsx",
     2
+   ],
+   [
+    "src/hooks/ponto/__tests__/usePonto-period.test.tsx",
+    1
    ],
    [
     "src/hooks/useCleanupIndexComparison.ts",
@@ -77346,18 +77425,6 @@
    ],
    [
     "src/hooks/useGlobalSearchIndex.ts",
-    1
-   ],
-   [
-    "src/hooks/useLearningPaths.ts",
-    1
-   ],
-   [
-    "src/hooks/usePDIByEmployee.ts",
-    1
-   ],
-   [
-    "src/pages/PDIEmployee.tsx",
     1
    ]
   ]

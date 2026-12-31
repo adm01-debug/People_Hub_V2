@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 554,
- "arestas": 2359,
+ "arestas": 2361,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -121,12 +121,12 @@
    "importado_por": 18
   },
   {
-   "arquivo": "src/lib/storage-keys.ts",
+   "arquivo": "src/hooks/ponto/usePonto.ts",
    "importado_por": 17
   },
   {
-   "arquivo": "src/hooks/ponto/usePonto.ts",
-   "importado_por": 16
+   "arquivo": "src/lib/storage-keys.ts",
+   "importado_por": 17
   },
   {
    "arquivo": "src/hooks/useTheme.tsx",
@@ -157,12 +157,12 @@
    "importado_por": 12
   },
   {
-   "arquivo": "src/lib/rpc.ts",
+   "arquivo": "src/hooks/ponto/useShiftConfig.ts",
    "importado_por": 12
   },
   {
-   "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 11
+   "arquivo": "src/lib/rpc.ts",
+   "importado_por": 12
   }
  ],
  "ciclos": {

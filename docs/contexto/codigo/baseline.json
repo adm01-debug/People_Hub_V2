@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf49f7b9d70f09043b88c2546f072a33e9ef3184",
+  "commit": "efa3c921fbc0a2c4c9be2550dc7178154913c996",
   "branch": "main",
-  "data_commit": "2026-12-31T08:00:19-03:00",
+  "data_commit": "2026-12-31T08:19:03-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "efa3c92",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): calcular historico e banco de horas sobre o periodo inteiro (E042) (#109)"
+   },
    {
     "sha": "cf49f7b",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "b06f778",
     "data": "2026-12-31",
     "assunto": "fix(metas): trimestres gerados a partir da data atual (E006) (#91)"
-   },
-   {
-    "sha": "3978005",
-    "data": "2026-12-31",
-    "assunto": "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)"
    }
   ],
-  "arquivos_mudados_7d": 350,
+  "arquivos_mudados_7d": 351,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -164,6 +164,10 @@
     "mudancas": 14
    },
    {
+    "pasta": "src/hooks/ponto",
+    "mudancas": 10
+   },
+   {
     "pasta": "src/integrations/supabase",
     "mudancas": 9
    },
@@ -174,10 +178,6 @@
    {
     "pasta": "src/pages/ponto",
     "mudancas": 8
-   },
-   {
-    "pasta": "src/hooks/ponto",
-    "mudancas": 7
    },
    {
     "pasta": "src/pages/Clima.tsx",
@@ -192,7 +192,7 @@
     "mudancas": 5
    },
    {
-    "pasta": "src/components/charts",
+    "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 5
    }
   ],
@@ -210,15 +210,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/clima/index.ts",
     "mudancas": 5
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 61
+    "commits": 62
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1024,
-  "arquivos_codigo": 718,
-  "linhas_codigo": 105144,
+  "arquivos_total": 1025,
+  "arquivos_codigo": 719,
+  "linhas_codigo": 105341,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 164,
+  "testes": 165,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -379,8 +379,8 @@
    "linhas": 35123
   },
   "src/hooks": {
-   "arquivos": 108,
-   "linhas": 16103
+   "arquivos": 109,
+   "linhas": 16300
   },
   "src/integrations": {
    "arquivos": 3,

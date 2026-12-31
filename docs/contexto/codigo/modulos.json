@@ -2631,8 +2631,8 @@
   {
    "modulo": "hooks/ponto",
    "arquivos": 9,
-   "testes": 3,
-   "linhas": 1165,
+   "testes": 4,
+   "linhas": 1206,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3017,7 +3017,9 @@
     "useManagerAdjustments",
     "useNotifications",
     "usePonto",
+    "useShiftConfig",
     "useTimeAdjustments",
+    "useTimeConfiguration",
     "useToast"
    ],
    "hooks_definidos": [],
@@ -3026,6 +3028,7 @@
     "notifications",
     "profiles",
     "time_adjustments",
+    "time_configurations",
     "time_entries",
     "user_roles"
    ],

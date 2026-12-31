@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf49f7b9d7` · branch `main` · 2026-12-31 11:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `efa3c921fb` · branch `main` · 2026-12-31 11:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1555,6 +1555,8 @@ _nenhum item encontrado_
 | `ECHO_WINDOW_MS` | `1500` | `src/hooks/pinned/serverSync.ts` |
 | `PUSH_DEBOUNCE_MS` | `500` | `src/hooks/pinned/serverSync.ts` |
 | `MANAGER_ABSENCES_MAX_ROWS` | `200` | `src/hooks/ponto/useManagerAbsences.ts` |
+| `MIN_HISTORY_DAYS` | `180` | `src/hooks/ponto/usePonto.ts` |
+| `HISTORY_PAGE_SIZE` | `1000` | `src/hooks/ponto/usePonto.ts` |
 | `BASE_DELAY_MS` | `1000` | `src/lib/realtime.ts` |
 | `MAX_DELAY_MS` | `30000` | `src/lib/realtime.ts` |
 | `MAX_ATTEMPTS` | `10` | `src/lib/realtime.ts` |
@@ -1660,7 +1662,6 @@ _nenhum item encontrado_
 | 20 | `src/hooks/useObjectiveMutations.ts` |
 | 200 | `src/hooks/useOpinionChannel.ts` |
 | 200 | `src/hooks/useSurveyDateDiagnostics.ts` |
-| 200 | `src/hooks/ponto/usePonto.ts` |
 | 100 | `src/hooks/ponto/useTimeAdjustments.ts` |
 | 50 | `src/hooks/ponto/useTimeAdjustments.ts` |
 | 2 | `src/hooks/ponto/useTimeConfiguration.ts` |
@@ -1979,7 +1980,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (915 testes em 143 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (920 testes em 144 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2051,6 +2052,7 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useNotifications.cooldown-flows.test.ts` | 5 | createNotification cooldown — fluxos reais · reação repetida em feedback (mesmo emoji) em rajada → 1 RPC · reação com emoji diferente após 1s → 2 RPCs · update de KR mesmo valor em rajada → 1 RPC; mudar valor → 2 RPCs … |
 | `src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts` | 5 | createNotification — dedupe em fluxo de feedback · 2 mensagens diferentes ao mesmo destinatário em rajada → 2 RPCs · 2 mensagens idênticas ao mesmo destinatário em rajada → 1 RPC + 1 toast · idênticas com silent:true (fluxo real do useFeedbacks) → 1 RPC, 0 toasts … |
 | `src/hooks/__tests__/useSecurityAuditByActor.test.ts` | 5 | useSecurityAuditByActor · permanece disabled sem actorId · mapeia linhas e envia filtros opcionais · propaga erro do supabase … |
+| `src/hooks/ponto/__tests__/usePonto-period.test.tsx` | 5 | usePonto — periodo integral do historico (E042/AP-020) · devolve as 360 marcacoes de 90 dias, sem teto de 200 · filtra por entry_at >= inicio da janela em vez de limitar linhas · pagina com range ate esgotar o periodo … |
 | `src/lib/__tests__/dates-db-bridge.test.ts` | 5 | dateFromDb/dateToDb — TZ=${tz} · dateFromDb( · round-trip preserva a string YYYY-MM-DD · dateToDb usa componentes locais — Date(2026, 3, 22) →  … |
 | `src/lib/evaluation/stateMachine.test.ts` | 5 | Evaluation State Machine · should transition from draft to sent on SEND event · should not allow SUBMIT_SELF from draft status · should allow FINALIZE only from manager_evaluation_done … |
 | `src/test/regressions/analyze-hot-tables-card.test.tsx` | 5 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · shows stale warning when last run is older than 8 days · shows  … |
@@ -2281,6 +2283,7 @@ _nenhum item encontrado_
 | apenas piscamos o badge de erro — não descartamos dados bons. | `src/hooks/pinned/store.ts` |
 | * Cria um novo feriado (somente admins conseguem via RLS). | `src/hooks/ponto/useHolidays.ts` |
 | na área autorizada — a regra mais restritiva é exigir a localização. | `src/hooks/ponto/usePerimeterConfig.ts` |
+| dos cards (no máximo 90 dias) e serve de piso quando `compensation_window_days` | `src/hooks/ponto/usePonto.ts` |
 | Regra: percorre `entries` do MAIS RECENTE ao mais antigo e retorna o | `src/hooks/ponto/usePonto.ts` |
 | * Regra mais restritiva aplicada quando a configuração existe mas não pôde ser | `src/hooks/ponto/useShiftConfig.ts` |
 | apenas em duração/intervalo, que não concedem nada. | `src/hooks/ponto/useShiftConfig.ts` |
