@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a7e9f20ef8` · branch `main` · 2026-12-31 07:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0af1ee97d0` · branch `main` · 2026-12-31 08:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1747,6 +1747,7 @@ _nenhum item encontrado_
 | Hash inválido | `src/components/ponto/MirrorVerifierCard.tsx` |
 | Falha ao gerar relatório | `src/components/ponto/MonthlyReportCard.tsx` |
 | Erro ao enviar solicitação | `src/components/ponto/NewAdjustmentDialog.tsx` |
+|              className= | `src/components/ponto/ShiftConfigCard.tsx` |
 | Erro ao salvar | `src/components/ponto/ShiftConfigCard.tsx` |
 | Falha ao gerar espelho | `src/components/ponto/SignedMirrorCard.tsx` |
 |  className={cn(alertVariants({ variant }), className)} {...props} /> )); Alert.displayName =  | `src/components/ui/alert.tsx` |
@@ -1955,7 +1956,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (864 testes em 132 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (873 testes em 133 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1981,6 +1982,7 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useOpinionChannel.test.ts` | 10 | mapOpinionMessage · mapeia a linha completa do banco · marca is_mine apenas quando a policy devolveu o vinculo de autoria · nao expoe author_id a partir da mensagem … |
 | `src/lib/ponto/__tests__/buildPontoInsert.test.ts` | 10 | buildPontoInsert · grava location_* nulos quando geolocalização ausente · grava coords e accuracy quando geolocalização disponível · grava device_info nulo quando navigator ausente (SSR) … |
 | `src/test/regressions/high-contrast-shortcut-restrictions.test.tsx` | 10 | Restrições do atalho Alt+Shift+H · ignora o atalho durante composição IME (isComposing=true) · ignora o atalho quando keyCode === 229 (IME legacy) · ignora o atalho enquanto compositionstart estiver ativo (IME em sibling field) … |
+| `src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx` | 9 | useTimeConfiguration — HK-024: erro de leitura não vira ausência de configuração · configuração carregada: devolve a linha do usuário e nenhum erro · configuração inexistente: row nulo e nenhum erro (comportamento segue como hoje) · falha de leitura: expõe o erro em vez de fingir que não há configuração … |
 | `src/lib/__tests__/surveyDates.test.ts` | 9 | compareSurveyDates · retorna ok quando o round-trip preserva as datas · detecta shift em start_date (ex.: dia 22 virou dia 21) · detecta shift em ambos os campos … |
 | `src/lib/ponto/__tests__/cltCompliance.test.ts` | 9 | analyzeCltCompliance · returns no violations when journey is compliant (8h + 1h break + >11h rest) · flags missing break when journey exceeds 6h · flags short break when below 60min for >6h journey … |
 | `src/lib/ponto/__tests__/compensation.test.ts` | 9 | evaluateCompensation · saldo zero → ok e mensagem neutra · saldo positivo < 80% → ok · saldo positivo entre 80% e 100% → warning … |
@@ -2241,10 +2243,15 @@ _nenhum item encontrado_
 | visual; este módulo apenas espelha as mudanças no servidor (RPC atômica | `src/hooks/pinned/serverSync.ts` |
 | apenas piscamos o badge de erro — não descartamos dados bons. | `src/hooks/pinned/store.ts` |
 | * Cria um novo feriado (somente admins conseguem via RLS). | `src/hooks/ponto/useHolidays.ts` |
+| na área autorizada — a regra mais restritiva é exigir a localização. | `src/hooks/ponto/usePerimeterConfig.ts` |
 | Regra: percorre `entries` do MAIS RECENTE ao mais antigo e retorna o | `src/hooks/ponto/usePonto.ts` |
+| * Regra mais restritiva aplicada quando a configuração existe mas não pôde ser | `src/hooks/ponto/useShiftConfig.ts` |
+| apenas em duração/intervalo, que não concedem nada. | `src/hooks/ponto/useShiftConfig.ts` |
+| Erro de leitura não é ausência de configuração: aplica a regra mais | `src/hooks/ponto/useShiftConfig.ts` |
 | `time_entries` conforme papel — este hook apenas orquestra a busca e | `src/hooks/ponto/useTeamAttendance.ts` |
 | Falha aqui não deve reverter a decisão do gestor — apenas logamos | `src/hooks/ponto/useTimeAdjustments.ts` |
-| Falha de rede/RLS não deve quebrar a UI de ponto — o caller aplica defaults. | `src/hooks/ponto/useTimeConfiguration.ts` |
+| Falha de rede/RLS não pode ser confundida com "não existe configuração" | `src/hooks/ponto/useTimeConfiguration.ts` |
+| aplique a regra mais restritiva, jamais o padrão permissivo. | `src/hooks/ponto/useTimeConfiguration.ts` |
 | * VALIDAÇÃO ESTRITA (date-only): rejeita datas calendarialmente inválidas | `src/lib/dates.ts` |
 | ciclos de avaliação) deve passar por essas duas funções pra garantir | `src/lib/dates.ts` |
 | de ponto pode ter centenas de milhares de linhas, e o antigo `.limit(1000)` | `src/lib/reportQuery.ts` |

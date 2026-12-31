@@ -401,7 +401,7 @@
    "hooks_exportados": [
     "usePerimeterConfig"
    ],
-   "linhas": 35,
+   "linhas": 62,
    "dominio": "hooks/ponto",
    "tabelas": [],
    "rpcs": [],
@@ -416,7 +416,7 @@
     "src/pages/Ponto.tsx",
     "src/pages/ponto/useGuardedPontoAction.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/ponto/usePonto.ts",
@@ -461,7 +461,7 @@
    "hooks_exportados": [
     "useShiftConfig"
    ],
-   "linhas": 121,
+   "linhas": 137,
    "dominio": "hooks/ponto",
    "tabelas": [
     "time_configurations"
@@ -485,7 +485,7 @@
     "src/components/ponto/SignedMirrorCard.tsx",
     "src/components/ponto/TeamAttendanceHeatmap.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/ponto/useTeamAttendance.ts",
@@ -551,7 +551,7 @@
    "hooks_exportados": [
     "useTimeConfiguration"
    ],
-   "linhas": 79,
+   "linhas": 89,
    "dominio": "hooks/ponto",
    "tabelas": [
     "time_configurations"
@@ -569,7 +569,7 @@
     "src/hooks/ponto/usePerimeterConfig.ts",
     "src/hooks/ponto/useShiftConfig.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/use-mobile.tsx",

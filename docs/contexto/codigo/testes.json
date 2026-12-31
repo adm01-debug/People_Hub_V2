@@ -4,11 +4,11 @@
  "frameworks": [
   "vitest"
  ],
- "total": 153,
+ "total": 154,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 150
+  "unit": 151
  },
  "onde_ficam": [
   {
@@ -17,7 +17,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 44
+   "arquivos": 45
   },
   {
    "padrao": "outro",
@@ -356,6 +356,17 @@
     "src/hooks/ponto/usePonto.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx",
+   "tipo": "unit",
+   "linhas": 124,
+   "testa": [
+    "src/hooks/ponto/usePerimeterConfig.ts",
+    "src/hooks/ponto/useShiftConfig.ts",
+    "src/hooks/ponto/useTimeConfiguration.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/lib/__tests__/auditDiff.test.ts",
@@ -1573,7 +1584,10 @@
   "src/components/ui/tooltip.tsx": 15,
   "src/hooks/pdi.types.ts": 1,
   "src/hooks/pinned/serverSync.ts": 2,
+  "src/hooks/ponto/usePerimeterConfig.ts": 1,
   "src/hooks/ponto/usePonto.ts": 2,
+  "src/hooks/ponto/useShiftConfig.ts": 1,
+  "src/hooks/ponto/useTimeConfiguration.ts": 1,
   "src/hooks/useActionPlans.ts": 1,
   "src/hooks/useAnnounce.ts": 6,
   "src/hooks/useAuth.tsx": 3,
@@ -1677,11 +1691,8 @@
    "src/hooks/ponto/useAbsences.ts",
    "src/hooks/ponto/useHolidays.ts",
    "src/hooks/ponto/useManagerAbsences.ts",
-   "src/hooks/ponto/usePerimeterConfig.ts",
-   "src/hooks/ponto/useShiftConfig.ts",
    "src/hooks/ponto/useTeamAttendance.ts",
    "src/hooks/ponto/useTimeAdjustments.ts",
-   "src/hooks/ponto/useTimeConfiguration.ts",
    "src/hooks/use-mobile.tsx",
    "src/hooks/use-toast.ts",
    "src/hooks/useAgenda.ts",

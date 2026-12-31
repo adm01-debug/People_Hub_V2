@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a7e9f20ef81ca3a739aede64c5aacc0203e5a691",
+  "commit": "0af1ee97d030ad6575f24220ffa18b6742211b03",
   "branch": "main",
-  "data_commit": "2026-12-31T04:50:24-03:00",
+  "data_commit": "2026-12-31T05:00:20-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0af1ee9",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): erro ao carregar a configuracao do ponto nao vira configuracao ausente (E026) (#96)"
+   },
    {
     "sha": "a7e9f20",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "e343eea",
     "data": "2026-12-30",
     "assunto": "chore(ci): consolidar workflows em npm e adicionar typecheck real (#67)"
-   },
-   {
-    "sha": "57f521e",
-    "data": "2026-12-30",
-    "assunto": "feat(clima): abas de risco de engajamento e score de liderança (Etapa G) (#60)"
    }
   ],
-  "arquivos_mudados_7d": 273,
+  "arquivos_mudados_7d": 278,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/ponto",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "pasta": "src/components/ui",
@@ -184,15 +184,15 @@
     "mudancas": 4
    },
    {
+    "pasta": "src/hooks/ponto",
+    "mudancas": 4
+   },
+   {
     "pasta": ".github/workflows/contexto.yml",
     "mudancas": 3
    },
    {
     "pasta": "package.json",
-    "mudancas": 3
-   },
-   {
-    "pasta": "src/App.tsx",
     "mudancas": 3
    }
   ],
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 42
+    "commits": 43
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 996,
-  "arquivos_codigo": 703,
-  "linhas_codigo": 103147,
+  "arquivos_total": 997,
+  "arquivos_codigo": 704,
+  "linhas_codigo": 103342,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 130,
   "migrations": 174,
   "cron_jobs": 6,
-  "testes": 153,
+  "testes": 154,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 78
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 286,
-   "linhas": 34925
+   "linhas": 34943
   },
   "src/hooks": {
-   "arquivos": 105,
-   "linhas": 15599
+   "arquivos": 106,
+   "linhas": 15776
   },
   "src/integrations": {
    "arquivos": 3,

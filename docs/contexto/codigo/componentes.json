@@ -2702,7 +2702,7 @@
     "ShiftConfigCard"
    ],
    "export_default": null,
-   "linhas": 256,
+   "linhas": 274,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth",
