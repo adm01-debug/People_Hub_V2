@@ -1,4 +1,6 @@
-import { Activity, CalendarClock, GraduationCap } from "lucide-react";
+import { Activity, AlertCircle, CalendarClock, GraduationCap, RefreshCw } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { AppLayout } from "@/components/layout";
 import { PinnedShortcuts } from "@/components/dashboard/PinnedShortcuts";
 import { EvolutionCard } from "@/components/dashboard/EvolutionCard";
@@ -31,6 +33,8 @@ import { ActivitiesAndUpcoming } from "./dashboard/ActivitiesAndUpcoming";
 export function Dashboard() {
   const {
     loading,
+    mainError,
+    reloadMain,
     kpis,
     feedbackTrend,
     oneOnOneFreq,
@@ -111,6 +115,41 @@ export function Dashboard() {
             emptyMessage="Nenhum compromisso próximo."
           />
         </section>
+
+        {mainError && (
+          <Alert
+            variant="destructive"
+            role="alert"
+            aria-live="polite"
+            className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"
+          >
+            <div className="flex gap-3">
+              <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <div className="space-y-1">
+                <AlertTitle>Não conseguimos carregar os indicadores do painel</AlertTitle>
+                <AlertDescription>
+                  Tivemos um problema ao buscar os dados do seu painel. Verifique sua conexão e
+                  tente novamente.
+                </AlertDescription>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => reloadMain()}
+              disabled={loading}
+              className="self-start gap-2 sm:self-center"
+              aria-label="Tentar carregar os indicadores do painel novamente"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              Tentar de novo
+            </Button>
+          </Alert>
+        )}
 
         <KpiGrid loading={loading} kpis={kpis} />
         {/* `new-dashboard-v2` (feature flag): headcount por departamento no layout novo;
