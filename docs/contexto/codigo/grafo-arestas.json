@@ -2477,6 +2477,8 @@
    "src/components/dashboard/HeadcountWidget.tsx",
    "src/components/dashboard/PinnedShortcuts.tsx",
    "src/components/layout/index.ts",
+   "src/components/ui/alert.tsx",
+   "src/components/ui/button.tsx",
    "src/hooks/useDashboard.ts",
    "src/hooks/useFeatureFlag.ts",
    "src/pages/dashboard/ActivitiesAndUpcoming.tsx",

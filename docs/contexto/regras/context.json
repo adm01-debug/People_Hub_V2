@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f0a5c925af8e112cef96835bdb65923cdf4e66a7",
+  "sha": "3b0be5b2b2aaffc3fe35e52575ff664f8c807e16",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 09:16 UTC",
-  "files_total": 1005,
-  "code_files": 881,
-  "code_lines": 116193
+  "generated_at": "2026-12-31 09:31 UTC",
+  "files_total": 1006,
+  "code_files": 882,
+  "code_lines": 116357
  },
  "version": "1.3.2",
- "facts_hash": "abad0d87eea6b214",
+ "facts_hash": "8a9a8d883a68c198",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 419,
+   ".tsx": 420,
    ".ts": 260,
    ".sql": 174,
    ".mjs": 21,
@@ -25707,7 +25707,7 @@
   {
    "module": "src/hooks",
    "files": 107,
-   "lines": 15903,
+   "lines": 15929,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26063,7 +26063,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13664,
+   "lines": 13703,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26244,8 +26244,8 @@
   },
   {
    "module": "src/test",
-   "files": 89,
-   "lines": 10869,
+   "files": 90,
+   "lines": 10968,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26306,6 +26306,7 @@
     "src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx",
     "src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx",
     "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
+    "src/test/regressions/dashboard-main-error.test.tsx",
     "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
     "src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx",
     "src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx",
@@ -26364,8 +26365,7 @@
     "src/test/regressions/routes-navigation.test.tsx",
     "src/test/regressions/routes-smoke.test.tsx",
     "src/test/regressions/routes-splat-relative.test.tsx",
-    "src/test/regressions/slow-queries-card.test.tsx",
-    "src/test/regressions/survey-group-comparison.test.ts"
+    "src/test/regressions/slow-queries-card.test.tsx"
    ]
   },
   {
@@ -30342,6 +30342,14 @@
     "msg": "Erro ao entrar com Google"
    },
    {
+    "file": "src/pages/Dashboard.tsx",
+    "msg": "\n            aria-live="
+   },
+   {
+    "file": "src/pages/Dashboard.tsx",
+    "msg": ";\nimport { Button } from "
+   },
+   {
     "file": "src/pages/DemoFeedbackAnnounce.tsx",
     "msg": "Faça login para usar a demo."
    },
@@ -30888,6 +30896,10 @@
    {
     "file": "src/hooks/useCycleConfig.ts",
     "text": "* As três leituras são independentes e habilitadas apenas quando há usuário"
+   },
+   {
+    "file": "src/hooks/useDashboard.ts",
+    "text": "RLS, rede ou permissão devolvia `data: null` e o Dashboard exibia KPIs zerados"
    },
    {
     "file": "src/hooks/useEngagement.ts",
@@ -42135,6 +42147,18 @@
    {
     "file": "src/test/regressions/dashboard-feature-flag-v2.test.tsx",
     "name": "move o headcount para depois do sentimento com a flag ligada"
+   },
+   {
+    "file": "src/test/regressions/dashboard-main-error.test.tsx",
+    "name": "Dashboard main error regression (HK-007)"
+   },
+   {
+    "file": "src/test/regressions/dashboard-main-error.test.tsx",
+    "name": "exibe aviso com botão de retry quando as consultas principais falham"
+   },
+   {
+    "file": "src/test/regressions/dashboard-main-error.test.tsx",
+    "name": "não exibe o aviso quando as consultas principais funcionam"
    },
    {
     "file": "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
@@ -64784,7 +64808,7 @@
   },
   "src/hooks/useDashboard.ts": {
    "path": "src/hooks/useDashboard.ts",
-   "lines": 435,
+   "lines": 461,
    "exports": [
     "interface DashboardKPIs",
     "interface RecentActivity",
@@ -64943,6 +64967,9 @@
      "value": "active",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "RLS, rede ou permissão devolvia `data: null` e o Dashboard exibia KPIs zerados"
    ],
    "hooks": [
     "useDashboard"
@@ -70328,13 +70355,17 @@
   },
   "src/pages/Dashboard.tsx": {
    "path": "src/pages/Dashboard.tsx",
-   "lines": 141,
+   "lines": 180,
    "exports": [
     "function Dashboard"
    ],
    "navigates": [
     "/agenda",
     "/treinamentos"
+   ],
+   "errors": [
+    "\n            aria-live=",
+    ";\nimport { Button } from "
    ],
    "rule_comments": [
     "* Este arquivo apenas consome `useDashboard()` e distribui os dados para as"
@@ -72393,6 +72424,20 @@
     "move o headcount para depois do sentimento com a flag ligada"
    ]
   },
+  "src/test/regressions/dashboard-main-error.test.tsx": {
+   "path": "src/test/regressions/dashboard-main-error.test.tsx",
+   "lines": 97,
+   "is_test": true,
+   "rule_comments": [
+    "lia `.error`. Quando a RLS, a rede ou uma permissão falhava, o Supabase"
+   ],
+   "doc": "Regression (HK-007): o Dashboard engolia falhas das consultas principais. `fetchDashboardMain` dispara 10 consultas em `Promise.all` e nenhuma delas lia `.error`. Quando a RLS, a rede ou uma permissão falhava, o Supabase devolvia `data: null` e a tela renderizava KPIs zerados como se estivesse tudo …",
+   "tests": [
+    "Dashboard main error regression (HK-007)",
+    "exibe aviso com botão de retry quando as consultas principais falham",
+    "não exibe o aviso quando as consultas principais funcionam"
+   ]
+  },
   "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx": {
    "path": "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
    "lines": 176,
@@ -72451,7 +72496,7 @@
   },
   "src/test/regressions/dashboard-radar-axes.test.tsx": {
    "path": "src/test/regressions/dashboard-radar-axes.test.tsx",
-   "lines": 137,
+   "lines": 139,
    "is_test": true,
    "rule_comments": [
     "* Regression: Dashboard route must render the \"Competências\" radar without",
@@ -75631,10 +75676,22 @@
   }
  },
  "git": {
-  "sha": "f0a5c925af8e112cef96835bdb65923cdf4e66a7",
+  "sha": "3b0be5b2b2aaffc3fe35e52575ff664f8c807e16",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "3b0be5b",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(dashboard): avisar e permitir retry quando as consultas principais falham (E035/HK-007) (#101)",
+    "files": [
+     "src/hooks/useDashboard.ts",
+     "src/pages/Dashboard.tsx",
+     "src/test/regressions/dashboard-main-error.test.tsx",
+     "src/test/regressions/dashboard-radar-axes.test.tsx"
+    ]
+   },
    {
     "sha": "f0a5c92",
     "date": "2026-12-31",
@@ -76081,47 +76138,13 @@
      "src/pages/Clima.tsx",
      "src/test/regressions/engagement-insights.test.ts"
     ]
-   },
-   {
-    "sha": "e3f5967",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(contexto): autentica o fetch da branch `contexto` — repo privado deixava o workflow quebrado (#38)",
-    "files": [
-     ".github/workflows/contexto.yml",
-     ".github/workflows/ratchets.yml",
-     ".gitignore",
-     "AGENTS.md",
-     "docs/agentes/contexto-ia.md",
-     "eslint.config.js",
-     "scripts/ai-context/README.md",
-     "scripts/ai-context/cenarios.fixture.mjs",
-     "scripts/ai-context/gerar.mjs",
-     "scripts/ai-context/gerar.unit.mjs",
-     "scripts/ci/README.md",
-     "scripts/ci/agents-md-integrity.unit.mjs",
-     "scripts/ci/check-claude-md-integrity.mjs",
-     "scripts/ci/eslint-baseline.json",
-     "scripts/ci/lint-ratchet.mjs",
-     "scripts/ci/lint-ratchet.unit.mjs",
-     "scripts/ci/typecheck-baseline.json",
-     "scripts/ci/typecheck-ratchet.mjs",
-     "scripts/ci/typecheck-ratchet.unit.mjs",
-     "scripts/ci/types-drift.unit.mjs",
-     "scripts/lib/seguranca-processo.mjs",
-     "scripts/lib/seguranca-processo.test.mjs",
-     "scripts/regras_negocio/generate.py",
-     "scripts/supabase_snapshot/snapshot.py",
-     "scripts/supabase_snapshot/test_snapshot.py",
-     "src/components/clima/ActionPlanFormDialog.tsx",
-     "src/components/clima/ActionPlansTab.tsx",
-     "src/components/clima/PlanCard.tsx",
-     "src/components/clima/planLabels.ts",
-     "src/pages/ReportRunner.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/pages/Dashboard.tsx",
+    3
+   ],
    [
     "src/pages/Clima.tsx",
     3
@@ -76167,23 +76190,11 @@
     2
    ],
    [
-    ".github/workflows/contexto.yml",
-    2
-   ],
-   [
-    ".gitignore",
-    2
-   ],
-   [
     ".impeccable/hook.cache.json",
     2
    ],
    [
     "package.json",
-    2
-   ],
-   [
-    "src/pages/Dashboard.tsx",
     2
    ],
    [
@@ -76199,8 +76210,16 @@
     2
    ],
    [
-    "docs/agentes/contexto-ia.md",
-    2
+    "src/hooks/useDashboard.ts",
+    1
+   ],
+   [
+    "src/test/regressions/dashboard-main-error.test.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/dashboard-radar-axes.test.tsx",
+    1
    ]
   ]
  }

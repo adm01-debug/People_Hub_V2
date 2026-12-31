@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f0a5c925af` · branch `main` · 2026-12-31 09:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3b0be5b2b2` · branch `main` · 2026-12-31 09:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1855,6 +1855,8 @@ _nenhum item encontrado_
 | Erro ao cadastrar | `src/pages/Auth.tsx` |
 | Erro ao entrar | `src/pages/Auth.tsx` |
 | Erro ao entrar com Google | `src/pages/Auth.tsx` |
+|              aria-live= | `src/pages/Dashboard.tsx` |
+| ; import { Button } from  | `src/pages/Dashboard.tsx` |
 | Faça login para usar a demo. | `src/pages/DemoFeedbackAnnounce.tsx` |
 | ][aria-live= | `src/pages/DemoFeedbackAnnounce.tsx` |
 | Erro ao exportar:  | `src/pages/Metas.tsx` |
@@ -1959,7 +1961,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (885 testes em 135 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (888 testes em 136 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2076,6 +2078,7 @@ _nenhum item encontrado_
 | `src/test/regressions/clima-survey-dates.test.tsx` | 3 | regressão: pesquisa de clima preserva datas iguais (dia 22) · toLocalDateString + parseLocalDate roundtrip mantém dia 22 sem shift de timezone · SurveyForm submete start_date e end_date no formato YYYY-MM-DD local |
 | `src/test/regressions/cron-failure-notifications.test.ts` | 3 | cron failure notifications · notifies all admins for a new failure with type=system and link=cron-failure://{runid} · skips notification when link already exists (dedupe) |
 | `src/test/regressions/dashboard-feature-flag-v2.test.tsx` | 3 | Dashboard feature flag new-dashboard-v2 · mantém o layout padrão com a flag desligada · move o headcount para depois do sentimento com a flag ligada |
+| `src/test/regressions/dashboard-main-error.test.tsx` | 3 | Dashboard main error regression (HK-007) · exibe aviso com botão de retry quando as consultas principais falham · não exibe o aviso quando as consultas principais funcionam |
 | `src/test/regressions/e2e-session-switch-notifications.test.tsx` | 3 | E2E session switch — anúncio aria-live por usuário · anuncia notificação para A, depois faz logout/login em B e anuncia para B · não vaza notificação de A para a sessão de B após troca de usuário |
 | `src/test/regressions/high-contrast-toggle.test.tsx` | 3 | regression: high contrast toggle persists to DOM and localStorage · activates  · toggles  |
 | `src/test/regressions/notificacoes-url-precedence.test.tsx` | 3 | Notificacoes — URL params têm precedência sobre localStorage · aplica cat e status da URL em vez dos valores do localStorage · usa localStorage como fallback quando a URL não traz os params |
@@ -2228,6 +2231,7 @@ _nenhum item encontrado_
 | O RPC aplica k-anonimato (mínimo 3 respondentes) — células suprimidas | `src/hooks/useClimate.ts` |
 | O RPC aplica k-anonimato (minimo 3 respondentes) â€” grupos abaixo do piso | `src/hooks/useClimate.ts` |
 | * As três leituras são independentes e habilitadas apenas quando há usuário | `src/hooks/useCycleConfig.ts` |
+| RLS, rede ou permissão devolvia `data: null` e o Dashboard exibia KPIs zerados | `src/hooks/useDashboard.ts` |
 | k-anonimato (mínimo de 3 respostas por célula) no servidor. O cliente NUNCA | `src/hooks/useEngagement.ts` |
 | * Tamanho mínimo de célula aplicado pelo servidor. */ | `src/hooks/useEngagement.ts` |
 | * k-anonimato mínimo aplicado pelas RPCs (default da Etapa G). */ | `src/hooks/useEngagementInsights.ts` |

@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 156,
+ "total": 157,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 153
+  "unit": 154
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 89
+   "arquivos": 90
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -798,6 +798,15 @@
    "casos": 2
   },
   {
+   "arquivo": "src/test/regressions/dashboard-main-error.test.tsx",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/pages/Dashboard.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx",
    "tipo": "unit",
    "linhas": 176,
@@ -845,7 +854,7 @@
   {
    "arquivo": "src/test/regressions/dashboard-radar-axes.test.tsx",
    "tipo": "unit",
-   "linhas": 137,
+   "linhas": 139,
    "testa": [
     "src/pages/Dashboard.tsx"
    ],
@@ -1664,7 +1673,7 @@
   "src/pages/Avaliacao.tsx": 4,
   "src/pages/Clima.tsx": 5,
   "src/pages/Configuracoes.tsx": 3,
-  "src/pages/Dashboard.tsx": 6,
+  "src/pages/Dashboard.tsx": 7,
   "src/pages/DemoFeedbackAnnounce.tsx": 1,
   "src/pages/Feedback.tsx": 3,
   "src/pages/Metas.tsx": 3,

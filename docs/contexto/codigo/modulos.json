@@ -1976,7 +1976,7 @@
    "modulo": "hooks",
    "arquivos": 80,
    "testes": 0,
-   "linhas": 12350,
+   "linhas": 12376,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3043,7 +3043,7 @@
    "modulo": "pages",
    "arquivos": 33,
    "testes": 0,
-   "linhas": 7489,
+   "linhas": 7528,
    "itens_menu": [
     "1:1",
     "Agenda",
@@ -4264,7 +4264,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 89,
+   "testes": 90,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
