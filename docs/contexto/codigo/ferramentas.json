@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (709)",
+   "TypeScript (711)",
    "SQL (181)",
    "Markdown (82)",
    "JavaScript (23)",
@@ -478,6 +478,10 @@
    {
     "host": "x.supabase.co",
     "arquivos": 2
+   },
+   {
+    "host": "proj.supabase.co",
+    "arquivos": 1
    }
   ],
   "env_de_integracao": [

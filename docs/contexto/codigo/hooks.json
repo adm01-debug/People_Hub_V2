@@ -223,9 +223,10 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 24,
+   "usado_por": 25,
    "usado_por_arquivos": [
     "src/pages/AdminFeatureFlags.tsx",
+    "src/pages/AdminIntegracoes.tsx",
     "src/pages/Agenda.tsx",
     "src/pages/AusenciasWorkflow.tsx",
     "src/pages/Avaliacao.tsx",
@@ -1152,7 +1153,7 @@
    "hooks_exportados": [
     "useDashboard"
    ],
-   "linhas": 461,
+   "linhas": 472,
    "dominio": "hooks",
    "tabelas": [
     "climate_surveys",
@@ -1184,7 +1185,7 @@
     "src/pages/dashboard/KpiGrid.tsx",
     "src/pages/dashboard/SentimentScoreCards.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useDbConnectionsStats.ts",

@@ -1265,7 +1265,7 @@
     "ProfileTab"
    ],
    "export_default": null,
-   "linhas": 206,
+   "linhas": 222,
    "dominio": "components/configuracoes",
    "hooks_locais": [
     "useAuth"
@@ -3827,7 +3827,7 @@
     "AdminIntegracoes"
    ],
    "export_default": "AdminIntegracoes",
-   "linhas": 530,
+   "linhas": 533,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

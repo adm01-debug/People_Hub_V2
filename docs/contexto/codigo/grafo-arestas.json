@@ -2405,6 +2405,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/pages/AdminIntegracoes.tsx": [
+   "src/components/layout/index.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",

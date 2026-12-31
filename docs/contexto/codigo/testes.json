@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 181,
+ "total": 183,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 178
+  "unit": 180
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 112
+   "arquivos": 114
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -949,6 +949,16 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/regressions/dashboard-realtime-debounce.test.tsx",
+   "tipo": "unit",
+   "linhas": 143,
+   "testa": [
+    "src/hooks/useDashboard.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/regressions/dates-timezone-shift.test.ts",
    "tipo": "unit",
    "linhas": 115,
@@ -1029,9 +1039,9 @@
   {
    "arquivo": "src/test/regressions/hardening-lote3-contracts.test.ts",
    "tipo": "contrato",
-   "linhas": 66,
+   "linhas": 74,
    "testa": [],
-   "casos": 7
+   "casos": 8
   },
   {
    "arquivo": "src/test/regressions/header-tooltips.test.tsx",
@@ -1471,11 +1481,11 @@
   {
    "arquivo": "src/test/regressions/pinned-pagehide-flush.test.ts",
    "tipo": "unit",
-   "linhas": 273,
+   "linhas": 230,
    "testa": [
     "src/hooks/pinned/serverSync.ts"
    ],
-   "casos": 6
+   "casos": 5
   },
   {
    "arquivo": "src/test/regressions/pinned-reorder-persistence.test.tsx",
@@ -1524,6 +1534,15 @@
     "src/components/ui/tabs.tsx",
     "src/hooks/useGeolocation.ts",
     "src/pages/ponto/PontoTabsBar.tsx"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "src/test/regressions/profile-avatar-remove.test.tsx",
+   "tipo": "unit",
+   "linhas": 106,
+   "testa": [
+    "src/components/configuracoes/ProfileTab.tsx"
    ],
    "casos": 4
   },
@@ -1836,6 +1855,7 @@
   "src/components/configuracoes/DataPrivacyTab.tsx": 1,
   "src/components/configuracoes/NotificationsTab.tsx": 1,
   "src/components/configuracoes/OrganizationTab.tsx": 1,
+  "src/components/configuracoes/ProfileTab.tsx": 1,
   "src/components/dashboard/PinnedShortcuts.tsx": 6,
   "src/components/evaluation/CycleForm.tsx": 1,
   "src/components/layout/AppHeader.tsx": 2,
@@ -1884,6 +1904,7 @@
   "src/hooks/useCleanupRunLog.ts": 1,
   "src/hooks/useClimate.ts": 4,
   "src/hooks/useCompensationAlertsByUser.ts": 1,
+  "src/hooks/useDashboard.ts": 1,
   "src/hooks/useDevelopmentReport.ts": 1,
   "src/hooks/useDndFallbackDetection.ts": 2,
   "src/hooks/useEngagementInsights.ts": 1,
@@ -1910,7 +1931,7 @@
   "src/hooks/useTheme.tsx": 16,
   "src/hooks/useThemeContext.ts": 1,
   "src/hooks/useTrainings.ts": 3,
-  "src/integrations/supabase/client.ts": 6,
+  "src/integrations/supabase/client.ts": 7,
   "src/lib/auditDiff.ts": 1,
   "src/lib/csv.ts": 1,
   "src/lib/dates.ts": 7,
@@ -2001,7 +2022,6 @@
    "src/hooks/useCronJobs.ts",
    "src/hooks/useCronRuns.ts",
    "src/hooks/useCycleConfig.ts",
-   "src/hooks/useDashboard.ts",
    "src/hooks/useDbConnectionsStats.ts",
    "src/hooks/useDbStorageStats.ts",
    "src/hooks/useDebounce.ts",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `05c17c54f9` · branch `main` · 2026-12-31 18:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0f0a2561f2` · branch `main` · 2026-12-31 18:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1358,7 +1358,7 @@ _nenhum item encontrado_
   ```
 - **invalidate()** — `src/hooks/useDashboard.ts`
   ```
-  qc.invalidateQueries({ queryKey: dashboardKeys.all });
+  if (timer) clearTimeout(timer); timer = setTimeout(() => { timer = null; qc.invalidateQueries({ queryKey: dashboardKeys.all }); }, REALTIME_INVALIDATE_DELAY_MS);
   ```
 - **validate(data: unknown)** — `src/hooks/useDndFallbackDetection.ts`
   ```
@@ -1528,6 +1528,7 @@ _nenhum item encontrado_
 | `TOAST_LIMIT` | `1` | `src/hooks/use-toast.ts` |
 | `TOAST_REMOVE_DELAY` | `1000000` | `src/hooks/use-toast.ts` |
 | `DEFAULT_COMPETENCIES_PERIOD` | `"all"` | `src/hooks/useDashboard.ts` |
+| `REALTIME_INVALIDATE_DELAY_MS` | `1` | `src/hooks/useDashboard.ts` |
 | `FAILURE_WINDOW_MS` | `60` | `src/hooks/useDndFallbackDetection.ts` |
 | `FAILURE_THRESHOLD` | `3` | `src/hooks/useDndFallbackDetection.ts` |
 | `SENSOR_TIMEOUT_MS` | `800` | `src/hooks/useDndFallbackDetection.ts` |
@@ -1981,7 +1982,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (983 testes em 160 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (992 testes em 162 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2024,6 +2025,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/storage-keys.compat.test.ts` | 8 | unwrapEnvelope compatibility · accepts current envelope as non-migrated · accepts older envelope (v < current) and flags migrated:true when data is valid · rejects newer envelope (v > current) without modifying storage … |
 | `src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx` | 8 | Dashboard PinnedShortcuts — reorder por teclado (Alt+Setas) · Alt+Seta para baixo no link move o card uma posição abaixo · Alt+Seta para cima no link move o card uma posição acima · Alt+Home move o card para o topo e Alt+End para o final … |
 | `src/test/regressions/e2e-high-contrast-shortcut.test.tsx` | 8 | E2E: Alt+Shift+H em $name · alterna a classe .hc e persiste em localStorage (toggle ON → OFF) · NÃO dispara quando um <input> está em foco · NÃO dispara quando <textarea> ou contentEditable está em foco … |
+| `src/test/regressions/hardening-lote3-contracts.test.ts` | 8 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · public-api confere error nas consultas e responde 500 sem vazar detalhe … |
 | `src/test/regressions/pinned-undo.test.tsx` | 8 | usePinnedUndoStack · captura reordenação e desfaz restaurando ordem original · captura remoção e desfaz restaurando item na mesma posição · captura clear e desfaz restaurando todos os fixados … |
 | `src/components/layout/__tests__/GlobalSearch.test.tsx` | 7 | GlobalSearch · opens via Ctrl+K shortcut · filters results when typing · navigates and records recent on selecting a result … |
 | `src/components/pinned/__tests__/PinEmployeeButton.test.tsx` | 7 | PinEmployeeButton · renders with aria-label including employee name · does not render when employeeName is empty · does not render when employeeName is null … |
@@ -2032,9 +2034,7 @@ _nenhum item encontrado_
 | `src/test/regressions/architecture-guards.test.ts` | 7 | E029 — rota /demo/feedback-announce só em DEV · registra a rota sob um guard de import.meta.env.DEV · Guardas de arquitetura · não usa utilitários de cor hard-coded fora dos primitivos shadcn … |
 | `src/test/regressions/clima-comments-no-pii.test.tsx` | 7 | E2E: CommentsTab (admin) não exibe PII do respondente · renderiza apenas texto livre — sem user_id, email ou nome em nenhum card · sanity-check: o detector de PII reconhece os padrões testados · contato foo@bar.com aqui … |
 | `src/test/regressions/dates-timezone-shift.test.ts` | 7 | com TZ=${tz} · parseLocalDate( · toLocalDateString preserva o dia ao serializar de volta · round-trip start_date → Date → string mantém  … |
-| `src/test/regressions/hardening-lote3-contracts.test.ts` | 7 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · public-api confere error nas consultas e responde 500 sem vazar detalhe … |
 | `src/test/regressions/header-tooltips.test.tsx` | 7 | AppHeader tooltips — tema e notificações · tooltip do tema aparece no hover com título  · tooltip do tema aparece ao receber foco via teclado · aria-label do botão de tema inclui  … |
-| `src/test/regressions/pinned-pagehide-flush.test.ts` | 7 | pinned pagehide flush · envia via sendBeacon quando há push pendente no pagehide · usa fetch keepalive como fallback quando sendBeacon retorna false · usa fetch keepalive direto quando navigator.sendBeacon não existe … |
 | `src/test/regressions/realtime-suppressed-warns.test.ts` | 7 | createRealtimeChannel — throttle de warns suprimidos · primeiro CHANNEL_ERROR sempre loga (não há nada suprimido ainda) · warns dentro da janela de 60s não logam e incrementam o contador suprimido · ao expirar a janela de 60s, próximo warn inclui contagem de warns suprimidos … |
 | `src/test/regressions/survey-group-comparison.test.ts` | 7 | comparacao de grupos de pesquisa · expoe as quatro dimensoes suportadas pela RPC · tem rotulo em portugues para cada dimensao · nao repete dimensao e cobre exatamente as chaves dos rotulos … |
 | `src/components/layout/__tests__/KeyboardShortcutsDialog.test.tsx` | 6 | KeyboardShortcutsProvider —  · opens the dialog when  · does NOT open the dialog when typing  · does NOT open the dialog when typing  … |
@@ -2049,6 +2049,7 @@ _nenhum item encontrado_
 | `src/test/regressions/mutations-announce.test.tsx` | 6 | mutations announce — regression · announces  · announces  · announces  … |
 | `src/test/regressions/pages-with-app-layout.test.tsx` | 6 | Páginas renderizadas dentro do AppLayout (E062) · Ausências e Aprovações aparece dentro do AppLayout · Funcionalidades (feature flags) aparece dentro do AppLayout · ReportRunner: relatório não encontrado mantém o AppLayout … |
 | `src/test/regressions/pinned-cross-tab-storage-sync.test.ts` | 6 | pinned cross-tab storage sync · aba B reflete reorder feito pela aba A · aba B vê o item desafixado pela aba A · aba B esvazia quando aba A limpa (newValue=null) … |
+| `src/test/regressions/pinned-pagehide-flush.test.ts` | 6 | pinned pagehide flush · envia via fetch keepalive com Bearer do token quando há push pendente no pagehide · não envia quando a sessão ativa não tem access_token · é no-op quando não há sessão ativa … |
 | `src/test/regressions/survey-question-types.test.ts` | 6 | etapa C - metadados das perguntas · le opcoes do formato legado (array puro) e do formato com metadados · deriva o slider com padrao 0-10 e respeita min/max/step informados · monta a matriz com colunas padrao quando so ha linhas … |
 | `src/test/regressions/training-fire-alerts-confirm.test.tsx` | 6 | E063 - confirmacao ao reprocessar notificacoes de prazo · nao chama onFire ao clicar no botao e explica o efeito no dialogo · chama onFire uma unica vez ao confirmar · cancelar nao chama onFire … |
 | `src/test/regressions/truncated-lists-notice.test.tsx` | 6 | E043 — avisar quando uma lista exibida foi cortada · CLT: com mais de 8 violações exibe o aviso de quantas ficaram de fora · CLT: com exatamente 8 violações a lista não está cortada · Alertas de compensação: ao atingir o teto de 200 linhas avisa que a lista está cortada … |
@@ -2072,6 +2073,7 @@ _nenhum item encontrado_
 | `src/test/regressions/opinion-channel-colaborador.test.tsx` | 5 | E018 — canal de opiniões aberto ao colaborador · colaborador vê o botão de enviar e não vê os controles de moderação · conteúdo da aba opiniões não depende mais do papel de administrador · administrador continua vendo os filtros de moderação … |
 | `src/test/regressions/pinned-cross-device-sync.test.ts` | 5 | pinned cross-device sync · disparou replace_user_pinned após mutação local (debounced 500ms) · evento Realtime de outro device refaz fetch e propaga · migração: localStorage com itens + servidor vazio → push único + flag … |
 | `src/test/regressions/ponto-geo-status-badge.test.tsx` | 5 | selo de geolocalização do Ponto (E033) · mostra  · mostra  · mostra  … |
+| `src/test/regressions/profile-avatar-remove.test.tsx` | 5 | ProfileTab — remove a foto anterior ao trocar o avatar (E086) · chama remove com o caminho anterior quando ele está na pasta do usuário · sem foto anterior não chama remove · não remove avatar que não está na pasta do próprio usuário … |
 | `src/test/regressions/routes-splat-relative.test.tsx` | 5 | splat aninhado: /%s/*  (v7_relativeSplatPath) · resolve paths relativos a partir do match efetivo na raiz do splat · renderiza filho aninhado em /<module>/detail e resolve relativos ao detail · resolve relativos corretamente em rota com param dinâmico … |
 | `src/components/layout/AppSidebar.test.tsx` | 4 | AppSidebar · renderiza itens do rodapé disponíveis para qualquer usuário · oculta  · usa a traducao de t() como rotulo do item de menu |
 | `src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx` | 4 | GlobalSearch — first-pin focus · focuses the first pin button when opened with focusTarget=first-pin · keeps focus on input when opened without focusTarget · falls back to input focus when focusTarget=first-pin but no results |
@@ -2086,6 +2088,7 @@ _nenhum item encontrado_
 | `src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — limpar tudo via  · dois cliques em  · o estado interno do singleton é zerado e persiste como vazio em localStorage · clicar em  |
 | `src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — sincronização imediata da ordem na mesma aba · clicar em  · dois cliques de  · reorder programático via API do hook propaga para Dashboard e Cmd+K simultaneamente |
 | `src/test/regressions/dashboard-radar-axes.test.tsx` | 4 | Dashboard radar axes regression · renders without axis-identity invariant when competencies have data · renders without axis-identity invariant when competencies are empty (Dashboard guards radar with empty state) · renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay) |
+| `src/test/regressions/dashboard-realtime-debounce.test.tsx` | 4 | useDashboard realtime — agrupamento de invalidacoes (HK-032) · agrupa uma rajada de eventos numa unica invalidacao · um evento isolado invalida uma vez ao fim da janela · cancela a invalidacao pendente ao desmontar |
 | `src/test/regressions/db-storage-card.test.tsx` | 4 | DbStorageCard — regression · shows empty state when no tables are returned · renders db size, top-10 percentage and per-table proportion · shows error message when RPC fails |
 | `src/test/regressions/development-report-period.test.tsx` | 4 | Relatório de desenvolvimento — período aplicado na consulta · filtra matrículas e ações concluídas pela data no banco · não avisa de corte quando as listas cabem no limite · avisa quando uma consulta bate no teto de 1000 linhas |
 | `src/test/regressions/evaluation-load-errors.test.tsx` | 4 | erros de carga em avaliação e relatório (E036) · relatório: falha em training_enrollments expõe error e não finge relatório zerado · formulário: falha em evaluation_ratings expõe error e zera o estado · lista: falha em evaluations dispara toast destrutivo em vez de lista vazia silenciosa |

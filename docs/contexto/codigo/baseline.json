@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "05c17c54f934107a864f4e88f04139ee4434aaf1",
+  "commit": "0f0a2561f2b3dd196bf7d408bdf0ee2e49b62a9a",
   "branch": "main",
-  "data_commit": "2026-12-31T14:51:21-03:00",
+  "data_commit": "2026-12-31T15:20:47-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0f0a256",
+    "data": "2026-12-31",
+    "assunto": "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)"
+   },
+   {
+    "sha": "28cc464",
+    "data": "2026-12-31",
+    "assunto": "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)"
+   },
+   {
+    "sha": "b2e5bd3",
+    "data": "2026-12-31",
+    "assunto": "fix(favoritos): flush no pagehide com o token da sessão (#133)"
+   },
+   {
+    "sha": "b2b3cd6",
+    "data": "2026-12-31",
+    "assunto": "fix(perfil): remover foto anterior do avatar ao trocar (#132)"
+   },
    {
     "sha": "05c17c5",
     "data": "2026-12-31",
@@ -111,33 +131,13 @@
     "sha": "bc0a940",
     "data": "2026-12-31",
     "assunto": "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)"
-   },
-   {
-    "sha": "0e97080",
-    "data": "2026-12-31",
-    "assunto": "feat(ponto): avisar quando uma lista exibida foi cortada (E043) (#110)"
-   },
-   {
-    "sha": "efa3c92",
-    "data": "2026-12-31",
-    "assunto": "fix(ponto): calcular historico e banco de horas sobre o periodo inteiro (E042) (#109)"
-   },
-   {
-    "sha": "cf49f7b",
-    "data": "2026-12-31",
-    "assunto": "fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)"
-   },
-   {
-    "sha": "add4521",
-    "data": "2026-12-31",
-    "assunto": "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)"
    }
   ],
-  "arquivos_mudados_7d": 390,
+  "arquivos_mudados_7d": 394,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 58
+    "mudancas": 62
    },
    {
     "pasta": "src/components/clima",
@@ -176,12 +176,12 @@
     "mudancas": 9
    },
    {
-    "pasta": "src/integrations/supabase",
+    "pasta": "src/components/configuracoes",
     "mudancas": 9
    },
    {
-    "pasta": "src/components/configuracoes",
-    "mudancas": 8
+    "pasta": "src/integrations/supabase",
+    "mudancas": 9
    },
    {
     "pasta": "src/pages/ponto",
@@ -234,6 +234,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/pages/AdminIntegracoes.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/pages/Dashboard.tsx",
     "mudancas": 4
    },
@@ -278,6 +282,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "src/components/configuracoes/ProfileTab.tsx",
+    "mudancas": 3
+   },
+   {
     "arquivo": "src/components/evaluation/EvaluationForm.tsx",
     "mudancas": 3
    },
@@ -288,20 +296,12 @@
    {
     "arquivo": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/pages/AdminIntegracoes.tsx",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "src/pages/Metas.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 84
+    "commits": 88
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1042,
-  "arquivos_codigo": 736,
-  "linhas_codigo": 107148,
+  "arquivos_total": 1044,
+  "arquivos_codigo": 738,
+  "linhas_codigo": 107383,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 181,
+  "testes": 183,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35246
+   "linhas": 35262
   },
   "src/hooks": {
    "arquivos": 109,
-   "linhas": 16333
+   "linhas": 16335
   },
   "src/integrations": {
    "arquivos": 3,
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13862
+   "linhas": 13865
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 112,
-   "linhas": 13107
+   "arquivos": 114,
+   "linhas": 13321
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -453,24 +453,24 @@
    "linhas": 626
   },
   {
-   "arquivo": "src/pages/MeuPerfil.tsx",
-   "linhas": 532
+   "arquivo": "src/pages/AdminIntegracoes.tsx",
+   "linhas": 533
   },
   {
-   "arquivo": "src/pages/AdminIntegracoes.tsx",
-   "linhas": 530
+   "arquivo": "src/pages/MeuPerfil.tsx",
+   "linhas": 532
   },
   {
    "arquivo": "src/lib/ponto/history.ts",
    "linhas": 487
   },
   {
-   "arquivo": "src/components/dashboard/PinnedShortcuts.tsx",
-   "linhas": 464
+   "arquivo": "src/hooks/useDashboard.ts",
+   "linhas": 472
   },
   {
-   "arquivo": "src/hooks/useDashboard.ts",
-   "linhas": 461
+   "arquivo": "src/components/dashboard/PinnedShortcuts.tsx",
+   "linhas": 464
   },
   {
    "arquivo": "src/components/audit/CleanupIndexComparisonCard.tsx",
@@ -505,12 +505,12 @@
    "linhas": 405
   },
   {
-   "arquivo": "src/hooks/pinned/serverSync.ts",
-   "linhas": 404
-  },
-  {
    "arquivo": "src/components/clima/SurveyForm.tsx",
    "linhas": 398
+  },
+  {
+   "arquivo": "src/hooks/pinned/serverSync.ts",
+   "linhas": 395
   },
   {
    "arquivo": "src/hooks/useRecognition.ts",
@@ -526,7 +526,7 @@
   }
  ],
  "qualidade": {
-  "any": 25,
+  "any": 26,
   "console_log": 31,
   "ts_ignore": 0,
   "eslint_disable": 1,

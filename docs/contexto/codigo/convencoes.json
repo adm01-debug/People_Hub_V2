@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (112)",
+   "co-localizado (*.test) (114)",
    "co-localizado (__tests__) (48)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)",
-   "fix(public-api): retorna 500 generico quando a consulta falha (#130)",
-   "feat(configuracoes): desabilita preferencias de notificacao sem gravacao (E056) (#129)",
-   "feat(avaliacoes): esconde escala fixa no formulario de ciclo (E055) (#128)",
-   "fix(treinamentos): rotulo de codigo do certificado e sem cert:// persistido (E054) (#127)"
+   "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)",
+   "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)",
+   "fix(favoritos): flush no pagehide com o token da sessão (#133)",
+   "fix(perfil): remover foto anterior do avatar ao trocar (#132)",
+   "chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)"
   ]
  },
  "pr_template": null,

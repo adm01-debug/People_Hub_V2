@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "05c17c54f934107a864f4e88f04139ee4434aaf1",
+  "sha": "0f0a2561f2b3dd196bf7d408bdf0ee2e49b62a9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 18:15 UTC",
-  "files_total": 1061,
-  "code_files": 918,
-  "code_lines": 120350
+  "generated_at": "2026-12-31 18:30 UTC",
+  "files_total": 1063,
+  "code_files": 920,
+  "code_lines": 120585
  },
  "version": "1.3.2",
- "facts_hash": "e07c9b0fecfa3365",
+ "facts_hash": "94222a5b55d515ac",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 445,
+   ".tsx": 447,
    ".ts": 264,
    ".sql": 181,
    ".mjs": 21,
@@ -23133,10 +23133,21 @@
     "path": "/admin/integracoes",
     "file": "src/pages/AdminIntegracoes.tsx",
     "component": "AdminIntegracoes",
-    "tables_transitive": [],
+    "tables_transitive": [
+     "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
+     "objectives",
+     "profiles",
+     "trainings",
+     "user_preferences",
+     "user_roles"
+    ],
     "invokes_transitive": [],
-    "rpc_transitive": [],
-    "deps_count": 11
+    "rpc_transitive": [
+     "get_my_email"
+    ],
+    "deps_count": 71
    },
    {
     "path": "/admin/relatorios/:code",
@@ -25948,7 +25959,7 @@
   {
    "module": "src/components",
    "files": 288,
-   "lines": 35246,
+   "lines": 35262,
    "tables": [
     "absences",
     "avatars",
@@ -26127,7 +26138,7 @@
   {
    "module": "src/hooks",
    "files": 109,
-   "lines": 16333,
+   "lines": 16335,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26488,7 +26499,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13862,
+   "lines": 13865,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26669,8 +26680,8 @@
   },
   {
    "module": "src/test",
-   "files": 112,
-   "lines": 13107,
+   "files": 114,
+   "lines": 13321,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26692,6 +26703,7 @@
     "dashboard-cmdk-same-tab-reorder-sync.test.tsx: Regressão: ao reordenar um favorito no Dashboard (PinnedShortcuts), a lista renderizada pelo Cmd+K (PinnedSection) deve refletir a nova ordem IMEDIATAMENTE na mesma aba — sem reload, sem storage event, sem polling. Isso valida o contrato do singleton em `usePinnedSearches`: ambos os consumidores ass …"
    ],
    "deps": [
+    "@\\/components\\",
     "@tanstack/react-query",
     "@testing-library/jest-dom",
     "@testing-library/react",
@@ -26701,6 +26713,7 @@
     "node:path",
     "react",
     "react-router-dom",
+    "sonner",
     "vitest"
    ],
    "imports_modules": [
@@ -26744,6 +26757,7 @@
     "src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx",
     "src/test/regressions/dashboard-pinned-order-sync.test.tsx",
     "src/test/regressions/dashboard-radar-axes.test.tsx",
+    "src/test/regressions/dashboard-realtime-debounce.test.tsx",
     "src/test/regressions/dates-timezone-shift.test.ts",
     "src/test/regressions/db-storage-card.test.tsx",
     "src/test/regressions/development-report-period.test.tsx",
@@ -26789,8 +26803,7 @@
     "src/test/regressions/pdi-announce-delay.test.tsx",
     "src/test/regressions/pdi-list-realtime.test.tsx",
     "src/test/regressions/pdi-mutations-error-announce.test.tsx",
-    "src/test/regressions/pdi-update-plan-status-announce.test.tsx",
-    "src/test/regressions/pinned-cross-device-sync.test.ts"
+    "src/test/regressions/pdi-update-plan-status-announce.test.tsx"
    ]
   },
   {
@@ -36787,6 +36800,11 @@
     "value": "\"all\""
    },
    {
+    "file": "src/hooks/useDashboard.ts",
+    "name": "REALTIME_INVALIDATE_DELAY_MS",
+    "value": "1"
+   },
+   {
     "file": "src/hooks/useDndFallbackDetection.ts",
     "name": "FAILURE_WINDOW_MS",
     "value": "60"
@@ -40261,7 +40279,7 @@
     "file": "src/hooks/useDashboard.ts",
     "name": "invalidate",
     "params": "",
-    "body": "qc.invalidateQueries({ queryKey: dashboardKeys.all });"
+    "body": "if (timer) clearTimeout(timer); timer = setTimeout(() => { timer = null; qc.invalidateQueries({ queryKey: dashboardKeys.all }); }, REALTIME_INVALIDATE_DELAY_MS);"
    },
    {
     "file": "src/hooks/useDndFallbackDetection.ts",
@@ -43052,6 +43070,22 @@
     "name": "renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay)"
    },
    {
+    "file": "src/test/regressions/dashboard-realtime-debounce.test.tsx",
+    "name": "useDashboard realtime — agrupamento de invalidacoes (HK-032)"
+   },
+   {
+    "file": "src/test/regressions/dashboard-realtime-debounce.test.tsx",
+    "name": "agrupa uma rajada de eventos numa unica invalidacao"
+   },
+   {
+    "file": "src/test/regressions/dashboard-realtime-debounce.test.tsx",
+    "name": "um evento isolado invalida uma vez ao fim da janela"
+   },
+   {
+    "file": "src/test/regressions/dashboard-realtime-debounce.test.tsx",
+    "name": "cancela a invalidacao pendente ao desmontar"
+   },
+   {
     "file": "src/test/regressions/dates-timezone-shift.test.ts",
     "name": "com TZ=${tz}"
    },
@@ -43278,6 +43312,10 @@
    {
     "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
     "name": "AdminIntegracoes nao depende de disabled em <a> para bloquear relatorio inativo"
+   },
+   {
+    "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
+    "name": "AdminIntegracoes abre dentro do AppLayout (menu e cabecalho)"
    },
    {
     "file": "src/test/regressions/hardening-lote3-contracts.test.ts",
@@ -44085,15 +44123,11 @@
    },
    {
     "file": "src/test/regressions/pinned-pagehide-flush.test.ts",
-    "name": "envia via sendBeacon quando há push pendente no pagehide"
+    "name": "envia via fetch keepalive com Bearer do token quando há push pendente no pagehide"
    },
    {
     "file": "src/test/regressions/pinned-pagehide-flush.test.ts",
-    "name": "usa fetch keepalive como fallback quando sendBeacon retorna false"
-   },
-   {
-    "file": "src/test/regressions/pinned-pagehide-flush.test.ts",
-    "name": "usa fetch keepalive direto quando navigator.sendBeacon não existe"
+    "name": "não envia quando a sessão ativa não tem access_token"
    },
    {
     "file": "src/test/regressions/pinned-pagehide-flush.test.ts",
@@ -44105,7 +44139,7 @@
    },
    {
     "file": "src/test/regressions/pinned-pagehide-flush.test.ts",
-    "name": "payload do beacon contém _items com shape correto e ordem preservada"
+    "name": "payload contém _items com shape correto e ordem preservada"
    },
    {
     "file": "src/test/regressions/pinned-reorder-persistence.test.tsx",
@@ -44226,6 +44260,26 @@
    {
     "file": "src/test/regressions/ponto-geo-status-badge.test.tsx",
     "name": "SettingsTab não exibe o card falso de notificações push"
+   },
+   {
+    "file": "src/test/regressions/profile-avatar-remove.test.tsx",
+    "name": "ProfileTab — remove a foto anterior ao trocar o avatar (E086)"
+   },
+   {
+    "file": "src/test/regressions/profile-avatar-remove.test.tsx",
+    "name": "chama remove com o caminho anterior quando ele está na pasta do usuário"
+   },
+   {
+    "file": "src/test/regressions/profile-avatar-remove.test.tsx",
+    "name": "sem foto anterior não chama remove"
+   },
+   {
+    "file": "src/test/regressions/profile-avatar-remove.test.tsx",
+    "name": "não remove avatar que não está na pasta do próprio usuário"
+   },
+   {
+    "file": "src/test/regressions/profile-avatar-remove.test.tsx",
+    "name": "falha na remoção não desfaz a troca nem mostra erro"
    },
    {
     "file": "src/test/regressions/radar-axes.test.tsx",
@@ -62477,7 +62531,7 @@
   },
   "src/components/configuracoes/ProfileTab.tsx": {
    "path": "src/components/configuracoes/ProfileTab.tsx",
-   "lines": 206,
+   "lines": 222,
    "exports": [
     "function ProfileTab"
    ],
@@ -66112,7 +66166,7 @@
   },
   "src/hooks/useDashboard.ts": {
    "path": "src/hooks/useDashboard.ts",
-   "lines": 461,
+   "lines": 472,
    "exports": [
     "interface DashboardKPIs",
     "interface RecentActivity",
@@ -66228,6 +66282,10 @@
     {
      "name": "DEFAULT_COMPETENCIES_PERIOD",
      "value": "\"all\""
+    },
+    {
+     "name": "REALTIME_INVALIDATE_DELAY_MS",
+     "value": "1"
     }
    ],
    "status_values": [
@@ -66282,7 +66340,7 @@
     {
      "name": "invalidate",
      "params": "",
-     "body": "qc.invalidateQueries({ queryKey: dashboardKeys.all });"
+     "body": "if (timer) clearTimeout(timer); timer = setTimeout(() => { timer = null; qc.invalidateQueries({ queryKey: dashboardKeys.all }); }, REALTIME_INVALIDATE_DELAY_MS);"
     }
    ],
    "pagination": [
@@ -69331,7 +69389,7 @@
   },
   "src/hooks/pinned/serverSync.ts": {
    "path": "src/hooks/pinned/serverSync.ts",
-   "lines": 404,
+   "lines": 395,
    "exports": [
     "type ServerSyncSource",
     "type ServerSyncStatus",
@@ -71538,7 +71596,7 @@
   },
   "src/pages/AdminIntegracoes.tsx": {
    "path": "src/pages/AdminIntegracoes.tsx",
-   "lines": 530,
+   "lines": 533,
    "exports": [
     "function AdminIntegracoes"
    ],
@@ -74054,6 +74112,17 @@
     "renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay)"
    ]
   },
+  "src/test/regressions/dashboard-realtime-debounce.test.tsx": {
+   "path": "src/test/regressions/dashboard-realtime-debounce.test.tsx",
+   "lines": 143,
+   "is_test": true,
+   "tests": [
+    "useDashboard realtime — agrupamento de invalidacoes (HK-032)",
+    "agrupa uma rajada de eventos numa unica invalidacao",
+    "um evento isolado invalida uma vez ao fim da janela",
+    "cancela a invalidacao pendente ao desmontar"
+   ]
+  },
   "src/test/regressions/dates-timezone-shift.test.ts": {
    "path": "src/test/regressions/dates-timezone-shift.test.ts",
    "lines": 115,
@@ -74205,7 +74274,7 @@
   },
   "src/test/regressions/hardening-lote3-contracts.test.ts": {
    "path": "src/test/regressions/hardening-lote3-contracts.test.ts",
-   "lines": 66,
+   "lines": 74,
    "is_test": true,
    "rule_comments": [
     "A migration de realtime vive na branch DDL (PR de regra 8): o contrato"
@@ -74217,6 +74286,7 @@
     "public-api confere error nas consultas e responde 500 sem vazar detalhe",
     "notify-sensitive-action-bursts nao promove JWT comum a service_role",
     "AdminIntegracoes nao depende de disabled em <a> para bloquear relatorio inativo",
+    "AdminIntegracoes abre dentro do AppLayout (menu e cabecalho)",
     "SecurityTab conclui o enrollment TOTP (challengeAndVerify + QR)"
    ],
    "side_effects": [
@@ -74933,21 +75003,19 @@
   },
   "src/test/regressions/pinned-pagehide-flush.test.ts": {
    "path": "src/test/regressions/pinned-pagehide-flush.test.ts",
-   "lines": 273,
+   "lines": 230,
    "is_test": true,
    "rule_comments": [
-    "Fetch fallback NÃO deve ser usado quando beacon retornou true.",
-    "schedulePush sem sessão apenas marca pendência local — não enfileira push.",
-    "Aqui apenas garantimos que o beacon foi chamado."
+    "mandava apenas o anon key e era rejeitado. Sem token, não envia nada.",
+    "schedulePush sem sessão apenas marca pendência local — não enfileira push."
    ],
    "tests": [
     "pinned pagehide flush",
-    "envia via sendBeacon quando há push pendente no pagehide",
-    "usa fetch keepalive como fallback quando sendBeacon retorna false",
-    "usa fetch keepalive direto quando navigator.sendBeacon não existe",
+    "envia via fetch keepalive com Bearer do token quando há push pendente no pagehide",
+    "não envia quando a sessão ativa não tem access_token",
     "é no-op quando não há sessão ativa",
     "é no-op quando não há mutação pendente",
-    "payload do beacon contém _items com shape correto e ordem preservada"
+    "payload contém _items com shape correto e ordem preservada"
    ]
   },
   "src/test/regressions/pinned-reorder-persistence.test.tsx": {
@@ -75035,6 +75103,21 @@
     "mostra ",
     "mostra ",
     "SettingsTab não exibe o card falso de notificações push"
+   ]
+  },
+  "src/test/regressions/profile-avatar-remove.test.tsx": {
+   "path": "src/test/regressions/profile-avatar-remove.test.tsx",
+   "lines": 106,
+   "is_test": true,
+   "errors": [
+    "input file do avatar não encontrado"
+   ],
+   "tests": [
+    "ProfileTab — remove a foto anterior ao trocar o avatar (E086)",
+    "chama remove com o caminho anterior quando ele está na pasta do usuário",
+    "sem foto anterior não chama remove",
+    "não remove avatar que não está na pasta do próprio usuário",
+    "falha na remoção não desfaz a troca nem mostra erro"
    ]
   },
   "src/test/regressions/radar-axes.test.tsx": {
@@ -77532,10 +77615,50 @@
   }
  },
  "git": {
-  "sha": "05c17c54f934107a864f4e88f04139ee4434aaf1",
+  "sha": "0f0a2561f2b3dd196bf7d408bdf0ee2e49b62a9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "0f0a256",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)",
+    "files": [
+     "src/pages/AdminIntegracoes.tsx",
+     "src/test/regressions/hardening-lote3-contracts.test.ts"
+    ]
+   },
+   {
+    "sha": "28cc464",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)",
+    "files": [
+     "src/hooks/useDashboard.ts",
+     "src/test/regressions/dashboard-realtime-debounce.test.tsx"
+    ]
+   },
+   {
+    "sha": "b2e5bd3",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(favoritos): flush no pagehide com o token da sessão (#133)",
+    "files": [
+     "src/hooks/pinned/serverSync.ts",
+     "src/test/regressions/pinned-pagehide-flush.test.ts"
+    ]
+   },
+   {
+    "sha": "b2b3cd6",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(perfil): remover foto anterior do avatar ao trocar (#132)",
+    "files": [
+     "src/components/configuracoes/ProfileTab.tsx",
+     "src/test/regressions/profile-avatar-remove.test.tsx"
+    ]
+   },
    {
     "sha": "05c17c5",
     "date": "2026-12-31",
@@ -77832,77 +77955,6 @@
      "src/test/regressions/holidays-load-errors.test.tsx",
      "src/test/regressions/holidays-reload.test.tsx"
     ]
-   },
-   {
-    "sha": "cf35261",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(erros): expor falha de carga na busca global, no ranking e no PDI (#105)",
-    "files": [
-     "src/components/layout/GlobalSearch.tsx",
-     "src/hooks/useGlobalSearchIndex.ts",
-     "src/hooks/useLearningPaths.ts",
-     "src/hooks/usePDIByEmployee.ts",
-     "src/pages/PDIEmployee.tsx",
-     "src/pages/treinamentos/RankingAprendizagemTab.tsx",
-     "src/test/regressions/load-errors-search-ranking-pdi.test.tsx"
-    ]
-   },
-   {
-    "sha": "32b18ae",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(alertas): expor falha dos tipos e nao gravar payload cru no resumo (#104)",
-    "files": [
-     "src/components/audit/RateLimitHitsSummaryCard.tsx",
-     "src/components/audit/RateLimitHitsTab.tsx",
-     "src/hooks/useRateLimitHitTypes.ts",
-     "src/hooks/useRateLimitHitsSummary.ts",
-     "src/test/regressions/rate-limit-summary-payload.test.tsx"
-    ]
-   },
-   {
-    "sha": "b813d43",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(docs): resgatar os 24 documentos de contexto gerados (#103)",
-    "files": [
-     "docs/contexto/00-INDEX.md",
-     "docs/contexto/codigo/GRAPH_REPORT.md",
-     "docs/contexto/codigo/INDEX.md",
-     "docs/contexto/codigo/banco.json",
-     "docs/contexto/codigo/baseline.json",
-     "docs/contexto/codigo/componentes.json",
-     "docs/contexto/codigo/convencoes.json",
-     "docs/contexto/codigo/edge-functions.json",
-     "docs/contexto/codigo/ferramentas.json",
-     "docs/contexto/codigo/grafo-arestas.json",
-     "docs/contexto/codigo/grafo-graphify.json",
-     "docs/contexto/codigo/grafo.json",
-     "docs/contexto/codigo/hooks.json",
-     "docs/contexto/codigo/logica.json",
-     "docs/contexto/codigo/manifest.json",
-     "docs/contexto/codigo/modulos.json",
-     "docs/contexto/codigo/rotas.json",
-     "docs/contexto/codigo/scripts.json",
-     "docs/contexto/codigo/testes.json",
-     "docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md",
-     "docs/contexto/regras/10-ACESSO-E-SEGURANCA.md",
-     "docs/contexto/regras/11-GLOSSARIO-E-LACUNAS.md",
-     "docs/contexto/regras/context.json",
-     "docs/contexto/regras/manifest.json"
-    ]
-   },
-   {
-    "sha": "c47b0a5",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(webhooks): drenar a fila de entregas com worker próprio (#81)",
-    "files": [
-     "src/pages/AdminIntegracoes.tsx",
-     "supabase/functions/webhook-dispatch/index.ts",
-     "supabase/migrations/20270106090000_webhook_circuit.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -77911,15 +77963,11 @@
     7
    ],
    [
+    "src/test/regressions/hardening-lote3-contracts.test.ts",
+    2
+   ],
+   [
     "src/pages/ReportRunner.tsx",
-    2
-   ],
-   [
-    "src/components/audit/RateLimitHitsTab.tsx",
-    2
-   ],
-   [
-    "src/components/audit/RateLimitHitsSummaryCard.tsx",
     2
    ],
    [
@@ -77931,11 +77979,35 @@
     2
    ],
    [
-    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    "src/pages/AdminIntegracoes.tsx",
     1
    ],
    [
-    "src/test/regressions/hardening-lote3-contracts.test.ts",
+    "src/hooks/useDashboard.ts",
+    1
+   ],
+   [
+    "src/test/regressions/dashboard-realtime-debounce.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/pinned/serverSync.ts",
+    1
+   ],
+   [
+    "src/test/regressions/pinned-pagehide-flush.test.ts",
+    1
+   ],
+   [
+    "src/components/configuracoes/ProfileTab.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/profile-avatar-remove.test.tsx",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     1
    ],
    [
@@ -77964,26 +78036,6 @@
    ],
    [
     "src/hooks/useTrainings.ts",
-    1
-   ],
-   [
-    "src/test/regressions/certificate-code-label.test.tsx",
-    1
-   ],
-   [
-    "src/pages/AdminFeatureFlags.tsx",
-    1
-   ],
-   [
-    "src/pages/AusenciasWorkflow.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/pages-with-app-layout.test.tsx",
-    1
-   ],
-   [
-    "package-lock.json",
     1
    ]
   ]
