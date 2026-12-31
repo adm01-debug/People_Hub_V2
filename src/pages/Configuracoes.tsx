@@ -15,6 +15,7 @@ import { NotificationsTab } from "@/components/configuracoes/NotificationsTab";
 import { AccessibilityTab } from "@/components/configuracoes/AccessibilityTab";
 import { OrganizationTab } from "@/components/configuracoes/OrganizationTab";
 import { SecurityTab } from "@/components/configuracoes/SecurityTab";
+import { DataPrivacyTab } from "@/components/configuracoes/DataPrivacyTab";
 
 
 // Audit Tabs (Lazy)
@@ -27,7 +28,7 @@ const JobHistoryView = lazy(() => import("@/components/audit/JobHistoryView").th
 const CleanupDiagnosticsView = lazy(() => import("@/components/audit/CleanupDiagnosticsView").then(m => ({ default: m.CleanupDiagnosticsView })));
 const SurveyDateDiagnosticsView = lazy(() => import("@/components/audit/SurveyDateDiagnosticsView").then(m => ({ default: m.SurveyDateDiagnosticsView })));
 
-const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos", "security"]);
+const VALID_TABS = new Set(["profile", "notifications", "accessibility", "organization", "audit", "favoritos", "security", "privacy"]);
 
 export function Configuracoes() {
   const { roles } = useAuth();
@@ -65,6 +66,7 @@ export function Configuracoes() {
             <TabsTrigger value="accessibility">Acessibilidade</TabsTrigger>
             <TabsTrigger value="organization">Organização</TabsTrigger>
             <TabsTrigger value="security">Segurança</TabsTrigger>
+            <TabsTrigger value="privacy">Privacidade</TabsTrigger>
 
             {isAdmin && (
               <TabsTrigger value="audit">
@@ -96,6 +98,10 @@ export function Configuracoes() {
 
           <TabsContent value="security">
             <SecurityTab />
+          </TabsContent>
+
+          <TabsContent value="privacy">
+            <DataPrivacyTab />
           </TabsContent>
 
 

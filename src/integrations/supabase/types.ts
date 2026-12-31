@@ -7818,6 +7818,14 @@ export type Database = {
         Args: { _leave_type_id: string; _user_id: string; _year: number }
         Returns: number
       }
+      log_own_security_event: {
+        Args: {
+          _action: string
+          _target_id?: string
+          _target_table?: string
+        }
+        Returns: undefined
+      }
       log_security_event: {
         Args: {
           _action: string
