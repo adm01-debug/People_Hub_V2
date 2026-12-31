@@ -22,7 +22,7 @@ import {
   Crown,
   Sparkles
 } from "lucide-react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -190,10 +190,19 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
     }
   ];
 
-  const isActive = (path: string) => {
-    if (path === "/") return location.pathname === "/";
-    return location.pathname.startsWith(path);
-  };
+  // Marca so o item de caminho mais longo que casa com a URL (igual ou prefixo
+  // seguido de "/"), para que /configuracoes/favoritos nao acenda tambem
+  // /configuracoes. A regra de "/" continua valendo.
+  const activePath = navItems
+    .filter((item) => !('external' in item && item.external))
+    .map((item) => item.url)
+    .concat(bottomMenuItems.map((item) => item.url))
+    .filter((url) => {
+      if (url === "/") return location.pathname === "/";
+      return location.pathname === url || location.pathname.startsWith(`${url}/`);
+    })
+    .reduce((longest, url) => (url.length > longest.length ? url : longest), "");
+  const isActive = (path: string) => activePath === path;
 
   return (
     <aside 
@@ -254,7 +263,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                     )}
                   </a>
                 ) : (
-                  <NavLink
+                  <Link
                     to={item.url}
                     onClick={() => {
                       if ('vibrate' in navigator) navigator.vibrate(5);
@@ -289,7 +298,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
                     {isActive(item.url) && (
                       <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-sidebar-primary-foreground" />
                     )}
-                  </NavLink>
+                  </Link>
                 )}
               </TooltipTrigger>
               {collapsed && (
@@ -310,7 +319,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
           .map((item) => (
           <Tooltip key={item.url} delayDuration={0}>
             <TooltipTrigger asChild>
-              <NavLink
+              <Link
                 to={item.url}
                 aria-current={isActive(item.url) ? "page" : undefined}
                 aria-label={tr(item.i18nKey, item.title)}
@@ -324,7 +333,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
               >
                 <item.icon className="h-5 w-5 flex-shrink-0" />
                 {!collapsed && <span className="text-sm font-medium">{tr(item.i18nKey, item.title)}</span>}
-              </NavLink>
+              </Link>
             </TooltipTrigger>
             {collapsed && (
               <TooltipContent side="right">{tr(item.i18nKey, item.title)}</TooltipContent>
