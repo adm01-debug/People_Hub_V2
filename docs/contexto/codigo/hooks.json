@@ -1016,7 +1016,7 @@
     "src/lib/survey-config.ts",
     "src/pages/Clima.tsx"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/hooks/useCompensationAlertsByUser.ts",
@@ -1255,7 +1255,7 @@
    "hooks_exportados": [
     "useDevelopmentReport"
    ],
-   "linhas": 326,
+   "linhas": 361,
    "dominio": "hooks",
    "tabelas": [
     "pdi_actions",

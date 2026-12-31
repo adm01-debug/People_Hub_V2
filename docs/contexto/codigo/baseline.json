@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bc0a940fe8e223045ac96088d37f62648023c622",
+  "commit": "b66e1ec625bceebfa5974916c660e2292ee8c22a",
   "branch": "main",
-  "data_commit": "2026-12-31T08:51:07-03:00",
+  "data_commit": "2026-12-31T09:30:07-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "b66e1ec",
+    "data": "2026-12-31",
+    "assunto": "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)"
+   },
    {
     "sha": "bc0a940",
     "data": "2026-12-31",
@@ -126,22 +131,17 @@
     "sha": "88f6028",
     "data": "2026-12-31",
     "assunto": "fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)"
-   },
-   {
-    "sha": "7d1f159",
-    "data": "2026-12-31",
-    "assunto": "fix(header): indicador de status realtime so vira link para admin (E030) (#93)"
    }
   ],
-  "arquivos_mudados_7d": 353,
+  "arquivos_mudados_7d": 358,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 42
+    "mudancas": 45
    },
    {
     "pasta": "src/components/clima",
-    "mudancas": 33
+    "mudancas": 35
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 64
+    "commits": 65
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1026,
-  "arquivos_codigo": 720,
-  "linhas_codigo": 105504,
+  "arquivos_total": 1029,
+  "arquivos_codigo": 723,
+  "linhas_codigo": 105888,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 166,
+  "testes": 169,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 287,
-   "linhas": 35133
+   "linhas": 35142
   },
   "src/hooks": {
    "arquivos": 109,
-   "linhas": 16300
+   "linhas": 16335
   },
   "src/integrations": {
    "arquivos": 3,
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13778
+   "linhas": 13787
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 98,
-   "linhas": 11803
+   "arquivos": 101,
+   "linhas": 12134
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -517,12 +517,12 @@
    "linhas": 386
   },
   {
-   "arquivo": "src/hooks/useSuccession.ts",
-   "linhas": 359
+   "arquivo": "src/hooks/useDevelopmentReport.ts",
+   "linhas": 361
   },
   {
-   "arquivo": "supabase/functions/notify-training-deadlines/index.ts",
-   "linhas": 355
+   "arquivo": "src/hooks/useSuccession.ts",
+   "linhas": 359
   }
  ],
  "qualidade": {

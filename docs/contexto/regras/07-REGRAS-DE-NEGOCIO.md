@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bc0a940fe8` · branch `main` · 2026-12-31 12:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b66e1ec625` · branch `main` · 2026-12-31 12:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1653,7 +1653,6 @@ _nenhum item encontrado_
 | 1 | `src/hooks/useCareerProgress.ts` |
 | 1 | `src/hooks/useDashboard.ts` |
 | 5 | `src/hooks/useDashboard.ts` |
-| 1000 | `src/hooks/useDevelopmentReport.ts` |
 | 20 | `src/hooks/useEngagementInsights.ts` |
 | 200 | `src/hooks/useFeedbacks.ts` |
 | 100 | `src/hooks/useGlobalSearchIndex.ts` |
@@ -1980,7 +1979,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (926 testes em 145 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (938 testes em 148 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2078,10 +2077,12 @@ _nenhum item encontrado_
 | `src/pages/__tests__/AdminIntegracoes.test.tsx` | 4 | AdminIntegracoes · renderiza abas Tokens, Webhooks e Relatórios · alterna para aba Webhooks e mostra botão de novo webhook · alterna para aba Relatórios e mostra botão de novo relatório |
 | `src/test/regressions/chart-ui-kit-wiring.test.tsx` | 4 | kit de gráficos religado · ChartContainer injeta as CSS vars de cor do config · FeedbackTrendChart usa o kit e mantém os rótulos das séries · OKRProgressChart usa o kit e mantém os rótulos das séries |
 | `src/test/regressions/cleanup-comparison-runs-error.test.tsx` | 4 | E041 — falha na lista de execuções de limpeza não passa em silêncio · o hook expõe o erro quando só get_cleanup_job_runs falha · o erro da comparação tem precedência sobre o da lista · sem erro nas duas RPCs o hook não acusa nada |
+| `src/test/regressions/clima-adesao-sem-base.test.tsx` | 4 | regressão: adesão sem base de pessoas · com totalProfiles 0 e 3 respondentes não mostra 100% · com totalProfiles 0 não inventa percentual com base nos respondentes · com base conhecida calcula e exibe o percentual real |
 | `src/test/regressions/dashboard-cmdk-clear-all-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — limpar tudo via  · dois cliques em  · o estado interno do singleton é zerado e persiste como vazio em localStorage · clicar em  |
 | `src/test/regressions/dashboard-cmdk-same-tab-reorder-sync.test.tsx` | 4 | Dashboard ↔ Cmd+K — sincronização imediata da ordem na mesma aba · clicar em  · dois cliques de  · reorder programático via API do hook propaga para Dashboard e Cmd+K simultaneamente |
 | `src/test/regressions/dashboard-radar-axes.test.tsx` | 4 | Dashboard radar axes regression · renders without axis-identity invariant when competencies have data · renders without axis-identity invariant when competencies are empty (Dashboard guards radar with empty state) · renders without axis-identity invariant when only 1 competency is returned (PerformanceRadarChart fallback overlay) |
 | `src/test/regressions/db-storage-card.test.tsx` | 4 | DbStorageCard — regression · shows empty state when no tables are returned · renders db size, top-10 percentage and per-table proportion · shows error message when RPC fails |
+| `src/test/regressions/development-report-period.test.tsx` | 4 | Relatório de desenvolvimento — período aplicado na consulta · filtra matrículas e ações concluídas pela data no banco · não avisa de corte quando as listas cabem no limite · avisa quando uma consulta bate no teto de 1000 linhas |
 | `src/test/regressions/evaluation-load-errors.test.tsx` | 4 | erros de carga em avaliação e relatório (E036) · relatório: falha em training_enrollments expõe error e não finge relatório zerado · formulário: falha em evaluation_ratings expõe error e zera o estado · lista: falha em evaluations dispara toast destrutivo em vez de lista vazia silenciosa |
 | `src/test/regressions/holidays-load-errors.test.tsx` | 4 | E038 — feriados que falham ao carregar não passam em silêncio · o hook expõe a mensagem do PostgrestError · o hook não acusa erro quando a consulta funciona · o card mostra o aviso e não a lista vazia quando falha |
 | `src/test/regressions/job-history-view.test.tsx` | 4 | JobHistoryView · renders timeline with all entries and computes succeeded percentage · Investigar button navigates to runs view with the runid · calls get_cron_job_history with the jobid and double minutes from URL |
@@ -2090,6 +2091,7 @@ _nenhum item encontrado_
 | `src/test/regressions/notifications-insert-aria-live.test.tsx` | 4 | notifications INSERT → aria-live assertivo · anuncia exatamente  · ignora INSERT sem título (não anuncia string vazia/parcial) · preserva caracteres especiais e acentos no anúncio |
 | `src/test/regressions/pdi-update-plan-status-announce.test.tsx` | 4 | PDI updatePlan — announces assertivos por status · status= · status= · status= |
 | `src/test/regressions/pinned-reorder-persistence.test.tsx` | 4 | usePinnedSearches — reorder persiste ordem e restaura no reload · após reorder, localStorage reflete a nova ordem dentro do envelope · ao recarregar (re-import do módulo), a ordem persistida é restaurada no singleton · múltiplos reorders consecutivos: cada escrita reflete a ordem mais recente |
+| `src/test/regressions/plano-carreira-datas-reais.test.tsx` | 4 | PlanoCarreira — datas reais na trilha (E046) · mostra a data de início real do nível atual em vez de  · mostra a previsão do próximo nível quando existir, e omite quando não existir · não exibe placeholder  |
 | `src/test/regressions/rate-limit-summary-payload.test.tsx` | 4 | aba de limite de notificacoes: erro escondido e payload cru (E040) · tipos: falha no RPC expoe error em vez de virar filtro vazio · resumo: hourly_buckets nao-lista renderiza vazio sem lancar · resumo: card sem topRecipient e sem buckets nao quebra o render |
 | `src/test/regressions/realtime-reconnect.test.ts` | 4 | createRealtimeChannel — backoff reconnect · reconnects with exponential backoff after CHANNEL_ERROR · SUBSCRIBED resets the attempts counter · unsubscribe cancels pending reconnect |
 | `src/test/regressions/realtime-subscribed-logs.test.ts` | 4 | createRealtimeChannel — logs SUBSCRIBED / reconexão · primeira conexão: SUBSCRIBED loga sem sufixo de tentativas · reconexão: loga warn de CHANNEL_ERROR e depois SUBSCRIBED com contagem de tentativas · offline prolongado: várias falhas dentro da janela de throttle (60s) emitem apenas 1 warn |

@@ -2689,11 +2689,11 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
-   "src/components/ui/tooltip.tsx",
    "src/hooks/use-toast.ts",
    "src/hooks/useAuth.tsx",
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts"
+   "src/integrations/supabase/types.ts",
+   "src/lib/dates.ts"
   ],
   "src/pages/Ponto.tsx": [
    "src/components/layout/AppLayout.tsx",

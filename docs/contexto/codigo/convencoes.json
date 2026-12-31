@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (98)",
+   "co-localizado (*.test) (101)",
    "co-localizado (__tests__) (47)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)",
    "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)",
    "feat(ponto): avisar quando uma lista exibida foi cortada (E043) (#110)",
    "fix(ponto): calcular historico e banco de horas sobre o periodo inteiro (E042) (#109)",
-   "fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)",
-   "chore: marcar no plano as 17 etapas ja entregues entre #91 e #106 (#107)"
+   "fix(ponto): exibir falha da lista de execucoes na comparacao de limpeza (#108)"
   ]
  },
  "pr_template": null,

@@ -1128,7 +1128,7 @@
     "SurveyCard"
    ],
    "export_default": null,
-   "linhas": 197,
+   "linhas": 206,
    "dominio": "components/clima",
    "hooks_locais": [],
    "tabelas": [],
@@ -3730,7 +3730,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 16,
+   "usado_por": 15,
    "orfao": false
   },
   {
@@ -4583,7 +4583,7 @@
     "PlanoCarreira"
    ],
    "export_default": null,
-   "linhas": 327,
+   "linhas": 326,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -4795,7 +4795,7 @@
     "RelatorioDesenvolvimento"
    ],
    "export_default": "RelatorioDesenvolvimento",
-   "linhas": 144,
+   "linhas": 154,
    "dominio": "pages",
    "hooks_locais": [
     "useAnnounce",

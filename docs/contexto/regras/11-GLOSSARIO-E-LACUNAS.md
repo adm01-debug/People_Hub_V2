@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bc0a940fe8` · branch `main` · 2026-12-31 12:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b66e1ec625` · branch `main` · 2026-12-31 12:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -271,9 +271,9 @@
 | status | valor `saving` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/oneonone/MeetingNotesEditor.tsx` |
 | status | valor `saved` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/oneonone/MeetingNotesEditor.tsx` |
 | status | valor `Status` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/auditDiff.ts` |
-| status | valor `done` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/PlanoCarreira.tsx` |
 | status | valor `current` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/PlanoCarreira.tsx` |
 | status | valor `next` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/PlanoCarreira.tsx` |
+| status | valor `done` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/PlanoCarreira.tsx` |
 | status | valor `future` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/PlanoCarreira.tsx` |
 | status | valor `before` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/audit/CleanupIndexComparisonCard.tsx`<br>`escreve:src/hooks/useCleanupIndexComparison.ts` |
 | status | valor `after` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/audit/CleanupIndexComparisonCard.tsx` |
