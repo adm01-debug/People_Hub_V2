@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 550,
- "arestas": 2333,
+ "arestas": 2336,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 165
+   "importado_por": 166
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -86,7 +86,7 @@
   },
   {
    "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 23
+   "importado_por": 24
   },
   {
    "arquivo": "src/hooks/useTrainings.ts",
@@ -125,12 +125,12 @@
    "importado_por": 17
   },
   {
-   "arquivo": "src/hooks/useTheme.tsx",
+   "arquivo": "src/hooks/ponto/usePonto.ts",
    "importado_por": 16
   },
   {
-   "arquivo": "src/hooks/ponto/usePonto.ts",
-   "importado_por": 15
+   "arquivo": "src/hooks/useTheme.tsx",
+   "importado_por": 16
   },
   {
    "arquivo": "src/pages/Notificacoes.tsx",

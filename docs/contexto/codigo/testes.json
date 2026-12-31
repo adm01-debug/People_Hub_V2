@@ -4,11 +4,11 @@
  "frameworks": [
   "vitest"
  ],
- "total": 154,
+ "total": 155,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 151
+  "unit": 152
  },
  "onde_ficam": [
   {
@@ -17,7 +17,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 45
+   "arquivos": 46
   },
   {
    "padrao": "outro",
@@ -356,6 +356,15 @@
     "src/hooks/ponto/usePonto.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "src/hooks/ponto/__tests__/usePonto.test.ts",
+   "tipo": "unit",
+   "linhas": 114,
+   "testa": [
+    "src/hooks/ponto/usePonto.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx",
@@ -1585,7 +1594,7 @@
   "src/hooks/pdi.types.ts": 1,
   "src/hooks/pinned/serverSync.ts": 2,
   "src/hooks/ponto/usePerimeterConfig.ts": 1,
-  "src/hooks/ponto/usePonto.ts": 2,
+  "src/hooks/ponto/usePonto.ts": 3,
   "src/hooks/ponto/useShiftConfig.ts": 1,
   "src/hooks/ponto/useTimeConfiguration.ts": 1,
   "src/hooks/useActionPlans.ts": 1,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0af1ee97d030ad6575f24220ffa18b6742211b03",
+  "sha": "4d3c187121efac4887e0e20e489e1c0b38fd668a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 08:01 UTC",
-  "files_total": 1003,
-  "code_files": 879,
-  "code_lines": 115948
+  "generated_at": "2026-12-31 08:50 UTC",
+  "files_total": 1004,
+  "code_files": 880,
+  "code_lines": 116108
  },
  "version": "1.3.2",
- "facts_hash": "d197b5e28e202a03",
+ "facts_hash": "1e12f8446d31c1cf",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -162,7 +162,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 418,
-   ".ts": 259,
+   ".ts": 260,
    ".sql": 174,
    ".mjs": 21,
    ".py": 5,
@@ -23315,7 +23315,7 @@
      "notify_user",
      "resend_compensation_alert"
     ],
-    "deps_count": 123
+    "deps_count": 124
    },
    {
     "path": "/realtime-status, /status",
@@ -25706,8 +25706,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 106,
-   "lines": 15776,
+   "files": 107,
+   "lines": 15903,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26063,7 +26063,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13616,
+   "lines": 13649,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -30306,6 +30306,10 @@
     "msg": "Não foi possível sincronizar seus favoritos com o servidor."
    },
    {
+    "file": "src/hooks/ponto/usePonto.ts",
+    "msg": "Batida não registrada"
+   },
+   {
     "file": "src/hooks/ponto/useTimeAdjustments.ts",
     "msg": "not authenticated"
    },
@@ -30384,6 +30388,14 @@
    {
     "file": "src/pages/pinned-searches/useSyncToasts.ts",
     "msg": "Erro ao salvar favoritos"
+   },
+   {
+    "file": "src/pages/ponto/HistoryTab.tsx",
+    "msg": ";\nimport { Button } from "
+   },
+   {
+    "file": "src/pages/ponto/HistoryTab.tsx",
+    "msg": ">\n          <AlertTitle>Não foi possível carregar o histórico</AlertTitle>\n          <AlertDescription className="
    },
    {
     "file": "src/pages/treinamentos-visao-geral/useFireAlerts.ts",
@@ -40719,6 +40731,30 @@
    {
     "file": "src/hooks/ponto/__tests__/deriveStatusFromEntries.test.ts",
     "name": "retorna "
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto.test.ts",
+    "name": "usePonto — erro ao registrar batida (HK-023)"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto.test.ts",
+    "name": "emite aviso destrutivo e devolve falha quando o insert erra"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto.test.ts",
+    "name": "devolve sucesso e atualiza a última batida quando o insert funciona"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto.test.ts",
+    "name": "usePonto — erro ao carregar o histórico"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto.test.ts",
+    "name": "expõe loadError em vez de engolir a falha"
+   },
+   {
+    "file": "src/hooks/ponto/__tests__/usePonto.test.ts",
+    "name": "limpa loadError no refresh bem-sucedido"
    },
    {
     "file": "src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx",
@@ -68309,7 +68345,7 @@
   },
   "src/hooks/ponto/usePonto.ts": {
    "path": "src/hooks/ponto/usePonto.ts",
-   "lines": 143,
+   "lines": 156,
    "exports": [
     "type TimeEntry",
     "type PontoStatus",
@@ -68332,6 +68368,9 @@
      "user_id"
     ]
    },
+   "errors": [
+    "Batida não registrada"
+   ],
    "enums": [
     {
      "name": "PontoStatus",
@@ -68603,6 +68642,19 @@
     "suporta múltiplos ciclos de intervalo no mesmo dia",
     "ignora entradas de dias futuros/passados e considera apenas hoje",
     "retorna "
+   ]
+  },
+  "src/hooks/ponto/__tests__/usePonto.test.ts": {
+   "path": "src/hooks/ponto/__tests__/usePonto.test.ts",
+   "lines": 114,
+   "is_test": true,
+   "tests": [
+    "usePonto — erro ao registrar batida (HK-023)",
+    "emite aviso destrutivo e devolve falha quando o insert erra",
+    "devolve sucesso e atualiza a última batida quando o insert funciona",
+    "usePonto — erro ao carregar o histórico",
+    "expõe loadError em vez de engolir a falha",
+    "limpa loadError no refresh bem-sucedido"
    ]
   },
   "src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx": {
@@ -70764,7 +70816,7 @@
   },
   "src/pages/Ponto.tsx": {
    "path": "src/pages/Ponto.tsx",
-   "lines": 87,
+   "lines": 97,
    "exports": [
     "default Ponto"
    ],
@@ -71482,10 +71534,14 @@
   },
   "src/pages/ponto/HistoryTab.tsx": {
    "path": "src/pages/ponto/HistoryTab.tsx",
-   "lines": 39,
+   "lines": 62,
    "exports": [
     "interface HistoryTabProps",
     "function HistoryTab"
+   ],
+   "errors": [
+    ";\nimport { Button } from ",
+    ">\n          <AlertTitle>Não foi possível carregar o histórico</AlertTitle>\n          <AlertDescription className="
    ]
   },
   "src/pages/ponto/ManagerTab.tsx": {
@@ -75533,10 +75589,23 @@
   }
  },
  "git": {
-  "sha": "0af1ee97d030ad6575f24220ffa18b6742211b03",
+  "sha": "4d3c187121efac4887e0e20e489e1c0b38fd668a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "4d3c187",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)",
+    "files": [
+     "src/hooks/ponto/__tests__/usePonto.test.ts",
+     "src/hooks/ponto/usePonto.ts",
+     "src/pages/Ponto.tsx",
+     "src/pages/ponto/HistoryTab.tsx",
+     "src/pages/ponto/useGuardedPontoAction.ts"
+    ]
+   },
    {
     "sha": "0af1ee9",
     "date": "2026-12-31",
@@ -76008,25 +76077,11 @@
     "files": [
      "supabase/functions/engagement-insights/index.ts"
     ]
-   },
-   {
-    "sha": "0258ab1",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(ia): base de dados da camada de insights (ai_insights, risco e liderança) (#58)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/pages/Clima.tsx",
-    3
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     3
    ],
    [
@@ -76051,6 +76106,10 @@
    ],
    [
     "src/components/objectives/ObjectiveForm.tsx",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
     2
    ],
    [
@@ -76094,11 +76153,11 @@
     2
    ],
    [
-    "src/components/ponto/ShiftConfigCard.tsx",
+    "src/hooks/ponto/__tests__/usePonto.test.ts",
     1
    ],
    [
-    "src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx",
+    "src/hooks/ponto/usePonto.ts",
     1
    ]
   ]

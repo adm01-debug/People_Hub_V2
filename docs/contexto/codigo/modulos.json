@@ -2613,8 +2613,8 @@
   {
    "modulo": "hooks/ponto",
    "arquivos": 9,
-   "testes": 2,
-   "linhas": 1140,
+   "testes": 3,
+   "linhas": 1153,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2635,7 +2635,8 @@
     "useShiftConfig",
     "useTeamAttendance",
     "useTimeAdjustments",
-    "useTimeConfiguration"
+    "useTimeConfiguration",
+    "useToast"
    ],
    "hooks_definidos": [
     "useAbsences",
@@ -2998,7 +2999,8 @@
     "useManagerAdjustments",
     "useNotifications",
     "usePonto",
-    "useTimeAdjustments"
+    "useTimeAdjustments",
+    "useToast"
    ],
    "hooks_definidos": [],
    "edges": [],
@@ -3041,7 +3043,7 @@
    "modulo": "pages",
    "arquivos": 33,
    "testes": 0,
-   "linhas": 7479,
+   "linhas": 7489,
    "itens_menu": [
     "1:1",
     "Agenda",
@@ -3941,7 +3943,7 @@
    "modulo": "pages/ponto",
    "arquivos": 13,
    "testes": 0,
-   "linhas": 631,
+   "linhas": 654,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

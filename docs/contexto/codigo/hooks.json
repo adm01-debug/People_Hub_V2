@@ -423,7 +423,7 @@
    "hooks_exportados": [
     "usePonto"
    ],
-   "linhas": 143,
+   "linhas": 156,
    "dominio": "hooks/ponto",
    "tabelas": [
     "time_entries"
@@ -454,7 +454,7 @@
     "src/pages/ponto/RegisterTab.tsx",
     "src/pages/ponto/useGuardedPontoAction.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/ponto/useShiftConfig.ts",
@@ -603,7 +603,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 23,
+   "usado_por": 24,
    "usado_por_arquivos": [
     "src/components/audit/JobDetailsSheet.tsx",
     "src/components/ponto/AbsencesCard.tsx",
@@ -618,6 +618,7 @@
     "src/components/ponto/SignedMirrorCard.tsx",
     "src/components/ui/toaster.tsx",
     "src/components/ui/use-toast.ts",
+    "src/hooks/ponto/usePonto.ts",
     "src/hooks/useCleanupDiagnostics.ts",
     "src/hooks/useEvaluationDetail.ts",
     "src/hooks/useObjectiveMutations.ts",

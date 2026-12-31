@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0af1ee97d030ad6575f24220ffa18b6742211b03",
+  "commit": "4d3c187121efac4887e0e20e489e1c0b38fd668a",
   "branch": "main",
-  "data_commit": "2026-12-31T05:00:20-03:00",
+  "data_commit": "2026-12-31T05:49:41-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "4d3c187",
+    "data": "2026-12-31",
+    "assunto": "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)"
+   },
    {
     "sha": "0af1ee9",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "8d3cf84",
     "data": "2026-12-30",
     "assunto": "fix(storage): policy e bucket do avatar versionados + upload por usuario (#66)"
-   },
-   {
-    "sha": "e343eea",
-    "data": "2026-12-30",
-    "assunto": "chore(ci): consolidar workflows em npm e adicionar typecheck real (#67)"
    }
   ],
-  "arquivos_mudados_7d": 278,
+  "arquivos_mudados_7d": 283,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -172,6 +172,10 @@
     "mudancas": 6
    },
    {
+    "pasta": "src/hooks/ponto",
+    "mudancas": 6
+   },
+   {
     "pasta": "src/components/charts",
     "mudancas": 5
    },
@@ -184,15 +188,11 @@
     "mudancas": 4
    },
    {
-    "pasta": "src/hooks/ponto",
+    "pasta": "src/pages/ponto",
     "mudancas": 4
    },
    {
     "pasta": ".github/workflows/contexto.yml",
-    "mudancas": 3
-   },
-   {
-    "pasta": "package.json",
     "mudancas": 3
    }
   ],
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 43
+    "commits": 44
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 997,
-  "arquivos_codigo": 704,
-  "linhas_codigo": 103342,
+  "arquivos_total": 998,
+  "arquivos_codigo": 705,
+  "linhas_codigo": 103502,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 130,
   "migrations": 174,
   "cron_jobs": 6,
-  "testes": 154,
+  "testes": 155,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 78
@@ -379,8 +379,8 @@
    "linhas": 34943
   },
   "src/hooks": {
-   "arquivos": 106,
-   "linhas": 15776
+   "arquivos": 107,
+   "linhas": 15903
   },
   "src/integrations": {
    "arquivos": 3,
@@ -396,7 +396,7 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13616
+   "linhas": 13649
   },
   "src/schemas": {
    "arquivos": 1,

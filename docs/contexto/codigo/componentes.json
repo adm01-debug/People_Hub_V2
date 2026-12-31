@@ -3121,7 +3121,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "orfao": false
   },
   {
@@ -3167,7 +3167,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 165,
+   "usado_por": 166,
    "orfao": false
   },
   {
@@ -4585,7 +4585,7 @@
     "Ponto"
    ],
    "export_default": "Ponto",
-   "linhas": 87,
+   "linhas": 97,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -4623,7 +4623,7 @@
     "HistoryTabProps"
    ],
    "export_default": null,
-   "linhas": 39,
+   "linhas": 62,
    "dominio": "pages/ponto",
    "hooks_locais": [],
    "tabelas": [],

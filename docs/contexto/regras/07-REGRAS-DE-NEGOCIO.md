@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0af1ee97d0` · branch `main` · 2026-12-31 08:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d3c187121` · branch `main` · 2026-12-31 08:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1846,6 +1846,7 @@ _nenhum item encontrado_
 | Erro ao matricular:  | `src/hooks/useTrainings.ts` |
 | Erro:  | `src/hooks/useTrainings.ts` |
 | Não foi possível sincronizar seus favoritos com o servidor. | `src/hooks/pinned/store.ts` |
+| Batida não registrada | `src/hooks/ponto/usePonto.ts` |
 | not authenticated | `src/hooks/ponto/useTimeAdjustments.ts` |
 | O percentual deve ser um número inteiro entre 0 e 100 | `src/pages/AdminFeatureFlags.tsx` |
 | Não autenticado | `src/pages/AdminIntegracoes.tsx` |
@@ -1866,6 +1867,8 @@ _nenhum item encontrado_
 |            data-testid= | `src/pages/notificacoes/components/NotificacoesFiltersBar.tsx` |
 | Erro ao carregar histórico | `src/pages/notificacoes-historico/useHistoryData.ts` |
 | Erro ao salvar favoritos | `src/pages/pinned-searches/useSyncToasts.ts` |
+| ; import { Button } from  | `src/pages/ponto/HistoryTab.tsx` |
+| >           <AlertTitle>Não foi possível carregar o histórico</AlertTitle>           <AlertDescription className= | `src/pages/ponto/HistoryTab.tsx` |
 | Não foi possível reprocessar as notificações | `src/pages/treinamentos-visao-geral/useFireAlerts.ts` |
 |  ? riskToolSchema() : kind ===  | `supabase/functions/engagement-insights/index.ts` |
 | ) {       const { data, error } = await caller.rpc( | `supabase/functions/engagement-insights/index.ts` |
@@ -1956,7 +1959,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (873 testes em 133 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (879 testes em 134 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2014,6 +2017,7 @@ _nenhum item encontrado_
 | `src/components/layout/__tests__/KeyboardShortcutsDialog.test.tsx` | 6 | KeyboardShortcutsProvider —  · opens the dialog when  · does NOT open the dialog when typing  · does NOT open the dialog when typing  … |
 | `src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts` | 6 | pinnedReorderAnnounce · announceReorderResult sem oldIndex anuncia apenas posição final · announceReorderResult com oldIndex inclui origem · announceReorderResult ignora oldIndex igual ao newIndex … |
 | `src/hooks/__tests__/useAuth.test.tsx` | 6 | useAuth · should initialize with loading state · carrega papeis e perfil com sucesso · erro ao ler papeis marca loadError e nao grava papeis vazios … |
+| `src/hooks/ponto/__tests__/usePonto.test.ts` | 6 | usePonto — erro ao registrar batida (HK-023) · emite aviso destrutivo e devolve falha quando o insert erra · devolve sucesso e atualiza a última batida quando o insert funciona · usePonto — erro ao carregar o histórico … |
 | `src/test/a11y/live-announcer.test.tsx` | 6 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
 | `src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx` | 6 | Dashboard PinnedShortcuts — fallback de DnD · ativar fallback manual exibe banner no Dashboard · 3 falhas consecutivas de drag ativam fallback automaticamente · menu MoreVertical é renderizado em cada card e abre opções de reordenação … |
 | `src/test/regressions/hardening-lote3-contracts.test.ts` | 6 | hardening lote 3 · realtime publica time_entries e training_reviews · public-api consulta profiles por id (profiles nao tem user_id) · notify-sensitive-action-bursts nao promove JWT comum a service_role … |
