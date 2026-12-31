@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Circle, RotateCcw, ListChecks } from "lucide-react";
+import { CheckCircle2, Circle, RotateCcw, ListChecks, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import type { RealtimeStatus } from "@/lib/realtime";
 
 const STORAGE_KEY = "hr:realtime-test-checklist";
+
+export interface ChecklistChannel {
+  name: string;
+  lastStatus: RealtimeStatus | "PENDING";
+  disposed?: boolean;
+}
 
 interface Step {
   id: string;
@@ -13,7 +20,10 @@ interface Step {
   action: string;
   success: string;
   scope: "online" | "offline" | "ambos";
+  /** Passo conferido pelo próprio sistema a partir do estado dos canais realtime. */
+  autoBySystem?: boolean;
 }
+
 
 const STEPS: Step[] = [
   {
@@ -23,6 +33,7 @@ const STEPS: Step[] = [
     success:
       "O dot de status no header aparece verde (Conectado) e o tooltip lista pelo menos 1 canal SUBSCRIBED.",
     scope: "ambos",
+    autoBySystem: true,
   },
   {
     id: "navigate",
@@ -118,14 +129,26 @@ function saveChecked(state: Record<string, boolean>) {
   }
 }
 
-export function RealtimeTestChecklist() {
+export interface RealtimeTestChecklistProps {
+  channels: readonly ChecklistChannel[];
+}
+
+function hasSubscribedChannel(channels: readonly ChecklistChannel[]): boolean {
+  return channels.some((c) => !c.disposed && c.lastStatus === "SUBSCRIBED");
+}
+
+export function RealtimeTestChecklist({ channels }: RealtimeTestChecklistProps) {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const systemDone = hasSubscribedChannel(channels);
 
   useEffect(() => {
     setChecked(loadChecked());
   }, []);
 
   const toggle = (id: string) => {
+    const step = STEPS.find((s) => s.id === id);
+    // Passo conferido pelo sistema não pode ser desmarcado no clique
+    if (!step || (step.autoBySystem && systemDone)) return;
     setChecked((prev) => {
       const next = { ...prev, [id]: !prev[id] };
       saveChecked(next);
@@ -138,7 +161,9 @@ export function RealtimeTestChecklist() {
     saveChecked({});
   };
 
-  const completed = STEPS.filter((s) => checked[s.id]).length;
+  const isStepDone = (step: Step) => !!checked[step.id] || (!!step.autoBySystem && systemDone);
+
+  const completed = STEPS.filter(isStepDone).length;
   const total = STEPS.length;
   const allDone = completed === total;
 
@@ -152,7 +177,7 @@ export function RealtimeTestChecklist() {
           </CardTitle>
           <CardDescription>
             Roteiro para validar a conectividade realtime online/offline. O progresso é
-            salvo no navegador.
+            salvo no navegador; os passos conferidos pelo sistema são marcados sozinhos.
           </CardDescription>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -174,7 +199,8 @@ export function RealtimeTestChecklist() {
       <CardContent>
         <ol className="space-y-2">
           {STEPS.map((step, idx) => {
-            const done = !!checked[step.id];
+            const done = isStepDone(step);
+            const systemChecked = !!step.autoBySystem && systemDone;
             const scopeMeta = SCOPE_META[step.scope];
             return (
               <li key={step.id}>
@@ -186,6 +212,8 @@ export function RealtimeTestChecklist() {
                     done && "bg-success/5 border-success/30",
                   )}
                   aria-pressed={done}
+                  aria-disabled={systemChecked || undefined}
+                  tabIndex={systemChecked ? -1 : undefined}
                 >
                   <div className="flex items-start gap-3">
                     {done ? (
@@ -209,6 +237,16 @@ export function RealtimeTestChecklist() {
                         <Badge variant="outline" className={cn("text-overline", scopeMeta.tone)}>
                           {scopeMeta.label}
                         </Badge>
+                        {systemChecked && (
+                          <Badge
+                            variant="outline"
+                            className="text-overline bg-primary/10 text-primary border-primary/30 gap-1"
+                            data-testid={`system-checked-${step.id}`}
+                          >
+                            <ShieldCheck className="h-3 w-3" aria-hidden />
+                            Conferido pelo sistema
+                          </Badge>
+                        )}
                       </div>
                       <p className="text-xs text-muted-foreground mt-1">
                         <span className="font-semibold text-foreground">Ação:</span>{" "}

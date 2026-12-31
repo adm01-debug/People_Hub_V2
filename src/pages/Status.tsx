@@ -30,7 +30,7 @@ export function Status() {
     <AppLayout>
       <div className="space-y-6 animate-fade-in max-w-6xl mx-auto">
         <StatusHeader onRefresh={refresh} />
-        <RealtimeTestChecklist />
+        <RealtimeTestChecklist channels={channels} />
         <SummaryGrid summary={summary} />
         <ChannelsCard channels={channels} sorted={sorted} tick={tick} />
         <EventLogCard logs={logs} onClear={clearLogs} />
