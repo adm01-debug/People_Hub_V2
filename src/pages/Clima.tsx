@@ -165,7 +165,7 @@ export function Clima() {
             {isAdmin && <TabsTrigger value="leadership">Liderança</TabsTrigger>}
             {isAdmin && <TabsTrigger value="groups">Comparacao de grupos</TabsTrigger>}
             {isAdmin && <TabsTrigger value="comments">Comentários</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="opinions">Opiniões</TabsTrigger>}
+            <TabsTrigger value="opinions">Opiniões</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
@@ -276,11 +276,9 @@ export function Clima() {
             </TabsContent>
           )}
 
-          {isAdmin && (
-            <TabsContent value="opinions" className="space-y-4">
-              <OpinionChannelTab />
-            </TabsContent>
-          )}
+          <TabsContent value="opinions" className="space-y-4">
+            <OpinionChannelTab />
+          </TabsContent>
         </Tabs>
 
         <ChartsMountIndicator
