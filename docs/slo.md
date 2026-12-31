@@ -19,8 +19,9 @@ Este documento define os objetivos de nível de serviço para a plataforma RH360
 ## 3. Qualidade (Quality)
 
 *   **Indicador (SLI):** Cobertura de testes unitários e de integração.
-*   **Meta (SLO):** **> 70%** de cobertura de linhas em `src/`.
+*   **Meta (SLO):** **> 70%** de cobertura de linhas em `src/` — meta desejada (aspiracional), **sem bloqueio de CI** (decisão D12: intenção, não regra).
 *   **Janela de Medição:** Por build (CI).
+*   **Estado em 01/01/2027 (medido, `npm run test:coverage` na `main` commit `1d186d20`, 523 arquivos):** **45,8%** de cobertura de linhas (43,2% statements, 33,46% branches, 36,6% functions), 0 arquivos de teste contabilizados (E121). **Abaixo da meta desejada de 70%; sem gate no CI.**
 
 ## 4. Segurança (Security)
 
