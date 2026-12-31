@@ -1,11 +1,25 @@
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { GeoStatus } from "@/hooks/useGeolocation";
+import { cn } from "@/lib/utils";
 import { AlertCircle, Clock, History, Settings as SettingsIcon, ShieldCheck } from "lucide-react";
 
 export interface PontoTabsBarProps {
   canReview: boolean;
+  geoStatus: GeoStatus;
 }
 
-export function PontoTabsBar({ canReview }: PontoTabsBarProps) {
+function geoBadge(geoStatus: GeoStatus): { label: string; dot: string } {
+  if (geoStatus === "granted") {
+    return { label: "Geolocalização ativa", dot: "bg-success animate-pulse" };
+  }
+  if (geoStatus === "idle" || geoStatus === "requesting") {
+    return { label: "Verificando localização", dot: "bg-warning animate-pulse" };
+  }
+  return { label: "Localização indisponível", dot: "bg-destructive" };
+}
+
+export function PontoTabsBar({ canReview, geoStatus }: PontoTabsBarProps) {
+  const badge = geoBadge(geoStatus);
   return (
     <div className="flex items-center justify-between mb-6 overflow-x-auto pb-2 scrollbar-none">
       <TabsList className="bg-muted/50 p-1">
@@ -30,8 +44,8 @@ export function PontoTabsBar({ canReview }: PontoTabsBarProps) {
 
       <div className="hidden md:flex items-center gap-4 text-sm font-medium">
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
-          <span>Geolocalização Ativa</span>
+          <div className={cn("w-2 h-2 rounded-full", badge.dot)} />
+          <span>{badge.label}</span>
         </div>
       </div>
     </div>
