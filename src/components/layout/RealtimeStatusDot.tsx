@@ -35,9 +35,36 @@ function formatChannel(c: RealtimeChannelStatus): string {
 }
 
 import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+
+function IndicatorSurface({
+  asLink,
+  linkClassName,
+  children,
+  ...rest
+}: {
+  asLink: boolean;
+  linkClassName: string;
+  children: React.ReactNode;
+} & React.AriaAttributes) {
+  if (asLink) {
+    return (
+      <Link to="/status" className={linkClassName} {...rest}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 shrink-0" {...rest}>
+      {children}
+    </span>
+  );
+}
 
 export function RealtimeStatusDot() {
   const status = useRealtimeStatus();
+  const { hasRole } = useAuth();
+  const canSeeDetails = hasRole("admin");
   const [channels, setChannels] = useState<RealtimeChannelStatus[]>(() =>
     getAllRealtimeChannelStatuses(),
   );
@@ -83,13 +110,13 @@ export function RealtimeStatusDot() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Link
-          to="/status"
-          className="inline-flex items-center gap-1.5 shrink-0 hover:opacity-80 transition-opacity"
+        <IndicatorSurface
+          asLink={canSeeDetails}
+          linkClassName="inline-flex items-center gap-1.5 shrink-0 hover:opacity-80 transition-opacity"
           aria-label={
             showAttempts
-              ? `Conexão realtime: ${label} (tentativa ${maxAttempts}/${maxAttemptsCap}). Clique para ver detalhes.`
-              : `Conexão realtime: ${label}. Clique para ver detalhes.`
+              ? `Conexão realtime: ${label} (tentativa ${maxAttempts}/${maxAttemptsCap}).${canSeeDetails ? " Clique para ver detalhes." : ""}`
+              : `Conexão realtime: ${label}.${canSeeDetails ? " Clique para ver detalhes." : ""}`
           }
           role="status"
         >
@@ -109,7 +136,7 @@ export function RealtimeStatusDot() {
               {maxAttempts}/{maxAttemptsCap}
             </span>
           )}
-        </Link>
+        </IndicatorSurface>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="max-w-sm">
         <p className="font-medium">{label}</p>
