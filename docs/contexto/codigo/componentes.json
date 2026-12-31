@@ -985,7 +985,7 @@
     "OpinionChannelTab"
    ],
    "export_default": null,
-   "linhas": 201,
+   "linhas": 202,
    "dominio": "components/clima",
    "hooks_locais": [
     "useAuth",
@@ -4016,7 +4016,7 @@
     "Clima"
    ],
    "export_default": null,
-   "linhas": 325,
+   "linhas": 323,
    "dominio": "pages",
    "hooks_locais": [
     "useClimateList",

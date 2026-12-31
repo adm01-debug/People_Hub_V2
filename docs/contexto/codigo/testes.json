@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 152,
+ "total": 153,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 149
+  "unit": 150
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 87
+   "arquivos": 88
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -1160,6 +1160,16 @@
    "casos": 3
   },
   {
+   "arquivo": "src/test/regressions/opinion-channel-colaborador.test.tsx",
+   "tipo": "unit",
+   "linhas": 110,
+   "testa": [
+    "src/components/clima/OpinionChannelTab.tsx",
+    "src/hooks/useOpinionChannel.ts"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/regressions/pdi-announce-delay.test.tsx",
    "tipo": "unit",
    "linhas": 46,
@@ -1535,6 +1545,7 @@
   "src/components/charts/OKRProgressChart.tsx": 1,
   "src/components/charts/PerformanceRadarChart.tsx": 1,
   "src/components/clima/CommentsTab.tsx": 1,
+  "src/components/clima/OpinionChannelTab.tsx": 1,
   "src/components/clima/PulseSurveysTab.tsx": 1,
   "src/components/clima/SurveyForm.tsx": 1,
   "src/components/configuracoes/DataPrivacyTab.tsx": 1,
@@ -1577,7 +1588,7 @@
   "src/hooks/useNotifications.ts": 7,
   "src/hooks/useObjectiveMutations.ts": 1,
   "src/hooks/useOneOnOneMutations.ts": 1,
-  "src/hooks/useOpinionChannel.ts": 1,
+  "src/hooks/useOpinionChannel.ts": 2,
   "src/hooks/usePDIList.ts": 1,
   "src/hooks/usePDIMutations.ts": 3,
   "src/hooks/usePinnedSearches.ts": 12,

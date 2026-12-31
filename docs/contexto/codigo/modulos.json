@@ -411,7 +411,7 @@
    "modulo": "components/clima",
    "arquivos": 26,
    "testes": 0,
-   "linhas": 4216,
+   "linhas": 4217,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -506,7 +506,6 @@
    "papeis": [
     "admin",
     "alert",
-    "gestor",
     "img",
     "navigation"
    ],
@@ -3042,7 +3041,7 @@
    "modulo": "pages",
    "arquivos": 33,
    "testes": 0,
-   "linhas": 7481,
+   "linhas": 7479,
    "itens_menu": [
     "1:1",
     "Agenda",
@@ -4263,7 +4262,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 87,
+   "testes": 88,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

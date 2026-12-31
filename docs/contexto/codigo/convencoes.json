@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (87)",
+   "co-localizado (*.test) (88)",
    "co-localizado (__tests__) (44)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(clima): colaborador enxerga a aba Opinioes e envia mensagem anonima (E018) (#95)",
    "fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)",
    "fix(header): indicador de status realtime so vira link para admin (E030) (#93)",
    "fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)",
-   "fix(metas): trimestres gerados a partir da data atual (E006) (#91)",
-   "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)"
+   "fix(metas): trimestres gerados a partir da data atual (E006) (#91)"
   ]
  },
  "pr_template": null,

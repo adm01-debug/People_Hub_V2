@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `88f60280269e94c3da2c2bd85104995ead4a258a` (2026-12-31T04:39:56-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a7e9f20ef81ca3a739aede64c5aacc0203e5a691` (2026-12-31T04:50:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (675), SQL (174), Markdown (78), JavaScript (23), JSON (15), YAML (8), Python (5), Shell (4)
+- linguagens: TypeScript (676), SQL (174), Markdown (78), JavaScript (23), JSON (15), YAML (8), Python (5), Shell (4)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 995 |
-| arquivos_codigo | 702 |
-| linhas_codigo | 103038 |
+| arquivos_total | 996 |
+| arquivos_codigo | 703 |
+| linhas_codigo | 103147 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 130 |
 | migrations | 174 |
 | cron_jobs | 6 |
-| testes | 152 |
+| testes | 153 |
 | workflows | 6 |
 | scripts | 15 |
 | docs_md | 78 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (234), src/pages (90), src/hooks (3)
 - hooks: src/hooks (85), src/components (14), src/pages (10)
 - servicos_logica: src/lib (28), src/integrations (3), scripts/regras_negocio (2)
-- testes: co-localizado (*.test) (87), co-localizado (__tests__) (44), outro (21)
+- testes: co-localizado (*.test) (88), co-localizado (__tests__) (44), outro (21)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (5), scripts/regras_negocio (3), scripts/ai-context (1)
@@ -175,7 +175,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY
 
 ## Permissões / papéis
-- papéis no código: admin (46), alert (24), status (19), gestor (12), group (9), img (6), article (4), button (4), user (4), colaborador (3), system (3), columnheader (2), combobox (2), dialog (2), gridcell (2), list (2), navigation (2), region (2), row (2), rowheader (2), textbox (2), Papel (1), grid (1), main (1), menuitemradio (1), progressbar (1), radio (1), radiogroup (1), search (1), searchbox (1), toolbar (1)
+- papéis no código: admin (46), alert (24), status (19), gestor (11), group (9), img (6), article (4), button (4), user (4), colaborador (3), system (3), columnheader (2), combobox (2), dialog (2), gridcell (2), list (2), navigation (2), region (2), row (2), rowheader (2), textbox (2), Papel (1), grid (1), main (1), menuitemradio (1), progressbar (1), radio (1), radiogroup (1), search (1), searchbox (1), toolbar (1)
 - enums de papel: app_role: admin|gestor|colaborador
 - guards: src/components/auth/ProtectedRoute.tsx · rotas protegidas: 33 · públicas: /*, /reset-password
 - feature flags: new-dashboard-v2, novo-inbox
@@ -198,14 +198,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 5987 nós · 15863 arestas · 461 comunidades · grafo do commit `88f60280`
-- comunidades maiores: react (180), lucide-react (167), snapshot.py (106), cn (84), empty-state.tsx (82), gerar.mjs (81), generate.py (75), useAuth (73), react-router-dom (72), routes-smoke.test.tsx (69), usePinnedSearches.ts (68), dependencies (66)
+- 5990 nós · 15875 arestas · 458 comunidades · grafo do commit `a7e9f20e`
+- comunidades maiores: react (194), lucide-react (179), snapshot.py (108), vitest (97), useAuth.tsx (94), AiInsightsCard.tsx (85), gerar.mjs (81), react-router-dom (78), usePinnedSearches.ts (67), dependencies (66), PDIPlanCard.tsx (66), hooks/use-toast.ts (61)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), asArray() (src/lib/rpc.ts), formatLocalDateBR() (src/lib/dates.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py), uniq() (scripts/ai-context/gerar.mjs)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - src/integrations/supabase/types.ts (8)
-- src/pages/Clima.tsx (6)
+- src/pages/Clima.tsx (7)
 - AGENTS.md (5)
 - src/components/clima/index.ts (5)
 - .github/workflows/contexto.yml (4)
@@ -258,6 +258,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `a7e9f20` feat(clima): colaborador enxerga a aba Opinioes e envia mensagem anonima (E018) (#95)
 - 2026-12-31 `88f6028` fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)
 - 2026-12-31 `7d1f159` fix(header): indicador de status realtime so vira link para admin (E030) (#93)
 - 2026-12-31 `8ce99a6` fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)
@@ -272,7 +273,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `1007f3b` chore: remover cache local da ferramenta do versionamento (#76)
 - 2026-12-30 `f8813b7` fix(deps): forcar dompurify 3.5.2 e lodash 4.18.1 via overrides (#74)
 - 2026-12-30 `18bc681` feat(flags): ligar useFeatureFlag ao Dashboard e criar tela admin (#75)
-- 2026-12-30 `730d68e` fix(infra): cron das notificacoes apontava para o projeto Supabase errado (#70)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

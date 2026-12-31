@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `88f6028026` · branch `main` · 2026-12-31 07:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a7e9f20ef8` · branch `main` · 2026-12-31 07:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1883,7 +1883,6 @@ _nenhum item encontrado_
 | Valor comparado | Arquivo |
 |---|---|
 | `admin` | `src/components/clima/OpinionChannelTab.tsx` |
-| `gestor` | `src/components/clima/OpinionChannelTab.tsx` |
 | `admin` | `src/components/configuracoes/OrganizationTab.tsx` |
 | `admin` | `src/components/layout/AppSidebar.tsx` |
 | `gestor` | `src/components/layout/AppSidebar.tsx` |
@@ -1956,7 +1955,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (859 testes em 131 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (864 testes em 132 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2038,6 +2037,7 @@ _nenhum item encontrado_
 | `src/test/regressions/notificacoes-custom-range-url-sync.test.tsx` | 5 | Notificacoes — sincronização URL ⇄ intervalo personalizado · range=custom + from + to válidos: os três params permanecem na URL · range=custom com De > Até: from/to são REMOVIDOS da URL (sem auto-swap) · clicar em  … |
 | `src/test/regressions/notificacoes-default-filters-not-in-url.test.tsx` | 5 | Notificacoes — defaults não poluem a URL · ao montar com URL limpa, nenhum param default é adicionado · ao mudar para um valor não-default e voltar para default, o param é removido da URL · URL inicial trazendo defaults explícitos é normalizada (params removidos) … |
 | `src/test/regressions/notificacoes-search-and-unread-persisted.test.tsx` | 5 | Notificacoes — persistência de busca + Apenas não lidas (URL & localStorage) · escreve q= e status=unread na URL e em localStorage ao alterar busca/switch · hidrata busca e switch a partir dos query params ao carregar a página · usa localStorage como fallback quando a URL não traz q nem status … |
+| `src/test/regressions/opinion-channel-colaborador.test.tsx` | 5 | E018 — canal de opiniões aberto ao colaborador · colaborador vê o botão de enviar e não vê os controles de moderação · conteúdo da aba opiniões não depende mais do papel de administrador · administrador continua vendo os filtros de moderação … |
 | `src/test/regressions/pinned-cross-device-sync.test.ts` | 5 | pinned cross-device sync · disparou replace_user_pinned após mutação local (debounced 500ms) · evento Realtime de outro device refaz fetch e propaga · migração: localStorage com itens + servidor vazio → push único + flag … |
 | `src/test/regressions/routes-splat-relative.test.tsx` | 5 | splat aninhado: /%s/*  (v7_relativeSplatPath) · resolve paths relativos a partir do match efetivo na raiz do splat · renderiza filho aninhado em /<module>/detail e resolve relativos ao detail · resolve relativos corretamente em rota com param dinâmico … |
 | `src/components/layout/__tests__/GlobalSearch.first-pin-focus.test.tsx` | 4 | GlobalSearch — first-pin focus · focuses the first pin button when opened with focusTarget=first-pin · keeps focus on input when opened without focusTarget · falls back to input focus when focusTarget=first-pin but no results |

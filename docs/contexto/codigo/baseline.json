@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "88f60280269e94c3da2c2bd85104995ead4a258a",
+  "commit": "a7e9f20ef81ca3a739aede64c5aacc0203e5a691",
   "branch": "main",
-  "data_commit": "2026-12-31T04:39:56-03:00",
+  "data_commit": "2026-12-31T04:50:24-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "a7e9f20",
+    "data": "2026-12-31",
+    "assunto": "feat(clima): colaborador enxerga a aba Opinioes e envia mensagem anonima (E018) (#95)"
+   },
    {
     "sha": "88f6028",
     "data": "2026-12-31",
@@ -126,22 +131,17 @@
     "sha": "57f521e",
     "data": "2026-12-30",
     "assunto": "feat(clima): abas de risco de engajamento e score de liderança (Etapa G) (#60)"
-   },
-   {
-    "sha": "e3f5967",
-    "data": "2026-12-30",
-    "assunto": "fix(contexto): autentica o fetch da branch `contexto` — repo privado deixava o workflow quebrado (#38)"
    }
   ],
-  "arquivos_mudados_7d": 272,
+  "arquivos_mudados_7d": 273,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "pasta": "src/test/regressions",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
@@ -164,11 +164,11 @@
     "mudancas": 8
    },
    {
-    "pasta": "src/components/audit",
-    "mudancas": 6
+    "pasta": "src/pages/Clima.tsx",
+    "mudancas": 7
    },
    {
-    "pasta": "src/pages/Clima.tsx",
+    "pasta": "src/components/audit",
     "mudancas": 6
    },
    {
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "src/pages/Clima.tsx",
-    "mudancas": 6
+    "mudancas": 7
    },
    {
     "arquivo": "AGENTS.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 41
+    "commits": 42
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 995,
-  "arquivos_codigo": 702,
-  "linhas_codigo": 103038,
+  "arquivos_total": 996,
+  "arquivos_codigo": 703,
+  "linhas_codigo": 103147,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 130,
   "migrations": 174,
   "cron_jobs": 6,
-  "testes": 152,
+  "testes": 153,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 78
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 286,
-   "linhas": 34924
+   "linhas": 34925
   },
   "src/hooks": {
    "arquivos": 105,
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13618
+   "linhas": 13616
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 87,
-   "linhas": 10690
+   "arquivos": 88,
+   "linhas": 10800
   },
   "supabase/functions": {
    "arquivos": 17,
