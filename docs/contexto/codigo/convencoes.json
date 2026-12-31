@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(plano): marcar etapas E044-E048, E058 e E059 como concluidas (#117)",
    "feat(oneonone): listar reunioes 1:1 fora do horario da grade (E048) (#114)",
    "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)",
    "feat(oneonone): clique na agenda abre e rola ate a reuniao (#113)",
-   "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)",
-   "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)"
+   "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)"
   ]
  },
  "pr_template": null,

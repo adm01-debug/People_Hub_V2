@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "0cc8a3b3f5733bf95b766ffe860de3a41a6dc18f",
+  "sha": "929b1aff59cf6042d1f5063e5cd6a55a90c8adc1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 14:23 UTC",
+  "generated_at": "2026-12-31 14:51 UTC",
   "files_total": 1052,
   "code_files": 909,
   "code_lines": 119593
@@ -77223,10 +77223,19 @@
   }
  },
  "git": {
-  "sha": "0cc8a3b3f5733bf95b766ffe860de3a41a6dc18f",
+  "sha": "929b1aff59cf6042d1f5063e5cd6a55a90c8adc1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "929b1af",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(plano): marcar etapas E044-E048, E058 e E059 como concluidas (#117)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
    {
     "sha": "0cc8a3b",
     "date": "2026-12-31",
@@ -77595,23 +77604,12 @@
      "src/components/layout/RealtimeStatusDot.tsx",
      "src/components/layout/__tests__/RealtimeStatusDot.test.tsx"
     ]
-   },
-   {
-    "sha": "8ce99a6",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(auth): falha ao carregar papeis nao vira mais acesso negado (E027/E028) (#92)",
-    "files": [
-     "src/components/auth/ProtectedRoute.tsx",
-     "src/hooks/__tests__/useAuth.test.tsx",
-     "src/hooks/useAuth.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    5
+    6
    ],
    [
     "src/components/ponto/CompensationAlertsHistoryCard.tsx",
