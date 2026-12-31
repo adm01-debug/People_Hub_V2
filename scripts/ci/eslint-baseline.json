@@ -107,10 +107,6 @@
     {
       "path": "src/hooks/useTrainings.ts",
       "sha256": "e4ddefe2ddf48e382556169232d39b030c8584d3a90083f513cea60511dd40d0"
-    },
-    {
-      "path": "supabase/functions/notify-training-deadlines/index.ts",
-      "sha256": "7b963ae2732811eec540f0906a9a9307c30636ef4d54cf66e521c0ae15761117"
     }
   ],
   "issues": [
@@ -533,20 +529,6 @@
       "spanHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "lineHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "contextHash": "e81de1dad370d18d845a4daaec2d99219f11612695217a66ecfef00dbb23c576"
-    },
-    {
-      "file": "supabase/functions/notify-training-deadlines/index.ts",
-      "line": 29,
-      "column": 10,
-      "endLine": 29,
-      "endColumn": 22,
-      "severity": 2,
-      "ruleId": "@typescript-eslint/no-unused-vars",
-      "messageId": "unusedVar",
-      "message": "'isoDayOffset' is defined but never used.",
-      "spanHash": "229010f24091ee8c4f38e891491aa7033c6769f840d68760f622eb98561e5db6",
-      "lineHash": "e36212a027e0fa21cd823bbe8df02fc50f9a22d89955bcabcc30c6ae96e2f9ed",
-      "contextHash": "9a872568e5eded056c1805d90d6a192c4eeb3aaab64caf96e71d05f4944e2cbf"
     }
   ]
 }
