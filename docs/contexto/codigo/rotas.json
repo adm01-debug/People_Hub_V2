@@ -293,7 +293,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13
+   "arquivos_puxados": 14
   },
   {
    "protegida": true,
@@ -669,7 +669,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 87
+   "arquivos_puxados": 88
   },
   {
    "protegida": true,
@@ -2541,7 +2541,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 90
+   "arquivos_puxados": 91
   },
   {
    "protegida": true,
@@ -2696,7 +2696,7 @@
     "status",
     "textbox"
    ],
-   "arquivos_puxados": 121
+   "arquivos_puxados": 122
   },
   {
    "protegida": true,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1b0b0b1c051900b71fdf115a8410aa5633600b97",
+  "sha": "0cc8a3b3f5733bf95b766ffe860de3a41a6dc18f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 13:30 UTC",
-  "files_total": 1049,
-  "code_files": 906,
-  "code_lines": 119286
+  "generated_at": "2026-12-31 14:23 UTC",
+  "files_total": 1052,
+  "code_files": 909,
+  "code_lines": 119593
  },
  "version": "1.3.2",
- "facts_hash": "a32ff88f0e559271",
+ "facts_hash": "85e3157a2f180f9d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,8 +161,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 434,
-   ".ts": 263,
+   ".tsx": 436,
+   ".ts": 264,
    ".sql": 181,
    ".mjs": 21,
    ".py": 5,
@@ -23134,7 +23134,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "/agenda",
@@ -23197,7 +23197,7 @@
      "get_my_email",
      "get_people_analytics"
     ],
-    "deps_count": 76
+    "deps_count": 77
    },
    {
     "path": "/ausencias",
@@ -23344,7 +23344,7 @@
      "get_my_email",
      "log_own_security_event"
     ],
-    "deps_count": 101
+    "deps_count": 102
    },
    {
     "path": "/configuracoes/favoritos",
@@ -23526,7 +23526,7 @@
      "get_trainings_metrics",
      "notify_user"
     ],
-    "deps_count": 80
+    "deps_count": 81
    },
    {
     "path": "/one-on-one/*",
@@ -23555,7 +23555,7 @@
      "get_one_on_one_metrics",
      "notify_user"
     ],
-    "deps_count": 112
+    "deps_count": 113
    },
    {
     "path": "/pdi, /pdi/*",
@@ -24929,7 +24929,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 293,
+  "components_count": 294,
   "hooks": [
    {
     "name": "useContacts",
@@ -25912,8 +25912,8 @@
   },
   {
    "module": "src/components",
-   "files": 287,
-   "lines": 35144,
+   "files": 288,
+   "lines": 35259,
    "tables": [
     "absences",
     "avatars",
@@ -26342,8 +26342,8 @@
   },
   {
    "module": "src/lib",
-   "files": 51,
-   "lines": 5602,
+   "files": 52,
+   "lines": 5668,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -26442,6 +26442,7 @@
     "src/lib/ponto/__tests__/buildPontoInsert.test.ts",
     "src/lib/ponto/__tests__/cltCompliance.test.ts",
     "src/lib/ponto/__tests__/compensation.test.ts",
+    "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
     "src/lib/ponto/__tests__/hoursBank.test.ts",
     "src/lib/ponto/__tests__/perimeter.test.ts",
     "src/lib/ponto/__tests__/pontoGuard.test.ts",
@@ -26452,7 +26453,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13810,
+   "lines": 13814,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26633,8 +26634,8 @@
   },
   {
    "module": "src/test",
-   "files": 102,
-   "lines": 12305,
+   "files": 103,
+   "lines": 12427,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26740,6 +26741,7 @@
     "src/test/regressions/notifications-channel.test.tsx",
     "src/test/regressions/notifications-insert-aria-live.test.tsx",
     "src/test/regressions/one-on-one-agenda-open.test.tsx",
+    "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
     "src/test/regressions/opinion-channel-colaborador.test.tsx",
     "src/test/regressions/organization-settings-tab.test.tsx",
     "src/test/regressions/pdi-announce-delay.test.tsx",
@@ -26753,8 +26755,7 @@
     "src/test/regressions/pinned-pagehide-flush.test.ts",
     "src/test/regressions/pinned-reorder-persistence.test.tsx",
     "src/test/regressions/pinned-storage-compat.test.ts",
-    "src/test/regressions/pinned-undo.test.tsx",
-    "src/test/regressions/plano-carreira-datas-reais.test.tsx"
+    "src/test/regressions/pinned-undo.test.tsx"
    ]
   },
   {
@@ -36659,6 +36660,21 @@
     "value": "8000"
    },
    {
+    "file": "src/components/oneonone/AgendaWeekGrid.tsx",
+    "name": "AGENDA_FIRST_HOUR",
+    "value": "8"
+   },
+   {
+    "file": "src/components/oneonone/AgendaWeekGrid.tsx",
+    "name": "AGENDA_LAST_HOUR",
+    "value": "20"
+   },
+   {
+    "file": "src/components/oneonone/AgendaWeekGrid.tsx",
+    "name": "AGENDA_VISIBLE_DAYS",
+    "value": "5"
+   },
+   {
     "file": "src/components/pinned/RemovalHistoryPanel.tsx",
     "name": "VISIBLE_LIMIT",
     "value": "10"
@@ -40415,11 +40431,11 @@
    },
    {
     "file": "src/components/oneonone/AgendaView.tsx",
-    "line": ": `${format(weekStart, \"d MMM\", { locale: ptBR })} – ${format(addDays(weekStart, 4), \"d MMM yyyy\", { locale: ptBR })}`;"
+    "line": ": `${format(weekStart, \"d MMM\", { locale: ptBR })} – ${format(addDays(weekStart, 6), \"d MMM yyyy\", { locale: ptBR })}`;"
    },
    {
     "file": "src/components/oneonone/AgendaView.tsx",
-    "line": "const end = endOfDay(addDays(weekStart, 4)).getTime();"
+    "line": "const end = endOfDay(addDays(weekStart, 6)).getTime();"
    },
    {
     "file": "src/components/oneonone/AgendaView.tsx",
@@ -42258,6 +42274,22 @@
     "name": "maxPositive=0 não divide por zero"
    },
    {
+    "file": "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
+    "name": "exportFileBase — data local no nome do arquivo"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
+    "name": "usa o dia local do momento do clique, não o dia UTC"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
+    "name": "mantém o mesmo dia local para o relógio no começo da tarde"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
+    "name": "preserva o sufixo do intervalo escolhido"
+   },
+   {
     "file": "src/lib/ponto/__tests__/hoursBank.test.ts",
     "name": "computeHoursBank"
    },
@@ -43724,6 +43756,22 @@
    {
     "file": "src/test/regressions/one-on-one-agenda-open.test.tsx",
     "name": "reunião passada troca para a aba Histórico e rola até o cartão"
+   },
+   {
+    "file": "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
+    "name": "AgendaView · reunioes fora da grade"
+   },
+   {
+    "file": "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
+    "name": "lista reuniao da noite e de sabado, e nao a de terca de manha"
+   },
+   {
+    "file": "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
+    "name": "clicar no item abre a reuniao pelo mesmo handler da grade"
+   },
+   {
+    "file": "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
+    "name": "nao renderiza a secao quando todas as reunioes estao na grade"
    },
    {
     "file": "src/test/regressions/opinion-channel-colaborador.test.tsx",
@@ -62181,7 +62229,7 @@
   },
   "src/components/configuracoes/DataPrivacyTab.tsx": {
    "path": "src/components/configuracoes/DataPrivacyTab.tsx",
-   "lines": 171,
+   "lines": 172,
    "exports": [
     "function DataPrivacyTab"
    ],
@@ -63230,9 +63278,16 @@
     }
    ]
   },
+  "src/components/oneonone/AgendaOutsideGridList.tsx": {
+   "path": "src/components/oneonone/AgendaOutsideGridList.tsx",
+   "lines": 63,
+   "exports": [
+    "function AgendaOutsideGridList"
+   ]
+  },
   "src/components/oneonone/AgendaView.tsx": {
    "path": "src/components/oneonone/AgendaView.tsx",
-   "lines": 181,
+   "lines": 220,
    "exports": [
     "function AgendaView"
    ],
@@ -63244,16 +63299,33 @@
     }
    ],
    "temporal": [
-    ": `${format(weekStart, \"d MMM\", { locale: ptBR })} – ${format(addDays(weekStart, 4), \"d MMM yyyy\", { locale: ptBR })}`;",
-    "const end = endOfDay(addDays(weekStart, 4)).getTime();",
+    ": `${format(weekStart, \"d MMM\", { locale: ptBR })} – ${format(addDays(weekStart, 6), \"d MMM yyyy\", { locale: ptBR })}`;",
+    "const end = endOfDay(addDays(weekStart, 6)).getTime();",
     "setCursor((c) => (mode === \"day\" ? addDays(c, 1) : addWeeks(c, 1)));"
    ]
   },
   "src/components/oneonone/AgendaWeekGrid.tsx": {
    "path": "src/components/oneonone/AgendaWeekGrid.tsx",
-   "lines": 131,
+   "lines": 140,
    "exports": [
+    "const AGENDA_FIRST_HOUR",
+    "const AGENDA_LAST_HOUR",
+    "const AGENDA_VISIBLE_DAYS",
     "function AgendaWeekGrid"
+   ],
+   "params": [
+    {
+     "name": "AGENDA_FIRST_HOUR",
+     "value": "8"
+    },
+    {
+     "name": "AGENDA_LAST_HOUR",
+     "value": "20"
+    },
+    {
+     "name": "AGENDA_VISIBLE_DAYS",
+     "value": "5"
+    }
    ]
   },
   "src/components/oneonone/ConfirmAttendanceButton.tsx": {
@@ -63791,7 +63863,7 @@
   },
   "src/components/ponto/CompensationAlertsHistoryCard.tsx": {
    "path": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-   "lines": 444,
+   "lines": 445,
    "exports": [
     "function CompensationAlertsHistoryCard"
    ],
@@ -63862,7 +63934,7 @@
   },
   "src/components/ponto/CompensationRulesCard.tsx": {
    "path": "src/components/ponto/CompensationRulesCard.tsx",
-   "lines": 149,
+   "lines": 150,
    "exports": [
     "function CompensationRulesCard"
    ]
@@ -64135,7 +64207,7 @@
   },
   "src/components/ponto/NewAdjustmentDialog.tsx": {
    "path": "src/components/ponto/NewAdjustmentDialog.tsx",
-   "lines": 164,
+   "lines": 165,
    "exports": [
     "function NewAdjustmentDialog"
    ],
@@ -70814,7 +70886,7 @@
   },
   "src/lib/ponto/history.ts": {
    "path": "src/lib/ponto/history.ts",
-   "lines": 486,
+   "lines": 487,
    "exports": [
     "const DAILY_GOAL_HOURS",
     "const GOAL_TOLERANCE_HOURS",
@@ -71122,6 +71194,22 @@
     "deadline respeita windowDays",
     "windowDays inválido (0) usa mínimo de 1 dia",
     "maxPositive=0 não divide por zero"
+   ]
+  },
+  "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts": {
+   "path": "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
+   "lines": 65,
+   "is_test": true,
+   "rule_comments": [
+    "* E058 / LB-023 — o nome do arquivo exportado do ponto deve usar o dia",
+    "Invariante de negócio: nunca o dia seguinte ao relógio local."
+   ],
+   "doc": "E058 / LB-023 — o nome do arquivo exportado do ponto deve usar o dia LOCAL do usuário, nunca o dia UTC. Antes da correção, `exportFileBase` montava o carimbo com `new Date().toISOString().slice(0, 10)`. Em Brasília (UTC-3), das 21h à meia-noite o UTC já está no dia seguinte: o arquivo exportado à no …",
+   "tests": [
+    "exportFileBase — data local no nome do arquivo",
+    "usa o dia local do momento do clique, não o dia UTC",
+    "mantém o mesmo dia local para o relógio no começo da tarde",
+    "preserva o sufixo do intervalo escolhido"
    ]
   },
   "src/lib/ponto/__tests__/hoursBank.test.ts": {
@@ -71570,7 +71658,7 @@
   },
   "src/pages/Metas.tsx": {
    "path": "src/pages/Metas.tsx",
-   "lines": 313,
+   "lines": 314,
    "exports": [
     "function Metas"
    ],
@@ -71716,7 +71804,7 @@
   },
   "src/pages/NotificacoesHistorico.tsx": {
    "path": "src/pages/NotificacoesHistorico.tsx",
-   "lines": 151,
+   "lines": 152,
    "exports": [
     "function NotificacoesHistorico"
    ],
@@ -72089,7 +72177,7 @@
   },
   "src/pages/ReportRunner.tsx": {
    "path": "src/pages/ReportRunner.tsx",
-   "lines": 339,
+   "lines": 340,
    "exports": [
     "function ReportRunner"
    ],
@@ -72684,7 +72772,7 @@
   },
   "src/pages/people-analytics/exportAnalytics.ts": {
    "path": "src/pages/people-analytics/exportAnalytics.ts",
-   "lines": 84,
+   "lines": 85,
    "exports": [
     "function exportPeopleAnalyticsCsv"
    ]
@@ -74405,6 +74493,17 @@
     "1:1 — clique na Agenda abre a reunião",
     "reunião futura troca para a aba Próximas e rola até o cartão",
     "reunião passada troca para a aba Histórico e rola até o cartão"
+   ]
+  },
+  "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx": {
+   "path": "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
+   "lines": 122,
+   "is_test": true,
+   "tests": [
+    "AgendaView · reunioes fora da grade",
+    "lista reuniao da noite e de sabado, e nao a de terca de manha",
+    "clicar no item abre a reuniao pelo mesmo handler da grade",
+    "nao renderiza a secao quando todas as reunioes estao na grade"
    ]
   },
   "src/test/regressions/opinion-channel-colaborador.test.tsx": {
@@ -77124,10 +77223,40 @@
   }
  },
  "git": {
-  "sha": "1b0b0b1c051900b71fdf115a8410aa5633600b97",
+  "sha": "0cc8a3b3f5733bf95b766ffe860de3a41a6dc18f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "0cc8a3b",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(oneonone): listar reunioes 1:1 fora do horario da grade (E048) (#114)",
+    "files": [
+     "src/components/oneonone/AgendaOutsideGridList.tsx",
+     "src/components/oneonone/AgendaView.tsx",
+     "src/components/oneonone/AgendaWeekGrid.tsx",
+     "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx"
+    ]
+   },
+   {
+    "sha": "8b51876",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)",
+    "files": [
+     "src/components/configuracoes/DataPrivacyTab.tsx",
+     "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+     "src/components/ponto/CompensationRulesCard.tsx",
+     "src/components/ponto/NewAdjustmentDialog.tsx",
+     "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
+     "src/lib/ponto/history.ts",
+     "src/pages/Metas.tsx",
+     "src/pages/NotificacoesHistorico.tsx",
+     "src/pages/ReportRunner.tsx",
+     "src/pages/people-analytics/exportAnalytics.ts"
+    ]
+   },
    {
     "sha": "1b0b0b1",
     "date": "2026-12-31",
@@ -77477,65 +77606,20 @@
      "src/hooks/__tests__/useAuth.test.tsx",
      "src/hooks/useAuth.tsx"
     ]
-   },
-   {
-    "sha": "b06f778",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(metas): trimestres gerados a partir da data atual (E006) (#91)",
-    "files": [
-     "src/components/objectives/ObjectiveForm.tsx",
-     "src/lib/okr.test.ts",
-     "src/lib/okr.ts"
-    ]
-   },
-   {
-    "sha": "3978005",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(docs): plano de execucao em 200 etapas a partir da auditoria de estado (#90)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/CONCLUIDOS_NA_AUDITORIA.md",
-     "docs/plano-execucao-2026-12-25/DECISOES.md",
-     "docs/plano-execucao-2026-12-25/EXCLUIDOS.md",
-     "docs/plano-execucao-2026-12-25/PLANO_200_ETAPAS.md",
-     "docs/plano-execucao-2026-12-25/etapas/00-preparacao.md",
-     "docs/plano-execucao-2026-12-25/etapas/01-onda-1-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/01-onda-1-b.md",
-     "docs/plano-execucao-2026-12-25/etapas/01-onda-1-c.md",
-     "docs/plano-execucao-2026-12-25/etapas/01-onda-1-d.md",
-     "docs/plano-execucao-2026-12-25/etapas/02-onda-2-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/02-onda-2-b.md",
-     "docs/plano-execucao-2026-12-25/etapas/02-onda-2-c.md",
-     "docs/plano-execucao-2026-12-25/etapas/02-onda-2-d.md",
-     "docs/plano-execucao-2026-12-25/etapas/03-onda-3-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/03-onda-3-b.md",
-     "docs/plano-execucao-2026-12-25/etapas/03-onda-3-c.md",
-     "docs/plano-execucao-2026-12-25/etapas/03-onda-3-d.md",
-     "docs/plano-execucao-2026-12-25/etapas/04-onda-4-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/04-onda-4-b.md",
-     "docs/plano-execucao-2026-12-25/etapas/04-onda-4-c.md",
-     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-b.md",
-     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
-     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-d.md",
-     "docs/plano-execucao-2026-12-25/etapas/06-onda-6-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/06-onda-6-b.md",
-     "docs/plano-execucao-2026-12-25/etapas/07-onda-7-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/07-onda-7-b.md",
-     "docs/plano-execucao-2026-12-25/etapas/08-onda-8-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/08-onda-8-b.md",
-     "docs/plano-execucao-2026-12-25/etapas/09-fechamento-a.md",
-     "docs/plano-execucao-2026-12-25/etapas/09-fechamento-b.md",
-     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    6
+    5
+   ],
+   [
+    "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+    2
+   ],
+   [
+    "src/components/ponto/CompensationRulesCard.tsx",
+    2
    ],
    [
     "src/hooks/useDevelopmentReport.ts",
@@ -77562,55 +77646,47 @@
     2
    ],
    [
-    "src/components/oneonone/OneOnOneCard.tsx",
+    "src/components/oneonone/AgendaOutsideGridList.tsx",
     1
    ],
    [
-    "src/pages/OneOnOne.tsx",
+    "src/components/oneonone/AgendaView.tsx",
     1
    ],
    [
-    "src/test/regressions/one-on-one-agenda-open.test.tsx",
+    "src/components/oneonone/AgendaWeekGrid.tsx",
     1
    ],
    [
-    "src/components/clima/SurveyCard.tsx",
+    "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
     1
    ],
    [
-    "src/components/clima/SurveysTab.tsx",
+    "src/components/configuracoes/DataPrivacyTab.tsx",
     1
    ],
    [
-    "src/pages/PlanoCarreira.tsx",
+    "src/components/ponto/NewAdjustmentDialog.tsx",
     1
    ],
    [
-    "src/test/regressions/clima-adesao-sem-base.test.tsx",
+    "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
     1
    ],
    [
-    "src/test/regressions/development-report-period.test.tsx",
+    "src/lib/ponto/history.ts",
     1
    ],
    [
-    "src/test/regressions/plano-carreira-datas-reais.test.tsx",
+    "src/pages/Metas.tsx",
     1
    ],
    [
-    "src/components/audit/CleanupHealthCard.tsx",
+    "src/pages/NotificacoesHistorico.tsx",
     1
    ],
    [
-    "src/components/ponto/CltComplianceCard.tsx",
-    1
-   ],
-   [
-    "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/truncated-lists-notice.test.tsx",
+    "src/pages/ReportRunner.tsx",
     1
    ]
   ]

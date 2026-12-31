@@ -6,7 +6,7 @@
    "src/pages (33)"
   ],
   "componentes": [
-   "src/components (235)",
+   "src/components (236)",
    "src/pages (90)",
    "src/hooks (3)"
   ],
@@ -21,8 +21,8 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (102)",
-   "co-localizado (__tests__) (47)",
+   "co-localizado (*.test) (103)",
+   "co-localizado (__tests__) (48)",
    "outro (21)"
   ],
   "edge_functions": "supabase/functions",
@@ -46,7 +46,7 @@
  },
  "barrels_index": 11,
  "extensao_componentes": [
-  ".tsx (329)"
+  ".tsx (330)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "feat(oneonone): listar reunioes 1:1 fora do horario da grade (E048) (#114)",
+   "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)",
    "feat(oneonone): clique na agenda abre e rola ate a reuniao (#113)",
    "fix(relatorio): aplicar periodo selecionado e avisar truncamento no relatorio de desenvolvimento (#112)",
-   "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)",
-   "feat(ponto): avisar quando uma lista exibida foi cortada (E043) (#110)",
-   "fix(ponto): calcular historico e banco de horas sobre o periodo inteiro (E042) (#109)"
+   "chore(docs): registrar PRs 108, 109 e 110 no plano de 200 etapas (#111)"
   ]
  },
  "pr_template": null,

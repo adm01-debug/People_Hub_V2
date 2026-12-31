@@ -697,7 +697,8 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/hooks/useAuth.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/dates.ts"
   ],
   "src/components/configuracoes/FavoritesTab.tsx": [
    "src/pages/PinnedSearches.tsx"
@@ -1139,8 +1140,13 @@
    "src/hooks/oneonone.types.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/oneonone/AgendaOutsideGridList.tsx": [
+   "src/components/ui/card.tsx",
+   "src/hooks/oneonone.types.ts"
+  ],
   "src/components/oneonone/AgendaView.tsx": [
    "src/components/oneonone/AgendaDayList.tsx",
+   "src/components/oneonone/AgendaOutsideGridList.tsx",
    "src/components/oneonone/AgendaWeekGrid.tsx",
    "src/components/oneonone/OneOnOneForm.tsx",
    "src/components/ui/button.tsx",
@@ -1408,7 +1414,8 @@
    "src/hooks/useAuth.tsx",
    "src/hooks/useViewPreferences.ts",
    "src/integrations/supabase/client.ts",
-   "src/lib/csv.ts"
+   "src/lib/csv.ts",
+   "src/lib/dates.ts"
   ],
   "src/components/ponto/CompensationAlertsUserDialog.tsx": [
    "src/components/ui/badge.tsx",
@@ -1428,6 +1435,7 @@
    "src/hooks/ponto/usePonto.ts",
    "src/hooks/ponto/useShiftConfig.ts",
    "src/hooks/useAuth.tsx",
+   "src/lib/dates.ts",
    "src/lib/ponto/compensation.ts",
    "src/lib/ponto/hoursBank.ts"
   ],
@@ -1519,7 +1527,8 @@
    "src/components/ui/native-select.tsx",
    "src/components/ui/textarea.tsx",
    "src/hooks/ponto/useTimeAdjustments.ts",
-   "src/hooks/use-toast.ts"
+   "src/hooks/use-toast.ts",
+   "src/lib/dates.ts"
   ],
   "src/components/ponto/PontoHistoryTable.tsx": [
    "src/components/ponto/history/PontoHistoryChart.tsx",
@@ -2346,7 +2355,8 @@
   ],
   "src/lib/ponto/history.ts": [
    "src/hooks/ponto/usePonto.ts",
-   "src/hooks/ponto/useTimeAdjustments.ts"
+   "src/hooks/ponto/useTimeAdjustments.ts",
+   "src/lib/dates.ts"
   ],
   "src/lib/ponto/hoursBank.ts": [
    "src/lib/ponto/workedMinutes.ts"
@@ -2546,6 +2556,7 @@
    "src/hooks/useHighlightFromQuery.ts",
    "src/hooks/useObjectivesList.ts",
    "src/lib/csv.ts",
+   "src/lib/dates.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/MeuPerfil.tsx": [
@@ -2586,6 +2597,7 @@
    "src/hooks/useAuth.tsx",
    "src/hooks/useTrainings.ts",
    "src/lib/csv.ts",
+   "src/lib/dates.ts",
    "src/pages/notificacoes-historico/HistoricoFilters.tsx",
    "src/pages/notificacoes-historico/HistoricoHeader.tsx",
    "src/pages/notificacoes-historico/HistoricoList.tsx",
@@ -2751,6 +2763,7 @@
    "src/hooks/useDebounce.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/csv.ts",
+   "src/lib/dates.ts",
    "src/lib/reportQuery.ts"
   ],
   "src/pages/ResetPassword.tsx": [
@@ -3020,7 +3033,8 @@
   ],
   "src/pages/people-analytics/exportAnalytics.ts": [
    "src/hooks/usePeopleAnalytics.ts",
-   "src/lib/csv.ts"
+   "src/lib/csv.ts",
+   "src/lib/dates.ts"
   ],
   "src/pages/pinned-searches/PinnedPageHeader.tsx": [
    "src/components/pinned/SyncStatusBadge.tsx",

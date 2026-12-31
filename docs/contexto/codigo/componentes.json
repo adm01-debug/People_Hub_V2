@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 329,
+ "total": 330,
  "orfaos": 0,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -1200,7 +1200,7 @@
     "DataPrivacyTab"
    ],
    "export_default": null,
-   "linhas": 171,
+   "linhas": 172,
    "dominio": "components/configuracoes",
    "hooks_locais": [
     "useAuth"
@@ -1977,12 +1977,26 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/oneonone/AgendaOutsideGridList.tsx",
+   "exports": [
+    "AgendaOutsideGridList"
+   ],
+   "export_default": null,
+   "linhas": 63,
+   "dominio": "components/oneonone",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/oneonone/AgendaView.tsx",
    "exports": [
     "AgendaView"
    ],
    "export_default": null,
-   "linhas": 181,
+   "linhas": 220,
    "dominio": "components/oneonone",
    "hooks_locais": [],
    "tabelas": [],
@@ -1993,10 +2007,13 @@
   {
    "arquivo": "src/components/oneonone/AgendaWeekGrid.tsx",
    "exports": [
+    "AGENDA_FIRST_HOUR",
+    "AGENDA_LAST_HOUR",
+    "AGENDA_VISIBLE_DAYS",
     "AgendaWeekGrid"
    ],
    "export_default": null,
-   "linhas": 131,
+   "linhas": 140,
    "dominio": "components/oneonone",
    "hooks_locais": [],
    "tabelas": [],
@@ -2412,7 +2429,7 @@
     "CompensationAlertsHistoryCard"
    ],
    "export_default": null,
-   "linhas": 444,
+   "linhas": 445,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth"
@@ -2447,7 +2464,7 @@
     "CompensationRulesCard"
    ],
    "export_default": null,
-   "linhas": 149,
+   "linhas": 150,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAbsences",
@@ -2689,7 +2706,7 @@
     "NewAdjustmentDialog"
    ],
    "export_default": null,
-   "linhas": 164,
+   "linhas": 165,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useTimeAdjustments"
@@ -3218,7 +3235,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 135,
+   "usado_por": 136,
    "orfao": false
   },
   {
@@ -4203,7 +4220,7 @@
     "Metas"
    ],
    "export_default": null,
-   "linhas": 313,
+   "linhas": 314,
    "dominio": "pages",
    "hooks_locais": [
     "useHighlightFromQuery",
@@ -4407,7 +4424,7 @@
     "NotificacoesHistorico"
    ],
    "export_default": "NotificacoesHistorico",
-   "linhas": 151,
+   "linhas": 152,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -4813,7 +4830,7 @@
     "ReportRunner"
    ],
    "export_default": "ReportRunner",
-   "linhas": 339,
+   "linhas": 340,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce"

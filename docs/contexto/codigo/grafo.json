@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 554,
- "arestas": 2361,
+ "nos": 555,
+ "arestas": 2373,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 135
+   "importado_por": 136
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -37,16 +37,16 @@
    "importado_por": 65
   },
   {
+   "arquivo": "src/lib/dates.ts",
+   "importado_por": 59
+  },
+  {
    "arquivo": "src/components/ui/input.tsx",
    "importado_por": 55
   },
   {
    "arquivo": "src/components/ui/empty-state.tsx",
    "importado_por": 54
-  },
-  {
-   "arquivo": "src/lib/dates.ts",
-   "importado_por": 50
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -157,11 +157,11 @@
    "importado_por": 12
   },
   {
-   "arquivo": "src/hooks/ponto/useShiftConfig.ts",
+   "arquivo": "src/hooks/oneonone.types.ts",
    "importado_por": 12
   },
   {
-   "arquivo": "src/lib/rpc.ts",
+   "arquivo": "src/hooks/ponto/useShiftConfig.ts",
    "importado_por": 12
   }
  ],
@@ -190,7 +190,7 @@
   {
    "modulo": "lib",
    "depende_de": 2,
-   "importado_por": 36
+   "importado_por": 37
   },
   {
    "modulo": "pages",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1b0b0b1c051900b71fdf115a8410aa5633600b97",
+  "commit": "0cc8a3b3f5733bf95b766ffe860de3a41a6dc18f",
   "branch": "main",
-  "data_commit": "2026-12-31T10:09:07-03:00",
+  "data_commit": "2026-12-31T11:04:28-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0cc8a3b",
+    "data": "2026-12-31",
+    "assunto": "feat(oneonone): listar reunioes 1:1 fora do horario da grade (E048) (#114)"
+   },
+   {
+    "sha": "8b51876",
+    "data": "2026-12-31",
+    "assunto": "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)"
+   },
    {
     "sha": "1b0b0b1",
     "data": "2026-12-31",
@@ -121,35 +131,25 @@
     "sha": "4d3c187",
     "data": "2026-12-31",
     "assunto": "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)"
-   },
-   {
-    "sha": "0af1ee9",
-    "data": "2026-12-31",
-    "assunto": "fix(ponto): erro ao carregar a configuracao do ponto nao vira configuracao ausente (E026) (#96)"
-   },
-   {
-    "sha": "a7e9f20",
-    "data": "2026-12-31",
-    "assunto": "feat(clima): colaborador enxerga a aba Opinioes e envia mensagem anonima (E018) (#95)"
    }
   ],
-  "arquivos_mudados_7d": 360,
+  "arquivos_mudados_7d": 368,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "pasta": "src/components/clima",
     "mudancas": 35
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/etapas",
-    "mudancas": 28
+    "pasta": "src/components/ponto",
+    "mudancas": 30
    },
    {
-    "pasta": "src/components/ponto",
-    "mudancas": 27
+    "pasta": "docs/plano-execucao-2026-12-25/etapas",
+    "mudancas": 28
    },
    {
     "pasta": "docs/contexto/codigo",
@@ -180,15 +180,15 @@
     "mudancas": 8
    },
    {
+    "pasta": "src/components/configuracoes",
+    "mudancas": 7
+   },
+   {
     "pasta": "src/pages/Clima.tsx",
     "mudancas": 7
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 6
-   },
-   {
-    "pasta": "src/components/configuracoes",
     "mudancas": 6
    },
    {
@@ -278,6 +278,10 @@
     "mudancas": 3
    },
    {
+    "arquivo": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
+    "mudancas": 3
+   },
+   {
     "arquivo": "src/pages/AdminIntegracoes.tsx",
     "mudancas": 3
    },
@@ -286,22 +290,18 @@
     "mudancas": 3
    },
    {
-    "arquivo": "tailwind.config.ts",
+    "arquivo": "src/pages/Metas.tsx",
     "mudancas": 3
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 2
-   },
-   {
-    "arquivo": ".github/workflows/regressions.yml",
-    "mudancas": 2
+    "arquivo": "src/pages/ReportRunner.tsx",
+    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 66
+    "commits": 68
    },
    {
     "autor": "Copilot",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1030,
-  "arquivos_codigo": 724,
-  "linhas_codigo": 106084,
+  "arquivos_total": 1033,
+  "arquivos_codigo": 727,
+  "linhas_codigo": 106391,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 54,
-  "componentes": 329,
+  "componentes": 330,
   "hooks": 110,
   "edge_functions": 15,
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 170,
+  "testes": 172,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 82
@@ -375,8 +375,8 @@
    "linhas": 144
   },
   "src/components": {
-   "arquivos": 287,
-   "linhas": 35144
+   "arquivos": 288,
+   "linhas": 35259
   },
   "src/hooks": {
    "arquivos": 109,
@@ -387,8 +387,8 @@
    "linhas": 8219
   },
   "src/lib": {
-   "arquivos": 51,
-   "linhas": 5602
+   "arquivos": 52,
+   "linhas": 5668
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13810
+   "linhas": 13814
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 102,
-   "linhas": 12305
+   "arquivos": 103,
+   "linhas": 12427
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -462,7 +462,7 @@
   },
   {
    "arquivo": "src/lib/ponto/history.ts",
-   "linhas": 486
+   "linhas": 487
   },
   {
    "arquivo": "src/components/dashboard/PinnedShortcuts.tsx",
@@ -478,7 +478,7 @@
   },
   {
    "arquivo": "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-   "linhas": 444
+   "linhas": 445
   },
   {
    "arquivo": "scripts/ci/typecheck-ratchet.mjs",

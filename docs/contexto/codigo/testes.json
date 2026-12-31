@@ -4,20 +4,20 @@
  "frameworks": [
   "vitest"
  ],
- "total": 170,
+ "total": 172,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 167
+  "unit": 169
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 102
+   "arquivos": 103
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 47
+   "arquivos": 48
   },
   {
    "padrao": "outro",
@@ -532,6 +532,15 @@
     "src/lib/ponto/hoursBank.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
+   "tipo": "unit",
+   "linhas": 65,
+   "testa": [
+    "src/lib/ponto/history.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/lib/ponto/__tests__/hoursBank.test.ts",
@@ -1278,6 +1287,16 @@
    "casos": 2
   },
   {
+   "arquivo": "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [
+    "src/components/oneonone/AgendaView.tsx",
+    "src/hooks/oneonone.types.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/test/regressions/opinion-channel-colaborador.test.tsx",
    "tipo": "unit",
    "linhas": 110,
@@ -1737,6 +1756,7 @@
   "src/components/layout/global-search/types.ts": 1,
   "src/components/layout/header-tooltips.ts": 1,
   "src/components/notifications/NotificationsBell.tsx": 4,
+  "src/components/oneonone/AgendaView.tsx": 1,
   "src/components/oneonone/AgendaWeekGrid.tsx": 1,
   "src/components/pinned/PinEmployeeButton.tsx": 1,
   "src/components/pinned/pinnedReorderAnnounce.ts": 1,
@@ -1749,6 +1769,7 @@
   "src/components/ui/skeletons.tsx": 1,
   "src/components/ui/tabs.tsx": 1,
   "src/components/ui/tooltip.tsx": 16,
+  "src/hooks/oneonone.types.ts": 1,
   "src/hooks/pdi.types.ts": 1,
   "src/hooks/pinned/serverSync.ts": 2,
   "src/hooks/ponto/useHolidays.ts": 1,
@@ -1800,6 +1821,7 @@
   "src/lib/ponto/buildPontoInsert.ts": 1,
   "src/lib/ponto/cltCompliance.ts": 1,
   "src/lib/ponto/compensation.ts": 1,
+  "src/lib/ponto/history.ts": 1,
   "src/lib/ponto/hoursBank.ts": 2,
   "src/lib/ponto/perimeter.ts": 1,
   "src/lib/ponto/pontoGuard.ts": 1,

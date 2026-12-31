@@ -541,7 +541,7 @@
    "modulo": "components/configuracoes",
    "arquivos": 7,
    "testes": 0,
-   "linhas": 811,
+   "linhas": 812,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1210,13 +1210,13 @@
   },
   {
    "modulo": "components/oneonone",
-   "arquivos": 11,
+   "arquivos": 12,
    "testes": 0,
-   "linhas": 1079,
+   "linhas": 1190,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 10,
+   "componentes": 11,
    "hooks_locais": [
     "useAnnounce",
     "useAnnounceError",
@@ -1457,7 +1457,7 @@
    "modulo": "components/ponto",
    "arquivos": 27,
    "testes": 0,
-   "linhas": 5032,
+   "linhas": 5035,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2892,6 +2892,7 @@
     "hooks",
     "hooks/pinned",
     "hooks/ponto",
+    "lib/ponto",
     "pages",
     "pages/avaliacao",
     "pages/notificacoes",
@@ -3002,8 +3003,8 @@
   {
    "modulo": "lib/ponto",
    "arquivos": 9,
-   "testes": 8,
-   "linhas": 1195,
+   "testes": 9,
+   "linhas": 1196,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3056,7 +3057,8 @@
     "pages/ponto"
    ],
    "depende_de_modulos": [
-    "hooks/ponto"
+    "hooks/ponto",
+    "lib"
    ],
    "pacotes_externos": []
   },
@@ -3064,7 +3066,7 @@
    "modulo": "pages",
    "arquivos": 33,
    "testes": 0,
-   "linhas": 7625,
+   "linhas": 7628,
    "itens_menu": [
     "1:1",
     "Agenda",
@@ -3843,7 +3845,7 @@
    "modulo": "pages/people-analytics",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 84,
+   "linhas": 85,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4294,7 +4296,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 102,
+   "testes": 103,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

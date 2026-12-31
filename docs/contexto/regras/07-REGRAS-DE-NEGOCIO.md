@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1b0b0b1c05` · branch `main` · 2026-12-31 13:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0cc8a3b3f5` · branch `main` · 2026-12-31 14:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1512,6 +1512,9 @@ _nenhum item encontrado_
 | `MAX` | `4000` | `src/components/clima/OpinionComposeForm.tsx` |
 | `MAX_AVATAR_BYTES` | `2` | `src/components/configuracoes/ProfileTab.tsx` |
 | `UNDO_DURATION_MS` | `8000` | `src/components/filters/ClearFiltersAction.tsx` |
+| `AGENDA_FIRST_HOUR` | `8` | `src/components/oneonone/AgendaWeekGrid.tsx` |
+| `AGENDA_LAST_HOUR` | `20` | `src/components/oneonone/AgendaWeekGrid.tsx` |
+| `AGENDA_VISIBLE_DAYS` | `5` | `src/components/oneonone/AgendaWeekGrid.tsx` |
 | `VISIBLE_LIMIT` | `10` | `src/components/pinned/RemovalHistoryPanel.tsx` |
 | `RECENT_THRESHOLD_MS` | `5000` | `src/components/pinned/SyncStatusBadge.tsx` |
 | `DAILY_TARGET_MIN` | `480` | `src/components/ponto/AiInsightsCard.tsx` |
@@ -1594,8 +1597,8 @@ _nenhum item encontrado_
 | `const id = window.setTimeout(() => setLocalError(null), 4000);` | `src/components/clima/PlanCard.tsx` |
 | `const t = setTimeout(() => setConfirming(false), 3000);` | `src/components/layout/global-search/PinnedSection.tsx` |
 | `clearConfirmRef.current.timeout = window.setTimeout(() => { setConfirming(false); clearConfirmRef.current.timeout = null; }, 3000);` | `src/components/layout/global-search/hooks/usePinnedClearShortcut.ts` |
-| `: `${format(weekStart, "d MMM", { locale: ptBR })} – ${format(addDays(weekStart, 4), "d MMM yyyy", { locale: ptBR })}`;` | `src/components/oneonone/AgendaView.tsx` |
-| `const end = endOfDay(addDays(weekStart, 4)).getTime();` | `src/components/oneonone/AgendaView.tsx` |
+| `: `${format(weekStart, "d MMM", { locale: ptBR })} – ${format(addDays(weekStart, 6), "d MMM yyyy", { locale: ptBR })}`;` | `src/components/oneonone/AgendaView.tsx` |
+| `const end = endOfDay(addDays(weekStart, 6)).getTime();` | `src/components/oneonone/AgendaView.tsx` |
 | `setCursor((c) => (mode === "day" ? addDays(c, 1) : addWeeks(c, 1)));` | `src/components/oneonone/AgendaView.tsx` |
 | `timer.current = window.setTimeout(async () => { await onSave(value); lastSaved.current = value; setStatus("saved"); window.setTimeout(() => setStatus("idle"), 1 …` | `src/components/oneonone/MeetingNotesEditor.tsx` |
 | `timer.current = setTimeout(() => setConfirming(false), 3000);` | `src/components/pinned/PinnedListItem.tsx` |
@@ -1979,7 +1982,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (941 testes em 149 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (949 testes em 151 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2074,6 +2077,7 @@ _nenhum item encontrado_
 | `src/components/layout/global-search/__tests__/PinToggleButton.refocus.test.tsx` | 4 | PinToggleButton — refocus cmdk input · refocuses [cmdk-input] after click · restores caret/selection after refocus · does not throw when no [cmdk-input] is present |
 | `src/hooks/__tests__/useCleanupRunLog.test.ts` | 4 | useCleanupRunLog · não chama RPC quando usuário não é admin · mapeia campos out_* do RPC para o formato do hook · propaga erro do RPC |
 | `src/lib/__tests__/dates-roundtrip-day22.test.ts` | 4 | roundtrip dia 22 — TZ=${tz} · ${input} → ${expected} · formatLocalDateBR começa SEMPRE com  · CONTRA-EXEMPLO:  |
+| `src/lib/ponto/__tests__/exportFileBase-local-date.test.ts` | 4 | exportFileBase — data local no nome do arquivo · usa o dia local do momento do clique, não o dia UTC · mantém o mesmo dia local para o relógio no começo da tarde · preserva o sufixo do intervalo escolhido |
 | `src/pages/__tests__/AdminIntegracoes.test.tsx` | 4 | AdminIntegracoes · renderiza abas Tokens, Webhooks e Relatórios · alterna para aba Webhooks e mostra botão de novo webhook · alterna para aba Relatórios e mostra botão de novo relatório |
 | `src/test/regressions/chart-ui-kit-wiring.test.tsx` | 4 | kit de gráficos religado · ChartContainer injeta as CSS vars de cor do config · FeedbackTrendChart usa o kit e mantém os rótulos das séries · OKRProgressChart usa o kit e mantém os rótulos das séries |
 | `src/test/regressions/cleanup-comparison-runs-error.test.tsx` | 4 | E041 — falha na lista de execuções de limpeza não passa em silêncio · o hook expõe o erro quando só get_cleanup_job_runs falha · o erro da comparação tem precedência sobre o da lista · sem erro nas duas RPCs o hook não acusa nada |
@@ -2089,6 +2093,7 @@ _nenhum item encontrado_
 | `src/test/regressions/load-errors-search-ranking-pdi.test.tsx` | 4 | erro de carga em busca, ranking e PDI · expõe falha da busca global em vez de indice vazio · expõe falha do ranking de aprendizagem · expõe falha do perfil no PDI por colaborador |
 | `src/test/regressions/notificacoes-custom-range-persistence.test.tsx` | 4 | Notificacoes — persistência de range custom + datas ao alternar e recarregar · hidrata range=custom + from/to a partir da URL · preserva customFrom/To ao alternar custom → 90d → all → custom · usa localStorage como fallback ao recarregar sem URL params |
 | `src/test/regressions/notifications-insert-aria-live.test.tsx` | 4 | notifications INSERT → aria-live assertivo · anuncia exatamente  · ignora INSERT sem título (não anuncia string vazia/parcial) · preserva caracteres especiais e acentos no anúncio |
+| `src/test/regressions/one-on-one-agenda-outside-grid.test.tsx` | 4 | AgendaView · reunioes fora da grade · lista reuniao da noite e de sabado, e nao a de terca de manha · clicar no item abre a reuniao pelo mesmo handler da grade · nao renderiza a secao quando todas as reunioes estao na grade |
 | `src/test/regressions/pdi-update-plan-status-announce.test.tsx` | 4 | PDI updatePlan — announces assertivos por status · status= · status= · status= |
 | `src/test/regressions/pinned-reorder-persistence.test.tsx` | 4 | usePinnedSearches — reorder persiste ordem e restaura no reload · após reorder, localStorage reflete a nova ordem dentro do envelope · ao recarregar (re-import do módulo), a ordem persistida é restaurada no singleton · múltiplos reorders consecutivos: cada escrita reflete a ordem mais recente |
 | `src/test/regressions/plano-carreira-datas-reais.test.tsx` | 4 | PlanoCarreira — datas reais na trilha (E046) · mostra a data de início real do nível atual em vez de  · mostra a previsão do próximo nível quando existir, e omite quando não existir · não exibe placeholder  |

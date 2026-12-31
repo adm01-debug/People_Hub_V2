@@ -488,10 +488,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 43,
+   "usado_por": 52,
    "usado_por_modulos": [
     "components/audit",
     "components/clima",
+    "components/configuracoes",
     "components/evaluation",
     "components/feedback",
     "components/objectives",
@@ -503,9 +504,11 @@
     "components/trainings",
     "hooks",
     "lib",
+    "lib/ponto",
     "pages",
     "pages/avaliacao",
     "pages/notificacoes",
+    "pages/people-analytics",
     "pages/treinamentos",
     "pages/treinamentos-visao-geral"
    ],
@@ -743,7 +746,7 @@
     "toDateKey"
    ],
    "export_default": null,
-   "linhas": 486,
+   "linhas": 487,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -756,7 +759,7 @@
    "usado_por_modulos": [
     "components/ponto"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
