@@ -14,7 +14,16 @@ interface Props {
 }
 
 // Faixas horárias visíveis (08:00–20:00, slots de 1h)
-const HOURS = Array.from({ length: 13 }, (_, i) => 8 + i);
+export const AGENDA_FIRST_HOUR = 8;
+export const AGENDA_LAST_HOUR = 20;
+
+// Dias visíveis na grade (segunda a sexta)
+export const AGENDA_VISIBLE_DAYS = 5;
+
+const HOURS = Array.from(
+  { length: AGENDA_LAST_HOUR - AGENDA_FIRST_HOUR + 1 },
+  (_, i) => AGENDA_FIRST_HOUR + i,
+);
 
 export function AgendaWeekGrid({
   weekStart,
@@ -24,7 +33,7 @@ export function AgendaWeekGrid({
   onSelectMeeting,
 }: Props) {
   const days = useMemo(
-    () => Array.from({ length: 5 }, (_, i) => addDays(weekStart, i)),
+    () => Array.from({ length: AGENDA_VISIBLE_DAYS }, (_, i) => addDays(weekStart, i)),
     [weekStart],
   );
 
@@ -51,7 +60,7 @@ export function AgendaWeekGrid({
         aria-label="Agenda semanal de reuniões 1:1"
         aria-readonly="true"
         className="grid min-w-[720px]"
-        style={{ gridTemplateColumns: "60px repeat(5, 1fr)" }}
+        style={{ gridTemplateColumns: `60px repeat(${AGENDA_VISIBLE_DAYS}, 1fr)` }}
       >
         {/* Cabeçalho */}
         <div role="row" className="contents">
