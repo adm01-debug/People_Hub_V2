@@ -4,8 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useCleanupRunLog } from "@/hooks/useCleanupRunLog";
 import {
-  useCleanupRunLog,
   useCleanupExplainLog,
   runExplainNow,
   runCleanupNow,

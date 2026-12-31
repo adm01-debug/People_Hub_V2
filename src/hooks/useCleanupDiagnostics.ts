@@ -2,19 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { typedRpc } from "@/lib/typedRpc";
-
-export type CleanupRunLogEntry = {
-  id: string;
-  created_at: string;
-  table_name: string;
-  deleted_rows: number;
-  batches_run: number;
-  duration_ms: number;
-  triggered_by: string | null;
-  triggered_by_email: string | null;
-  triggered_by_name: string | null;
-  notes: string | null;
-};
+import type { CleanupRunLogEntry } from "@/hooks/useCleanupRunLog";
 
 export type CleanupExplainLogEntry = {
   id: string;
@@ -34,21 +22,6 @@ export type CleanupExplainLogEntry = {
 
 type RpcRow = Record<string, unknown>;
 
-function mapRunRow(r: RpcRow): CleanupRunLogEntry {
-  return {
-    id: String(r.out_id),
-    created_at: String(r.out_created_at),
-    table_name: String(r.out_table_name),
-    deleted_rows: Number(r.out_deleted_rows ?? 0),
-    batches_run: Number(r.out_batches_run ?? 0),
-    duration_ms: Number(r.out_duration_ms ?? 0),
-    triggered_by: (r.out_triggered_by as string | null) ?? null,
-    triggered_by_email: (r.out_triggered_by_email as string | null) ?? null,
-    triggered_by_name: (r.out_triggered_by_name as string | null) ?? null,
-    notes: (r.out_notes as string | null) ?? null,
-  };
-}
-
 function mapExplainRow(r: RpcRow): CleanupExplainLogEntry {
   return {
     id: String(r.out_id),
@@ -65,30 +38,6 @@ function mapExplainRow(r: RpcRow): CleanupExplainLogEntry {
     triggered_by: (r.out_triggered_by as string | null) ?? null,
     triggered_by_email: (r.out_triggered_by_email as string | null) ?? null,
   };
-}
-
-export function useCleanupRunLog(limit = 50) {
-  const { hasRole } = useAuth();
-  const isAdmin = hasRole("admin");
-  const [entries, setEntries] = useState<CleanupRunLogEntry[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    if (!isAdmin) return;
-    setLoading(true);
-    setError(null);
-    const { data, error: err } = await typedRpc("get_cleanup_run_log", { _limit: limit });
-    if (err) setError(err.message);
-    else setEntries(((data as RpcRow[]) ?? []).map(mapRunRow));
-    setLoading(false);
-  }, [isAdmin, limit]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  return { entries, loading, error, reload, isAdmin };
 }
 
 export function useCleanupExplainLog(limit = 20) {
