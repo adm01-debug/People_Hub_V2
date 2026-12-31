@@ -1522,15 +1522,16 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/ponto/LocationCard.tsx",
     "src/pages/Ponto.tsx",
+    "src/pages/ponto/PontoTabsBar.tsx",
     "src/pages/ponto/PunchCard.tsx",
     "src/pages/ponto/RegisterTab.tsx",
     "src/pages/ponto/useGuardedPontoAction.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useGlobalSearchIndex.ts",

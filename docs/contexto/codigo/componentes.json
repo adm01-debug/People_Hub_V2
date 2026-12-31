@@ -3152,7 +3152,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 96,
+   "usado_por": 95,
    "orfao": false
   },
   {
@@ -4667,7 +4667,7 @@
     "PontoTabsBarProps"
    ],
    "export_default": null,
-   "linhas": 40,
+   "linhas": 54,
    "dominio": "pages/ponto",
    "hooks_locais": [],
    "tabelas": [],
@@ -4726,7 +4726,7 @@
     "SettingsTab"
    ],
    "export_default": null,
-   "linhas": 45,
+   "linhas": 29,
    "dominio": "pages/ponto",
    "hooks_locais": [],
    "tabelas": [],

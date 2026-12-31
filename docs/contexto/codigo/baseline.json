@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4d3c187121efac4887e0e20e489e1c0b38fd668a",
+  "commit": "455e097a9c2aeec4fc46caca09a642991670c0fd",
   "branch": "main",
-  "data_commit": "2026-12-31T05:49:41-03:00",
+  "data_commit": "2026-12-31T06:15:10-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "455e097",
+    "data": "2026-12-31",
+    "assunto": "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)"
+   },
    {
     "sha": "4d3c187",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "09ee252",
     "data": "2026-12-30",
     "assunto": "fix(ai_insights): indice unico com NULLS NOT DISTINCT para o cache deduplicar (#64)"
-   },
-   {
-    "sha": "8d3cf84",
-    "data": "2026-12-30",
-    "assunto": "fix(storage): policy e bucket do avatar versionados + upload por usuario (#66)"
    }
   ],
-  "arquivos_mudados_7d": 283,
+  "arquivos_mudados_7d": 285,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/components/clima",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/test/regressions",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
@@ -176,6 +176,10 @@
     "mudancas": 6
    },
    {
+    "pasta": "src/pages/ponto",
+    "mudancas": 6
+   },
+   {
     "pasta": "src/components/charts",
     "mudancas": 5
    },
@@ -185,10 +189,6 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 4
-   },
-   {
-    "pasta": "src/pages/ponto",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 44
+    "commits": 45
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 998,
-  "arquivos_codigo": 705,
-  "linhas_codigo": 103502,
+  "arquivos_total": 999,
+  "arquivos_codigo": 706,
+  "linhas_codigo": 103552,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 130,
   "migrations": 174,
   "cron_jobs": 6,
-  "testes": 155,
+  "testes": 156,
   "workflows": 6,
   "scripts": 15,
   "docs_md": 78
@@ -396,15 +396,15 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13649
+   "linhas": 13647
   },
   "src/schemas": {
    "arquivos": 1,
    "linhas": 45
   },
   "src/test": {
-   "arquivos": 88,
-   "linhas": 10800
+   "arquivos": 89,
+   "linhas": 10852
   },
   "supabase/functions": {
    "arquivos": 17,

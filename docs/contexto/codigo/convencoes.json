@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (88)",
+   "co-localizado (*.test) (89)",
    "co-localizado (__tests__) (46)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)",
    "fix(ponto): aviso de erro na batida e retry no historico (E025) (#98)",
    "fix(ponto): erro ao carregar a configuracao do ponto nao vira configuracao ausente (E026) (#96)",
    "feat(clima): colaborador enxerga a aba Opinioes e envia mensagem anonima (E018) (#95)",
-   "fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)",
-   "fix(header): indicador de status realtime so vira link para admin (E030) (#93)"
+   "fix(rotas): rota de demonstracao de feedback so existe em DEV (E029) (#94)"
   ]
  },
  "pr_template": null,

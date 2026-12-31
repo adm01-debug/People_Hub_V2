@@ -3055,7 +3055,9 @@
    "src/components/ui/badge.tsx"
   ],
   "src/pages/ponto/PontoTabsBar.tsx": [
-   "src/components/ui/tabs.tsx"
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useGeolocation.ts",
+   "src/lib/utils.ts"
   ],
   "src/pages/ponto/PunchCard.tsx": [
    "src/components/ponto/LocationCard.tsx",
@@ -3085,7 +3087,6 @@
    "src/components/ponto/MonthlyReportCard.tsx",
    "src/components/ponto/ShiftConfigCard.tsx",
    "src/components/ponto/SignedMirrorCard.tsx",
-   "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx"
   ],
   "src/pages/ponto/TodayStatusCard.tsx": [

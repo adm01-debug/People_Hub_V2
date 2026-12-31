@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 155,
+ "total": 156,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 152
+  "unit": 153
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 88
+   "arquivos": 89
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -1311,6 +1311,17 @@
    "casos": 7
   },
   {
+   "arquivo": "src/test/regressions/ponto-geo-status-badge.test.tsx",
+   "tipo": "unit",
+   "linhas": 52,
+   "testa": [
+    "src/components/ui/tabs.tsx",
+    "src/hooks/useGeolocation.ts",
+    "src/pages/ponto/PontoTabsBar.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/test/regressions/radar-axes.test.tsx",
    "tipo": "unit",
    "linhas": 77,
@@ -1590,6 +1601,7 @@
   "src/components/ui/chart.tsx": 1,
   "src/components/ui/command.tsx": 4,
   "src/components/ui/skeletons.tsx": 1,
+  "src/components/ui/tabs.tsx": 1,
   "src/components/ui/tooltip.tsx": 15,
   "src/hooks/pdi.types.ts": 1,
   "src/hooks/pinned/serverSync.ts": 2,
@@ -1606,6 +1618,7 @@
   "src/hooks/useCompensationAlertsByUser.ts": 1,
   "src/hooks/useDndFallbackDetection.ts": 2,
   "src/hooks/useEngagementInsights.ts": 1,
+  "src/hooks/useGeolocation.ts": 1,
   "src/hooks/useGlobalSearchIndex.ts": 3,
   "src/hooks/useHighContrastShortcut.ts": 2,
   "src/hooks/useNotifications.ts": 7,
@@ -1668,7 +1681,8 @@
   "src/pages/Status.tsx": 1,
   "src/pages/Treinamentos.tsx": 3,
   "src/pages/TreinamentosVisaoGeral.tsx": 1,
-  "src/pages/notificacoes/filters.ts": 2
+  "src/pages/notificacoes/filters.ts": 2,
+  "src/pages/ponto/PontoTabsBar.tsx": 1
  },
  "sem_teste": {
   "telas": [
@@ -1724,7 +1738,6 @@
    "src/hooks/useEvaluationsList.ts",
    "src/hooks/useFeatureFlag.ts",
    "src/hooks/useFeedbacks.ts",
-   "src/hooks/useGeolocation.ts",
    "src/hooks/useHeadcount.ts",
    "src/hooks/useHighlightFromQuery.ts",
    "src/hooks/useI18n.tsx",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4d3c187121efac4887e0e20e489e1c0b38fd668a",
+  "sha": "455e097a9c2aeec4fc46caca09a642991670c0fd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 08:50 UTC",
-  "files_total": 1004,
-  "code_files": 880,
-  "code_lines": 116108
+  "generated_at": "2026-12-31 09:15 UTC",
+  "files_total": 1005,
+  "code_files": 881,
+  "code_lines": 116158
  },
  "version": "1.3.2",
- "facts_hash": "1e12f8446d31c1cf",
+ "facts_hash": "c1dd7ae772c0522d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -161,7 +161,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 418,
+   ".tsx": 419,
    ".ts": 260,
    ".sql": 174,
    ".mjs": 21,
@@ -26063,7 +26063,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13649,
+   "lines": 13647,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26244,8 +26244,8 @@
   },
   {
    "module": "src/test",
-   "files": 88,
-   "lines": 10800,
+   "files": 89,
+   "lines": 10852,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26355,6 +26355,7 @@
     "src/test/regressions/pinned-reorder-persistence.test.tsx",
     "src/test/regressions/pinned-storage-compat.test.ts",
     "src/test/regressions/pinned-undo.test.tsx",
+    "src/test/regressions/ponto-geo-status-badge.test.tsx",
     "src/test/regressions/radar-axes.test.tsx",
     "src/test/regressions/realtime-channel-status.test.ts",
     "src/test/regressions/realtime-reconnect.test.ts",
@@ -26364,8 +26365,7 @@
     "src/test/regressions/routes-smoke.test.tsx",
     "src/test/regressions/routes-splat-relative.test.tsx",
     "src/test/regressions/slow-queries-card.test.tsx",
-    "src/test/regressions/survey-group-comparison.test.ts",
-    "src/test/regressions/survey-question-types.test.ts"
+    "src/test/regressions/survey-group-comparison.test.ts"
    ]
   },
   {
@@ -43227,6 +43227,26 @@
    {
     "file": "src/test/regressions/pinned-undo.test.tsx",
     "name": "describeMutation devolve mensagens PT-BR coerentes para toast"
+   },
+   {
+    "file": "src/test/regressions/ponto-geo-status-badge.test.tsx",
+    "name": "selo de geolocalização do Ponto (E033)"
+   },
+   {
+    "file": "src/test/regressions/ponto-geo-status-badge.test.tsx",
+    "name": "mostra "
+   },
+   {
+    "file": "src/test/regressions/ponto-geo-status-badge.test.tsx",
+    "name": "mostra "
+   },
+   {
+    "file": "src/test/regressions/ponto-geo-status-badge.test.tsx",
+    "name": "mostra "
+   },
+   {
+    "file": "src/test/regressions/ponto-geo-status-badge.test.tsx",
+    "name": "SettingsTab não exibe o card falso de notificações push"
    },
    {
     "file": "src/test/regressions/radar-axes.test.tsx",
@@ -71561,7 +71581,7 @@
   },
   "src/pages/ponto/PontoTabsBar.tsx": {
    "path": "src/pages/ponto/PontoTabsBar.tsx",
-   "lines": 40,
+   "lines": 54,
    "exports": [
     "interface PontoTabsBarProps",
     "function PontoTabsBar"
@@ -71625,7 +71645,7 @@
   },
   "src/pages/ponto/SettingsTab.tsx": {
    "path": "src/pages/ponto/SettingsTab.tsx",
-   "lines": 45,
+   "lines": 29,
    "exports": [
     "function SettingsTab"
    ]
@@ -73265,6 +73285,23 @@
     "expira entradas após TTL",
     "describeUndo devolve mensagens PT-BR coerentes",
     "describeMutation devolve mensagens PT-BR coerentes para toast"
+   ]
+  },
+  "src/test/regressions/ponto-geo-status-badge.test.tsx": {
+   "path": "src/test/regressions/ponto-geo-status-badge.test.tsx",
+   "lines": 52,
+   "is_test": true,
+   "rule_comments": [
+    "* Regressão E033: o selo do cabeçalho do Ponto deve refletir o estado real da",
+    "card falso \"Notificações Push / Ativado\" não deve existir em Configurações."
+   ],
+   "doc": "Regressão E033: o selo do cabeçalho do Ponto deve refletir o estado real da geolocalização (antes era fixo \"Geolocalização Ativa\", verde, sempre) e o card falso \"Notificações Push / Ativado\" não deve existir em Configurações.",
+   "tests": [
+    "selo de geolocalização do Ponto (E033)",
+    "mostra ",
+    "mostra ",
+    "mostra ",
+    "SettingsTab não exibe o card falso de notificações push"
    ]
   },
   "src/test/regressions/radar-axes.test.tsx": {
@@ -75589,10 +75626,22 @@
   }
  },
  "git": {
-  "sha": "4d3c187121efac4887e0e20e489e1c0b38fd668a",
+  "sha": "455e097a9c2aeec4fc46caca09a642991670c0fd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "455e097",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix: E033 - selo de geolocalização real no Ponto e remove card falso de push (#99)",
+    "files": [
+     "src/pages/Ponto.tsx",
+     "src/pages/ponto/PontoTabsBar.tsx",
+     "src/pages/ponto/SettingsTab.tsx",
+     "src/test/regressions/ponto-geo-status-badge.test.tsx"
+    ]
+   },
    {
     "sha": "4d3c187",
     "date": "2026-12-31",
@@ -76068,15 +76117,6 @@
      "package.json",
      "src/lib/__tests__/dates.test.ts"
     ]
-   },
-   {
-    "sha": "2577e5b",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(ia): edge function engagement-insights (resumo, risco e liderança) (#62)",
-    "files": [
-     "supabase/functions/engagement-insights/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -76095,6 +76135,14 @@
    [
     "src/components/clima/ClimaMetricCard.tsx",
     3
+   ],
+   [
+    "src/pages/Ponto.tsx",
+    2
+   ],
+   [
+    "src/pages/ponto/SettingsTab.tsx",
+    2
    ],
    [
     "src/App.tsx",
@@ -76151,14 +76199,6 @@
    [
     ".github/workflows/ci.yml",
     2
-   ],
-   [
-    "src/hooks/ponto/__tests__/usePonto.test.ts",
-    1
-   ],
-   [
-    "src/hooks/ponto/usePonto.ts",
-    1
    ]
   ]
  }
