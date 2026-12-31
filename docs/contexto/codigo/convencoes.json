@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "chore(deps): remover dependências sem uso (E095) (#143)",
    "fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)",
    "chore: remove state machine de avaliacao sem uso (E098) (#141)",
    "chore(limpeza): unificar hook useCleanupRunLog na versao canonica (#142)",
-   "chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)",
-   "chore(hooks): remove exports sem uso e memoiza payload de geolocalizacao (#139)"
+   "chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)"
   ]
  },
  "pr_template": null,

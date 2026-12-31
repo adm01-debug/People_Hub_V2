@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `802dd386edc42cea405e0417926f61e49011b12a` (2026-12-31T16:20:21-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b90a84ed08c3ddf652cc6f5bbd4ac37866884ce1` (2026-12-31T16:58:46-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -203,8 +203,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6655 nós · 16991 arestas · 483 comunidades · grafo do commit `802dd386`
-- comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (145), vitest (123), snapshot.py (106), react (101), utils.ts (88), gerar.mjs (81), AiInsightsCard.tsx (76), generate.py (75), ponto/PontoHistoryTable.tsx (72), usePinnedSearches.ts (70), use-toast.ts (68)
+- 6635 nós · 16971 arestas · 498 comunidades · grafo do commit `b90a84ed`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), react (182), lucide-react (178), App.tsx (141), snapshot.py (108), vitest (103), gerar.mjs (81), usePinnedSearches.ts (77), cn (76), react-router-dom (74), AiInsightsCard.tsx (73), realtime.ts (59)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -214,10 +214,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/pages/Clima.tsx (7)
 - AGENTS.md (5)
 - docs/agentes/mapa-repo.md (5)
+- package-lock.json (5)
+- package.json (5)
 - src/components/clima/index.ts (5)
 - .github/workflows/contexto.yml (4)
-- package-lock.json (4)
-- package.json (4)
 - src/components/ponto/AiInsightsCard.tsx (4)
 - src/components/ponto/HoursBankCard.tsx (4)
 - src/pages/AdminIntegracoes.tsx (4)
@@ -263,6 +263,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `b90a84e` chore(deps): remover dependências sem uso (E095) (#143)
 - 2026-12-31 `802dd38` fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)
 - 2026-12-31 `8b6b74b` chore: remove state machine de avaliacao sem uso (E098) (#141)
 - 2026-12-31 `e5dda51` chore(limpeza): unificar hook useCleanupRunLog na versao canonica (#142)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `b2b3cd6` fix(perfil): remover foto anterior do avatar ao trocar (#132)
 - 2026-12-31 `05c17c5` chore(plano): marcar E051-E057, E062 e E079 como concluidas e atualizar a matriz (#131)
 - 2026-12-31 `2886062` fix(public-api): retorna 500 generico quando a consulta falha (#130)
-- 2026-12-31 `0c4bb72` feat(configuracoes): desabilita preferencias de notificacao sem gravacao (E056) (#129)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "802dd386edc42cea405e0417926f61e49011b12a",
+  "commit": "b90a84ed08c3ddf652cc6f5bbd4ac37866884ce1",
   "branch": "main",
-  "data_commit": "2026-12-31T16:20:21-03:00",
+  "data_commit": "2026-12-31T16:58:46-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "b90a84e",
+    "data": "2026-12-31",
+    "assunto": "chore(deps): remover dependências sem uso (E095) (#143)"
+   },
    {
     "sha": "802dd38",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "8d3f164",
     "data": "2026-12-31",
     "assunto": "fix(audit): textos fixos de agendamento e limite de notificacao (E050) (#120)"
-   },
-   {
-    "sha": "7e18ea9",
-    "data": "2026-12-31",
-    "assunto": "fix(ui): corrige textos fixos de versao, treinamento e fixados (E049) (#119)"
    }
   ],
   "arquivos_mudados_7d": 410,
@@ -218,19 +218,19 @@
     "mudancas": 5
    },
    {
+    "arquivo": "package-lock.json",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/components/clima/index.ts",
     "mudancas": 5
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "package.json",
     "mudancas": 4
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 96
+    "commits": 97
    },
    {
     "autor": "Copilot",

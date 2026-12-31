@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "802dd386edc42cea405e0417926f61e49011b12a",
+  "sha": "b90a84ed08c3ddf652cc6f5bbd4ac37866884ce1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 19:32 UTC",
+  "generated_at": "2026-12-31 20:32 UTC",
   "files_total": 1060,
   "code_files": 917,
   "code_lines": 120527
@@ -77407,10 +77407,20 @@
   }
  },
  "git": {
-  "sha": "802dd386edc42cea405e0417926f61e49011b12a",
+  "sha": "b90a84ed08c3ddf652cc6f5bbd4ac37866884ce1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "b90a84e",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(deps): remover dependências sem uso (E095) (#143)",
+    "files": [
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "802dd38",
     "date": "2026-12-31",
@@ -77720,24 +77730,6 @@
      "src/components/oneonone/AgendaWeekGrid.tsx",
      "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx"
     ]
-   },
-   {
-    "sha": "8b51876",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(export): usa data local, nao UTC, nos nomes de arquivo e no ponto (#115)",
-    "files": [
-     "src/components/configuracoes/DataPrivacyTab.tsx",
-     "src/components/ponto/CompensationAlertsHistoryCard.tsx",
-     "src/components/ponto/CompensationRulesCard.tsx",
-     "src/components/ponto/NewAdjustmentDialog.tsx",
-     "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
-     "src/lib/ponto/history.ts",
-     "src/pages/Metas.tsx",
-     "src/pages/NotificacoesHistorico.tsx",
-     "src/pages/ReportRunner.tsx",
-     "src/pages/people-analytics/exportAnalytics.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -77750,6 +77742,14 @@
     3
    ],
    [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
+   ],
+   [
     "docs/agentes/mapa-repo.md",
     2
    ],
@@ -77759,10 +77759,6 @@
    ],
    [
     "src/lib/ponto/hoursBank.ts",
-    2
-   ],
-   [
-    "src/pages/ReportRunner.tsx",
     2
    ],
    [
@@ -77815,10 +77811,6 @@
    ],
    [
     "src/pages/avaliacao/useAvaliacaoData.ts",
-    1
-   ],
-   [
-    "src/pages/ponto/useGuardedPontoAction.ts",
     1
    ]
   ]
