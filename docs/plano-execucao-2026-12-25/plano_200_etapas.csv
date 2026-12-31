@@ -113,7 +113,7 @@ E111,Usar uma única função para a consolidação mensal do ponto,Onda 4,AP-03
 E112,"Marcar sozinho, no checklist de tempo real, os passos que só conferem estado de canal",Onda 4,AP-036,codigo-front,R1,M,,E110 E111 E113,,nao,concluido,copilot,158,nao,2026-12-31
 E113,Derivar a janela das regras de compensação do prazo configurado,Onda 4,AP-023,codigo-front,R1,P,,E111 E112 E114,,nao,concluido,copilot,159,nao,2026-12-31
 E114,Marcar um único item ativo no menu lateral em Configurações,Onda 4,UI-007,codigo-front,R1,P,E101,E111 E112 E113,,nao,concluido,copilot,160,nao,2026-12-31
-E115,Verificação da Onda 4,Onda 4,EA-055 EA-058 EA-061 HK-016,verificacao,R0,P,E093 E095 E101 E100 E103 E111,,,nao,concluido,copilot,__PR115__,nao,2026-12-31
+E115,Verificação da Onda 4,Onda 4,EA-055 EA-058 EA-061 HK-016,verificacao,R0,P,E093 E095 E101 E100 E103 E111,,,nao,concluido,copilot,161,nao,2026-12-31
 E116,Fazer a suíte de regressão reprovar o workflow quando um teste quebra,Onda 5,EA-024 BE-005 AG-017,ci,R3,P,,E120 E121 E122,,sim,pendente,,,,
 E117,Tirar o branch inexistente do gatilho e impedir pipelines concorrentes,Onda 5,EA-025 BE-024 EA-026 BE-029,ci,R3,P,E116,E120 E121 E123,,sim,pendente,,,,
 E118,Rodar no CI os testes das funções de servidor,Onda 5,EA-027 BE-006 TS-031 AG-019,ci,R3,M,E117,E120 E121 E122,D44,sim,pendente,,,,
