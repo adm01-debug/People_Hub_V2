@@ -78,7 +78,7 @@ f|t|t|t|f
 - [x] `select has_function_privilege('authenticated', 'public.verify_api_token(text)', 'execute')` no descartável → false (permissão não mudou)
 - [x] Migration nova validada em Postgres descartável (saída anexada acima)
 - [ ] Aprovação humana registrada (quem/quando) antes de mergear → **pendente: PR aberta aguardando o dono (regra 8)**
-- [ ] CI da PR verde e PR mergeada na main (nº registrado) → **NÃO mergeada (regra 8)**; nº da PR registrado no CSV
+- [ ] CI da PR verde e PR mergeada na main (nº registrado) → **NÃO mergeada (regra 8)**: PR #163 aberta aguardando o dono
 - [ ] Aplicação em produção feita em E091 → **NÃO VERIFICADO / pendente** (E091 depende de E082, E084 e aprovação humana)
 - [x] Inventário atualizado: DB-010 → em andamento (correção em PR)
 
