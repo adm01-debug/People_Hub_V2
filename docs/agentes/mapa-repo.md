@@ -25,7 +25,6 @@ Ler quando precisar saber onde fica algo antes de buscar por texto.
 | `src/components/` | UI por domínio: `agenda/`, `audit/`, `auth/`, `calibration/`, `charts/`, `clima/`, `dashboard/`, `evaluation/`, `feedback/`, `nine-box/`, `objectives/`, `oneonone/`, `pdi/`, `pim/`, `ponto/`, `recognition/`, `reports/`, `router/`, `succession/`, `trainings/` + `ui/` (shadcn) |
 | `src/hooks/` | 72 hooks de dados/negócio (TanStack Query) + 4 arquivos de tipo (`*.types.ts`) + `pinned/`, `ponto/`, `__tests__/` |
 | `src/lib/` | funções puras: `dates.ts` (parse de coluna `date`), `dashboard/`, `evaluation/`, `ponto/`, `routerFutureFlags.ts` |
-| `src/schemas/` | schemas zod de formulário |
 | `src/integrations/supabase/` | `client.ts` e `types.ts` — **gerados, não editar** |
 | `src/integrations/lovable/` | `index.ts` (auth social do Lovable) — **gerado, não editar** |
 | `src/test/` | `setup.ts`, `mocks/` (atenção: `mocks/auth.tsx` libera todo papel), `regressions/` (~70 specs), `a11y/`, `rls/`, `utils/` |
