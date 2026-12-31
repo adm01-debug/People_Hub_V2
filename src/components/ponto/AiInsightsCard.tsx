@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +8,7 @@ import { Sparkles, AlertTriangle, CheckCircle2, Info, AlertCircle, Lightbulb } f
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { computeHoursBank } from "@/lib/ponto/hoursBank";
+import { computeHoursBank, pontoAiInsightsKey } from "@/lib/ponto/hoursBank";
 import type { WorkedMinutesEntry } from "@/lib/ponto/workedMinutes";
 import { useHolidays } from "@/hooks/ponto/useHolidays";
 import { HolidaysLoadWarning } from "@/components/ponto/HolidaysLoadWarning";
@@ -59,8 +60,12 @@ interface Props {
  */
 export function AiInsightsCard({ entries }: Props) {
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const cacheKey = pontoAiInsightsKey(user?.id);
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<InsightsResponse | null>(null);
+  const [data, setData] = useState<InsightsResponse | null>(
+    () => queryClient.getQueryData<InsightsResponse>(cacheKey) ?? null,
+  );
 
   const fromISO = useMemo(() => {
     const d = new Date();
@@ -113,7 +118,9 @@ export function AiInsightsCard({ entries }: Props) {
       });
       if (error) throw error;
       if (res?.error) throw new Error(res.error);
-      setData(res as InsightsResponse);
+      const insight = res as InsightsResponse;
+      queryClient.setQueryData(cacheKey, insight);
+      setData(insight);
     } catch (err) {
       toast({
         title: "Não foi possível gerar insights",

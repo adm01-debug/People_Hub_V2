@@ -116,3 +116,8 @@ export function computeHoursBank(args: {
     daysExpected,
   };
 }
+
+/** Chave de cache react-query do card de insights de IA do ponto (por usuário). */
+export function pontoAiInsightsKey(userId: string | null | undefined) {
+  return ["ponto-ai-insights", userId ?? "anon"] as const;
+}
