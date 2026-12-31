@@ -16,13 +16,13 @@
    "src/pages (10)"
   ],
   "servicos_logica": [
-   "src/lib (28)",
+   "src/lib (30)",
    "src/integrations (3)",
    "scripts/regras_negocio (2)"
   ],
   "testes": [
    "co-localizado (*.test) (114)",
-   "co-localizado (__tests__) (48)",
+   "co-localizado (__tests__) (51)",
    "outro (21)"
   ],
   "edge_functions": "supabase/functions",
@@ -40,7 +40,7 @@
  "nomenclatura": {
   "componentes": "PascalCase (88%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (91%)",
+  "servicos": "camelCase (92%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (85%)"
  },
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
-   "fix(a11y): cancelar timer do anuncio de sucesso ao desmontar o LiveAnnouncer (#147)",
-   "chore(scripts): remover roteiro de QA manual sem chamadores (E102) (#146)",
-   "docs(plano): registrar conclusão das etapas E070–E099 no CSV e na matriz (#145)",
-   "chore(deps): remover dependências sem uso (E095) (#143)",
-   "fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)"
+   "refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)",
+   "docs(app): adiciona modelo .env.example sem valores e cita no README (E107) (#153)",
+   "fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)",
+   "chore(ci): para de versionar relatorios gerados pelo CI (E103) (#151)",
+   "fix(ci): relatorio de rotas protegidas captura role (E104) (#150)"
   ]
  },
  "pr_template": null,

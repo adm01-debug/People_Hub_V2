@@ -2667,7 +2667,7 @@
     "MirrorVerifierCard"
    ],
    "export_default": null,
-   "linhas": 204,
+   "linhas": 195,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth"
@@ -2753,7 +2753,7 @@
     "SignedMirrorCard"
    ],
    "export_default": null,
-   "linhas": 290,
+   "linhas": 280,
    "dominio": "components/ponto",
    "hooks_locais": [
     "useAuth",

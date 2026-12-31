@@ -1562,7 +1562,7 @@
    "hooks_exportados": [
     "useHeadcountPorDepartamento"
    ],
-   "linhas": 23,
+   "linhas": 26,
    "dominio": "hooks",
    "tabelas": [
     "v_headcount_por_departamento"
@@ -1577,7 +1577,7 @@
    "usado_por_arquivos": [
     "src/components/dashboard/HeadcountWidget.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useHighContrastShortcut.ts",

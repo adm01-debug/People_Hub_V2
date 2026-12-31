@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ee17f8d47` · branch `main` · 2026-12-31 21:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `62dc062a22` · branch `main` · 2026-12-31 21:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -408,6 +408,7 @@ Middleware matcher (Next.js): nenhum
 | `employee_languages` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/usePIM.ts` |
 | `employee_skills` | RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/usePIM.ts` |
 | `user_career_progress` | front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/pages/PlanoCarreira.tsx` |
+| `v_headcount_por_departamento` | acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/useHeadcount.ts` |
 
 ## Multi-tenancy
 

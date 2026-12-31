@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (708)",
+   "TypeScript (713)",
    "SQL (181)",
-   "Markdown (82)",
+   "Markdown (80)",
    "JavaScript (23)",
-   "JSON (17)",
+   "JSON (14)",
    "YAML (8)",
    "Python (5)",
    "Shell (3)"
@@ -322,7 +322,7 @@
   {
    "arquivo": "README.md",
    "titulo": "RH360 — Ecossistema de Gestão de Pessoas",
-   "linhas": 172
+   "linhas": 181
   },
   {
    "arquivo": "docs/a11y-assertive-announces.md",
@@ -389,7 +389,12 @@
  ],
  "changelog_topo": "[Unreleased]",
  "env": {
-  "declaradas_no_env_example": [],
+  "declaradas_no_env_example": [
+   "VITE_LOG_LEVEL",
+   "VITE_SUPABASE_PROJECT_ID",
+   "VITE_SUPABASE_PUBLISHABLE_KEY",
+   "VITE_SUPABASE_URL"
+  ],
   "usadas_no_front": [
    "DEV",
    "TZ",
@@ -429,9 +434,7 @@
   ],
   "usadas_mas_nao_declaradas": [
    "DEV",
-   "TZ",
-   "VITE_SUPABASE_PUBLISHABLE_KEY",
-   "VITE_SUPABASE_URL"
+   "TZ"
   ],
   "secrets_em_workflows": [
    "SUPABASE_DB_URL"
@@ -479,6 +482,10 @@
     "arquivos": 2
    },
    {
+    "host": "exemplo.supabase.co",
+    "arquivos": 1
+   },
+   {
     "host": "proj.supabase.co",
     "arquivos": 1
    }
@@ -504,7 +511,7 @@
    },
    {
     "papel": "alert",
-    "ocorrencias": 33
+    "ocorrencias": 34
    },
    {
     "papel": "status",

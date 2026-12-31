@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 34,
+ "total": 36,
  "por_camada": {
   "integrations": 3,
-  "lib": 28,
+  "lib": 30,
   "python": 3
  },
  "arquivos": [
@@ -515,6 +515,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/env.ts",
+   "camada": "lib",
+   "exports": [
+    "REQUIRED_ENV_VARS",
+    "buildEnvErrorMessage",
+    "findMissingEnv"
+   ],
+   "export_default": null,
+   "linhas": 20,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/logger.ts",
    "camada": "lib",
    "exports": [
@@ -762,6 +785,33 @@
     "lib/ponto"
    ],
    "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/ponto/mirrorCanonical.ts",
+   "camada": "lib",
+   "exports": [
+    "MirrorCanonicalEntry",
+    "MirrorCanonicalInput",
+    "buildMirrorCanonical",
+    "hashMirrorCanonical",
+    "sha256Hex"
+   ],
+   "export_default": null,
+   "linhas": 44,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/ponto"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

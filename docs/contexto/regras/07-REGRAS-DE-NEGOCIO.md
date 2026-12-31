@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ee17f8d47` · branch `main` · 2026-12-31 21:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `62dc062a22` · branch `main` · 2026-12-31 21:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1064,6 +1064,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | PontoStatus | outside \| working \| break | `src/hooks/ponto/usePonto.ts` |
 | PontoActionType | check_in \| break_start \| break_end \| check_out | `src/hooks/ponto/usePonto.ts` |
 | AdjustmentType | check_in \| break_start \| break_end \| check_out | `src/hooks/ponto/useTimeAdjustments.ts` |
+| REQUIRED_ENV_VARS | "VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY", | `src/lib/env.ts` |
 | LogLevel | silent \| error \| warn \| info \| debug | `src/lib/logger.ts` |
 | RealtimePostgresEvent | INSERT \| UPDATE \| DELETE \| * | `src/lib/realtime.ts` |
 | RealtimeStatus | SUBSCRIBED \| CHANNEL_ERROR \| TIMED_OUT \| CLOSED | `src/lib/realtime.ts` |
@@ -1682,6 +1683,7 @@ _nenhum item encontrado_
 | statement timeout simulado | `scripts/supabase_snapshot/test_snapshot.py` |
 | view removida depois da consulta ao catálogo | `scripts/supabase_snapshot/test_snapshot.py` |
 | view sem permissão na fixture | `scripts/supabase_snapshot/test_snapshot.py` |
+|  style= | `src/main.tsx` |
 |                aria-live= | `src/components/a11y/LiveAnnouncer.tsx` |
 |   aria-live= | `src/components/a11y/LiveAnnouncer.tsx` |
 |              aria-live= | `src/components/audit/CronJobsTab.tsx` |
@@ -1947,7 +1949,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (993 testes em 162 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1009 testes em 165 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1987,6 +1989,7 @@ _nenhum item encontrado_
 | `src/test/regressions/realtime-channel-status.test.ts` | 9 | getRealtimeChannelStatus — snapshot público de debug · retorna null para um canal que nunca existiu · snapshot inicial expõe attempts=0 e lastStatus=PENDING · após SUBSCRIBED, lastStatus reflete e attempts permanece 0 … |
 | `src/components/layout/__tests__/GlobalSearch.keyboard-reorder.test.tsx` | 8 | GlobalSearch keyboard reorder · Alt+↓ moves the selected pinned item one position down · Alt+↑ moves the selected pinned item one position up · Alt+Home moves the last item to the top … |
 | `src/hooks/__tests__/useRealtimeInstabilityToast.test.tsx` | 8 | useRealtimeInstabilityToast · não exibe toast com 3 ou menos erros consecutivos · exibe toast.warning ao ultrapassar 3 erros (4ª falha) · também conta TIMED_OUT como erro consecutivo … |
+| `src/lib/__tests__/env.test.ts` | 8 | env.findMissingEnv · retorna vazio quando todas as variaveis obrigatorias estao presentes · aponta a URL ausente · aponta a chave ausente … |
 | `src/lib/__tests__/logger.test.ts` | 8 | logger · respeita o nível  · nível  · nível  … |
 | `src/lib/__tests__/storage-keys.compat.test.ts` | 8 | unwrapEnvelope compatibility · accepts current envelope as non-migrated · accepts older envelope (v < current) and flags migrated:true when data is valid · rejects newer envelope (v > current) without modifying storage … |
 | `src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx` | 8 | Dashboard PinnedShortcuts — reorder por teclado (Alt+Setas) · Alt+Seta para baixo no link move o card uma posição abaixo · Alt+Seta para cima no link move o card uma posição acima · Alt+Home move o card para o topo e Alt+End para o final … |
@@ -2025,6 +2028,7 @@ _nenhum item encontrado_
 | `src/hooks/__tests__/useSecurityAuditByActor.test.ts` | 5 | useSecurityAuditByActor · permanece disabled sem actorId · mapeia linhas e envia filtros opcionais · propaga erro do supabase … |
 | `src/hooks/ponto/__tests__/usePonto-period.test.tsx` | 5 | usePonto — periodo integral do historico (E042/AP-020) · devolve as 360 marcacoes de 90 dias, sem teto de 200 · filtra por entry_at >= inicio da janela em vez de limitar linhas · pagina com range ate esgotar o periodo … |
 | `src/lib/__tests__/dates-db-bridge.test.ts` | 5 | dateFromDb/dateToDb — TZ=${tz} · dateFromDb( · round-trip preserva a string YYYY-MM-DD · dateToDb usa componentes locais — Date(2026, 3, 22) →  … |
+| `src/lib/ponto/__tests__/mirrorCanonical.test.ts` | 5 | mirrorCanonical · monta o mesmo texto canônico do código anterior · produz o mesmo hash SHA-256 do código anterior · zera o mês e omite campos extras das marcações … |
 | `src/test/regressions/clima-pulse-tab.test.tsx` | 5 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dashboard-pinned-keyboard-nav.test.tsx` | 5 | Dashboard PinnedShortcuts — navegação por teclado · Tab percorre link, alça de reordenar e demais controles do card · Enter no botão Desafixar remove o item do estado · Espaço no botão Desafixar remove o item do estado … |
 | `src/test/regressions/dashboard-pinned-order-sync.test.tsx` | 5 | Dashboard PinnedShortcuts — ordem espelha o singleton (Cmd+K) · renderiza na ordem do hook após pins sequenciais (mais recente primeiro) · reordenar via API do hook reflete imediatamente no widget · unpin no widget remove o card e preserva ordem dos restantes … |
@@ -2070,6 +2074,7 @@ _nenhum item encontrado_
 | `src/test/regressions/realtime-subscribed-logs.test.ts` | 4 | createRealtimeChannel — logs SUBSCRIBED / reconexão · primeira conexão: SUBSCRIBED loga sem sufixo de tentativas · reconexão: loga warn de CHANNEL_ERROR e depois SUBSCRIBED com contagem de tentativas · offline prolongado: várias falhas dentro da janela de throttle (60s) emitem apenas 1 warn |
 | `src/test/regressions/slow-queries-card.test.tsx` | 4 | SlowQueriesCard — regression · renders empty state when pg_stat_statements returns no rows · highlights hot queries when total_ms ≥ 1000 or mean_ms ≥ 100 · shows error message when RPC returns an error |
 | `src/components/layout/__tests__/RealtimeStatusDot.test.tsx` | 3 | RealtimeStatusDot (E030) · admin recebe link para /status com convite no rotulo acessivel · usuario sem papel admin ve o indicador sem link e sem convite |
+| `src/hooks/__tests__/useHeadcount.test.tsx` | 3 | useHeadcountPorDepartamento · descarta departamento nulo e normaliza total nulo para zero · propaga erro da view |
 | `src/lib/resilience.test.ts` | 3 | Circuit Breaker · should return result on success · should open after failures |
 | `src/pages/__tests__/AusenciasWorkflow.test.tsx` | 3 | AusenciasWorkflow · renderiza título e abas de solicitação/aprovação · mostra formulário de nova solicitação por padrão |
 | `src/test/regressions/a11y-aria-roles.test.tsx` | 3 | a11y: estrutura ARIA · ListSkeleton expõe role=status junto do aria-label · AgendaWeekGrid tem cabeçalho e linhas dentro do grid |
@@ -2282,6 +2287,8 @@ _nenhum item encontrado_
 | aplique a regra mais restritiva, jamais o padrão permissivo. | `src/hooks/ponto/useTimeConfiguration.ts` |
 | * VALIDAÇÃO ESTRITA (date-only): rejeita datas calendarialmente inválidas | `src/lib/dates.ts` |
 | ciclos de avaliação) deve passar por essas duas funções pra garantir | `src/lib/dates.ts` |
+| * Validacao das variaveis de ambiente obrigatorias na entrada do app. | `src/lib/env.ts` |
+| A mensagem cita apenas o NOME da variavel, nunca o valor. | `src/lib/env.ts` |
 | de ponto pode ter centenas de milhares de linhas, e o antigo `.limit(1000)` | `src/lib/reportQuery.ts` |
 | ao prefixo `v_` garante que apenas views analíticas — nunca tabelas | `src/lib/reportQuery.ts` |
 | algo fora da allowlist — o chamador deve tratar isso como erro de definição. | `src/lib/reportQuery.ts` |

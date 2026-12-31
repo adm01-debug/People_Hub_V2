@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2ee17f8d47383b65bd0a4bc8b69ed2d2cd528626` (2026-12-31T17:54:09-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `62dc062a2296a98c540b95c33523c7226ceaaad7` (2026-12-31T18:21:55-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (708), SQL (181), Markdown (82), JavaScript (23), JSON (17), YAML (8), Python (5), Shell (3)
+- linguagens: TypeScript (713), SQL (181), Markdown (80), JavaScript (23), JSON (14), YAML (8), Python (5), Shell (3)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1040 |
-| arquivos_codigo | 735 |
-| linhas_codigo | 107358 |
+| arquivos_total | 1041 |
+| arquivos_codigo | 740 |
+| linhas_codigo | 107581 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,22 +48,22 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 131 |
 | migrations | 181 |
 | cron_jobs | 10 |
-| testes | 183 |
+| testes | 186 |
 | workflows | 6 |
 | scripts | 14 |
-| docs_md | 82 |
+| docs_md | 80 |
 
 ## Onde ficam as coisas
 - telas: src/pages (33)
 - componentes: src/components (236), src/pages (90), src/hooks (3)
 - hooks: src/hooks (86), src/components (13), src/pages (10)
-- servicos_logica: src/lib (28), src/integrations (3), scripts/regras_negocio (2)
-- testes: co-localizado (*.test) (114), co-localizado (__tests__) (48), outro (21)
+- servicos_logica: src/lib (30), src/integrations (3), scripts/regras_negocio (2)
+- testes: co-localizado (*.test) (114), co-localizado (__tests__) (51), outro (21)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (5), scripts/regras_negocio (3), scripts/ai-context (1)
 - docs: docs (8), (raiz) (5)
-- nomenclatura: {"componentes":"PascalCase (88%)","hooks":"use + PascalCase","servicos":"camelCase (91%)","edge_functions":"kebab-case (100%)","tabelas":"snake_case (85%)"}
+- nomenclatura: {"componentes":"PascalCase (88%)","hooks":"use + PascalCase","servicos":"camelCase (92%)","edge_functions":"kebab-case (100%)","tabelas":"snake_case (85%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
 ## Módulos (menu → domínio)
@@ -88,8 +88,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 0 | 0 | 81 | 115 | 2 | 69 |
 | hooks/pinned | 0 | 0 | 5 | 1 | 0 | 1 |
 | hooks/ponto | 0 | 0 | 9 | 16 | 0 | 8 |
-| lib | 0 | 0 | 18 | 9 | 0 | 5 |
-| lib/ponto | 0 | 0 | 9 | 11 | 0 | 6 |
+| lib | 0 | 0 | 19 | 9 | 0 | 5 |
+| lib/ponto | 0 | 0 | 10 | 11 | 0 | 6 |
 | pages | 23 | 35 | 33 | 153 | 5 | 80 |
 | pages/avaliacao | 0 | 0 | 10 | 15 | 0 | 12 |
 | pages/dashboard | 0 | 0 | 7 | 10 | 0 | 13 |
@@ -175,12 +175,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Supabase, react-query, zod
-- hosts mais citados: ai.gateway.lovable.dev, api.resend.com, multiplique-se.com, x.supabase.co, proj.supabase.co
+- hosts mais citados: ai.gateway.lovable.dev, api.resend.com, multiplique-se.com, x.supabase.co, exemplo.supabase.co, proj.supabase.co
 - webhooks recebidos: migrate-helper
 - env de integração (só nomes): CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY
 
 ## Permissões / papéis
-- papéis no código: admin (58), alert (33), status (20), gestor (11), group (9), img (6), article (4), button (4), user (4), colaborador (3), system (3), columnheader (2), combobox (2), dialog (2), gridcell (2), list (2), navigation (2), region (2), row (2), rowheader (2), textbox (2), Papel (1), grid (1), main (1), menuitemradio (1), progressbar (1), radio (1), radiogroup (1), search (1), searchbox (1), toolbar (1)
+- papéis no código: admin (58), alert (34), status (20), gestor (11), group (9), img (6), article (4), button (4), user (4), colaborador (3), system (3), columnheader (2), combobox (2), dialog (2), gridcell (2), list (2), navigation (2), region (2), row (2), rowheader (2), textbox (2), Papel (1), grid (1), main (1), menuitemradio (1), progressbar (1), radio (1), radiogroup (1), search (1), searchbox (1), toolbar (1)
 - enums de papel: app_role: admin|gestor|colaborador
 - guards: src/components/auth/ProtectedRoute.tsx · rotas protegidas: 33 · públicas: /*, /reset-password
 - feature flags: new-dashboard-v2, novo-inbox
@@ -198,13 +198,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes_orfaos: 0
 - componentes_com_nome_duplicado: 1 — ex.: SummaryGrid
 - scripts_orfaos: 0
-- env_usadas_nao_declaradas: 4 — ex.: DEV, TZ, VITE_SUPABASE_PUBLISHABLE_KEY
+- env_usadas_nao_declaradas: 2 — ex.: DEV, TZ
 - ciclos_de_import: 0
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6633 nós · 16970 arestas · 474 comunidades · grafo do commit `2ee17f8d`
-- comunidades maiores: Communities (489 total, 159 thin omitted) (331), cn (129), react (124), lucide-react (116), vitest (116), snapshot.py (108), utils.ts (105), ponto/PontoHistoryTable.tsx (97), input.tsx (96), @tanstack/react-query (81), gerar.mjs (81), rate-limit-hits/constants.ts (76)
+- 6648 nós · 17007 arestas · 497 comunidades · grafo do commit `62dc062a`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), react (179), lucide-react (151), useAuth.tsx (118), snapshot.py (106), vitest (90), gerar.mjs (81), badge.tsx (77), generate.py (75), @tanstack/react-query (73), LiveAnnouncer.tsx (70), usePinnedSearches.ts (70)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -212,18 +212,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/plano-execucao-2026-12-25/plano_200_etapas.csv (10)
 - src/integrations/supabase/types.ts (9)
 - src/pages/Clima.tsx (7)
+- docs/agentes/mapa-repo.md (6)
 - AGENTS.md (5)
-- docs/agentes/mapa-repo.md (5)
 - package-lock.json (5)
 - package.json (5)
 - src/components/clima/index.ts (5)
 - .github/workflows/contexto.yml (4)
+- docs/agentes/regras-dominio.md (4)
 - src/components/ponto/AiInsightsCard.tsx (4)
 - src/components/ponto/HoursBankCard.tsx (4)
 - src/pages/AdminIntegracoes.tsx (4)
 - src/pages/Dashboard.tsx (4)
 - src/pages/ReportRunner.tsx (4)
-- src/test/regressions/hardening-lote3-contracts.test.ts (4)
 
 ## Workflows
 - `a11y.yml` — Accessibility Tests (pull_request, push)
@@ -250,7 +250,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `CHANGELOG.md` — Changelog (70 linhas)
 - `CLAUDE.md` (2 linhas)
 - `ESTADO_ATUAL.md` — ESTADO ATUAL — RH360 (471 linhas)
-- `README.md` — RH360 — Ecossistema de Gestão de Pessoas (172 linhas)
+- `README.md` — RH360 — Ecossistema de Gestão de Pessoas (181 linhas)
 - `docs/a11y-assertive-announces.md` — Padrão de announces assertivos em mutações (RH) (159 linhas)
 - `docs/architecture.md` — Arquitetura do Sistema RH360 (65 linhas)
 - `docs/onboarding.md` — Guia de Onboarding para Desenvolvedores (34 linhas)
@@ -263,6 +263,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `62dc062` refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)
+- 2026-12-31 `48100c0` docs(app): adiciona modelo .env.example sem valores e cita no README (E107) (#153)
+- 2026-12-31 `6d73c70` fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)
+- 2026-12-31 `451ba18` chore(ci): para de versionar relatorios gerados pelo CI (E103) (#151)
+- 2026-12-31 `694616b` fix(ci): relatorio de rotas protegidas captura role (E104) (#150)
+- 2026-12-31 `6393fb3` fix(headcount): tipar hook de headcount sem casts e tratar nulos (E108) (#148)
 - 2026-12-31 `2ee17f8` fix(a11y): cancelar timer do anuncio de sucesso ao desmontar o LiveAnnouncer (#147)
 - 2026-12-31 `ed6fca7` chore(scripts): remover roteiro de QA manual sem chamadores (E102) (#146)
 - 2026-12-31 `18e96ea` docs(plano): registrar conclusão das etapas E070–E099 no CSV e na matriz (#145)
@@ -272,12 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `e5dda51` chore(limpeza): unificar hook useCleanupRunLog na versao canonica (#142)
 - 2026-12-31 `213dc92` chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)
 - 2026-12-31 `fdb5029` chore(hooks): remove exports sem uso e memoiza payload de geolocalizacao (#139)
-- 2026-12-31 `f70be37` chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)
-- 2026-12-31 `46f0ec9` chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)
-- 2026-12-31 `d078ba1` feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)
-- 2026-12-31 `0f0a256` feat(admin): envolve AdminIntegracoes no AppLayout (E090 / PR-015) (#136)
-- 2026-12-31 `28cc464` fix(dashboard): agrupa invalidacoes realtime com debounce (E088/HK-032) (#134)
-- 2026-12-31 `b2e5bd3` fix(favoritos): flush no pagehide com o token da sessão (#133)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

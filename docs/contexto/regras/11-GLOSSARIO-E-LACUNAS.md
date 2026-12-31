@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2ee17f8d47` · branch `main` · 2026-12-31 21:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `62dc062a22` · branch `main` · 2026-12-31 21:54 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -221,6 +221,7 @@
 | `PontoStatus` (TS) | outside \| working \| break |  | `src/hooks/ponto/usePonto.ts` |
 | `PontoActionType` (TS) | check_in \| break_start \| break_end \| check_out |  | `src/hooks/ponto/usePonto.ts` |
 | `AdjustmentType` (TS) | check_in \| break_start \| break_end \| check_out |  | `src/hooks/ponto/useTimeAdjustments.ts` |
+| `REQUIRED_ENV_VARS` (TS) | "VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY", |  | `src/lib/env.ts` |
 | `LogLevel` (TS) | silent \| error \| warn \| info \| debug |  | `src/lib/logger.ts` |
 | `RealtimePostgresEvent` (TS) | INSERT \| UPDATE \| DELETE \| * |  | `src/lib/realtime.ts` |
 | `RealtimeStatus` (TS) | SUBSCRIBED \| CHANNEL_ERROR \| TIMED_OUT \| CLOSED |  | `src/lib/realtime.ts` |
@@ -298,6 +299,7 @@
 | rls | `employee_languages`: RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/usePIM.ts` |
 | rls | `employee_skills`: RLS ligado sem nenhuma política → só service_role acessa | `src/hooks/usePIM.ts` |
 | rls | `user_career_progress`: front faz UPDATE mas nenhuma política RLS permite UPDATE → vai falhar/retornar vazio para usuários | `src/pages/PlanoCarreira.tsx` |
+| rls | `v_headcount_por_departamento`: acessada do front (1 arquivo(s)) sem RLS (não encontrado) | `src/hooks/useHeadcount.ts` |
 | edge | edge function `dashboard-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `fixture-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `ghost-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |

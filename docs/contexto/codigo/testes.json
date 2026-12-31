@@ -4,11 +4,11 @@
  "frameworks": [
   "vitest"
  ],
- "total": 183,
+ "total": 186,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 180
+  "unit": 183
  },
  "onde_ficam": [
   {
@@ -17,7 +17,7 @@
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 48
+   "arquivos": 51
   },
   {
    "padrao": "outro",
@@ -294,6 +294,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/hooks/__tests__/useHeadcount.test.tsx",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "src/hooks/useHeadcount.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts",
    "tipo": "unit",
    "linhas": 95,
@@ -432,6 +441,15 @@
    "casos": 54
   },
   {
+   "arquivo": "src/lib/__tests__/env.test.ts",
+   "tipo": "unit",
+   "linhas": 45,
+   "testa": [
+    "src/lib/env.ts"
+   ],
+   "casos": 6
+  },
+  {
    "arquivo": "src/lib/__tests__/logger.test.ts",
    "tipo": "unit",
    "linhas": 82,
@@ -541,6 +559,15 @@
     "src/lib/ponto/hoursBank.ts"
    ],
    "casos": 6
+  },
+  {
+   "arquivo": "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/lib/ponto/mirrorCanonical.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/lib/ponto/__tests__/perimeter.test.ts",
@@ -1913,6 +1940,7 @@
   "src/hooks/useEvaluationsList.ts": 1,
   "src/hooks/useGeolocation.ts": 1,
   "src/hooks/useGlobalSearchIndex.ts": 4,
+  "src/hooks/useHeadcount.ts": 1,
   "src/hooks/useHighContrastShortcut.ts": 2,
   "src/hooks/useLearningPaths.ts": 1,
   "src/hooks/useNotifications.ts": 7,
@@ -1936,6 +1964,7 @@
   "src/lib/auditDiff.ts": 1,
   "src/lib/csv.ts": 1,
   "src/lib/dates.ts": 7,
+  "src/lib/env.ts": 1,
   "src/lib/logger.ts": 5,
   "src/lib/okr.ts": 1,
   "src/lib/ponto/buildPontoInsert.ts": 1,
@@ -1943,6 +1972,7 @@
   "src/lib/ponto/compensation.ts": 1,
   "src/lib/ponto/history.ts": 1,
   "src/lib/ponto/hoursBank.ts": 2,
+  "src/lib/ponto/mirrorCanonical.ts": 1,
   "src/lib/ponto/perimeter.ts": 1,
   "src/lib/ponto/pontoGuard.ts": 1,
   "src/lib/ponto/teamAttendance.ts": 1,
@@ -2028,7 +2058,6 @@
    "src/hooks/useEvaluationMutations.ts",
    "src/hooks/useFeatureFlag.ts",
    "src/hooks/useFeedbacks.ts",
-   "src/hooks/useHeadcount.ts",
    "src/hooks/useHighlightFromQuery.ts",
    "src/hooks/useI18n.tsx",
    "src/hooks/useKeywordCloud.ts",

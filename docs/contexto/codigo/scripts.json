@@ -94,7 +94,7 @@
   {
    "arquivo": "scripts/protected-routes-report.mjs",
    "descricao": "* Gera um relatório (Markdown + JSON) cruzando:",
-   "linhas": 184,
+   "linhas": 192,
    "env": [
     "GITHUB_STEP_SUMMARY"
    ],

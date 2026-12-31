@@ -2,11 +2,41 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2ee17f8d47383b65bd0a4bc8b69ed2d2cd528626",
+  "commit": "62dc062a2296a98c540b95c33523c7226ceaaad7",
   "branch": "main",
-  "data_commit": "2026-12-31T17:54:09-03:00",
+  "data_commit": "2026-12-31T18:21:55-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "62dc062",
+    "data": "2026-12-31",
+    "assunto": "refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)"
+   },
+   {
+    "sha": "48100c0",
+    "data": "2026-12-31",
+    "assunto": "docs(app): adiciona modelo .env.example sem valores e cita no README (E107) (#153)"
+   },
+   {
+    "sha": "6d73c70",
+    "data": "2026-12-31",
+    "assunto": "fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)"
+   },
+   {
+    "sha": "451ba18",
+    "data": "2026-12-31",
+    "assunto": "chore(ci): para de versionar relatorios gerados pelo CI (E103) (#151)"
+   },
+   {
+    "sha": "694616b",
+    "data": "2026-12-31",
+    "assunto": "fix(ci): relatorio de rotas protegidas captura role (E104) (#150)"
+   },
+   {
+    "sha": "6393fb3",
+    "data": "2026-12-31",
+    "assunto": "fix(headcount): tipar hook de headcount sem casts e tratar nulos (E108) (#148)"
+   },
    {
     "sha": "2ee17f8",
     "data": "2026-12-31",
@@ -101,39 +131,9 @@
     "sha": "0c4bb72",
     "data": "2026-12-31",
     "assunto": "feat(configuracoes): desabilita preferencias de notificacao sem gravacao (E056) (#129)"
-   },
-   {
-    "sha": "d8343a1",
-    "data": "2026-12-31",
-    "assunto": "feat(avaliacoes): esconde escala fixa no formulario de ciclo (E055) (#128)"
-   },
-   {
-    "sha": "674b85c",
-    "data": "2026-12-31",
-    "assunto": "fix(treinamentos): rotulo de codigo do certificado e sem cert:// persistido (E054) (#127)"
-   },
-   {
-    "sha": "60e4f3d",
-    "data": "2026-12-31",
-    "assunto": "feat(ui): envolver paginas de ausencias, relatorios e feature flags no AppLayout (E062) (#121)"
-   },
-   {
-    "sha": "3165582",
-    "data": "2026-12-31",
-    "assunto": "feat(ui): toasts seguem o tema escolhido (#126)"
-   },
-   {
-    "sha": "3d5e5db",
-    "data": "2026-12-31",
-    "assunto": "feat(ui): traduz nomes das páginas nos breadcrumbs (#125)"
-   },
-   {
-    "sha": "94bea64",
-    "data": "2026-12-31",
-    "assunto": "feat(auditoria): permite escolher a janela das execuções de jobs (#124)"
    }
   ],
-  "arquivos_mudados_7d": 413,
+  "arquivos_mudados_7d": 428,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/ponto",
-    "mudancas": 31
+    "mudancas": 33
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
@@ -192,8 +192,8 @@
     "mudancas": 7
    },
    {
-    "pasta": "docs/contexto/regras",
-    "mudancas": 5
+    "pasta": "src/lib/ponto",
+    "mudancas": 6
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -210,11 +210,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 5
+    "arquivo": "docs/agentes/mapa-repo.md",
+    "mudancas": 6
    },
    {
-    "arquivo": "docs/agentes/mapa-repo.md",
+    "arquivo": "AGENTS.md",
     "mudancas": 5
    },
    {
@@ -231,6 +231,10 @@
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "docs/agentes/regras-dominio.md",
     "mudancas": 4
    },
    {
@@ -274,10 +278,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "docs/agentes/regras-dominio.md",
-    "mudancas": 3
-   },
-   {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 3
    },
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 100
+    "commits": 106
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1040,
-  "arquivos_codigo": 735,
-  "linhas_codigo": 107358,
+  "arquivos_total": 1041,
+  "arquivos_codigo": 740,
+  "linhas_codigo": 107581,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 183,
+  "testes": 186,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 82
+  "docs_md": 80
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -356,7 +356,7 @@
   },
   "scripts/protected-routes-report.mjs": {
    "arquivos": 1,
-   "linhas": 184
+   "linhas": 192
   },
   "scripts/regras_negocio": {
    "arquivos": 3,
@@ -376,23 +376,23 @@
   },
   "src/components": {
    "arquivos": 287,
-   "linhas": 35269
+   "linhas": 35250
   },
   "src/hooks": {
-   "arquivos": 109,
-   "linhas": 16273
+   "arquivos": 110,
+   "linhas": 16338
   },
   "src/integrations": {
    "arquivos": 3,
    "linhas": 8219
   },
   "src/lib": {
-   "arquivos": 50,
-   "linhas": 5603
+   "arquivos": 54,
+   "linhas": 5763
   },
   "src/main.tsx": {
    "arquivos": 1,
-   "linhas": 6
+   "linhas": 15
   },
   "src/pages": {
    "arquivos": 120,
@@ -572,9 +572,7 @@
   "scripts_orfaos": [],
   "env_usadas_nao_declaradas": [
    "DEV",
-   "TZ",
-   "VITE_SUPABASE_PUBLISHABLE_KEY",
-   "VITE_SUPABASE_URL"
+   "TZ"
   ],
   "ciclos_de_import": 0,
   "possiveis_segredos_no_codigo": []

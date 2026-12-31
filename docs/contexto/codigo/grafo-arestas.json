@@ -1506,7 +1506,8 @@
    "src/components/ui/native-select.tsx",
    "src/hooks/use-toast.ts",
    "src/hooks/useAuth.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/ponto/mirrorCanonical.ts"
   ],
   "src/components/ponto/MonthlyReportCard.tsx": [
    "src/components/ui/button.tsx",
@@ -1565,6 +1566,7 @@
    "src/hooks/use-toast.ts",
    "src/hooks/useAuth.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/ponto/mirrorCanonical.ts",
    "src/lib/ponto/workedMinutes.ts"
   ],
   "src/components/ponto/TeamAttendanceHeatmap.tsx": [
@@ -2392,7 +2394,8 @@
   ],
   "src/main.tsx": [
    "src/App.tsx",
-   "src/index.css"
+   "src/index.css",
+   "src/lib/env.ts"
   ],
   "src/pages/AdminFeatureFlags.tsx": [
    "src/components/layout/index.ts",

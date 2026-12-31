@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2ee17f8d47383b65bd0a4bc8b69ed2d2cd528626",
+  "sha": "62dc062a2296a98c540b95c33523c7226ceaaad7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 21:00 UTC",
-  "files_total": 1059,
-  "code_files": 917,
-  "code_lines": 120560
+  "generated_at": "2026-12-31 21:54 UTC",
+  "files_total": 1060,
+  "code_files": 922,
+  "code_lines": 120783
  },
  "version": "1.3.2",
- "facts_hash": "12be448906df5c56",
+ "facts_hash": "f85d1e3ed8ee5dd7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -101,6 +101,10 @@
   },
   "infra": [
    {
+    "file": ".env.example",
+    "role": "Template de variáveis (.env.example)"
+   },
+   {
     "file": "supabase/config.toml",
     "role": "Supabase CLI"
    }
@@ -161,8 +165,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 448,
-   ".ts": 260,
+   ".tsx": 449,
+   ".ts": 264,
    ".sql": 181,
    ".mjs": 21,
    ".py": 5,
@@ -23099,7 +23103,8 @@
      "user_career_progress",
      "user_pinned_searches",
      "user_preferences",
-     "user_roles"
+     "user_roles",
+     "v_headcount_por_departamento"
     ],
     "invokes_transitive": [],
     "rpc_transitive": [
@@ -23692,7 +23697,7 @@
      "notify_user",
      "resend_compensation_alert"
     ],
-    "deps_count": 127
+    "deps_count": 128
    },
    {
     "path": "/realtime-status, /status",
@@ -25814,7 +25819,7 @@
   {
    "module": "scripts",
    "files": 26,
-   "lines": 10887,
+   "lines": 10895,
    "tables": [
     "a",
     "avatars",
@@ -25920,7 +25925,7 @@
   {
    "module": "src",
    "files": 3,
-   "lines": 152,
+   "lines": 161,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -25936,10 +25941,10 @@
     "react-router-dom"
    ],
    "imports_modules": [
-    "src/App.tsx",
     "src/components",
     "src/hooks",
-    "src/index.css"
+    "src/index.css",
+    "src/lib"
    ],
    "file_list": [
     "src/App.tsx",
@@ -25950,7 +25955,7 @@
   {
    "module": "src/components",
    "files": 287,
-   "lines": 35269,
+   "lines": 35250,
    "tables": [
     "absences",
     "avatars",
@@ -26128,8 +26133,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 109,
-   "lines": 16273,
+   "files": 110,
+   "lines": 16338,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26203,7 +26208,8 @@
     "user_pinned_searches",
     "user_preferences",
     "user_roles",
-    "user_view_preferences"
+    "user_view_preferences",
+    "v_headcount_por_departamento"
    ],
    "exports": [
     "evaluations.types.ts: CycleKind, Cycle, CycleInput, Competency, CycleCompetency, CycleProgressRow",
@@ -26379,14 +26385,15 @@
   },
   {
    "module": "src/lib",
-   "files": 50,
-   "lines": 5603,
+   "files": 54,
+   "lines": 5763,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
     "auditDiff.ts: AuditChange, getFieldLabel, isKnownLabel, formatAuditValue, diffAuditPayload",
     "csv.ts: csvEscape, CsvColumn, BuildCsvOptions, buildCsv, buildCsvSections, downloadCsv",
     "dates.ts: safeFormatDistanceToNow, toLocalDateString, parseLocalDate, formatLocalDateBR, dateFromDb, dateToDb",
+    "env.ts: REQUIRED_ENV_VARS, findMissingEnv, buildEnvErrorMessage",
     "logger.ts: LogLevel, logger",
     "okr.ts: KeyResult, getPeriodOptions, getCurrentPeriod, computeKRProgress, computeObjectiveProgress",
     "pendingMutationMarker.ts: setPendingMarker, clearPendingMarker, getPendingMarker, PENDING_MARKER_KEY",
@@ -26407,6 +26414,7 @@
     "compensation.ts: CompensationRules, CompensationSeverity, CompensationEvaluation, evaluateCompensation",
     "history.ts: DAILY_GOAL_HOURS, GOAL_TOLERANCE_HOURS, PAGE_SIZE_OPTIONS, PageSize, DateRange, DATE_RANGE_LABELS",
     "hoursBank.ts: HoursBankDay, HoursBankSummary, computeHoursBank, pontoAiInsightsKey",
+    "mirrorCanonical.ts: MirrorCanonicalEntry, MirrorCanonicalInput, buildMirrorCanonical, sha256Hex, hashMirrorCanonical",
     "perimeter.ts: haversineMeters, PerimeterStatus, evaluatePerimeter",
     "pontoGuard.ts: PontoGuardResult, evaluatePontoGuard",
     "teamAttendance.ts: TeamAttendanceProfileInput, TeamAttendanceEntryInput, TeamAttendanceDay, TeamAttendanceRow, TeamAttendanceData, buildDayList",
@@ -26415,10 +26423,10 @@
    "docs": [
     "animations.ts: Framer Motion shared animations for page transitions",
     "csv.ts: Utilitários genéricos de geração e download de CSV. Motivação: vários módulos (ponto, notificações, analytics) reimplementavam escape e download. Centralizar evita divergência de separador/encoding e garante que o Excel PT-BR abra os arquivos corretamente (BOM + `;`).",
+    "env.ts: Validacao das variaveis de ambiente obrigatorias na entrada do app. Os nomes batem com src/integrations/supabase/client.ts (arquivo gerado). A mensagem cita apenas o NOME da variavel, nunca o valor.",
     "logger.ts: Logger configurável por nível. Configuração (ordem de precedência): 1. `localStorage[\"hr:log-level\"]` — runtime override (sem rebuild) 2. `import.meta.env.VITE_LOG_LEVEL` — build-time 3. Default: \"debug\" em DEV, \"warn\" em produção Valores aceitos: \"silent\" | \"error\" | \"warn\" | \"info\" | \"debug\" Uso: …",
     "okr.ts: Lógica de negócios para OKRs (Objectives and Key Results)",
-    "pendingMutationMarker.ts: Marcador \"mutação pendente\" para o singleton de favoritos. Gravado em `localStorage` sempre que `schedulePush` é chamado e limpo quando o servidor confirma `synced`. Permite que outras abas (ou o próprio reload inicial) detectem que existem mudanças locais ainda não pushed e evitem sobrescrever via …",
-    "postgrest-error.ts: `PostgrestError` nao estende `Error`; extrai a mensagem sem depender do prototipo."
+    "pendingMutationMarker.ts: Marcador \"mutação pendente\" para o singleton de favoritos. Gravado em `localStorage` sempre que `schedulePush` é chamado e limpo quando o servidor confirma `synced`. Permite que outras abas (ou o próprio reload inicial) detectem que existem mudanças locais ainda não pushed e evitem sobrescrever via …"
    ],
    "deps": [
     "@supabase/supabase-js",
@@ -26436,6 +26444,7 @@
     "src/lib/auditDiff.ts",
     "src/lib/csv.ts",
     "src/lib/dates.ts",
+    "src/lib/env.ts",
     "src/lib/logger.ts",
     "src/lib/okr.test.ts",
     "src/lib/okr.ts",
@@ -26457,6 +26466,7 @@
     "src/lib/__tests__/dates-db-bridge.test.ts",
     "src/lib/__tests__/dates-roundtrip-day22.test.ts",
     "src/lib/__tests__/dates.test.ts",
+    "src/lib/__tests__/env.test.ts",
     "src/lib/__tests__/logger.test.ts",
     "src/lib/__tests__/reportQuery.test.ts",
     "src/lib/__tests__/rpc.test.ts",
@@ -26469,6 +26479,7 @@
     "src/lib/ponto/compensation.ts",
     "src/lib/ponto/history.ts",
     "src/lib/ponto/hoursBank.ts",
+    "src/lib/ponto/mirrorCanonical.ts",
     "src/lib/ponto/perimeter.ts",
     "src/lib/ponto/pontoGuard.ts",
     "src/lib/ponto/teamAttendance.ts",
@@ -26478,6 +26489,7 @@
     "src/lib/ponto/__tests__/compensation.test.ts",
     "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts",
     "src/lib/ponto/__tests__/hoursBank.test.ts",
+    "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
     "src/lib/ponto/__tests__/perimeter.test.ts",
     "src/lib/ponto/__tests__/pontoGuard.test.ts",
     "src/lib/ponto/__tests__/teamAttendance.test.ts",
@@ -27788,6 +27800,11 @@
     ],
     "upsert": [
      "src/hooks/useViewPreferences.ts"
+    ]
+   },
+   "v_headcount_por_departamento": {
+    "select": [
+     "src/hooks/useHeadcount.ts"
     ]
    },
    "vacancies": {
@@ -29139,7 +29156,6 @@
    "v_avaliacoes_por_ciclo",
    "v_clima_por_pesquisa",
    "v_feedbacks_por_periodo",
-   "v_headcount_por_departamento",
    "v_okr_progresso",
    "v_onboarding_progresso",
    "v_one_on_ones_por_gestor",
@@ -29835,6 +29851,11 @@
     "values": "check_in | break_start | break_end | check_out"
    },
    {
+    "file": "src/lib/env.ts",
+    "name": "REQUIRED_ENV_VARS",
+    "values": "\"VITE_SUPABASE_URL\", \"VITE_SUPABASE_PUBLISHABLE_KEY\","
+   },
+   {
     "file": "src/lib/logger.ts",
     "name": "LogLevel",
     "values": "silent | error | warn | info | debug"
@@ -30109,6 +30130,10 @@
    {
     "file": "scripts/supabase_snapshot/test_snapshot.py",
     "msg": "view sem permissão na fixture"
+   },
+   {
+    "file": "src/main.tsx",
+    "msg": " style="
    },
    {
     "file": "src/components/a11y/LiveAnnouncer.tsx",
@@ -31441,6 +31466,14 @@
    {
     "file": "src/lib/dates.ts",
     "text": "ciclos de avaliação) deve passar por essas duas funções pra garantir"
+   },
+   {
+    "file": "src/lib/env.ts",
+    "text": "* Validacao das variaveis de ambiente obrigatorias na entrada do app."
+   },
+   {
+    "file": "src/lib/env.ts",
+    "text": "A mensagem cita apenas o NOME da variavel, nunca o valor."
    },
    {
     "file": "src/lib/reportQuery.ts",
@@ -41107,6 +41140,18 @@
     "name": "retorna total=0 quando data vazio"
    },
    {
+    "file": "src/hooks/__tests__/useHeadcount.test.tsx",
+    "name": "useHeadcountPorDepartamento"
+   },
+   {
+    "file": "src/hooks/__tests__/useHeadcount.test.tsx",
+    "name": "descarta departamento nulo e normaliza total nulo para zero"
+   },
+   {
+    "file": "src/hooks/__tests__/useHeadcount.test.tsx",
+    "name": "propaga erro da view"
+   },
+   {
     "file": "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts",
     "name": "createNotification cooldown — fluxos reais"
    },
@@ -41807,6 +41852,38 @@
     "name": "documenta que "
    },
    {
+    "file": "src/lib/__tests__/env.test.ts",
+    "name": "env.findMissingEnv"
+   },
+   {
+    "file": "src/lib/__tests__/env.test.ts",
+    "name": "retorna vazio quando todas as variaveis obrigatorias estao presentes"
+   },
+   {
+    "file": "src/lib/__tests__/env.test.ts",
+    "name": "aponta a URL ausente"
+   },
+   {
+    "file": "src/lib/__tests__/env.test.ts",
+    "name": "aponta a chave ausente"
+   },
+   {
+    "file": "src/lib/__tests__/env.test.ts",
+    "name": "trata valor vazio ou so espacos como ausente"
+   },
+   {
+    "file": "src/lib/__tests__/env.test.ts",
+    "name": "a mensagem cita o nome da variavel e nunca valores"
+   },
+   {
+    "file": "src/lib/__tests__/env.test.ts",
+    "name": "env.buildEnvErrorMessage"
+   },
+   {
+    "file": "src/lib/__tests__/env.test.ts",
+    "name": "usa singular para uma variavel"
+   },
+   {
     "file": "src/lib/__tests__/logger.test.ts",
     "name": "logger"
    },
@@ -42253,6 +42330,26 @@
    {
     "file": "src/lib/ponto/__tests__/hoursBank.test.ts",
     "name": "balanço = positive - negative"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+    "name": "mirrorCanonical"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+    "name": "monta o mesmo texto canônico do código anterior"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+    "name": "produz o mesmo hash SHA-256 do código anterior"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+    "name": "zera o mês e omite campos extras das marcações"
+   },
+   {
+    "file": "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+    "name": "mês de dezembro gera período 2026-12 e lista vazia é estável"
    },
    {
     "file": "src/lib/ponto/__tests__/perimeter.test.ts",
@@ -54179,6 +54276,13 @@
     "files": [
      "src/pages/PlanoCarreira.tsx"
     ]
+   },
+   {
+    "table": "v_headcount_por_departamento",
+    "issue": "acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
+    "files": [
+     "src/hooks/useHeadcount.ts"
+    ]
    }
   ],
   "service_role_files": [
@@ -59239,6 +59343,13 @@
     ]
    },
    {
+    "kind": "rls",
+    "msg": "`v_headcount_por_departamento`: acessada do front (1 arquivo(s)) sem RLS (não encontrado)",
+    "where": [
+     "src/hooks/useHeadcount.ts"
+    ]
+   },
+   {
     "kind": "edge",
     "msg": "edge function `dashboard-edge` invocada mas não existe em supabase/functions/",
     "where": [
@@ -59428,7 +59539,7 @@
   ]
  },
  "manual": [],
- "readme": "# RH360 — Ecossistema de Gestão de Pessoas\n\nPlataforma de gestão de pessoas (avaliações, metas/OKRs, 1:1s, PDI, treinamentos, clima, ponto) construída em React + Vite + TypeScript sobre Supabase (Postgres + Auth + Edge Functions + Realtime).\n\nReferências técnicas: veja `docs/architecture.md`, os ADRs em `docs/adr/` e o runbook em `docs/runbook-restore.md`.\n\n\n## Project info\n\n**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID\n\n\n## How can I edit this code?\n\nThere are several ways of editing your application.\n\n**Use Lovable**\n\nSimply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.\n\nChanges made via Lovable will be committed automatically to this repo.\n\n**Use your preferred IDE**\n\nIf you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.\n\nThe only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)\n\nFollow these steps:\n\n```sh\n# Step 1: Clone the repository using the project's Git URL.\ngit clone <YOUR_GIT_URL>\n\n# Step 2: Navigate to the project directory.\ncd <YOUR_PROJECT_NAME>\n\n# Step 3: Install the necessary dependencies.\nnpm i\n\n# Step 4: Start the development server with auto-reloading and an instant preview.\nnpm run dev\n```\n\n**Edit a file directly in GitHub**\n\n- Navigate to the desired file(s).\n- Click the \"Edit\" button (pencil icon) at the top right of the file view.\n- Make your changes and commit the changes.\n\n**Use GitHub Codespaces**\n\n- Navigate to the main page of your repository.\n- Click on the \"Code\" button (green button) near the top right.\n- Select the \"Codespaces\" tab.\n- Click on \"New codespace\" to launch a new Codespace environment.\n- Edit files directly within the Codespace and commit and push your changes once you're done.\n\n## What technologies are used for this project?\n\nThis project is built with:\n\n- Vite\n- TypeScript\n- React\n- shadcn-ui\n- Tailwind CSS\n\n## Accessibility — LiveAnnouncer contract\n\nAll screen-reader announcements go through the global `<LiveAnnouncer/>`\nprovider mounted at the app root. It renders two portaled aria-live regions on\n`document.body`:\n\n- `role=\"status\"` `aria-live=\"polite\"` — non-urgent updates\n- `role=\"alert\"`  `aria-live=\"assertive\"` — errors and mutation confirmations\n\nConsume it via the typed hooks in `src/hooks/useAnnounce.ts`. All hooks are\n**no-op outside the provider** (safe in unit tests / storybook).\n\n| Hook | Channel | Default delay | Use for |\n|---|---|---|---|\n| `useAnnounce()` | caller chooses | 0 ms | Generic / non-mutation (filters, navigation, milestones). Default priority `\"polite\"`. |\n| `useAnnounceError()` | assertive | 0 ms | Any failed mutation or validation error. Errors interrupt SR speech. |\n| `useAnnounceSuccess()` | assertive | **120 ms** (opt.) | Successful mutations (CRUD on backend). The 120 ms gap lets the toast commit first so NVDA/JAWS perceive the live-region update as a fresh event. |\n\n`announceSuccess(message, delayMs?)` accepts an optional delay:\n\n- `delayMs` defaults to `120`\n- pass `0` to fire immediately (tests, or when no toast follows)\n- pass a larger value when the UI needs more time to settle (large list re-renders, dialog close animations)\n\n### Mutation pattern (canonical reference)\n\nThe reference implementation is [`src/hooks/usePDIMutations.ts`](src/hooks/usePDIMutations.ts).\nEvery mutation handler follows the same structure:\n\n```ts\nconst { error } = await supabase.from(\"table\").insert({ ... });\nif (error) {\n  toast({ title: \"Erro ao criar X\", description: error.message, variant: \"destructive\" });\n  announceError(\"Erro ao criar X\");\n  return false;\n}\ntoast({ title: \"X criado!\" });\nannounceSuccess(\"X criado\");\nreturn true;\n```\n\nMessage convention: **\"Entidade qualificada + particípio passado\"** (e.g.\n`\"Plano PDI concluído\"`, `\"Treinamento concluído com sucesso\"`). Avoid\ngeneric strings like `\"Item criado\"` — they are ambiguous …",
+ "readme": "# RH360 — Ecossistema de Gestão de Pessoas\n\nPlataforma de gestão de pessoas (avaliações, metas/OKRs, 1:1s, PDI, treinamentos, clima, ponto) construída em React + Vite + TypeScript sobre Supabase (Postgres + Auth + Edge Functions + Realtime).\n\nReferências técnicas: veja `docs/architecture.md`, os ADRs em `docs/adr/` e o runbook em `docs/runbook-restore.md`.\n\n\n## Project info\n\n**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID\n\n\n## How can I edit this code?\n\nThere are several ways of editing your application.\n\n**Use Lovable**\n\nSimply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.\n\nChanges made via Lovable will be committed automatically to this repo.\n\n**Use your preferred IDE**\n\nIf you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.\n\nThe only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)\n\nFollow these steps:\n\n```sh\n# Step 1: Clone the repository using the project's Git URL.\ngit clone <YOUR_GIT_URL>\n\n# Step 2: Navigate to the project directory.\ncd <YOUR_PROJECT_NAME>\n\n# Step 3: Install the necessary dependencies.\nnpm i\n\n# Step 4: Configure the environment variables (names only in .env.example, no values).\n# Copy .env.example to .env and fill in your Supabase project values.\ncp .env.example .env\n\n# Step 5: Start the development server with auto-reloading and an instant preview.\nnpm run dev\n```\n\nEnvironment variables: see [`.env.example`](.env.example) for the full list of\nnames (nothing prefilled). `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`\nare required; `VITE_LOG_LEVEL` is optional. `VITE_SUPABASE_PROJECT_ID` is not\nread by the code in this repository.\n\n**Edit a file directly in GitHub**\n\n- Navigate to the desired file(s).\n- Click the \"Edit\" button (pencil icon) at the top right of the file view.\n- Make your changes and commit the changes.\n\n**Use GitHub Codespaces**\n\n- Navigate to the main page of your repository.\n- Click on the \"Code\" button (green button) near the top right.\n- Select the \"Codespaces\" tab.\n- Click on \"New codespace\" to launch a new Codespace environment.\n- Edit files directly within the Codespace and commit and push your changes once you're done.\n\n## What technologies are used for this project?\n\nThis project is built with:\n\n- Vite\n- TypeScript\n- React\n- shadcn-ui\n- Tailwind CSS\n\n## Accessibility — LiveAnnouncer contract\n\nAll screen-reader announcements go through the global `<LiveAnnouncer/>`\nprovider mounted at the app root. It renders two portaled aria-live regions on\n`document.body`:\n\n- `role=\"status\"` `aria-live=\"polite\"` — non-urgent updates\n- `role=\"alert\"`  `aria-live=\"assertive\"` — errors and mutation confirmations\n\nConsume it via the typed hooks in `src/hooks/useAnnounce.ts`. All hooks are\n**no-op outside the provider** (safe in unit tests / storybook).\n\n| Hook | Channel | Default delay | Use for |\n|---|---|---|---|\n| `useAnnounce()` | caller chooses | 0 ms | Generic / non-mutation (filters, navigation, milestones). Default priority `\"polite\"`. |\n| `useAnnounceError()` | assertive | 0 ms | Any failed mutation or validation error. Errors interrupt SR speech. |\n| `useAnnounceSuccess()` | assertive | **120 ms** (opt.) | Successful mutations (CRUD on backend). The 120 ms gap lets the toast commit first so NVDA/JAWS perceive the live-region update as a fresh event. |\n\n`announceSuccess(message, delayMs?)` accepts an optional delay:\n\n- `delayMs` defaults to `120`\n- pass `0` to fire immediately (tests, or when no toast follows)\n- pass a larger value when the UI needs more time to settle (large list re-renders, dialog close animations)\n\n### Mutation pattern (canonical reference)\n\nThe reference implementation is [`src/hooks/usePDIMutations.ts`](src/hooks/usePDIMutations.ts).\nEvery mutation handler follows the same structure:\n\n```ts\nconst { error } = await supabase.from(\"table\" …",
  "code_files": {
   "eslint.config.js": {
    "path": "eslint.config.js",
@@ -59473,7 +59584,7 @@
   },
   "scripts/protected-routes-report.mjs": {
    "path": "scripts/protected-routes-report.mjs",
-   "lines": 184,
+   "lines": 192,
    "env": [
     "GITHUB_STEP_SUMMARY"
    ],
@@ -60832,7 +60943,10 @@
   },
   "src/main.tsx": {
    "path": "src/main.tsx",
-   "lines": 6
+   "lines": 15,
+   "errors": [
+    " style="
+   ]
   },
   "src/vite-env.d.ts": {
    "path": "src/vite-env.d.ts",
@@ -64260,7 +64374,7 @@
   },
   "src/components/ponto/MirrorVerifierCard.tsx": {
    "path": "src/components/ponto/MirrorVerifierCard.tsx",
-   "lines": 204,
+   "lines": 195,
    "exports": [
     "function MirrorVerifierCard"
    ],
@@ -64433,7 +64547,7 @@
   },
   "src/components/ponto/SignedMirrorCard.tsx": {
    "path": "src/components/ponto/SignedMirrorCard.tsx",
-   "lines": 290,
+   "lines": 280,
    "exports": [
     "function SignedMirrorCard"
    ],
@@ -66924,10 +67038,16 @@
   },
   "src/hooks/useHeadcount.ts": {
    "path": "src/hooks/useHeadcount.ts",
-   "lines": 23,
+   "lines": 26,
    "exports": [
     "interface HeadcountRow",
     "function useHeadcountPorDepartamento"
+   ],
+   "tables": [
+    {
+     "table": "v_headcount_por_departamento",
+     "op": "select"
+    }
    ],
    "hooks": [
     "useHeadcountPorDepartamento"
@@ -69110,6 +69230,16 @@
     "retorna total=0 quando data vazio"
    ]
   },
+  "src/hooks/__tests__/useHeadcount.test.tsx": {
+   "path": "src/hooks/__tests__/useHeadcount.test.tsx",
+   "lines": 62,
+   "is_test": true,
+   "tests": [
+    "useHeadcountPorDepartamento",
+    "descarta departamento nulo e normaliza total nulo para zero",
+    "propaga erro da view"
+   ]
+  },
   "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts": {
    "path": "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts",
    "lines": 95,
@@ -70204,6 +70334,26 @@
     "ciclos de avaliação) deve passar por essas duas funções pra garantir"
    ]
   },
+  "src/lib/env.ts": {
+   "path": "src/lib/env.ts",
+   "lines": 20,
+   "exports": [
+    "const REQUIRED_ENV_VARS",
+    "function findMissingEnv",
+    "function buildEnvErrorMessage"
+   ],
+   "enums": [
+    {
+     "name": "REQUIRED_ENV_VARS",
+     "values": "\"VITE_SUPABASE_URL\", \"VITE_SUPABASE_PUBLISHABLE_KEY\","
+    }
+   ],
+   "rule_comments": [
+    "* Validacao das variaveis de ambiente obrigatorias na entrada do app.",
+    "A mensagem cita apenas o NOME da variavel, nunca o valor."
+   ],
+   "doc": "Validacao das variaveis de ambiente obrigatorias na entrada do app. Os nomes batem com src/integrations/supabase/client.ts (arquivo gerado). A mensagem cita apenas o NOME da variavel, nunca o valor."
+  },
   "src/lib/logger.ts": {
    "path": "src/lib/logger.ts",
    "lines": 124,
@@ -70694,6 +70844,21 @@
     "documenta que "
    ]
   },
+  "src/lib/__tests__/env.test.ts": {
+   "path": "src/lib/__tests__/env.test.ts",
+   "lines": 45,
+   "is_test": true,
+   "tests": [
+    "env.findMissingEnv",
+    "retorna vazio quando todas as variaveis obrigatorias estao presentes",
+    "aponta a URL ausente",
+    "aponta a chave ausente",
+    "trata valor vazio ou so espacos como ausente",
+    "a mensagem cita o nome da variavel e nunca valores",
+    "env.buildEnvErrorMessage",
+    "usa singular para uma variavel"
+   ]
+  },
   "src/lib/__tests__/logger.test.ts": {
    "path": "src/lib/__tests__/logger.test.ts",
    "lines": 82,
@@ -71145,6 +71310,18 @@
     "* - Fim de semana: meta = 0. Horas trabalhadas contam 100% como positivo."
    ]
   },
+  "src/lib/ponto/mirrorCanonical.ts": {
+   "path": "src/lib/ponto/mirrorCanonical.ts",
+   "lines": 44,
+   "exports": [
+    "interface MirrorCanonicalEntry",
+    "interface MirrorCanonicalInput",
+    "function buildMirrorCanonical",
+    "function sha256Hex",
+    "function hashMirrorCanonical"
+   ],
+   "doc": "Conteúdo canônico assinado do Espelho de Ponto (PDF). Fonte ÚNICA da montagem e do hash SHA-256 — usada tanto na emissão (SignedMirrorCard) quanto na verificação (MirrorVerifierCard). O formato (ordem de chaves, nomes de campo e período YYYY-MM) é compatível com os PDFs já emitidos: qualquer mudança …"
+  },
   "src/lib/ponto/perimeter.ts": {
    "path": "src/lib/ponto/perimeter.ts",
    "lines": 54,
@@ -71316,6 +71493,24 @@
     "dia parcial atual não gera débito extra além do esperado",
     "janela de 30 dias sempre tem entre 20 e 23 dias úteis",
     "balanço = positive - negative"
+   ]
+  },
+  "src/lib/ponto/__tests__/mirrorCanonical.test.ts": {
+   "path": "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+   "lines": 51,
+   "is_test": true,
+   "params": [
+    {
+     "name": "EXPECTED_CANONICAL",
+     "value": "'{\""
+    }
+   ],
+   "tests": [
+    "mirrorCanonical",
+    "monta o mesmo texto canônico do código anterior",
+    "produz o mesmo hash SHA-256 do código anterior",
+    "zera o mês e omite campos extras das marcações",
+    "mês de dezembro gera período 2026-12 e lista vazia é estável"
    ]
   },
   "src/lib/ponto/__tests__/perimeter.test.ts": {
@@ -77412,10 +77607,78 @@
   }
  },
  "git": {
-  "sha": "2ee17f8d47383b65bd0a4bc8b69ed2d2cd528626",
+  "sha": "62dc062a2296a98c540b95c33523c7226ceaaad7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "62dc062",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)",
+    "files": [
+     "src/components/ponto/MirrorVerifierCard.tsx",
+     "src/components/ponto/SignedMirrorCard.tsx",
+     "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
+     "src/lib/ponto/mirrorCanonical.ts"
+    ]
+   },
+   {
+    "sha": "48100c0",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(app): adiciona modelo .env.example sem valores e cita no README (E107) (#153)",
+    "files": [
+     ".env.example",
+     "README.md"
+    ]
+   },
+   {
+    "sha": "6d73c70",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)",
+    "files": [
+     "src/lib/__tests__/env.test.ts",
+     "src/lib/env.ts",
+     "src/main.tsx"
+    ]
+   },
+   {
+    "sha": "451ba18",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(ci): para de versionar relatorios gerados pelo CI (E103) (#151)",
+    "files": [
+     ".gitignore",
+     "docs/agentes/mapa-repo.md",
+     "docs/agentes/regras-dominio.md",
+     "reports/protected-routes-report.json",
+     "reports/protected-routes-report.md",
+     "reports/stderr-warnings-report.json",
+     "reports/stderr-warnings-report.md",
+     "reports/vitest-routes-smoke.json"
+    ]
+   },
+   {
+    "sha": "694616b",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(ci): relatorio de rotas protegidas captura role (E104) (#150)",
+    "files": [
+     "scripts/protected-routes-report.mjs"
+    ]
+   },
+   {
+    "sha": "6393fb3",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(headcount): tipar hook de headcount sem casts e tratar nulos (E108) (#148)",
+    "files": [
+     "src/hooks/__tests__/useHeadcount.test.tsx",
+     "src/hooks/useHeadcount.ts"
+    ]
+   },
    {
     "sha": "2ee17f8",
     "date": "2026-12-31",
@@ -77668,75 +77931,11 @@
      "src/components/layout/AppHeader.tsx",
      "src/test/regressions/breadcrumb-labels.test.tsx"
     ]
-   },
-   {
-    "sha": "94bea64",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(auditoria): permite escolher a janela das execuções de jobs (#124)",
-    "files": [
-     "src/components/audit/CronRunsTab.tsx",
-     "src/test/regressions/cron-runs-window.test.tsx"
-    ]
-   },
-   {
-    "sha": "b5ea1c2",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(plano): marcar E049, E050, E060, E061, E062 e E063 como concluidas (#123)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
-    ]
-   },
-   {
-    "sha": "4733e97",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(treinamentos): confirmar antes de reprocessar notificacoes de prazo (E063) (#122)",
-    "files": [
-     "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx",
-     "src/test/regressions/training-fire-alerts-confirm.test.tsx"
-    ]
-   },
-   {
-    "sha": "8d3f164",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(audit): textos fixos de agendamento e limite de notificacao (E050) (#120)",
-    "files": [
-     "src/components/audit/AnalyzeHotTablesCard.tsx",
-     "src/components/audit/CleanupRecentDurationCard.tsx",
-     "src/components/audit/RateLimitHitsTab.tsx",
-     "src/test/regressions/analyze-hot-tables-card.test.tsx"
-    ]
-   },
-   {
-    "sha": "7e18ea9",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(ui): corrige textos fixos de versao, treinamento e fixados (E049) (#119)",
-    "files": [
-     "src/components/dashboard/FeatureCard.tsx",
-     "src/components/layout/KeyboardShortcutsDialog.tsx",
-     "src/pages/Dashboard.tsx",
-     "src/pages/NotFound.tsx"
-    ]
-   },
-   {
-    "sha": "421accd",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(lint): seletor real de data em UTC e baseline regerado (E060) (#116)",
-    "files": [
-     "eslint.config.js",
-     "scripts/ci/eslint-baseline.json",
-     "supabase/functions/engagement-insights/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "docs/agentes/mapa-repo.md",
     3
    ],
    [
@@ -77748,15 +77947,15 @@
     2
    ],
    [
+    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    2
+   ],
+   [
     "package-lock.json",
     2
    ],
    [
     "package.json",
-    2
-   ],
-   [
-    "docs/agentes/mapa-repo.md",
     2
    ],
    [
@@ -77768,51 +77967,51 @@
     2
    ],
    [
-    "src/components/a11y/LiveAnnouncer.tsx",
+    "src/components/ponto/MirrorVerifierCard.tsx",
     1
    ],
    [
-    "src/test/a11y/live-announcer.test.tsx",
+    "src/components/ponto/SignedMirrorCard.tsx",
     1
    ],
    [
-    "scripts/qa-clima-end-date.sh",
+    "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
     1
    ],
    [
-    "supabase/functions/notify-cron-failures/index.ts",
+    "src/lib/ponto/mirrorCanonical.ts",
     1
    ],
    [
-    "supabase/functions/notify-one-on-one-reminders/index.ts",
+    ".env.example",
     1
    ],
    [
-    "supabase/functions/notify-sensitive-action-bursts/index.ts",
+    "README.md",
     1
    ],
    [
-    "supabase/functions/notify-training-deadlines/index.ts",
+    "src/lib/__tests__/env.test.ts",
     1
    ],
    [
-    "src/lib/evaluation/stateMachine.test.ts",
+    "src/lib/env.ts",
     1
    ],
    [
-    "src/lib/evaluation/stateMachine.ts",
+    "src/main.tsx",
     1
    ],
    [
-    "src/components/audit/CleanupDiagnosticsView.tsx",
+    ".gitignore",
     1
    ],
    [
-    "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx",
+    "docs/agentes/regras-dominio.md",
     1
    ],
    [
-    "src/hooks/useCleanupDiagnostics.ts",
+    "reports/protected-routes-report.json",
     1
    ]
   ]
