@@ -33,23 +33,32 @@ export function usePDIByEmployee(employeeId: string | undefined) {
   const { plans: allPlans, loading: plansLoading } = usePDIList();
   const [profile, setProfile] = useState<PDIEmployeeProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     if (!employeeId) {
       setProfile(null);
+      setProfileError(null);
       setProfileLoading(false);
       return;
     }
     setProfileLoading(true);
+    setProfileError(null);
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name, avatar_url, job_title, manager_id")
         .eq("id", employeeId)
         .maybeSingle();
       if (cancelled) return;
-      setProfile((data as PDIEmployeeProfile) ?? null);
+      // Sem ler o erro o cabecalho ficava vazio e parecia colaborador inexistente.
+      if (error) {
+        setProfileError(error.message);
+        setProfile(null);
+      } else {
+        setProfile((data as PDIEmployeeProfile) ?? null);
+      }
       setProfileLoading(false);
     })();
     return () => {
@@ -111,5 +120,6 @@ export function usePDIByEmployee(employeeId: string | undefined) {
     plans,
     metrics,
     loading: plansLoading || profileLoading,
+    profileError,
   };
 }

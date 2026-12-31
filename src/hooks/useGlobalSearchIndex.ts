@@ -76,6 +76,16 @@ async function fetchIndex(userId: string): Promise<SearchIndex> {
         .limit(200),
     ]);
 
+    // Nenhuma das quatro consultas checava `error`: um RLS ou uma coluna
+    // inexistente devolvia lista vazia e a busca ficava muda.
+    const failures = [
+      profilesRes.error && `colaboradores: ${profilesRes.error.message}`,
+      objectivesRes.error && `objetivos: ${objectivesRes.error.message}`,
+      feedbacksRes.error && `feedbacks: ${feedbacksRes.error.message}`,
+      trainingsRes.error && `treinamentos: ${trainingsRes.error.message}`,
+    ].filter(Boolean);
+    if (failures.length > 0) throw new Error(failures.join("; "));
+
     const data: SearchIndex = {
       profiles: (profilesRes.data ?? []) as SearchProfile[],
       objectives: (objectivesRes.data ?? []) as SearchObjective[],
@@ -114,16 +124,21 @@ export function useGlobalSearchIndex(enabled: boolean) {
     cache && user && cache.userId === user.id ? cache.data : null
   );
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!enabled || !user) return;
     let active = true;
     setLoading(true);
+    setError(null);
     fetchIndex(user.id)
       .then((d) => {
         if (active) setData(d);
       })
-      .catch((e) => console.warn("[search] index fetch failed", e))
+      .catch((e: unknown) => {
+        if (!active) return;
+        setError(e instanceof Error ? e.message : "Falha ao carregar a busca");
+      })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -144,5 +159,5 @@ export function useGlobalSearchIndex(enabled: boolean) {
     }
   }, [user]);
 
-  return { data, loading, refresh };
+  return { data, loading, error, refresh };
 }

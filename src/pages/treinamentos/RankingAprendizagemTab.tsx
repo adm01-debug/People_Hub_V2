@@ -1,4 +1,4 @@
-import { Medal, Trophy } from "lucide-react";
+import { AlertTriangle, Medal, Trophy } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,7 +8,7 @@ import { useLearningLeaderboard } from "@/hooks/useLearningPaths";
 const medalColor = ["text-warning", "text-muted-foreground", "text-accent"];
 
 export function RankingAprendizagemTab() {
-  const { rows, loading } = useLearningLeaderboard(15);
+  const { rows, loading, error } = useLearningLeaderboard(15);
 
   if (loading) {
     return (
@@ -16,6 +16,16 @@ export function RankingAprendizagemTab() {
         {Array.from({ length: 5 }).map((_, i) => (
           <Skeleton key={i} className="h-14 w-full" />
         ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-12 text-center text-muted-foreground" role="alert">
+        <AlertTriangle className="mx-auto mb-3 h-10 w-10 text-destructive opacity-70" aria-hidden />
+        <p className="text-sm text-destructive">Não foi possível carregar o ranking.</p>
+        <p className="mt-1 text-xs">{error}</p>
       </div>
     );
   }
