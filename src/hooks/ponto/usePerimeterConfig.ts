@@ -18,8 +18,10 @@ export interface PerimeterConfig {
 export function usePerimeterConfig(userId: string | null | undefined): {
   config: PerimeterConfig | null;
   loading: boolean;
+  error: unknown;
+  refetch: () => void;
 } {
-  const { row, loading } = useTimeConfiguration(userId);
+  const { row, loading, error, refetch } = useTimeConfiguration(userId);
 
   const config: PerimeterConfig | null = row
     ? {
@@ -30,5 +32,30 @@ export function usePerimeterConfig(userId: string | null | undefined): {
       }
     : null;
 
-  return { config, loading };
+  // HK-024: sem leitura confiável não dá para atestar que o colaborador está
+  // na área autorizada — a regra mais restritiva é exigir a localização.
+  if (error && !config) {
+    return {
+      config: {
+        officeLatitude: null,
+        officeLongitude: null,
+        radiusMeters: null,
+        requireLocation: true,
+      },
+      loading,
+      error,
+      refetch: () => {
+        void refetch();
+      },
+    };
+  }
+
+  return {
+    config,
+    loading,
+    error,
+    refetch: () => {
+      void refetch();
+    },
+  };
 }

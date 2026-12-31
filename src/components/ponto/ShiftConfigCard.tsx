@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Clock, Coffee, Sun, ShieldAlert, Scale } from "lucide-react";
+import { AlertTriangle, Clock, Coffee, Sun, ShieldAlert, Scale } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useShiftConfig } from "@/hooks/ponto/useShiftConfig";
 import { toast } from "@/hooks/use-toast";
@@ -18,7 +18,7 @@ import { toast } from "@/hooks/use-toast";
 export function ShiftConfigCard() {
   const { hasRole, user } = useAuth();
   const isAdmin = hasRole("admin");
-  const { config, loading, saving, save } = useShiftConfig(user?.id);
+  const { config, loading, error, saving, save, refetch } = useShiftConfig(user?.id);
   const [draft, setDraft] = useState({
     startTime: "",
     endTime: "",
@@ -90,6 +90,24 @@ export function ShiftConfigCard() {
         </div>
       </CardHeader>
       <CardContent className="pt-6">
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4"
+          >
+            <AlertTriangle className="w-4 h-4 mt-0.5 text-destructive shrink-0" aria-hidden="true" />
+            <div className="flex-1">
+              <p className="text-sm font-semibold">Não foi possível carregar a configuração do ponto</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Enquanto isso, o sistema aplica a regra mais restritiva: sem horas extras e com foto
+                obrigatória. Nenhuma permissão é presumida.
+              </p>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar de novo
+            </Button>
+          </div>
+        )}
         {loading ? (
           <p className="text-sm text-muted-foreground">Carregando configuração…</p>
         ) : (
