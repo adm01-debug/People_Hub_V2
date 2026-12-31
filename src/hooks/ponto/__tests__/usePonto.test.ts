@@ -17,6 +17,9 @@ vi.mock("@/integrations/supabase/client", () => {
   builder.eq = chain;
   builder.order = chain;
   builder.limit = chain;
+  // E042: o hook filtra por periodo (gte) e pagina (range) em vez de usar limit.
+  builder.gte = chain;
+  builder.range = chain;
   builder.insert = () => Promise.resolve(T.insert);
   builder.then = (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) => {
     T.fetches += 1;
@@ -42,6 +45,11 @@ vi.mock("@/hooks/useAuth", () => ({
 }));
 
 vi.mock("@/hooks/use-toast", () => ({ toast: T.toast }));
+
+// O hook le a janela do banco de horas para saber ate onde buscar o historico.
+vi.mock("@/hooks/ponto/useShiftConfig", () => ({
+  useShiftConfig: () => ({ config: { compensationWindowDays: 180 } }),
+}));
 
 import { usePonto } from "@/hooks/ponto/usePonto";
 
