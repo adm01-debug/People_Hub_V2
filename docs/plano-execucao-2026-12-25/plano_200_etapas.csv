@@ -39,7 +39,7 @@ E037,"Mostrar erro de carga na busca global, no ranking de aprendizagem e no PDI
 E038,"Avisar quando os feriados não carregam, porque isso distorce o banco de horas",Onda 2,HK-022 AP-029,codigo-front,R1,P,,E036 E037 E040,,concluido,copilot,106,nao,2026-01-05,
 E039,Recarregar a lista de feriados de forma confiável depois de criar ou remover,Onda 2,AP-028,codigo-front,R1,P,E038,E037 E040 E041,,nao,concluido,copilot,106,nao,2026-01-05
 E040,"Corrigir a aba de limite de notificações: erro escondido, chamada duplicada e recarga fora do lugar",Onda 2,HK-018 HK-019 AP-010,codigo-front,R1,P,,E038 E039 E041,,concluido,copilot,104,nao,2026-01-05,
-E041,Mostrar erro na comparação de limpeza quando a lista de execuções falha,Onda 2,HK-005,codigo-front,R1,P,,E039 E040 E042,,nao,pendente,,,,
+E041,Mostrar erro na comparação de limpeza quando a lista de execuções falha,Onda 2,HK-005,codigo-front,R1,P,,E039 E040 E042,,nao,concluido,copilot,,nao,2026-01-05
 E042,"Calcular histórico e banco de horas sobre o período inteiro, não só as 200 últimas marcações",Onda 2,AP-020,codigo-front,R1,M,,E040 E041 E043,,nao,pendente,,,,
 E043,"Avisar quando uma lista foi cortada (violações CLT, alertas de compensação, execuções de limpeza)",Onda 2,AP-027 AP-034 AP-016,codigo-front,R1,P,,E041 E042 E044,,nao,pendente,,,,
 E044,Aplicar o período na consulta do relatório de desenvolvimento e avisar no limite de 1000 linhas,Onda 2,AP-035,codigo-front,R1,P,E036,E042 E043 E045,,nao,pendente,,,,
