@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `14bd03047593867ede4cd68e5ccca080555f0901` (2027-01-01T02:44:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0187458e97e7f464ab53695ba97f3cf48663e165` (2027-01-01T03:16:45-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -203,14 +203,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6896 nós · 17515 arestas · 500 comunidades · grafo do commit `14bd0304`
+- 6896 nós · 17515 arestas · 500 comunidades · grafo do commit `0187458e`
 - comunidades maiores: Communities (489 total, 159 thin omitted) (331), react (164), lucide-react (159), vitest (139), App.tsx (134), snapshot.py (108), CronJobsTab.tsx (91), client.ts (82), gerar.mjs (81), react-router-dom (80), dates.ts (79), generate.py (73)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), useAnnounceSuccess() (src/hooks/useAnnounce.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), useAnnounceError() (src/hooks/useAnnounce.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/plano-execucao-2026-12-25/plano_200_etapas.csv (30)
-- docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md (22)
+- docs/plano-execucao-2026-12-25/plano_200_etapas.csv (31)
+- docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md (23)
 - src/integrations/supabase/types.ts (9)
 - src/pages/Clima.tsx (8)
 - docs/agentes/mapa-repo.md (7)
@@ -263,6 +263,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2027-01-01 `0187458` docs: registra leitura por inteiro da E193 (LB-027, BE-062) e achado BE-063 (#195)
 - 2027-01-01 `14bd030` docs: registra E083 (resumo mensal no Clima) no inventario e no plano (#194)
 - 2027-01-01 `c5da484` feat(clima): liga resumo mensal de engajamento na visao geral do Clima (E083) (#193)
 - 2027-01-01 `0755928` docs(governanca): registra E078 em andamento na PR #190 e o estado de E063 e E183 (#192)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `356588b` test(rotas): valida ProtectedRoute real e bloqueio por papel (#182)
 - 2026-12-31 `b377264` feat(a11y): anuncia acoes das telas novas para leitor de tela (E157) (#181)
 - 2026-12-31 `f7aedd6` test(clima): cobre score por pilar e aba Pilares (E148) (#180)
-- 2026-12-31 `fe3af1e` docs(plano): registra verificacao e conclusao da E137 (#179)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

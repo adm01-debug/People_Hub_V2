@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "14bd03047593867ede4cd68e5ccca080555f0901",
+  "commit": "0187458e97e7f464ab53695ba97f3cf48663e165",
   "branch": "main",
-  "data_commit": "2027-01-01T02:44:14-03:00",
+  "data_commit": "2027-01-01T03:16:45-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0187458",
+    "data": "2027-01-01",
+    "assunto": "docs: registra leitura por inteiro da E193 (LB-027, BE-062) e achado BE-063 (#195)"
+   },
    {
     "sha": "14bd030",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "2cda099",
     "data": "2026-12-31",
     "assunto": "chore(deps): move pacotes de teste para devDependencies (E123) (#169)"
-   },
-   {
-    "sha": "87a69f7",
-    "data": "2026-12-31",
-    "assunto": "docs(plano): fecha registro das etapas E121 e E149 (#167)"
    }
   ],
-  "arquivos_mudados_7d": 481,
+  "arquivos_mudados_7d": 483,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "pasta": "src/components/layout",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 141
+    "commits": 142
    },
    {
     "autor": "Copilot",

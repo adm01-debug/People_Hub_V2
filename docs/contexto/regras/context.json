@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "14bd03047593867ede4cd68e5ccca080555f0901",
+  "sha": "0187458e97e7f464ab53695ba97f3cf48663e165",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 05:51 UTC",
+  "generated_at": "2027-01-01 06:24 UTC",
   "files_total": 1093,
   "code_files": 935,
   "code_lines": 123408
@@ -78473,10 +78473,22 @@
   }
  },
  "git": {
-  "sha": "14bd03047593867ede4cd68e5ccca080555f0901",
+  "sha": "0187458e97e7f464ab53695ba97f3cf48663e165",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "0187458",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "docs: registra leitura por inteiro da E193 (LB-027, BE-062) e achado BE-063 (#195)",
+    "files": [
+     "docs/estado/06-lib-integracoes-e-config.md",
+     "docs/estado/08-backend-ci-e-documentacao.md",
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
    {
     "sha": "14bd030",
     "date": "2027-01-01",
@@ -78824,17 +78836,6 @@
      "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
      "docs/plano-execucao-2026-12-25/verificacao-e080.md"
     ]
-   },
-   {
-    "sha": "fc28793",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "docs(plano): registra verificacao da Onda 4 (E115)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-     "docs/plano-execucao-2026-12-25/verificacao-onda-4.md"
-    ]
    }
   ],
   "hot_files": [
@@ -78879,6 +78880,14 @@
     2
    ],
    [
+    "docs/estado/06-lib-integracoes-e-config.md",
+    1
+   ],
+   [
+    "docs/estado/08-backend-ci-e-documentacao.md",
+    1
+   ],
+   [
     "docs/plano-execucao-2026-12-25/verificacao-e083.md",
     1
    ],
@@ -78908,14 +78917,6 @@
    ],
    [
     "docs/plano-execucao-2026-12-25/DECISOES.md",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/etapas/06-onda-6-b.md",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e154.md",
     1
    ]
   ]
