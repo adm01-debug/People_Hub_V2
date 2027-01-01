@@ -14,24 +14,25 @@
  *    `T00:00:00` LOCAL, então o dia 22 sai como 22 em qualquer fuso
  *    (vide `dates-timezone-shift.test.ts` e `dates-db-bridge.test.ts`).
  *
- * ────────────────────────────────────────────────────────────────────────
- * ROBUSTEZ EM CI:
- * `process.env.TZ` SÓ é lida pelo V8 na inicialização do processo. Mudar
- * em runtime NÃO altera `Date`. CI tipicamente roda em UTC; dev roda em
- * UTC-3 (BRT). Em vez de tentar simular fusos, esta suíte:
+ * ────────────────────────────────────────────────────────────
+ * ROBUSTEZ EM CI — FUSO FORÇADO POR BLOCO:
+ * Em runtime, o V8 (Node 18+) passa a honrar `process.env.TZ` depois de
+ * alterado (basta um novo `Date`/`Intl` para reler o fuso). Por isso os
+ * casos específicos de fuso rodam ao lado de um bloco que FORÇA o TZ
+ * desejado em `beforeAll` e restaura o original em `afterAll` — do mesmo
+ * modo que `dates-timezone-shift.test.ts`. Nenhum caso é pulado: em CI
+ * (UTC) e em máquina de dev (BRT) a suíte inteira executa.
  *
- *  1. Detecta o offset REAL do runtime via `Date#getTimezoneOffset()`.
- *  2. Usa `it.skipIf` para pular casos cujo invariante depende de fuso
- *     específico (ex.: "01:00Z deve recuar pra dia anterior" só faz sentido
- *     em fuso ≤ UTC-2).
- *  3. Usa `Intl.DateTimeFormat({ timeZone: ... })` para CALCULAR o dia
+ *  1. Detecta o offset REAL do runtime via `Date#getTimezoneOffset()`
+ *     (só para o smoke test e o contra-exemplo do Bloco 1).
+ *  2. Bloco 1 — invariantes válidos em qualquer fuso (roda no TZ corrente).
+ *  3. Blocos 2/3 — `withTimezone(tz, ...)` força o fuso (America/Sao_Paulo,
+ *     UTC, Asia/Tokyo, Pacific/Kiritimati) e restaura em seguida.
+ *  4. Bloco 4 — `Intl.DateTimeFormat({ timeZone: ... })` CALCULA o dia
  *     local esperado em qualquer fuso de referência, sem mudar TZ.
- *  4. Mantém um bloco INVARIANTE-A-FUSO que roda SEMPRE (UTC, dev, CI):
- *     verifica que `toLocalDateString(d)` === reconstrução por componentes
- *     locais — independente do offset corrente.
- * ────────────────────────────────────────────────────────────────────────
+ * ────────────────────────────────────────────────────────────
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { toLocalDateString, parseLocalDate } from "@/lib/dates";
 
 // ── Detecção robusta do fuso efetivo do runtime ──────────────────────────
@@ -122,89 +123,105 @@ describe("toLocalDateString — invariantes válidos em qualquer fuso", () => {
   });
 });
 
-// ─────────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────────
+// Blocos 2 e 3 — FUSO FORÇADO.
+// Antes estes casos eram condicionais e ficavam PULADOS em CI (UTC) ou na
+// máquina de dev (BRT), o que escondeu a regressão de meia-noite por meses.
+// `withTimezone` fixa `process.env.TZ` em `beforeAll` (o V8 relê a variável a
+// cada `Date`/`Intl` novo) e restaura o valor original em `afterAll`, então
+// TODOS os casos abaixo rodam sempre, em qualquer máquina.
+// ──────────────────────────────────────────────────────────────────────
+
+const ORIGINAL_TZ = process.env.TZ;
+
+function withTimezone(tz: string, fn: () => void) {
+  describe(`com TZ=${tz}`, () => {
+    beforeAll(() => {
+      process.env.TZ = tz;
+    });
+
+    afterAll(() => {
+      if (ORIGINAL_TZ === undefined) delete process.env.TZ;
+      else process.env.TZ = ORIGINAL_TZ;
+    });
+
+    fn();
+  });
+}
+
+// ───────────────────────────────────────────────────────────────────────
 // BLOCO 2 — Bug de meia-noite local em fusos NEGATIVOS.
-// Só roda quando o runtime está efetivamente em fuso negativo (ex.: dev
-// em UTC-3). Em CI (UTC) é SKIPPADO via `it.skipIf` — mas o invariante
-// central já foi coberto no Bloco 1.
-// ─────────────────────────────────────────────────────────────────────────
-describe("toLocalDateString — bug de midnight UTC em fuso negativo", () => {
-  it.skipIf(!IS_NEGATIVE_TZ)(
-    "midnight Z recua para o dia anterior no relógio local",
-    () => {
+// Fuso forçado em America/Sao_Paulo (UTC-3, sem horário de verão desde 2019):
+// `new Date("...T00:00:00Z")` cai em 21:00 do dia ANTERIOR no relógio local.
+// ───────────────────────────────────────────────────────────────────────
+withTimezone("America/Sao_Paulo", () => {
+  describe("toLocalDateString — bug de midnight UTC em fuso negativo", () => {
+    it("midnight Z recua para o dia anterior no relógio local", () => {
       const d = new Date("2024-06-22T00:00:00Z");
-      // Em qualquer fuso negativo, getDate() local é 21 (não 22).
+      // No fuso de São Paulo, getDate() local é 21 (não 22).
       expect(d.getDate()).toBe(21);
       expect(toLocalDateString(d)).toBe("2024-06-21");
-    }
-  );
+    });
 
-  it.skipIf(!IS_NEGATIVE_TZ)(
-    "instante equivalente com offset explícito produz o MESMO dia local",
-    () => {
-      // 2024-06-22T00:00:00Z === 2024-06-21T(24-|offset|):00:00 local.
-      // Os dois Date representam o mesmo instante.
+    it("instante equivalente com offset explícito produz o MESMO dia local", () => {
       const a = new Date("2024-06-22T00:00:00Z");
-      const offsetH = RUNTIME_OFFSET_MIN / 60; // ex.: 3 para UTC-3
+      // 2024-06-22T00:00:00Z === 2024-06-21T(24-|offset|):00:00 local.
+      const offsetH = new Date("2024-06-22T00:00:00Z").getTimezoneOffset() / 60;
       const localHour = String(24 - offsetH).padStart(2, "0");
-      const offsetSign = "-";
-      const offsetStr = `${offsetSign}${String(offsetH).padStart(2, "0")}:00`;
+      const offsetStr = `-${String(offsetH).padStart(2, "0")}:00`;
       const b = new Date(`2024-06-21T${localHour}:00:00${offsetStr}`);
+      // Os dois Date representam o mesmo instante.
       expect(a.getTime()).toBe(b.getTime());
       expect(toLocalDateString(a)).toBe(toLocalDateString(b));
-    }
-  );
+    });
 
-  it.skipIf(!IS_NEGATIVE_TZ)(
-    "CONTRA-EXEMPLO: toISOString().slice(0,10) cai no dia 22 (UTC) — confirma divergência intencional",
-    () => {
+    it("CONTRA-EXEMPLO: toISOString().slice(0,10) cai no dia 22 (UTC) — confirma divergência intencional", () => {
       const d = new Date("2024-06-22T00:00:00Z");
       expect(d.toISOString().slice(0, 10)).toBe("2024-06-22");
       expect(toLocalDateString(d)).toBe("2024-06-21");
-    }
-  );
+    });
 
-  it.skipIf(!IS_NEGATIVE_TZ)(
-    "instante já FORA da janela de shift (12:00Z) preserva o dia 22 local",
-    () => {
-      // 12:00Z em qualquer fuso negativo até UTC-12 ainda é dia 22 local.
+    it("instante já FORA da janela de shift (12:00Z) preserva o dia 22 local", () => {
+      // 12:00Z em UTC-3 ainda é dia 22 local.
       const d = new Date("2024-06-22T12:00:00Z");
       expect(toLocalDateString(d)).toBe("2024-06-22");
-    }
-  );
+    });
+  });
 });
 
-// ─────────────────────────────────────────────────────────────────────────
+// ───────────────────────────────────────────────────────────────────────
 // BLOCO 3 — Comportamento em fusos POSITIVOS e UTC.
-// Roda condicionalmente. Garante que NÃO há shift retroativo.
-// ─────────────────────────────────────────────────────────────────────────
-describe("toLocalDateString — fusos UTC e positivos", () => {
-  it.skipIf(!IS_UTC)("em UTC puro, dia local === dia UTC", () => {
-    const d = new Date("2024-06-22T00:00:00Z");
-    expect(toLocalDateString(d)).toBe("2024-06-22");
-    expect(toLocalDateString(d)).toBe(d.toISOString().slice(0, 10));
-  });
-
-  it.skipIf(!IS_POSITIVE_TZ)(
-    "em fuso positivo, midnight Z já é manhã do MESMO dia local",
-    () => {
+// Garante que NÃO há shift retroativo fora dos fusos negativos.
+// ───────────────────────────────────────────────────────────────────────
+withTimezone("UTC", () => {
+  describe("toLocalDateString — em UTC puro", () => {
+    it("dia local === dia UTC", () => {
       const d = new Date("2024-06-22T00:00:00Z");
       expect(toLocalDateString(d)).toBe("2024-06-22");
-    }
-  );
-
-  it.skipIf(!IS_POSITIVE_TZ)(
-    "instante 11:00Z pode AVANÇAR para o dia seguinte em UTC+14 (Kiritimati)",
-    () => {
-      // Cobre o caso só se o runtime tiver offset >= +13h.
-      if (RUNTIME_OFFSET_MIN > -13 * 60) return;
-      const d = new Date("2024-06-21T11:00:00Z");
-      expect(toLocalDateString(d)).toBe("2024-06-22");
-    }
-  );
+      expect(toLocalDateString(d)).toBe(d.toISOString().slice(0, 10));
+    });
+  });
 });
 
-// ─────────────────────────────────────────────────────────────────────────
+withTimezone("Asia/Tokyo", () => {
+  describe("toLocalDateString — fuso positivo", () => {
+    it("midnight Z já é manhã do MESMO dia local", () => {
+      const d = new Date("2024-06-22T00:00:00Z");
+      expect(toLocalDateString(d)).toBe("2024-06-22");
+    });
+  });
+});
+
+withTimezone("Pacific/Kiritimati", () => {
+  describe("toLocalDateString — fuso positivo máximo", () => {
+    it("instante 11:00Z pode AVANÇAR para o dia seguinte em UTC+14 (Kiritimati)", () => {
+      // 11:00Z + 14h = 01:00 do dia seguinte no relógio local.
+      const d = new Date("2024-06-21T11:00:00Z");
+      expect(toLocalDateString(d)).toBe("2024-06-22");
+    });
+  });
+});
+
 // BLOCO 4 — Cobertura SEMPRE-EXECUTÁVEL via Intl.DateTimeFormat.
 // Não depende do fuso do processo. Compara o que `toLocalDateString`
 // devolveria SE o runtime estivesse no fuso X — garantindo que o bug é

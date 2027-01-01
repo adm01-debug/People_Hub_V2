@@ -38,7 +38,8 @@ for (const tz of TIMEZONES) {
       process.env.TZ = tz;
     });
     afterAll(() => {
-      process.env.TZ = ORIGINAL_TZ;
+      if (ORIGINAL_TZ === undefined) delete process.env.TZ;
+      else process.env.TZ = ORIGINAL_TZ;
     });
 
     for (const year of SAMPLE_YEARS) {

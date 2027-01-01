@@ -23,7 +23,8 @@ for (const tz of TIMEZONES) {
       process.env.TZ = tz;
     });
     afterAll(() => {
-      process.env.TZ = ORIGINAL_TZ;
+      if (ORIGINAL_TZ === undefined) delete process.env.TZ;
+      else process.env.TZ = ORIGINAL_TZ;
     });
 
     it("dateFromDb('2026-04-22') vira Date no dia 22 à meia-noite local", () => {

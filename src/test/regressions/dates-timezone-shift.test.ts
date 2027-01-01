@@ -39,7 +39,8 @@ function withTimezone(tz: string, fn: () => void) {
       // basta setar antes dos testes — o que `beforeAll` garante.
     });
     afterAll(() => {
-      process.env.TZ = ORIGINAL_TZ;
+      if (ORIGINAL_TZ === undefined) delete process.env.TZ;
+      else process.env.TZ = ORIGINAL_TZ;
     });
     fn();
   });
