@@ -4,6 +4,7 @@ import {
   toLocalDateString,
   formatLocalDateBR,
 } from "@/lib/dates";
+import { applyTimezone, restoreTimezone } from "@/test/tz-emulation";
 
 /**
  * Regressão: timezone shift em colunas `date` do Postgres (start_date / end_date).
@@ -15,9 +16,10 @@ import {
  * passaria a "dia 22" 09:00, sem shift visível, mas o ciclo round-trip
  * com `toLocalDateString` ainda precisa preservar o dia.
  *
- * Este teste fixa o TZ do processo via `process.env.TZ` antes de carregar a
- * suíte e valida que `parseLocalDate` + `toLocalDateString` + `formatLocalDateBR`
- * mantêm o dia 22 em **ambos** os fusos extremos.
+ * Este teste percorre varios fusos por bloco `describe`, registrando cada um
+ * com `applyTimezone` (ver `src/test/tz-emulation.ts`). Em `worker_threads` o
+ * fuso efetivo e o `TZ` do processo do Vitest (no CI, UTC); o segundo bloco
+ * (`withTimeZone`) valida o fuso informado via `Intl` para os casos extremos.
  *
  * Referência cruzada:
  *  - `src/test/regressions/no-raw-date-parsing.test.ts` impede o uso de
@@ -28,18 +30,13 @@ import {
  *    no formulário de Clima.
  */
 
-const ORIGINAL_TZ = process.env.TZ;
-
 function withTimezone(tz: string, fn: () => void) {
   describe(`com TZ=${tz}`, () => {
     beforeAll(() => {
-      process.env.TZ = tz;
-      // Em Node, alterar process.env.TZ só afeta novos `Date` quando o
-      // engine relê a env. V8 honra após o próximo `new Date(...)`, então
-      // basta setar antes dos testes — o que `beforeAll` garante.
+      applyTimezone(tz);
     });
     afterAll(() => {
-      process.env.TZ = ORIGINAL_TZ;
+      restoreTimezone();
     });
     fn();
   });

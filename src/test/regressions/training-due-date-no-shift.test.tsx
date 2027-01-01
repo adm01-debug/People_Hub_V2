@@ -30,6 +30,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 
 import { TrainingCard } from "@/components/trainings/TrainingCard";
 import type { TrainingWithEnrollment } from "@/hooks/useTrainings";
+import { applyTimezone, restoreTimezone } from "@/test/tz-emulation";
 
 const TIMEZONES = [
   "America/Sao_Paulo", // UTC-3 — onde o bug clássico aparece
@@ -38,8 +39,6 @@ const TIMEZONES = [
   "Asia/Tokyo", // UTC+9
   "Pacific/Kiritimati", // UTC+14 — extremo positivo
 ] as const;
-
-const ORIGINAL_TZ = process.env.TZ;
 
 // Datas de borda: dia 22 (regressão histórica), virada de mês (30/06),
 // fim de fevereiro bissexto (29/02/2024), virada de ano (31/12/2099).
@@ -73,10 +72,10 @@ function makeTraining(dueDate: string): TrainingWithEnrollment {
 for (const tz of TIMEZONES) {
   describe(`TrainingCard due_date — TZ=${tz}`, () => {
     beforeAll(() => {
-      process.env.TZ = tz;
+      applyTimezone(tz);
     });
     afterAll(() => {
-      process.env.TZ = ORIGINAL_TZ;
+      restoreTimezone();
       cleanup();
     });
 
