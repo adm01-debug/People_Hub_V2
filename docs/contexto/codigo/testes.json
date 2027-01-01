@@ -900,9 +900,11 @@
   {
    "arquivo": "src/test/regressions/cron-failure-notifications.test.ts",
    "tipo": "unit",
-   "linhas": 178,
-   "testa": [],
-   "casos": 2
+   "linhas": 114,
+   "testa": [
+    "supabase/functions/notify-cron-failures/logic.ts"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/test/regressions/cron-runs-window.test.tsx",
@@ -2111,7 +2113,8 @@
   "src/pages/TreinamentosVisaoGeral.tsx": 1,
   "src/pages/notificacoes/filters.ts": 2,
   "src/pages/ponto/PontoTabsBar.tsx": 1,
-  "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx": 1
+  "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx": 1,
+  "supabase/functions/notify-cron-failures/logic.ts": 1
  },
  "sem_teste": {
   "telas": [

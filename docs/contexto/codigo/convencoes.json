@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "test(notify-cron-failures): testa o codigo real do aviso de falha de cron (#186)",
    "docs: registra verificacao da E136 (#185)",
    "fix(dates): emulacao de fuso compartilhada nos testes de data (E136) (#184)",
    "docs(plano): registra verificacao da E134 (PR #182) (#183)",
-   "test(rotas): valida ProtectedRoute real e bloqueio por papel (#182)",
-   "feat(a11y): anuncia acoes das telas novas para leitor de tela (E157) (#181)"
+   "test(rotas): valida ProtectedRoute real e bloqueio por papel (#182)"
   ]
  },
  "pr_template": null,

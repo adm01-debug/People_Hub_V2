@@ -3334,6 +3334,9 @@
    "src/hooks/useTrainings.ts",
    "src/lib/dates.ts",
    "src/pages/treinamentos/types.ts"
+  ],
+  "supabase/functions/notify-cron-failures/index.ts": [
+   "supabase/functions/notify-cron-failures/logic.ts"
   ]
  }
 }

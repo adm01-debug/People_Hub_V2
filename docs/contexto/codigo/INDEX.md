@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6e73022067d2ceb02620c192c03c7e63a9ac9a28` (2027-01-01T00:47:59-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `98886a2f8020ee3944bf12a861ae3cf4f771ef79` (2027-01-01T01:01:00-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (723), SQL (181), Markdown (94), JavaScript (23), JSON (14), YAML (8), Python (5), Shell (3)
+- linguagens: TypeScript (724), SQL (181), Markdown (94), JavaScript (23), JSON (14), YAML (8), Python (5), Shell (3)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1065 |
-| arquivos_codigo | 750 |
-| linhas_codigo | 109872 |
+| arquivos_total | 1066 |
+| arquivos_codigo | 751 |
+| linhas_codigo | 109864 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -203,8 +203,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6845 nós · 17406 arestas · 503 comunidades · grafo do commit `6e730220`
-- comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (179), react (175), vitest (106), cn (90), logger.ts (88), gerar.mjs (81), Configuracoes.tsx (78), react-router-dom (78), generate.py (75), usePinnedSearches.ts (70), RateLimitHitsTab.tsx (68)
+- 6854 nós · 17430 arestas · 500 comunidades · grafo do commit `98886a2f`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (172), react (167), snapshot.py (106), useAuth.tsx (92), useAnnounce (85), vitest (84), gerar.mjs (81), @testing-library/react (79), generate.py (75), RateLimitHitsTab.tsx (70), useClimate.ts (68)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), useAnnounceSuccess() (src/hooks/useAnnounce.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), useAnnounceError() (src/hooks/useAnnounce.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -263,6 +263,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2027-01-01 `98886a2` test(notify-cron-failures): testa o codigo real do aviso de falha de cron (#186)
 - 2027-01-01 `6e73022` docs: registra verificacao da E136 (#185)
 - 2027-01-01 `c0a0ddd` fix(dates): emulacao de fuso compartilhada nos testes de data (E136) (#184)
 - 2026-12-31 `8fa64a1` docs(plano): registra verificacao da E134 (PR #182) (#183)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `36b355d` fix(testes): isolar o teste de RLS de feature_flags do banco de producao (#174)
 - 2026-12-31 `c6e5341` docs: registra merge da E124 (PR #171) (#172)
 - 2026-12-31 `3fd0761` chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)
-- 2026-12-31 `68d0a4d` docs(plano): fecha registro da etapa E123 (PR #169) (#170)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

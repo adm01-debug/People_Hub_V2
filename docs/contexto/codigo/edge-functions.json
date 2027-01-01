@@ -193,8 +193,8 @@
   {
    "nome": "notify-cron-failures",
    "entrada": "supabase/functions/notify-cron-failures/index.ts",
-   "arquivos": 1,
-   "linhas": 164,
+   "arquivos": 2,
+   "linhas": 220,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

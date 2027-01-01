@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6e73022067` · branch `main` · 2027-01-01 03:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `98886a2f80` · branch `main` · 2027-01-01 04:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1550,6 +1550,9 @@ _nenhum item encontrado_
 | `MAX_TEXT_LEN` | `1500` | `supabase/functions/analyze-sentiment/index.ts` |
 | `MODEL_SUMMARY` | `"google/gemini-3.5-flash"` | `supabase/functions/engagement-insights/index.ts` |
 | `MODEL_RECOMMENDATION` | `"openai/gpt-5.4-mini"` | `supabase/functions/engagement-insights/index.ts` |
+| `NOTIFICATION_TITLE_MAX` | `200` | `supabase/functions/notify-cron-failures/logic.ts` |
+| `NOTIFICATION_MESSAGE_MAX` | `1900` | `supabase/functions/notify-cron-failures/logic.ts` |
+| `EMPTY_RETURN_MESSAGE` | `"(sem mensagem de retorno)"` | `supabase/functions/notify-cron-failures/logic.ts` |
 | `WINDOW_MIN` | `10` | `supabase/functions/ponto-reminders/index.ts` |
 | `DEFAULT_FROM` | `"RH360 <no-reply@rh360.app>"` | `supabase/functions/send-email/index.ts` |
 | `BATCH_SIZE` | `25` | `supabase/functions/webhook-dispatch/index.ts` |
@@ -1952,7 +1955,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1100 testes em 171 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1105 testes em 171 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1998,6 +2001,7 @@ _nenhum item encontrado_
 | `src/lib/__tests__/env.test.ts` | 8 | env.findMissingEnv · retorna vazio quando todas as variaveis obrigatorias estao presentes · aponta a URL ausente · aponta a chave ausente … |
 | `src/lib/__tests__/logger.test.ts` | 8 | logger · respeita o nível  · nível  · nível  … |
 | `src/lib/__tests__/storage-keys.compat.test.ts` | 8 | unwrapEnvelope compatibility · accepts current envelope as non-migrated · accepts older envelope (v < current) and flags migrated:true when data is valid · rejects newer envelope (v > current) without modifying storage … |
+| `src/test/regressions/cron-failure-notifications.test.ts` | 8 | notify-cron-failures logic · monta o link da auditoria e o padrao de busca de duplicado · usa job-{id} no link e job#{id} no titulo quando jobname e nulo · escapa caracteres especiais do nome do job no link … |
 | `src/test/regressions/dashboard-pinned-keyboard-reorder.test.tsx` | 8 | Dashboard PinnedShortcuts — reorder por teclado (Alt+Setas) · Alt+Seta para baixo no link move o card uma posição abaixo · Alt+Seta para cima no link move o card uma posição acima · Alt+Home move o card para o topo e Alt+End para o final … |
 | `src/test/regressions/e2e-high-contrast-shortcut.test.tsx` | 8 | E2E: Alt+Shift+H em $name · alterna a classe .hc e persiste em localStorage (toggle ON → OFF) · NÃO dispara quando um <input> está em foco · NÃO dispara quando <textarea> ou contentEditable está em foco … |
 | `src/test/regressions/pinned-undo.test.tsx` | 8 | usePinnedUndoStack · captura reordenação e desfaz restaurando ordem original · captura remoção e desfaz restaurando item na mesma posição · captura clear e desfaz restaurando todos os fixados … |
@@ -2094,7 +2098,6 @@ _nenhum item encontrado_
 | `src/test/regressions/certificate-code-label.test.tsx` | 3 | certificado — rótulo e payload (E054 / D30) · mostra  · concluir progresso grava completed_at sem persistir cert:// |
 | `src/test/regressions/clima-no-ref-warning.test.tsx` | 3 | regressão: /clima sem warning de refs em function components · não emite  · sanity-check: o detector reconhece o formato real do warning do React |
 | `src/test/regressions/clima-survey-dates.test.tsx` | 3 | regressão: pesquisa de clima preserva datas iguais (dia 22) · toLocalDateString + parseLocalDate roundtrip mantém dia 22 sem shift de timezone · SurveyForm submete start_date e end_date no formato YYYY-MM-DD local |
-| `src/test/regressions/cron-failure-notifications.test.ts` | 3 | cron failure notifications · notifies all admins for a new failure with type=system and link=cron-failure://{runid} · skips notification when link already exists (dedupe) |
 | `src/test/regressions/cycle-form-no-scale.test.tsx` | 3 | CycleForm — escala de notas fixa (E055) · não expõe campos de nota mínima/máxima na configuração 360º · salva o ciclo mantendo a escala padrão de 1 a 5 |
 | `src/test/regressions/dashboard-feature-flag-v2.test.tsx` | 3 | Dashboard feature flag new-dashboard-v2 · mantém o layout padrão com a flag desligada · move o headcount para depois do sentimento com a flag ligada |
 | `src/test/regressions/dashboard-main-error.test.tsx` | 3 | Dashboard main error regression (HK-007) · exibe aviso com botão de retry quando as consultas principais falham · não exibe o aviso quando as consultas principais funcionam |
@@ -2172,6 +2175,8 @@ _nenhum item encontrado_
 | `notify_user` | `supabase/functions/notify-compensation-alerts/index.ts` |
 | `notify` | `supabase/functions/notify-cron-failures/index.ts` |
 | `notify_user` | `supabase/functions/notify-cron-failures/index.ts` |
+| `notify` | `supabase/functions/notify-cron-failures/logic.ts` |
+| `notify_user` | `supabase/functions/notify-cron-failures/logic.ts` |
 | `notify` | `supabase/functions/notify-one-on-one-reminders/index.ts` |
 | `notify_user` | `supabase/functions/notify-one-on-one-reminders/index.ts` |
 | `sendNotification` | `supabase/functions/notify-one-on-one-reminders/index.ts` |
