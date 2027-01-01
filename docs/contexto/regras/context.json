@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "7055331e23e39e255debe86355f0d6fc8b817752",
+  "sha": "39f14298801047a077716b8fd65683582cb92806",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 04:32 UTC",
-  "files_total": 1087,
+  "generated_at": "2027-01-01 05:03 UTC",
+  "files_total": 1089,
   "code_files": 933,
   "code_lines": 123067
  },
@@ -78409,10 +78409,22 @@
   }
  },
  "git": {
-  "sha": "7055331e23e39e255debe86355f0d6fc8b817752",
+  "sha": "39f14298801047a077716b8fd65683582cb92806",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "39f1429",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "docs(clima): registra o estado real das etapas A-H do roteiro de engajamento (E183) (#191)",
+    "files": [
+     "docs/estado/roteiro-engajamento-estado.md",
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e183.md"
+    ]
+   },
    {
     "sha": "7055331",
     "date": "2027-01-01",
@@ -78756,30 +78768,16 @@
      "src/components/status/RealtimeTestChecklist.tsx",
      "src/pages/Status.tsx"
     ]
-   },
-   {
-    "sha": "ce4f1eb",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(ponto): consolidacao mensal via parseLocalDate (E111)",
-    "files": [
-     "src/components/ponto/MonthlyReportCard.tsx",
-     "src/components/ponto/SignedMirrorCard.tsx",
-     "src/lib/ponto/__tests__/fixtures/legacyMonthlyRows.ts",
-     "src/lib/ponto/__tests__/fixtures/legacyPdfRows.ts",
-     "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
-     "src/lib/ponto/monthlyConsolidation.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    17
+    18
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    16
+    17
    ],
    [
     "docs/estado/09-testes.md",
@@ -78808,6 +78806,14 @@
    [
     "docs/plano-execucao-2026-12-25/verificacao-e149.md",
     2
+   ],
+   [
+    "docs/estado/roteiro-engajamento-estado.md",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e183.md",
+    1
    ],
    [
     "docs/plano-execucao-2026-12-25/DECISOES.md",
@@ -78843,14 +78849,6 @@
    ],
    [
     "supabase/functions/notify-cron-failures/logic.ts",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e136.md",
-    1
-   ],
-   [
-    "src/lib/__tests__/dates-db-bridge.test.ts",
     1
    ]
   ]
