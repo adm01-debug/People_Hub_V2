@@ -32,8 +32,11 @@ Este documento define os objetivos de nível de serviço para a plataforma RH360
     `<4.6.6`; a correção só existe em `4.6.7`, que é bump de major). **Meta VIOLADA por 1 alta.**
     Registrada aqui com pacote, severidade e motivo, conforme a E124; a migração para `zod` 4
     (ajustar `.errors` → `.issues`, `required_error`/`invalid_type_error` → `error` e revisar
-    `.flatten()`) fica em etapa própria. Não rodar `npm audit fix --force`. Continua sem
-    gate automático de audit em nenhum workflow.
+    `.flatten()`) fica em etapa própria. Não rodar `npm audit fix --force`. Desde a E125 o
+    workflow semanal `.github/workflows/audit.yml` (`Audit semanal de dependencias`) roda
+    `npm audit --omit=dev --audit-level=high` e publica o total por severidade no resumo da
+    execução, **em modo informativo** (não reprova; decisão D13 pendente). Os workflows de PR
+    continuam sem gate de audit até a D13.
     - **Histórico:** antes da E123, na fundação `87a69f7f`: **18** vulnerabilidades — 2 críticas,
       10 altas, 6 moderadas; depois da E123 (7 pacotes de teste em `devDependencies`, 47
       dependências) caiu para **10** — 1 crítica, 7 altas, 2 moderadas (`verificacao-e123.md`).
