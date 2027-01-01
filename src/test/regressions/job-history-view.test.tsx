@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import "@/test/mocks/auth.tsx";
+import { describe, it, expect, beforeEach , afterEach } from "vitest";
+import { setMockRoles, resetMockRoles } from "@/test/mocks/auth";
 import "@/test/mocks/supabase";
 import { supabaseMock } from "@/test/mocks/supabase";
 import { screen, waitFor, fireEvent } from "@testing-library/react";
@@ -78,6 +78,7 @@ describe("JobHistoryView", () => {
       }
       return Promise.resolve({ data: null, error: null });
     });
+    setMockRoles(["admin"]);
   });
 
   it("renders timeline with all entries and computes succeeded percentage", async () => {
@@ -128,5 +129,9 @@ describe("JobHistoryView", () => {
         expect.objectContaining({ _jobid: 42, _minutes: 720 }),
       );
     });
+  });
+
+  afterEach(() => {
+    resetMockRoles();
   });
 });
