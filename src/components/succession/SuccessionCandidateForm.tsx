@@ -13,12 +13,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { READINESS_OPTIONS, RISK_OPTIONS } from "./labels";
-import type {
-  PersonOption,
-  Readiness,
-  RiskLevel,
-  SuccessionCandidate,
-  SuccessionCandidateInput,
+import {
+  SUCCESSION_TEXT_MAX,
+  type PersonOption,
+  type Readiness,
+  type RiskLevel,
+  type SuccessionCandidate,
+  type SuccessionCandidateInput,
 } from "@/hooks/useSuccession";
 
 interface Props {
@@ -71,23 +72,26 @@ export function SuccessionCandidateForm({
   );
 
   const handleSave = async () => {
-    if (!userId) return;
+    if (saving || !userId) return;
     setSaving(true);
-    const ok = await onSave(
-      planId,
-      {
-        user_id: userId,
-        readiness,
-        risk_of_loss: riskOfLoss,
-        impact_of_loss: impactOfLoss,
-        strengths: strengths.trim() || null,
-        gaps: gaps.trim() || null,
-        position: Number.isFinite(Number(position)) ? Number(position) : 0,
-      },
-      candidate?.id,
-    );
-    setSaving(false);
-    if (ok) onOpenChange(false);
+    try {
+      const ok = await onSave(
+        planId,
+        {
+          user_id: userId,
+          readiness,
+          risk_of_loss: riskOfLoss,
+          impact_of_loss: impactOfLoss,
+          strengths: strengths.trim() || null,
+          gaps: gaps.trim() || null,
+          position: Number.isFinite(Number(position)) ? Number(position) : 0,
+        },
+        candidate?.id,
+      );
+      if (ok) onOpenChange(false);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -110,7 +114,17 @@ export function SuccessionCandidateForm({
               disabled={!!candidate}
               placeholder="Selecione uma pessoa"
               options={available.map((p) => ({ value: p.id, label: p.full_name }))}
+              aria-required="true"
+              aria-invalid={!userId}
+              aria-describedby="sc-user-help"
             />
+            <p id="sc-user-help" className={!userId ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+              {!userId
+                ? "Selecione a pessoa para salvar."
+                : available.length === 0
+                  ? "Todos os colaboradores disponíveis já foram mapeados neste plano."
+                  : `${available.length} pessoa(s) disponível(is) para este plano.`}
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sc-readiness">Prontidão</Label>
@@ -148,7 +162,11 @@ export function SuccessionCandidateForm({
               rows={2}
               value={strengths}
               onChange={(e) => setStrengths(e.target.value)}
+              maxLength={SUCCESSION_TEXT_MAX}
             />
+            <p className="text-xs text-muted-foreground">
+              {strengths.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sc-gaps">Lacunas de desenvolvimento</Label>
@@ -157,7 +175,11 @@ export function SuccessionCandidateForm({
               rows={2}
               value={gaps}
               onChange={(e) => setGaps(e.target.value)}
+              maxLength={SUCCESSION_TEXT_MAX}
             />
+            <p className="text-xs text-muted-foreground">
+              {gaps.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sc-position">Ordem de prioridade</Label>

@@ -1,5 +1,16 @@
 import { useEffect, useState } from "react";
-import { Plus, Sparkles, Trash2, Pencil, UserPlus } from "lucide-react";
+import { AlertTriangle, Plus, Sparkles, Trash2, Pencil, UserPlus } from "lucide-react";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +29,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
-import type { PersonOption, TalentPool, TalentPoolMember } from "@/hooks/useSuccession";
+import {
+  SUCCESSION_TEXT_MAX,
+  type PersonOption,
+  type TalentPool,
+  type TalentPoolMember,
+} from "@/hooks/useSuccession";
 
 interface Props {
   pools: TalentPool[];
@@ -28,14 +44,18 @@ interface Props {
   members: TalentPoolMember[];
   membersLoading: boolean;
   people: PersonOption[];
+  poolsError?: boolean;
+  membersError?: boolean;
+  peopleError?: boolean;
+  onRetry?: () => void;
   canManage: boolean;
   onSavePool: (
     input: { name: string; description: string | null; color: string; criteria: string | null },
     id?: string,
   ) => Promise<boolean>;
-  onDeletePool: (id: string) => void;
+  onDeletePool: (id: string) => void | Promise<boolean>;
   onAddMember: (poolId: string, userId: string, notes: string | null) => Promise<boolean>;
-  onRemoveMember: (id: string) => void;
+  onRemoveMember: (id: string) => void | Promise<boolean>;
 }
 
 /** Grupos de talentos (high potentials, futuros líderes) e seus integrantes. */
@@ -47,6 +67,10 @@ export function TalentPoolsPanel({
   members,
   membersLoading,
   people,
+  poolsError = false,
+  membersError = false,
+  peopleError = false,
+  onRetry,
   canManage,
   onSavePool,
   onDeletePool,
@@ -60,6 +84,11 @@ export function TalentPoolsPanel({
   const [criteria, setCriteria] = useState("");
   const [saving, setSaving] = useState(false);
   const [memberId, setMemberId] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [poolToDelete, setPoolToDelete] = useState<TalentPool | null>(null);
+  const [deletingPool, setDeletingPool] = useState(false);
+  const [memberToRemove, setMemberToRemove] = useState<TalentPoolMember | null>(null);
+  const [removingMember, setRemovingMember] = useState(false);
 
   useEffect(() => {
     if (!formOpen) return;
@@ -75,18 +104,70 @@ export function TalentPoolsPanel({
 
   const handleSave = async () => {
     if (!name.trim()) return;
+    if (saving) return;
     setSaving(true);
-    const ok = await onSavePool(
-      {
-        name: name.trim(),
-        description: description.trim() || null,
-        color: editing?.color ?? "primary",
-        criteria: criteria.trim() || null,
-      },
-      editing?.id,
-    );
-    setSaving(false);
-    if (ok) setFormOpen(false);
+    try {
+      const ok = await onSavePool(
+        {
+          name: name.trim(),
+          description: description.trim() || null,
+          color: editing?.color ?? "primary",
+          criteria: criteria.trim() || null,
+        },
+        editing?.id,
+      );
+      if (ok) setFormOpen(false);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAddMember = async () => {
+    if (!selectedPoolId || !memberId || adding || peopleError) return;
+    setAdding(true);
+    try {
+      const ok = await onAddMember(selectedPoolId, memberId, null);
+      if (ok) setMemberId("");
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleConfirmDeletePool = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!poolToDelete || deletingPool) return;
+    const target = poolToDelete;
+    setDeletingPool(true);
+    try {
+      const ok = await onDeletePool(target.id);
+      if (ok !== false) {
+        if (target.id === selectedPoolId) onSelectPool(null);
+        setPoolToDelete(null);
+      }
+    } catch {
+      toast.error("Erro ao excluir grupo", {
+        description: "Não foi possível excluir o grupo agora. Tente novamente.",
+      });
+    } finally {
+      setDeletingPool(false);
+    }
+  };
+
+  const handleConfirmRemoveMember = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!memberToRemove || removingMember) return;
+    const target = memberToRemove;
+    setRemovingMember(true);
+    try {
+      const ok = await onRemoveMember(target.id);
+      if (ok !== false) setMemberToRemove(null);
+    } catch {
+      toast.error("Erro ao remover integrante", {
+        description: "Não foi possível remover o integrante agora. Tente novamente.",
+      });
+    } finally {
+      setRemovingMember(false);
+    }
   };
 
   const takenIds = members.map((m) => m.user_id);
@@ -103,7 +184,7 @@ export function TalentPoolsPanel({
             Agrupe pessoas por potencial e prioridade de desenvolvimento.
           </p>
         </div>
-        {canManage && (
+        {canManage && !poolsError && (
           <Button size="sm" onClick={openCreate}>
             <Plus className="h-4 w-4 mr-2" />
             Novo grupo
@@ -111,7 +192,19 @@ export function TalentPoolsPanel({
         )}
       </div>
 
-      {pools.length === 0 ? (
+      {poolsError ? (
+        <EmptyState
+          icon={AlertTriangle}
+          title="Não foi possível carregar os grupos de talentos"
+          description="Verifique sua conexão e tente novamente. Nenhum dado foi alterado."
+        >
+          {onRetry && (
+            <Button variant="outline" onClick={onRetry}>
+              Tentar novamente
+            </Button>
+          )}
+        </EmptyState>
+      ) : pools.length === 0 ? (
         <EmptyState
           icon={Sparkles}
           title="Nenhum grupo de talentos"
@@ -146,6 +239,11 @@ export function TalentPoolsPanel({
                     {p.description}
                   </p>
                 )}
+                {p.criteria && (
+                  <p className="text-xs text-muted-foreground line-clamp-2">
+                    {p.criteria}
+                  </p>
+                )}
                 {canManage && (
                   <div className="flex gap-1 pt-1">
                     <Button
@@ -166,8 +264,7 @@ export function TalentPoolsPanel({
                       aria-label={`Excluir ${p.name}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onDeletePool(p.id);
-                        if (p.id === selectedPoolId) onSelectPool(null);
+                        setPoolToDelete(p);
                       }}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
@@ -185,6 +282,13 @@ export function TalentPoolsPanel({
           <CardContent className="p-4 space-y-3">
             <h3 className="text-sm font-semibold">Integrantes</h3>
 
+            {canManage && peopleError && (
+              <p className="text-xs text-destructive">
+                Não foi possível carregar a lista de pessoas. Use &quot;Tentar
+                novamente&quot; acima para atualizar.
+              </p>
+            )}
+
             {canManage && (
               <div className="flex flex-col sm:flex-row gap-2">
                 <NativeSelect
@@ -200,19 +304,31 @@ export function TalentPoolsPanel({
                 />
                 <Button
                   variant="outline"
-                  disabled={!memberId}
-                  onClick={async () => {
-                    const ok = await onAddMember(selectedPoolId, memberId, null);
-                    if (ok) setMemberId("");
-                  }}
+                  disabled={!memberId || adding || peopleError}
+                  onClick={handleAddMember}
                 >
                   <UserPlus className="h-4 w-4 mr-2" />
-                  Adicionar
+                  {adding ? "Adicionando…" : "Adicionar"}
                 </Button>
               </div>
             )}
 
-            {membersLoading ? (
+            {membersError ? (
+              <div
+                role="alert"
+                className="flex flex-col gap-2 rounded-md border border-destructive/40 p-3 text-sm"
+              >
+                <span className="text-destructive">
+                  Não foi possível carregar os integrantes deste grupo. Nenhum
+                  dado foi alterado.
+                </span>
+                {onRetry && (
+                  <Button variant="outline" size="sm" onClick={onRetry}>
+                    Tentar novamente
+                  </Button>
+                )}
+              </div>
+            ) : membersLoading ? (
               <Skeleton className="h-20 w-full" />
             ) : members.length === 0 ? (
               <p className="text-sm text-muted-foreground">
@@ -228,7 +344,7 @@ export function TalentPoolsPanel({
                         size="icon"
                         variant="ghost"
                         aria-label={`Remover ${m.userName}`}
-                        onClick={() => onRemoveMember(m.id)}
+                        onClick={() => setMemberToRemove(m)}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
@@ -257,7 +373,11 @@ export function TalentPoolsPanel({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex.: Alto Potencial"
+                maxLength={SUCCESSION_TEXT_MAX}
               />
+              <p className="text-xs text-muted-foreground">
+                {name.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+              </p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="tp-desc">Descrição</Label>
@@ -266,7 +386,11 @@ export function TalentPoolsPanel({
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                maxLength={SUCCESSION_TEXT_MAX}
               />
+              <p className="text-xs text-muted-foreground">
+                {description.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+              </p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="tp-criteria">Critérios</Label>
@@ -276,7 +400,11 @@ export function TalentPoolsPanel({
                 value={criteria}
                 onChange={(e) => setCriteria(e.target.value)}
                 placeholder="Ex.: nota ≥ 4 nos últimos 2 ciclos e quadrante 9 no Nine Box"
+                maxLength={SUCCESSION_TEXT_MAX}
               />
+              <p className="text-xs text-muted-foreground">
+                {criteria.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+              </p>
             </div>
           </div>
           <DialogFooter>
@@ -289,6 +417,58 @@ export function TalentPoolsPanel({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={poolToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open && !deletingPool) setPoolToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir grupo de talentos?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {poolToDelete ? `O grupo "${poolToDelete.name}" e os integrantes nele serão excluídos.` : ""} Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingPool}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className={cn(buttonVariants({ variant: "destructive" }))}
+              disabled={deletingPool}
+              onClick={handleConfirmDeletePool}
+            >
+              {deletingPool ? "Excluindo…" : "Excluir"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={memberToRemove !== null}
+        onOpenChange={(open) => {
+          if (!open && !removingMember) setMemberToRemove(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover integrante?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {memberToRemove ? `"${memberToRemove.userName}" sairá deste grupo de talentos.` : ""} Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removingMember}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className={cn(buttonVariants({ variant: "destructive" }))}
+              disabled={removingMember}
+              onClick={handleConfirmRemoveMember}
+            >
+              {removingMember ? "Removendo…" : "Remover"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

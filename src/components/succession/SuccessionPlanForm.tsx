@@ -13,12 +13,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { CRITICALITY_OPTIONS, RISK_OPTIONS } from "./labels";
-import type {
-  Criticality,
-  PersonOption,
-  RiskLevel,
-  SuccessionPlan,
-  SuccessionPlanInput,
+import {
+  SUCCESSION_TEXT_MAX,
+  type Criticality,
+  type PersonOption,
+  type RiskLevel,
+  type SuccessionPlan,
+  type SuccessionPlanInput,
 } from "@/hooks/useSuccession";
 
 interface Props {
@@ -50,21 +51,24 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
   }, [open, plan]);
 
   const handleSave = async () => {
-    if (!title.trim()) return;
+    if (saving || !title.trim()) return;
     setSaving(true);
-    const ok = await onSave(
-      {
-        position_title: title.trim(),
-        incumbent_id: incumbentId || null,
-        department: department.trim() || null,
-        criticality,
-        incumbent_risk: risk,
-        notes: notes.trim() || null,
-      },
-      plan?.id,
-    );
-    setSaving(false);
-    if (ok) onOpenChange(false);
+    try {
+      const ok = await onSave(
+        {
+          position_title: title.trim(),
+          incumbent_id: incumbentId || null,
+          department: department.trim() || null,
+          criticality,
+          incumbent_risk: risk,
+          notes: notes.trim() || null,
+        },
+        plan?.id,
+      );
+      if (ok) onOpenChange(false);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -85,7 +89,16 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex.: Head de Engenharia"
+              maxLength={SUCCESSION_TEXT_MAX}
+              aria-required="true"
+              aria-invalid={!title.trim()}
+              aria-describedby="sp-title-help"
             />
+            <p id="sp-title-help" className={!title.trim() ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+              {!title.trim()
+                ? "Informe o cargo para salvar."
+                : `${title.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="sp-incumbent">Ocupante atual</Label>
@@ -104,6 +117,7 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               placeholder="Ex.: Tecnologia"
+              maxLength={SUCCESSION_TEXT_MAX}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -134,7 +148,11 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Contexto do cargo, plano de contingência…"
+              maxLength={SUCCESSION_TEXT_MAX}
             />
+            <p className="text-xs text-muted-foreground">
+              {notes.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+            </p>
           </div>
         </div>
 
