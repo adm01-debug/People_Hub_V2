@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "fix(clima): alinha descricao do risco de engajamento a formula real (E154, D24) (#188)",
+   "docs: registra verificacao da E135 (#187)",
    "test(notify-cron-failures): testa o codigo real do aviso de falha de cron (#186)",
    "docs: registra verificacao da E136 (#185)",
-   "fix(dates): emulacao de fuso compartilhada nos testes de data (E136) (#184)",
-   "docs(plano): registra verificacao da E134 (PR #182) (#183)",
-   "test(rotas): valida ProtectedRoute real e bloqueio por papel (#182)"
+   "fix(dates): emulacao de fuso compartilhada nos testes de data (E136) (#184)"
   ]
  },
  "pr_template": null,

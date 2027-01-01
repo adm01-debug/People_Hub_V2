@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "98886a2f8020ee3944bf12a861ae3cf4f771ef79",
+  "commit": "0aa5381997dd84271de65bf0faa964213addff2f",
   "branch": "main",
-  "data_commit": "2027-01-01T01:01:00-03:00",
+  "data_commit": "2027-01-01T01:16:23-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0aa5381",
+    "data": "2027-01-01",
+    "assunto": "fix(clima): alinha descricao do risco de engajamento a formula real (E154, D24) (#188)"
+   },
+   {
+    "sha": "7d41db2",
+    "data": "2027-01-01",
+    "assunto": "docs: registra verificacao da E135 (#187)"
+   },
    {
     "sha": "98886a2",
     "data": "2027-01-01",
@@ -121,19 +131,9 @@
     "sha": "fc28793",
     "data": "2026-12-31",
     "assunto": "docs(plano): registra verificacao da Onda 4 (E115)"
-   },
-   {
-    "sha": "4ab309f",
-    "data": "2026-12-31",
-    "assunto": "fix(nav): menu lateral marca so o item ativo mais especifico (E114)"
-   },
-   {
-    "sha": "3b703cc",
-    "data": "2026-12-31",
-    "assunto": "fix(ponto): janela de compensacao usa prazo real do perfil (E113)"
    }
   ],
-  "arquivos_mudados_7d": 472,
+  "arquivos_mudados_7d": 474,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/clima",
-    "mudancas": 36
+    "mudancas": 37
    },
    {
     "pasta": "src/components/ponto",
@@ -149,11 +149,11 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "pasta": "src/components/layout",
@@ -165,7 +165,7 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "pasta": "src/components/audit",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -250,6 +250,10 @@
     "mudancas": 4
    },
    {
+    "arquivo": "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
+    "mudancas": 4
+   },
+   {
     "arquivo": "scripts/ci/eslint-baseline.json",
     "mudancas": 4
    },
@@ -290,10 +294,6 @@
     "mudancas": 3
    },
    {
-    "arquivo": "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
-    "mudancas": 3
-   },
-   {
     "arquivo": "docs/slo.md",
     "mudancas": 3
    }
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 134
+    "commits": 136
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1066,
+  "arquivos_total": 1067,
   "arquivos_codigo": 751,
-  "linhas_codigo": 109864,
+  "linhas_codigo": 109865,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -331,7 +331,7 @@
   "testes": 195,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 94
+  "docs_md": 95
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -376,7 +376,7 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35318
+   "linhas": 35319
   },
   "src/hooks": {
    "arquivos": 111,

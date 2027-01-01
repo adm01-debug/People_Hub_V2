@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "98886a2f8020ee3944bf12a861ae3cf4f771ef79",
+  "sha": "0aa5381997dd84271de65bf0faa964213addff2f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 04:01 UTC",
-  "files_total": 1085,
+  "generated_at": "2027-01-01 04:16 UTC",
+  "files_total": 1086,
   "code_files": 933,
-  "code_lines": 123066
+  "code_lines": 123067
  },
  "version": "1.3.2",
- "facts_hash": "c3017b8ee0533627",
+ "facts_hash": "11c8543752e19008",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25984,7 +25984,7 @@
   {
    "module": "src/components",
    "files": 288,
-   "lines": 35318,
+   "lines": 35319,
    "tables": [
     "absences",
     "avatars",
@@ -62541,7 +62541,7 @@
   },
   "src/components/clima/EngagementRiskTab.tsx": {
    "path": "src/components/clima/EngagementRiskTab.tsx",
-   "lines": 184,
+   "lines": 185,
    "exports": [
     "function EngagementRiskTab"
    ]
@@ -78409,10 +78409,33 @@
   }
  },
  "git": {
-  "sha": "98886a2f8020ee3944bf12a861ae3cf4f771ef79",
+  "sha": "0aa5381997dd84271de65bf0faa964213addff2f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "0aa5381",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "fix(clima): alinha descricao do risco de engajamento a formula real (E154, D24) (#188)",
+    "files": [
+     ".lovable/plan.md",
+     "src/components/clima/EngagementRiskTab.tsx"
+    ]
+   },
+   {
+    "sha": "7d41db2",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "docs: registra verificacao da E135 (#187)",
+    "files": [
+     "docs/estado/09-testes.md",
+     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e135.md"
+    ]
+   },
    {
     "sha": "98886a2",
     "date": "2027-01-01",
@@ -78746,41 +78769,23 @@
      "tailwind.config.ts",
      "tsconfig.json"
     ]
-   },
-   {
-    "sha": "62dc062",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)",
-    "files": [
-     "src/components/ponto/MirrorVerifierCard.tsx",
-     "src/components/ponto/SignedMirrorCard.tsx",
-     "src/lib/ponto/__tests__/mirrorCanonical.test.ts",
-     "src/lib/ponto/mirrorCanonical.ts"
-    ]
-   },
-   {
-    "sha": "48100c0",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "docs(app): adiciona modelo .env.example sem valores e cita no README (E107) (#153)",
-    "files": [
-     ".env.example",
-     "README.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    15
+    16
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    14
+    15
    ],
    [
     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
+    3
+   ],
+   [
+    "docs/estado/09-testes.md",
     2
    ],
    [
@@ -78808,8 +78813,16 @@
     2
    ],
    [
-    "src/components/ponto/SignedMirrorCard.tsx",
-    2
+    ".lovable/plan.md",
+    1
+   ],
+   [
+    "src/components/clima/EngagementRiskTab.tsx",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e135.md",
+    1
    ],
    [
     "src/test/regressions/cron-failure-notifications.test.ts",
@@ -78821,10 +78834,6 @@
    ],
    [
     "supabase/functions/notify-cron-failures/logic.ts",
-    1
-   ],
-   [
-    "docs/estado/09-testes.md",
     1
    ],
    [
@@ -78841,14 +78850,6 @@
    ],
    [
     "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
-    1
-   ],
-   [
-    "src/test/regressions/dates-timezone-shift.test.ts",
-    1
-   ],
-   [
-    "src/test/regressions/training-due-date-no-shift.test.tsx",
     1
    ]
   ]

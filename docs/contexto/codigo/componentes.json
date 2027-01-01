@@ -886,7 +886,7 @@
     "EngagementRiskTab"
    ],
    "export_default": null,
-   "linhas": 184,
+   "linhas": 185,
    "dominio": "components/clima",
    "hooks_locais": [
     "useDefaultPeriod",

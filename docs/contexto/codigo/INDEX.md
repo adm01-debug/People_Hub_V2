@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `98886a2f8020ee3944bf12a861ae3cf4f771ef79` (2027-01-01T01:01:00-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0aa5381997dd84271de65bf0faa964213addff2f` (2027-01-01T01:16:23-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (724), SQL (181), Markdown (94), JavaScript (23), JSON (14), YAML (8), Python (5), Shell (3)
+- linguagens: TypeScript (724), SQL (181), Markdown (95), JavaScript (23), JSON (14), YAML (8), Python (5), Shell (3)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1066 |
+| arquivos_total | 1067 |
 | arquivos_codigo | 751 |
-| linhas_codigo | 109864 |
+| linhas_codigo | 109865 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 195 |
 | workflows | 6 |
 | scripts | 14 |
-| docs_md | 94 |
+| docs_md | 95 |
 
 ## Onde ficam as coisas
 - telas: src/pages (33)
@@ -203,14 +203,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6854 nós · 17430 arestas · 500 comunidades · grafo do commit `98886a2f`
-- comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (172), react (167), snapshot.py (106), useAuth.tsx (92), useAnnounce (85), vitest (84), gerar.mjs (81), @testing-library/react (79), generate.py (75), RateLimitHitsTab.tsx (70), useClimate.ts (68)
+- 6860 nós · 17442 arestas · 493 comunidades · grafo do commit `0aa53819`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), react (175), lucide-react (166), cn (129), vitest (111), App.tsx (110), snapshot.py (108), gerar.mjs (81), badge.tsx (80), react-router-dom (76), generate.py (73), useAnnounce (73)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), useAnnounceSuccess() (src/hooks/useAnnounce.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), useAnnounceError() (src/hooks/useAnnounce.ts)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/plano-execucao-2026-12-25/plano_200_etapas.csv (25)
-- docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md (17)
+- docs/plano-execucao-2026-12-25/plano_200_etapas.csv (26)
+- docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md (18)
 - src/integrations/supabase/types.ts (9)
 - docs/agentes/mapa-repo.md (7)
 - package-lock.json (7)
@@ -222,8 +222,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tailwind.config.ts (5)
 - .github/workflows/contexto.yml (4)
 - docs/agentes/regras-dominio.md (4)
+- docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md (4)
 - scripts/ci/eslint-baseline.json (4)
-- src/components/configuracoes/ProfileTab.tsx (4)
 
 ## Workflows
 - `a11y.yml` — Accessibility Tests (pull_request, push)
@@ -259,10 +259,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/rpcs.md` — Dicionário de Funções SQL (RPCs) (21 linhas)
 - `docs/runbook-restore.md` — Runbook: Recuperação de Dados (Restore) (28 linhas)
 - `docs/slo.md` — SLO (Service Level Objectives) — RH360 (53 linhas)
-- subpastas de docs/: docs/plano-execucao-2026-12-25 (47), docs/estado (12), docs/agentes (7), docs/contexto (6), docs/adr (3)
+- subpastas de docs/: docs/plano-execucao-2026-12-25 (48), docs/estado (12), docs/agentes (7), docs/contexto (6), docs/adr (3)
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2027-01-01 `0aa5381` fix(clima): alinha descricao do risco de engajamento a formula real (E154, D24) (#188)
+- 2027-01-01 `7d41db2` docs: registra verificacao da E135 (#187)
 - 2027-01-01 `98886a2` test(notify-cron-failures): testa o codigo real do aviso de falha de cron (#186)
 - 2027-01-01 `6e73022` docs: registra verificacao da E136 (#185)
 - 2027-01-01 `c0a0ddd` fix(dates): emulacao de fuso compartilhada nos testes de data (E136) (#184)
@@ -276,8 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `ed2ea54` test(auth): mock de login dos testes respeita o papel declarado (#176)
 - 2026-12-31 `ce6eba4` docs(plano): registra conclusao da E129 (PR #174) (#175)
 - 2026-12-31 `36b355d` fix(testes): isolar o teste de RLS de feature_flags do banco de producao (#174)
-- 2026-12-31 `c6e5341` docs: registra merge da E124 (PR #171) (#172)
-- 2026-12-31 `3fd0761` chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
