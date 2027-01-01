@@ -181,7 +181,7 @@ E179,Alinhar as metas de serviço ao que é medido de verdade,Onda 8,AG-037 BE-0
 E180,"Corrigir o README (links, publicação) e registrar o histórico de mudanças",Onda 8,EA-043 BE-042 AG-022 AG-033 AG-034 BE-044,docs,R0,P,,E177 E179 E181,D42 D47,nao,pendente,,,,
 E181,Corrigir o onboarding e o que ainda manda usar ferramentas removidas,Onda 8,AG-040 AG-041 AG-042 BE-043 BE-049 BE-050 LB-016 AG-018 LC-023 LC-024,docs,R0,P,,E179 E180 E183,,nao,pendente,,,,
 E182,Atualizar os guias de agentes e o AGENTS.md para o repositório de hoje,Onda 8,AG-006 AG-007 AG-016 AG-017 AG-025 AG-026 AG-027 AG-031 VB-005 VB-006 VB-007 DB-002,docs,R0,M,E074,E179 E183 E184,,nao,pendente,,,,
-E183,Registrar o estado real de cada etapa do roteiro de Engajamento,Onda 8,RM-036 CN-007 EA-096 RM-034 CN-008 CN-009,docs,R0,P,E159,E181 E182 E184,D26,nao,pendente,,,,
+E183,Registrar o estado real de cada etapa do roteiro de Engajamento,Onda 8,RM-036 CN-007 EA-096 RM-034 CN-008 CN-009,docs,R0,P,E159,E181 E182 E184,D26,nao,concluido,copilot,PR183,,2027-01-01
 E184,Rascunhar as regras de negócio do RH a partir do código para o dono validar,Onda 8,AG-048,docs,R0,M,,E182 E183 E185,D41,nao,pendente,,,,
 E185,Remover as regras de armazenamento de arquivos que protegem espaços sem uso,Onda 8,EA-046 VB-001 LC-010 LC-035,migration,R3,P,E005,E183 E184 E186,D16,sim,pendente,,,,
 E186,Remover as funções de banco comprovadamente sem uso e a sobrecarga órfã,Onda 8,EA-079 VM-015 VM-016 DB-022,migration,R3,P,E005,E184 E185 E187,D36,sim,pendente,,,,
