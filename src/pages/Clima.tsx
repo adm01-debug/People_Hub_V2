@@ -24,6 +24,7 @@ import {
   ActionPlansTab,
   GroupComparisonTab,
   PulseSurveysTab,
+  MonthlySummaryCard,
 } from "@/components/clima";
 
 /**
@@ -200,6 +201,7 @@ export function Clima() {
                 </CardContent>
               </Card>
             </div>
+            {isAdmin && <MonthlySummaryCard />}
           </TabsContent>
 
           <TabsContent value="surveys">
