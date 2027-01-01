@@ -138,11 +138,11 @@
 - **Escopo, NÃO fazer:** Não alterar src/lib/dates.ts nem definir TZ nos workflows; a etapa é só nos testes.
 - **Arquivos/objetos esperados:** src/lib/__tests__/toLocalDateString-iso-utc.test.ts; src/lib/__tests__/dates-roundtrip-day22.test.ts; src/lib/__tests__/dates-db-bridge.test.ts; src/test/regressions/dates-timezone-shift.test.ts; src/test/regressions/training-due-date-no-shift.test.tsx
 - **Checklist de conclusão:**
-  - [ ] `rg -n "skipIf" src/lib/__tests__/toLocalDateString-iso-utc.test.ts` → 0 ocorrências
-  - [ ] `rg -l "delete process\.env\.TZ" src` → os 4 arquivos que restauram o fuso
-  - [ ] `TZ=UTC npx vitest run src/lib/__tests__/toLocalDateString-iso-utc.test.ts` → 0 testes pulados
-  - [ ] CI da PR verde e PR mergeada na main (nº registrado)
-  - [ ] Inventário atualizado: TS-006, TS-035 → resolvido (E136)
+  - [x] `rg -n "skipIf" src/lib/__tests__/toLocalDateString-iso-utc.test.ts` → 0 ocorrências
+  - [x] `rg -l "delete process\.env\.TZ" src` → os 4 arquivos que restauram o fuso
+  - [x] `TZ=UTC npx vitest run src/lib/__tests__/toLocalDateString-iso-utc.test.ts` → 0 testes pulados
+  - [x] CI da PR verde e PR mergeada na main (nº registrado)
+  - [x] Inventário atualizado: TS-006, TS-035 → resolvido (E136)
 - **Evidência a anexar:** Saída do vitest nos dois fusos, com 0 pulados.
 - **Rollback:** Reverter a PR.
 - **Se travar:** registrar o bloqueio nesta etapa e parar; não pular nem ampliar escopo.

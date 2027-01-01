@@ -357,7 +357,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | TS-003 | resolvido | **E129** (#174) | - |
 | TS-004 | resolvido | **E129** (#174) | - |
 | TS-005 | aberto | **E135** | - |
-| TS-006 | aberto | **E136** | - |
+| TS-006 | resolvido (E136) | **E136** | PR #184 (squash c0a0ddd9) |
 | TS-007 | aberto | **E173**, E176, E197 | - |
 | TS-009 | aberto | **E172** | - |
 | TS-012 | aberto | **E160** | - |
@@ -382,7 +382,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | TS-032 | aberto | **E171** | - |
 | TS-033 | aberto | **E135** | - |
 | TS-034 | resolvido | **E137** (#178) | - |
-| TS-035 | aberto | **E136** | - |
+| TS-035 | resolvido (E136) | **E136** | PR #184 (squash c0a0ddd9) |
 | TS-037 | resolvido | **E121** (#166) | - |
 | TS-038 | aberto | E130, **E131**, E145, E199 | D11 |
 | LC-001 | aberto | **E191** | - |
