@@ -191,7 +191,7 @@ E189,Aplicar em produção as migrations de limpeza aprovadas,Onda 8,EA-046 EA-0
 E190,Verificação da Onda 8,Onda 8,EA-079 EA-046 EA-037,verificacao,R0,P,E189 E177 E178 E182,,,nao,pendente,,,,
 E191,Corrigir no ESTADO_ATUAL as contradições e os números vencidos,Fechamento,LC-031 LC-027 LC-029 LC-001 LC-002,docs,R0,P,E190,E196,,nao,pendente,,,,
 E192,"Registrar errata nos anexos 01, 02 e 05 da auditoria",Fechamento,PR-029 UI-028 HK-001 LC-032 LC-037 LC-038 VM-018,docs,R0,P,E190,E194 E195 E196,,nao,pendente,,,,
-E193,Ler por inteiro o que a auditoria só amostrou e registrar o resultado,Fechamento,LB-027 BE-062,verificacao,R0,M,,,,nao,concluido,copilot,<PREENCHER>,,2027-01-01
+E193,Ler por inteiro o que a auditoria só amostrou e registrar o resultado,Fechamento,LB-027 BE-062,verificacao,R0,M,,,,nao,concluido,copilot,195,,2027-01-01
 E194,Registrar no documento de estado as decisões do dono e os itens aceitos como estão,Fechamento,AP-002 AP-003 AP-017 AP-038 AP-033 VM-017 TS-029 LB-017 AP-006 AP-008 AP-012,docs,R0,P,,E192 E196,D35 D36 D43 D46,nao,pendente,,,,
 E195,Registrar o destino dos itens que ficaram só com decisão pendente,Fechamento,RM-010 RM-012 RM-014 RM-017 CN-015,docs,R0,P,,E192 E196,D19 D21 D32,nao,pendente,,,,
 E196,Atualizar o retrato do banco declarado com os números de depois do plano,Fechamento,DB-002 VB-002 VB-004,docs,R0,P,E189,E194 E195 E198,,nao,pendente,,,,
