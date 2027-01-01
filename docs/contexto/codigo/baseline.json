@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "68d0a4dce6d19d00efaf76eb4558b71624c96127",
+  "commit": "3fd07612463055ecabc830cf1add9f64edda7a17",
   "branch": "main",
-  "data_commit": "2026-12-31T21:00:13-03:00",
+  "data_commit": "2026-12-31T21:51:34-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "3fd0761",
+    "data": "2026-12-31",
+    "assunto": "chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)"
+   },
    {
     "sha": "68d0a4d",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "802dd38",
     "data": "2026-12-31",
     "assunto": "fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)"
-   },
-   {
-    "sha": "8b6b74b",
-    "data": "2026-12-31",
-    "assunto": "chore: remove state machine de avaliacao sem uso (E098) (#141)"
    }
   ],
-  "arquivos_mudados_7d": 445,
+  "arquivos_mudados_7d": 446,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "pasta": "src/components/audit",
@@ -176,12 +176,12 @@
     "mudancas": 12
    },
    {
-    "pasta": "src/hooks/ponto",
+    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 10
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 9
+    "pasta": "src/hooks/ponto",
+    "mudancas": 10
    },
    {
     "pasta": "src/components/configuracoes",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -214,16 +214,16 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/Clima.tsx",
+    "arquivo": "package-lock.json",
     "mudancas": 7
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 6
+    "arquivo": "package.json",
+    "mudancas": 7
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 6
+    "arquivo": "src/pages/Clima.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "AGENTS.md",
@@ -286,22 +286,22 @@
     "mudancas": 3
    },
    {
+    "arquivo": "docs/slo.md",
+    "mudancas": 3
+   },
+   {
     "arquivo": "eslint.config.js",
     "mudancas": 3
    },
    {
     "arquivo": "scripts/ci/types-drift.unit.mjs",
     "mudancas": 3
-   },
-   {
-    "arquivo": "src/App.tsx",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 119
+    "commits": 120
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1052,
+  "arquivos_total": 1053,
   "arquivos_codigo": 745,
   "linhas_codigo": 108642,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 190,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 86
+  "docs_md": 87
  },
  "por_pasta": {
   "eslint.config.js": {

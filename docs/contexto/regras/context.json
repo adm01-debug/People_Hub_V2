@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "68d0a4dce6d19d00efaf76eb4558b71624c96127",
+  "sha": "3fd07612463055ecabc830cf1add9f64edda7a17",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 00:05 UTC",
-  "files_total": 1071,
+  "generated_at": "2027-01-01 00:51 UTC",
+  "files_total": 1072,
   "code_files": 927,
   "code_lines": 121844
  },
@@ -77896,10 +77896,24 @@
   }
  },
  "git": {
-  "sha": "68d0a4dce6d19d00efaf76eb4558b71624c96127",
+  "sha": "3fd07612463055ecabc830cf1add9f64edda7a17",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "3fd0761",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e124.md",
+     "docs/slo.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "68d0a4d",
     "date": "2026-12-31",
@@ -78227,37 +78241,31 @@
      "src/components/ui/use-toast.ts",
      "tailwind.config.ts"
     ]
-   },
-   {
-    "sha": "46f0ec9",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(docs): remover pasta src/schemas sem uso e linha do mapa do repo (#137)",
-    "files": [
-     "docs/agentes/mapa-repo.md",
-     "src/schemas/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    8
+    9
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    7
-   ],
-   [
-    "docs/agentes/mapa-repo.md",
-    4
+    8
    ],
    [
     "package-lock.json",
-    2
+    3
    ],
    [
     "package.json",
+    3
+   ],
+   [
+    "docs/agentes/mapa-repo.md",
+    3
+   ],
+   [
+    "docs/slo.md",
     2
    ],
    [
@@ -78281,11 +78289,11 @@
     2
    ],
    [
-    "docs/plano-execucao-2026-12-25/verificacao-e123.md",
+    "docs/plano-execucao-2026-12-25/verificacao-e124.md",
     1
    ],
    [
-    "docs/slo.md",
+    "docs/plano-execucao-2026-12-25/verificacao-e123.md",
     1
    ],
    [
@@ -78314,10 +78322,6 @@
    ],
    [
     "eslint.config.js",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e080.md",
     1
    ]
   ]
