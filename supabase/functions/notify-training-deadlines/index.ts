@@ -4,7 +4,9 @@
 //   - student (always)
 //   - direct manager (D-1, D+0, D+7)
 //   - all admins (D+0, D+7)
-// Auth: x-cron-secret OR Authorization Bearer with SERVICE_ROLE_KEY.
+// Auth: x-cron-secret OR Authorization Bearer with SERVICE_ROLE_KEY,
+// OR a user session whose user holds the admin role in user_roles
+// (401 invalid session, 403 not admin) for the manual resend button.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
 
@@ -126,12 +128,40 @@ Deno.serve(async (req) => {
 
   const okBySecret = cronSecret && headerSecret === cronSecret;
   const okByService = bearer && bearer === serviceRoleKey;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+
   if (!okBySecret && !okByService) {
-    return jsonResponse({ error: "Unauthorized" }, 401);
+    const authClient = createClient(
+      supabaseUrl,
+      Deno.env.get("SUPABASE_ANON_KEY") ?? serviceRoleKey,
+      {
+        global: { headers: { Authorization: authHeader } },
+        auth: { persistSession: false },
+      },
+    );
+    const {
+      data: { user },
+      error: authError,
+    } = await authClient.auth.getUser();
+    if (authError || !user) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
+    }
+
+    const roleClient = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false },
+    });
+    const { data: roleRow, error: roleError } = await roleClient
+      .from("user_roles")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .limit(1);
+    if (roleError || !roleRow || roleRow.length === 0) {
+      return jsonResponse({ error: "Forbidden" }, 403);
+    }
   }
 
   try {
-  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false },
   });
