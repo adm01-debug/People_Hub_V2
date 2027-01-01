@@ -4,6 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { logger } from "@/lib/logger";
 import { toast } from "sonner";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
+
+// Limite herdado de PositionForm/textarea do sistema (padrão 2000) para textos livres.
+export const SUCCESSION_TEXT_MAX = 2000;
 
 export type Criticality = "low" | "medium" | "high" | "critical";
 export type RiskLevel = "low" | "medium" | "high";
@@ -176,6 +180,8 @@ async function fetchPeople(): Promise<PersonOption[]> {
 export function useSuccession(planId: string | null, poolId: string | null) {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
 
   const plansQuery = useQuery({
     queryKey: successionKeys.plans(),
@@ -216,36 +222,48 @@ export function useSuccession(planId: string | null, poolId: string | null) {
     qc.invalidateQueries({ queryKey: successionKeys.all });
   }, [qc]);
 
-  const fail = useCallback((label: string, error: { message: string }) => {
-    logger.error(`[Succession] ${label}`, error);
-    toast.error(`${label}: ${error.message}`);
-    return false;
-  }, []);
+  const fail = useCallback(
+    (label: string, error: { message: string; code?: string }) => {
+      logger.error(`[Succession] ${label}`, error);
+      toast.error(`${label}: ${error.message}`);
+      announceError(label);
+      return false;
+    },
+    [announceError],
+  );
+
+  const succeed = useCallback(
+    (message: string) => {
+      toast.success(message);
+      announceSuccess(message);
+    },
+    [announceSuccess],
+  );
 
   const upsertPlan = useCallback(
     async (input: SuccessionPlanInput, id?: string) => {
-      if (!user) return false;
-      const payload = { ...input, created_by: user.id };
+      if (!user) return fail("Erro ao salvar plano", { message: "Sessão expirada. Entre novamente." });
+      const payload = id ? input : { ...input, created_by: user.id };
       const { error } = id
         ? await supabase.from("succession_plans").update(payload).eq("id", id)
         : await supabase.from("succession_plans").insert(payload);
       if (error) return fail("Erro ao salvar plano", error);
-      toast.success(id ? "Plano atualizado!" : "Plano criado!");
+      succeed(id ? "Plano atualizado!" : "Plano criado!");
       invalidate();
       return true;
     },
-    [user, invalidate, fail],
+    [user, invalidate, fail, succeed],
   );
 
   const deletePlan = useCallback(
     async (id: string) => {
       const { error } = await supabase.from("succession_plans").delete().eq("id", id);
       if (error) return fail("Erro ao excluir plano", error);
-      toast.success("Plano excluído.");
+      succeed("Plano excluído.");
       invalidate();
       return true;
     },
-    [invalidate, fail],
+    [invalidate, fail, succeed],
   );
 
   const upsertCandidate = useCallback(
@@ -255,21 +273,22 @@ export function useSuccession(planId: string | null, poolId: string | null) {
         ? await supabase.from("succession_candidates").update(payload).eq("id", id)
         : await supabase.from("succession_candidates").insert(payload);
       if (error) return fail("Erro ao salvar sucessor", error);
-      toast.success(id ? "Sucessor atualizado!" : "Sucessor adicionado!");
+      succeed(id ? "Sucessor atualizado!" : "Sucessor adicionado!");
       invalidate();
       return true;
     },
-    [invalidate, fail],
+    [invalidate, fail, succeed],
   );
 
   const deleteCandidate = useCallback(
     async (id: string) => {
       const { error } = await supabase.from("succession_candidates").delete().eq("id", id);
       if (error) return fail("Erro ao remover sucessor", error);
+      succeed("Sucessor removido.");
       invalidate();
       return true;
     },
-    [invalidate, fail],
+    [invalidate, fail, succeed],
   );
 
   const upsertPool = useCallback(
@@ -277,52 +296,59 @@ export function useSuccession(planId: string | null, poolId: string | null) {
       input: { name: string; description: string | null; color: string; criteria: string | null },
       id?: string,
     ) => {
-      if (!user) return false;
-      const payload = { ...input, created_by: user.id };
+      if (!user) return fail("Erro ao salvar grupo", { message: "Sessão expirada. Entre novamente." });
+      const payload = id ? input : { ...input, created_by: user.id };
       const { error } = id
         ? await supabase.from("talent_pools").update(payload).eq("id", id)
         : await supabase.from("talent_pools").insert(payload);
       if (error) return fail("Erro ao salvar grupo", error);
-      toast.success(id ? "Grupo atualizado!" : "Grupo criado!");
+      succeed(id ? "Grupo atualizado!" : "Grupo criado!");
       invalidate();
       return true;
     },
-    [user, invalidate, fail],
+    [user, invalidate, fail, succeed],
   );
 
   const deletePool = useCallback(
     async (id: string) => {
       const { error } = await supabase.from("talent_pools").delete().eq("id", id);
       if (error) return fail("Erro ao excluir grupo", error);
-      toast.success("Grupo excluído.");
+      succeed("Grupo excluído.");
       invalidate();
       return true;
     },
-    [invalidate, fail],
+    [invalidate, fail, succeed],
   );
 
   const addPoolMember = useCallback(
     async (targetPoolId: string, userId: string, notes: string | null) => {
-      if (!user) return false;
+      if (!user) return fail("Erro ao adicionar integrante", { message: "Sessão expirada. Entre novamente." });
+      // Unicidade (pool_id, user_id) já garantida pelo índice único da migration 20260726161329.
       const { error } = await supabase
         .from("talent_pool_members")
         .insert({ pool_id: targetPoolId, user_id: userId, notes, added_by: user.id });
-      if (error) return fail("Erro ao adicionar integrante", error);
-      toast.success("Integrante adicionado!");
+      if (error) {
+        if (error.code === "23505") {
+          return fail("Erro ao adicionar integrante", { message: "Esta pessoa já está neste grupo." });
+        }
+        return fail("Erro ao adicionar integrante", error);
+      }
+      succeed("Integrante adicionado!");
       invalidate();
       return true;
     },
-    [user, invalidate, fail],
+    [user, invalidate, fail, succeed],
   );
 
   const removePoolMember = useCallback(
     async (id: string) => {
       const { error } = await supabase.from("talent_pool_members").delete().eq("id", id);
       if (error) return fail("Erro ao remover integrante", error);
+      succeed("Integrante removido.");
       invalidate();
       return true;
     },
-    [invalidate, fail],
+    [invalidate, fail, succeed],
   );
 
   const stats = useMemo(() => {
@@ -338,14 +364,19 @@ export function useSuccession(planId: string | null, poolId: string | null) {
   return {
     plans: plansQuery.data ?? [],
     plansLoading: plansQuery.isLoading,
+    plansError: plansQuery.isError,
     candidates: candidatesQuery.data ?? [],
     candidatesLoading: candidatesQuery.isLoading,
+    candidatesError: candidatesQuery.isError,
     pools: poolsQuery.data ?? [],
     poolsLoading: poolsQuery.isLoading,
+    poolsError: poolsQuery.isError,
     poolMembers: poolMembersQuery.data ?? [],
     poolMembersLoading: poolMembersQuery.isLoading,
+    poolMembersError: poolMembersQuery.isError,
     people: peopleQuery.data ?? [],
     stats,
+    retry: invalidate,
     upsertPlan,
     deletePlan,
     upsertCandidate,
