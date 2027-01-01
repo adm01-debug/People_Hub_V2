@@ -19,10 +19,13 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import { toLocalDateString } from "@/lib/dates";
 
 export function DataPrivacyTab() {
   const { user, signOut } = useAuth();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
   const navigate = useNavigate();
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -58,8 +61,10 @@ export function DataPrivacyTab() {
       URL.revokeObjectURL(url);
 
       toast.success("Seus dados foram exportados.");
+      announceSuccess("Seus dados foram exportados.");
     } catch (error) {
       toast.error("Erro ao exportar dados: " + (error instanceof Error ? error.message : "erro desconhecido"));
+      announceError("Erro ao exportar dados");
     } finally {
       setExporting(false);
     }
@@ -77,10 +82,12 @@ export function DataPrivacyTab() {
       await logOwnEvent("gdpr_delete_own_account");
 
       toast.success("Sua conta foi excluída.");
+      announceSuccess("Sua conta foi excluída.");
       await signOut();
       navigate("/auth");
     } catch (error) {
       toast.error("Erro ao excluir a conta: " + (error instanceof Error ? error.message : "erro desconhecido"));
+      announceError("Erro ao excluir a conta");
       setDeleting(false);
     }
   };

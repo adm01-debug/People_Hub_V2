@@ -6,8 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 
 export function SecurityTab() {
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
@@ -45,6 +48,7 @@ export function SecurityTab() {
       setCode("");
     } catch (error) {
       toast.error("Erro ao iniciar MFA: " + (error instanceof Error ? error.message : "erro desconhecido"));
+      announceError("Erro ao iniciar MFA");
     } finally {
       setEnrolling(false);
     }
@@ -57,10 +61,12 @@ export function SecurityTab() {
       const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
       if (error) throw error;
       toast.success("MFA ativado com sucesso.");
+      announceSuccess("MFA ativado com sucesso.");
       resetEnrollment();
       await checkMfaStatus();
     } catch (error) {
       toast.error("Código inválido: " + (error instanceof Error ? error.message : "erro desconhecido"));
+      announceError("Código inválido");
     } finally {
       setVerifying(false);
     }

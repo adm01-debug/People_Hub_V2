@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -21,6 +22,8 @@ function previousAvatarPath(url: string | null, userId: string): string | null {
 
 export function ProfileTab() {
   const { user, profile, refreshProfile } = useAuth();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
   const [name, setName] = useState("");
   const [department, setDepartment] = useState("");
   const [jobTitle, setJobTitle] = useState("");
@@ -41,10 +44,12 @@ export function ProfileTab() {
 
     if (!file.type.startsWith("image/")) {
       toast.error("Selecione um arquivo de imagem (JPG, PNG, WEBP ou GIF).");
+      announceError("Selecione um arquivo de imagem");
       return;
     }
     if (file.size > MAX_AVATAR_BYTES) {
       toast.error("A imagem deve ter no máximo 2 MB.");
+      announceError("A imagem deve ter no máximo 2 MB");
       return;
     }
 
@@ -79,8 +84,10 @@ export function ProfileTab() {
         await supabase.storage.from("avatars").remove([previousPath]).catch(() => undefined);
       }
       toast.success("Foto de perfil atualizada!");
+      announceSuccess("Foto de perfil atualizada!");
     } catch (error) {
       toast.error("Erro ao subir imagem: " + (error instanceof Error ? error.message : "erro desconhecido"));
+      announceError("Erro ao subir imagem");
     } finally {
       setUploadingAvatar(false);
       // Permite reenviar o mesmo arquivo apos um erro.
@@ -105,8 +112,10 @@ export function ProfileTab() {
       await refreshProfile();
       if ('vibrate' in navigator) navigator.vibrate([10, 30, 10]);
       toast.success("Perfil atualizado com sucesso!");
+      announceSuccess("Perfil atualizado com sucesso!");
     } catch (error) {
       toast.error("Erro ao atualizar perfil: " + (error instanceof Error ? error.message : "erro desconhecido"));
+      announceError("Erro ao atualizar perfil");
     } finally {
       setSavingProfile(false);
     }

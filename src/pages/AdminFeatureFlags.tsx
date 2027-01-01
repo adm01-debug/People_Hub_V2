@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import { Flag, RefreshCw } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 
@@ -25,6 +26,8 @@ const HOOK_QUERY_KEY = ["feature-flags"] as const;
 
 export default function AdminFeatureFlags() {
   const qc = useQueryClient();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
   const [rolloutDraft, setRolloutDraft] = useState<Record<string, string>>({});
 
   const { data: flags = [], isLoading, isError, error } = useQuery({
@@ -51,9 +54,13 @@ export default function AdminFeatureFlags() {
     },
     onSuccess: (_d, v) => {
       toast.success(v.enabled ? "Funcionalidade ativada" : "Funcionalidade desativada");
+      announceSuccess(v.enabled ? "Funcionalidade ativada" : "Funcionalidade desativada");
       invalidateAll();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      toast.error(e.message);
+      announceError("Erro ao alterar funcionalidade");
+    },
   });
 
   const rolloutMut = useMutation({
@@ -66,9 +73,13 @@ export default function AdminFeatureFlags() {
     },
     onSuccess: () => {
       toast.success("Percentual de liberação atualizado");
+      announceSuccess("Percentual de liberação atualizado");
       invalidateAll();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      toast.error(e.message);
+      announceError("Erro ao atualizar percentual de liberação");
+    },
   });
 
   const commitRollout = (flag: FeatureFlag) => {
@@ -77,6 +88,7 @@ export default function AdminFeatureFlags() {
     const parsed = Number(raw);
     if (!Number.isInteger(parsed) || parsed < 0 || parsed > 100) {
       toast.error("O percentual deve ser um número inteiro entre 0 e 100");
+      announceError("O percentual deve ser um número inteiro entre 0 e 100");
       return;
     }
     if (parsed === flag.rollout_percentage) {
@@ -107,6 +119,7 @@ export default function AdminFeatureFlags() {
           onClick={() => {
             invalidateAll();
             toast.success("Atualizado");
+            announceSuccess("Atualizado");
           }}
         >
           <RefreshCw className="mr-2 h-4 w-4" /> Atualizar

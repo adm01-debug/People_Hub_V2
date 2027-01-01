@@ -139,7 +139,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | AG-043 | não verificável | **E143** | D40 |
 | AG-044 | aberto | **E143** | D40 |
 | AG-045 | não verificável | **E143** | D40 |
-| AG-046 | aberto | **E157** | - |
+| AG-046 | resolvido | **E157** | - |
 | AG-047 | não verificável | **E144** | - |
 | AG-048 | aberto | **E184** | D41 |
 | AG-049 | resolvido | **E103** (#151) | - |
