@@ -352,7 +352,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | VM-017 | aberto | **E194** | D35, D36, D43, D46 |
 | VM-018 | aberto | **E192** | - |
 | VM-020 | não verificável | **E004** | D01 |
-| TS-001 | aberto | **E133** | - |
+| TS-001 | resolvido | **E133** (#176) | - |
 | TS-002 | aberto | **E134** | - |
 | TS-003 | resolvido | **E129** (#174) | - |
 | TS-004 | resolvido | **E129** (#174) | - |
