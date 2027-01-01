@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { AlertTriangle, Crown, Pencil, Plus, Sparkles, Trash2, Users } from "lucide-react";
+import { toast } from "sonner";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { AppLayout } from "@/components/layout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,7 +20,7 @@ import { CRITICALITY_LABEL, RISK_LABEL, severityVariant } from "@/components/suc
 
 /** Módulo de Sucessão: cargos-chave, sucessores e grupos de talentos. */
 export default function Sucessao() {
-  const { hasRole } = useAuth();
+  const { hasRole, loading: authLoading } = useAuth();
   const canManage = hasRole("admin");
 
   const [planId, setPlanId] = useState<string | null>(null);
@@ -27,18 +29,26 @@ export default function Sucessao() {
   const [editingPlan, setEditingPlan] = useState<SuccessionPlan | null>(null);
   const [candidateFormOpen, setCandidateFormOpen] = useState(false);
   const [editingCandidate, setEditingCandidate] = useState<SuccessionCandidate | null>(null);
+  const [planToDelete, setPlanToDelete] = useState<SuccessionPlan | null>(null);
+  const [deletingPlan, setDeletingPlan] = useState(false);
 
   const {
     plans,
     plansLoading,
+    plansError,
     candidates,
     candidatesLoading,
+    candidatesError,
     pools,
     poolsLoading,
+    poolsError,
     poolMembers,
     poolMembersLoading,
+    poolMembersError,
     people,
+    peopleError,
     stats,
+    retry,
     upsertPlan,
     deletePlan,
     upsertCandidate,
@@ -104,8 +114,18 @@ export default function Sucessao() {
           </TabsList>
 
           <TabsContent value="plans" className="space-y-4">
-            {plansLoading ? (
+            {plansLoading || authLoading ? (
               <Skeleton className="h-64 w-full" />
+            ) : plansError ? (
+              <EmptyState
+                icon={AlertTriangle}
+                title="Não foi possível carregar os cargos-chave"
+                description="Verifique sua conexão e tente novamente. Nenhum dado foi alterado."
+              >
+                <Button variant="outline" onClick={retry}>
+                  Tentar novamente
+                </Button>
+              </EmptyState>
             ) : plans.length === 0 ? (
               <EmptyState
                 icon={Crown}
@@ -169,8 +189,7 @@ export default function Sucessao() {
                                 aria-label={`Excluir ${p.position_title}`}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  deletePlan(p.id);
-                                  if (p.id === planId) setPlanId(null);
+                                  setPlanToDelete(p);
                                 }}
                               >
                                 <Trash2 className="h-4 w-4 text-destructive" />
@@ -200,6 +219,8 @@ export default function Sucessao() {
                         <SuccessionCandidatesList
                           candidates={candidates}
                           loading={candidatesLoading}
+                          error={candidatesError}
+                          onRetry={retry}
                           canManage={canManage}
                           onAdd={() => {
                             setEditingCandidate(null);
@@ -229,11 +250,15 @@ export default function Sucessao() {
             <TalentPoolsPanel
               pools={pools}
               poolsLoading={poolsLoading}
+              poolsError={poolsError}
+              onRetry={retry}
               selectedPoolId={poolId}
               onSelectPool={setPoolId}
               members={poolMembers}
               membersLoading={poolMembersLoading}
+              membersError={poolMembersError}
               people={people}
+              peopleError={peopleError}
               canManage={canManage}
               onSavePool={upsertPool}
               onDeletePool={deletePool}
@@ -250,6 +275,48 @@ export default function Sucessao() {
           onOpenChange={setPlanFormOpen}
           onSave={upsertPlan}
         />
+
+        <AlertDialog
+          open={planToDelete !== null}
+          onOpenChange={(open) => {
+            if (!open && !deletingPlan) setPlanToDelete(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Excluir cargo-chave?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {planToDelete ? `O cargo-chave "${planToDelete.position_title}" e os sucessores mapeados nele serão excluídos.` : ""} Esta ação não pode ser desfeita.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deletingPlan}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                className={cn(buttonVariants({ variant: "destructive" }))}
+                disabled={deletingPlan}
+                onClick={async (e) => {
+                  e.preventDefault();
+                  if (!planToDelete || deletingPlan) return;
+                  const target = planToDelete;
+                  setDeletingPlan(true);
+                  try {
+                    const ok = await deletePlan(target.id);
+                    if (ok) {
+                      if (target.id === planId) setPlanId(null);
+                      setPlanToDelete(null);
+                    }
+                  } catch {
+                    toast.error("Erro ao excluir plano", { description: "Não foi possível excluir o cargo-chave agora. Tente novamente." });
+                  } finally {
+                    setDeletingPlan(false);
+                  }
+                }}
+              >
+                {deletingPlan ? "Excluindo…" : "Excluir"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {planId && (
           <SuccessionCandidateForm

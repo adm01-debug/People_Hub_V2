@@ -375,6 +375,7 @@ export function useSuccession(planId: string | null, poolId: string | null) {
     poolMembersLoading: poolMembersQuery.isLoading,
     poolMembersError: poolMembersQuery.isError,
     people: peopleQuery.data ?? [],
+    peopleError: peopleQuery.isError,
     stats,
     retry: invalidate,
     upsertPlan,
