@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ce6eba409fa952eb5474a187d45cb426363a7253` (2026-12-31T22:16:28-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ed2ea54f9d5ebd3f81d8dcba51593e0a4e576bab` (2026-12-31T22:28:01-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1054 |
 | arquivos_codigo | 745 |
-| linhas_codigo | 108654 |
+| linhas_codigo | 108690 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -180,7 +180,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY
 
 ## Permissões / papéis
-- papéis no código: admin (58), alert (34), status (20), gestor (11), group (9), img (6), article (4), button (4), user (4), colaborador (3), system (3), columnheader (2), combobox (2), dialog (2), gridcell (2), list (2), navigation (2), region (2), row (2), rowheader (2), textbox (2), Papel (1), grid (1), main (1), menuitemradio (1), progressbar (1), radio (1), radiogroup (1), search (1), searchbox (1), toolbar (1)
+- papéis no código: admin (58), alert (34), status (20), gestor (11), group (9), img (6), article (4), button (4), user (4), system (3), colaborador (2), columnheader (2), combobox (2), dialog (2), gridcell (2), list (2), navigation (2), region (2), row (2), rowheader (2), textbox (2), Papel (1), grid (1), main (1), menuitemradio (1), progressbar (1), radio (1), radiogroup (1), search (1), searchbox (1), toolbar (1)
 - enums de papel: app_role: admin|gestor|colaborador
 - guards: src/components/auth/ProtectedRoute.tsx · rotas protegidas: 33 · públicas: /*, /reset-password
 - feature flags: new-dashboard-v2, novo-inbox
@@ -203,8 +203,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6759 nós · 17185 arestas · 504 comunidades · grafo do commit `ce6eba40`
-- comunidades maiores: Communities (489 total, 159 thin omitted) (331), vitest (112), snapshot.py (106), lucide-react (104), App.tsx (90), input.tsx (88), CleanupDiagnosticsView.tsx (84), gerar.mjs (81), generate.py (75), ponto/PontoHistoryTable.tsx (75), useAnnounce (71), badge.tsx (70)
+- 6763 nós · 17199 arestas · 496 comunidades · grafo do commit `ed2ea54f`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), vitest (122), snapshot.py (106), react (92), lucide-react (84), react-router-dom (83), gerar.mjs (81), ponto/PontoHistoryTable.tsx (80), dialog.tsx (79), App.tsx (76), generate.py (75), usePinnedSearches.ts (74)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -263,6 +263,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `ed2ea54` test(auth): mock de login dos testes respeita o papel declarado (#176)
 - 2026-12-31 `ce6eba4` docs(plano): registra conclusao da E129 (PR #174) (#175)
 - 2026-12-31 `36b355d` fix(testes): isolar o teste de RLS de feature_flags do banco de producao (#174)
 - 2026-12-31 `c6e5341` docs: registra merge da E124 (PR #171) (#172)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `fc28793` docs(plano): registra verificacao da Onda 4 (E115)
 - 2026-12-31 `4ab309f` fix(nav): menu lateral marca so o item ativo mais especifico (E114)
 - 2026-12-31 `3b703cc` fix(ponto): janela de compensacao usa prazo real do perfil (E113)
-- 2026-12-31 `4880c87` feat(status): checklist realtime marca login pelo sistema (E112)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

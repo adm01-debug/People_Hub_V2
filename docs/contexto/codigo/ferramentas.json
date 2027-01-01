@@ -545,12 +545,12 @@
     "ocorrencias": 4
    },
    {
-    "papel": "colaborador",
+    "papel": "system",
     "ocorrencias": 3
    },
    {
-    "papel": "system",
-    "ocorrencias": 3
+    "papel": "colaborador",
+    "ocorrencias": 2
    },
    {
     "papel": "columnheader",

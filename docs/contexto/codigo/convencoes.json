@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "test(auth): mock de login dos testes respeita o papel declarado (#176)",
    "docs(plano): registra conclusao da E129 (PR #174) (#175)",
    "fix(testes): isolar o teste de RLS de feature_flags do banco de producao (#174)",
    "docs: registra merge da E124 (PR #171) (#172)",
-   "chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)",
-   "docs(plano): fecha registro da etapa E123 (PR #169) (#170)"
+   "chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)"
   ]
  },
  "pr_template": null,

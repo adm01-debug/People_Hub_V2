@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ce6eba409fa952eb5474a187d45cb426363a7253",
+  "commit": "ed2ea54f9d5ebd3f81d8dcba51593e0a4e576bab",
   "branch": "main",
-  "data_commit": "2026-12-31T22:16:28-03:00",
+  "data_commit": "2026-12-31T22:28:01-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "ed2ea54",
+    "data": "2026-12-31",
+    "assunto": "test(auth): mock de login dos testes respeita o papel declarado (#176)"
+   },
    {
     "sha": "ce6eba4",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "2ee17f8",
     "data": "2026-12-31",
     "assunto": "fix(a11y): cancelar timer do anuncio de sucesso ao desmontar o LiveAnnouncer (#147)"
-   },
-   {
-    "sha": "ed6fca7",
-    "data": "2026-12-31",
-    "assunto": "chore(scripts): remover roteiro de QA manual sem chamadores (E102) (#146)"
    }
   ],
-  "arquivos_mudados_7d": 448,
+  "arquivos_mudados_7d": 452,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 65
+    "mudancas": 69
    },
    {
     "pasta": "src/components/clima",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 123
+    "commits": 124
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1054,
   "arquivos_codigo": 745,
-  "linhas_codigo": 108654,
+  "linhas_codigo": 108690,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -400,7 +400,7 @@
   },
   "src/test": {
    "arquivos": 115,
-   "linhas": 13514
+   "linhas": 13550
   },
   "supabase/functions": {
    "arquivos": 18,
