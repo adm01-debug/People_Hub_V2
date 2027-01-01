@@ -61,6 +61,7 @@ export function AppHeader({ onToggleSidebar }: AppHeaderProps) {
       "historico": "Histórico",
       "meu-perfil": "Meu Perfil",
       "ausencias": "Ausências",
+      "atestados": "Atestados",
       "sucessao": "Sucessão",
       "analytics": "People Analytics",
       "reconhecimento": "Reconhecimento",

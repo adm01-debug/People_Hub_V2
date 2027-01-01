@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AlertCircle, Ban, Camera, CheckCircle2, FileText, Loader2, Send, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -396,20 +396,15 @@ function MyCertificatesList() {
 
 /** Autosserviço do colaborador: enviar pelo celular e acompanhar a situação. */
 export function MyCertificatesTab() {
-  const { user } = useAuth();
-  const { reload } = useMyMedicalCertificates(user?.id);
-  const heading = useMemo(
-    () => (user ? `Olá${user.email ? `, ${user.email.split("@")[0]}` : ""}` : ""),
-    [user],
-  );
+  // Troca a chave remonta a lista e recarrega os envios depois de enviar/cancelar.
+  const [refreshKey, setRefreshKey] = useState(0);
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{heading}</p>
-      <SubmitCertificateForm onSubmitted={reload} />
+      <SubmitCertificateForm onSubmitted={() => setRefreshKey((k) => k + 1)} />
       <div className="space-y-2">
         <h2 className="font-semibold text-sm">Meus envios</h2>
-        <MyCertificatesList />
+        <MyCertificatesList key={refreshKey} />
       </div>
     </div>
   );

@@ -3933,7 +3933,81 @@ export type Database = {
           },
         ]
       }
-      notification_rate_limit_hits: {
+      medical_certificates: {
+        Row: {
+          anexo_path: string | null
+          cid: string | null
+          created_at: string
+          data_inicial: string
+          dias_afastamento: number
+          id: string
+          idempotency_key: string | null
+          medico_crm: string | null
+          medico_nome: string | null
+          observacao: string | null
+          observacao_rh: string | null
+          status: string
+          tipo: string
+          updated_at: string
+          user_id: string
+          validado_em: string | null
+          validador_id: string | null
+        }
+        Insert: {
+          anexo_path?: string | null
+          cid?: string | null
+          created_at?: string
+          data_inicial: string
+          dias_afastamento: number
+          id?: string
+          idempotency_key?: string | null
+          medico_crm?: string | null
+          medico_nome?: string | null
+          observacao?: string | null
+          observacao_rh?: string | null
+          status?: string
+          tipo: string
+          updated_at?: string
+          user_id: string
+          validado_em?: string | null
+          validador_id?: string | null
+        }
+        Update: {
+          anexo_path?: string | null
+          cid?: string | null
+          created_at?: string
+          data_inicial?: string
+          dias_afastamento?: number
+          id?: string
+          idempotency_key?: string | null
+          medico_crm?: string | null
+          medico_nome?: string | null
+          observacao?: string | null
+          observacao_rh?: string | null
+          status?: string
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+          validado_em?: string | null
+          validador_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_certificates_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medical_certificates_validador_id_fkey"
+            columns: ["validador_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }      notification_rate_limit_hits: {
         Row: {
           actor_id: string | null
           created_at: string
@@ -7250,7 +7324,7 @@ export type Database = {
         Args: { _absence_id: string }
         Returns: undefined
       }
-      check_cleanup_staleness: { Args: never; Returns: Json }
+      cancel_medical_certificate: { Args: { _id: string }; Returns: undefined }      check_cleanup_staleness: { Args: never; Returns: Json }
       cleanup_notification_rate_limits: {
         Args: { _batch_size?: number; _log?: boolean; _max_batches?: number }
         Returns: {
@@ -7293,7 +7367,10 @@ export type Database = {
         Args: { _expires_at?: string; _name: string; _scopes?: string[] }
         Returns: Json
       }
-      decide_leave_approval: {
+      decide_medical_certificate: {
+        Args: { _decision: string; _id: string; _note?: string }
+        Returns: Database["public"]["Tables"]["medical_certificates"]["Row"]
+      }      decide_leave_approval: {
         Args: { _approval_id: string; _comment?: string; _decision: string }
         Returns: undefined
       }
@@ -7929,7 +8006,20 @@ export type Database = {
         }
         Returns: string
       }
-      submit_opinion_message: {
+      submit_medical_certificate: {
+        Args: {
+          _anexo_path?: string
+          _cid?: string
+          _data_inicial: string
+          _dias_afastamento: number
+          _idempotency_key?: string
+          _medico_crm?: string
+          _medico_nome?: string
+          _observacao?: string
+          _tipo: string
+        }
+        Returns: string
+      }      submit_opinion_message: {
         Args: { _body: string; _category?: string }
         Returns: string
       }
