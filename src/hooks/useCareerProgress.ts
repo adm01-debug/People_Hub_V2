@@ -12,6 +12,7 @@ export interface CareerProgress {
   trackName: string;
   hasData: boolean;
   loading: boolean;
+  error: string | null;
 }
 
 const EMPTY_PROGRESS: CareerProgress = {
@@ -24,11 +25,13 @@ const EMPTY_PROGRESS: CareerProgress = {
   trackName: "",
   hasData: false,
   loading: true,
+  error: null,
 };
 
 type StepRow = {
   level_name: string | null;
   order_index: number | null;
+  path_id?: string | null;
   path: { name: string | null } | null;
 };
 
@@ -48,7 +51,7 @@ export function useCareerProgress() {
 
   useEffect(() => {
     if (!user) {
-      setData((prev) => ({ ...prev, loading: false }));
+      setData((prev) => ({ ...prev, loading: false, error: null }));
       return;
     }
 
@@ -86,21 +89,24 @@ export function useCareerProgress() {
           .select(`
             level_name,
             order_index,
+            path_id,
             path:career_paths(name)
           `)
           .eq("id", progressRaw.step_id)
           .maybeSingle();
         const step = stepRaw as StepRow | null;
 
-        if (!step?.order_index) {
+        if (step?.order_index == null) {
           if (!cancelled) setData({ ...EMPTY_PROGRESS, loading: false });
           return;
         }
 
-        const { data: nextRaw } = await supabase
+        let nextQuery = supabase
           .from("career_steps")
           .select("level_name, order_index, requirements")
-          .gt("order_index", step.order_index)
+          .gt("order_index", step.order_index);
+        if (step.path_id) nextQuery = nextQuery.eq("path_id", step.path_id);
+        const { data: nextRaw } = await nextQuery
           .order("order_index", { ascending: true })
           .limit(1)
           .maybeSingle();
@@ -120,10 +126,17 @@ export function useCareerProgress() {
           trackName: step.path?.name ?? "",
           hasData: true,
           loading: false,
+          error: null,
         });
       } catch (err) {
         console.error("Erro ao carregar progresso de carreira:", err);
-        if (!cancelled) setData({ ...EMPTY_PROGRESS, loading: false });
+        if (!cancelled) {
+          setData({
+            ...EMPTY_PROGRESS,
+            loading: false,
+            error: "Não foi possível carregar o progresso de carreira.",
+          });
+        }
       }
     }
 

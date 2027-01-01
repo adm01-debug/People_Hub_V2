@@ -6,7 +6,7 @@ import { logger } from "@/lib/logger";
 import { toast } from "sonner";
 import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 
-// Limite herdado de PositionForm/textarea do sistema (padrão 2000) para textos livres.
+// Limite adotado para textos livres: MAX_MESSAGE = 2000 de src/components/recognition/RecognitionForm.tsx:31 (contador em :125).
 export const SUCCESSION_TEXT_MAX = 2000;
 
 export type Criticality = "low" | "medium" | "high" | "critical";
