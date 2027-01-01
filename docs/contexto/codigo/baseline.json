@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "07ba31e8f65f69c70c73f7e234c4f04ecdc834a7",
+  "commit": "f030d9e3038c9fd933780439289571bf716f5341",
   "branch": "main",
-  "data_commit": "2027-01-01T14:26:19-03:00",
+  "data_commit": "2027-01-01T20:47:57-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "f030d9e",
+    "data": "2027-01-01",
+    "assunto": "docs: conciliacao do banco da producao ate a E481 com menor conjunto provado (#199)"
+   },
    {
     "sha": "07ba31e",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "c6e5341",
     "data": "2026-12-31",
     "assunto": "docs: registra merge da E124 (PR #171) (#172)"
-   },
-   {
-    "sha": "3fd0761",
-    "data": "2026-12-31",
-    "assunto": "chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)"
    }
   ],
-  "arquivos_mudados_7d": 495,
+  "arquivos_mudados_7d": 496,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 144
+    "commits": 145
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1085,
+  "arquivos_total": 1086,
   "arquivos_codigo": 760,
   "linhas_codigo": 112100,
   "rotas": 36,
@@ -331,7 +331,7 @@
   "testes": 198,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 102
+  "docs_md": 103
  },
  "por_pasta": {
   "eslint.config.js": {

@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (733)",
    "SQL (183)",
-   "Markdown (102)",
+   "Markdown (103)",
    "JavaScript (23)",
    "JSON (14)",
    "YAML (8)",
@@ -384,6 +384,10 @@
   {
    "pasta": "docs/adr",
    "arquivos_md": 3
+  },
+  {
+   "pasta": "docs/db",
+   "arquivos_md": 1
   }
  ],
  "changelog_topo": "[Unreleased]",
