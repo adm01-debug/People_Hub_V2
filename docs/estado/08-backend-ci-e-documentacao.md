@@ -345,3 +345,34 @@ Sem acesso a runtime, painel Supabase, GitHub Actions ou banco de dados. São
 Node ad-hoc (em diretório temporário) para comparar `reports/protected-routes-report.json`
 com `src/App.tsx`. **Nenhum arquivo do repositório foi modificado** além da criação
 deste documento.
+
+## Nota datada — E193 (2027-01-01) — leitura por inteiro de `scripts/stderr-warnings-report.mjs` e dos 3 guias de `docs/`
+
+**Escopo:** fecha o que a E193 pediu (BE-062). Nenhum código, configuração ou guia foi alterado; tudo foi lido por inteiro, linha a linha, nesta data.
+
+**Arquivos lidos por inteiro (linha a linha, nesta data):**
+
+| Arquivo | Linhas nesta main | Observação |
+|---|---|---|
+| `scripts/stderr-warnings-report.mjs` | 185 | antes lido só parcialmente (:328) |
+| `docs/a11y-assertive-announces.md` | 158 | guia |
+| `docs/qa-cmdk-sync-two-tabs.md` | 146 | guia |
+| `docs/repro-radar-axes.md` | 59 | guia |
+
+Total: 548 linhas lidas por inteiro.
+
+**Resultado da conferência dos caminhos e comandos citados:**
+- Caminhos citados nos 3 guias: todos os 14 existem na main; 0 inexistentes. `serverSync.ts` é `src/hooks/pinned/serverSync.ts`; `SyncStatusBadge.tsx` existe e é consumido por `PinnedSection.tsx`, `PinnedShortcuts.tsx` e `PinnedPageHeader.tsx`.
+- `user_pinned_searches` está publicada para realtime (`migration 20260422141246_f964696e-9532-4b4d-9b96-a2d673e1ba54.sql:2,96-97`).
+- Comandos dos guias (`npm run dev`, `npm run lint`, `npm test -- …`) existem em `package.json:7,10,14`; **não foram executados** nesta etapa (só documentação lida/conferida).
+- `docs/estado/05-ui-layout-e-infra-front.md:98-106` ainda descreve `/realtime-status` sem papel admin; a main já corrigiu (`src/App.tsx:118,120` exigem `role="admin"` nas duas rotas). Texto desatualizado, já apontado na observação da E193.
+
+**Achado novo (registrado, não corrigido — fora do escopo desta etapa):**
+- **Divergência entre o script de CI e o teste de regressão.** `scripts/stderr-warnings-report.mjs:62-78` define `ROUTER_PATTERNS` (15 regex, casando mensagens específicas de React Router v7, ex.: `Future Flag Warning`, `v7_startTransition`, `relative splat path`, `may be used only in the context of a <Router>`) e o comentário em `:59-61` diz "Mantemos sincronizados com ROUTING_PATTERNS de `src/test/regressions/routes-smoke.test.tsx`". O teste (`src/test/regressions/routes-smoke.test.tsx:46-61`) define `ROUTING_PATTERNS` com 15 substrings diferentes (ex.: `"React Router"`, `"<Outlet>"`, `"v7_"`, `"matched location"`). As duas listas **não** são equivalentes: há mensagens que o teste pega e o relatório de CI não (ex.: `"<Outlet>"`, `"React Router"` genérico) e formas em que o script é mais estrito (regex ancorada). Na prática o relatório de CI pode sair vazio/verde para um aviso que o assert in-process falharia, ou vice-versa. Não há falha observada; é diferença de cobertura entre o relatório e o teste.
+- Observação: rodar `node scripts/stderr-warnings-report.mjs` sem `reports/vitest-stderr.log` imprime warning de log ausente e gera relatório vazio com exit 0 (`:34-54`); é o comportamento esperado.
+
+**Ressalvas:**
+- `docs/estado/12-lacunas-e-contradicoes.md:70-72` continua registrando `time_entries` e `training_reviews` assinadas em realtime sem publicação; não é deste escopo.
+- Os achados já existentes das seções anteriores continuam como estavam.
+
+**Fechamento:** BE-062 fica `resolvido (E193)` na matriz; o achado novo vira item aberto no inventário (`BE-063`), sem etapa no plano, para decisão futura. Ver `docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md`.
