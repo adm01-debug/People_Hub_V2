@@ -80,8 +80,9 @@ export function EngagementRiskTab() {
             Risco de engajamento
           </CardTitle>
           <CardDescription>
-            Score determinístico por time (clima, tendência, absenteísmo e 1:1s). A IA só explica e prioriza — os
-            números nunca são inventados. Times com menos de {INSIGHT_MIN_N} respondentes ficam ocultos.
+            Score determinístico por time com 4 sinais: eNPS (clima), queda do eNPS entre as pesquisas do período,
+            dias de ausência sem férias e falta de 1:1 recente. Desligamentos não entram no cálculo. A IA só explica
+            e prioriza — os números nunca são inventados. Times com menos de {INSIGHT_MIN_N} respondentes ficam ocultos.
           </CardDescription>
         </div>
         <div className="flex flex-wrap items-center gap-2">
