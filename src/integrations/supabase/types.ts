@@ -4007,7 +4007,8 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }      notification_rate_limit_hits: {
+      }
+      notification_rate_limit_hits: {
         Row: {
           actor_id: string | null
           created_at: string
@@ -7324,7 +7325,8 @@ export type Database = {
         Args: { _absence_id: string }
         Returns: undefined
       }
-      cancel_medical_certificate: { Args: { _id: string }; Returns: undefined }      check_cleanup_staleness: { Args: never; Returns: Json }
+      cancel_medical_certificate: { Args: { _id: string }; Returns: undefined }
+      check_cleanup_staleness: { Args: never; Returns: Json }
       cleanup_notification_rate_limits: {
         Args: { _batch_size?: number; _log?: boolean; _max_batches?: number }
         Returns: {
@@ -7370,7 +7372,8 @@ export type Database = {
       decide_medical_certificate: {
         Args: { _decision: string; _id: string; _note?: string }
         Returns: Database["public"]["Tables"]["medical_certificates"]["Row"]
-      }      decide_leave_approval: {
+      }
+      decide_leave_approval: {
         Args: { _approval_id: string; _comment?: string; _decision: string }
         Returns: undefined
       }
@@ -8019,7 +8022,8 @@ export type Database = {
           _tipo: string
         }
         Returns: string
-      }      submit_opinion_message: {
+      }
+      submit_opinion_message: {
         Args: { _body: string; _category?: string }
         Returns: string
       }

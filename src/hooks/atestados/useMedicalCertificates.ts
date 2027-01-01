@@ -114,10 +114,10 @@ export async function submitMedicalCertificate(
     _tipo: input.type,
     _data_inicial: input.startDate,
     _dias_afastamento: input.diasAfastamento,
-    _cid: input.cid?.trim() || null,
-    _medico_nome: input.medicoNome?.trim() || null,
-    _medico_crm: input.medicoCrm?.trim() || null,
-    _observacao: input.observacao?.trim() || null,
+    _cid: input.cid?.trim() || undefined,
+    _medico_nome: input.medicoNome?.trim() || undefined,
+    _medico_crm: input.medicoCrm?.trim() || undefined,
+    _observacao: input.observacao?.trim() || undefined,
     _anexo_path: path,
     _idempotency_key: input.idempotencyKey,
   });
@@ -146,7 +146,7 @@ export async function decideMedicalCertificate(
   const { error } = await supabase.rpc("decide_medical_certificate", {
     _id: id,
     _decision: decision,
-    _note: note?.trim() || null,
+    _note: note?.trim() || undefined,
   });
   if (error) return { ok: false, error: describeError(error, "Não foi possível decidir agora.") };
   return { ok: true };
@@ -186,7 +186,7 @@ export function useMyMedicalCertificates(userId?: string) {
       setItems([]);
     } else {
       setError(null);
-      setItems(((data ?? []) as MedicalCertificateRow[]).map(mapCertificate));
+      setItems(((data ?? []) as unknown as MedicalCertificateRow[]).map(mapCertificate));
     }
     setLoading(false);
   }, [userId]);
@@ -210,7 +210,7 @@ export function useCertificateQueue(filter: CertificateQueueFilter = "pendente")
     setLoading(true);
     let query = supabase
       .from("medical_certificates")
-      .select(`${CERTIFICATE_COLUMNS}, profiles:user_id (full_name)`)
+      .select(`${CERTIFICATE_COLUMNS}, profiles!medical_certificates_user_id_fkey (full_name)`)
       .order("created_at", { ascending: true })
       .limit(200);
 
@@ -223,7 +223,7 @@ export function useCertificateQueue(filter: CertificateQueueFilter = "pendente")
       setItems([]);
     } else {
       setError(null);
-      setItems(((data ?? []) as MedicalCertificateRow[]).map(mapCertificate));
+      setItems(((data ?? []) as unknown as MedicalCertificateRow[]).map(mapCertificate));
     }
     setLoading(false);
   }, [filter]);

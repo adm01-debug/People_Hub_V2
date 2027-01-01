@@ -29,6 +29,7 @@ import TreinamentosVisaoGeral from "@/pages/TreinamentosVisaoGeral";
 import NotificacoesHistorico from "@/pages/NotificacoesHistorico";
 import { PlanoCarreira } from "@/pages/PlanoCarreira";
 import Ponto from "@/pages/Ponto";
+import Atestados from "@/pages/Atestados";
 
 /**
  * Smoke test: monta cada uma das 10 rotas protegidas e falha se qualquer uma
@@ -93,6 +94,7 @@ const routes: Array<[string, React.ComponentType]> = [
   ["NotificacoesHistorico", NotificacoesHistorico],
   ["PlanoCarreira", PlanoCarreira],
   ["Ponto", Ponto],
+  ["Atestados", Atestados],
 ];
 
 describe.each(routes)("smoke: rota %s", (name, Page) => {
