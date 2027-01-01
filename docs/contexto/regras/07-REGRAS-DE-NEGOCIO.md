@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c6e53413a1` · branch `main` · 2027-01-01 00:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `36b355d6b3` · branch `main` · 2027-01-01 01:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1952,7 +1952,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1046 testes em 167 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1045 testes em 167 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2120,7 +2120,7 @@ _nenhum item encontrado_
 | `src/test/regressions/pinned-limit-keyboard-announce.test.tsx` | 2 | Keyboard announce — Pinned limit · Enter no botão de fixar quando o limite está cheio anuncia  |
 | `src/test/regressions/routes-navigation.test.tsx` | 2 | regressão: navegação entre rotas protegidas · percorre todas as rotas sem emitir warnings de Future Flag |
 | `src/test/regressions/training-announce-delay.test.tsx` | 2 | Treinamento announces — delay de 120ms (sucesso) · enroll: role= |
-| `src/test/rls/feature_flags.test.ts` | 2 | RLS: feature_flags · should not allow anonymous users to read flags |
+| `src/test/rls/feature_flags.test.ts` | 1 | should not allow anonymous users to read flags |
 | `supabase/functions/notify-training-deadlines/_probe.test.ts` | 1 | auth probe |
 | `supabase/functions/notify-training-deadlines/index.test.ts` | 1 | notify-training-deadlines: D-3 cria exatamente 1 notificação para o aluno |
 

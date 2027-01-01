@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c6e53413a1831a83e818fec022fd372d3a5e4361",
+  "commit": "36b355d6b38e3c30679796c84342ba622ef4ade5",
   "branch": "main",
-  "data_commit": "2026-12-31T21:55:36-03:00",
+  "data_commit": "2026-12-31T22:11:50-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "36b355d",
+    "data": "2026-12-31",
+    "assunto": "fix(testes): isolar o teste de RLS de feature_flags do banco de producao (#174)"
+   },
    {
     "sha": "c6e5341",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "18e96ea",
     "data": "2026-12-31",
     "assunto": "docs(plano): registrar conclusão das etapas E070–E099 no CSV e na matriz (#145)"
-   },
-   {
-    "sha": "b90a84e",
-    "data": "2026-12-31",
-    "assunto": "chore(deps): remover dependências sem uso (E095) (#143)"
    }
   ],
-  "arquivos_mudados_7d": 446,
+  "arquivos_mudados_7d": 447,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 121
+    "commits": 122
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1053,
   "arquivos_codigo": 745,
-  "linhas_codigo": 108642,
+  "linhas_codigo": 108654,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -400,7 +400,7 @@
   },
   "src/test": {
    "arquivos": 115,
-   "linhas": 13502
+   "linhas": 13514
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -572,6 +572,8 @@
   "scripts_orfaos": [],
   "env_usadas_nao_declaradas": [
    "DEV",
+   "TEST_SUPABASE_ANON_KEY",
+   "TEST_SUPABASE_URL",
    "TZ"
   ],
   "ciclos_de_import": 0,

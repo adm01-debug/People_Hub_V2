@@ -396,6 +396,8 @@
   ],
   "usadas_no_front": [
    "DEV",
+   "TEST_SUPABASE_ANON_KEY",
+   "TEST_SUPABASE_URL",
    "TZ",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL"
@@ -433,6 +435,8 @@
   ],
   "usadas_mas_nao_declaradas": [
    "DEV",
+   "TEST_SUPABASE_ANON_KEY",
+   "TEST_SUPABASE_URL",
    "TZ"
   ],
   "secrets_em_workflows": [

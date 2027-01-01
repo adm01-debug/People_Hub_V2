@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c6e53413a1831a83e818fec022fd372d3a5e4361` (2026-12-31T21:55:36-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `36b355d6b38e3c30679796c84342ba622ef4ade5` (2026-12-31T22:11:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1053 |
 | arquivos_codigo | 745 |
-| linhas_codigo | 108642 |
+| linhas_codigo | 108654 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -198,12 +198,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes_orfaos: 0
 - componentes_com_nome_duplicado: 1 — ex.: SummaryGrid
 - scripts_orfaos: 0
-- env_usadas_nao_declaradas: 2 — ex.: DEV, TZ
+- env_usadas_nao_declaradas: 4 — ex.: DEV, TEST_SUPABASE_ANON_KEY, TEST_SUPABASE_URL
 - ciclos_de_import: 0
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6752 nós · 17179 arestas · 487 comunidades · grafo do commit `c6e53413`
+- 6752 nós · 17178 arestas · 487 comunidades · grafo do commit `36b355d6`
 - comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (178), react (166), cn (124), vitest (123), snapshot.py (108), CronJobsTab.tsx (102), gerar.mjs (81), usePinnedSearches.ts (77), empty-state.tsx (76), generate.py (71), react-router-dom (66)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -263,6 +263,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `36b355d` fix(testes): isolar o teste de RLS de feature_flags do banco de producao (#174)
 - 2026-12-31 `c6e5341` docs: registra merge da E124 (PR #171) (#172)
 - 2026-12-31 `3fd0761` chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)
 - 2026-12-31 `68d0a4d` docs(plano): fecha registro da etapa E123 (PR #169) (#170)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `3b703cc` fix(ponto): janela de compensacao usa prazo real do perfil (E113)
 - 2026-12-31 `4880c87` feat(status): checklist realtime marca login pelo sistema (E112)
 - 2026-12-31 `ce4f1eb` fix(ponto): consolidacao mensal via parseLocalDate (E111)
-- 2026-12-31 `6c76377` chore: limpeza do tsconfig/tailwind (E105) com baselines dos ratchets regenerados (#156)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

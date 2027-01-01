@@ -1813,10 +1813,8 @@
   {
    "arquivo": "src/test/rls/feature_flags.test.ts",
    "tipo": "unit",
-   "linhas": 22,
-   "testa": [
-    "src/integrations/supabase/client.ts"
-   ],
+   "linhas": 34,
+   "testa": [],
    "casos": 1
   },
   {
@@ -2000,7 +1998,7 @@
   "src/hooks/useTheme.tsx": 16,
   "src/hooks/useThemeContext.ts": 1,
   "src/hooks/useTrainings.ts": 3,
-  "src/integrations/supabase/client.ts": 7,
+  "src/integrations/supabase/client.ts": 6,
   "src/lib/auditDiff.ts": 1,
   "src/lib/csv.ts": 1,
   "src/lib/dates.ts": 7,

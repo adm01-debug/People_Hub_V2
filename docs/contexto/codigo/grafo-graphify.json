@@ -4,10 +4,10 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: bun run graph:update); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "c6e53413a1831a83e818fec022fd372d3a5e4361",
+ "commit_do_grafo": "36b355d6b38e3c30679796c84342ba622ef4ade5",
  "grafo_atual": true,
  "nos": 6752,
- "arestas": 17179,
+ "arestas": 17178,
  "comunidades_total": 487,
  "relacoes": {
   "calls": 2011,
@@ -15,7 +15,7 @@
   "contains": 5010,
   "defines": 7,
   "dynamic_import": 91,
-  "imports": 4261,
+  "imports": 4260,
   "imports_from": 4139,
   "indexes": 217,
   "indirect_call": 146,
@@ -28,7 +28,7 @@
   "triggers": 100
  },
  "origem": {
-  "EXTRACTED": 16880,
+  "EXTRACTED": 16879,
   "INFERRED": 299
  },
  "comunidades": [
@@ -228,9 +228,9 @@
   {
    "id": 13,
    "nome": "logger.ts",
-   "nos": 61,
-   "callables": 43,
-   "arquivos": 13,
+   "nos": 60,
+   "callables": 42,
+   "arquivos": 12,
    "exemplos_arquivos": [
     "src/hooks/useCleanupIndexComparison.ts",
     "src/hooks/useCycleConfig.ts",
@@ -239,7 +239,7 @@
     "src/hooks/useNineBox.ts",
     "src/hooks/useSlowQueries.ts",
     "src/hooks/useSurveyDateDiagnostics.ts",
-    "src/integrations/supabase/types.ts"
+    "src/lib/__tests__/logger.test.ts"
    ]
   },
   {
@@ -278,6 +278,23 @@
   },
   {
    "id": 16,
+   "nome": "client.ts",
+   "nos": 57,
+   "callables": 34,
+   "arquivos": 11,
+   "exemplos_arquivos": [
+    "src/components/clima/ActionPlansTab.tsx",
+    "src/hooks/__tests__/useActionPlans.test.ts",
+    "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts",
+    "src/hooks/__tests__/useNotifications.cooldown.test.ts",
+    "src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts",
+    "src/hooks/ponto/useTimeAdjustments.ts",
+    "src/hooks/useActionPlans.ts",
+    "src/hooks/useNotifications.ts"
+   ]
+  },
+  {
+   "id": 17,
    "nome": "PinnedSection.tsx",
    "nos": 56,
    "callables": 28,
@@ -294,24 +311,24 @@
    ]
   },
   {
-   "id": 17,
-   "nome": "useAuth.tsx",
+   "id": 18,
+   "nome": "useAuth",
    "nos": 54,
-   "callables": 24,
-   "arquivos": 24,
+   "callables": 36,
+   "arquivos": 27,
    "exemplos_arquivos": [
-    "package.json",
     "src/components/audit/audit-log/AuditDetailsDialog.tsx",
     "src/components/audit/audit-log/AuditTable.tsx",
-    "src/components/clima/KeywordCloud.tsx",
+    "src/components/auth/ProtectedRoute.tsx",
+    "src/components/configuracoes/OrganizationTab.tsx",
+    "src/components/dashboard/KpiCard.tsx",
     "src/hooks/__tests__/useAuth.test.tsx",
-    "src/hooks/__tests__/useCleanupRunLog.test.ts",
-    "src/hooks/useAuth.tsx",
-    "src/hooks/useCleanupRecentRuns.ts"
+    "src/hooks/ponto/useTimeAdjustments.ts",
+    "src/hooks/useAuth.tsx"
    ]
   },
   {
-   "id": 18,
+   "id": 19,
    "nome": "mutations-announce.test.tsx",
    "nos": 54,
    "callables": 37,
@@ -325,23 +342,6 @@
     "src/hooks/usePDIByEmployee.ts",
     "src/hooks/usePDIList.ts",
     "src/hooks/usePDIMutations.ts"
-   ]
-  },
-  {
-   "id": 19,
-   "nome": "realtime.ts",
-   "nos": 54,
-   "callables": 43,
-   "arquivos": 8,
-   "exemplos_arquivos": [
-    "src/hooks/objectives.types.ts",
-    "src/hooks/useObjectiveMutations.ts",
-    "src/hooks/useObjectivesList.ts",
-    "src/lib/realtime.ts",
-    "src/test/regressions/realtime-channel-status.test.ts",
-    "src/test/regressions/realtime-reconnect.test.ts",
-    "src/test/regressions/realtime-subscribed-logs.test.ts",
-    "src/test/regressions/realtime-suppressed-warns.test.ts"
    ]
   },
   {
@@ -487,6 +487,23 @@
   },
   {
    "id": 30,
+   "nome": "sonner",
+   "nos": 48,
+   "callables": 36,
+   "arquivos": 11,
+   "exemplos_arquivos": [
+    "package.json",
+    "src/components/clima/KeywordCloud.tsx",
+    "src/hooks/__tests__/useRealtimeInstabilityToast.test.tsx",
+    "src/hooks/useKeywordCloud.ts",
+    "src/hooks/useRealtimeInstabilityToast.ts",
+    "src/lib/realtime.ts",
+    "src/pages/treinamentos-visao-geral/useFireAlerts.ts",
+    "src/test/regressions/realtime-channel-status.test.ts"
+   ]
+  },
+  {
+   "id": 31,
    "nome": "HoursBankCard.tsx",
    "nos": 48,
    "callables": 37,
@@ -503,7 +520,7 @@
    ]
   },
   {
-   "id": 31,
+   "id": 32,
    "nome": "survey-config.ts",
    "nos": 47,
    "callables": 12,
@@ -518,7 +535,7 @@
    ]
   },
   {
-   "id": 32,
+   "id": 33,
    "nome": "lint-ratchet.mjs",
    "nos": 46,
    "callables": 42,
@@ -529,7 +546,7 @@
    ]
   },
   {
-   "id": 33,
+   "id": 34,
    "nome": "contagens",
    "nos": 45,
    "callables": 0,
@@ -539,7 +556,7 @@
    ]
   },
   {
-   "id": 34,
+   "id": 35,
    "nome": "MeuPerfil.tsx",
    "nos": 45,
    "callables": 37,
@@ -552,7 +569,7 @@
    ]
   },
   {
-   "id": 35,
+   "id": 36,
    "nome": "routes-smoke.test.tsx",
    "nos": 45,
    "callables": 30,
@@ -569,7 +586,7 @@
    ]
   },
   {
-   "id": 36,
+   "id": 37,
    "nome": "asArray",
    "nos": 43,
    "callables": 31,
@@ -586,7 +603,7 @@
    ]
   },
   {
-   "id": 37,
+   "id": 38,
    "nome": "TrainingWithEnrollment",
    "nos": 43,
    "callables": 29,
@@ -603,7 +620,7 @@
    ]
   },
   {
-   "id": 38,
+   "id": 39,
    "nome": "storage-keys.ts",
    "nos": 43,
    "callables": 23,
@@ -620,7 +637,7 @@
    ]
   },
   {
-   "id": 39,
+   "id": 40,
    "nome": "test_snapshot.py",
    "nos": 41,
    "callables": 17,
@@ -632,7 +649,24 @@
    ]
   },
   {
-   "id": 40,
+   "id": 41,
+   "nome": "supabase",
+   "nos": 40,
+   "callables": 15,
+   "arquivos": 13,
+   "exemplos_arquivos": [
+    "package.json",
+    "src/hooks/ponto/__tests__/deriveStatusFromEntries.test.ts",
+    "src/hooks/ponto/__tests__/usePonto.test.ts",
+    "src/hooks/ponto/useHolidays.ts",
+    "src/hooks/ponto/usePonto.ts",
+    "src/hooks/useCompensationAlertsByUser.ts",
+    "src/hooks/useHeadcount.ts",
+    "src/hooks/useSecurityAlertSettings.ts"
+   ]
+  },
+  {
+   "id": 42,
    "nome": "Glossário do domínio (entidades do sistema)",
    "nos": 39,
    "callables": 31,
@@ -649,24 +683,7 @@
    ]
   },
   {
-   "id": 41,
-   "nome": "useAuth",
-   "nos": 39,
-   "callables": 32,
-   "arquivos": 20,
-   "exemplos_arquivos": [
-    "src/components/configuracoes/OrganizationTab.tsx",
-    "src/components/dashboard/KpiCard.tsx",
-    "src/components/feedback/FeedbackForm.tsx",
-    "src/hooks/ponto/useTimeAdjustments.ts",
-    "src/hooks/useAuth.tsx",
-    "src/hooks/useCronRuns.ts",
-    "src/hooks/useEvaluationMutations.ts",
-    "src/hooks/useFeatureFlag.ts"
-   ]
-  },
-  {
-   "id": 42,
+   "id": 43,
    "nome": "GlobalSearch.tsx",
    "nos": 39,
    "callables": 26,
@@ -683,7 +700,7 @@
    ]
   },
   {
-   "id": 43,
+   "id": 44,
    "nome": "Dashboard.tsx",
    "nos": 37,
    "callables": 17,
@@ -700,7 +717,7 @@
    ]
   },
   {
-   "id": 44,
+   "id": 45,
    "nome": "useEvaluationsList.ts",
    "nos": 37,
    "callables": 27,
@@ -717,7 +734,7 @@
    ]
   },
   {
-   "id": 45,
+   "id": 46,
    "nome": "serverSync.ts",
    "nos": 37,
    "callables": 29,
@@ -729,7 +746,7 @@
    ]
   },
   {
-   "id": 46,
+   "id": 47,
    "nome": "NotificacoesHistorico.tsx",
    "nos": 36,
    "callables": 26,
@@ -746,7 +763,7 @@
    ]
   },
   {
-   "id": 47,
+   "id": 48,
    "nome": ".collect",
    "nos": 36,
    "callables": 35,
@@ -756,7 +773,7 @@
    ]
   },
   {
-   "id": 48,
+   "id": 49,
    "nome": "useTheme.tsx",
    "nos": 34,
    "callables": 22,
@@ -773,7 +790,7 @@
    ]
   },
   {
-   "id": 49,
+   "id": 50,
    "nome": "CleanupIndexComparisonCard.tsx",
    "nos": 34,
    "callables": 21,
@@ -790,7 +807,7 @@
    ]
   },
   {
-   "id": 50,
+   "id": 51,
    "nome": "MonthlyReportCard.tsx",
    "nos": 34,
    "callables": 25,
@@ -802,7 +819,7 @@
    ]
   },
   {
-   "id": 51,
+   "id": 52,
    "nome": "LocationCard.tsx",
    "nos": 32,
    "callables": 23,
@@ -819,7 +836,7 @@
    ]
   },
   {
-   "id": 52,
+   "id": 53,
    "nome": "ref_node_fs",
    "nos": 31,
    "callables": 8,
@@ -835,7 +852,7 @@
    ]
   },
   {
-   "id": 53,
+   "id": 54,
    "nome": "typecheck-ratchet.mjs",
    "nos": 31,
    "callables": 27,
@@ -846,7 +863,7 @@
    ]
   },
   {
-   "id": 54,
+   "id": 55,
    "nome": "App.tsx",
    "nos": 31,
    "callables": 3,
@@ -857,7 +874,7 @@
    ]
   },
   {
-   "id": 55,
+   "id": 56,
    "nome": "toLocalDateString",
    "nos": 31,
    "callables": 12,
@@ -874,7 +891,7 @@
    ]
   },
   {
-   "id": 56,
+   "id": 57,
    "nome": "useAbsences.ts",
    "nos": 31,
    "callables": 25,
@@ -888,7 +905,7 @@
    ]
   },
   {
-   "id": 57,
+   "id": 58,
    "nome": "useDashboard.ts",
    "nos": 31,
    "callables": 24,
@@ -899,7 +916,7 @@
    ]
   },
   {
-   "id": 58,
+   "id": 59,
    "nome": "Organizacao.tsx",
    "nos": 30,
    "callables": 26,
@@ -908,20 +925,6 @@
     "src/App.tsx",
     "src/hooks/useOrganization.ts",
     "src/pages/Organizacao.tsx"
-   ]
-  },
-  {
-   "id": 59,
-   "nome": "useOpinionChannel.ts",
-   "nos": 30,
-   "callables": 21,
-   "arquivos": 5,
-   "exemplos_arquivos": [
-    "src/components/clima/OpinionChannelTab.tsx",
-    "src/components/clima/OpinionMessageCard.tsx",
-    "src/hooks/__tests__/useOpinionChannel.test.ts",
-    "src/hooks/useOpinionChannel.ts",
-    "src/integrations/supabase/types.ts"
    ]
   },
   {
@@ -1012,22 +1015,6 @@
   },
   {
    "id": 66,
-   "nome": "useNotifications.ts",
-   "nos": 28,
-   "callables": 12,
-   "arquivos": 7,
-   "exemplos_arquivos": [
-    "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts",
-    "src/hooks/__tests__/useNotifications.cooldown.test.ts",
-    "src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts",
-    "src/hooks/ponto/useTimeAdjustments.ts",
-    "src/hooks/useNotifications.ts",
-    "src/hooks/useOneOnOneMutations.ts",
-    "src/pages/DemoFeedbackAnnounce.tsx"
-   ]
-  },
-  {
-   "id": 67,
    "nome": "useClimate.ts",
    "nos": 28,
    "callables": 24,
@@ -1038,7 +1025,7 @@
    ]
   },
   {
-   "id": 68,
+   "id": 67,
    "nome": "usePinnedUndoStack.ts",
    "nos": 27,
    "callables": 18,
@@ -1052,7 +1039,7 @@
    ]
   },
   {
-   "id": 69,
+   "id": 68,
    "nome": "cenarios.fixture.mjs",
    "nos": 26,
    "callables": 8,
@@ -1069,23 +1056,7 @@
    ]
   },
   {
-   "id": 70,
-   "nome": "usePonto.ts",
-   "nos": 26,
-   "callables": 9,
-   "arquivos": 7,
-   "exemplos_arquivos": [
-    "src/hooks/ponto/__tests__/deriveStatusFromEntries.test.ts",
-    "src/hooks/ponto/__tests__/usePonto.test.ts",
-    "src/hooks/ponto/useHolidays.ts",
-    "src/hooks/ponto/usePonto.ts",
-    "src/lib/ponto/__tests__/buildPontoInsert.test.ts",
-    "src/lib/ponto/buildPontoInsert.ts",
-    "src/lib/postgrest-error.ts"
-   ]
-  },
-  {
-   "id": 71,
+   "id": 69,
    "nome": "20260717105218_89697e38-876e-48d7-94e2-695bf10c4481.sql",
    "nos": 26,
    "callables": 0,
@@ -1095,7 +1066,7 @@
    ]
   },
   {
-   "id": 72,
+   "id": 70,
    "nome": "SignedMirrorCard.tsx",
    "nos": 25,
    "callables": 16,
@@ -1112,7 +1083,7 @@
    ]
   },
   {
-   "id": 73,
+   "id": 71,
    "nome": "stderr-warnings-report.mjs",
    "nos": 25,
    "callables": 0,
@@ -1123,7 +1094,7 @@
    ]
   },
   {
-   "id": 74,
+   "id": 72,
    "nome": "useSentimentAnalysis.ts",
    "nos": 25,
    "callables": 14,
@@ -1136,7 +1107,7 @@
    ]
   },
   {
-   "id": 75,
+   "id": 73,
    "nome": "notificacoes/types.ts",
    "nos": 25,
    "callables": 14,
@@ -1152,7 +1123,7 @@
    ]
   },
   {
-   "id": 76,
+   "id": 74,
    "nome": "20260717114339_004c34fa-1046-4e8e-a3fb-40c6d25d2bf3.sql",
    "nos": 25,
    "callables": 0,
@@ -1162,7 +1133,7 @@
    ]
   },
   {
-   "id": 77,
+   "id": 75,
    "nome": "ReportRunner.tsx",
    "nos": 24,
    "callables": 19,
@@ -1175,7 +1146,7 @@
    ]
   },
   {
-   "id": 78,
+   "id": 76,
    "nome": "check-claude-md-integrity.mjs",
    "nos": 23,
    "callables": 2,
@@ -1187,7 +1158,7 @@
    ]
   },
   {
-   "id": 79,
+   "id": 77,
    "nome": "Ponto.tsx",
    "nos": 23,
    "callables": 14,
@@ -1201,6 +1172,29 @@
     "src/pages/ponto/HistoryTab.tsx",
     "src/pages/ponto/ManagerTab.tsx",
     "src/pages/ponto/PontoHeader.tsx"
+   ]
+  },
+  {
+   "id": 78,
+   "nome": "ponto/PontoHistoryTable.tsx",
+   "nos": 23,
+   "callables": 20,
+   "arquivos": 4,
+   "exemplos_arquivos": [
+    "src/components/ponto/PontoHistoryTable.tsx",
+    "src/components/ponto/history/PontoHistoryPagination.tsx",
+    "src/components/ponto/history/PontoHistoryTotals.tsx",
+    "src/lib/ponto/history.ts"
+   ]
+  },
+  {
+   "id": 79,
+   "nome": "Contexto do projeto para agentes de IA",
+   "nos": 22,
+   "callables": 0,
+   "arquivos": 1,
+   "exemplos_arquivos": [
+    "docs/contexto/codigo/INDEX.md"
    ]
   }
  ],
@@ -1301,7 +1295,7 @@
    "rotulo": "useAuth.tsx",
    "arquivo": "src/hooks/useAuth.tsx",
    "grau": 112,
-   "comunidade": "useAuth.tsx"
+   "comunidade": "useAuth"
   },
   {
    "id": "src_lib_utils",
@@ -1335,8 +1329,8 @@
    "id": "src_integrations_supabase_client",
    "rotulo": "client.ts",
    "arquivo": "src/integrations/supabase/client.ts",
-   "grau": 100,
-   "comunidade": "useAuth.tsx"
+   "grau": 99,
+   "comunidade": "client.ts"
   },
   {
    "id": "src_app",
@@ -1356,8 +1350,8 @@
    "id": "src_integrations_supabase_client_supabase",
    "rotulo": "supabase",
    "arquivo": "src/integrations/supabase/client.ts",
-   "grau": 97,
-   "comunidade": "useAuth.tsx"
+   "grau": 96,
+   "comunidade": "supabase"
   },
   {
    "id": "scripts_supabase_snapshot_snapshot",
@@ -1595,7 +1589,7 @@
    "rotulo": "realtime.ts",
    "arquivo": "src/lib/realtime.ts",
    "grau": 53,
-   "comunidade": "realtime.ts"
+   "comunidade": "sonner"
   },
   {
    "id": "src_pages_treinamentos",
@@ -2084,7 +2078,7 @@
   "docs/plano-execucao-2026-12-25/etapas/03-onda-3-b.md": "Onda 3: etapas E072 a E078",
   "docs/plano-execucao-2026-12-25/etapas/03-onda-3-c.md": "useEngagementInsights.ts",
   "docs/plano-execucao-2026-12-25/etapas/03-onda-3-d.md": "Onda 3: etapas E086 a E092",
-  "docs/plano-execucao-2026-12-25/etapas/04-onda-4-a.md": "useCleanupDiagnostics.ts",
+  "docs/plano-execucao-2026-12-25/etapas/04-onda-4-a.md": "use-toast.ts",
   "docs/plano-execucao-2026-12-25/etapas/04-onda-4-b.md": "Onda 4: etapas E101 a E108",
   "docs/plano-execucao-2026-12-25/etapas/04-onda-4-c.md": "RealtimeStatusDot.tsx",
   "docs/plano-execucao-2026-12-25/etapas/05-onda-5-a.md": "Onda 5: etapas E116 a E123",
@@ -2179,10 +2173,10 @@
   "src/components/audit/SecurityAuditActorDialog.tsx": "react",
   "src/components/audit/SlowQueriesCard.tsx": "CronJobsTab.tsx",
   "src/components/audit/SurveyDateDiagnosticsView.tsx": "surveyDates.ts",
-  "src/components/audit/audit-log/AuditDetailsDialog.tsx": "useAuth.tsx",
+  "src/components/audit/audit-log/AuditDetailsDialog.tsx": "useAuth",
   "src/components/audit/audit-log/AuditFiltersBar.tsx": "react",
   "src/components/audit/audit-log/AuditPagination.tsx": "cn",
-  "src/components/audit/audit-log/AuditTable.tsx": "useAuth.tsx",
+  "src/components/audit/audit-log/AuditTable.tsx": "useAuth",
   "src/components/audit/audit-log/ChangeSummary.tsx": "ChangeSummary.tsx",
   "src/components/audit/audit-log/PersonCells.tsx": "cn",
   "src/components/audit/audit-log/constants.ts": "rate-limit-hits/constants.ts",
@@ -2200,7 +2194,7 @@
   "src/components/audit/rate-limit-hits/RateLimitTable.tsx": "CronJobsTab.tsx",
   "src/components/audit/rate-limit-hits/constants.ts": "rate-limit-hits/constants.ts",
   "src/components/audit/rate-limit-hits/useRateLimitFilters.ts": "rate-limit-hits/constants.ts",
-  "src/components/auth/ProtectedRoute.tsx": "sonner",
+  "src/components/auth/ProtectedRoute.tsx": "useAuth",
   "src/components/b/B": "cenarios.fixture.mjs",
   "src/components/calibration/CalibrationItemsTable.tsx": "useCalibration.ts",
   "src/components/calibration/CalibrationSessionForm.tsx": "useCalibration.ts",
@@ -2225,7 +2219,7 @@
   "src/components/clima/FactorsHeatmap.tsx": "asArray",
   "src/components/clima/GroupComparisonTab.tsx": "clima/index.ts",
   "src/components/clima/HeatmapTab.tsx": "clima/index.ts",
-  "src/components/clima/KeywordCloud.tsx": "useAuth.tsx",
+  "src/components/clima/KeywordCloud.tsx": "sonner",
   "src/components/clima/LeadershipScoreTab.tsx": "useEngagementInsights.ts",
   "src/components/clima/OpinionChannelTab.tsx": "clima/index.ts",
   "src/components/clima/OpinionComposeForm.tsx": "react",
@@ -2438,19 +2432,19 @@
   "src/components/ui/toggle-group.tsx": "cn",
   "src/components/ui/toggle.tsx": "cn",
   "src/components/ui/tooltip.tsx": "react-router-dom",
-  "src/hooks/__tests__/useActionPlans.test.ts": "useActionPlans.ts",
-  "src/hooks/__tests__/useAuth.test.tsx": "useAuth.tsx",
-  "src/hooks/__tests__/useCleanupRunLog.test.ts": "useAuth.tsx",
+  "src/hooks/__tests__/useActionPlans.test.ts": "client.ts",
+  "src/hooks/__tests__/useAuth.test.tsx": "useAuth",
+  "src/hooks/__tests__/useCleanupRunLog.test.ts": "useCleanupDiagnostics.ts",
   "src/hooks/__tests__/useCompensationAlertsByUser.test.ts": "vitest",
   "src/hooks/__tests__/useHeadcount.test.tsx": "vitest",
-  "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts": "useNotifications.ts",
-  "src/hooks/__tests__/useNotifications.cooldown.test.ts": "useNotifications.ts",
-  "src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts": "useNotifications.ts",
+  "src/hooks/__tests__/useNotifications.cooldown-flows.test.ts": "client.ts",
+  "src/hooks/__tests__/useNotifications.cooldown.test.ts": "client.ts",
+  "src/hooks/__tests__/useNotifications.feedback-dedupe.test.ts": "client.ts",
   "src/hooks/__tests__/useOpinionChannel.test.ts": "useOpinionChannel.ts",
   "src/hooks/__tests__/useRealtimeInstabilityToast.test.tsx": "sonner",
   "src/hooks/__tests__/useSecurityAuditByActor.test.ts": "vitest",
   "src/hooks/evaluations.types.ts": "FeedbackCard.tsx",
-  "src/hooks/objectives.types.ts": "realtime.ts",
+  "src/hooks/objectives.types.ts": "createRealtimeChannel",
   "src/hooks/oneonone.types.ts": "useOneOnOnesList.ts",
   "src/hooks/pdi.types.ts": "mutations-announce.test.tsx",
   "src/hooks/pinned/constants.ts": "usePinnedSearches.ts",
@@ -2458,12 +2452,12 @@
   "src/hooks/pinned/serverSync.ts": "Glossário do domínio (entidades do sistema)",
   "src/hooks/pinned/storage.ts": "usePinnedSearches.ts",
   "src/hooks/pinned/store.ts": "usePinnedUndoStack.ts",
-  "src/hooks/ponto/__tests__/deriveStatusFromEntries.test.ts": "usePonto.ts",
+  "src/hooks/ponto/__tests__/deriveStatusFromEntries.test.ts": "supabase",
   "src/hooks/ponto/__tests__/usePonto-period.test.tsx": "usePonto-period.test.tsx",
-  "src/hooks/ponto/__tests__/usePonto.test.ts": "usePonto.ts",
+  "src/hooks/ponto/__tests__/usePonto.test.ts": "supabase",
   "src/hooks/ponto/__tests__/useTimeConfiguration.test.tsx": "useShiftConfig",
   "src/hooks/ponto/useAbsences.ts": "useAbsences.ts",
-  "src/hooks/ponto/useHolidays.ts": "usePonto.ts",
+  "src/hooks/ponto/useHolidays.ts": "supabase",
   "src/hooks/ponto/useManagerAbsences.ts": "useAbsences.ts",
   "src/hooks/ponto/usePerimeterConfig.ts": "LocationCard.tsx",
   "src/hooks/ponto/usePonto.ts": "TimeEntry",
@@ -2473,21 +2467,21 @@
   "src/hooks/ponto/useTimeConfiguration.ts": "useShiftConfig",
   "src/hooks/use-mobile.tsx": "react",
   "src/hooks/use-toast.ts": "lucide-react",
-  "src/hooks/useActionPlans.ts": "useActionPlans.ts",
+  "src/hooks/useActionPlans.ts": "client.ts",
   "src/hooks/useAgenda.ts": "Agenda.tsx",
   "src/hooks/useAnnounce.ts": "react-router-dom",
-  "src/hooks/useAuth.tsx": "useAuth.tsx",
+  "src/hooks/useAuth.tsx": "useAuth",
   "src/hooks/useCalibration.ts": "useCalibration.ts",
   "src/hooks/useCareerProgress.ts": "useCareerProgress.ts",
-  "src/hooks/useCleanupDiagnostics.ts": "useCleanupDiagnostics.ts",
+  "src/hooks/useCleanupDiagnostics.ts": "CronJobsTab.tsx",
   "src/hooks/useCleanupIndexComparison.ts": "logger.ts",
-  "src/hooks/useCleanupRecentRuns.ts": "useAuth.tsx",
+  "src/hooks/useCleanupRecentRuns.ts": "useAuth",
   "src/hooks/useCleanupRunLog.ts": "useCleanupDiagnostics.ts",
   "src/hooks/useClimate.ts": "react",
-  "src/hooks/useCompensationAlertsByUser.ts": "useAuth.tsx",
-  "src/hooks/useCronJobHistory.ts": "useAuth.tsx",
+  "src/hooks/useCompensationAlertsByUser.ts": "supabase",
+  "src/hooks/useCronJobHistory.ts": "useAuth",
   "src/hooks/useCronJobs.ts": "CronJobsTab.tsx",
-  "src/hooks/useCronRuns.ts": "useAuth.tsx",
+  "src/hooks/useCronRuns.ts": "useAuth",
   "src/hooks/useCycleConfig.ts": "logger.ts",
   "src/hooks/useDashboard.ts": "lucide-react",
   "src/hooks/useDbConnectionsStats.ts": "logger.ts",
@@ -2501,25 +2495,25 @@
   "src/hooks/useEvaluationMutations.ts": "useAuth",
   "src/hooks/useEvaluationsList.ts": "useEvaluationsList.ts",
   "src/hooks/useFeatureFlag.ts": "useAuth",
-  "src/hooks/useFeedbacks.ts": "FeedbackCard.tsx",
+  "src/hooks/useFeedbacks.ts": "useFeedbacks.ts",
   "src/hooks/useGeolocation.ts": "LocationCard.tsx",
   "src/hooks/useGlobalSearchIndex.ts": "PinnedSection.tsx",
-  "src/hooks/useHeadcount.ts": "useAuth.tsx",
+  "src/hooks/useHeadcount.ts": "supabase",
   "src/hooks/useHighContrastShortcut.ts": "useTheme.tsx",
   "src/hooks/useHighlightFromQuery.ts": "empty-state.tsx",
   "src/hooks/useI18n.tsx": "useI18n.tsx",
-  "src/hooks/useKeywordCloud.ts": "useAuth.tsx",
+  "src/hooks/useKeywordCloud.ts": "sonner",
   "src/hooks/useLearningPaths.ts": "FeedbackCard.tsx",
   "src/hooks/useLeaveWorkflow.ts": "use-toast.ts",
   "src/hooks/useNineBox.ts": "FeedbackCard.tsx",
   "src/hooks/useNotifications.ts": "Notificacoes.tsx",
   "src/hooks/useObjectiveMutations.ts": "ObjectiveCard.tsx",
-  "src/hooks/useObjectivesList.ts": "realtime.ts",
-  "src/hooks/useOneOnOneMutations.ts": "useAuth.tsx",
+  "src/hooks/useObjectivesList.ts": "createRealtimeChannel",
+  "src/hooks/useOneOnOneMutations.ts": "client.ts",
   "src/hooks/useOneOnOnesList.ts": "useOneOnOnesList.ts",
   "src/hooks/useOpinionChannel.ts": "useOpinionChannel.ts",
   "src/hooks/useOrganization.ts": "Organizacao.tsx",
-  "src/hooks/useOrganizationSettings.ts": "sonner",
+  "src/hooks/useOrganizationSettings.ts": "useOrganizationSettings.ts",
   "src/hooks/usePDIByEmployee.ts": "mutations-announce.test.tsx",
   "src/hooks/usePDIList.ts": "mutations-announce.test.tsx",
   "src/hooks/usePDIMutations.ts": "mutations-announce.test.tsx",
@@ -2536,9 +2530,9 @@
   "src/hooks/useRealtimeStatus.ts": "RealtimeStatusDot.tsx",
   "src/hooks/useRecentSearches.ts": "PinnedShortcuts.tsx",
   "src/hooks/useRecognition.ts": "react",
-  "src/hooks/useSecurityAlertSettings.ts": "useAuth.tsx",
+  "src/hooks/useSecurityAlertSettings.ts": "supabase",
   "src/hooks/useSecurityAuditByActor.ts": "useSecurityAuditByActor.ts",
-  "src/hooks/useSecurityAuditLog.ts": "useAuth.tsx",
+  "src/hooks/useSecurityAuditLog.ts": "useAuth",
   "src/hooks/useSentimentAnalysis.ts": "useSentimentAnalysis.ts",
   "src/hooks/useSlowQueries.ts": "logger.ts",
   "src/hooks/useSuccession.ts": "useSuccession.ts",
@@ -2547,10 +2541,10 @@
   "src/hooks/useThemeContext.ts": "useTheme.tsx",
   "src/hooks/useTrainings.ts": "TrainingWithEnrollment",
   "src/hooks/useUnsavedChangesWarning.ts": "Dashboard.tsx",
-  "src/hooks/useViewPreferences.ts": "useAuth.tsx",
-  "src/integrations/lovable/index.ts": "useAuth.tsx",
-  "src/integrations/supabase/client.ts": "useAuth.tsx",
-  "src/integrations/supabase/types.ts": "logger.ts",
+  "src/hooks/useViewPreferences.ts": "useAuth",
+  "src/integrations/lovable/index.ts": "supabase",
+  "src/integrations/supabase/client.ts": "client.ts",
+  "src/integrations/supabase/types.ts": "client.ts",
   "src/lib/__tests__/auditDiff.test.ts": "ChangeSummary.tsx",
   "src/lib/__tests__/csv.test.ts": "NotificacoesHistorico.tsx",
   "src/lib/__tests__/dates-db-bridge.test.ts": "dateFromDb",
@@ -2573,7 +2567,7 @@
   "src/lib/okr.test.ts": "okr.ts",
   "src/lib/okr.ts": "okr.ts",
   "src/lib/pendingMutationMarker.ts": "serverSync.ts",
-  "src/lib/ponto/__tests__/buildPontoInsert.test.ts": "usePonto.ts",
+  "src/lib/ponto/__tests__/buildPontoInsert.test.ts": "supabase",
   "src/lib/ponto/__tests__/cltCompliance.test.ts": "TimeEntry",
   "src/lib/ponto/__tests__/compensation.test.ts": "HoursBankCard.tsx",
   "src/lib/ponto/__tests__/exportFileBase-local-date.test.ts": "ponto/history.ts",
@@ -2586,7 +2580,7 @@
   "src/lib/ponto/__tests__/pontoGuard.test.ts": "LocationCard.tsx",
   "src/lib/ponto/__tests__/teamAttendance.test.ts": "teamAttendance.ts",
   "src/lib/ponto/__tests__/workedMinutes.test.ts": "HoursBankCard.tsx",
-  "src/lib/ponto/buildPontoInsert.ts": "usePonto.ts",
+  "src/lib/ponto/buildPontoInsert.ts": "supabase",
   "src/lib/ponto/cltCompliance.ts": "TimeEntry",
   "src/lib/ponto/compensation.ts": "HoursBankCard.tsx",
   "src/lib/ponto/history.ts": "PontoHistoryRow.tsx",
@@ -2597,7 +2591,7 @@
   "src/lib/ponto/pontoGuard.ts": "LocationCard.tsx",
   "src/lib/ponto/teamAttendance.ts": "HoursBankCard.tsx",
   "src/lib/ponto/workedMinutes.ts": "HoursBankCard.tsx",
-  "src/lib/postgrest-error.ts": "usePonto.ts",
+  "src/lib/postgrest-error.ts": "supabase",
   "src/lib/realtime.ts": "RealtimeStatusDot.tsx",
   "src/lib/reportQuery.ts": "ReportRunner.tsx",
   "src/lib/resilience.test.ts": "useSentimentAnalysis.ts",
@@ -2622,8 +2616,8 @@
   "src/pages/Clima.tsx": "vitest",
   "src/pages/Configuracoes.tsx": "routes-smoke.test.tsx",
   "src/pages/Dashboard.tsx": "vitest",
-  "src/pages/DemoFeedbackAnnounce.tsx": "useNotifications.ts",
-  "src/pages/Feedback.tsx": "useAuth",
+  "src/pages/DemoFeedbackAnnounce.tsx": "useAuth",
+  "src/pages/Feedback.tsx": "useFeedbacks.ts",
   "src/pages/Metas.tsx": "NotificacoesHistorico.tsx",
   "src/pages/MeuPerfil.tsx": "MeuPerfil.tsx",
   "src/pages/NotFound.tsx": "react",
@@ -2826,10 +2820,10 @@
   "src/test/regressions/profile-avatar-remove.test.tsx": "profile-avatar-remove.test.tsx",
   "src/test/regressions/radar-axes.test.tsx": "vitest",
   "src/test/regressions/rate-limit-summary-payload.test.tsx": "asArray",
-  "src/test/regressions/realtime-channel-status.test.ts": "realtime.ts",
-  "src/test/regressions/realtime-reconnect.test.ts": "realtime.ts",
-  "src/test/regressions/realtime-subscribed-logs.test.ts": "realtime.ts",
-  "src/test/regressions/realtime-suppressed-warns.test.ts": "realtime.ts",
+  "src/test/regressions/realtime-channel-status.test.ts": "sonner",
+  "src/test/regressions/realtime-reconnect.test.ts": "sonner",
+  "src/test/regressions/realtime-subscribed-logs.test.ts": "sonner",
+  "src/test/regressions/realtime-suppressed-warns.test.ts": "sonner",
   "src/test/regressions/routes-navigation.test.tsx": "routes-smoke.test.tsx",
   "src/test/regressions/routes-smoke.test.tsx": "routes-smoke.test.tsx",
   "src/test/regressions/routes-splat-relative.test.tsx": "routes-smoke.test.tsx",
@@ -2841,7 +2835,7 @@
   "src/test/regressions/training-due-date-no-shift.test.tsx": "vitest",
   "src/test/regressions/training-fire-alerts-confirm.test.tsx": "vitest",
   "src/test/regressions/truncated-lists-notice.test.tsx": "CompensationAlertsHistoryCard.tsx",
-  "src/test/rls/feature_flags.test.ts": "useAuth.tsx",
+  "src/test/rls/feature_flags.test.ts": "useTrainings.ts",
   "src/test/setup.ts": "setup.ts",
   "src/test/utils/authSessionSwitch.tsx": "authSessionSwitch.tsx",
   "src/test/utils/renderWithProviders.tsx": "vitest",

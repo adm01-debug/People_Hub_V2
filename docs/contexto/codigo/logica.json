@@ -303,7 +303,7 @@
     "pages/notificacoes-historico",
     "pages/treinamentos-visao-geral"
    ],
-   "coberto_por_testes": 7,
+   "coberto_por_testes": 6,
    "orfao": false
   },
   {
