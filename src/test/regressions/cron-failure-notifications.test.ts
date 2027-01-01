@@ -1,177 +1,113 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import "@/test/mocks/supabase";
-import { supabaseMock } from "@/test/mocks/supabase";
+import { describe, it, expect } from "vitest";
+import {
+  buildFailureLink,
+  buildFailureMessage,
+  buildFailureNotification,
+  buildFailureTitle,
+  dedupePattern,
+  failureJobName,
+  NOTIFICATION_MESSAGE_MAX,
+  NOTIFICATION_TITLE_MAX,
+  uniqueAdminIds,
+  type CronFailure,
+} from "../../../supabase/functions/notify-cron-failures/logic.ts";
 
 /**
- * Regression tests for the notify-cron-failures edge function logic.
- *
- * The edge function runs in Deno and cannot be imported here directly,
- * so this test exercises the same flow against the mocked Supabase client
- * to lock in: (1) calls notify_user with type='system' and link='cron-failure://{runid}',
- * (2) skips when a notification with the same link already exists.
+ * Regressao de notify-cron-failures sobre o codigo real (logic.ts, o mesmo
+ * modulo importado por index.ts). Lock in:
+ * (1) link da auditoria e padrao de dedupe usados no banco (.like);
+ * (2) mensagem sem retorno valido, corte em 1900 e titulo cortado em 200;
+ * (3) admins repetidos notificados uma unica vez.
  */
 
-interface CronFailure {
-  runid: number;
-  jobid: number;
-  jobname: string | null;
-  status: string;
-  start_time: string;
-  end_time: string | null;
-  return_message: string | null;
-}
+const base: CronFailure = {
+  runid: 42,
+  jobid: 7,
+  jobname: "notify-training-due-soon-daily",
+  status: "failed",
+  start_time: "2026-01-01T00:00:00Z",
+  end_time: "2026-01-01T00:01:00Z",
+  return_message: "ERROR: connection refused",
+};
 
-const rpcMock = supabaseMock.rpc as unknown as import("vitest").Mock;
-const fromMock = supabaseMock.from as unknown as import("vitest").Mock;
-
-
-async function runFailureNotifier(opts: {
-  failures: CronFailure[];
-  existingLinks: Set<string>;
-  adminIds: string[];
-}) {
-  const { failures, existingLinks, adminIds } = opts;
-
-  rpcMock.mockImplementation((fn: string, args?: Record<string, unknown>) => {
-    if (fn === "get_cron_failures_recent") {
-      return Promise.resolve({ data: failures, error: null });
-    }
-    if (fn === "notify_user") {
-      return Promise.resolve({
-        data: `notif-${(args?._user_id as string) ?? ""}-${(args?._link as string) ?? ""}`,
-        error: null,
-      });
-    }
-    return Promise.resolve({ data: null, error: null });
-  });
-
-  fromMock.mockImplementation((table: string) => {
-    if (table === "user_roles") {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const builder: any = {
-        select: () => builder,
-        eq: () => Promise.resolve({ data: adminIds.map((id) => ({ user_id: id })), error: null }),
-      };
-      return builder;
-    }
-    if (table === "notifications") {
-      const state: { link?: string } = {};
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const builder: any = {
-        select: () => builder,
-        eq: (col: string, val: string) => {
-          if (col === "link") state.link = val;
-          return builder;
-        },
-        limit: () => builder,
-        maybeSingle: () =>
-          Promise.resolve({
-            data: state.link && existingLinks.has(state.link) ? { id: "existing" } : null,
-            error: null,
-          }),
-      };
-      return builder;
-    }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const fallback: any = {
-      select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
-    };
-    return fallback;
-  });
-
-  // Replicate the edge function flow
-  const { data: list } = await rpcMock("get_cron_failures_recent", { _minutes: 10 });
-  const { data: roles } = await fromMock("user_roles").select("user_id").eq("role", "admin");
-
-  const admins = ((roles ?? []) as { user_id: string }[]).map((r) => r.user_id);
-  let sent = 0;
-  let skipped = 0;
-  for (const f of (list ?? []) as CronFailure[]) {
-    const jobSlug = encodeURIComponent(f.jobname ?? `job-${f.jobid}`);
-    const link = `/configuracoes?tab=audit&runid=${f.runid}&job=${jobSlug}`;
-    const { data: existing } = await fromMock("notifications")
-      .select("id")
-      .eq("link", link)
-      .limit(1)
-      .maybeSingle();
-    if (existing) {
-      skipped++;
-      continue;
-    }
-    for (const userId of admins) {
-      await rpcMock("notify_user", {
-        _user_id: userId,
-        _type: "system",
-        _title: `⚠️ Job agendado falhou: ${f.jobname ?? `job#${f.jobid}`}`,
-        _message: `${f.status} — ${f.return_message ?? ""}`,
-        _link: link,
-      });
-      sent++;
-    }
-  }
-  return { sent, skipped };
-}
-
-describe("cron failure notifications", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("notifies all admins for a new failure with type=system and link=cron-failure://{runid}", async () => {
-    const result = await runFailureNotifier({
-      failures: [
-        {
-          runid: 42,
-          jobid: 7,
-          jobname: "notify-training-due-soon-daily",
-          status: "failed",
-          start_time: new Date().toISOString(),
-          end_time: new Date().toISOString(),
-          return_message: "ERROR: connection refused",
-        },
-      ],
-      existingLinks: new Set(),
-      adminIds: ["admin-1", "admin-2"],
-    });
-
-    expect(result).toEqual({ sent: 2, skipped: 0 });
-
-    type NotifyCall = [string, { _type: string; _link: string; _title: string }];
-    const notifyCalls = (rpcMock.mock.calls as NotifyCall[]).filter(
-      (c) => c[0] === "notify_user",
+describe("notify-cron-failures logic", () => {
+  it("monta o link da auditoria e o padrao de busca de duplicado", () => {
+    const link = buildFailureLink(base);
+    expect(link).toBe(
+      "/configuracoes?tab=audit&runid=42&job=notify-training-due-soon-daily",
     );
-    expect(notifyCalls).toHaveLength(2);
-    for (const call of notifyCalls) {
-      const args = call[1];
-      expect(args._type).toBe("system");
-      expect(args._link).toMatch(/^\/configuracoes\?tab=audit&runid=42&job=/);
-      expect(args._title).toContain("notify-training-due-soon-daily");
-    }
-
+    expect(dedupePattern(42)).toBe("/configuracoes?tab=audit&runid=42%");
+    // O filtro do banco aceita qualquer sufixo depois do runid (link com ou sem job).
+    expect(dedupePattern(42).endsWith("%")).toBe(true);
+    expect(link.startsWith(dedupePattern(42).slice(0, -1))).toBe(true);
   });
 
-  it("skips notification when link already exists (dedupe)", async () => {
-    const result = await runFailureNotifier({
-      failures: [
-        {
-          runid: 99,
-          jobid: 3,
-          jobname: "some-job",
-          status: "failed",
-          start_time: new Date().toISOString(),
-          end_time: null,
-          return_message: "boom",
-        },
-      ],
-      existingLinks: new Set(["/configuracoes?tab=audit&runid=99&job=some-job"]),
-      adminIds: ["admin-1"],
-    });
-
-    expect(result).toEqual({ sent: 0, skipped: 1 });
-    const notifyCalls = rpcMock.mock.calls.filter(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (c: any[]) => c[0] === "notify_user",
+  it("usa job-{id} no link e job#{id} no titulo quando jobname e nulo", () => {
+    const semNome: CronFailure = { ...base, runid: 5, jobid: 13, jobname: null };
+    expect(buildFailureLink(semNome)).toBe(
+      "/configuracoes?tab=audit&runid=5&job=job-13",
     );
-    expect(notifyCalls).toHaveLength(0);
+    expect(failureJobName(semNome)).toBe("job#13");
+    expect(buildFailureTitle(semNome)).toBe("⚠️ Job agendado falhou: job#13");
+  });
+
+  it("escapa caracteres especiais do nome do job no link", () => {
+    const link = buildFailureLink({ ...base, jobname: "job/cron diario&x" });
+    expect(link).toBe(
+      "/configuracoes?tab=audit&runid=42&job=job%2Fcron%20diario%26x",
+    );
+  });
+
+  it("usa fallback quando a mensagem de retorno esta vazia", () => {
+    expect(buildFailureMessage({ status: "failed", return_message: null })).toBe(
+      "failed — (sem mensagem de retorno)",
+    );
+    expect(buildFailureMessage({ status: "failed", return_message: "   " })).toBe(
+      "failed — (sem mensagem de retorno)",
+    );
+    expect(
+      buildFailureMessage({ status: "failed", return_message: "  boom  " }),
+    ).toBe("failed — boom");
+  });
+
+  it("corta a mensagem em 1900 e o titulo em 200 caracteres", () => {
+    const longa = buildFailureMessage({
+      status: "failed",
+      return_message: "x".repeat(3000),
+    });
+    expect(longa).toHaveLength(NOTIFICATION_MESSAGE_MAX);
+    expect(NOTIFICATION_MESSAGE_MAX).toBe(1900);
+    expect(longa.startsWith("failed — ")).toBe(true);
+
+    const notif = buildFailureNotification({
+      ...base,
+      jobname: "y".repeat(400),
+      return_message: "z".repeat(3000),
+    });
+    expect(notif.title).toHaveLength(NOTIFICATION_TITLE_MAX);
+    expect(NOTIFICATION_TITLE_MAX).toBe(200);
+    expect(notif.message).toHaveLength(1900);
+    expect(notif.link).toBe(buildFailureLink({ ...base, jobname: "y".repeat(400) }));
+  });
+
+  it("monta titulo, mensagem e link coerentes para uma falha nova", () => {
+    expect(buildFailureNotification(base)).toEqual({
+      title: "⚠️ Job agendado falhou: notify-training-due-soon-daily",
+      message: "failed — ERROR: connection refused",
+      link: "/configuracoes?tab=audit&runid=42&job=notify-training-due-soon-daily",
+    });
+  });
+
+  it("deduplica admins repetidos e trata lista ausente", () => {
+    expect(
+      uniqueAdminIds([
+        { user_id: "admin-1" },
+        { user_id: "admin-1" },
+        { user_id: "admin-2" },
+      ]),
+    ).toEqual(["admin-1", "admin-2"]);
+    expect(uniqueAdminIds([])).toEqual([]);
+    expect(uniqueAdminIds(null)).toEqual([]);
+    expect(uniqueAdminIds(undefined)).toEqual([]);
   });
 });
