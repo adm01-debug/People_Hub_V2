@@ -1,6 +1,6 @@
 # Verificacao E183 - Estado real do roteiro de Engajamento (D26)
 
-Data: 2027-01-01 - Base: main `7055331e`. Branch: `copilot/docs-roteiro-engajamento-estado-270101-0147` (mergeada via PR #191).
+Data: 2027-01-01 (UTC) - squash na main: `39f14298` (mergeada em 2027-01-01) - Base: main `7055331e`. Branch: `copilot/docs-roteiro-engajamento-estado-270101-0147` (mergeada via PR #191).
 
 ## Resumo
 

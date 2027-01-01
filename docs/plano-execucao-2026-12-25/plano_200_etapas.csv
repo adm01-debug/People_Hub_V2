@@ -76,7 +76,7 @@ E074,Aplicar em produção o lote de agendamentos e conferir as primeiras execu�
 E075,"Ligar a fila de webhooks: produtor, entregador e reenvio pela tela",Onda 3,EA-014 EA-069 VM-011,edge,R3,G,,E072 E073 E077,D06,sim,pendente,,,,
 E076,"Aplicar a migration dos webhooks, publicar a função e conferir uma entrega de teste",Onda 3,EA-014 VM-011,operacional,R3,P,E075 E065,E073 E077 E078,D06,sim,pendente,,,,
 E077,Remover a função de envio de e-mail que ninguém chama,Onda 3,EA-013 BE-019 VM-010,limpeza,R2,P,,E075 E076 E078,D05,nao,pendente,,,,
-E078,Fazer o reenvio de alertas de prazo funcionar para o administrador,Onda 3,BE-016,edge,R3,M,E063,E076 E077 E079,D28,sim,pendente,,,,
+E078,Fazer o reenvio de alertas de prazo funcionar para o administrador,Onda 3,BE-016,edge,R3,M,E063,E076 E077 E079,D28,sim,em andamento,copilot,190,nao,
 E079,"Responder erro, e não sucesso, quando a consulta da API pública falha",Onda 3,EA-068 EA-088 BE-018 AG-010,edge,R2,P,,E077 E078 E081,,nao,concluido,copilot,130,nao,2026-01-06
 E080,Verificar em banco descartável se criar e validar token de API funciona,Onda 3,DB-010,verificacao,R0,P,,,,nao,concluido,copilot,162,nao,2026-12-31
 E081,Se a verificação falhar: qualificar as chamadas de hash dos tokens de API,Onda 3,DB-010,migration,R3,P,E080,E079 E082 E083,,sim,pendente,,,,
