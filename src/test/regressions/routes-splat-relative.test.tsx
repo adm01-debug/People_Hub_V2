@@ -3,6 +3,8 @@ import "../mocks/auth";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   Link,
   Outlet,
@@ -28,9 +30,9 @@ import { renderWithTestRouter } from "../utils/renderWithTestRouter";
  * dentro de uma rota `<Route path="/one-on-one/*">`, `useResolvedPath("./x")`
  * resolve para `/one-on-one/abc/edit/x` (e não `/one-on-one/x`).
  *
- * Este arquivo cobre cenários equivalentes às rotas reais da app que usam
- * splat: `/one-on-one/*`, `/avaliacao/*`, `/metas/*`, `/pdi/*`,
- * `/configuracoes/*`, `/feedback/*`, `/clima/*`, `/treinamentos/*`. Usamos
+ * Este arquivo cobre cen?rios equivalentes ?s rotas reais da app que usam
+ * splat: a lista ? derivada do pr?prio `src/App.tsx` (todas as rotas
+ * terminadas em `/*`), para n?o divergir da app. Usamos
  * componentes sintéticos para isolar a checagem do contrato do Router — o
  * smoke principal já valida que cada página real monta sob essas rotas.
  */
@@ -81,16 +83,22 @@ function NestedDetail({ moduleName }: { moduleName: string }) {
 }
 
 // ─── matriz de splats reais da app ────────────────────────────────────────
-const SPLAT_MODULES = [
-  "one-on-one",
-  "avaliacao",
-  "metas",
-  "pdi",
-  "configuracoes",
-  "feedback",
-  "clima",
-  "treinamentos",
-] as const;
+function readSplatModulesFromApp(): string[] {
+  const appSource = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
+  const modules: string[] = [];
+  for (const match of appSource.matchAll(/path="\/([^"/]+)\/\*"/g)) {
+    if (!modules.includes(match[1])) modules.push(match[1]);
+  }
+  return modules;
+}
+
+const SPLAT_MODULES = readSplatModulesFromApp();
+
+describe("rotas splat derivadas de src/App.tsx", () => {
+  it("a lista de rotas /* nao esta vazia", () => {
+    expect(SPLAT_MODULES.length).toBeGreaterThan(0);
+  });
+});
 
 describe.each(SPLAT_MODULES)(
   "splat aninhado: /%s/*  (v7_relativeSplatPath)",
