@@ -47,8 +47,10 @@ export function PlanoCarreira() {
   const announceSuccess = useAnnounceSuccess();
   const announceError = useAnnounceError();
 
+  const userId = user?.id ?? null;
+
   const loadData = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setLoading(false);
       setError(null);
       return;
@@ -59,7 +61,7 @@ export function PlanoCarreira() {
       const { data: progress, error: progressError } = await supabase
         .from("user_career_progress")
         .select("id, step_id, requirements_status, started_at, expected_next_step_date, career_steps(path_id, order_index, level_name, salary_range_min, salary_range_max, evolution_tips, requirements, path:career_paths(name))")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .maybeSingle();
       if (progressError) throw progressError;
 
@@ -124,7 +126,7 @@ export function PlanoCarreira() {
     } finally {
       setLoading(false);
     }
-  }, [user, announceError]);
+  }, [userId, announceError]);
 
   useEffect(() => {
     loadData();
@@ -200,7 +202,7 @@ export function PlanoCarreira() {
     );
   }
 
-  if (!user || !progressId) {
+  if (!userId || !progressId) {
     return (
       <AppLayout>
         <div className="max-w-7xl mx-auto">
