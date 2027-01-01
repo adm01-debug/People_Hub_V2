@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "c728cf2f680ad2357b77d9e5ac9055072f8d198a",
+  "sha": "fe3af1ed56bfa97e74e88614cb7dfa4860bdc109",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 01:38 UTC",
-  "files_total": 1074,
+  "generated_at": "2027-01-01 01:44 UTC",
+  "files_total": 1075,
   "code_files": 927,
   "code_lines": 121900
  },
@@ -77917,10 +77917,21 @@
   }
  },
  "git": {
-  "sha": "c728cf2f680ad2357b77d9e5ac9055072f8d198a",
+  "sha": "fe3af1ed56bfa97e74e88614cb7dfa4860bdc109",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "fe3af1e",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): registra verificacao e conclusao da E137 (#179)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e137.md"
+    ]
+   },
    {
     "sha": "c728cf2",
     "date": "2026-12-31",
@@ -78246,34 +78257,16 @@
      "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
      "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
     ]
-   },
-   {
-    "sha": "b90a84e",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(deps): remover dependências sem uso (E095) (#143)",
-    "files": [
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    11
+    12
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    10
-   ],
-   [
-    "package-lock.json",
-    3
-   ],
-   [
-    "package.json",
-    3
+    11
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e124.md",
@@ -78281,6 +78274,14 @@
    ],
    [
     "docs/slo.md",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
     2
    ],
    [
@@ -78298,6 +78299,10 @@
    [
     "docs/agentes/mapa-repo.md",
     2
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e137.md",
+    1
    ],
    [
     "src/test/regressions/routes-splat-relative.test.tsx",
@@ -78333,10 +78338,6 @@
    ],
    [
     "src/test/rls/feature_flags.test.ts",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e123.md",
     1
    ]
   ]
