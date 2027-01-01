@@ -89,11 +89,11 @@
 - **Escopo, NÃO fazer:** Não mudar ProtectedRoute, useAuth nem App; rota sem proteção encontrada vira item novo, sem correção aqui.
 - **Arquivos/objetos esperados:** src/test/regressions/protected-route-roles.test.tsx (novo); src/hooks/__tests__/useAuth.test.tsx; src/test/regressions/routes-smoke.test.tsx
 - **Checklist de conclusão:**
-  - [ ] `npx vitest run src/test/regressions/protected-route-roles.test.tsx` → passa, com 1 caso por rota com role em src/App.tsx (5 hoje)
-  - [ ] `rg -n "makeProtectedRoute" src/test/regressions/routes-smoke.test.tsx` → 0 ocorrências
-  - [ ] Mutação local: trocar por `false` a condição de papel do ProtectedRoute (hoje em :39) → o teste novo falha (registrar a saída e desfazer)
-  - [ ] CI da PR verde e PR mergeada na main (nº registrado)
-  - [ ] Inventário atualizado: TS-002, EA-028, AG-028 → resolvido (E134)
+  - [x] `npx vitest run src/test/regressions/protected-route-roles.test.tsx` → passa, com 1 caso por rota com role em src/App.tsx (5 hoje)
+  - [x] `rg -n "makeProtectedRoute" src/test/regressions/routes-smoke.test.tsx` → 0 ocorrências
+  - [x] Mutação local: trocar por `false` a condição de papel do ProtectedRoute (hoje em :39) → o teste novo falha (registrar a saída e desfazer)
+  - [x] CI da PR verde e PR mergeada na main (nº registrado)
+  - [x] Inventário atualizado: TS-002, EA-028, AG-028 → resolvido (E134)
 - **Evidência a anexar:** Saída do teste novo e da mutação que o faz falhar.
 - **Rollback:** Reverter a PR.
 - **Se travar:** registrar o bloqueio nesta etapa e parar; não pular nem ampliar escopo.
