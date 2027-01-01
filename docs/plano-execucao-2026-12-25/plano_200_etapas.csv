@@ -127,7 +127,7 @@ E125,Verificar vulnerabilidades toda semana no CI,Onda 5,EA-042 BE-046,ci,R3,P,E
 E126,Impedir merge na main com testes falhando,Onda 5,AG-015,infra,R3,P,E116,E123 E124 E128,D14,sim,pendente,,,,
 E127,Decidir a visibilidade do repositório e corrigir os guias que dizem que é privado,Onda 5,AG-013,infra,R3,P,E009,E124 E129 E130,D15,sim,pendente,,,,
 E128,Decidir o destino do arquivo de ambiente versionado,Onda 5,EA-053 LB-001 BE-023 AG-003 EA-089,infra,R3,P,E107,E125 E126 E129,D10,sim,pendente,,,,
-E129,Fazer o teste de permissão parar de falar com produção e de passar por acidente,Onda 5,EA-029 TS-003 TS-004,testes,R1,P,,E127 E128 E130,,nao,pendente,,,,
+E129,Fazer o teste de permissão parar de falar com produção e de passar por acidente,Onda 5,EA-029 TS-003 TS-004,testes,R1,P,,E127 E128 E130,,nao,concluido,copilot,174,nao,2027-01-01
 E130,Montar o banco descartável de teste no CI,Onda 5,AG-002 TS-013 TS-038,ci,R3,M,E117,E127 E129 E133,D11,sim,pendente,,,,
 E131,Testar a regra de acesso das tabelas mais sensíveis por papel,Onda 5,TS-038 EA-077,testes,R1,G,E130 E013,E129 E132 E133,D11,nao,pendente,,,,
 E132,Testar em banco descartável o envio de notificação e seus limites,Onda 5,TS-013,testes,R1,M,E130,E131 E133 E134,D11,nao,pendente,,,,
