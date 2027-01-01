@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8fa64a18aeb0d61c92deea278b04449a17ed8de9",
+  "commit": "c0a0ddd9f9db790eb9d6ba76955294ed3d490233",
   "branch": "main",
-  "data_commit": "2026-12-31T23:45:12-03:00",
+  "data_commit": "2027-01-01T00:38:30-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "c0a0ddd",
+    "data": "2027-01-01",
+    "assunto": "fix(dates): emulacao de fuso compartilhada nos testes de data (E136) (#184)"
+   },
    {
     "sha": "8fa64a1",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "ce4f1eb",
     "data": "2026-12-31",
     "assunto": "fix(ponto): consolidacao mensal via parseLocalDate (E111)"
-   },
-   {
-    "sha": "6c76377",
-    "data": "2026-12-31",
-    "assunto": "chore: limpeza do tsconfig/tailwind (E105) com baselines dos ratchets regenerados (#156)"
    }
   ],
-  "arquivos_mudados_7d": 463,
+  "arquivos_mudados_7d": 468,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 74
+    "mudancas": 76
    },
    {
     "pasta": "src/components/clima",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 131
+    "commits": 132
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1063,
-  "arquivos_codigo": 749,
-  "linhas_codigo": 109851,
+  "arquivos_total": 1064,
+  "arquivos_codigo": 750,
+  "linhas_codigo": 109872,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 194,
+  "testes": 195,
   "workflows": 6,
   "scripts": 14,
   "docs_md": 93
@@ -388,7 +388,7 @@
   },
   "src/lib": {
    "arquivos": 58,
-   "linhas": 6715
+   "linhas": 6679
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -399,8 +399,8 @@
    "linhas": 13902
   },
   "src/test": {
-   "arquivos": 118,
-   "linhas": 14363
+   "arquivos": 119,
+   "linhas": 14420
   },
   "supabase/functions": {
    "arquivos": 18,

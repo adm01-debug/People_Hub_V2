@@ -4,11 +4,11 @@
  "frameworks": [
   "vitest"
  ],
- "total": 194,
+ "total": 195,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 191
+  "unit": 192
  },
  "onde_ficam": [
   {
@@ -21,7 +21,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 21
+   "arquivos": 22
   }
  ],
  "arquivos": [
@@ -434,7 +434,7 @@
   {
    "arquivo": "src/lib/__tests__/dates-db-bridge.test.ts",
    "tipo": "unit",
-   "linhas": 63,
+   "linhas": 62,
    "testa": [
     "src/lib/dates.ts"
    ],
@@ -443,7 +443,7 @@
   {
    "arquivo": "src/lib/__tests__/dates-roundtrip-day22.test.ts",
    "tipo": "unit",
-   "linhas": 91,
+   "linhas": 90,
    "testa": [
     "src/lib/dates.ts"
    ],
@@ -516,11 +516,11 @@
   {
    "arquivo": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
    "tipo": "unit",
-   "linhas": 248,
+   "linhas": 214,
    "testa": [
     "src/lib/dates.ts"
    ],
-   "casos": 7
+   "casos": 14
   },
   {
    "arquivo": "src/lib/okr.test.ts",
@@ -1038,7 +1038,7 @@
   {
    "arquivo": "src/test/regressions/dates-timezone-shift.test.ts",
    "tipo": "unit",
-   "linhas": 115,
+   "linhas": 112,
    "testa": [
     "src/lib/dates.ts"
    ],
@@ -1831,7 +1831,7 @@
   {
    "arquivo": "src/test/regressions/training-due-date-no-shift.test.tsx",
    "tipo": "unit",
-   "linhas": 121,
+   "linhas": 120,
    "testa": [
     "src/components/trainings/TrainingCard.tsx",
     "src/hooks/useTrainings.ts"
@@ -1870,6 +1870,13 @@
    "arquivo": "src/test/setup.ts",
    "tipo": "unit",
    "linhas": 78,
+   "testa": [],
+   "casos": 0
+  },
+  {
+   "arquivo": "src/test/tz-emulation.ts",
+   "tipo": "unit",
+   "linhas": 61,
    "testa": [],
    "casos": 0
   },

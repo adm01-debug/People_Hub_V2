@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8fa64a18aeb0d61c92deea278b04449a17ed8de9",
+  "sha": "c0a0ddd9f9db790eb9d6ba76955294ed3d490233",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 02:51 UTC",
-  "files_total": 1082,
-  "code_files": 931,
-  "code_lines": 123053
+  "generated_at": "2027-01-01 03:39 UTC",
+  "files_total": 1083,
+  "code_files": 932,
+  "code_lines": 123074
  },
  "version": "1.3.2",
- "facts_hash": "2f37e6a2bb6c5ebb",
+ "facts_hash": "5102c77fb6a119f4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -166,7 +166,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 454,
-   ".ts": 268,
+   ".ts": 269,
    ".sql": 181,
    ".mjs": 21,
    ".py": 5,
@@ -26415,7 +26415,7 @@
   {
    "module": "src/lib",
    "files": 58,
-   "lines": 6715,
+   "lines": 6679,
    "tables": [],
    "exports": [
     "animations.ts: pageVariants, pageTransition",
@@ -26469,7 +26469,8 @@
    ],
    "imports_modules": [
     "src/hooks",
-    "src/integrations"
+    "src/integrations",
+    "src/test"
    ],
    "file_list": [
     "src/lib/animations.ts",
@@ -26699,14 +26700,15 @@
   },
   {
    "module": "src/test",
-   "files": 118,
-   "lines": 14363,
+   "files": 119,
+   "lines": 14420,
    "tables": [
     "feature_flags",
     "notifications",
     "training_enrollments"
    ],
    "exports": [
+    "tz-emulation.ts: ORIGINAL_TZ, ORIGINAL_DATE, zoneOffsetMinutes, applyTimezone, restoreTimezone",
     "auth.tsx: setMockRoles, resetMockRoles",
     "supabase.ts: supabaseMock",
     "authSessionSwitch.tsx: MockUser, Row, RealtimeConfig, sessionState, supabaseStore, realtimeRegistry",
@@ -26746,6 +26748,7 @@
    ],
    "file_list": [
     "src/test/setup.ts",
+    "src/test/tz-emulation.ts",
     "src/test/a11y/live-announcer.test.tsx",
     "src/test/a11y/pages.test.tsx",
     "src/test/mocks/auth.tsx",
@@ -26823,8 +26826,7 @@
     "src/test/regressions/opinion-channel-colaborador.test.tsx",
     "src/test/regressions/organization-settings-tab.test.tsx",
     "src/test/regressions/pages-with-app-layout.test.tsx",
-    "src/test/regressions/pdi-announce-delay.test.tsx",
-    "src/test/regressions/pdi-list-realtime.test.tsx"
+    "src/test/regressions/pdi-announce-delay.test.tsx"
    ]
   },
   {
@@ -28581,11 +28583,7 @@
     "supabase/functions/notify-training-deadlines/index.ts"
    ],
    "TZ": [
-    "src/lib/__tests__/dates-db-bridge.test.ts",
-    "src/lib/__tests__/dates-roundtrip-day22.test.ts",
-    "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
-    "src/test/regressions/dates-timezone-shift.test.ts",
-    "src/test/regressions/training-due-date-no-shift.test.tsx"
+    "src/test/tz-emulation.ts"
    ],
    "VITE_A": [
     "scripts/ai-context/cenarios.fixture.mjs"
@@ -42292,11 +42290,39 @@
    },
    {
     "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
-    "name": "toLocalDateString — bug de midnight UTC em fuso negativo"
+    "name": "toLocalDateString - bug de midnight UTC em fuso negativo"
    },
    {
     "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
-    "name": "toLocalDateString — fusos UTC e positivos"
+    "name": "midnight Z recua para o dia anterior no relogio local (fuso negativo)"
+   },
+   {
+    "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+    "name": "instante na meia-noite local sempre renderiza o dia local"
+   },
+   {
+    "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+    "name": "CONTRA-EXEMPLO: toISOString().slice(0,10) cai no dia 22 (UTC) - confirma divergencia intencional"
+   },
+   {
+    "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+    "name": "instante ja FORA da janela de shift (12:00Z) preserva o dia 22 local"
+   },
+   {
+    "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+    "name": "toLocalDateString - fusos UTC e positivos"
+   },
+   {
+    "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+    "name": "em UTC puro, dia local === dia UTC"
+   },
+   {
+    "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+    "name": "em qualquer fuso, midnight Z e reproduzido pelo dia local do instante"
+   },
+   {
+    "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+    "name": "em qualquer fuso, 11:00Z e reproduzido pelo dia local do instante"
    },
    {
     "file": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
@@ -71192,11 +71218,8 @@
   },
   "src/lib/__tests__/dates-db-bridge.test.ts": {
    "path": "src/lib/__tests__/dates-db-bridge.test.ts",
-   "lines": 63,
+   "lines": 62,
    "is_test": true,
-   "env": [
-    "TZ"
-   ],
    "rule_comments": [
     "Construído com componentes locais, deve gravar como dia 22 em"
    ],
@@ -71211,11 +71234,8 @@
   },
   "src/lib/__tests__/dates-roundtrip-day22.test.ts": {
    "path": "src/lib/__tests__/dates-roundtrip-day22.test.ts",
-   "lines": 91,
+   "lines": 90,
    "is_test": true,
-   "env": [
-    "TZ"
-   ],
    "rule_comments": [
     "* Roundtrip: `formatLocalDateBR(parseLocalDate(x))` deve preservar o dia 22",
     "deve devolver `22/MM/YYYY`.",
@@ -71415,11 +71435,8 @@
   },
   "src/lib/__tests__/toLocalDateString-iso-utc.test.ts": {
    "path": "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
-   "lines": 248,
+   "lines": 214,
    "is_test": true,
-   "env": [
-    "TZ"
-   ],
    "params": [
     {
      "name": "ISO",
@@ -71427,8 +71444,7 @@
     }
    ],
    "rule_comments": [
-    "`2024-06-21 21:00 local` (UTC-3) etc., e `toLocalDateString` deve",
-    "específico (ex.: \"01:00Z deve recuar pra dia anterior\" só faz sentido"
+    "`2024-06-21 21:00 local` (UTC-3) etc., e `toLocalDateString` deve"
    ],
    "tests": [
     "toLocalDateString — invariantes válidos em qualquer fuso",
@@ -71437,8 +71453,15 @@
     "date-only ",
     "Date construída por componentes locais sobrevive ao round-trip (qualquer fuso)",
     "CONTRA-EXEMPLO: toISOString().slice(0,10) PODE divergir de toLocalDateString (depende do fuso)",
-    "toLocalDateString — bug de midnight UTC em fuso negativo",
-    "toLocalDateString — fusos UTC e positivos",
+    "toLocalDateString - bug de midnight UTC em fuso negativo",
+    "midnight Z recua para o dia anterior no relogio local (fuso negativo)",
+    "instante na meia-noite local sempre renderiza o dia local",
+    "CONTRA-EXEMPLO: toISOString().slice(0,10) cai no dia 22 (UTC) - confirma divergencia intencional",
+    "instante ja FORA da janela de shift (12:00Z) preserva o dia 22 local",
+    "toLocalDateString - fusos UTC e positivos",
+    "em UTC puro, dia local === dia UTC",
+    "em qualquer fuso, midnight Z e reproduzido pelo dia local do instante",
+    "em qualquer fuso, 11:00Z e reproduzido pelo dia local do instante",
     "toLocalDateString — bug de midnight reproduzido via Intl (sempre roda)",
     "instante %s no fuso de referência %s deveria render o dia local %s",
     "documenta a divergência: toISOString sempre dá "
@@ -74158,6 +74181,31 @@
    "lines": 78,
    "is_test": true
   },
+  "src/test/tz-emulation.ts": {
+   "path": "src/test/tz-emulation.ts",
+   "lines": 61,
+   "is_test": true,
+   "exports": [
+    "const ORIGINAL_TZ",
+    "const ORIGINAL_DATE",
+    "function zoneOffsetMinutes",
+    "function applyTimezone",
+    "function restoreTimezone"
+   ],
+   "env": [
+    "TZ"
+   ],
+   "rule_comments": [
+    "de fuso em tempo de execução; o helper apenas garante que o `globalThis.Date`"
+   ],
+   "calc_fns": [
+    {
+     "name": "applyTimezone",
+     "params": "tz: string",
+     "body": "process.env.TZ = tz; globalThis.Date = ORIGINAL_DATE;"
+    }
+   ]
+  },
   "src/test/a11y/live-announcer.test.tsx": {
    "path": "src/test/a11y/live-announcer.test.tsx",
    "lines": 102,
@@ -74673,11 +74721,8 @@
   },
   "src/test/regressions/dates-timezone-shift.test.ts": {
    "path": "src/test/regressions/dates-timezone-shift.test.ts",
-   "lines": 115,
+   "lines": 112,
    "is_test": true,
-   "env": [
-    "TZ"
-   ],
    "params": [
     {
      "name": "SAMPLE_START",
@@ -76152,11 +76197,8 @@
   },
   "src/test/regressions/training-due-date-no-shift.test.tsx": {
    "path": "src/test/regressions/training-due-date-no-shift.test.tsx",
-   "lines": 121,
+   "lines": 120,
    "is_test": true,
-   "env": [
-    "TZ"
-   ],
    "rule_comments": [
     "O badge tem aria-label \"Prazo do curso\" ou \"Prazo vencido\"",
     "não pode aparecer como \"21/04/26\"; em UTC+14, não pode virar \"23/04/26\"."
@@ -78282,10 +78324,24 @@
   }
  },
  "git": {
-  "sha": "8fa64a18aeb0d61c92deea278b04449a17ed8de9",
+  "sha": "c0a0ddd9f9db790eb9d6ba76955294ed3d490233",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "c0a0ddd",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "fix(dates): emulacao de fuso compartilhada nos testes de data (E136) (#184)",
+    "files": [
+     "src/lib/__tests__/dates-db-bridge.test.ts",
+     "src/lib/__tests__/dates-roundtrip-day22.test.ts",
+     "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+     "src/test/regressions/dates-timezone-shift.test.ts",
+     "src/test/regressions/training-due-date-no-shift.test.tsx",
+     "src/test/tz-emulation.ts"
+    ]
+   },
    {
     "sha": "8fa64a1",
     "date": "2026-12-31",
@@ -78630,15 +78686,6 @@
      "reports/stderr-warnings-report.md",
      "reports/vitest-routes-smoke.json"
     ]
-   },
-   {
-    "sha": "694616b",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(ci): relatorio de rotas protegidas captura role (E104) (#150)",
-    "files": [
-     "scripts/protected-routes-report.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -78683,6 +78730,30 @@
     2
    ],
    [
+    "src/lib/__tests__/dates-db-bridge.test.ts",
+    1
+   ],
+   [
+    "src/lib/__tests__/dates-roundtrip-day22.test.ts",
+    1
+   ],
+   [
+    "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
+    1
+   ],
+   [
+    "src/test/regressions/dates-timezone-shift.test.ts",
+    1
+   ],
+   [
+    "src/test/regressions/training-due-date-no-shift.test.tsx",
+    1
+   ],
+   [
+    "src/test/tz-emulation.ts",
+    1
+   ],
+   [
     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
     1
    ],
@@ -78696,30 +78767,6 @@
    ],
    [
     "src/hooks/__tests__/useAuth.test.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/protected-route-roles.test.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/routes-smoke.test.tsx",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e157.md",
-    1
-   ],
-   [
-    "src/components/configuracoes/DataPrivacyTab.tsx",
-    1
-   ],
-   [
-    "src/components/configuracoes/ProfileTab.tsx",
-    1
-   ],
-   [
-    "src/components/configuracoes/SecurityTab.tsx",
     1
    ]
   ]
