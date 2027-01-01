@@ -1,13 +1,13 @@
 import "../mocks/supabase";
-import "../mocks/auth";
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { waitFor } from "@testing-library/react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 
 import { renderWithProviders } from "../utils/renderWithProviders";
 import { renderWithTestRouter } from "../utils/renderWithTestRouter";
 
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { Dashboard } from "@/pages/Dashboard";
 import { Metas } from "@/pages/Metas";
 import { Feedback } from "@/pages/Feedback";
@@ -283,32 +283,47 @@ describe.each(paramRoutes)(
     }, 15000);
   },
 );
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Cenários de rotas protegidas SEM usuário autenticado.
+// ?????????????????????????????????????????????????????????????????????????????
+// Cen?rios de rotas protegidas SEM usu?rio autenticado.
 //
-// O mock global em `../mocks/auth` faz `ProtectedRoute` virar um passthrough,
-// o que é correto para o smoke das páginas, mas precisamos validar à parte
-// que a versão real de `ProtectedRoute` redireciona para `/auth` quando não
-// há sessão. Usamos uma reimplementação local fiel a
-// `src/components/auth/ProtectedRoute.tsx` (mesmo contrato: estado `loading`
-// mostra skeleton; `!user` faz `<Navigate to="/auth" state={{ from }} replace />`).
-// ─────────────────────────────────────────────────────────────────────────────
+// Usamos o `ProtectedRoute` REAL (importado abaixo). Somente o hook `useAuth`
+// ? mockado localmente, com estado controlavel por `renderUnauth`, para
+// exercitar o redirecionamento real para `/auth` (sem sess?o) e o estado de
+// `loading` sem depender do Supabase.
+// ?????????????????????????????????????????????????????????????????????????????
 
 type AuthState = { user: { id: string } | null; loading: boolean };
 
-function makeProtectedRoute(state: AuthState) {
-  return function TestProtectedRoute({ children }: { children: React.ReactNode }) {
-    const location = useLocation();
-    if (state.loading) {
-      return <div data-testid="auth-loading">carregando…</div>;
-    }
-    if (!state.user) {
-      return <Navigate to="/auth" state={{ from: location }} replace />;
-    }
-    return <>{children}</>;
-  };
-}
+const authState = vi.hoisted(() => ({
+  user: null as { id: string } | null,
+  loading: false,
+  roles: [] as string[],
+  rolesLoaded: true,
+  loadError: false,
+}));
+
+vi.mock("@/hooks/useAuth", () => ({
+  AuthProvider: ({ children }: { children: React.ReactNode }) => children,
+  useAuth: () => ({
+    user: authState.user,
+    session: authState.user ? { user: authState.user } : null,
+    profile: null,
+    loading: authState.loading,
+    roles: authState.roles,
+    rolesLoaded: authState.rolesLoaded,
+    loadError: authState.loadError,
+    signOut: vi.fn(async () => {}),
+    hasRole: (role: string) => authState.roles.includes(role),
+    refreshProfile: vi.fn(async () => {}),
+  }),
+}));
+
+vi.mock("@/components/auth/ProtectedRoute", async () => {
+  const actual = await vi.importActual<typeof import("@/components/auth/ProtectedRoute")>(
+    "@/components/auth/ProtectedRoute",
+  );
+  return actual;
+});
 
 function LocationProbe() {
   const location = useLocation();
@@ -326,7 +341,11 @@ function FromProbe() {
 }
 
 function renderUnauth(initialPath: string, state: AuthState = { user: null, loading: false }) {
-  const Protected = makeProtectedRoute(state);
+  authState.user = state.user;
+  authState.loading = state.loading;
+  authState.roles = state.user ? ["colaborador"] : [];
+  authState.rolesLoaded = true;
+  authState.loadError = false;
   return renderWithTestRouter(
     <Routes>
       <Route
@@ -342,33 +361,33 @@ function renderUnauth(initialPath: string, state: AuthState = { user: null, load
       <Route
         path="/dashboard"
         element={
-          <Protected>
+          <ProtectedRoute>
             <h1>Dashboard real</h1>
-          </Protected>
+          </ProtectedRoute>
         }
       />
       <Route
         path="/metas/*"
         element={
-          <Protected>
+          <ProtectedRoute>
             <h1>Metas real</h1>
-          </Protected>
+          </ProtectedRoute>
         }
       />
       <Route
         path="/configuracoes/*"
         element={
-          <Protected>
+          <ProtectedRoute>
             <h1>Configuracoes real</h1>
-          </Protected>
+          </ProtectedRoute>
         }
       />
       <Route
         path="/pdi/employee/:id"
         element={
-          <Protected>
+          <ProtectedRoute>
             <h1>PDI Employee real</h1>
-          </Protected>
+          </ProtectedRoute>
         }
       />
       <Route path="/auth/loading" element={<div>nope</div>} />
@@ -407,14 +426,15 @@ describe("smoke: rotas protegidas sem usuário autenticado", () => {
     },
   );
 
-  it("não redireciona enquanto loading=true (mostra skeleton/placeholder)", async () => {
-    const { getByTestId, queryByText } = renderUnauth("/dashboard", {
+  it("nao redireciona enquanto loading=true (mostra skeleton/placeholder)", async () => {
+    const { container, queryByText } = renderUnauth("/dashboard", {
       user: null,
       loading: true,
     });
 
-    expect(getByTestId("auth-loading")).toBeTruthy();
-    // Não pulou para /auth e nem renderizou conteúdo protegido
+    // O ProtectedRoute real renderiza o Skeleton (animate-pulse) enquanto carrega
+    expect(container.querySelector(".animate-pulse")).toBeTruthy();
+    // N?o pulou para /auth e nem renderizou conte?do protegido
     expect(queryByText("Auth")).toBeNull();
     expect(queryByText("Dashboard real")).toBeNull();
   });

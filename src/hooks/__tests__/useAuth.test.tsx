@@ -64,6 +64,19 @@ describe("useAuth", () => {
     expect(result.current.hasRole("admin")).toBe(true);
   });
 
+  it("hasRole so retorna true para os papeis carregados", async () => {
+    mockQueries({
+      roles: { data: [{ role: "gestor" }], error: null },
+      profile: { data: { id: "u1", full_name: "Ana" }, error: null },
+    });
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.rolesLoaded).toBe(true));
+
+    expect(result.current.hasRole("gestor")).toBe(true);
+    expect(result.current.hasRole("admin")).toBe(false);
+    expect(result.current.hasRole("colaborador")).toBe(false);
+  });
+
   it("erro ao ler papeis marca loadError e nao grava papeis vazios", async () => {
     mockQueries({
       roles: { data: null, error: { message: "boom" } },
