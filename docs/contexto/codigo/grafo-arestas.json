@@ -544,6 +544,15 @@
    "src/components/ui/skeleton.tsx",
    "src/hooks/useEngagementInsights.ts"
   ],
+  "src/components/clima/MonthlySummaryCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/useEngagementInsights.ts"
+  ],
   "src/components/clima/OpinionChannelTab.tsx": [
    "src/components/clima/OpinionComposeForm.tsx",
    "src/components/clima/OpinionMessageCard.tsx",
@@ -677,6 +686,7 @@
    "src/components/clima/GroupComparisonTab.tsx",
    "src/components/clima/HeatmapTab.tsx",
    "src/components/clima/LeadershipScoreTab.tsx",
+   "src/components/clima/MonthlySummaryCard.tsx",
    "src/components/clima/OpinionChannelTab.tsx",
    "src/components/clima/PillarsTab.tsx",
    "src/components/clima/PulseSurveysTab.tsx",

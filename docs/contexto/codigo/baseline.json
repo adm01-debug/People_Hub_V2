@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "075592882dcd1e7235547fd965d1bca81a4670c9",
+  "commit": "c5da4841edd82103ef358acce956155c270e9806",
   "branch": "main",
-  "data_commit": "2027-01-01T02:18:43-03:00",
+  "data_commit": "2027-01-01T02:38:21-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "c5da484",
+    "data": "2027-01-01",
+    "assunto": "feat(clima): liga resumo mensal de engajamento na visao geral do Clima (E083) (#193)"
+   },
    {
     "sha": "0755928",
     "data": "2027-01-01",
@@ -126,22 +131,17 @@
     "sha": "1d186d2",
     "data": "2026-12-31",
     "assunto": "chore(test): exclui testes e fixtures da cobertura (E121, TS-037) (#166)"
-   },
-   {
-    "sha": "b75bc6b",
-    "data": "2026-12-31",
-    "assunto": "feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)"
    }
   ],
-  "arquivos_mudados_7d": 478,
+  "arquivos_mudados_7d": 480,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 77
+    "mudancas": 78
    },
    {
     "pasta": "src/components/clima",
-    "mudancas": 37
+    "mudancas": 39
    },
    {
     "pasta": "src/components/ponto",
@@ -210,6 +210,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/pages/Clima.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": "docs/agentes/mapa-repo.md",
     "mudancas": 7
    },
@@ -222,15 +226,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/Clima.tsx",
-    "mudancas": 7
+    "arquivo": "src/components/clima/index.ts",
+    "mudancas": 6
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/components/clima/index.ts",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 139
+    "commits": 140
    },
    {
     "autor": "Copilot",
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1071,
-  "arquivos_codigo": 751,
-  "linhas_codigo": 109865,
+  "arquivos_total": 1073,
+  "arquivos_codigo": 753,
+  "linhas_codigo": 110206,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 24,
   "modulos": 52,
-  "componentes": 330,
+  "componentes": 331,
   "hooks": 109,
   "edge_functions": 15,
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 195,
+  "testes": 196,
   "workflows": 6,
   "scripts": 14,
   "docs_md": 99
@@ -375,8 +375,8 @@
    "linhas": 144
   },
   "src/components": {
-   "arquivos": 288,
-   "linhas": 35319
+   "arquivos": 289,
+   "linhas": 35494
   },
   "src/hooks": {
    "arquivos": 111,
@@ -396,11 +396,11 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13902
+   "linhas": 13904
   },
   "src/test": {
-   "arquivos": 119,
-   "linhas": 14356
+   "arquivos": 120,
+   "linhas": 14520
   },
   "supabase/functions": {
    "arquivos": 19,

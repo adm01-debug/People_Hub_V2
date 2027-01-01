@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `075592882d` · branch `main` · 2027-01-01 05:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c5da4841ed` · branch `main` · 2027-01-01 05:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1703,6 +1703,7 @@ _nenhum item encontrado_
 | Erro ao exportar:  | `src/components/clima/CommentsTab.tsx` |
 |  className= | `src/components/clima/GroupComparisonTab.tsx` |
 |  className= | `src/components/clima/HeatmapTab.tsx` |
+|  className= | `src/components/clima/MonthlySummaryCard.tsx` |
 |  className= | `src/components/clima/PillarsTab.tsx` |
 |  className= | `src/components/clima/PlanCard.tsx` |
 |  className= | `src/components/clima/QuestionEditor.tsx` |
@@ -1955,7 +1956,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1105 testes em 171 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1112 testes em 172 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2019,6 +2020,7 @@ _nenhum item encontrado_
 | `src/test/regressions/clima-pulse-tab.test.tsx` | 7 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dates-timezone-shift.test.ts` | 7 | com TZ=${tz} · parseLocalDate( · toLocalDateString preserva o dia ao serializar de volta · round-trip start_date → Date → string mantém  … |
 | `src/test/regressions/header-tooltips.test.tsx` | 7 | AppHeader tooltips — tema e notificações · tooltip do tema aparece no hover com título  · tooltip do tema aparece ao receber foco via teclado · aria-label do botão de tema inclui  … |
+| `src/test/regressions/monthly-summary-card.test.tsx` | 7 | E083 - cartao Resumo do mes (Clima) · so chama generate no clique, com monthly_summary e o periodo do seletor · mostra aviso de amostra insuficiente quando a resposta e sem_amostra · exibe o estado vazio de amostra insuficiente … |
 | `src/test/regressions/realtime-suppressed-warns.test.ts` | 7 | createRealtimeChannel — throttle de warns suprimidos · primeiro CHANNEL_ERROR sempre loga (não há nada suprimido ainda) · warns dentro da janela de 60s não logam e incrementam o contador suprimido · ao expirar a janela de 60s, próximo warn inclui contagem de warns suprimidos … |
 | `src/test/regressions/routes-splat-relative.test.tsx` | 7 | rotas splat derivadas de src/App.tsx · a lista de rotas /* nao esta vazia · splat aninhado: /%s/*  (v7_relativeSplatPath) · resolve paths relativos a partir do match efetivo na raiz do splat … |
 | `src/test/regressions/survey-group-comparison.test.ts` | 7 | comparacao de grupos de pesquisa · expoe as quatro dimensoes suportadas pela RPC · tem rotulo em portugues para cada dimensao · nao repete dimensao e cobre exatamente as chaves dos rotulos … |

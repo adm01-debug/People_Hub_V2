@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "075592882dcd1e7235547fd965d1bca81a4670c9",
+  "sha": "c5da4841edd82103ef358acce956155c270e9806",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 05:28 UTC",
-  "files_total": 1090,
-  "code_files": 933,
-  "code_lines": 123067
+  "generated_at": "2027-01-01 05:38 UTC",
+  "files_total": 1092,
+  "code_files": 935,
+  "code_lines": 123408
  },
  "version": "1.3.2",
- "facts_hash": "11c8543752e19008",
+ "facts_hash": "3d3bfdad3237c5fb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -165,7 +165,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 454,
+   ".tsx": 456,
    ".ts": 270,
    ".sql": 181,
    ".mjs": 21,
@@ -23362,7 +23362,7 @@
      "notify_user",
      "submit_opinion_message"
     ],
-    "deps_count": 140
+    "deps_count": 141
    },
    {
     "path": "/configuracoes/*",
@@ -25000,7 +25000,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 294,
+  "components_count": 295,
   "hooks": [
    {
     "name": "useContacts",
@@ -25983,8 +25983,8 @@
   },
   {
    "module": "src/components",
-   "files": 288,
-   "lines": 35319,
+   "files": 289,
+   "lines": 35494,
    "tables": [
     "absences",
     "avatars",
@@ -26149,6 +26149,7 @@
     "src/components/clima/HeatmapTab.tsx",
     "src/components/clima/KeywordCloud.tsx",
     "src/components/clima/LeadershipScoreTab.tsx",
+    "src/components/clima/MonthlySummaryCard.tsx",
     "src/components/clima/OpinionChannelTab.tsx",
     "src/components/clima/OpinionComposeForm.tsx",
     "src/components/clima/OpinionMessageCard.tsx",
@@ -26156,8 +26157,7 @@
     "src/components/clima/PlanCard.tsx",
     "src/components/clima/PulseSurveysTab.tsx",
     "src/components/clima/QuestionEditor.tsx",
-    "src/components/clima/QuestionInput.tsx",
-    "src/components/clima/SentimentBadge.tsx"
+    "src/components/clima/QuestionInput.tsx"
    ]
   },
   {
@@ -26536,7 +26536,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13902,
+   "lines": 13904,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26700,8 +26700,8 @@
   },
   {
    "module": "src/test",
-   "files": 119,
-   "lines": 14356,
+   "files": 120,
+   "lines": 14520,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26804,6 +26804,7 @@
     "src/test/regressions/job-history-view.test.tsx",
     "src/test/regressions/lgpd-privacy-tab.test.tsx",
     "src/test/regressions/load-errors-search-ranking-pdi.test.tsx",
+    "src/test/regressions/monthly-summary-card.test.tsx",
     "src/test/regressions/mutations-announce.test.tsx",
     "src/test/regressions/no-raw-date-parsing.test.ts",
     "src/test/regressions/notificacoes-corrupted-storage.test.tsx",
@@ -26826,8 +26827,7 @@
     "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
     "src/test/regressions/opinion-channel-colaborador.test.tsx",
     "src/test/regressions/organization-settings-tab.test.tsx",
-    "src/test/regressions/pages-with-app-layout.test.tsx",
-    "src/test/regressions/pdi-announce-delay.test.tsx"
+    "src/test/regressions/pages-with-app-layout.test.tsx"
    ]
   },
   {
@@ -30241,6 +30241,10 @@
    },
    {
     "file": "src/components/clima/HeatmapTab.tsx",
+    "msg": " className="
+   },
+   {
+    "file": "src/components/clima/MonthlySummaryCard.tsx",
     "msg": " className="
    },
    {
@@ -43934,6 +43938,34 @@
    {
     "file": "src/test/regressions/load-errors-search-ranking-pdi.test.tsx",
     "name": "expõe falha do perfil no PDI por colaborador"
+   },
+   {
+    "file": "src/test/regressions/monthly-summary-card.test.tsx",
+    "name": "E083 - cartao Resumo do mes (Clima)"
+   },
+   {
+    "file": "src/test/regressions/monthly-summary-card.test.tsx",
+    "name": "so chama generate no clique, com monthly_summary e o periodo do seletor"
+   },
+   {
+    "file": "src/test/regressions/monthly-summary-card.test.tsx",
+    "name": "mostra aviso de amostra insuficiente quando a resposta e sem_amostra"
+   },
+   {
+    "file": "src/test/regressions/monthly-summary-card.test.tsx",
+    "name": "exibe o estado vazio de amostra insuficiente"
+   },
+   {
+    "file": "src/test/regressions/monthly-summary-card.test.tsx",
+    "name": "exibe a mensagem de erro"
+   },
+   {
+    "file": "src/test/regressions/monthly-summary-card.test.tsx",
+    "name": "mostra headline, equipes, recomendacoes ordenadas por prioridade e modelo"
+   },
+   {
+    "file": "src/test/regressions/monthly-summary-card.test.tsx",
+    "name": "oculta o seletor de periodo e usa a janela do mes corrente quando showPeriodSelect e false"
    },
    {
     "file": "src/test/regressions/mutations-announce.test.tsx",
@@ -62615,6 +62647,17 @@
     "function LeadershipScoreTab"
    ]
   },
+  "src/components/clima/MonthlySummaryCard.tsx": {
+   "path": "src/components/clima/MonthlySummaryCard.tsx",
+   "lines": 174,
+   "exports": [
+    "interface MonthlySummaryCardProps",
+    "function MonthlySummaryCard"
+   ],
+   "errors": [
+    " className="
+   ]
+  },
   "src/components/clima/OpinionChannelTab.tsx": {
    "path": "src/components/clima/OpinionChannelTab.tsx",
    "lines": 202,
@@ -62961,7 +63004,7 @@
   },
   "src/components/clima/index.ts": {
    "path": "src/components/clima/index.ts",
-   "lines": 19
+   "lines": 20
   },
   "src/components/clima/planLabels.ts": {
    "path": "src/components/clima/planLabels.ts",
@@ -72465,7 +72508,7 @@
   },
   "src/pages/Clima.tsx": {
    "path": "src/pages/Clima.tsx",
-   "lines": 323,
+   "lines": 325,
    "exports": [
     "function Clima"
    ],
@@ -75144,6 +75187,27 @@
     "expõe falha da busca global em vez de indice vazio",
     "expõe falha do ranking de aprendizagem",
     "expõe falha do perfil no PDI por colaborador"
+   ]
+  },
+  "src/test/regressions/monthly-summary-card.test.tsx": {
+   "path": "src/test/regressions/monthly-summary-card.test.tsx",
+   "lines": 164,
+   "is_test": true,
+   "errors": [
+    ").textContent).toContain("
+   ],
+   "rule_comments": [
+    "generate(\"monthly_summary\", period) apenas no clique (D23=A), mostra o"
+   ],
+   "doc": "Regressao E083: o cartao \"Resumo do mes\" na visao geral do Clima chama generate(\"monthly_summary\", period) apenas no clique (D23=A), mostra o resultado com recomendacoes por prioridade, o aviso de amostra insuficiente e a mensagem de erro.",
+   "tests": [
+    "E083 - cartao Resumo do mes (Clima)",
+    "so chama generate no clique, com monthly_summary e o periodo do seletor",
+    "mostra aviso de amostra insuficiente quando a resposta e sem_amostra",
+    "exibe o estado vazio de amostra insuficiente",
+    "exibe a mensagem de erro",
+    "mostra headline, equipes, recomendacoes ordenadas por prioridade e modelo",
+    "oculta o seletor de periodo e usa a janela do mes corrente quando showPeriodSelect e false"
    ]
   },
   "src/test/regressions/mutations-announce.test.tsx": {
@@ -78409,10 +78473,22 @@
   }
  },
  "git": {
-  "sha": "075592882dcd1e7235547fd965d1bca81a4670c9",
+  "sha": "c5da4841edd82103ef358acce956155c270e9806",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "c5da484",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "feat(clima): liga resumo mensal de engajamento na visao geral do Clima (E083) (#193)",
+    "files": [
+     "src/components/clima/MonthlySummaryCard.tsx",
+     "src/components/clima/index.ts",
+     "src/pages/Clima.tsx",
+     "src/test/regressions/monthly-summary-card.test.tsx"
+    ]
+   },
    {
     "sha": "0755928",
     "date": "2027-01-01",
@@ -78758,17 +78834,6 @@
      "src/components/layout/AppSidebar.test.tsx",
      "src/components/layout/AppSidebar.tsx"
     ]
-   },
-   {
-    "sha": "3b703cc",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(ponto): janela de compensacao usa prazo real do perfil (E113)",
-    "files": [
-     "src/components/ponto/CompensationRulesCard.tsx",
-     "src/lib/ponto/__tests__/compensation.test.ts",
-     "src/lib/ponto/compensation.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -78813,6 +78878,22 @@
     2
    ],
    [
+    "src/components/clima/MonthlySummaryCard.tsx",
+    1
+   ],
+   [
+    "src/components/clima/index.ts",
+    1
+   ],
+   [
+    "src/pages/Clima.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/monthly-summary-card.test.tsx",
+    1
+   ],
+   [
     "docs/plano-execucao-2026-12-25/verificacao-e078.md",
     1
    ],
@@ -78834,22 +78915,6 @@
    ],
    [
     ".lovable/plan.md",
-    1
-   ],
-   [
-    "src/components/clima/EngagementRiskTab.tsx",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e135.md",
-    1
-   ],
-   [
-    "src/test/regressions/cron-failure-notifications.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/notify-cron-failures/index.ts",
     1
    ]
   ]

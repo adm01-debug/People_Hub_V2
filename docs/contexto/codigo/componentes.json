@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 330,
+ "total": 331,
  "orfaos": 0,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -974,6 +974,24 @@
     "useInsightsRefreshToken",
     "useLatestStoredByScope",
     "useLeadershipScores"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/clima/MonthlySummaryCard.tsx",
+   "exports": [
+    "MonthlySummaryCard",
+    "MonthlySummaryCardProps"
+   ],
+   "export_default": null,
+   "linhas": 174,
+   "dominio": "components/clima",
+   "hooks_locais": [
+    "useDefaultPeriod",
+    "useGenerateInsight"
    ],
    "tabelas": [],
    "edges": [],
@@ -3197,7 +3215,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 95,
+   "usado_por": 96,
    "orfao": false
   },
   {
@@ -3212,7 +3230,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 168,
+   "usado_por": 169,
    "orfao": false
   },
   {
@@ -3246,7 +3264,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 136,
+   "usado_por": 137,
    "orfao": false
   },
   {
@@ -3382,7 +3400,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 54,
+   "usado_por": 55,
    "orfao": false
   },
   {
@@ -3448,7 +3466,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 65,
+   "usado_por": 66,
    "orfao": false
   },
   {
@@ -3579,7 +3597,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 82,
+   "usado_por": 83,
    "orfao": false
   },
   {
@@ -4067,7 +4085,7 @@
     "Clima"
    ],
    "export_default": null,
-   "linhas": 323,
+   "linhas": 325,
    "dominio": "pages",
    "hooks_locais": [
     "useClimateList",

@@ -1353,12 +1353,13 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/clima/EngagementRiskTab.tsx",
-    "src/components/clima/LeadershipScoreTab.tsx"
+    "src/components/clima/LeadershipScoreTab.tsx",
+    "src/components/clima/MonthlySummaryCard.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useEvaluationDetail.ts",
