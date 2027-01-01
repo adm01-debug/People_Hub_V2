@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fe3af1ed56bfa97e74e88614cb7dfa4860bdc109",
+  "sha": "f7aedd609706df159199ea4f2bd85341e172efa9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 01:44 UTC",
-  "files_total": 1075,
-  "code_files": 927,
-  "code_lines": 121900
+  "generated_at": "2027-01-01 01:55 UTC",
+  "files_total": 1078,
+  "code_files": 929,
+  "code_lines": 122383
  },
  "version": "1.3.2",
- "facts_hash": "f70b2b1f16676839",
+ "facts_hash": "db12778b5efc1bf7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -165,7 +165,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 450,
+   ".tsx": 452,
    ".ts": 268,
    ".sql": 181,
    ".mjs": 21,
@@ -26133,8 +26133,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 110,
-   "lines": 16341,
+   "files": 111,
+   "lines": 16568,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26670,8 +26670,8 @@
   },
   {
    "module": "src/test",
-   "files": 115,
-   "lines": 13558,
+   "files": 116,
+   "lines": 13814,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26690,8 +26690,8 @@
     "breadcrumb-labels.test.tsx: Regressão (E052 / UI-006): os segmentos das rotas de App.tsx devem ter rótulo em português com acento no breadcrumb, em vez do fallback com hífen (\"Plano-carreira\", \"Sucessao\", \"Ausencias\"...).",
     "chart-ui-kit-wiring.test.tsx: Regressão: o kit `@/components/ui/chart` (ChartContainer/ChartTooltip/ChartLegend) precisa ficar ligado ao Recharts nos gráficos que o usam. Sem o ChartContainer, o `config` não gera as CSS vars `--color-*` e as séries renderizam sem cor.",
     "clima-comments-no-pii.test.tsx: E2E (component-level): a aba Comentários do /clima exibe APENAS o texto livre do respondente — nunca user_id, nome ou email. Regressão aqui = vazamento de PII com impacto LGPD direto.",
-    "clima-pulse-tab.test.tsx: Regressão: a aba \"Pesquisa contínua\" (/clima) precisa mostrar a série de pulso com sua linha do tempo, exibir o estado vazio quando não há série e disparar `generatePulseOccurrence` no botão de nova rodada.",
-    "dashboard-cmdk-same-tab-reorder-sync.test.tsx: Regressão: ao reordenar um favorito no Dashboard (PinnedShortcuts), a lista renderizada pelo Cmd+K (PinnedSection) deve refletir a nova ordem IMEDIATAMENTE na mesma aba — sem reload, sem storage event, sem polling. Isso valida o contrato do singleton em `usePinnedSearches`: ambos os consumidores ass …"
+    "clima-pillars-tab.test.tsx: Regressão: a aba \"Pilares\" (/clima) precisa exibir a pontuação por pilar e fator, mostrar estados vazios/sem pesquisa, ocultar células suprimidas pelo k-anonimato (sem nenhum número de média na tela) e oferecer \"Criar plano\" apenas para fator crítico visível.",
+    "clima-pulse-tab.test.tsx: Regressão: a aba \"Pesquisa contínua\" (/clima) precisa mostrar a série de pulso com sua linha do tempo, exibir o estado vazio quando não há série e disparar `generatePulseOccurrence` no botão de nova rodada."
    ],
    "deps": [
     "@\\/components\\",
@@ -26735,6 +26735,7 @@
     "src/test/regressions/clima-adesao-sem-base.test.tsx",
     "src/test/regressions/clima-comments-no-pii.test.tsx",
     "src/test/regressions/clima-no-ref-warning.test.tsx",
+    "src/test/regressions/clima-pillars-tab.test.tsx",
     "src/test/regressions/clima-pulse-tab.test.tsx",
     "src/test/regressions/clima-survey-dates.test.tsx",
     "src/test/regressions/cron-failure-notifications.test.ts",
@@ -26794,8 +26795,7 @@
     "src/test/regressions/pages-with-app-layout.test.tsx",
     "src/test/regressions/pdi-announce-delay.test.tsx",
     "src/test/regressions/pdi-list-realtime.test.tsx",
-    "src/test/regressions/pdi-mutations-error-announce.test.tsx",
-    "src/test/regressions/pdi-update-plan-status-announce.test.tsx"
+    "src/test/regressions/pdi-mutations-error-announce.test.tsx"
    ]
   },
   {
@@ -41218,6 +41218,30 @@
     "name": "retorna total=0 quando data vazio"
    },
    {
+    "file": "src/hooks/__tests__/useEngagement.test.tsx",
+    "name": "useEngagementScores"
+   },
+   {
+    "file": "src/hooks/__tests__/useEngagement.test.tsx",
+    "name": "permanece desabilitado sem surveyId"
+   },
+   {
+    "file": "src/hooks/__tests__/useEngagement.test.tsx",
+    "name": "mapeia pilares e fatores do retorno da RPC"
+   },
+   {
+    "file": "src/hooks/__tests__/useEngagement.test.tsx",
+    "name": "célula com score nulo ou sinalizada pelo servidor fica suprimida, mesmo com n suficiente"
+   },
+   {
+    "file": "src/hooks/__tests__/useEngagement.test.tsx",
+    "name": "tolera campos ausentes ou malformados no retorno da RPC"
+   },
+   {
+    "file": "src/hooks/__tests__/useEngagement.test.tsx",
+    "name": "expoe a mensagem de erro quando a RPC falha"
+   },
+   {
     "file": "src/hooks/__tests__/useHeadcount.test.tsx",
     "name": "useHeadcountPorDepartamento"
    },
@@ -42992,6 +43016,34 @@
    {
     "file": "src/test/regressions/clima-no-ref-warning.test.tsx",
     "name": "sanity-check: o detector reconhece o formato real do warning do React"
+   },
+   {
+    "file": "src/test/regressions/clima-pillars-tab.test.tsx",
+    "name": "PillarsTab (pontuação por pilar)"
+   },
+   {
+    "file": "src/test/regressions/clima-pillars-tab.test.tsx",
+    "name": "mostra estado vazio quando não há pesquisa ativa ou encerrada"
+   },
+   {
+    "file": "src/test/regressions/clima-pillars-tab.test.tsx",
+    "name": "mostra orientação quando a pesquisa não tem pilares vinculados"
+   },
+   {
+    "file": "src/test/regressions/clima-pillars-tab.test.tsx",
+    "name": "exibe pilares, faixas, mapa de calor e oferece plano só para fator crítico visível"
+   },
+   {
+    "file": "src/test/regressions/clima-pillars-tab.test.tsx",
+    "name": "não mostra números de média em célula suprimida (pilar, fator e mapa de calor)"
+   },
+   {
+    "file": "src/test/regressions/clima-pillars-tab.test.tsx",
+    "name": "exibe as células suprimidas sem número ao lado de uma célula com média"
+   },
+   {
+    "file": "src/test/regressions/clima-pillars-tab.test.tsx",
+    "name": "exibe alerta acessível quando a carga dos pilares falha"
    },
    {
     "file": "src/test/regressions/clima-pulse-tab.test.tsx",
@@ -69436,6 +69488,19 @@
     "retorna total=0 quando data vazio"
    ]
   },
+  "src/hooks/__tests__/useEngagement.test.tsx": {
+   "path": "src/hooks/__tests__/useEngagement.test.tsx",
+   "lines": 227,
+   "is_test": true,
+   "tests": [
+    "useEngagementScores",
+    "permanece desabilitado sem surveyId",
+    "mapeia pilares e fatores do retorno da RPC",
+    "célula com score nulo ou sinalizada pelo servidor fica suprimida, mesmo com n suficiente",
+    "tolera campos ausentes ou malformados no retorno da RPC",
+    "expoe a mensagem de erro quando a RPC falha"
+   ]
+  },
   "src/hooks/__tests__/useHeadcount.test.tsx": {
    "path": "src/hooks/__tests__/useHeadcount.test.tsx",
    "lines": 62,
@@ -74183,6 +74248,27 @@
     "sanity-check: o detector reconhece o formato real do warning do React"
    ]
   },
+  "src/test/regressions/clima-pillars-tab.test.tsx": {
+   "path": "src/test/regressions/clima-pillars-tab.test.tsx",
+   "lines": 256,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(alert.textContent).toContain("
+   ],
+   "rule_comments": [
+    "apenas para fator crítico visível."
+   ],
+   "doc": "Regressão: a aba \"Pilares\" (/clima) precisa exibir a pontuação por pilar e fator, mostrar estados vazios/sem pesquisa, ocultar células suprimidas pelo k-anonimato (sem nenhum número de média na tela) e oferecer \"Criar plano\" apenas para fator crítico visível.",
+   "tests": [
+    "PillarsTab (pontuação por pilar)",
+    "mostra estado vazio quando não há pesquisa ativa ou encerrada",
+    "mostra orientação quando a pesquisa não tem pilares vinculados",
+    "exibe pilares, faixas, mapa de calor e oferece plano só para fator crítico visível",
+    "não mostra números de média em célula suprimida (pilar, fator e mapa de calor)",
+    "exibe as células suprimidas sem número ao lado de uma célula com média",
+    "exibe alerta acessível quando a carga dos pilares falha"
+   ]
+  },
   "src/test/regressions/clima-pulse-tab.test.tsx": {
    "path": "src/test/regressions/clima-pulse-tab.test.tsx",
    "lines": 194,
@@ -77917,10 +78003,23 @@
   }
  },
  "git": {
-  "sha": "fe3af1ed56bfa97e74e88614cb7dfa4860bdc109",
+  "sha": "f7aedd609706df159199ea4f2bd85341e172efa9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "f7aedd6",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "test(clima): cobre score por pilar e aba Pilares (E148) (#180)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e148.md",
+     "src/hooks/__tests__/useEngagement.test.tsx",
+     "src/test/regressions/clima-pillars-tab.test.tsx"
+    ]
+   },
    {
     "sha": "fe3af1e",
     "date": "2026-12-31",
@@ -78247,16 +78346,6 @@
     "files": [
      "scripts/qa-clima-end-date.sh"
     ]
-   },
-   {
-    "sha": "18e96ea",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "docs(plano): registrar conclusão das etapas E070–E099 no CSV e na matriz (#145)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
-    ]
    }
   ],
   "hot_files": [
@@ -78301,6 +78390,18 @@
     2
    ],
    [
+    "docs/plano-execucao-2026-12-25/verificacao-e148.md",
+    1
+   ],
+   [
+    "src/hooks/__tests__/useEngagement.test.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/clima-pillars-tab.test.tsx",
+    1
+   ],
+   [
     "docs/plano-execucao-2026-12-25/verificacao-e137.md",
     1
    ],
@@ -78326,18 +78427,6 @@
    ],
    [
     "src/test/regressions/job-history-view.test.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/slow-queries-card.test.tsx",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e129.md",
-    1
-   ],
-   [
-    "src/test/rls/feature_flags.test.ts",
     1
    ]
   ]

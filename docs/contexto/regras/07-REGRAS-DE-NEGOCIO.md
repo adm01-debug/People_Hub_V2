@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fe3af1ed56` · branch `main` · 2027-01-01 01:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f7aedd6097` · branch `main` · 2027-01-01 01:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1952,7 +1952,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1047 testes em 167 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1060 testes em 169 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -2008,6 +2008,7 @@ _nenhum item encontrado_
 | `src/test/a11y/live-announcer.test.tsx` | 7 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
 | `src/test/regressions/architecture-guards.test.ts` | 7 | E029 — rota /demo/feedback-announce só em DEV · registra a rota sob um guard de import.meta.env.DEV · Guardas de arquitetura · não usa utilitários de cor hard-coded fora dos primitivos shadcn … |
 | `src/test/regressions/clima-comments-no-pii.test.tsx` | 7 | E2E: CommentsTab (admin) não exibe PII do respondente · renderiza apenas texto livre — sem user_id, email ou nome em nenhum card · sanity-check: o detector de PII reconhece os padrões testados · contato foo@bar.com aqui … |
+| `src/test/regressions/clima-pillars-tab.test.tsx` | 7 | PillarsTab (pontuação por pilar) · mostra estado vazio quando não há pesquisa ativa ou encerrada · mostra orientação quando a pesquisa não tem pilares vinculados · exibe pilares, faixas, mapa de calor e oferece plano só para fator crítico visível … |
 | `src/test/regressions/clima-pulse-tab.test.tsx` | 7 | E2E: aba Pesquisa contínua · mostra estado vazio quando não existe pesquisa de pulso · lista as rodadas da série e respeita o k-anonimato no gráfico · dispara generatePulseOccurrence com a última ocorrência da série … |
 | `src/test/regressions/dates-timezone-shift.test.ts` | 7 | com TZ=${tz} · parseLocalDate( · toLocalDateString preserva o dia ao serializar de volta · round-trip start_date → Date → string mantém  … |
 | `src/test/regressions/header-tooltips.test.tsx` | 7 | AppHeader tooltips — tema e notificações · tooltip do tema aparece no hover com título  · tooltip do tema aparece ao receber foco via teclado · aria-label do botão de tema inclui  … |
@@ -2017,6 +2018,7 @@ _nenhum item encontrado_
 | `src/components/layout/__tests__/KeyboardShortcutsDialog.test.tsx` | 6 | KeyboardShortcutsProvider —  · opens the dialog when  · does NOT open the dialog when typing  · does NOT open the dialog when typing  … |
 | `src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts` | 6 | pinnedReorderAnnounce · announceReorderResult sem oldIndex anuncia apenas posição final · announceReorderResult com oldIndex inclui origem · announceReorderResult ignora oldIndex igual ao newIndex … |
 | `src/hooks/__tests__/useAuth.test.tsx` | 6 | useAuth · should initialize with loading state · carrega papeis e perfil com sucesso · erro ao ler papeis marca loadError e nao grava papeis vazios … |
+| `src/hooks/__tests__/useEngagement.test.tsx` | 6 | useEngagementScores · permanece desabilitado sem surveyId · mapeia pilares e fatores do retorno da RPC · célula com score nulo ou sinalizada pelo servidor fica suprimida, mesmo com n suficiente … |
 | `src/hooks/ponto/__tests__/usePonto.test.ts` | 6 | usePonto — erro ao registrar batida (HK-023) · emite aviso destrutivo e devolve falha quando o insert erra · devolve sucesso e atualiza a última batida quando o insert funciona · usePonto — erro ao carregar o histórico … |
 | `src/test/regressions/analyze-hot-tables-card.test.tsx` | 6 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · falls back to the cron schedule expression when there is no previous run · shows stale warning when last run is older than 8 days … |
 | `src/test/regressions/dashboard-pinned-fallback-reorder.test.tsx` | 6 | Dashboard PinnedShortcuts — fallback de DnD · ativar fallback manual exibe banner no Dashboard · 3 falhas consecutivas de drag ativam fallback automaticamente · menu MoreVertical é renderizado em cada card e abre opções de reordenação … |

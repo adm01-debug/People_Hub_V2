@@ -4,20 +4,20 @@
  "frameworks": [
   "vitest"
  ],
- "total": 190,
+ "total": 192,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 187
+  "unit": 189
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 115
+   "arquivos": 116
   },
   {
    "padrao": "co-localizado (__tests__)",
-   "arquivos": 54
+   "arquivos": 55
   },
   {
    "padrao": "outro",
@@ -301,6 +301,15 @@
     "src/hooks/useCompensationAlertsByUser.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/__tests__/useEngagement.test.tsx",
+   "tipo": "unit",
+   "linhas": 227,
+   "testa": [
+    "src/hooks/useEngagement.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/hooks/__tests__/useHeadcount.test.tsx",
@@ -857,6 +866,16 @@
     "src/pages/Clima.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/clima-pillars-tab.test.tsx",
+   "tipo": "unit",
+   "linhas": 256,
+   "testa": [
+    "src/components/clima/PillarsTab.tsx",
+    "src/hooks/useClimate.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/test/regressions/clima-pulse-tab.test.tsx",
@@ -1914,6 +1933,7 @@
   "src/components/charts/PerformanceRadarChart.tsx": 1,
   "src/components/clima/CommentsTab.tsx": 1,
   "src/components/clima/OpinionChannelTab.tsx": 1,
+  "src/components/clima/PillarsTab.tsx": 1,
   "src/components/clima/PulseSurveysTab.tsx": 1,
   "src/components/clima/SurveyCard.tsx": 1,
   "src/components/clima/SurveyForm.tsx": 1,
@@ -1970,11 +1990,12 @@
   "src/hooks/useCleanupDiagnostics.ts": 1,
   "src/hooks/useCleanupIndexComparison.ts": 1,
   "src/hooks/useCleanupRunLog.ts": 1,
-  "src/hooks/useClimate.ts": 4,
+  "src/hooks/useClimate.ts": 5,
   "src/hooks/useCompensationAlertsByUser.ts": 1,
   "src/hooks/useDashboard.ts": 1,
   "src/hooks/useDevelopmentReport.ts": 1,
   "src/hooks/useDndFallbackDetection.ts": 2,
+  "src/hooks/useEngagement.ts": 1,
   "src/hooks/useEngagementInsights.ts": 1,
   "src/hooks/useEvaluationDetail.ts": 1,
   "src/hooks/useEvaluationsList.ts": 1,
@@ -2094,7 +2115,6 @@
    "src/hooks/useDbConnectionsStats.ts",
    "src/hooks/useDbStorageStats.ts",
    "src/hooks/useDebounce.ts",
-   "src/hooks/useEngagement.ts",
    "src/hooks/useEvaluationMutations.ts",
    "src/hooks/useFeatureFlag.ts",
    "src/hooks/useFeedbacks.ts",

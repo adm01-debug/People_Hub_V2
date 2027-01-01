@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fe3af1ed56bfa97e74e88614cb7dfa4860bdc109` (2026-12-31T22:40:58-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f7aedd609706df159199ea4f2bd85341e172efa9` (2026-12-31T22:54:39-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (718), SQL (181), Markdown (90), JavaScript (23), JSON (14), YAML (8), Python (5), Shell (3)
+- linguagens: TypeScript (720), SQL (181), Markdown (91), JavaScript (23), JSON (14), YAML (8), Python (5), Shell (3)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1056 |
-| arquivos_codigo | 745 |
-| linhas_codigo | 108698 |
+| arquivos_total | 1059 |
+| arquivos_codigo | 747 |
+| linhas_codigo | 109181 |
 | rotas | 35 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,17 +48,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 131 |
 | migrations | 181 |
 | cron_jobs | 10 |
-| testes | 190 |
+| testes | 192 |
 | workflows | 6 |
 | scripts | 14 |
-| docs_md | 90 |
+| docs_md | 91 |
 
 ## Onde ficam as coisas
 - telas: src/pages (33)
 - componentes: src/components (236), src/pages (90), src/hooks (3)
 - hooks: src/hooks (86), src/components (13), src/pages (10)
 - servicos_logica: src/lib (31), src/integrations (3), scripts/regras_negocio (2)
-- testes: co-localizado (*.test) (115), co-localizado (__tests__) (54), outro (21)
+- testes: co-localizado (*.test) (116), co-localizado (__tests__) (55), outro (21)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (5), scripts/regras_negocio (3), scripts/ai-context (1)
@@ -203,14 +203,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 6774 nós · 17215 arestas · 489 comunidades · grafo do commit `fe3af1ed`
-- comunidades maiores: Communities (489 total, 159 thin omitted) (331), lucide-react (141), vitest (129), react (125), utils.ts (121), snapshot.py (108), AiInsightsCard.tsx (100), parseLocalDate (84), gerar.mjs (81), generate.py (73), sonner (67), usePinnedSearches.ts (65)
+- 6794 nós · 17254 arestas · 497 comunidades · grafo do commit `f7aedd60`
+- comunidades maiores: Communities (489 total, 159 thin omitted) (331), button.tsx (150), @testing-library/react (111), snapshot.py (108), react-router-dom (98), ponto/PontoHistoryTable.tsx (83), cn (83), gerar.mjs (81), AiInsightsCard.tsx (77), badge.tsx (76), react (76), generate.py (73)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/hooks/useAuth.tsx), q() (scripts/supabase_snapshot/snapshot.py), useAnnounce() (src/hooks/useAnnounce.ts), parseLocalDate() (src/lib/dates.ts), toLocalDateString() (src/lib/dates.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), excluded_sql() (scripts/supabase_snapshot/snapshot.py), formatLocalDateBR() (src/lib/dates.ts), asArray() (src/lib/rpc.ts), .metadata() (scripts/supabase_snapshot/test_snapshot.py), header() (scripts/regras_negocio/generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/plano-execucao-2026-12-25/plano_200_etapas.csv (21)
-- docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md (13)
+- docs/plano-execucao-2026-12-25/plano_200_etapas.csv (22)
+- docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md (14)
 - src/integrations/supabase/types.ts (9)
 - docs/agentes/mapa-repo.md (7)
 - package-lock.json (7)
@@ -259,10 +259,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/rpcs.md` — Dicionário de Funções SQL (RPCs) (21 linhas)
 - `docs/runbook-restore.md` — Runbook: Recuperação de Dados (Restore) (28 linhas)
 - `docs/slo.md` — SLO (Service Level Objectives) — RH360 (53 linhas)
-- subpastas de docs/: docs/plano-execucao-2026-12-25 (43), docs/estado (12), docs/agentes (7), docs/contexto (6), docs/adr (3)
+- subpastas de docs/: docs/plano-execucao-2026-12-25 (44), docs/estado (12), docs/agentes (7), docs/contexto (6), docs/adr (3)
 - CHANGELOG topo: [Unreleased]
 
 ## Últimos commits
+- 2026-12-31 `f7aedd6` test(clima): cobre score por pilar e aba Pilares (E148) (#180)
 - 2026-12-31 `fe3af1e` docs(plano): registra verificacao e conclusao da E137 (#179)
 - 2026-12-31 `c728cf2` test(fix): derivar rotas splat do App em vez de lista fixa (E137) (#178)
 - 2026-12-31 `e303c28` docs(plano): registra verificação e conclusão da E133 (#177)
@@ -277,7 +278,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `1d186d2` chore(test): exclui testes e fixtures da cobertura (E121, TS-037) (#166)
 - 2026-12-31 `b75bc6b` feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)
 - 2026-12-31 `30ae86b` ci(eslint): trata funcoes de servidor como Deno (E120, BE-036) (#164)
-- 2026-12-31 `95a938e` docs(plano): registra verificacao E080 de tokens de API (DB-010)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

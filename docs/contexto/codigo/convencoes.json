@@ -21,8 +21,8 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (115)",
-   "co-localizado (__tests__) (54)",
+   "co-localizado (*.test) (116)",
+   "co-localizado (__tests__) (55)",
    "outro (21)"
   ],
   "edge_functions": "supabase/functions",
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "test(clima): cobre score por pilar e aba Pilares (E148) (#180)",
    "docs(plano): registra verificacao e conclusao da E137 (#179)",
    "test(fix): derivar rotas splat do App em vez de lista fixa (E137) (#178)",
    "docs(plano): registra verificação e conclusão da E133 (#177)",
-   "test(auth): mock de login dos testes respeita o papel declarado (#176)",
-   "docs(plano): registra conclusao da E129 (PR #174) (#175)"
+   "test(auth): mock de login dos testes respeita o papel declarado (#176)"
   ]
  },
  "pr_template": null,

@@ -1002,7 +1002,7 @@
     "src/lib/survey-config.ts",
     "src/pages/Clima.tsx"
    ],
-   "coberto_por_testes": 4
+   "coberto_por_testes": 5
   },
   {
    "arquivo": "src/hooks/useCompensationAlertsByUser.ts",
@@ -1318,7 +1318,7 @@
     "src/components/clima/PulseSurveysTab.tsx",
     "src/components/clima/QuestionEditor.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useEngagementInsights.ts",

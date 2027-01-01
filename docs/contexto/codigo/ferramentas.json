@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (718)",
+   "TypeScript (720)",
    "SQL (181)",
-   "Markdown (90)",
+   "Markdown (91)",
    "JavaScript (23)",
    "JSON (14)",
    "YAML (8)",
@@ -367,7 +367,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/plano-execucao-2026-12-25",
-   "arquivos_md": 43
+   "arquivos_md": 44
   },
   {
    "pasta": "docs/estado",
