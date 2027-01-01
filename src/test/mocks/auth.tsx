@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type { ReactNode } from "react";
+import type { AppRole } from "@/hooks/useAuth";
 
 const fakeUser = {
   id: "test-user-id",
@@ -9,6 +10,19 @@ const fakeUser = {
   aud: "authenticated",
   created_at: new Date().toISOString(),
 };
+
+const defaultRoles: AppRole[] = ["colaborador"];
+let mockRoles: AppRole[] = [...defaultRoles];
+
+/** Troca os papeis devolvidos pelo mock de useAuth. Sem chamada, o papel e colaborador. */
+export function setMockRoles(roles: AppRole[]) {
+  mockRoles = [...roles];
+}
+
+/** Restaura o papel padrao (colaborador). Use em afterEach de testes que chamam setMockRoles. */
+export function resetMockRoles() {
+  mockRoles = [...defaultRoles];
+}
 
 const value = {
   user: fakeUser,
@@ -22,10 +36,12 @@ const value = {
     avatar_url: null,
     manager_id: null,
   },
-  roles: ["colaborador" as const],
+  get roles() {
+    return mockRoles;
+  },
   loading: false,
   signOut: vi.fn(async () => {}),
-  hasRole: () => true,
+  hasRole: (role: AppRole) => mockRoles.includes(role),
   refreshProfile: vi.fn(async () => {}),
 };
 
@@ -34,7 +50,7 @@ vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => value,
 }));
 
-// ProtectedRoute mock — render children directly, skip auth gate
+// ProtectedRoute mock — render children directly, skip auth gate (a rota real e coberta na E134)
 vi.mock("@/components/auth/ProtectedRoute", () => ({
   ProtectedRoute: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));

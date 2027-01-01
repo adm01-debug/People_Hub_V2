@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import "@/test/mocks/auth.tsx";
+import { describe, it, expect, beforeEach , afterEach } from "vitest";
+import { setMockRoles, resetMockRoles } from "@/test/mocks/auth";
 import "@/test/mocks/supabase";
 import { supabaseMock } from "@/test/mocks/supabase";
 import { screen, waitFor } from "@testing-library/react";
@@ -19,6 +19,7 @@ function mockStorage(rows: unknown[] | null, error: { message: string } | null =
 describe("DbStorageCard — regression", () => {
   beforeEach(() => {
     rpcMock.mockReset();
+    setMockRoles(["admin"]);
   });
 
   it("shows empty state when no tables are returned", async () => {
@@ -78,5 +79,9 @@ describe("DbStorageCard — regression", () => {
     await waitFor(() => {
       expect(screen.getByText(/Erro ao carregar: denied/i)).toBeInTheDocument();
     });
+  });
+
+  afterEach(() => {
+    resetMockRoles();
   });
 });

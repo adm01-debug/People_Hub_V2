@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import "@/test/mocks/auth.tsx";
+import { describe, it, expect, beforeEach , afterEach } from "vitest";
+import { setMockRoles, resetMockRoles } from "@/test/mocks/auth";
 import "@/test/mocks/supabase";
 import { supabaseMock } from "@/test/mocks/supabase";
 import { screen, waitFor } from "@testing-library/react";
@@ -42,6 +42,7 @@ function mockJobs(jobs: unknown[]) {
 describe("AnalyzeHotTablesCard — regression", () => {
   beforeEach(() => {
     rpcMock.mockReset();
+    setMockRoles(["admin"]);
   });
 
   it("renders succeeded badge and estimated next window when job ran recently", async () => {
@@ -109,5 +110,9 @@ describe("AnalyzeHotTablesCard — regression", () => {
     await waitFor(() => {
       expect(screen.getByText("failed")).toBeInTheDocument();
     });
+  });
+
+  afterEach(() => {
+    resetMockRoles();
   });
 });
