@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "ed2ea54f9d5ebd3f81d8dcba51593e0a4e576bab",
+  "sha": "e303c28d03472a9e1c61518cc0b2cb95d74c941c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 01:28 UTC",
-  "files_total": 1073,
+  "generated_at": "2027-01-01 01:35 UTC",
+  "files_total": 1074,
   "code_files": 927,
   "code_lines": 121892
  },
@@ -77907,10 +77907,21 @@
   }
  },
  "git": {
-  "sha": "ed2ea54f9d5ebd3f81d8dcba51593e0a4e576bab",
+  "sha": "e303c28d03472a9e1c61518cc0b2cb95d74c941c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "e303c28",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): registra verificação e conclusão da E133 (#177)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e133.md"
+    ]
+   },
    {
     "sha": "ed2ea54",
     "date": "2026-12-31",
@@ -78239,27 +78250,16 @@
      "supabase/functions/notify-sensitive-action-bursts/index.ts",
      "supabase/functions/notify-training-deadlines/index.ts"
     ]
-   },
-   {
-    "sha": "8b6b74b",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore: remove state machine de avaliacao sem uso (E098) (#141)",
-    "files": [
-     "docs/agentes/mapa-repo.md",
-     "src/lib/evaluation/stateMachine.test.ts",
-     "src/lib/evaluation/stateMachine.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    10
+    11
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    9
+    10
    ],
    [
     "package-lock.json",
@@ -78267,10 +78267,6 @@
    ],
    [
     "package.json",
-    3
-   ],
-   [
-    "docs/agentes/mapa-repo.md",
     3
    ],
    [
@@ -78296,6 +78292,14 @@
    [
     "src/components/ponto/SignedMirrorCard.tsx",
     2
+   ],
+   [
+    "docs/agentes/mapa-repo.md",
+    2
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e133.md",
+    1
    ],
    [
     "src/test/mocks/auth.tsx",
@@ -78327,10 +78331,6 @@
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e123.md",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e121.md",
     1
    ]
   ]
