@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "0aa5381997dd84271de65bf0faa964213addff2f",
+  "sha": "7055331e23e39e255debe86355f0d6fc8b817752",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 04:16 UTC",
-  "files_total": 1086,
+  "generated_at": "2027-01-01 04:32 UTC",
+  "files_total": 1087,
   "code_files": 933,
   "code_lines": 123067
  },
@@ -78409,10 +78409,24 @@
   }
  },
  "git": {
-  "sha": "0aa5381997dd84271de65bf0faa964213addff2f",
+  "sha": "7055331e23e39e255debe86355f0d6fc8b817752",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "7055331",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "docs(registro): registra E154 e resposta D24 por padrao (#189)",
+    "files": [
+     "docs/estado/09-testes.md",
+     "docs/plano-execucao-2026-12-25/DECISOES.md",
+     "docs/plano-execucao-2026-12-25/etapas/06-onda-6-b.md",
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e154.md"
+    ]
+   },
    {
     "sha": "0aa5381",
     "date": "2027-01-01",
@@ -78756,37 +78770,24 @@
      "src/lib/ponto/__tests__/monthlyConsolidation.test.ts",
      "src/lib/ponto/monthlyConsolidation.ts"
     ]
-   },
-   {
-    "sha": "6c76377",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore: limpeza do tsconfig/tailwind (E105) com baselines dos ratchets regenerados (#156)",
-    "files": [
-     "docs/agentes/mapa-repo.md",
-     "scripts/ci/eslint-baseline.json",
-     "scripts/ci/typecheck-baseline.json",
-     "tailwind.config.ts",
-     "tsconfig.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    16
+    17
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    15
+    16
+   ],
+   [
+    "docs/estado/09-testes.md",
+    3
    ],
    [
     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
     3
-   ],
-   [
-    "docs/estado/09-testes.md",
-    2
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e124.md",
@@ -78809,8 +78810,16 @@
     2
    ],
    [
-    "scripts/ci/eslint-baseline.json",
-    2
+    "docs/plano-execucao-2026-12-25/DECISOES.md",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/etapas/06-onda-6-b.md",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e154.md",
+    1
    ],
    [
     ".lovable/plan.md",
@@ -78842,14 +78851,6 @@
    ],
    [
     "src/lib/__tests__/dates-db-bridge.test.ts",
-    1
-   ],
-   [
-    "src/lib/__tests__/dates-roundtrip-day22.test.ts",
-    1
-   ],
-   [
-    "src/lib/__tests__/toLocalDateString-iso-utc.test.ts",
     1
    ]
   ]

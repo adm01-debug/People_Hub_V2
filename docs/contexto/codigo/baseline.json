@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0aa5381997dd84271de65bf0faa964213addff2f",
+  "commit": "7055331e23e39e255debe86355f0d6fc8b817752",
   "branch": "main",
-  "data_commit": "2027-01-01T01:16:23-03:00",
+  "data_commit": "2027-01-01T01:28:15-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "7055331",
+    "data": "2027-01-01",
+    "assunto": "docs(registro): registra E154 e resposta D24 por padrao (#189)"
+   },
    {
     "sha": "0aa5381",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "95a938e",
     "data": "2026-12-31",
     "assunto": "docs(plano): registra verificacao E080 de tokens de API (DB-010)"
-   },
-   {
-    "sha": "fc28793",
-    "data": "2026-12-31",
-    "assunto": "docs(plano): registra verificacao da Onda 4 (E115)"
    }
   ],
-  "arquivos_mudados_7d": 474,
+  "arquivos_mudados_7d": 475,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -149,11 +149,15 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 26
+    "mudancas": 27
+   },
+   {
+    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+    "mudancas": 19
    },
    {
     "pasta": "src/components/layout",
@@ -161,10 +165,6 @@
    },
    {
     "pasta": "docs/contexto/codigo",
-    "mudancas": 18
-   },
-   {
-    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 18
    },
    {
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 26
+    "mudancas": 27
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -294,14 +294,14 @@
     "mudancas": 3
    },
    {
-    "arquivo": "docs/slo.md",
+    "arquivo": "docs/estado/09-testes.md",
     "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 136
+    "commits": 137
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1067,
+  "arquivos_total": 1068,
   "arquivos_codigo": 751,
   "linhas_codigo": 109865,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 195,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 95
+  "docs_md": 96
  },
  "por_pasta": {
   "eslint.config.js": {
