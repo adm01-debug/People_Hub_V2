@@ -64,7 +64,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | EA-092 | não verificável | **E003** | D01 |
 | EA-093 | parcial | **E074**, E092, E198, E199 | D03 |
 | EA-094 | PR aberta | **E022** | - |
-| EA-096 | resolvido (E183) | **E183**, E197, E200 | PR #191 |
+| EA-096 | resolvido (E183) | **E183**, E197, E200 | PR #191 (squash 39f14298) |
 | RM-002 | parcial | **E147** | D20 |
 | RM-003 | aberto | E147, **E158**, E159 | D20 |
 | RM-004 | resolvido | **E148** | - |
@@ -95,8 +95,8 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | RM-031 | parcial | **E156** | D25 |
 | RM-032 | aberto | **E156** | D25 |
 | RM-033 | aberto | **E156** | D25 |
-| RM-034 | resolvido (E183) | **E183** | PR #191 |
-| RM-036 | resolvido (E183) | **E183**, E200 | PR #191 |
+| RM-034 | resolvido (E183) | **E183** | PR #191 (squash 39f14298) |
+| RM-036 | resolvido (E183) | **E183**, E200 | PR #191 (squash 39f14298) |
 | AG-001 | aberto | **E002** | D01 |
 | AG-002 | aberto | **E130** | D11 |
 | AG-003 | aberto | **E128** | D10 |
@@ -158,7 +158,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | PR-019 | resolvido | **E097** (#140) | - |
 | PR-020 | resolvido | **E096** (#139) | - |
 | PR-021 | resolvido | **E096** (#139) | - |
-| PR-022 | aberto | **E063** | D28 |
+| PR-022 | resolvido (E063) | **E063** | PR #122 (squash `4733e97b`) |
 | PR-026 | não verificável | **E003** | D01 |
 | PR-028 | não verificável | E001, **E144** | - |
 | PR-029 | aberto | **E192** | - |
@@ -261,9 +261,9 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | CN-003 | resolvido | **E054** (#127) | D30 |
 | CN-004 | resolvido | **E055** (#128) | D31 |
 | CN-006 | aberto | **E006**, E032 | - |
-| CN-007 | resolvido (E183) | **E183** | PR #191 |
-| CN-008 | resolvido (E183) | **E183** | PR #191 |
-| CN-009 | resolvido (E183) | **E183** | PR #191 |
+| CN-007 | resolvido (E183) | **E183** | PR #191 (squash 39f14298) |
+| CN-008 | resolvido (E183) | **E183** | PR #191 (squash 39f14298) |
+| CN-009 | resolvido (E183) | **E183** | PR #191 (squash 39f14298) |
 | CN-012 | parcial | **E083** | D23 |
 | CN-013 | parcial | **E156** | D25 |
 | CN-014 | aberto | **E045** | - |
@@ -308,7 +308,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | BE-013 | resolvido | **E070** (#144) | - |
 | BE-014 | aberto | **E069** | D04 |
 | BE-015 | resolvido | **E070** (#144) | - |
-| BE-016 | aberto | **E078** | D28 |
+| BE-016 | PR aberta (E078) | **E078** | PR #190 aguardando o dono (regra 8, D28) |
 | BE-017 | PR aberta | **E073** | D03 |
 | BE-018 | resolvido | **E079** (#130) | - |
 | BE-019 | aberto | **E077** | D05 |
