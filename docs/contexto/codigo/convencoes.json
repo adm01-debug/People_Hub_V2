@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs: registra PR 195 e nota da E193 na matriz, CSV e verificacao (#196)",
    "docs: registra leitura por inteiro da E193 (LB-027, BE-062) e achado BE-063 (#195)",
    "docs: registra E083 (resumo mensal no Clima) no inventario e no plano (#194)",
    "feat(clima): liga resumo mensal de engajamento na visao geral do Clima (E083) (#193)",
-   "docs(governanca): registra E078 em andamento na PR #190 e o estado de E063 e E183 (#192)",
-   "docs(clima): registra o estado real das etapas A-H do roteiro de engajamento (E183) (#191)"
+   "docs(governanca): registra E078 em andamento na PR #190 e o estado de E063 e E183 (#192)"
   ]
  },
  "pr_template": null,

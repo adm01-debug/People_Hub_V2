@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "0187458e97e7f464ab53695ba97f3cf48663e165",
+  "sha": "135a91daa35fb97ab00ac366cd8ba4d8d0af8375",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 06:24 UTC",
-  "files_total": 1093,
+  "generated_at": "2027-01-01 06:42 UTC",
+  "files_total": 1094,
   "code_files": 935,
   "code_lines": 123408
  },
@@ -78473,10 +78473,21 @@
   }
  },
  "git": {
-  "sha": "0187458e97e7f464ab53695ba97f3cf48663e165",
+  "sha": "135a91daa35fb97ab00ac366cd8ba4d8d0af8375",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "135a91d",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "docs: registra PR 195 e nota da E193 na matriz, CSV e verificacao (#196)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e193.md"
+    ]
+   },
    {
     "sha": "0187458",
     "date": "2027-01-01",
@@ -78825,17 +78836,6 @@
      "scripts/ci/eslint-baseline.json",
      "supabase/functions/notify-training-deadlines/index.ts"
     ]
-   },
-   {
-    "sha": "95a938e",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "docs(plano): registra verificacao E080 de tokens de API (DB-010)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-     "docs/plano-execucao-2026-12-25/verificacao-e080.md"
-    ]
    }
   ],
   "hot_files": [
@@ -78880,6 +78880,10 @@
     2
    ],
    [
+    "docs/plano-execucao-2026-12-25/verificacao-e193.md",
+    1
+   ],
+   [
     "docs/estado/06-lib-integracoes-e-config.md",
     1
    ],
@@ -78913,10 +78917,6 @@
    ],
    [
     "docs/estado/roteiro-engajamento-estado.md",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/DECISOES.md",
     1
    ]
   ]

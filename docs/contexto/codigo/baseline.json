@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0187458e97e7f464ab53695ba97f3cf48663e165",
+  "commit": "135a91daa35fb97ab00ac366cd8ba4d8d0af8375",
   "branch": "main",
-  "data_commit": "2027-01-01T03:16:45-03:00",
+  "data_commit": "2027-01-01T03:35:47-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "135a91d",
+    "data": "2027-01-01",
+    "assunto": "docs: registra PR 195 e nota da E193 na matriz, CSV e verificacao (#196)"
+   },
    {
     "sha": "0187458",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "68d0a4d",
     "data": "2026-12-31",
     "assunto": "docs(plano): fecha registro da etapa E123 (PR #169) (#170)"
-   },
-   {
-    "sha": "2cda099",
-    "data": "2026-12-31",
-    "assunto": "chore(deps): move pacotes de teste para devDependencies (E123) (#169)"
    }
   ],
-  "arquivos_mudados_7d": 483,
+  "arquivos_mudados_7d": 484,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "pasta": "src/components/layout",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 142
+    "commits": 143
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1074,
+  "arquivos_total": 1075,
   "arquivos_codigo": 753,
   "linhas_codigo": 110206,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 196,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 100
+  "docs_md": 101
  },
  "por_pasta": {
   "eslint.config.js": {

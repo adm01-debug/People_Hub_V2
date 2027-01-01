@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (726)",
    "SQL (181)",
-   "Markdown (100)",
+   "Markdown (101)",
    "JavaScript (23)",
    "JSON (14)",
    "YAML (8)",
@@ -367,7 +367,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/plano-execucao-2026-12-25",
-   "arquivos_md": 52
+   "arquivos_md": 53
   },
   {
    "pasta": "docs/estado",
