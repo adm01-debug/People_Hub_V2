@@ -8,6 +8,8 @@
 
 ## Resumo
 
+> **Atualizacao (E136, 2027-01-01):** o helper compartilhado `src/test/tz-emulation.ts` substitui as condicoes de fuso por emulacao (`applyTimezone`/`restoreTimezone`, com `delete process.env.TZ` quando o valor original e indefinido). Os 5 arquivos de data rodam 344/344 com `TZ=UTC` e `TZ=America/Sao_Paulo` e `toLocalDateString-iso-utc` roda 19/19 sem skip. O ponto 4 deste levantamento esta resolvido e a atribuicao de `undefined` a `process.env.TZ` (descrita abaixo) foi eliminada; o texto abaixo permanece como registro do diagnostico original. Ver `docs/plano-execucao-2026-12-25/verificacao-e136.md`.
+
 A suíte tem **114 arquivos e 13.966 linhas** (`find ... | xargs wc -l` → `13966 total`),
 **1.085 testes** executados nos 113 arquivos que reportaram e **1.307 asserções `expect`**. Ela é grande, disciplinada e — em vários
 domínios — genuinamente boa: `src/lib/ponto/` e `src/test/regressions/notificacoes-*`
