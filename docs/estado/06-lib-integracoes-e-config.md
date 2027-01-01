@@ -421,3 +421,35 @@ do escopo, ou como registro para os agentes responsáveis (D4).
 - Contagens de "imports fora de lib/testes" excluem qualquer caminho contendo a substring
   `test`, o que pode subestimar levemente arquivos de produção com `test` no nome
   (nenhum foi observado).
+
+## Nota datada — E193 (2027-01-01) — leitura por inteiro dos 3 maiores de `src/lib` e de `tailwind.config.ts`
+
+**Escopo:** fecha o que a E193 pediu (LB-027). Nenhum código ou configuração deste documento foi alterado; os arquivos foram apenas lidos.
+
+**Arquivos lidos por inteiro (linha a linha, nesta data):**
+
+| Arquivo | Linhas nesta main | Linhas registradas na auditoria | Observação |
+|---|---|---|---|
+| `src/lib/ponto/history.ts` | 486 | 485 | corpo completo agora lido (antes só amostrado) |
+| `src/lib/realtime.ts` | 432 | 432 | corpo completo agora lido (antes só amostrado) |
+| `src/lib/ponto/cltCompliance.ts` | 169 | 169 | corpo completo agora lido (antes só amostrado) |
+| `tailwind.config.ts` | 150 | 160 (e só 30 primeiras linhas lidas) | corpo completo agora lido; a contagem também divergiu |
+
+Total lido por inteiro nesta etapa: 1.237 linhas nos 4 arquivos acima (antes: só cabeçalho/exports e amostragem).
+
+**Resultado pelos 4 arquivos:**
+- `ponto/history.ts` — nenhuma divergência de comportamento; o `?` de linha é só contagem (485 → 486).
+- `realtime.ts` — nenhuma divergência de comportamento que justifique item novo de bug. Três observações registradas abaixo, sem correção nesta etapa.
+- `ponto/cltCompliance.ts` — nenhuma divergência.
+- `tailwind.config.ts` — a contagem 160 registrada não confere com a main (150). Os sinais de configuração enganosos já estavam citados em D7 (:380-383: `./pages/**`, `./components/**` inexistentes, `index.html` com `lang="en"`, imagens OG de bucket sandbox). Lido por inteiro, nada além do que D7 já apontava: os `content` inexistentes não quebram build porque o glob de `src/**` cobre o código real.
+
+**Observações (não são defeitos provados; não corrigidas aqui):**
+1. `src/lib/realtime.ts:388` — comentário diz "Derruba canal atual sem disparar dispose interceptor", mas o corpo chama `unsubscribe?.()` do canal; o efeito real é o desejado (fechar o canal antes de reconectar no `forceReconnectChannel`). É comentário desalinhado com o código, comportamento correto.
+2. `src/lib/realtime.ts` — `forceReconnectChannel`/`forceReconnectAll` não têm teste dedicado; a ausência não é bug, é lacuna de cobertura.
+3. `src/lib/realtime.ts:273-277` — `createRealtimeChannel` descarta o estado antigo de `reconnectState` (`clearTimeout` + `delete`) sem chamar `existing.channel.unsubscribe()`. Se o canal anterior estava conectado, ele fica até ser derrubado pelo ciclo de vida do componente. Não há caso observado de vazamento; fica anotado.
+
+**Ressalvas:**
+- O texto da seção anterior (`## Cobertura declarada`) descreve a leitura da auditoria; a partir desta nota os 4 arquivos foram lidos por inteiro, então a ressalva de "corpo amostrado" para eles deixa de valer.
+- Os achados já existentes nas seções anteriores (D7, D5 etc.) continuam como estavam.
+
+**Fechamento:** LB-027 fica `resolvido (E193)` na matriz. Ver `docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md`.

@@ -223,7 +223,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | LB-024 | aberto | **E060** | - |
 | LB-025 | aberto | **E058** | - |
 | LB-026 | aberto | **E059** | - |
-| LB-027 | aberto | **E193** | - |
+| LB-027 | resolvido (E193) | **E193** | PR #<PREENCHER> |
 | AP-002 | aberto | **E194** | D35, D36, D43, D46 |
 | AP-003 | aberto | **E194** | D35, D36, D43, D46 |
 | AP-004 | resolvido | **E051** (#124) | - |
@@ -338,7 +338,8 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | BE-057 | não verificável | **E004** | D01 |
 | BE-058 | não verificável | **E004** | D01 |
 | BE-059 | não verificável | E004, **E065** | D01, D03 |
-| BE-062 | aberto | **E193** | - |
+| BE-062 | resolvido (E193) | **E193** | PR #<PREENCHER> |
+| BE-063 | aberto | (sem etapa no plano) | achado E193: `ROUTER_PATTERNS` (scripts/stderr-warnings-report.mjs:62-78) x `ROUTING_PATTERNS` (src/test/regressions/routes-smoke.test.tsx:46-61) divergem; ver docs/estado/08 e nota datada E193 |
 | VM-001 | resolvido | **E093** (#137) | - |
 | VM-004 | resolvido | E094 (#138), **E095** (#143) | - |
 | VM-007 | PR aberta | **E067** | D03 |
