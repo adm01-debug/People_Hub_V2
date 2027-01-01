@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "356588be7579372ee9ceced4a361d14e37fdfaab",
+  "sha": "8fa64a18aeb0d61c92deea278b04449a17ed8de9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 02:37 UTC",
-  "files_total": 1081,
+  "generated_at": "2027-01-01 02:51 UTC",
+  "files_total": 1082,
   "code_files": 931,
   "code_lines": 123053
  },
@@ -78282,10 +78282,22 @@
   }
  },
  "git": {
-  "sha": "356588be7579372ee9ceced4a361d14e37fdfaab",
+  "sha": "8fa64a18aeb0d61c92deea278b04449a17ed8de9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "8fa64a1",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): registra verificacao da E134 (PR #182) (#183)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e134.md"
+    ]
+   },
    {
     "sha": "356588b",
     "date": "2026-12-31",
@@ -78627,26 +78639,16 @@
     "files": [
      "scripts/protected-routes-report.mjs"
     ]
-   },
-   {
-    "sha": "6393fb3",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(headcount): tipar hook de headcount sem casts e tratar nulos (E108) (#148)",
-    "files": [
-     "src/hooks/__tests__/useHeadcount.test.tsx",
-     "src/hooks/useHeadcount.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    13
+    14
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    12
+    13
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e124.md",
@@ -78681,6 +78683,14 @@
     2
    ],
    [
+    "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e134.md",
+    1
+   ],
+   [
     "src/components/auth/ProtectedRoute.tsx",
     1
    ],
@@ -78710,14 +78720,6 @@
    ],
    [
     "src/components/configuracoes/SecurityTab.tsx",
-    1
-   ],
-   [
-    "src/hooks/useActionPlans.ts",
-    1
-   ],
-   [
-    "src/hooks/useOpinionChannel.ts",
     1
    ]
   ]

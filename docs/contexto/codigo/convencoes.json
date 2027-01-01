@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(plano): registra verificacao da E134 (PR #182) (#183)",
    "test(rotas): valida ProtectedRoute real e bloqueio por papel (#182)",
    "feat(a11y): anuncia acoes das telas novas para leitor de tela (E157) (#181)",
    "test(clima): cobre score por pilar e aba Pilares (E148) (#180)",
-   "docs(plano): registra verificacao e conclusao da E137 (#179)",
-   "test(fix): derivar rotas splat do App em vez de lista fixa (E137) (#178)"
+   "docs(plano): registra verificacao e conclusao da E137 (#179)"
   ]
  },
  "pr_template": null,

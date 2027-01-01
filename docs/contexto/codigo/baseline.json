@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "356588be7579372ee9ceced4a361d14e37fdfaab",
+  "commit": "8fa64a18aeb0d61c92deea278b04449a17ed8de9",
   "branch": "main",
-  "data_commit": "2026-12-31T23:35:52-03:00",
+  "data_commit": "2026-12-31T23:45:12-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "8fa64a1",
+    "data": "2026-12-31",
+    "assunto": "docs(plano): registra verificacao da E134 (PR #182) (#183)"
+   },
    {
     "sha": "356588b",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "6c76377",
     "data": "2026-12-31",
     "assunto": "chore: limpeza do tsconfig/tailwind (E105) com baselines dos ratchets regenerados (#156)"
-   },
-   {
-    "sha": "62dc062",
-    "data": "2026-12-31",
-    "assunto": "refactor(ponto): fonte unica do conteudo assinado do espelho (E110) (#154)"
    }
   ],
-  "arquivos_mudados_7d": 462,
+  "arquivos_mudados_7d": 463,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -149,11 +149,11 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "pasta": "src/components/layout",
@@ -168,12 +168,12 @@
     "mudancas": 17
    },
    {
-    "pasta": "src/components/ui",
+    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 16
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 15
+    "pasta": "src/components/ui",
+    "mudancas": 16
    },
    {
     "pasta": "src/components/configuracoes",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 130
+    "commits": 131
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1062,
+  "arquivos_total": 1063,
   "arquivos_codigo": 749,
   "linhas_codigo": 109851,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 194,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 92
+  "docs_md": 93
  },
  "por_pasta": {
   "eslint.config.js": {
