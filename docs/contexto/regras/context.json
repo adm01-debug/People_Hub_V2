@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "c0a0ddd9f9db790eb9d6ba76955294ed3d490233",
+  "sha": "6e73022067d2ceb02620c192c03c7e63a9ac9a28",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 03:39 UTC",
-  "files_total": 1083,
+  "generated_at": "2027-01-01 03:52 UTC",
+  "files_total": 1084,
   "code_files": 932,
   "code_lines": 123074
  },
@@ -78324,10 +78324,23 @@
   }
  },
  "git": {
-  "sha": "c0a0ddd9f9db790eb9d6ba76955294ed3d490233",
+  "sha": "6e73022067d2ceb02620c192c03c7e63a9ac9a28",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "6e73022",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "docs: registra verificacao da E136 (#185)",
+    "files": [
+     "docs/estado/09-testes.md",
+     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e136.md"
+    ]
+   },
    {
     "sha": "c0a0ddd",
     "date": "2027-01-01",
@@ -78670,32 +78683,20 @@
      "src/lib/env.ts",
      "src/main.tsx"
     ]
-   },
-   {
-    "sha": "451ba18",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(ci): para de versionar relatorios gerados pelo CI (E103) (#151)",
-    "files": [
-     ".gitignore",
-     "docs/agentes/mapa-repo.md",
-     "docs/agentes/regras-dominio.md",
-     "reports/protected-routes-report.json",
-     "reports/protected-routes-report.md",
-     "reports/stderr-warnings-report.json",
-     "reports/stderr-warnings-report.md",
-     "reports/vitest-routes-smoke.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    14
+    15
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    13
+    14
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
+    2
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e124.md",
@@ -78726,8 +78727,12 @@
     2
    ],
    [
-    "docs/agentes/mapa-repo.md",
-    2
+    "docs/estado/09-testes.md",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e136.md",
+    1
    ],
    [
     "src/lib/__tests__/dates-db-bridge.test.ts",
@@ -78754,19 +78759,11 @@
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
-    1
-   ],
-   [
     "docs/plano-execucao-2026-12-25/verificacao-e134.md",
     1
    ],
    [
     "src/components/auth/ProtectedRoute.tsx",
-    1
-   ],
-   [
-    "src/hooks/__tests__/useAuth.test.tsx",
     1
    ]
   ]

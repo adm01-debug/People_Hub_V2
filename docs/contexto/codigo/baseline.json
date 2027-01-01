@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c0a0ddd9f9db790eb9d6ba76955294ed3d490233",
+  "commit": "6e73022067d2ceb02620c192c03c7e63a9ac9a28",
   "branch": "main",
-  "data_commit": "2027-01-01T00:38:30-03:00",
+  "data_commit": "2027-01-01T00:47:59-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "6e73022",
+    "data": "2027-01-01",
+    "assunto": "docs: registra verificacao da E136 (#185)"
+   },
    {
     "sha": "c0a0ddd",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "4880c87",
     "data": "2026-12-31",
     "assunto": "feat(status): checklist realtime marca login pelo sistema (E112)"
-   },
-   {
-    "sha": "ce4f1eb",
-    "data": "2026-12-31",
-    "assunto": "fix(ponto): consolidacao mensal via parseLocalDate (E111)"
    }
   ],
-  "arquivos_mudados_7d": 468,
+  "arquivos_mudados_7d": 470,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -149,11 +149,11 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/etapas",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "pasta": "src/components/layout",
@@ -164,12 +164,12 @@
     "mudancas": 18
    },
    {
-    "pasta": "src/components/audit",
+    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     "mudancas": 17
    },
    {
-    "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 16
+    "pasta": "src/components/audit",
+    "mudancas": 17
    },
    {
     "pasta": "src/components/ui",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -290,18 +290,18 @@
     "mudancas": 3
    },
    {
-    "arquivo": "docs/slo.md",
+    "arquivo": "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
     "mudancas": 3
    },
    {
-    "arquivo": "eslint.config.js",
+    "arquivo": "docs/slo.md",
     "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 132
+    "commits": 133
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1064,
+  "arquivos_total": 1065,
   "arquivos_codigo": 750,
   "linhas_codigo": 109872,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 195,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 93
+  "docs_md": 94
  },
  "por_pasta": {
   "eslint.config.js": {
