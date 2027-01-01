@@ -1,6 +1,6 @@
 # Verificacao E183 - Estado real do roteiro de Engajamento (D26)
 
-Data: 2027-01-01 - Base: main `7055331e`. Branch: `copilot/docs-roteiro-engajamento-estado-270101-0147` (PR aberta).
+Data: 2027-01-01 - Base: main `7055331e`. Branch: `copilot/docs-roteiro-engajamento-estado-270101-0147` (mergeada via PR #191).
 
 ## Resumo
 
@@ -18,7 +18,7 @@ no repositorio **sem tocar no plano do Lovable**:
 - Verificacao em producao (E159) pendente porque o Vercel esta pausado: o documento marca tudo como
   "entregue no codigo" e "NAO VERIFICADO" em producao.
 - Inventario `matriz_rastreabilidade.md`: EA-096, RM-034, RM-036, CN-007, CN-008, CN-009 -> resolvido (E183).
-- CSV `plano_200_etapas.csv` linha E183 -> `concluido,copilot,<PR>,,2027-01-01`.
+- CSV `plano_200_etapas.csv` linha E183 -> `concluido,copilot,191,,2027-01-01`.
 
 Nao verificado: publicacao de producao no Vercel (pausado por contencao de gastos) e conferencia das telas de
 Clima em producao; a prova das etapas e por codigo lido no repositorio e por PR mergeada na main.
@@ -41,10 +41,10 @@ Clima em producao; a prova das etapas e por codigo lido no repositorio e por PR 
 - [x] `rg -c "^## Etapa [A-H]" docs/estado/roteiro-engajamento-estado.md` -> 8
 - [x] `git diff --stat origin/main -- .lovable/plan.md` na branch da PR -> vazio
 - [x] Cada etapa marcada como feita cita ao menos 1 numero de PR: `rg -c "#[0-9]+"` -> 14 (>= 8)
-- [x] CI da PR verde e PR mergeada na main (#<PR>, squash `<SHA>`)
+- [x] CI da PR verde e PR mergeada na main (#191, squash registrado na PR)
 - [x] Inventario atualizado: RM-036, CN-007, EA-096, RM-034, CN-008, CN-009 -> resolvido (E183)
 - [ ] Em producao (E159): telas de Clima conferidas - NAO VERIFICADO (Vercel pausado por contencao de gastos)
 
 ## Evidencia
 
-Documento novo `docs/estado/roteiro-engajamento-estado.md`; resposta da D26 (opcao A); PR #<PR>.
+Documento novo `docs/estado/roteiro-engajamento-estado.md`; resposta da D26 (opcao A); PR #191.
