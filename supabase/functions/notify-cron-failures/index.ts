@@ -1,9 +1,15 @@
 // Edge Function: notify-cron-failures
 // Notifica todos os admins quando jobs agendados falham (status != succeeded/running/starting)
-// nos últimos 10 minutos. Dedupe via notifications.link = "cron-failure://{runid}".
+// nos últimos 10 minutos. Dedupe via notifications.link LIKE "/configuracoes?tab=audit&runid={runid}%".
 // Protegida por header x-cron-secret (opcional) OU Authorization Bearer com SERVICE_ROLE_KEY.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import {
+  buildFailureNotification,
+  dedupePattern,
+  uniqueAdminIds,
+  type CronFailure,
+} from "./logic.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,16 +22,6 @@ function jsonResponse(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-interface CronFailure {
-  runid: number;
-  jobid: number;
-  jobname: string | null;
-  status: string;
-  start_time: string;
-  end_time: string | null;
-  return_message: string | null;
 }
 
 Deno.serve(async (req) => {
@@ -84,7 +80,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: aErr.message }, 500);
   }
 
-  const adminIds = Array.from(new Set((adminRows ?? []).map((r) => r.user_id as string)));
+  const adminIds = uniqueAdminIds(adminRows as Array<{ user_id: string }> | null);
 
   if (adminIds.length === 0) {
     return jsonResponse({
@@ -102,13 +98,12 @@ Deno.serve(async (req) => {
 
   // 3. Para cada falha: dedupe + notificar admins
   for (const f of failureList) {
-    const jobSlug = encodeURIComponent(f.jobname ?? `job-${f.jobid}`);
-    const link = `/configuracoes?tab=audit&runid=${f.runid}&job=${jobSlug}`;
+    const { title, message, link } = buildFailureNotification(f);
 
     const { data: existing, error: dErr } = await admin
       .from("notifications")
       .select("id")
-      .like("link", `/configuracoes?tab=audit&runid=${f.runid}%`)
+      .like("link", dedupePattern(f.runid))
       .limit(1)
       .maybeSingle();
 
@@ -123,16 +118,11 @@ Deno.serve(async (req) => {
       continue;
     }
 
-    const jobName = f.jobname ?? `job#${f.jobid}`;
-    const title = `⚠️ Job agendado falhou: ${jobName}`;
-    const msgBase = f.return_message?.trim() || "(sem mensagem de retorno)";
-    const message = `${f.status} — ${msgBase}`.slice(0, 1900);
-
     for (const userId of adminIds) {
       const { error: nErr } = await admin.rpc("notify_user", {
         _user_id: userId,
         _type: "system",
-        _title: title.slice(0, 200),
+        _title: title,
         _message: message,
         _link: link,
       });
