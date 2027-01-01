@@ -39,7 +39,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | EA-043 | aberto | **E180** | D42, D47 |
 | EA-046 | aberto | E185, **E189**, E190 | D16 |
 | EA-047 | aberto | **E013** | - |
-| EA-051 | em andamento | E123 (#169), **E124**, E145 | - |
+| EA-051 | resolvido | **E123** (#169), **E124** (#171) | - |
 | EA-052 | aberto | **E179** | D39 |
 | EA-053 | aberto | **E128** | D10 |
 | EA-055 | resolvido | **E093** (#137) | - |
@@ -388,7 +388,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | LC-001 | aberto | **E191** | - |
 | LC-002 | aberto | **E191** | - |
 | LC-003 | aberto | **E138**, E145 | D37 |
-| LC-004 | em andamento | E123 (#169), **E124** | - |
+| LC-004 | resolvido | **E123** (#169), **E124** (#171) | - |
 | LC-005 | aberto | **E179** | D39 |
 | LC-006 | parcial | E065, **E074** | D03 |
 | LC-010 | aberto | E185, **E189** | D16 |
