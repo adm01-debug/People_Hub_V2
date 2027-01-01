@@ -192,6 +192,7 @@
 - **Opções:** (A) Não: manter a fórmula e corrigir o texto que promete mais do que calcula. (B) Sim: exige registrar desligamentos no sistema.
 - **Recomendação:** (A).
 - **Etapas bloqueadas:** E154
+- **Resposta:** (A) aplicada por default em 2027-01-01, sem resposta do dono (ver "Se n?o houver resposta"). Executada na E154, PR #188.
 - **Se não houver resposta:** Executar (A).
 
 ## D25. Qual paleta e tipografia usar no refino visual de Clima e People Analytics?
