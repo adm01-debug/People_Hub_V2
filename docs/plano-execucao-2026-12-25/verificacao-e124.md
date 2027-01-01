@@ -72,3 +72,5 @@ Restantes no audit completo (todas em dev/build-time): crítica `vite` (direto);
 - `package.json`, `package-lock.json`
 - `docs/slo.md` §4
 - `docs/plano-execucao-2026-12-25/plano_200_etapas.csv`, `matriz_rastreabilidade.md`, `verificacao-e124.md` (este)
+
+> Nota de lockfile (commit seguinte na mesma PR): a regeneracao do `package-lock.json` pelo npm 11.17.0/Node 24 removeu 27 entradas `esbuild@0.28.2` (peer opcional de `vitest/node_modules/vite@8.2.1`), quebrando `npm ci` no CI (`Missing: @esbuild/linux-x64@0.28.2 from lock file`). As 27 entradas foram restauradas a partir da base `origin/main` (mesmas versoes; nenhuma mudanca nos 9 overrides). Revalidado em copia limpa: `npm ci` exit 0 (619 pacotes), `tsc -b --force` exit 0, `eslint .` exit 0 (0 erros, 30 avisos), `npm run test` exit 0 (163 arquivos, `1312 passed | 3 skipped (1315)`), `npm run build` exit 0 (`4754 modules transformed`, `built in 30.30s`). `npm ls esbuild` retorna exit 1 (ELSPROBLEMS em `vitest/node_modules/vite`) tanto na base quanto na branch: herdado da main, nao regressao.
