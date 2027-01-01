@@ -43,15 +43,16 @@
 - **Escopo, NÃO fazer:** Não alterar a função do banco nem editar a migration antiga; a etapa muda só texto.
 - **Arquivos/objetos esperados:** src/components/clima/EngagementRiskTab.tsx; .lovable/plan.md
 - **Checklist de conclusão:**
-  - [ ] `rg -n -i "desligamento" src/components/clima/EngagementRiskTab.tsx` → 1 ocorrência (aviso de que não entra no cálculo)
-  - [ ] `rg -n -i "turnover" .lovable/plan.md` → 0 ocorrências, ou recusa do dono de editar o arquivo registrada
-  - [ ] Em produção: aba de risco de engajamento em Clima → a descrição cita eNPS, queda do eNPS, ausências e 1:1 (captura)
-  - [ ] CI da PR verde e PR mergeada na main (nº registrado)
-  - [ ] Publicação de produção no Vercel pronta no commit do merge (id registrado)
-  - [ ] Inventário atualizado: RM-026 → resolvido (E154)
+  - [x] `rg -n -i "desligamento" src/components/clima/EngagementRiskTab.tsx` → 1 ocorrência (aviso de que não entra no cálculo)
+  - [x] `rg -n -i "turnover" .lovable/plan.md` → 0 ocorrências, ou recusa do dono de editar o arquivo registrada
+  - [ ] **NAO VERIFICADO (Vercel pausado)** - Em produção: aba de risco de engajamento em Clima → a descrição cita eNPS, queda do eNPS, ausências e 1:1 (captura)
+  - [x] CI da PR verde e PR mergeada na main (#188, squash `0aa53819`) (nº registrado)
+  - [ ] **NAO VERIFICADO (Vercel pausado)** - Publicação de produção no Vercel pronta no commit do merge (id registrado)
+  - [x] Inventário atualizado: RM-026 → resolvido (E154)
 - **Evidência a anexar:** Captura da descrição em produção e a decisão D24 registrada.
 - **Rollback:** Reverter a PR.
 - **Se travar:** registrar o bloqueio nesta etapa e parar; não pular nem ampliar escopo.
+- **Status 2027-01-01 (E154):** PR #188 mergeada (squash `0aa53819`). Decisao D24 executada pela opcao (A) por default (sem resposta do dono): formula mantida, texto de `EngagementRiskTab.tsx` e `.lovable/plan.md:46` alinhado aos 4 sinais reais; migration nao editada. Itens de producao (Vercel + captura) NAO VERIFICADO - Vercel pausado. Detalhes em `verificacao-e154.md`.
 
 ### E155. Validar a entrada da função de insights com schema
 

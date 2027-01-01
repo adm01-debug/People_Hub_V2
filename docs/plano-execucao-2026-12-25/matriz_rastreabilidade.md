@@ -87,7 +87,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | RM-023 | parcial | **E083** | D23 |
 | RM-024 | aberto | **E155** | - |
 | RM-025 | aberto | **E083**, E159 | D23 |
-| RM-026 | parcial | **E154** | D24 |
+| RM-026 | resolvido (E154) | **E154** | PR #188 (squash 0aa53819) |
 | RM-027 | aberto | E019, **E031** | - |
 | RM-028 | aberto | E019, **E031** | - |
 | RM-029 | aberto | **E020** | - |

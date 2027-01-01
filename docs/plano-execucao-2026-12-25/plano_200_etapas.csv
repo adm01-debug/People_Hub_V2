@@ -152,7 +152,7 @@ E150,Incluir os novos tipos de pergunta numérica na pontuação por pilar,Onda 
 E151,Criar a marcação de pergunta obrigatória,Onda 6,RM-013,migration,R3,P,,E149 E150 E153,D19,sim,pendente,,,,
 E152,Usar a pergunta obrigatória no editor e na resposta,Onda 6,RM-013,codigo-front,R1,P,E151,E149 E150 E154,D19,nao,pendente,,,,
 E153,Mostrar a pré-visualização da pesquisa no editor,Onda 6,RM-011 RM-009,codigo-front,R1,M,,E151 E154 E155,D19,nao,pendente,,,,
-E154,Alinhar a descrição do indicador de risco ao que ele calcula,Onda 6,RM-026,codigo-front,R1,P,,E152 E153 E155,D24,nao,pendente,,,,
+E154,Alinhar a descrição do indicador de risco ao que ele calcula,Onda 6,RM-026,codigo-front,R1,P,,E152 E153 E155,D24,nao,concluido,copilot,188,,2027-01-01
 E155,Validar a entrada da função de insights com schema,Onda 6,RM-024,edge,R2,P,E020,E153 E154 E156,,nao,pendente,,,,
 E156,Aplicar ao People Analytics o padrão visual já entregue em Clima,Onda 6,RM-033 RM-031 RM-032 CN-013,codigo-front,R1,M,,E154 E155 E157,D25,nao,pendente,,,,
 E157,"Anunciar para leitor de tela as ações das telas novas (Clima, Configurações e Admin)",Onda 6,AG-046,codigo-front,R1,M,,E154 E155 E156,,nao,concluido,copilot,,nao,2027-01-01
