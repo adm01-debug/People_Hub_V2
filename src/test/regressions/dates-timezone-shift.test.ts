@@ -4,6 +4,7 @@ import {
   toLocalDateString,
   formatLocalDateBR,
 } from "@/lib/dates";
+import { applyTimezone, restoreTimezone } from "@/test/tz-emulation";
 
 /**
  * Regressão: timezone shift em colunas `date` do Postgres (start_date / end_date).
@@ -28,19 +29,13 @@ import {
  *    no formulário de Clima.
  */
 
-const ORIGINAL_TZ = process.env.TZ;
-
 function withTimezone(tz: string, fn: () => void) {
   describe(`com TZ=${tz}`, () => {
     beforeAll(() => {
-      process.env.TZ = tz;
-      // Em Node, alterar process.env.TZ só afeta novos `Date` quando o
-      // engine relê a env. V8 honra após o próximo `new Date(...)`, então
-      // basta setar antes dos testes — o que `beforeAll` garante.
+      applyTimezone(tz);
     });
     afterAll(() => {
-      if (ORIGINAL_TZ === undefined) delete process.env.TZ;
-      else process.env.TZ = ORIGINAL_TZ;
+      restoreTimezone();
     });
     fn();
   });

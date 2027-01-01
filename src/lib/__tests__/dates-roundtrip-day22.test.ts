@@ -18,6 +18,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { parseLocalDate, formatLocalDateBR } from "@/lib/dates";
+import { applyTimezone, restoreTimezone } from "@/test/tz-emulation";
 
 const TIMEZONES = [
   "America/Sao_Paulo", // UTC-3
@@ -27,7 +28,6 @@ const TIMEZONES = [
   "Pacific/Kiritimati", // UTC+14 — extremo positivo
 ] as const;
 
-const ORIGINAL_TZ = process.env.TZ;
 
 const SAMPLE_YEARS = [2024, 2026, 2099, 2100] as const; // inclui bissexto (2024) e não-bissexto fim-de-século (2100)
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -35,11 +35,10 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 for (const tz of TIMEZONES) {
   describe(`roundtrip dia 22 — TZ=${tz}`, () => {
     beforeAll(() => {
-      process.env.TZ = tz;
+      applyTimezone(tz);
     });
     afterAll(() => {
-      if (ORIGINAL_TZ === undefined) delete process.env.TZ;
-      else process.env.TZ = ORIGINAL_TZ;
+      restoreTimezone();
     });
 
     for (const year of SAMPLE_YEARS) {

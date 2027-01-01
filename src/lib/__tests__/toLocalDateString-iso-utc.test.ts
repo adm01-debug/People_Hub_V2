@@ -16,12 +16,13 @@
  *
  * ────────────────────────────────────────────────────────────
  * ROBUSTEZ EM CI — FUSO FORÇADO POR BLOCO:
- * Em runtime, o V8 (Node 18+) passa a honrar `process.env.TZ` depois de
- * alterado (basta um novo `Date`/`Intl` para reler o fuso). Por isso os
- * casos específicos de fuso rodam ao lado de um bloco que FORÇA o TZ
- * desejado em `beforeAll` e restaura o original em `afterAll` — do mesmo
- * modo que `dates-timezone-shift.test.ts`. Nenhum caso é pulado: em CI
- * (UTC) e em máquina de dev (BRT) a suíte inteira executa.
+ * O Vitest roda com `pool: "threads"`; em worker_threads o V8 não relê
+ * `process.env.TZ` (o fuso padrão fica congelado na criação da thread). Por
+ * isso `withTimezone(tz, ...)` aplica o fuso do bloco emulando os componentes
+ * locais do `Date` (ver `installTimezoneEmulation`) e seta `process.env.TZ`;
+ * em `afterAll` restaura `Date` e o TZ original — `dates-timezone-shift.test.ts`
+ * usa o mesmo mecanismo. Nenhum caso é pulado: em CI (UTC) e em máquina de
+ * dev (BRT) a suíte inteira executa.
  *
  *  1. Detecta o offset REAL do runtime via `Date#getTimezoneOffset()`
  *     (só para o smoke test e o contra-exemplo do Bloco 1).
@@ -34,6 +35,70 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { toLocalDateString, parseLocalDate } from "@/lib/dates";
+
+// O Vitest roda com `pool: "threads"` e, em worker_threads, o V8 guarda o fuso
+// padrão na criação da thread e NÃO relê `process.env.TZ`. Por isso o fuso do
+// bloco é aplicado emulando os componentes locais do `Date` (mesmo instante
+// `getTime`, deslocamento = offset da zona alvo) + `process.env.TZ` para quem
+// lê a variável diretamente. O fuso original é restaurado em `afterAll`.
+const ORIGINAL_TZ = process.env.TZ;
+const ORIGINAL_DATE = globalThis.Date;
+
+// Offset (em minutos, convenção Date, em Janeiro) de uma zona IANA via Intl.
+function zoneOffsetMinutes(timeZone: string, at: Date): number {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const asUtc = Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour"),
+    get("minute"),
+    get("second"),
+  );
+  return Math.round((at.getTime() - asUtc) / 60000);
+}
+
+// Emula o fuso `tz` no pool "threads" do Vitest: em worker_threads o V8 guarda
+// o fuso padrão na criação da thread e NÃO relê `process.env.TZ`. Só os
+// componentes locais do Date (getDate/getHours/getTimezoneOffset/toString,…)
+// são redirecionados para a zona alvo; o instante (`getTime`) não muda.
+function installTimezoneEmulation(tz: string, epochMs: number) {
+  const RealDate = Date;
+  const offset = zoneOffsetMinutes(tz, new RealDate(epochMs));
+  class PatchedDate extends RealDate {
+    static now() {
+      return RealDate.now();
+    }
+    getTimezoneOffset() {
+      return offset;
+    }
+    getHours() { return new RealDate(this.getTime() - offset * 60000).getUTCHours(); }
+    getMinutes() { return new RealDate(this.getTime() - offset * 60000).getUTCMinutes(); }
+    getSeconds() { return new RealDate(this.getTime() - offset * 60000).getUTCSeconds(); }
+    getMilliseconds() { return this.getTime() % 1000; }
+    getDate() { return new RealDate(this.getTime() - offset * 60000).getUTCDate(); }
+    getDay() { return new RealDate(this.getTime() - offset * 60000).getUTCDay(); }
+    getMonth() { return new RealDate(this.getTime() - offset * 60000).getUTCMonth(); }
+    getFullYear() { return new RealDate(this.getTime() - offset * 60000).getUTCFullYear(); }
+    toString() {
+      const d = new RealDate(this.getTime() - offset * 60000);
+      return `${d.toISOString().slice(0, 19).replace("T", " ")} local(${tz})`;
+    }
+  }
+  return PatchedDate;
+}
+
+
 
 // ── Detecção robusta do fuso efetivo do runtime ──────────────────────────
 //
@@ -138,9 +203,11 @@ function withTimezone(tz: string, fn: () => void) {
   describe(`com TZ=${tz}`, () => {
     beforeAll(() => {
       process.env.TZ = tz;
+  globalThis.Date = installTimezoneEmulation(tz, Date.now());
     });
 
     afterAll(() => {
+  globalThis.Date = ORIGINAL_DATE;
       if (ORIGINAL_TZ === undefined) delete process.env.TZ;
       else process.env.TZ = ORIGINAL_TZ;
     });

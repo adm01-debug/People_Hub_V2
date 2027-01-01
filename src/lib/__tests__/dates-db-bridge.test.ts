@@ -6,6 +6,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { dateFromDb, dateToDb } from "@/lib/dates";
+import { applyTimezone, restoreTimezone } from "@/test/tz-emulation";
 
 const TIMEZONES = [
   "America/Sao_Paulo", // UTC-3
@@ -15,16 +16,14 @@ const TIMEZONES = [
   "Pacific/Kiritimati", // UTC+14
 ] as const;
 
-const ORIGINAL_TZ = process.env.TZ;
 
 for (const tz of TIMEZONES) {
   describe(`dateFromDb/dateToDb — TZ=${tz}`, () => {
     beforeAll(() => {
-      process.env.TZ = tz;
+      applyTimezone(tz);
     });
     afterAll(() => {
-      if (ORIGINAL_TZ === undefined) delete process.env.TZ;
-      else process.env.TZ = ORIGINAL_TZ;
+      restoreTimezone();
     });
 
     it("dateFromDb('2026-04-22') vira Date no dia 22 à meia-noite local", () => {
