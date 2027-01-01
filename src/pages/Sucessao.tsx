@@ -99,7 +99,7 @@ export default function Sucessao() {
                   <Icon className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{plansLoading ? "—" : value}</p>
+                  <p className="text-2xl font-bold">{plansLoading || authLoading ? "—" : value}</p>
                   <p className="text-xs text-muted-foreground">{label}</p>
                 </div>
               </CardContent>
