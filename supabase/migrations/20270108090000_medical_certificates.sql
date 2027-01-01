@@ -81,24 +81,16 @@ CREATE INDEX IF NOT EXISTS medical_certificates_pending_idx ON public.medical_ce
 
 ALTER TABLE public.medical_certificates ENABLE ROW LEVEL SECURITY;
 
--- Escrita so pelas RPCs SECURITY DEFINER (validam tipo, datas, CID, anexo e idempotencia).
-GRANT SELECT, UPDATE, DELETE ON public.medical_certificates TO authenticated;
-REVOKE INSERT ON public.medical_certificates FROM authenticated, anon;
+-- Escrita so pelas RPCs SECURITY DEFINER (validam tipo, datas, CID, anexo e idempotencia);
+-- o usuario so le; decisoes e cancelamento passam pelas RPCs (que registram validador/datas e notificam).
+REVOKE INSERT, UPDATE, DELETE ON public.medical_certificates FROM authenticated, anon;
+GRANT SELECT ON public.medical_certificates TO authenticated;
 GRANT ALL ON public.medical_certificates TO service_role;
 
 DROP POLICY IF EXISTS "medical_certificates_select" ON public.medical_certificates;
 CREATE POLICY "medical_certificates_select" ON public.medical_certificates FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid()));
 
-
-DROP POLICY IF EXISTS "medical_certificates_update" ON public.medical_certificates;
-CREATE POLICY "medical_certificates_update" ON public.medical_certificates FOR UPDATE TO authenticated
-  USING ((user_id = auth.uid() AND status = 'pendente') OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid()))
-  WITH CHECK ((user_id = auth.uid() AND status IN ('pendente','cancelado')) OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid()));
-
-DROP POLICY IF EXISTS "medical_certificates_delete_own_pending" ON public.medical_certificates;
-CREATE POLICY "medical_certificates_delete_own_pending" ON public.medical_certificates FOR DELETE TO authenticated
-  USING (user_id = auth.uid() AND status = 'pendente');
 
 DROP TRIGGER IF EXISTS medical_certificates_touch_updated_at ON public.medical_certificates;
 CREATE TRIGGER medical_certificates_touch_updated_at BEFORE UPDATE ON public.medical_certificates
@@ -261,6 +253,9 @@ BEGIN
   END IF;
   IF NOT (public.is_medical_certificate_reviewer(_uid) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = _row.user_id AND p.manager_id = _uid)) THEN
     RAISE EXCEPTION 'Sem permissão para decidir este atestado';
+  END IF;
+  IF _decision = 'recusado' AND NULLIF(btrim(COALESCE(_note, '')), '') IS NULL THEN
+    RAISE EXCEPTION 'Informe o motivo da recusa';
   END IF;
   IF _row.status <> 'pendente' THEN
     RAISE EXCEPTION 'Este atestado já foi decidido (%)', _row.status;
