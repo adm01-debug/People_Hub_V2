@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "c5da4841edd82103ef358acce956155c270e9806",
+  "sha": "14bd03047593867ede4cd68e5ccca080555f0901",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 05:38 UTC",
-  "files_total": 1092,
+  "generated_at": "2027-01-01 05:51 UTC",
+  "files_total": 1093,
   "code_files": 935,
   "code_lines": 123408
  },
@@ -78473,10 +78473,21 @@
   }
  },
  "git": {
-  "sha": "c5da4841edd82103ef358acce956155c270e9806",
+  "sha": "14bd03047593867ede4cd68e5ccca080555f0901",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "14bd030",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "docs: registra E083 (resumo mensal no Clima) no inventario e no plano (#194)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e083.md"
+    ]
+   },
    {
     "sha": "c5da484",
     "date": "2027-01-01",
@@ -78824,26 +78835,16 @@
      "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
      "docs/plano-execucao-2026-12-25/verificacao-onda-4.md"
     ]
-   },
-   {
-    "sha": "4ab309f",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(nav): menu lateral marca so o item ativo mais especifico (E114)",
-    "files": [
-     "src/components/layout/AppSidebar.test.tsx",
-     "src/components/layout/AppSidebar.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    19
+    20
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    18
+    19
    ],
    [
     "docs/estado/09-testes.md",
@@ -78876,6 +78877,10 @@
    [
     "docs/plano-execucao-2026-12-25/verificacao-e149.md",
     2
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e083.md",
+    1
    ],
    [
     "src/components/clima/MonthlySummaryCard.tsx",
@@ -78911,10 +78916,6 @@
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e154.md",
-    1
-   ],
-   [
-    ".lovable/plan.md",
     1
    ]
   ]

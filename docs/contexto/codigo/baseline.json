@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c5da4841edd82103ef358acce956155c270e9806",
+  "commit": "14bd03047593867ede4cd68e5ccca080555f0901",
   "branch": "main",
-  "data_commit": "2027-01-01T02:38:21-03:00",
+  "data_commit": "2027-01-01T02:44:14-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "14bd030",
+    "data": "2027-01-01",
+    "assunto": "docs: registra E083 (resumo mensal no Clima) no inventario e no plano (#194)"
+   },
    {
     "sha": "c5da484",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "87a69f7",
     "data": "2026-12-31",
     "assunto": "docs(plano): fecha registro das etapas E121 e E149 (#167)"
-   },
-   {
-    "sha": "1d186d2",
-    "data": "2026-12-31",
-    "assunto": "chore(test): exclui testes e fixtures da cobertura (E121, TS-037) (#166)"
    }
   ],
-  "arquivos_mudados_7d": 480,
+  "arquivos_mudados_7d": 481,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "pasta": "src/components/layout",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 140
+    "commits": 141
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1073,
+  "arquivos_total": 1074,
   "arquivos_codigo": 753,
   "linhas_codigo": 110206,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 196,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 99
+  "docs_md": 100
  },
  "por_pasta": {
   "eslint.config.js": {
