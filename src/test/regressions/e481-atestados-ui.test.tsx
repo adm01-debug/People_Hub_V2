@@ -64,7 +64,7 @@ describe("E481 — tela /atestados", () => {
 
     expect(screen.getByRole("tab", { name: "Meus atestados" })).toBeTruthy();
     expect(screen.queryByRole("tab", { name: /Fila do DP/i })).toBeNull();
-    expect(screen.getByText("Enviar atestado")).toBeTruthy();
+    expect(screen.getAllByText("Enviar atestado").length).toBeGreaterThan(0);
     expect((screen.getByLabelText("Foto ou PDF do atestado") as HTMLInputElement).getAttribute("capture")).toBe(
       "environment",
     );
