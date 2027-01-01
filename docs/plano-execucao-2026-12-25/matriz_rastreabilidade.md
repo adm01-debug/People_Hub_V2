@@ -276,7 +276,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | DB-007 | aberto | E187, **E189** | D18 |
 | DB-008 | não verificável | **E004** | D01 |
 | DB-009 | não verificável | E002, **E197** | D01 |
-| DB-010 | em andamento | E080, **E081**, E091 | - |
+| DB-010 | em andamento | E080, **E081** (migration na PR #163, aguarda aprovação humana), E091 | - |
 | DB-011 | aberto | E013, **E015** | - |
 | DB-012 | parcial | E065, **E074** | D03 |
 | DB-013 | PR aberta | E012, **E015** | - |
