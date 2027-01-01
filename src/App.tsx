@@ -46,6 +46,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const Ponto = lazy(() => import("./pages/Ponto"));
 const Organizacao = lazy(() => import("./pages/Organizacao"));
 const AusenciasWorkflow = lazy(() => import("./pages/AusenciasWorkflow"));
+const Atestados = lazy(() => import("./pages/Atestados"));
 const MeuPerfil = lazy(() => import("./pages/MeuPerfil"));
 const AdminIntegracoes = lazy(() => import("./pages/AdminIntegracoes"));
 const AdminFeatureFlags = lazy(() => import("./pages/AdminFeatureFlags"));
@@ -96,6 +97,7 @@ const App = () => (
                     <Route path="/" element={<Protected><Dashboard /></Protected>} />
                     <Route path="/meu-perfil" element={<Protected><MeuPerfil /></Protected>} />
                     <Route path="/ausencias" element={<Protected><AusenciasWorkflow /></Protected>} />
+                    <Route path="/atestados" element={<Protected><Atestados /></Protected>} />
                     <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
                     <Route path="/avaliacao/*" element={<Protected><Avaliacao /></Protected>} />
                     <Route path="/sucessao" element={<Protected><Sucessao /></Protected>} />

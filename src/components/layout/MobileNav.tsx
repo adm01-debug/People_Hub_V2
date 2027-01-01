@@ -5,7 +5,8 @@ import {
   MessageSquare, 
   Menu as MenuIcon,
   ArrowLeft,
-  Clock4
+  Clock4,
+  FileText
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,11 @@ const items = [
     label: "Ponto",
     url: "/ponto",
     icon: Clock4
+  },
+  {
+    label: "Atestados",
+    url: "/atestados",
+    icon: FileText
   },
   { 
     label: "Metas", 

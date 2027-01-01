@@ -19,6 +19,7 @@ import {
   Clock4,
   UserCircle,
   CalendarX,
+  FileText,
   Crown,
   Sparkles
 } from "lucide-react";
@@ -118,6 +119,12 @@ const menuItems = [
     url: "/ausencias", i18nKey: "ausencias",
     icon: CalendarX,
     description: "Solicitações e aprovações"
+  },
+  {
+    title: "Atestados",
+    url: "/atestados", i18nKey: "atestados",
+    icon: FileText,
+    description: "Envio de atestados pelo celular"
   },
   {
     title: "Meu Perfil",
