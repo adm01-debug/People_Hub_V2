@@ -15,6 +15,7 @@ import { supabaseMock } from "@/test/mocks/supabase";
 import { renderWithProviders } from "@/test/utils/renderWithProviders";
 import Atestados from "@/pages/Atestados";
 import { SubmitCertificateForm } from "@/pages/atestados/MyCertificatesTab";
+import { ReviewQueue } from "@/pages/atestados/ReviewQueue";
 
 const originalFromImpl = supabaseMock.from.getMockImplementation();
 const originalGetUser = supabaseMock.auth.getUser;
@@ -225,3 +226,134 @@ describe("E481 — formulário de envio (celular)", () => {
     expect(within(alert).getByText("Este atestado já foi enviado.")).toBeTruthy();
   });
 });
+describe("E481 — fila do DP e lista do colaborador", () => {
+  it("fila vazia mostra o recado do estado vazio, sem erro", async () => {
+    setMockRoles(["gestor"]);
+    renderWithProviders(<Atestados />, { route: "/atestados" });
+
+    const tab = await screen.findByRole("tab", { name: /Fila do DP/i });
+    fireEvent.mouseDown(tab, { button: 0, ctrlKey: false });
+    await waitFor(() => expect(tab.getAttribute("aria-selected")).toBe("true"));
+    fireEvent.click(tab);
+
+    expect(await screen.findByText("Nenhum atestado aguardando decisão.")).toBeTruthy();
+    expect(screen.queryByText("Não foi possível carregar a fila de atestados.")).toBeNull();
+  });
+
+  it("recusa sem motivo é bloqueada com orientação e não chama o banco", async () => {
+    setMockRoles(["gestor"]);
+    const originalFrom = supabaseMock.from.getMockImplementation()!;
+    supabaseMock.from.mockImplementation(((table: string) => {
+      if (table !== "medical_certificates") return originalFrom(table);
+      const builder = {
+        select: () => builder,
+        eq: () => builder,
+        order: () => builder,
+        limit: () => builder,
+        then: (resolve: (v: unknown) => unknown) =>
+          Promise.resolve({ data: [queueRow()], error: null }).then(resolve),
+      };
+      return builder;
+    }) as never);
+    try {
+      renderWithProviders(<Atestados />, { route: "/atestados" });
+      const tab = await screen.findByRole("tab", { name: /Fila do DP/i });
+      fireEvent.mouseDown(tab, { button: 0, ctrlKey: false });
+      await waitFor(() => expect(tab.getAttribute("aria-selected")).toBe("true"));
+      fireEvent.click(tab);
+      fireEvent.click(await screen.findByRole("button", { name: /Recusar/i }));
+      fireEvent.click(await screen.findByRole("button", { name: /Confirmar recusa/i }));
+
+      expect(
+        await screen.findByText("Informe o motivo da recusa para avisar o colaborador."),
+      ).toBeTruthy();
+      expect(supabaseMock.rpc).not.toHaveBeenCalled();
+    } finally {
+      supabaseMock.from.mockImplementation(originalFrom);
+    }
+  });
+
+  it("meus atestados: mostra a resposta do DP e oferece cancelar só enquanto o envio está pendente", async () => {
+    setMockRoles(["colaborador"]);
+    const originalFrom = supabaseMock.from.getMockImplementation()!;
+    const pendente = { ...mineRow(), observacao_rh: null };
+    const validado = { ...mineRow(), id: "cert-2", status: "validado", observacao_rh: "Conferido pelo DP." };
+    supabaseMock.from.mockImplementation(((table: string) => {
+      if (table !== "medical_certificates") return originalFrom(table);
+      const builder = {
+        select: () => builder,
+        eq: () => builder,
+        order: () => builder,
+        limit: () => builder,
+        then: (resolve: (v: unknown) => unknown) =>
+          Promise.resolve({ data: [pendente, validado], error: null }).then(resolve),
+      };
+      return builder;
+    }) as never);
+    try {
+      renderWithProviders(<Atestados />, { route: "/atestados" });
+
+      expect(await screen.findByText("Conferido pelo DP.")).toBeTruthy();
+      const cancelar = screen.getAllByRole("button", { name: /Cancelar envio/i });
+      expect(cancelar).toHaveLength(1);
+      expect(screen.getAllByRole("button", { name: /^Ver$/i })).toHaveLength(2);
+    } finally {
+      supabaseMock.from.mockImplementation(originalFrom);
+    }
+  });
+});
+
+function baseRow() {
+  return {
+    id: "cert-1",
+    user_id: "test-user-id",
+    tipo: "medico",
+    data_inicial: "2027-01-05",
+    dias_afastamento: 2,
+    cid: null,
+    medico_nome: null,
+    medico_crm: null,
+    anexo_path: "test-user-id/arquivo.pdf",
+    observacao: null,
+    status: "pendente",
+    observacao_rh: null,
+    validador_id: null,
+    validado_em: null,
+    created_at: "2027-01-05T12:00:00.000Z",
+    updated_at: "2027-01-05T12:00:00.000Z",
+  };
+}
+
+function queueRow() {
+  return { ...baseRow(), profiles: { full_name: "Colaborador Exemplo" } };
+}
+
+function mineRow() {
+  return baseRow();
+}
+describe("E481 — fila de atestados (componente direto)", () => {
+  it("com item pendente mostra o colaborador e oferece Validar e Recusar", async () => {
+    setMockRoles(["gestor"]);
+    mockQueue([queueRow()]);
+    renderWithProviders(<ReviewQueue />, { route: "/atestados" });
+
+    expect(await screen.findByText("Colaborador Exemplo")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Validar/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Recusar/i })).toBeTruthy();
+  });
+});
+
+function mockQueue(rows: unknown[]) {
+  const originalFrom = supabaseMock.from.getMockImplementation()!;
+  supabaseMock.from.mockImplementation(((table: string) => {
+    if (table !== "medical_certificates") return originalFrom(table);
+    const builder = {
+      select: () => builder,
+      eq: () => builder,
+      order: () => builder,
+      limit: () => builder,
+      then: (resolve: (v: unknown) => unknown) => Promise.resolve({ data: rows, error: null }).then(resolve),
+    };
+    return builder;
+  }) as never);
+}
