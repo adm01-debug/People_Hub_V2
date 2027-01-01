@@ -47,7 +47,8 @@ Restantes no audit completo (todas em dev/build-time): crítica `vite` (direto);
 | Comando | Saída |
 |---|---|
 | `npm ci` | exit 0, `added 619 packages in 16s` |
-| `npm ls` | exit 0, 0 invalid / 0 missing / 0 extraneous |
+| `npm ls --depth=0` | exit 0, 0 invalid / 0 missing / 0 extraneous |
+| `npm ls esbuild` | ELSPROBLEMS herdado da `main` (peer de `vitest/node_modules/vite`), ver Nota de lockfile |
 | `npx tsc -b --force` | exit 0, 0 erros |
 | `npx eslint .` | exit 0, `30 problems (0 errors, 30 warnings)`, 741 arquivos |
 | `npm run test` | exit 0, 163 arquivos, `1312 passed \| 3 skipped (1315)`, `Duration 63.60s` |
@@ -63,7 +64,7 @@ Restantes no audit completo (todas em dev/build-time): crítica `vite` (direto);
 - [x] `npm audit --omit=dev --audit-level=high` exit 0 **ou** item restante em `docs/slo.md` – exit 1 por 1 alta (`zod`), registrada em `docs/slo.md` §4 com pacote, severidade e motivo
 - [x] `npm ci && npm run test && npm run build` – sem erro
 - [ ] Produção: login e Dashboard abrem sem erro (captura de tela) – **não verificada** (Vercel pausado)
-- [x] CI da PR verde e PR mergeada na main – PR [#171](https://github.com/adm01-debug/People_Hub_V2/pull/171), ver `gh pr checks`
+- [x] CI da PR verde e PR mergeada na main ? PR [#171](https://github.com/adm01-debug/People_Hub_V2/pull/171) (squash em `3fd07612`, 2027-01-01; checks: a11y, build, lint/tipo, Node 22, Node 24 e Devin Review todos pass; branch remota apagada)
 - [ ] Publicação de produção no Vercel pronta no commit do merge (id registrado) – **não verificada** (Vercel pausado)
 - [x] Inventário atualizado: EA-051, LC-004 → resolvido (E124)
 
@@ -74,3 +75,5 @@ Restantes no audit completo (todas em dev/build-time): crítica `vite` (direto);
 - `docs/plano-execucao-2026-12-25/plano_200_etapas.csv`, `matriz_rastreabilidade.md`, `verificacao-e124.md` (este)
 
 > Nota de lockfile (commit seguinte na mesma PR): a regeneracao do `package-lock.json` pelo npm 11.17.0/Node 24 removeu 27 entradas `esbuild@0.28.2` (peer opcional de `vitest/node_modules/vite@8.2.1`), quebrando `npm ci` no CI (`Missing: @esbuild/linux-x64@0.28.2 from lock file`). As 27 entradas foram restauradas a partir da base `origin/main` (mesmas versoes; nenhuma mudanca nos 9 overrides). Revalidado em copia limpa: `npm ci` exit 0 (619 pacotes), `tsc -b --force` exit 0, `eslint .` exit 0 (0 erros, 30 avisos), `npm run test` exit 0 (163 arquivos, `1312 passed | 3 skipped (1315)`), `npm run build` exit 0 (`4754 modules transformed`, `built in 30.30s`). `npm ls esbuild` retorna exit 1 (ELSPROBLEMS em `vitest/node_modules/vite`) tanto na base quanto na branch: herdado da main, nao regressao.
+
+- **Merge**: PR #171 squash-mergeada em `3fd07612` (2027-01-01); branch `copilot/chore-vulns-producao-261231-2100` apagada no remoto e local. Produ??o (Vercel) continua n?o verificada — projeto pausado por conten??o de gastos.
