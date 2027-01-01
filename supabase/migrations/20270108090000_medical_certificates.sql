@@ -81,16 +81,15 @@ CREATE INDEX IF NOT EXISTS medical_certificates_pending_idx ON public.medical_ce
 
 ALTER TABLE public.medical_certificates ENABLE ROW LEVEL SECURITY;
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.medical_certificates TO authenticated;
+-- Escrita so pelas RPCs SECURITY DEFINER (validam tipo, datas, CID, anexo e idempotencia).
+GRANT SELECT, UPDATE, DELETE ON public.medical_certificates TO authenticated;
+REVOKE INSERT ON public.medical_certificates FROM authenticated, anon;
 GRANT ALL ON public.medical_certificates TO service_role;
 
 DROP POLICY IF EXISTS "medical_certificates_select" ON public.medical_certificates;
 CREATE POLICY "medical_certificates_select" ON public.medical_certificates FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid()));
 
-DROP POLICY IF EXISTS "medical_certificates_insert_own" ON public.medical_certificates;
-CREATE POLICY "medical_certificates_insert_own" ON public.medical_certificates FOR INSERT TO authenticated
-  WITH CHECK (user_id = auth.uid() AND status = 'pendente');
 
 DROP POLICY IF EXISTS "medical_certificates_update" ON public.medical_certificates;
 CREATE POLICY "medical_certificates_update" ON public.medical_certificates FOR UPDATE TO authenticated
