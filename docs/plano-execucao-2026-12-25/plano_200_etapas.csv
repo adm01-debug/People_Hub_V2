@@ -81,7 +81,7 @@ E079,"Responder erro, e não sucesso, quando a consulta da API pública falha",O
 E080,Verificar em banco descartável se criar e validar token de API funciona,Onda 3,DB-010,verificacao,R0,P,,,,nao,concluido,copilot,162,nao,2026-12-31
 E081,Se a verificação falhar: qualificar as chamadas de hash dos tokens de API,Onda 3,DB-010,migration,R3,P,E080,E079 E082 E083,,sim,pendente,,,,
 E082,Avisar os colaboradores sorteados em cada rodada do pulso,Onda 3,RM-007 CN-001 RM-005,migration,R3,P,E015,E081 E083 E084,,sim,pendente,,,,
-E083,Ligar o resumo mensal de engajamento que já existe na função de IA,Onda 3,RM-025 CN-012 RM-023,codigo-front,R2,M,E019 E020,E081 E082 E084,D23,nao,pendente,,,,
+E083,Ligar o resumo mensal de engajamento que já existe na função de IA,Onda 3,RM-025 CN-012 RM-023,codigo-front,R2,M,E019 E020,E081 E082 E084,D23,nao,concluido,copilot,193,,2027-01-01
 E084,Publicar em tempo real a tabela de insights e cruzar em teste toda tabela assinada com as publicadas,Onda 3,LC-013,migration,R3,P,,E082 E083 E085,,sim,pendente,,,,
 E085,Confirmar a publicação da função de insights e da chave do serviço de IA,Onda 3,RM-030,operacional,R2,P,E019 E020 E004,E083 E084 E086,,nao,pendente,,,,
 E086,Remover a foto anterior quando o colaborador troca o avatar,Onda 3,UI-026,codigo-front,R2,P,,E084 E085 E087,,nao,concluido,copilot,132,nao,2026-12-31
