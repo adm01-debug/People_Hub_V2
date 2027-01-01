@@ -1,6 +1,25 @@
 -- E481: atestados/afastamentos do colaborador no People_Hub_V2 (equivalente portado do My Place).
 -- Fluxo: colaborador envia (com imagem/PDF) -> pendente; DP/gestor do autor decide manualmente; nao ha efeito no ponto/folha.
 
+-- E481: checagens de permissao inline. As policies rodam com o papel da sessao
+-- (authenticated) e has_role/is_manager_of foram revogadas de authenticated por
+-- 20260723153721_0470eb19, entao depender delas deixaria estas policies sem efeito.
+DROP FUNCTION IF EXISTS public.is_medical_certificate_reviewer(uuid);
+CREATE FUNCTION public.is_medical_certificate_reviewer(_viewer uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $fn$
+  SELECT _viewer IS NOT NULL AND (
+    EXISTS (SELECT 1 FROM public.user_roles ur WHERE ur.user_id = _viewer AND ur.role = 'admin')
+  );
+$fn$;
+
+REVOKE EXECUTE ON FUNCTION public.is_medical_certificate_reviewer(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_medical_certificate_reviewer(uuid) TO authenticated, service_role;
+
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES ('atestados', 'atestados', false, 5242880, ARRAY['image/jpeg','image/png','image/webp','application/pdf'])
 ON CONFLICT (id) DO UPDATE SET
@@ -18,8 +37,11 @@ CREATE POLICY "atestados_select_own_or_reviewer" ON storage.objects FOR SELECT T
     bucket_id = 'atestados'
     AND (
       (storage.foldername(name))[1] = auth.uid()::text
-      OR public.has_role(auth.uid(), 'admin')
-      OR ((storage.foldername(name))[1] ~ '^[0-9a-fA-F-]{36}$' AND public.is_manager_of(auth.uid(), (storage.foldername(name))[1]::uuid))
+      OR public.is_medical_certificate_reviewer(auth.uid())
+      OR EXISTS (
+        SELECT 1 FROM public.profiles p
+        WHERE p.id = (storage.foldername(name))[1]::uuid AND p.manager_id = auth.uid()
+      )
     )
   );
 
@@ -30,7 +52,7 @@ CREATE POLICY "atestados_update_own" ON storage.objects FOR UPDATE TO authentica
 
 DROP POLICY IF EXISTS "atestados_delete_own_or_admin" ON storage.objects;
 CREATE POLICY "atestados_delete_own_or_admin" ON storage.objects FOR DELETE TO authenticated
-  USING (bucket_id = 'atestados' AND ((storage.foldername(name))[1] = auth.uid()::text OR public.has_role(auth.uid(), 'admin')));
+  USING (bucket_id = 'atestados' AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_medical_certificate_reviewer(auth.uid())));
 
 CREATE TABLE IF NOT EXISTS public.medical_certificates (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -64,7 +86,7 @@ GRANT ALL ON public.medical_certificates TO service_role;
 
 DROP POLICY IF EXISTS "medical_certificates_select" ON public.medical_certificates;
 CREATE POLICY "medical_certificates_select" ON public.medical_certificates FOR SELECT TO authenticated
-  USING (user_id = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.is_manager_of(auth.uid(), user_id));
+  USING (user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid()));
 
 DROP POLICY IF EXISTS "medical_certificates_insert_own" ON public.medical_certificates;
 CREATE POLICY "medical_certificates_insert_own" ON public.medical_certificates FOR INSERT TO authenticated
@@ -72,8 +94,8 @@ CREATE POLICY "medical_certificates_insert_own" ON public.medical_certificates F
 
 DROP POLICY IF EXISTS "medical_certificates_update" ON public.medical_certificates;
 CREATE POLICY "medical_certificates_update" ON public.medical_certificates FOR UPDATE TO authenticated
-  USING ((user_id = auth.uid() AND status = 'pendente') OR public.has_role(auth.uid(), 'admin') OR public.is_manager_of(auth.uid(), user_id))
-  WITH CHECK ((user_id = auth.uid() AND status IN ('pendente','cancelado')) OR public.has_role(auth.uid(), 'admin') OR public.is_manager_of(auth.uid(), user_id));
+  USING ((user_id = auth.uid() AND status = 'pendente') OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid()))
+  WITH CHECK ((user_id = auth.uid() AND status IN ('pendente','cancelado')) OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid()));
 
 DROP POLICY IF EXISTS "medical_certificates_delete_own_pending" ON public.medical_certificates;
 CREATE POLICY "medical_certificates_delete_own_pending" ON public.medical_certificates FOR DELETE TO authenticated
@@ -238,7 +260,7 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Atestado não encontrado';
   END IF;
-  IF NOT (public.has_role(_uid, 'admin') OR public.is_manager_of(_uid, _row.user_id)) THEN
+  IF NOT (public.is_medical_certificate_reviewer(_uid) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = _row.user_id AND p.manager_id = _uid)) THEN
     RAISE EXCEPTION 'Sem permissão para decidir este atestado';
   END IF;
   IF _row.status <> 'pendente' THEN

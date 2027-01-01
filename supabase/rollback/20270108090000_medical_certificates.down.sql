@@ -18,3 +18,4 @@ DROP POLICY IF EXISTS "medical_certificates_select" ON public.medical_certificat
 DROP INDEX IF EXISTS public.medical_certificates_pending_idx;
 DROP INDEX IF EXISTS public.medical_certificates_user_date_idx;
 DROP INDEX IF EXISTS public.medical_certificates_user_idempotency_idx;
+DROP FUNCTION IF EXISTS public.is_medical_certificate_reviewer(uuid);
