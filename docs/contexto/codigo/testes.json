@@ -1729,9 +1729,9 @@
   {
    "arquivo": "src/test/regressions/routes-splat-relative.test.tsx",
    "tipo": "unit",
-   "linhas": 238,
+   "linhas": 246,
    "testa": [],
-   "casos": 8
+   "casos": 9
   },
   {
    "arquivo": "src/test/regressions/slow-queries-card.test.tsx",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e303c28d03472a9e1c61518cc0b2cb95d74c941c",
+  "commit": "c728cf2f680ad2357b77d9e5ac9055072f8d198a",
   "branch": "main",
-  "data_commit": "2026-12-31T22:30:57-03:00",
+  "data_commit": "2026-12-31T22:36:23-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "c728cf2",
+    "data": "2026-12-31",
+    "assunto": "test(fix): derivar rotas splat do App em vez de lista fixa (E137) (#178)"
+   },
    {
     "sha": "e303c28",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "694616b",
     "data": "2026-12-31",
     "assunto": "fix(ci): relatorio de rotas protegidas captura role (E104) (#150)"
-   },
-   {
-    "sha": "6393fb3",
-    "data": "2026-12-31",
-    "assunto": "fix(headcount): tipar hook de headcount sem casts e tratar nulos (E108) (#148)"
    }
   ],
-  "arquivos_mudados_7d": 453,
+  "arquivos_mudados_7d": 454,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 69
+    "mudancas": 70
    },
    {
     "pasta": "src/components/clima",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 125
+    "commits": 126
    },
    {
     "autor": "Copilot",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 1055,
   "arquivos_codigo": 745,
-  "linhas_codigo": 108690,
+  "linhas_codigo": 108698,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -400,7 +400,7 @@
   },
   "src/test": {
    "arquivos": 115,
-   "linhas": 13550
+   "linhas": 13558
   },
   "supabase/functions": {
    "arquivos": 18,

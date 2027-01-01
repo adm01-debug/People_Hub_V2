@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e303c28d03472a9e1c61518cc0b2cb95d74c941c",
+  "sha": "c728cf2f680ad2357b77d9e5ac9055072f8d198a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 01:35 UTC",
+  "generated_at": "2027-01-01 01:38 UTC",
   "files_total": 1074,
   "code_files": 927,
-  "code_lines": 121892
+  "code_lines": 121900
  },
  "version": "1.3.2",
- "facts_hash": "e591e49f77bd3b44",
+ "facts_hash": "f70b2b1f16676839",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -26671,7 +26671,7 @@
   {
    "module": "src/test",
    "files": 115,
-   "lines": 13550,
+   "lines": 13558,
    "tables": [
     "feature_flags",
     "notifications",
@@ -44648,6 +44648,14 @@
    {
     "file": "src/test/regressions/routes-smoke.test.tsx",
     "name": "usa replace no Navigate (back não retorna à rota protegida)"
+   },
+   {
+    "file": "src/test/regressions/routes-splat-relative.test.tsx",
+    "name": "rotas splat derivadas de src/App.tsx"
+   },
+   {
+    "file": "src/test/regressions/routes-splat-relative.test.tsx",
+    "name": "a lista de rotas /* nao esta vazia"
    },
    {
     "file": "src/test/regressions/routes-splat-relative.test.tsx",
@@ -75660,7 +75668,7 @@
   },
   "src/test/regressions/routes-splat-relative.test.tsx": {
    "path": "src/test/regressions/routes-splat-relative.test.tsx",
-   "lines": 238,
+   "lines": 246,
    "is_test": true,
    "routes": [
     {
@@ -75701,6 +75709,8 @@
     }
    ],
    "tests": [
+    "rotas splat derivadas de src/App.tsx",
+    "a lista de rotas /* nao esta vazia",
     "splat aninhado: /%s/*  (v7_relativeSplatPath)",
     "resolve paths relativos a partir do match efetivo na raiz do splat",
     "renderiza filho aninhado em /<module>/detail e resolve relativos ao detail",
@@ -77907,10 +77917,19 @@
   }
  },
  "git": {
-  "sha": "e303c28d03472a9e1c61518cc0b2cb95d74c941c",
+  "sha": "c728cf2f680ad2357b77d9e5ac9055072f8d198a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "c728cf2",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "test(fix): derivar rotas splat do App em vez de lista fixa (E137) (#178)",
+    "files": [
+     "src/test/regressions/routes-splat-relative.test.tsx"
+    ]
+   },
    {
     "sha": "e303c28",
     "date": "2026-12-31",
@@ -78237,19 +78256,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "802dd38",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)",
-    "files": [
-     "src/test/regressions/hardening-lote3-contracts.test.ts",
-     "supabase/functions/notify-cron-failures/index.ts",
-     "supabase/functions/notify-one-on-one-reminders/index.ts",
-     "supabase/functions/notify-sensitive-action-bursts/index.ts",
-     "supabase/functions/notify-training-deadlines/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -78286,16 +78292,16 @@
     2
    ],
    [
-    "supabase/functions/notify-training-deadlines/index.ts",
-    2
-   ],
-   [
     "src/components/ponto/SignedMirrorCard.tsx",
     2
    ],
    [
     "docs/agentes/mapa-repo.md",
     2
+   ],
+   [
+    "src/test/regressions/routes-splat-relative.test.tsx",
+    1
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e133.md",
