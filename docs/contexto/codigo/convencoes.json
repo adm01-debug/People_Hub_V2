@@ -21,7 +21,7 @@
    "scripts/regras_negocio (2)"
   ],
   "testes": [
-   "co-localizado (*.test) (117)",
+   "co-localizado (*.test) (118)",
    "co-localizado (__tests__) (55)",
    "outro (21)"
   ],
@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "test(rotas): valida ProtectedRoute real e bloqueio por papel (#182)",
    "feat(a11y): anuncia acoes das telas novas para leitor de tela (E157) (#181)",
    "test(clima): cobre score por pilar e aba Pilares (E148) (#180)",
    "docs(plano): registra verificacao e conclusao da E137 (#179)",
-   "test(fix): derivar rotas splat do App em vez de lista fixa (E137) (#178)",
-   "docs(plano): registra verificação e conclusão da E133 (#177)"
+   "test(fix): derivar rotas splat do App em vez de lista fixa (E137) (#178)"
   ]
  },
  "pr_template": null,

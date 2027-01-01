@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b377264f05` · branch `main` · 2027-01-01 02:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `356588be75` · branch `main` · 2027-01-01 02:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -342,22 +342,22 @@
 | /avaliacao/* | Protected |  | `src/App.tsx` |
 | /clima/* | Protected |  | `src/App.tsx` |
 | /configuracoes/* | Protected |  | `src/App.tsx` |
-| /configuracoes/* | Protected |  | `src/test/regressions/routes-smoke.test.tsx` |
+| /configuracoes/* | ProtectedRoute |  | `src/test/regressions/routes-smoke.test.tsx` |
 | /configuracoes/favoritos | Protected |  | `src/App.tsx` |
 | /configuracoes/organizacao | Protected |  | `src/App.tsx` |
 | /dashboard | Protected |  | `src/App.tsx` |
-| /dashboard | Protected |  | `src/test/regressions/routes-smoke.test.tsx` |
+| /dashboard | ProtectedRoute |  | `src/test/regressions/routes-smoke.test.tsx` |
 | /demo/feedback-announce | Protected |  | `src/App.tsx` |
 | /feedback/* | Protected |  | `src/App.tsx` |
 | /metas/* | Protected |  | `src/App.tsx` |
-| /metas/* | Protected |  | `src/test/regressions/routes-smoke.test.tsx` |
+| /metas/* | ProtectedRoute |  | `src/test/regressions/routes-smoke.test.tsx` |
 | /meu-perfil | Protected |  | `src/App.tsx` |
 | /notificacoes | Protected |  | `src/App.tsx` |
 | /notificacoes/historico | Protected |  | `src/App.tsx` |
 | /one-on-one/* | Protected |  | `src/App.tsx` |
 | /pdi | Protected |  | `src/App.tsx` |
 | /pdi/employee/:employeeId | Protected |  | `src/App.tsx` |
-| /pdi/employee/:id | Protected |  | `src/test/regressions/routes-smoke.test.tsx` |
+| /pdi/employee/:id | ProtectedRoute |  | `src/test/regressions/routes-smoke.test.tsx` |
 | /plano-carreira | Protected |  | `src/App.tsx` |
 | /ponto | Protected |  | `src/App.tsx` |
 | /realtime-status | Protected | admin | `src/App.tsx` |
@@ -367,6 +367,7 @@
 | /sucessao | Protected |  | `src/App.tsx` |
 | /treinamentos/* | Protected |  | `src/App.tsx` |
 | /treinamentos/visao-geral | Protected |  | `src/App.tsx` |
+| path | ProtectedRoute |  | `src/test/regressions/protected-route-roles.test.tsx` |
 
 Guards usados: Protected, ProtectedRoute
 

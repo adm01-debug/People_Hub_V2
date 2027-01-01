@@ -596,7 +596,8 @@
   {
    "arquivo": "src/components/auth/ProtectedRoute.tsx",
    "exports": [
-    "ProtectedRoute"
+    "ProtectedRoute",
+    "ProtectedRouteProps"
    ],
    "export_default": null,
    "linhas": 76,

@@ -791,7 +791,7 @@
     "src/hooks/useAgenda.ts",
     "src/hooks/useCalibration.ts"
    ],
-   "coberto_por_testes": 5
+   "coberto_por_testes": 6
   },
   {
    "arquivo": "src/hooks/useCalibration.ts",

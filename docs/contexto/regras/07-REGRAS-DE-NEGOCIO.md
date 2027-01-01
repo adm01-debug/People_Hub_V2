@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b377264f05` · branch `main` · 2027-01-01 02:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `356588be75` · branch `main` · 2027-01-01 02:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1952,7 +1952,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1081 testes em 170 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1093 testes em 171 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -1977,6 +1977,7 @@ _nenhum item encontrado_
 | `src/lib/ponto/__tests__/perimeter.test.ts` | 11 | haversineMeters · retorna ~0 para o mesmo ponto · mede ~200 m entre pontos separados por 0.0018° de latitude · é simétrico (A→B = B→A) … |
 | `src/lib/ponto/__tests__/workedMinutes.test.ts` | 11 | todaysWorkedMinutes · retorna 0 quando não há eventos · check_in sem check_out conta até agora · jornada completa com intervalo desconta a pausa … |
 | `src/test/regressions/engagement-insights.test.ts` | 11 | mapRiskRows · lê snake_case vindo da RPC · aceita camelCase e tolera nulos e risco desconhecido · ignora payload que não é lista … |
+| `src/test/regressions/protected-route-roles.test.tsx` | 11 | ProtectedRoute real: sessão e atraso do carregamento · sem sessão redireciona para /auth e preserva o caminho original · enquanto loading=true mostra skeleton e não decide permissão · com sessão e sem papel exigido mostra o conteúdo … |
 | `scripts/lib/seguranca-processo.test.mjs` | 10 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
 | `src/hooks/__tests__/useOpinionChannel.test.ts` | 10 | mapOpinionMessage · mapeia a linha completa do banco · marca is_mine apenas quando a policy devolveu o vinculo de autoria · nao expoe author_id a partir da mensagem … |
 | `src/lib/ponto/__tests__/buildPontoInsert.test.ts` | 10 | buildPontoInsert · grava location_* nulos quando geolocalização ausente · grava coords e accuracy quando geolocalização disponível · grava device_info nulo quando navigator ausente (SSR) … |
@@ -2004,6 +2005,7 @@ _nenhum item encontrado_
 | `src/components/layout/__tests__/GlobalSearch.test.tsx` | 7 | GlobalSearch · opens via Ctrl+K shortcut · filters results when typing · navigates and records recent on selecting a result … |
 | `src/components/pinned/__tests__/PinEmployeeButton.test.tsx` | 7 | PinEmployeeButton · renders with aria-label including employee name · does not render when employeeName is empty · does not render when employeeName is null … |
 | `src/components/status/RealtimeTestChecklist.test.tsx` | 7 | RealtimeTestChecklist · sem canal inscrito, o passo de login fica aberto e sem selo · com canal PENDING ou CLOSED, o passo de login continua aberto · com 1 canal inscrito, o passo de login é marcado sozinho com selo do sistema … |
+| `src/hooks/__tests__/useAuth.test.tsx` | 7 | useAuth · should initialize with loading state · carrega papeis e perfil com sucesso · hasRole so retorna true para os papeis carregados … |
 | `src/hooks/__tests__/useNotifications.cooldown.test.ts` | 7 | createNotification cooldown · 1ª chamada dispara RPC · 2ª chamada idêntica dentro de 5s é bloqueada · 3ª chamada após 5s passa novamente … |
 | `src/lib/ponto/__tests__/hoursBank.test.ts` | 7 | computeHoursBank · sem marcações, saldo é integralmente negativo pelos dias úteis · meta cumprida exatamente em todos os dias úteis zera saldo · horas extras em fim de semana contam como positivas … |
 | `src/test/a11y/live-announcer.test.tsx` | 7 | LiveAnnouncer · announces polite messages into role=status · announces assertive messages into role=alert · useAnnounce is a no-op outside of provider (no throw) … |
@@ -2018,7 +2020,6 @@ _nenhum item encontrado_
 | `src/test/regressions/survey-group-comparison.test.ts` | 7 | comparacao de grupos de pesquisa · expoe as quatro dimensoes suportadas pela RPC · tem rotulo em portugues para cada dimensao · nao repete dimensao e cobre exatamente as chaves dos rotulos … |
 | `src/components/layout/__tests__/KeyboardShortcutsDialog.test.tsx` | 6 | KeyboardShortcutsProvider —  · opens the dialog when  · does NOT open the dialog when typing  · does NOT open the dialog when typing  … |
 | `src/components/pinned/__tests__/pinnedReorderAnnounce.test.ts` | 6 | pinnedReorderAnnounce · announceReorderResult sem oldIndex anuncia apenas posição final · announceReorderResult com oldIndex inclui origem · announceReorderResult ignora oldIndex igual ao newIndex … |
-| `src/hooks/__tests__/useAuth.test.tsx` | 6 | useAuth · should initialize with loading state · carrega papeis e perfil com sucesso · erro ao ler papeis marca loadError e nao grava papeis vazios … |
 | `src/hooks/__tests__/useEngagement.test.tsx` | 6 | useEngagementScores · permanece desabilitado sem surveyId · mapeia pilares e fatores do retorno da RPC · célula com score nulo ou sinalizada pelo servidor fica suprimida, mesmo com n suficiente … |
 | `src/hooks/ponto/__tests__/usePonto.test.ts` | 6 | usePonto — erro ao registrar batida (HK-023) · emite aviso destrutivo e devolve falha quando o insert erra · devolve sucesso e atualiza a última batida quando o insert funciona · usePonto — erro ao carregar o histórico … |
 | `src/test/regressions/analyze-hot-tables-card.test.tsx` | 6 | AnalyzeHotTablesCard — regression · renders succeeded badge and estimated next window when job ran recently · falls back to the cron schedule expression when there is no previous run · shows stale warning when last run is older than 8 days … |
