@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f7aedd6097` · branch `main` · 2027-01-01 01:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b377264f05` · branch `main` · 2027-01-01 02:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1952,12 +1952,13 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1060 testes em 169 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1081 testes em 170 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
 | `src/lib/__tests__/dates.test.ts` | 48 | parseLocalDate — entradas problemáticas · strings com espaços (trim aplicado antes do regex) · string com espaços em volta de date-only válida é tratada como date-only (trim) · apenas espaço à esquerda preserva o dia 22 sem shift de fuso … |
 | `src/lib/__tests__/reportQuery.test.ts` | 23 | resolveViewName · aceita view com prefixo v_ · remove o schema qualificado · rejeita tabelas operacionais … |
+| `src/test/regressions/e157-announce.test.tsx` | 21 | E157 — useActionPlanMutations anuncia resultado · savePlan criado anuncia sucesso · savePlan atualizado anuncia sucesso · savePlan sem titulo anuncia erro … |
 | `src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx` | 19 | Notificacoes — detecção de De > Até no intervalo personalizado · sanitizeCustomRange (unitário) · detecta De > Até em datas próximas e zera ambos · detecta De > Até com diferença grande (virada de ano) … |
 | `src/lib/__tests__/auditDiff.test.ts` | 17 | diffAuditPayload · returns empty list when both null · returns empty list when objects are deeply equal · detects a single changed field … |
 | `src/lib/ponto/__tests__/compensation.test.ts` | 17 | evaluateCompensation · saldo zero → ok e mensagem neutra · saldo positivo < 80% → ok · saldo positivo entre 80% e 100% → warning … |

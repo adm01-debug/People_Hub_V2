@@ -1201,9 +1201,11 @@
     "DataPrivacyTab"
    ],
    "export_default": null,
-   "linhas": 172,
+   "linhas": 179,
    "dominio": "components/configuracoes",
    "hooks_locais": [
+    "useAnnounceError",
+    "useAnnounceSuccess",
     "useAuth"
    ],
    "tabelas": [],
@@ -1266,9 +1268,11 @@
     "ProfileTab"
    ],
    "export_default": null,
-   "linhas": 222,
+   "linhas": 231,
    "dominio": "components/configuracoes",
    "hooks_locais": [
+    "useAnnounceError",
+    "useAnnounceSuccess",
     "useAuth"
    ],
    "tabelas": [
@@ -1284,9 +1288,12 @@
     "SecurityTab"
    ],
    "export_default": null,
-   "linhas": 165,
+   "linhas": 171,
    "dominio": "components/configuracoes",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAnnounceError",
+    "useAnnounceSuccess"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -3814,9 +3821,12 @@
     "AdminFeatureFlags"
    ],
    "export_default": "AdminFeatureFlags",
-   "linhas": 204,
+   "linhas": 217,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAnnounceError",
+    "useAnnounceSuccess"
+   ],
    "tabelas": [
     "feature_flags"
    ],
@@ -3830,9 +3840,12 @@
     "AdminIntegracoes"
    ],
    "export_default": "AdminIntegracoes",
-   "linhas": 533,
+   "linhas": 562,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAnnounceError",
+    "useAnnounceSuccess"
+   ],
    "tabelas": [
     "api_tokens",
     "report_definitions",

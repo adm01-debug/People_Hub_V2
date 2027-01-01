@@ -631,7 +631,7 @@
     "useActionPlanMutations",
     "useActionPlans"
    ],
-   "linhas": 320,
+   "linhas": 341,
    "dominio": "hooks",
    "tabelas": [
     "action_plan_tasks",
@@ -640,6 +640,8 @@
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useAnnounceError",
+    "useAnnounceSuccess",
     "useAuth",
     "useCallback",
     "useMutation",
@@ -653,7 +655,7 @@
     "src/components/clima/ActionPlansTab.tsx",
     "src/components/clima/PlanCard.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useAgenda.ts",
@@ -699,11 +701,14 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 30,
+   "usado_por": 37,
    "usado_por_arquivos": [
     "src/components/a11y/HighContrastFab.tsx",
     "src/components/audit/AuditLogTab.tsx",
     "src/components/audit/RateLimitHitsTab.tsx",
+    "src/components/configuracoes/DataPrivacyTab.tsx",
+    "src/components/configuracoes/ProfileTab.tsx",
+    "src/components/configuracoes/SecurityTab.tsx",
     "src/components/dashboard/PinnedShortcuts.tsx",
     "src/components/filters/ClearFiltersAction.tsx",
     "src/components/layout/AppHeader.tsx",
@@ -716,6 +721,7 @@
     "src/components/pinned/PinnedLimitCard.tsx",
     "src/components/pinned/PinnedReorderControls.tsx",
     "src/components/reports/DevDashboardFilters.tsx",
+    "src/hooks/useActionPlans.ts",
     "src/hooks/useClimate.ts",
     "src/hooks/useEvaluationDetail.ts",
     "src/hooks/useFeedbacks.ts",
@@ -723,14 +729,10 @@
     "src/hooks/useNotifications.ts",
     "src/hooks/useObjectiveMutations.ts",
     "src/hooks/useOneOnOneMutations.ts",
+    "src/hooks/useOpinionChannel.ts",
     "src/hooks/usePDIMutations.ts",
     "src/hooks/useSecurityAlertSettings.ts",
-    "src/hooks/useTrainings.ts",
-    "src/pages/Notificacoes.tsx",
-    "src/pages/PDIEmployee.tsx",
-    "src/pages/PinnedSearches.tsx",
-    "src/pages/RelatorioDesenvolvimento.tsx",
-    "src/pages/pinned-searches/useSyncToasts.ts"
+    "src/hooks/useTrainings.ts"
    ],
    "coberto_por_testes": 6
   },
@@ -1937,7 +1939,7 @@
     "useOpinionMessages",
     "useOpinionMessagesCount"
    ],
-   "linhas": 260,
+   "linhas": 283,
    "dominio": "hooks",
    "tabelas": [
     "opinion_channel_messages",
@@ -1949,6 +1951,8 @@
    ],
    "edges": [],
    "hooks_internos": [
+    "useAnnounceError",
+    "useAnnounceSuccess",
     "useAuth",
     "useMutation",
     "useQuery",
@@ -1961,7 +1965,7 @@
     "src/components/clima/OpinionComposeForm.tsx",
     "src/components/clima/OpinionMessageCard.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/useOrganization.ts",

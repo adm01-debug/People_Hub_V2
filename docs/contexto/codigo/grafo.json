@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 555,
- "arestas": 2386,
+ "arestas": 2393,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 96
+   "importado_por": 97
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -54,7 +54,7 @@
   },
   {
    "arquivo": "src/hooks/useAnnounce.ts",
-   "importado_por": 36
+   "importado_por": 43
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
@@ -78,7 +78,7 @@
   },
   {
    "arquivo": "src/components/a11y/LiveAnnouncer.tsx",
-   "importado_por": 28
+   "importado_por": 29
   },
   {
    "arquivo": "src/lib/realtime.ts",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f7aedd609706df159199ea4f2bd85341e172efa9",
+  "sha": "b377264f05c6dcbdc633f96fdb6d21e13a141606",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 01:55 UTC",
-  "files_total": 1078,
-  "code_files": 929,
-  "code_lines": 122383
+  "generated_at": "2027-01-01 02:15 UTC",
+  "files_total": 1080,
+  "code_files": 930,
+  "code_lines": 122769
  },
  "version": "1.3.2",
- "facts_hash": "db12778b5efc1bf7",
+ "facts_hash": "025dded886ec7f67",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -165,7 +165,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 452,
+   ".tsx": 453,
    ".ts": 268,
    ".sql": 181,
    ".mjs": 21,
@@ -25955,7 +25955,7 @@
   {
    "module": "src/components",
    "files": 288,
-   "lines": 35296,
+   "lines": 35318,
    "tables": [
     "absences",
     "avatars",
@@ -26134,7 +26134,7 @@
   {
    "module": "src/hooks",
    "files": 111,
-   "lines": 16568,
+   "lines": 16612,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26506,7 +26506,7 @@
   {
    "module": "src/pages",
    "files": 120,
-   "lines": 13860,
+   "lines": 13902,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26670,8 +26670,8 @@
   },
   {
    "module": "src/test",
-   "files": 116,
-   "lines": 13814,
+   "files": 117,
+   "lines": 14092,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26754,6 +26754,7 @@
     "src/test/regressions/dates-timezone-shift.test.ts",
     "src/test/regressions/db-storage-card.test.tsx",
     "src/test/regressions/development-report-period.test.tsx",
+    "src/test/regressions/e157-announce.test.tsx",
     "src/test/regressions/e2e-high-contrast-shortcut.test.tsx",
     "src/test/regressions/e2e-session-switch-notifications.test.tsx",
     "src/test/regressions/engagement-insights.test.ts",
@@ -26794,8 +26795,7 @@
     "src/test/regressions/organization-settings-tab.test.tsx",
     "src/test/regressions/pages-with-app-layout.test.tsx",
     "src/test/regressions/pdi-announce-delay.test.tsx",
-    "src/test/regressions/pdi-list-realtime.test.tsx",
-    "src/test/regressions/pdi-mutations-error-announce.test.tsx"
+    "src/test/regressions/pdi-list-realtime.test.tsx"
    ]
   },
   {
@@ -43360,6 +43360,90 @@
    {
     "file": "src/test/regressions/development-report-period.test.tsx",
     "name": "avisa quando uma consulta bate no teto de 1000 linhas"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "E157 — useActionPlanMutations anuncia resultado"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "savePlan criado anuncia sucesso"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "savePlan atualizado anuncia sucesso"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "savePlan sem titulo anuncia erro"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "saveTask sem titulo anuncia erro"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "E157 — useOpinionChannelMutations anuncia resultado"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "submitMessage anuncia sucesso"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "submitMessage com erro anuncia erro"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "convertToPlan anuncia sucesso"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "E157 — ProfileTab anuncia resultado"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "salvar perfil anuncia sucesso"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "E157 — DataPrivacyTab anuncia resultado"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "exportar dados anuncia sucesso"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "exportar dados com erro anuncia erro"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "E157 — SecurityTab anuncia resultado"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "erro ao iniciar MFA anuncia erro"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "E157 — AdminFeatureFlags anuncia resultado"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "atualizar anuncia sucesso"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "percentual invalido anuncia erro"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "E157 — AdminIntegracoes anuncia resultado"
+   },
+   {
+    "file": "src/test/regressions/e157-announce.test.tsx",
+    "name": "atualizar anuncia sucesso"
    },
    {
     "file": "src/test/regressions/e2e-high-contrast-shortcut.test.tsx",
@@ -62731,7 +62815,7 @@
   },
   "src/components/configuracoes/DataPrivacyTab.tsx": {
    "path": "src/components/configuracoes/DataPrivacyTab.tsx",
-   "lines": 172,
+   "lines": 179,
    "exports": [
     "function DataPrivacyTab"
    ],
@@ -62786,7 +62870,7 @@
   },
   "src/components/configuracoes/ProfileTab.tsx": {
    "path": "src/components/configuracoes/ProfileTab.tsx",
-   "lines": 222,
+   "lines": 231,
    "exports": [
     "function ProfileTab"
    ],
@@ -62834,7 +62918,7 @@
   },
   "src/components/configuracoes/SecurityTab.tsx": {
    "path": "src/components/configuracoes/SecurityTab.tsx",
-   "lines": 165,
+   "lines": 171,
    "exports": [
     "function SecurityTab"
    ],
@@ -65670,7 +65754,7 @@
   },
   "src/hooks/useActionPlans.ts": {
    "path": "src/hooks/useActionPlans.ts",
-   "lines": 320,
+   "lines": 341,
    "exports": [
     "type ActionPlanStatus",
     "type ActionPlanPriority",
@@ -67969,7 +68053,7 @@
   },
   "src/hooks/useOpinionChannel.ts": {
    "path": "src/hooks/useOpinionChannel.ts",
-   "lines": 260,
+   "lines": 283,
    "exports": [
     "type OpinionMessageStatus",
     "interface OpinionReply",
@@ -71957,7 +72041,7 @@
   },
   "src/pages/AdminFeatureFlags.tsx": {
    "path": "src/pages/AdminFeatureFlags.tsx",
-   "lines": 204,
+   "lines": 217,
    "exports": [
     "function AdminFeatureFlags"
    ],
@@ -71998,7 +72082,7 @@
   },
   "src/pages/AdminIntegracoes.tsx": {
    "path": "src/pages/AdminIntegracoes.tsx",
-   "lines": 533,
+   "lines": 562,
    "exports": [
     "function AdminIntegracoes"
    ],
@@ -74542,6 +74626,51 @@
     "filtra matrículas e ações concluídas pela data no banco",
     "não avisa de corte quando as listas cabem no limite",
     "avisa quando uma consulta bate no teto de 1000 linhas"
+   ]
+  },
+  "src/test/regressions/e157-announce.test.tsx": {
+   "path": "src/test/regressions/e157-announce.test.tsx",
+   "lines": 278,
+   "is_test": true,
+   "errors": [
+    ")).toHaveTextContent("
+   ],
+   "temporal": [
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Atualizado\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Erro ao enviar mensagem\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Erro ao exportar dados\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Erro ao iniciar MFA\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Erro ao salvar plano de ação\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Erro ao salvar tarefa\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Mensagem enviada\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"O percentual deve ser um número inteiro entre 0 e 100\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Perfil atualizado com sucesso!\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Plano de ação atualizado\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Plano de ação criado\"), { timeout: 1000 });",
+    "await waitFor(() => expect(screen.getByRole(\"alert\")).toHaveTextContent(\"Seus dados foram exportados.\"), { timeout: 1000 });"
+   ],
+   "tests": [
+    "E157 — useActionPlanMutations anuncia resultado",
+    "savePlan criado anuncia sucesso",
+    "savePlan atualizado anuncia sucesso",
+    "savePlan sem titulo anuncia erro",
+    "saveTask sem titulo anuncia erro",
+    "E157 — useOpinionChannelMutations anuncia resultado",
+    "submitMessage anuncia sucesso",
+    "submitMessage com erro anuncia erro",
+    "convertToPlan anuncia sucesso",
+    "E157 — ProfileTab anuncia resultado",
+    "salvar perfil anuncia sucesso",
+    "E157 — DataPrivacyTab anuncia resultado",
+    "exportar dados anuncia sucesso",
+    "exportar dados com erro anuncia erro",
+    "E157 — SecurityTab anuncia resultado",
+    "erro ao iniciar MFA anuncia erro",
+    "E157 — AdminFeatureFlags anuncia resultado",
+    "atualizar anuncia sucesso",
+    "percentual invalido anuncia erro",
+    "E157 — AdminIntegracoes anuncia resultado",
+    "atualizar anuncia sucesso"
    ]
   },
   "src/test/regressions/e2e-high-contrast-shortcut.test.tsx": {
@@ -78003,10 +78132,29 @@
   }
  },
  "git": {
-  "sha": "f7aedd609706df159199ea4f2bd85341e172efa9",
+  "sha": "b377264f05c6dcbdc633f96fdb6d21e13a141606",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "b377264",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(a11y): anuncia acoes das telas novas para leitor de tela (E157) (#181)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e157.md",
+     "src/components/configuracoes/DataPrivacyTab.tsx",
+     "src/components/configuracoes/ProfileTab.tsx",
+     "src/components/configuracoes/SecurityTab.tsx",
+     "src/hooks/useActionPlans.ts",
+     "src/hooks/useOpinionChannel.ts",
+     "src/pages/AdminFeatureFlags.tsx",
+     "src/pages/AdminIntegracoes.tsx",
+     "src/test/regressions/e157-announce.test.tsx"
+    ]
+   },
    {
     "sha": "f7aedd6",
     "date": "2026-12-31",
@@ -78337,25 +78485,16 @@
      "src/components/a11y/LiveAnnouncer.tsx",
      "src/test/a11y/live-announcer.test.tsx"
     ]
-   },
-   {
-    "sha": "ed6fca7",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(scripts): remover roteiro de QA manual sem chamadores (E102) (#146)",
-    "files": [
-     "scripts/qa-clima-end-date.sh"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    12
+    13
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    11
+    12
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e124.md",
@@ -78390,43 +78529,43 @@
     2
    ],
    [
+    "docs/plano-execucao-2026-12-25/verificacao-e157.md",
+    1
+   ],
+   [
+    "src/components/configuracoes/DataPrivacyTab.tsx",
+    1
+   ],
+   [
+    "src/components/configuracoes/ProfileTab.tsx",
+    1
+   ],
+   [
+    "src/components/configuracoes/SecurityTab.tsx",
+    1
+   ],
+   [
+    "src/hooks/useActionPlans.ts",
+    1
+   ],
+   [
+    "src/hooks/useOpinionChannel.ts",
+    1
+   ],
+   [
+    "src/pages/AdminFeatureFlags.tsx",
+    1
+   ],
+   [
+    "src/pages/AdminIntegracoes.tsx",
+    1
+   ],
+   [
+    "src/test/regressions/e157-announce.test.tsx",
+    1
+   ],
+   [
     "docs/plano-execucao-2026-12-25/verificacao-e148.md",
-    1
-   ],
-   [
-    "src/hooks/__tests__/useEngagement.test.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/clima-pillars-tab.test.tsx",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e137.md",
-    1
-   ],
-   [
-    "src/test/regressions/routes-splat-relative.test.tsx",
-    1
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e133.md",
-    1
-   ],
-   [
-    "src/test/mocks/auth.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/analyze-hot-tables-card.test.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/db-storage-card.test.tsx",
-    1
-   ],
-   [
-    "src/test/regressions/job-history-view.test.tsx",
     1
    ]
   ]

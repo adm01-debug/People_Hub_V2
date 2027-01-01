@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f7aedd609706df159199ea4f2bd85341e172efa9",
+  "commit": "b377264f05c6dcbdc633f96fdb6d21e13a141606",
   "branch": "main",
-  "data_commit": "2026-12-31T22:54:39-03:00",
+  "data_commit": "2026-12-31T23:15:11-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "b377264",
+    "data": "2026-12-31",
+    "assunto": "feat(a11y): anuncia acoes das telas novas para leitor de tela (E157) (#181)"
+   },
    {
     "sha": "f7aedd6",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "48100c0",
     "data": "2026-12-31",
     "assunto": "docs(app): adiciona modelo .env.example sem valores e cita no README (E107) (#153)"
-   },
-   {
-    "sha": "6d73c70",
-    "data": "2026-12-31",
-    "assunto": "fix(app): valida variaveis de ambiente na entrada e mostra aviso (E106) (#152)"
    }
   ],
-  "arquivos_mudados_7d": 458,
+  "arquivos_mudados_7d": 460,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 71
+    "mudancas": 72
    },
    {
     "pasta": "src/components/clima",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "pasta": "src/components/layout",
@@ -173,7 +173,11 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 14
+    "mudancas": 15
+   },
+   {
+    "pasta": "src/components/configuracoes",
+    "mudancas": 12
    },
    {
     "pasta": "src/lib/ponto",
@@ -182,10 +186,6 @@
    {
     "pasta": "src/hooks/ponto",
     "mudancas": 10
-   },
-   {
-    "pasta": "src/components/configuracoes",
-    "mudancas": 9
    },
    {
     "pasta": "src/integrations/supabase",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -234,6 +234,10 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/pages/AdminIntegracoes.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "tailwind.config.ts",
     "mudancas": 5
    },
@@ -250,15 +254,15 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/components/configuracoes/ProfileTab.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/ponto/AiInsightsCard.tsx",
     "mudancas": 4
    },
    {
     "arquivo": "src/components/ponto/HoursBankCard.tsx",
-    "mudancas": 4
-   },
-   {
-    "arquivo": "src/pages/AdminIntegracoes.tsx",
     "mudancas": 4
    },
    {
@@ -292,16 +296,12 @@
    {
     "arquivo": "eslint.config.js",
     "mudancas": 3
-   },
-   {
-    "arquivo": "scripts/ci/types-drift.unit.mjs",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 128
+    "commits": 129
    },
    {
     "autor": "Copilot",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1059,
-  "arquivos_codigo": 747,
-  "linhas_codigo": 109181,
+  "arquivos_total": 1061,
+  "arquivos_codigo": 748,
+  "linhas_codigo": 109567,
   "rotas": 35,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -328,10 +328,10 @@
   "tabelas": 131,
   "migrations": 181,
   "cron_jobs": 10,
-  "testes": 192,
+  "testes": 193,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 91
+  "docs_md": 92
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -376,11 +376,11 @@
   },
   "src/components": {
    "arquivos": 288,
-   "linhas": 35296
+   "linhas": 35318
   },
   "src/hooks": {
    "arquivos": 111,
-   "linhas": 16568
+   "linhas": 16612
   },
   "src/integrations": {
    "arquivos": 3,
@@ -396,11 +396,11 @@
   },
   "src/pages": {
    "arquivos": 120,
-   "linhas": 13860
+   "linhas": 13902
   },
   "src/test": {
-   "arquivos": 116,
-   "linhas": 13814
+   "arquivos": 117,
+   "linhas": 14092
   },
   "supabase/functions": {
    "arquivos": 18,
@@ -450,7 +450,7 @@
   },
   {
    "arquivo": "src/pages/AdminIntegracoes.tsx",
-   "linhas": 533
+   "linhas": 562
   },
   {
    "arquivo": "src/pages/MeuPerfil.tsx",
@@ -522,7 +522,7 @@
   }
  ],
  "qualidade": {
-  "any": 26,
+  "any": 30,
   "console_log": 31,
   "ts_ignore": 0,
   "eslint_disable": 1,
