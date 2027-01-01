@@ -359,7 +359,7 @@ describe("useCertificateQueue (fila do DP)", () => {
       expect(result.current.error).toBe("Não foi possível carregar a fila de atestados.");
       expect(result.current.items).toEqual([]);
     } finally {
-      supabaseMock.from.mockImplementation(originalFrom);
+      supabaseMock.from.mockImplementation(originalFrom as () => unknown);
     }
   });
 });

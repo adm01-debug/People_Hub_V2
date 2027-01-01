@@ -189,7 +189,7 @@ describe("E481 — formulário de envio (celular)", () => {
     await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
     expect(upload).toHaveBeenCalledTimes(1);
     const calls = vi.mocked(supabaseMock.storage.from).mock.calls;
-    const [bucket] = calls[calls.length - 1] as [string];
+    const [bucket] = calls[calls.length - 1] as unknown as [string];
     expect(bucket).toBe("atestados");
     expect(supabaseMock.rpc).toHaveBeenCalledWith(
       "submit_medical_certificate",
@@ -244,6 +244,7 @@ describe("E481 — fila do DP e lista do colaborador", () => {
   it("recusa sem motivo é bloqueada com orientação e não chama o banco", async () => {
     setMockRoles(["gestor"]);
     const originalFrom = supabaseMock.from.getMockImplementation() as ((...args: unknown[]) => unknown) | undefined;
+    const restoreFrom = () => supabaseMock.from.mockImplementation(originalFrom as () => unknown);
     supabaseMock.from.mockImplementation(((table: string) => {
       if (table !== "medical_certificates") return originalFrom!(table);
       const builder = {
@@ -270,13 +271,14 @@ describe("E481 — fila do DP e lista do colaborador", () => {
       ).toBeTruthy();
       expect(supabaseMock.rpc).not.toHaveBeenCalled();
     } finally {
-      supabaseMock.from.mockImplementation(originalFrom);
+      restoreFrom();
     }
   });
 
   it("meus atestados: mostra a resposta do DP e oferece cancelar só enquanto o envio está pendente", async () => {
     setMockRoles(["colaborador"]);
     const originalFrom = supabaseMock.from.getMockImplementation() as ((...args: unknown[]) => unknown) | undefined;
+    const restoreFrom = () => supabaseMock.from.mockImplementation(originalFrom as () => unknown);
     const pendente = { ...mineRow(), observacao_rh: null };
     const validado = { ...mineRow(), id: "cert-2", status: "validado", observacao_rh: "Conferido pelo DP." };
     supabaseMock.from.mockImplementation(((table: string) => {
@@ -299,7 +301,7 @@ describe("E481 — fila do DP e lista do colaborador", () => {
       expect(cancelar).toHaveLength(1);
       expect(screen.getAllByRole("button", { name: /^Ver$/i })).toHaveLength(2);
     } finally {
-      supabaseMock.from.mockImplementation(originalFrom);
+      restoreFrom();
     }
   });
 });
