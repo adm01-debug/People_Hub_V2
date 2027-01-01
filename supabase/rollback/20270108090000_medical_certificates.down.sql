@@ -12,8 +12,6 @@ DROP POLICY IF EXISTS "atestados_update_own" ON storage.objects;
 DROP POLICY IF EXISTS "atestados_select_own_or_reviewer" ON storage.objects;
 DROP POLICY IF EXISTS "atestados_insert_own" ON storage.objects;
 DROP POLICY IF EXISTS "medical_certificates_delete_own_pending" ON public.medical_certificates;
-DROP POLICY IF EXISTS "medical_certificates_update" ON public.medical_certificates;
-DROP POLICY IF EXISTS "medical_certificates_insert_own" ON public.medical_certificates;
 DROP POLICY IF EXISTS "medical_certificates_select" ON public.medical_certificates;
 DROP INDEX IF EXISTS public.medical_certificates_pending_idx;
 DROP INDEX IF EXISTS public.medical_certificates_user_date_idx;
