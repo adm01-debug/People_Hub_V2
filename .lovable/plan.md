@@ -43,7 +43,7 @@ RPC `get_survey_group_comparison(_survey_id, _dimension)` agregando por departam
 ### Etapa G — Camada de IA (estilo "Axel AI")
 Edge function `engagement-insights` usando o Lovable AI Gateway (`google/gemini-3.5-flash` para o resumo mensal, `openai/gpt-5.4-mini` para as recomendações priorizadas), com validação Zod na entrada, CORS, e repasse fiel de erros do gateway. Três entregas:
 - **Insights automáticos** — diagnóstico mensal por time, persistido em `ai_insights` com TTL de cache.
-- **Alertas preditivos** — score de risco de desengajamento por time, derivado de tendência de fatores + turnover + absenteísmo (heurística determinística calculada em SQL; a IA apenas redige a explicação, nunca inventa o número).
+- **Alertas preditivos** — score de risco de desengajamento por time, derivado de 4 sinais: eNPS, queda do eNPS, ausências e falta de 1:1 (heurística determinística calculada em SQL; a IA apenas redige a explicação, nunca inventa o número). Desligamentos não entram no cálculo.
 - **Score de liderança** — indicador por gestor a partir de fatores de liderança, 1:1s realizadas e feedbacks, também determinístico.
 Nenhum dado individual identificável entra no prompt — a agregação com k-anonimato acontece antes.
 
