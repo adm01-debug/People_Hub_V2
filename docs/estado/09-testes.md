@@ -9,6 +9,7 @@
 ## Resumo
 
 > **Atualizacao (E136, 2027-01-01):** o helper compartilhado `src/test/tz-emulation.ts` substitui as condicoes de fuso por emulacao (`applyTimezone`/`restoreTimezone`, com `delete process.env.TZ` quando o valor original e indefinido). Os 5 arquivos de data rodam 344/344 com `TZ=UTC` e `TZ=America/Sao_Paulo` e `toLocalDateString-iso-utc` roda 19/19 sem skip. O ponto 4 deste levantamento esta resolvido e a atribuicao de `undefined` a `process.env.TZ` (descrita abaixo) foi eliminada; o texto abaixo permanece como registro do diagnostico original. Ver `docs/plano-execucao-2026-12-25/verificacao-e136.md`.
+> **Atualizacao (E135, 2027-01-01):** o teste-espelho `src/test/regressions/cron-failure-notifications.test.ts` foi substituido por teste do codigo real: a logica pura saiu para `supabase/functions/notify-cron-failures/logic.ts` e o teste importa esse modulo (7/7; `hardening-lote3-contracts.test.ts` 9/9). O ponto 3 deste levantamento (abaixo) esta **resolvido**; o item 4 da etapa (republicar a funcao e conferir 401) esta **BLOQUEADO por D01/E004**. Producao/Vercel: NAO VERIFICADO.
 
 A suíte tem **114 arquivos e 13.966 linhas** (`find ... | xargs wc -l` → `13966 total`),
 **1.085 testes** executados nos 113 arquivos que reportaram e **1.307 asserções `expect`**. Ela é grande, disciplinada e — em vários

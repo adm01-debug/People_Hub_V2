@@ -133,7 +133,7 @@ E131,Testar a regra de acesso das tabelas mais sensíveis por papel,Onda 5,TS-03
 E132,Testar em banco descartável o envio de notificação e seus limites,Onda 5,TS-013,testes,R1,M,E130,E131 E133 E134,D11,nao,pendente,,,,
 E133,Fazer o mock de login dos testes respeitar o papel,Onda 5,TS-001,testes,R1,M,,E131 E132 E135,,nao,concluido,copilot,176,nao,2027-01-01
 E134,Testar a proteção de rota real contra a tabela de rotas com exigência de papel,Onda 5,TS-002 EA-028 AG-028,testes,R1,M,E133 E028,E132 E135 E136,,nao,concluido,copilot,182,,2026-12-31
-E135,Trocar o teste que reimplementa o aviso de falha de cron por teste do código real,Onda 5,TS-005 EA-030 TS-033,testes,R2,M,E118,E133 E134 E136,,nao,pendente,,,,
+E135,Trocar o teste que reimplementa o aviso de falha de cron por teste do código real,Onda 5,TS-005 EA-030 TS-033,testes,R2,M,E118,E133 E134 E136,,nao,concluido,copilot,186,,2027-01-01
 E136,Rodar os casos de fuso sob fuso forçado e restaurar o fuso corretamente,Onda 5,TS-006 TS-035,testes,R1,P,,E134 E135 E137,,nao,concluido,copilot,184,nao,2027-01-01
 E137,Derivar do próprio App a lista de rotas do teste de rotas relativas,Onda 5,TS-034,testes,R1,P,,E135 E136 E138,,nao,concluido,copilot,178,nao,2027-01-01
 E138,Enviar a política de segurança por cabeçalho no host,Onda 5,LC-003 EA-063,infra,R3,P,,E136 E137 E140,D37,sim,pendente,,,,

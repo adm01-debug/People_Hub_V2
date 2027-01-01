@@ -114,11 +114,11 @@
 - **Escopo, NÃO fazer:** Não mudar o comportamento da função (mesmo link, mesmo filtro, mesmos limites) e não agendar o cron aqui.
 - **Arquivos/objetos esperados:** supabase/functions/notify-cron-failures/index.ts; supabase/functions/notify-cron-failures/logic.ts (novo; ⚠ confirmar nome); src/test/regressions/cron-failure-notifications.test.ts
 - **Checklist de conclusão:**
-  - [ ] `rg -n "runFailureNotifier|cron-failure://" src/test/regressions/cron-failure-notifications.test.ts supabase/functions/notify-cron-failures/` → 0 ocorrências
-  - [ ] `npx vitest run src/test/regressions/cron-failure-notifications.test.ts` → passa importando o módulo da função
-  - [ ] Após republicar: POST na função sem credencial → 401
-  - [ ] CI da PR verde e PR mergeada na main (nº registrado)
-  - [ ] Inventário atualizado: TS-005, EA-030, TS-033 → resolvido (E135)
+  - [x] `rg -n "runFailureNotifier|cron-failure://" src/test/regressions/cron-failure-notifications.test.ts supabase/functions/notify-cron-failures/` → 0 ocorrências
+  - [x] `npx vitest run src/test/regressions/cron-failure-notifications.test.ts` → passa importando o módulo da função
+  - [ ] **BLOQUEADO (D01/E004)** - Após republicar: POST na função sem credencial → 401
+  - [x] CI da PR verde e PR mergeada na main (nº registrado)
+  - [x] Inventário atualizado: TS-005, EA-030, TS-033 → resolvido (E135)
 - **Evidência a anexar:** Saída do teste e resposta 401 da função republicada.
 - **Rollback:** Reverter a PR e republicar a versão anterior da função.
 - **Se travar:** registrar o bloqueio nesta etapa e parar; não pular nem ampliar escopo.
@@ -146,6 +146,7 @@
 - **Evidência a anexar:** Saída do vitest nos dois fusos, com 0 pulados.
 - **Rollback:** Reverter a PR.
 - **Se travar:** registrar o bloqueio nesta etapa e parar; não pular nem ampliar escopo.
+- **Status 2027-01-01 (E135):** PR #186 mergeada (squash `98886a2f`). Escopo 1-3 feito e coberto por teste (7/7). Item 4 (republicar e conferir 401) **BLOQUEADO por D01/E004** (refs Supabase divergentes) - NAO VERIFICADO; repetir quando a republicacao for desbloqueada. Detalhes em `verificacao-e135.md`.
 
 ### E137. Derivar do próprio App a lista de rotas do teste de rotas relativas
 
