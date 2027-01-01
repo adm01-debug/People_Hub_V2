@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(plano): fecha registro da etapa E123 (PR #169) (#170)",
    "chore(deps): move pacotes de teste para devDependencies (E123) (#169)",
    "docs(plano): fecha registro das etapas E121 e E149 (#167)",
    "chore(test): exclui testes e fixtures da cobertura (E121, TS-037) (#166)",
-   "feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)",
-   "ci(eslint): trata funcoes de servidor como Deno (E120, BE-036) (#164)"
+   "feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)"
   ]
  },
  "pr_template": null,

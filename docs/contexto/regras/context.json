@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "2cda0997aa6f73c7ffb121efc5fd20aad3132a4b",
+  "sha": "68d0a4dce6d19d00efaf76eb4558b71624c96127",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2026-12-31 23:55 UTC",
+  "generated_at": "2027-01-01 00:05 UTC",
   "files_total": 1071,
   "code_files": 927,
   "code_lines": 121844
@@ -77896,10 +77896,19 @@
   }
  },
  "git": {
-  "sha": "2cda0997aa6f73c7ffb121efc5fd20aad3132a4b",
+  "sha": "68d0a4dce6d19d00efaf76eb4558b71624c96127",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "68d0a4d",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): fecha registro da etapa E123 (PR #169) (#170)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv"
+    ]
+   },
    {
     "sha": "2cda099",
     "date": "2026-12-31",
@@ -78228,26 +78237,15 @@
      "docs/agentes/mapa-repo.md",
      "src/schemas/index.ts"
     ]
-   },
-   {
-    "sha": "d078ba1",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(ponto): cacheia insights de IA por usuário na sessão (E089) (#135)",
-    "files": [
-     "src/components/ponto/AiInsightsCard.tsx",
-     "src/lib/ponto/hoursBank.ts",
-     "src/test/regressions/ponto-ai-insights-session.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    7
+    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    8
    ],
    [
-    "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+    "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
     7
    ],
    [
@@ -78280,10 +78278,6 @@
    ],
    [
     "tailwind.config.ts",
-    2
-   ],
-   [
-    "src/lib/ponto/hoursBank.ts",
     2
    ],
    [
@@ -78320,6 +78314,10 @@
    ],
    [
     "eslint.config.js",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e080.md",
     1
    ]
   ]

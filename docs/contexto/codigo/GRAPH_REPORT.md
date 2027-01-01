@@ -1,4 +1,4 @@
-# Graph Report - People_Hub_V2  (2026-12-31)
+# Graph Report - People_Hub_V2  (2027-01-01)
 
 ## Corpus Check
 - 1033 files · ~873,327 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2cda0997`
+- Built from commit: `68d0a4dc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
