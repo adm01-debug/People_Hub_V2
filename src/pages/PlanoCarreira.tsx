@@ -1,16 +1,18 @@
-import { TrendingUp, ChevronRight, CheckCircle2, Circle, Star, Loader2, DollarSign, Lightbulb, ExternalLink } from "lucide-react";
+import { TrendingUp, ChevronRight, CheckCircle2, Circle, Star, Loader2, DollarSign, Lightbulb, ExternalLink, AlertTriangle } from "lucide-react";
 import { AppLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
 import { formatLocalDateBR } from "@/lib/dates";
+import { EmptyState } from "@/components/ui/empty-state";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 
 type CareerStep = Database["public"]["Tables"]["career_steps"]["Row"];
 
@@ -41,18 +43,27 @@ export function PlanoCarreira() {
   const [trackName, setTrackName] = useState("Carregando...");
   const [progressId, setProgressId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
 
-  useEffect(() => {
-    async function loadData() {
-      if (!user) return;
-      try {
-        const { data: progress } = await supabase
-          .from("user_career_progress")
-          .select("id, step_id, requirements_status, started_at, expected_next_step_date, career_steps(path_id, order_index, level_name, salary_range_min, salary_range_max, evolution_tips, requirements, path:career_paths(name))")
-          .eq("user_id", user.id)
-          .maybeSingle();
+  const loadData = useCallback(async () => {
+    if (!user) {
+      setLoading(false);
+      setError(null);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const { data: progress, error: progressError } = await supabase
+        .from("user_career_progress")
+        .select("id, step_id, requirements_status, started_at, expected_next_step_date, career_steps(path_id, order_index, level_name, salary_range_min, salary_range_max, evolution_tips, requirements, path:career_paths(name))")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (progressError) throw progressError;
 
-        if (progress && progress.career_steps) {
+      if (progress && progress.career_steps) {
           const stepRow = progress.career_steps as unknown as CareerStepWithPath;
           const pathId = stepRow.path_id;
           const currentOrder = stepRow.order_index;
@@ -60,11 +71,12 @@ export function PlanoCarreira() {
           setTrackName(stepRow.path?.name ?? "Trilha");
           setProgressId(progress.id);
 
-          const { data: allSteps } = await supabase
+          const { data: allSteps, error: stepsError } = await supabase
             .from("career_steps")
             .select("*")
             .eq("path_id", pathId)
             .order("order_index", { ascending: true });
+          if (stepsError) throw stepsError;
 
           if (allSteps) {
             const startedLabel = formatLocalDateBR(progress.started_at);
@@ -93,15 +105,30 @@ export function PlanoCarreira() {
               })));
             }
           }
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
+        } else {
+        setProgressId(null);
+        setCurrentLevel(null);
+        setNextLevel(null);
+        setSteps([]);
+        setRequirements([]);
       }
+    } catch (err) {
+      console.error(err);
+      setError("Não foi possível carregar o seu plano de carreira. Verifique sua conexão e tente novamente. Nenhum dado foi alterado.");
+      setProgressId(null);
+      setCurrentLevel(null);
+      setNextLevel(null);
+      setSteps([]);
+      setRequirements([]);
+      announceError("Erro ao carregar o plano de carreira");
+    } finally {
+      setLoading(false);
     }
+  }, [user, announceError]);
+
+  useEffect(() => {
     loadData();
-  }, [user]);
+  }, [loadData]);
 
   const totalProgress = useMemo(() => {
     if (requirements.length === 0) return 0;
@@ -112,28 +139,40 @@ export function PlanoCarreira() {
   const toggleRequirement = async (reqName: string) => {
     if (!progressId || saving) return;
     setSaving(true);
-    const currentStatus = requirements.find(r => r.name === reqName)?.status;
-    const newStatus = currentStatus === "done" ? "pending" : "done";
-    
-    const newRequirements = requirements.map(r => 
-      r.name === reqName ? { ...r, status: newStatus } : r
-    );
-    
-    const statusMap: Record<string, string> = {};
-    newRequirements.forEach(r => statusMap[r.name] = r.status);
+    try {
+      const currentStatus = requirements.find(r => r.name === reqName)?.status;
+      const newStatus = currentStatus === "done" ? "pending" : "done";
 
-    const { error } = await supabase
-      .from("user_career_progress")
-      .update({ requirements_status: statusMap })
-      .eq("id", progressId);
+      const newRequirements = requirements.map(r =>
+        r.name === reqName ? { ...r, status: newStatus } : r
+      );
 
-    if (error) {
-      toast({ title: "Erro ao atualizar requisito", description: error.message, variant: "destructive" });
-    } else {
+      const statusMap: Record<string, string> = {};
+      newRequirements.forEach(r => statusMap[r.name] = r.status);
+
+      const { data: updated, error } = await supabase
+        .from("user_career_progress")
+        .update({ requirements_status: statusMap })
+        .eq("id", progressId)
+        .select("id");
+
+      const conflict = error?.code === "PGRST116" || !!error?.message?.includes("0 rows updated");
+      if (conflict || (!error && !updated?.length)) {
+        toast({ title: "Conflito de edição", description: "Este progresso foi alterado por outra pessoa. Recarregue a página.", variant: "destructive" });
+        announceError("Conflito ao atualizar requisito");
+        return;
+      }
+      if (error) {
+        toast({ title: "Erro ao atualizar requisito", description: error.message, variant: "destructive" });
+        announceError("Erro ao atualizar requisito");
+        return;
+      }
       setRequirements(newRequirements);
       toast({ title: "Requisito atualizado!" });
+      announceSuccess("Requisito atualizado");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   if (loading) return (
@@ -144,6 +183,36 @@ export function PlanoCarreira() {
       </div>
     </AppLayout>
   );
+
+  if (error) {
+    return (
+      <AppLayout>
+        <div className="max-w-7xl mx-auto">
+          <EmptyState
+            icon={AlertTriangle}
+            title="Não foi possível carregar o seu plano de carreira."
+            description="Verifique sua conexão e tente novamente. Nenhum dado foi alterado."
+            cta="Tentar novamente"
+            onAction={() => loadData()}
+          />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (!user || !progressId) {
+    return (
+      <AppLayout>
+        <div className="max-w-7xl mx-auto">
+          <EmptyState
+            icon={TrendingUp}
+            title="Seu plano de carreira ainda não foi registrado."
+            description="Quando o RH registrar o seu progresso em uma trilha de carreira, os níveis, requisitos e faixa salarial aparecem aqui."
+          />
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>
