@@ -193,11 +193,11 @@ BEGIN
   IF _uid IS NULL THEN
     RAISE EXCEPTION 'Não autenticado';
   END IF;
-  IF _tipo IS NULL OR _tipo NOT IN ('medico','odontologico','acompanhamento','maternidade','paternidade','luto','casamento','outros') THEN
+  IF _tipo IS NULL OR NOT (_tipo = ANY (ARRAY['medico','odontologico','acompanhamento','maternidade','paternidade','luto','casamento','outros'])) THEN
     RAISE EXCEPTION 'Tipo de atestado inválido';
   END IF;
   IF _data_inicial IS NULL THEN
-    RAISE EXCEPTION 'Informe a data inicial';
+    RAISE EXCEPTION 'Informe a data inicial do atestado';
   END IF;
   IF _dias_afastamento IS NULL OR _dias_afastamento < 1 OR _dias_afastamento > 365 THEN
     RAISE EXCEPTION 'Informe ao menos 1 dia (máximo 365)';
