@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "36b355d6b38e3c30679796c84342ba622ef4ade5",
+  "sha": "ce6eba409fa952eb5474a187d45cb426363a7253",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 01:12 UTC",
-  "files_total": 1072,
+  "generated_at": "2027-01-01 01:23 UTC",
+  "files_total": 1073,
   "code_files": 927,
   "code_lines": 121856
  },
@@ -77902,10 +77902,21 @@
   }
  },
  "git": {
-  "sha": "36b355d6b38e3c30679796c84342ba622ef4ade5",
+  "sha": "ce6eba409fa952eb5474a187d45cb426363a7253",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "ce6eba4",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(plano): registra conclusao da E129 (PR #174) (#175)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e129.md"
+    ]
+   },
    {
     "sha": "36b355d",
     "date": "2026-12-31",
@@ -78232,27 +78243,16 @@
      "src/components/audit/cleanup-diagnostics/RunCleanupCard.tsx",
      "src/hooks/useCleanupDiagnostics.ts"
     ]
-   },
-   {
-    "sha": "213dc92",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore: remove codigo e comentarios mortos de header e hoursBank (E097) (#140)",
-    "files": [
-     "src/components/layout/AppHeader.tsx",
-     "src/lib/ponto/hoursBank.ts",
-     "src/pages/notificacoes-historico/helpers.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    9
+    10
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    8
+    9
    ],
    [
     "package-lock.json",
@@ -78291,6 +78291,10 @@
     2
    ],
    [
+    "docs/plano-execucao-2026-12-25/verificacao-e129.md",
+    1
+   ],
+   [
     "src/test/rls/feature_flags.test.ts",
     1
    ],
@@ -78320,10 +78324,6 @@
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e120.md",
-    1
-   ],
-   [
-    "eslint.config.js",
     1
    ]
   ]
