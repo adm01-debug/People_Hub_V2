@@ -146,7 +146,7 @@ E144,Executar o roteiro de fumaça em produção e o roteiro de duas abas,Onda 5
 E145,Verificação da Onda 5,Onda 5,EA-024 EA-051 TS-038 LC-003,verificacao,R0,P,E116 E118 E122 E124 E131 E134 E138 E144,,,nao,pendente,,,,
 E146,"Montar, para aprovação, a ordem de aplicação das migrations de dezembro ainda não aplicadas",Onda 6,AG-009 RM-016 RM-020,operacional,R3,P,E005 E017,E147 E148 E149,,sim,pendente,,,,
 E147,Carregar os 10 pilares e fatores padrão de Clima,Onda 6,RM-003 RM-002,migration,R3,M,E005,E146 E148 E149,D20,sim,pendente,,,,
-E148,Testar a pontuação por pilar e a aba Pilares,Onda 6,RM-004 TS-015,testes,R1,M,,E146 E147 E149,,nao,pendente,,,,
+E148,Testar a pontuação por pilar e a aba Pilares,Onda 6,RM-004 TS-015,testes,R1,M,,E146 E147 E149,,nao,concluido,copilot,,nao,2027-01-01
 E149,Mostrar a tendência do pulso por fator,Onda 6,RM-008,codigo-front,R1,P,,E147 E148 E150,,nao,concluido,copilot,165,nao,2026-12-31
 E150,Incluir os novos tipos de pergunta numérica na pontuação por pilar,Onda 6,RM-015,migration,R3,P,E147,E148 E149 E151,,sim,pendente,,,,
 E151,Criar a marcação de pergunta obrigatória,Onda 6,RM-013,migration,R3,P,,E149 E150 E153,D19,sim,pendente,,,,

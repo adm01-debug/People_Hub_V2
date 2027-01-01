@@ -67,7 +67,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | EA-096 | parcial | **E183**, E197, E200 | D26 |
 | RM-002 | parcial | **E147** | D20 |
 | RM-003 | aberto | E147, **E158**, E159 | D20 |
-| RM-004 | aberto | **E148** | - |
+| RM-004 | resolvido | **E148** | - |
 | RM-005 | parcial | **E082** | - |
 | RM-007 | aberto | E082, **E091**, E092 | - |
 | RM-008 | resolvido | **E149** (#165) | - |
@@ -363,7 +363,7 @@ Prefixos: EA = ESTADO_ATUAL.md · RM = .lovable/plan.md · AG = docs/agentes e d
 | TS-012 | aberto | **E160** | - |
 | TS-013 | aberto | E130, **E132** | D11 |
 | TS-014 | parcial | **E161** | - |
-| TS-015 | parcial | **E148** | - |
+| TS-015 | resolvido | **E148** | - |
 | TS-016 | aberto | **E162** | - |
 | TS-017 | aberto | **E163** | - |
 | TS-018 | aberto | **E164** | - |
