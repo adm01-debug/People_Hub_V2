@@ -155,7 +155,7 @@ E153,Mostrar a pré-visualização da pesquisa no editor,Onda 6,RM-011 RM-009,co
 E154,Alinhar a descrição do indicador de risco ao que ele calcula,Onda 6,RM-026,codigo-front,R1,P,,E152 E153 E155,D24,nao,pendente,,,,
 E155,Validar a entrada da função de insights com schema,Onda 6,RM-024,edge,R2,P,E020,E153 E154 E156,,nao,pendente,,,,
 E156,Aplicar ao People Analytics o padrão visual já entregue em Clima,Onda 6,RM-033 RM-031 RM-032 CN-013,codigo-front,R1,M,,E154 E155 E157,D25,nao,pendente,,,,
-E157,"Anunciar para leitor de tela as ações das telas novas (Clima, Configurações e Admin)",Onda 6,AG-046,codigo-front,R1,M,,E154 E155 E156,,nao,pendente,,,,
+E157,"Anunciar para leitor de tela as ações das telas novas (Clima, Configurações e Admin)",Onda 6,AG-046,codigo-front,R1,M,,E154 E155 E156,,nao,concluido,copilot,,nao,2027-01-01
 E158,Aplicar em produção as migrations aprovadas da onda,Onda 6,AG-009 RM-003 RM-015 RM-013,operacional,R3,P,E146 E147 E150 E151,,,sim,pendente,,,,
 E159,Verificação da Onda 6 em produção,Onda 6,RM-003 RM-008 RM-013 RM-025,verificacao,R0,P,E158 E149 E152 E153 E083,,,nao,pendente,,,,
 E160,Testar a geolocalização e o registro de ponto,Onda 7,TS-012,testes,R1,M,E025,E161 E162 E163,,nao,pendente,,,,

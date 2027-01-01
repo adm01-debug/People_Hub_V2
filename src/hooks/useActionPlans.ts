@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { createNotification } from "@/hooks/useNotifications";
@@ -191,6 +192,8 @@ async function notifyAssignee(userId: string | null | undefined, title: string, 
 export function useActionPlanMutations() {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
 
   const invalidate = useCallback(() => {
     qc.invalidateQueries({ queryKey: actionPlanKeys.all });
@@ -228,6 +231,7 @@ export function useActionPlanMutations() {
     onSuccess: async (res) => {
       invalidate();
       toast.success(res.created ? "Plano de ação criado" : "Plano de ação atualizado");
+      announceSuccess(res.created ? "Plano de ação criado" : "Plano de ação atualizado");
       if (res.created && res.payload.owner_id !== user?.id) {
         await notifyAssignee(
           res.payload.owner_id,
@@ -236,7 +240,10 @@ export function useActionPlanMutations() {
         );
       }
     },
-    onError: (err: Error) => toast.error(err.message || "Erro ao salvar plano de ação"),
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao salvar plano de ação");
+      announceError("Erro ao salvar plano de ação");
+    },
   });
 
   const deletePlan = useMutation({
@@ -248,8 +255,12 @@ export function useActionPlanMutations() {
     onSuccess: () => {
       invalidate();
       toast.success("Plano de ação excluído");
+      announceSuccess("Plano de ação excluído");
     },
-    onError: (err: Error) => toast.error(err.message || "Erro ao excluir plano de ação"),
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao excluir plano de ação");
+      announceError("Erro ao excluir plano de ação");
+    },
   });
 
   const saveTask = useMutation({
@@ -285,7 +296,10 @@ export function useActionPlanMutations() {
         );
       }
     },
-    onError: (err: Error) => toast.error(err.message || "Erro ao salvar tarefa"),
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao salvar tarefa");
+      announceError("Erro ao salvar tarefa");
+    },
   });
 
   const toggleTask = useMutation({
@@ -300,7 +314,10 @@ export function useActionPlanMutations() {
       // O progresso do plano é recalculado por trigger no banco; invalidar traz o valor novo.
       invalidate();
     },
-    onError: (err: Error) => toast.error(err.message || "Erro ao atualizar tarefa"),
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao atualizar tarefa");
+      announceError("Erro ao atualizar tarefa");
+    },
   });
 
   const deleteTask = useMutation({
@@ -312,8 +329,12 @@ export function useActionPlanMutations() {
     onSuccess: () => {
       invalidate();
       toast.success("Tarefa removida");
+      announceSuccess("Tarefa removida");
     },
-    onError: (err: Error) => toast.error(err.message || "Erro ao remover tarefa"),
+    onError: (err: Error) => {
+      toast.error(err.message || "Erro ao remover tarefa");
+      announceError("Erro ao remover tarefa");
+    },
   });
 
   return { savePlan, deletePlan, saveTask, toggleTask, deleteTask };

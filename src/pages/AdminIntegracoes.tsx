@@ -10,11 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import { Copy, Trash2, Plus, RefreshCw } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 
 function TokensTab() {
   const qc = useQueryClient();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
   const [openNew, setOpenNew] = useState(false);
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState("read");
@@ -46,7 +49,10 @@ function TokensTab() {
       setName("");
       qc.invalidateQueries({ queryKey: ["api_tokens"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      toast.error(e.message);
+      announceError("Erro na operação");
+    },
   });
 
   const revokeMut = useMutation({
@@ -59,9 +65,13 @@ function TokensTab() {
     },
     onSuccess: () => {
       toast.success("Token revogado");
+      announceSuccess("Token revogado");
       qc.invalidateQueries({ queryKey: ["api_tokens"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      toast.error(e.message);
+      announceError("Erro na operação");
+    },
   });
 
   return (
@@ -125,6 +135,7 @@ function TokensTab() {
                   onClick={() => {
                     navigator.clipboard.writeText(newToken);
                     toast.success("Copiado");
+                    announceSuccess("Copiado");
                   }}
                 >
                   <Copy className="h-4 w-4" />
@@ -158,6 +169,8 @@ function TokensTab() {
 
 function WebhooksTab() {
   const qc = useQueryClient();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
   const [openNew, setOpenNew] = useState(false);
   const [form, setForm] = useState({ name: "", target_url: "", events: "employee.created", secret: "" });
 
@@ -201,11 +214,15 @@ function WebhooksTab() {
     },
     onSuccess: () => {
       toast.success("Webhook criado");
+      announceSuccess("Webhook criado");
       setOpenNew(false);
       setForm({ name: "", target_url: "", events: "employee.created", secret: "" });
       qc.invalidateQueries({ queryKey: ["webhook_subscriptions"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      toast.error(e.message);
+      announceError("Erro na operação");
+    },
   });
 
   const toggleMut = useMutation({
@@ -227,9 +244,13 @@ function WebhooksTab() {
     },
     onSuccess: () => {
       toast.success("Entrega reenfileirada; o worker processa em até 1 minuto");
+      announceSuccess("Entrega reenfileirada; o worker processa em até 1 minuto");
       qc.invalidateQueries({ queryKey: ["webhook_deliveries"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      toast.error(e.message);
+      announceError("Erro na operação");
+    },
   });
 
   const pendingCount = deliveries.filter((d) => d.status === "pending").length;
@@ -358,6 +379,8 @@ function WebhooksTab() {
 
 function ReportsTab() {
   const qc = useQueryClient();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
   const [openNew, setOpenNew] = useState(false);
   const [form, setForm] = useState({ code: "", name: "", category: "geral", query_view: "", description: "" });
 
@@ -388,11 +411,15 @@ function ReportsTab() {
     },
     onSuccess: () => {
       toast.success("Relatório criado");
+      announceSuccess("Relatório criado");
       setOpenNew(false);
       setForm({ code: "", name: "", category: "geral", query_view: "", description: "" });
       qc.invalidateQueries({ queryKey: ["report_definitions"] });
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      toast.error(e.message);
+      announceError("Erro na operação");
+    },
   });
 
   const toggleMut = useMutation({
@@ -493,6 +520,7 @@ function ReportsTab() {
 export default function AdminIntegracoes() {
   const [tab, setTab] = useState("tokens");
   const qc = useQueryClient();
+  const announceSuccess = useAnnounceSuccess();
 
   return (
     <AppLayout>
@@ -510,6 +538,7 @@ export default function AdminIntegracoes() {
           onClick={() => {
             qc.invalidateQueries();
             toast.success("Atualizado");
+            announceSuccess("Atualizado");
           }}
         >
           <RefreshCw className="mr-2 h-4 w-4" /> Atualizar

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 import { createNotification } from "@/hooks/useNotifications";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -121,6 +122,8 @@ export function useOpinionMessages(options: { status?: OpinionMessageStatus | "a
 export function useOpinionChannelMutations() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const announceSuccess = useAnnounceSuccess();
+  const announceError = useAnnounceError();
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: opinionChannelKeys.all });
@@ -141,8 +144,12 @@ export function useOpinionChannelMutations() {
       toast.success("Mensagem enviada", {
         description: "Seu nome não é mostrado em nenhum momento para o RH.",
       });
+      announceSuccess("Mensagem enviada");
     },
-    onError: (e: Error) => toast.error("Não foi possível enviar", { description: e.message }),
+    onError: (e: Error) => {
+      toast.error("Não foi possível enviar", { description: e.message });
+      announceError("Erro ao enviar mensagem");
+    },
   });
 
   const setStatus = useMutation({
@@ -157,8 +164,12 @@ export function useOpinionChannelMutations() {
     onSuccess: () => {
       invalidate();
       toast.success("Status atualizado");
+      announceSuccess("Status atualizado");
     },
-    onError: (e: Error) => toast.error("Não foi possível atualizar", { description: e.message }),
+    onError: (e: Error) => {
+      toast.error("Não foi possível atualizar", { description: e.message });
+      announceError("Erro ao atualizar status");
+    },
   });
 
   const deleteMessage = useMutation({
@@ -170,8 +181,12 @@ export function useOpinionChannelMutations() {
     onSuccess: () => {
       invalidate();
       toast.success("Mensagem removida");
+      announceSuccess("Mensagem removida");
     },
-    onError: (e: Error) => toast.error("Não foi possível remover", { description: e.message }),
+    onError: (e: Error) => {
+      toast.error("Não foi possível remover", { description: e.message });
+      announceError("Erro ao remover mensagem");
+    },
   });
 
   /** Resposta do RH na thread — a mensagem não muda de status automaticamente. */
@@ -206,8 +221,12 @@ export function useOpinionChannelMutations() {
     onSuccess: () => {
       invalidate();
       toast.success("Resposta publicada");
+      announceSuccess("Resposta publicada");
     },
-    onError: (e: Error) => toast.error("Não foi possível responder", { description: e.message }),
+    onError: (e: Error) => {
+      toast.error("Não foi possível responder", { description: e.message });
+      announceError("Erro ao publicar resposta");
+    },
   });
 
   /** Converte a mensagem em plano de ação (Etapa E) sem expor a autoria. */
@@ -233,8 +252,12 @@ export function useOpinionChannelMutations() {
       invalidate();
       queryClient.invalidateQueries({ queryKey: ["action-plans"] });
       toast.success("Plano de ação criado", { description: "A mensagem ficou marcada como convertida." });
+      announceSuccess("Plano de ação criado");
     },
-    onError: (e: Error) => toast.error("Não foi possível converter", { description: e.message }),
+    onError: (e: Error) => {
+      toast.error("Não foi possível converter", { description: e.message });
+      announceError("Erro ao converter em plano de ação");
+    },
   });
 
   return { submitMessage, setStatus, deleteMessage, reply, convertToPlan };
