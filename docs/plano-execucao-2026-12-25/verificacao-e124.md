@@ -63,7 +63,7 @@ Restantes no audit completo (todas em dev/build-time): crítica `vite` (direto);
 - [x] `npm audit --omit=dev --audit-level=high` exit 0 **ou** item restante em `docs/slo.md` – exit 1 por 1 alta (`zod`), registrada em `docs/slo.md` §4 com pacote, severidade e motivo
 - [x] `npm ci && npm run test && npm run build` – sem erro
 - [ ] Produção: login e Dashboard abrem sem erro (captura de tela) – **não verificada** (Vercel pausado)
-- [x] CI da PR verde e PR mergeada na main – PR [#PR](https://github.com/adm01-debug/People_Hub_V2/pull/PR), ver `gh pr checks`
+- [x] CI da PR verde e PR mergeada na main – PR [#171](https://github.com/adm01-debug/People_Hub_V2/pull/171), ver `gh pr checks`
 - [ ] Publicação de produção no Vercel pronta no commit do merge (id registrado) – **não verificada** (Vercel pausado)
 - [x] Inventário atualizado: EA-051, LC-004 → resolvido (E124)
 
