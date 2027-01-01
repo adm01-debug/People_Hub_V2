@@ -60,12 +60,13 @@ correspondentes ficaram tagueadas em `arquivo/20270101/*` antes de qualquer excl
 **#65, #66 e #67 são desta mesma linha de trabalho**; se for mexer em workflow ou `package.json`, elas
 colidem: rebase em cima da #67 ou combine com o dono.
 
-## Workflows (6 arquivos em `.github/workflows/`)
+## Workflows (7 arquivos em `.github/workflows/`)
 
 | Workflow | Gatilho | O que roda | Pegadinha |
 |---|---|---|---|
 | `ci.yml` (`CI`) | push/PR em `main` e `master` | Node **22** → `npm ci --ignore-scripts` → `npm run lint` → `npm run typecheck` → `npm run test` | desde a #67 roda **npm** (o bun saiu) e o typecheck é `tsc -b --force`, que resolve as `references` do `tsconfig.json` raiz (`files: []`): o `tsc --noEmit` puro, que era no-op, não existe mais no workflow |
 | `contexto.yml` | push em `main`, agendado (10 min), `workflow_dispatch` | publica estado gerado do repo na branch `contexto` (código/banco/regras) | adicionado pela PR #35 (depois desta auditoria original); detalhe em `docs/agentes/contexto-ia.md` — arquivo de outra sessão, não desta |
+| `audit.yml` (`Audit semanal de dependencias`) | agendado (semanal, segunda 09:00 UTC) e `workflow_dispatch` | Node **22** → `npm ci --ignore-scripts --no-audit` → `npm audit --omit=dev --audit-level=high` e resumo por severidade no `$GITHUB_STEP_SUMMARY` (via `scripts/ci/audit-summary.mjs`) | **modo informativo**: não reprova (decisão D13 pendente; vira bloqueante depois de zerar críticas e altas). Não roda em PR; sem issue/PR automática |
 | `a11y.yml` (`Accessibility Tests`) | push/PR em `main` | Node **22** → `npm ci --ignore-scripts` → `npx vitest run src/test/a11y` | `package-lock.json` é o único lockfile versionado (os `bun.lock`/`bun.lockb` saíram na #67) |
 | `regressions.yml` (`Route + Smoke Regressions`) | push/PR em `main` + `workflow_dispatch` | matriz Node **22/24**, `npm ci --ignore-scripts`, guard inline de `new Date(start_date\|end_date\|due_date)`, suíte `src/test/regressions` com cobertura, `scripts/protected-routes-report.mjs`, `scripts/stderr-warnings-report.mjs`, artifacts (só no Node 22) | o guard inline é `grep` em `src/` com lista de exclusão fixa; já deu **falso positivo em comentário** (`docs/estado/08`). Os passos seguintes não têm `if: always()` no gate inicial — um falso positivo impede a suíte de rodar |
 | `ratchets.yml` (`Ratchets`) | push/PR em `main` | Node **24** → `scripts/ci/lint-ratchet.mjs` e `scripts/ci/typecheck-ratchet.mjs` | são **ratchets**: o número de diagnósticos só pode cair. Baseline atual: 35 problemas de lint e 0 erros de `tsc`. O `typecheck-ratchet` usa `tsconfig.strict.json` e por isso não é redundante com `npm run typecheck` |
@@ -73,7 +74,7 @@ colidem: rebase em cima da #67 ou combine com o dono.
 
 
 Não há workflow de deploy (front e edge functions saem por fora — ver `vercel-deploy.md` e `lovable.md`),
-nem de banco, nem de CodeQL, nem lint dos próprios workflows. `dependabot.yml` acompanha `npm` e
+nem de banco, nem de CodeQL, nem lint dos próprios workflows. O único audit é o semanal informativo (`audit.yml`). `dependabot.yml` acompanha `npm` e
 `github-actions`, semanal, limite de 10 PRs.
 
 **Testes que nunca rodam:** os testes Deno em `supabase/functions/**/*.test.ts` estão fora do `include` do

@@ -1,0 +1,40 @@
+name: Audit semanal de dependencias
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-semanal
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        env:
+          HUSKY: '0'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Vulnerabilidades de producao (informativo)
+        shell: bash
+        run: |
+          set +e
+          npm audit --omit=dev --audit-level=high --json > "$RUNNER_TEMP/audit.json"
+          echo "AUDIT_STATUS=$?" >> "$GITHUB_ENV"
+          set -e
+          npm audit --omit=dev --audit-level=high || true
+          node scripts/ci/audit-summary.mjs "$RUNNER_TEMP/audit.json"
+      - name: Modo informativo
+        run: |
+          echo "Nao reprova (decisao D13 pendente)."
+          echo "Para tornar bloqueante: definir a variavel de repositorio AUDIT_BLOQUEANTE=true e exportar no passo do resumo."
