@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "39f14298801047a077716b8fd65683582cb92806",
+  "sha": "075592882dcd1e7235547fd965d1bca81a4670c9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 05:03 UTC",
-  "files_total": 1089,
+  "generated_at": "2027-01-01 05:28 UTC",
+  "files_total": 1090,
   "code_files": 933,
   "code_lines": 123067
  },
@@ -78409,10 +78409,22 @@
   }
  },
  "git": {
-  "sha": "39f14298801047a077716b8fd65683582cb92806",
+  "sha": "075592882dcd1e7235547fd965d1bca81a4670c9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "0755928",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "docs(governanca): registra E078 em andamento na PR #190 e o estado de E063 e E183 (#192)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
+     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
+     "docs/plano-execucao-2026-12-25/verificacao-e078.md",
+     "docs/plano-execucao-2026-12-25/verificacao-e183.md"
+    ]
+   },
    {
     "sha": "39f1429",
     "date": "2027-01-01",
@@ -78757,27 +78769,16 @@
      "src/lib/ponto/__tests__/compensation.test.ts",
      "src/lib/ponto/compensation.ts"
     ]
-   },
-   {
-    "sha": "4880c87",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(status): checklist realtime marca login pelo sistema (E112)",
-    "files": [
-     "src/components/status/RealtimeTestChecklist.test.tsx",
-     "src/components/status/RealtimeTestChecklist.tsx",
-     "src/pages/Status.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    18
+    19
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    17
+    18
    ],
    [
     "docs/estado/09-testes.md",
@@ -78786,6 +78787,10 @@
    [
     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
     3
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e183.md",
+    2
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e124.md",
@@ -78808,11 +78813,11 @@
     2
    ],
    [
-    "docs/estado/roteiro-engajamento-estado.md",
+    "docs/plano-execucao-2026-12-25/verificacao-e078.md",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/verificacao-e183.md",
+    "docs/estado/roteiro-engajamento-estado.md",
     1
    ],
    [
@@ -78845,10 +78850,6 @@
    ],
    [
     "supabase/functions/notify-cron-failures/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/notify-cron-failures/logic.ts",
     1
    ]
   ]

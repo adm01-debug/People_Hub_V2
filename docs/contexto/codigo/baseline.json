@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "39f14298801047a077716b8fd65683582cb92806",
+  "commit": "075592882dcd1e7235547fd965d1bca81a4670c9",
   "branch": "main",
-  "data_commit": "2027-01-01T02:00:57-03:00",
+  "data_commit": "2027-01-01T02:18:43-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "0755928",
+    "data": "2027-01-01",
+    "assunto": "docs(governanca): registra E078 em andamento na PR #190 e o estado de E063 e E183 (#192)"
+   },
    {
     "sha": "39f1429",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "b75bc6b",
     "data": "2026-12-31",
     "assunto": "feat(clima): permite filtrar tendência de pulso por fator (E149, RM-008) (#165)"
-   },
-   {
-    "sha": "30ae86b",
-    "data": "2026-12-31",
-    "assunto": "ci(eslint): trata funcoes de servidor como Deno (E120, BE-036) (#164)"
    }
   ],
-  "arquivos_mudados_7d": 477,
+  "arquivos_mudados_7d": 478,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "pasta": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "pasta": "src/components/layout",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "arquivo": "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 138
+    "commits": 139
    },
    {
     "autor": "Copilot",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1070,
+  "arquivos_total": 1071,
   "arquivos_codigo": 751,
   "linhas_codigo": 109865,
   "rotas": 35,
@@ -331,7 +331,7 @@
   "testes": 195,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 98
+  "docs_md": 99
  },
  "por_pasta": {
   "eslint.config.js": {

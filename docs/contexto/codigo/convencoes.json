@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs(governanca): registra E078 em andamento na PR #190 e o estado de E063 e E183 (#192)",
    "docs(clima): registra o estado real das etapas A-H do roteiro de engajamento (E183) (#191)",
    "docs(registro): registra E154 e resposta D24 por padrao (#189)",
    "fix(clima): alinha descricao do risco de engajamento a formula real (E154, D24) (#188)",
-   "docs: registra verificacao da E135 (#187)",
-   "test(notify-cron-failures): testa o codigo real do aviso de falha de cron (#186)"
+   "docs: registra verificacao da E135 (#187)"
   ]
  },
  "pr_template": null,
