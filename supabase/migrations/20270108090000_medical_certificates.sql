@@ -45,14 +45,6 @@ CREATE POLICY "atestados_select_own_or_reviewer" ON storage.objects FOR SELECT T
     )
   );
 
-DROP POLICY IF EXISTS "atestados_update_own" ON storage.objects;
-CREATE POLICY "atestados_update_own" ON storage.objects FOR UPDATE TO authenticated
-  USING (bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text)
-  WITH CHECK (bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text);
-
-DROP POLICY IF EXISTS "atestados_delete_own_or_admin" ON storage.objects;
-CREATE POLICY "atestados_delete_own_or_admin" ON storage.objects FOR DELETE TO authenticated
-  USING (bucket_id = 'atestados' AND ((storage.foldername(name))[1] = auth.uid()::text OR public.is_medical_certificate_reviewer(auth.uid())));
 
 CREATE TABLE IF NOT EXISTS public.medical_certificates (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -91,6 +83,37 @@ DROP POLICY IF EXISTS "medical_certificates_select" ON public.medical_certificat
 CREATE POLICY "medical_certificates_select" ON public.medical_certificates FOR SELECT TO authenticated
   USING (user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid()));
 
+
+-- E481: o arquivo do atestado so pode ser trocado/apagado pelo dono enquanto ainda
+-- nao vinculado a um atestado ou quando o atestado foi cancelado (atestado decidido
+-- fica imutavel: troca/remocao apenas pelas RPCs).
+DROP POLICY IF EXISTS "atestados_update_own" ON storage.objects;
+CREATE POLICY "atestados_update_own" ON storage.objects FOR UPDATE TO authenticated
+  USING (
+    bucket_id = 'atestados'
+    AND (storage.foldername(name))[1] = auth.uid()::text
+    AND NOT EXISTS (
+      SELECT 1 FROM public.medical_certificates mc
+      WHERE mc.anexo_path = objects.name AND mc.status <> 'cancelado'
+    )
+  )
+  WITH CHECK (bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text);
+
+DROP POLICY IF EXISTS "atestados_delete_own_or_admin" ON storage.objects;
+CREATE POLICY "atestados_delete_own_or_admin" ON storage.objects FOR DELETE TO authenticated
+  USING (
+    bucket_id = 'atestados'
+    AND (
+      public.is_medical_certificate_reviewer(auth.uid())
+      OR (
+        (storage.foldername(name))[1] = auth.uid()::text
+        AND NOT EXISTS (
+          SELECT 1 FROM public.medical_certificates mc
+          WHERE mc.anexo_path = objects.name AND mc.status <> 'cancelado'
+        )
+      )
+    )
+  );
 
 DROP TRIGGER IF EXISTS medical_certificates_touch_updated_at ON public.medical_certificates;
 CREATE TRIGGER medical_certificates_touch_updated_at BEFORE UPDATE ON public.medical_certificates
