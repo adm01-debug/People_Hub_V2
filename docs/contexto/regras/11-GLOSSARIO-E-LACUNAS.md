@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `135a91daa3` · branch `main` · 2027-01-01 06:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `07ba31e8f6` · branch `main` · 2027-01-01 17:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -75,6 +75,7 @@
 | `leave_request_days` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `leave_types` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `locations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `medical_certificates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | migration |
 | `nine_box_configs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | migration |
 | `nine_box_placements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | migration |
 | `notification_rate_limit_hits` | Audit of rate limit hits. Access is exclusively via SECURITY DEFINER functions. | 8 colunas | migration |
@@ -211,6 +212,8 @@
 | `Readiness` (TS) | ready_now \| ready_1_2 \| ready_3_5 \| developing |  | `src/hooks/useSuccession.ts` |
 | `Theme` (TS) | light \| dark \| system |  | `src/hooks/useThemeContext.ts` |
 | `ResolvedTheme` (TS) | light \| dark |  | `src/hooks/useThemeContext.ts` |
+| `MedicalCertificateStatus` (TS) | pendente \| validado \| recusado \| cancelado |  | `src/hooks/atestados/types.ts` |
+| `MEDICAL_CERTIFICATE_TYPES` (TS) | "medico", "odontologico", "acompanhamento", "maternidade", "paternidade", "luto", "casamento", "outros", |  | `src/hooks/atestados/types.ts` |
 | `PinnedSyncStatus` (TS) | synced \| syncing \| local_only \| error |  | `src/hooks/pinned/constants.ts` |
 | `PinnedSyncSource` (TS) | local \| storage-event \| visibility \| poll |  | `src/hooks/pinned/constants.ts` |
 | `ServerSyncSource` (TS) | server \| realtime |  | `src/hooks/pinned/serverSync.ts` |
@@ -324,6 +327,7 @@
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `scripts/regras_negocio/generate.py` |
 | dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useOrganization.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/usePIM.ts` |
+| dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/atestados/useMedicalCertificates.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/reportQuery.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/gdpr-export-user-data/index.ts` |
 
@@ -344,7 +348,7 @@
 - `v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 145/147 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
+- 146/148 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

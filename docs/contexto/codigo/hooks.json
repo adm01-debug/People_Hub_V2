@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 109,
+ "total": 110,
  "hooks": [
   {
    "arquivo": "src/components/audit/audit-log/useAuditLogFilters.ts",
@@ -223,11 +223,12 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 25,
+   "usado_por": 26,
    "usado_por_arquivos": [
     "src/pages/AdminFeatureFlags.tsx",
     "src/pages/AdminIntegracoes.tsx",
     "src/pages/Agenda.tsx",
+    "src/pages/Atestados.tsx",
     "src/pages/AusenciasWorkflow.tsx",
     "src/pages/Avaliacao.tsx",
     "src/pages/Clima.tsx",
@@ -298,6 +299,36 @@
     "src/components/oneonone/OneOnOneForm.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/atestados/useMedicalCertificates.ts",
+   "hooks_exportados": [
+    "useCertificateQueue",
+    "useMyMedicalCertificates"
+   ],
+   "linhas": 241,
+   "dominio": "hooks/atestados",
+   "tabelas": [
+    "medical_certificates"
+   ],
+   "rpcs": [
+    "cancel_medical_certificate",
+    "decide_medical_certificate",
+    "submit_medical_certificate"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect",
+    "useState"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/pages/atestados/MyCertificatesTab.tsx",
+    "src/pages/atestados/ReviewQueue.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/ponto/useAbsences.ts",
@@ -596,7 +627,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 24,
+   "usado_por": 27,
    "usado_por_arquivos": [
     "src/components/audit/JobDetailsSheet.tsx",
     "src/components/ponto/AbsencesCard.tsx",
@@ -610,6 +641,7 @@
     "src/components/ponto/ShiftConfigCard.tsx",
     "src/components/ponto/SignedMirrorCard.tsx",
     "src/components/ui/toaster.tsx",
+    "src/hooks/atestados/useMedicalCertificates.ts",
     "src/hooks/ponto/usePonto.ts",
     "src/hooks/useCleanupDiagnostics.ts",
     "src/hooks/useEvaluationDetail.ts",
@@ -621,6 +653,8 @@
     "src/pages/Auth.tsx",
     "src/pages/PlanoCarreira.tsx",
     "src/pages/ResetPassword.tsx",
+    "src/pages/atestados/MyCertificatesTab.tsx",
+    "src/pages/atestados/ReviewQueue.tsx",
     "src/pages/ponto/useGuardedPontoAction.ts"
    ],
    "coberto_por_testes": 1
@@ -758,7 +792,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 96,
+   "usado_por": 98,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/auth/ProtectedRoute.tsx",

@@ -21,6 +21,7 @@
    "src/pages/AdminIntegracoes.tsx",
    "src/pages/Agenda.tsx",
    "src/pages/AjudaRealtime.tsx",
+   "src/pages/Atestados.tsx",
    "src/pages/AusenciasWorkflow.tsx",
    "src/pages/Auth.tsx",
    "src/pages/Avaliacao.tsx",
@@ -1932,6 +1933,12 @@
   "src/components/ui/tooltip.tsx": [
    "src/lib/utils.ts"
   ],
+  "src/hooks/atestados/useMedicalCertificates.ts": [
+   "src/hooks/atestados/types.ts",
+   "src/hooks/use-toast.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
   "src/hooks/pinned/constants.ts": [
    "src/hooks/pinned/serverSync.ts",
    "src/hooks/useRecentSearches.ts",
@@ -2457,6 +2464,13 @@
    "src/components/ui/separator.tsx",
    "src/lib/realtime.ts"
   ],
+  "src/pages/Atestados.tsx": [
+   "src/components/layout/index.ts",
+   "src/components/ui/tabs.tsx",
+   "src/hooks/useAuth.tsx",
+   "src/pages/atestados/MyCertificatesTab.tsx",
+   "src/pages/atestados/ReviewQueue.tsx"
+  ],
   "src/pages/AusenciasWorkflow.tsx": [
    "src/components/layout/index.ts",
    "src/components/ui/badge.tsx",
@@ -2862,6 +2876,33 @@
    "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx",
    "src/pages/treinamentos-visao-geral/useFireAlerts.ts",
    "src/pages/treinamentos-visao-geral/useVisaoGeralData.ts"
+  ],
+  "src/pages/atestados/MyCertificatesTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/atestados/types.ts",
+   "src/hooks/atestados/useMedicalCertificates.ts",
+   "src/hooks/use-toast.ts",
+   "src/hooks/useAuth.tsx",
+   "src/lib/dates.ts"
+  ],
+  "src/pages/atestados/ReviewQueue.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/native-select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/atestados/types.ts",
+   "src/hooks/atestados/useMedicalCertificates.ts",
+   "src/hooks/use-toast.ts",
+   "src/lib/dates.ts"
   ],
   "src/pages/avaliacao/ActiveCycleBanner.tsx": [
    "src/components/ui/card.tsx",

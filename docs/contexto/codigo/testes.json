@@ -4,16 +4,16 @@
  "frameworks": [
   "vitest"
  ],
- "total": 196,
+ "total": 198,
  "por_tipo": {
   "contrato": 1,
   "pytest": 2,
-  "unit": 193
+  "unit": 195
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 119
+   "arquivos": 121
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -726,7 +726,7 @@
   {
    "arquivo": "src/test/mocks/supabase.ts",
    "tipo": "unit",
-   "linhas": 63,
+   "linhas": 65,
    "testa": [],
    "casos": 0
   },
@@ -1101,6 +1101,27 @@
     "src/hooks/useNotifications.ts"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/test/regressions/e481-atestados-ui.test.tsx",
+   "tipo": "unit",
+   "linhas": 363,
+   "testa": [
+    "src/pages/Atestados.tsx",
+    "src/pages/atestados/MyCertificatesTab.tsx",
+    "src/pages/atestados/ReviewQueue.tsx"
+   ],
+   "casos": 14
+  },
+  {
+   "arquivo": "src/test/regressions/e481-atestados.test.tsx",
+   "tipo": "unit",
+   "linhas": 365,
+   "testa": [
+    "src/hooks/atestados/types.ts",
+    "src/hooks/atestados/useMedicalCertificates.ts"
+   ],
+   "casos": 25
   },
   {
    "arquivo": "src/test/regressions/engagement-insights.test.ts",
@@ -1758,11 +1779,12 @@
   {
    "arquivo": "src/test/regressions/routes-smoke.test.tsx",
    "tipo": "unit",
-   "linhas": 464,
+   "linhas": 466,
    "testa": [
     "src/components/auth/ProtectedRoute.tsx",
     "src/pages/Agenda.tsx",
     "src/pages/AjudaRealtime.tsx",
+    "src/pages/Atestados.tsx",
     "src/pages/Avaliacao.tsx",
     "src/pages/Clima.tsx",
     "src/pages/Configuracoes.tsx",
@@ -2022,6 +2044,8 @@
   "src/components/ui/sonner.tsx": 1,
   "src/components/ui/tabs.tsx": 1,
   "src/components/ui/tooltip.tsx": 16,
+  "src/hooks/atestados/types.ts": 1,
+  "src/hooks/atestados/useMedicalCertificates.ts": 1,
   "src/hooks/oneonone.types.ts": 1,
   "src/hooks/pdi.types.ts": 1,
   "src/hooks/pinned/serverSync.ts": 2,
@@ -2100,6 +2124,7 @@
   "src/pages/AdminIntegracoes.tsx": 2,
   "src/pages/Agenda.tsx": 1,
   "src/pages/AjudaRealtime.tsx": 1,
+  "src/pages/Atestados.tsx": 2,
   "src/pages/AusenciasWorkflow.tsx": 2,
   "src/pages/Avaliacao.tsx": 4,
   "src/pages/Clima.tsx": 5,
@@ -2122,6 +2147,8 @@
   "src/pages/Status.tsx": 1,
   "src/pages/Treinamentos.tsx": 3,
   "src/pages/TreinamentosVisaoGeral.tsx": 1,
+  "src/pages/atestados/MyCertificatesTab.tsx": 1,
+  "src/pages/atestados/ReviewQueue.tsx": 1,
   "src/pages/notificacoes/filters.ts": 2,
   "src/pages/ponto/PontoTabsBar.tsx": 1,
   "src/pages/treinamentos-visao-geral/VisaoGeralHeader.tsx": 1,

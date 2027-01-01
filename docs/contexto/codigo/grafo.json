@@ -1,16 +1,16 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 557,
- "arestas": 2402,
+ "nos": 562,
+ "arestas": 2435,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 169
+   "importado_por": 171
   },
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 137
+   "importado_por": 139
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -18,51 +18,51 @@
   },
   {
    "arquivo": "src/hooks/useAuth.tsx",
-   "importado_por": 102
-  },
-  {
-   "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 97
+   "importado_por": 104
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 96
+   "importado_por": 98
+  },
+  {
+   "arquivo": "src/integrations/supabase/client.ts",
+   "importado_por": 98
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 83
+   "importado_por": 85
   },
   {
    "arquivo": "src/components/ui/native-select.tsx",
-   "importado_por": 66
+   "importado_por": 68
   },
   {
    "arquivo": "src/lib/dates.ts",
-   "importado_por": 60
+   "importado_por": 62
+  },
+  {
+   "arquivo": "src/components/ui/input.tsx",
+   "importado_por": 56
   },
   {
    "arquivo": "src/components/ui/empty-state.tsx",
    "importado_por": 55
   },
   {
-   "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 55
-  },
-  {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 46
+   "importado_por": 47
   },
   {
    "arquivo": "src/hooks/useAnnounce.ts",
    "importado_por": 43
   },
   {
-   "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 34
+   "arquivo": "src/components/ui/textarea.tsx",
+   "importado_por": 35
   },
   {
-   "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 33
+   "arquivo": "src/components/ui/dialog.tsx",
+   "importado_por": 34
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
@@ -74,11 +74,15 @@
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 30
+   "importado_por": 31
   },
   {
    "arquivo": "src/components/a11y/LiveAnnouncer.tsx",
    "importado_por": 29
+  },
+  {
+   "arquivo": "src/hooks/use-toast.ts",
+   "importado_por": 28
   },
   {
    "arquivo": "src/lib/realtime.ts",
@@ -86,11 +90,7 @@
   },
   {
    "arquivo": "src/components/layout/index.ts",
-   "importado_por": 25
-  },
-  {
-   "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 25
+   "importado_por": 26
   },
   {
    "arquivo": "src/hooks/useTrainings.ts",
@@ -98,7 +98,7 @@
   },
   {
    "arquivo": "src/components/ui/tabs.tsx",
-   "importado_por": 22
+   "importado_por": 23
   },
   {
    "arquivo": "src/components/charts/recharts-fixes.tsx",
@@ -177,27 +177,27 @@
   {
    "modulo": "hooks",
    "depende_de": 7,
-   "importado_por": 37
+   "importado_por": 39
   },
   {
    "modulo": "components/ui",
    "depende_de": 2,
-   "importado_por": 38
+   "importado_por": 39
   },
   {
    "modulo": "lib",
    "depende_de": 2,
-   "importado_por": 37
+   "importado_por": 39
   },
   {
    "modulo": "pages",
-   "depende_de": 35,
+   "depende_de": 36,
    "importado_por": 1
   },
   {
    "modulo": "integrations/supabase",
    "depende_de": 0,
-   "importado_por": 15
+   "importado_por": 16
   },
   {
    "modulo": "components/charts",

@@ -924,7 +924,7 @@
    "modulo": "components/layout",
    "arquivos": 32,
    "testes": 10,
-   "linhas": 3470,
+   "linhas": 3484,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1920,6 +1920,7 @@
     "components/trainings",
     "hooks",
     "pages",
+    "pages/atestados",
     "pages/avaliacao",
     "pages/dashboard",
     "pages/notificacoes",
@@ -2497,10 +2498,12 @@
     "components/succession",
     "components/trainings",
     "components/ui",
+    "hooks/atestados",
     "hooks/pinned",
     "hooks/ponto",
     "lib",
     "pages",
+    "pages/atestados",
     "pages/avaliacao",
     "pages/dashboard",
     "pages/notificacoes",
@@ -2553,6 +2556,62 @@
    },
    "importado_por_outros_modulos": [],
    "depende_de_modulos": [],
+   "pacotes_externos": []
+  },
+  {
+   "modulo": "hooks/atestados",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 361,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 0,
+   "hooks_locais": [
+    "useCertificateQueue",
+    "useMyMedicalCertificates",
+    "useToast"
+   ],
+   "hooks_definidos": [
+    "useCertificateQueue",
+    "useMyMedicalCertificates"
+   ],
+   "edges": [],
+   "tabelas": [
+    "medical_certificates"
+   ],
+   "rpcs": [
+    "cancel_medical_certificate",
+    "decide_medical_certificate",
+    "submit_medical_certificate"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [
+     "medical_certificates"
+    ],
+    "rpcs": [
+     "cancel_medical_certificate",
+     "decide_medical_certificate",
+     "submit_medical_certificate"
+    ]
+   },
+   "importado_por_outros_modulos": [
+    "pages/atestados"
+   ],
+   "depende_de_modulos": [
+    "hooks",
+    "integrations/supabase",
+    "lib"
+   ],
    "pacotes_externos": []
   },
   {
@@ -2743,7 +2802,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 8180,
+   "linhas": 8274,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2774,6 +2833,7 @@
     "components/ponto",
     "components/trainings",
     "hooks",
+    "hooks/atestados",
     "hooks/pinned",
     "hooks/ponto",
     "integrations/lovable",
@@ -2868,10 +2928,12 @@
     "components/trainings",
     "components/ui",
     "hooks",
+    "hooks/atestados",
     "hooks/pinned",
     "hooks/ponto",
     "lib/ponto",
     "pages",
+    "pages/atestados",
     "pages/avaliacao",
     "pages/notificacoes",
     "pages/people-analytics",
@@ -3015,12 +3077,13 @@
   },
   {
    "modulo": "pages",
-   "arquivos": 33,
+   "arquivos": 34,
    "testes": 0,
-   "linhas": 7697,
+   "linhas": 7737,
    "itens_menu": [
     "1:1",
     "Agenda",
+    "Atestados",
     "Ausências",
     "Avaliação de Desempenho",
     "Configurações",
@@ -3052,6 +3115,7 @@
     "/agenda",
     "/ajuda/realtime",
     "/analytics",
+    "/atestados",
     "/ausencias",
     "/auth",
     "/avaliacao/*",
@@ -3081,7 +3145,7 @@
     "/treinamentos/visao-geral"
    ],
    "rotas_http": [],
-   "componentes": 33,
+   "componentes": 34,
    "hooks_locais": [
     "useAbsences",
     "useActionPlanMutations",
@@ -3097,6 +3161,7 @@
     "useCalibration",
     "useCancelLeaveRequest",
     "useCareerProgress",
+    "useCertificateQueue",
     "useCleanupExplainLog",
     "useCleanupIndexComparison",
     "useCleanupRecentRuns",
@@ -3167,6 +3232,7 @@
     "useManagePinnedShortcut",
     "useManagerAbsences",
     "useManagerAdjustments",
+    "useMyMedicalCertificates",
     "useNineBox",
     "useNotificacoesFilters",
     "useNotifications",
@@ -3286,6 +3352,7 @@
     "leave_approvals",
     "leave_types",
     "locations",
+    "medical_certificates",
     "nine_box_configs",
     "nine_box_placements",
     "notifications",
@@ -3329,9 +3396,11 @@
    ],
    "rpcs": [
     "cancel_leave_request",
+    "cancel_medical_certificate",
     "convert_opinion_to_action_plan",
     "create_api_token",
     "decide_leave_approval",
+    "decide_medical_certificate",
     "generate_pulse_occurrence",
     "get_cleanup_recent_runs",
     "get_cleanup_run_log",
@@ -3370,6 +3439,7 @@
     "replace_user_pinned",
     "resend_compensation_alert",
     "submit_leave_request",
+    "submit_medical_certificate",
     "submit_opinion_message",
     "update_security_alert_settings"
    ],
@@ -3462,6 +3532,7 @@
     "integrations/supabase",
     "lib",
     "lib/ponto",
+    "pages/atestados",
     "pages/avaliacao",
     "pages/dashboard",
     "pages/notificacoes",
@@ -3509,6 +3580,62 @@
    "importado_por_outros_modulos": [],
    "depende_de_modulos": [],
    "pacotes_externos": []
+  },
+  {
+   "modulo": "pages/atestados",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 651,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useAuth",
+    "useCertificateQueue",
+    "useMyMedicalCertificates",
+    "useToast"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [
+    "medical_certificates",
+    "profiles",
+    "user_roles"
+   ],
+   "rpcs": [
+    "cancel_medical_certificate",
+    "decide_medical_certificate",
+    "get_my_email",
+    "submit_medical_certificate"
+   ],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [
+    "alert"
+   ],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "pages"
+   ],
+   "depende_de_modulos": [
+    "components/ui",
+    "hooks",
+    "hooks/atestados",
+    "lib"
+   ],
+   "pacotes_externos": [
+    "lucide-react"
+   ]
   },
   {
    "modulo": "pages/avaliacao",
@@ -4208,7 +4335,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 120,
+   "testes": 122,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

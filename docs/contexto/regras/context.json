@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "135a91daa35fb97ab00ac366cd8ba4d8d0af8375",
+  "sha": "07ba31e8f65f69c70c73f7e234c4f04ecdc834a7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 06:42 UTC",
-  "files_total": 1094,
-  "code_files": 935,
-  "code_lines": 123408
+  "generated_at": "2027-01-01 17:26 UTC",
+  "files_total": 1104,
+  "code_files": 943,
+  "code_lines": 125626
  },
  "version": "1.3.2",
- "facts_hash": "3d3bfdad3237c5fb",
+ "facts_hash": "e54c878466168f44",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -165,9 +165,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 456,
-   ".ts": 270,
-   ".sql": 181,
+   ".tsx": 461,
+   ".ts": 272,
+   ".sql": 183,
    ".mjs": 21,
    ".py": 5,
    ".js": 2
@@ -9848,6 +9848,133 @@
     "comment": "",
     "origin": "migration"
    },
+   "medical_certificates": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "user_id",
+      "type": "UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE",
+      "fk": "profiles.id ON DELETE CASCADE",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "tipo",
+      "type": "TEXT NOT NULL CHECK (tipo IN ('medico','odontologico','acompanhamento','maternidade','paternidade','luto','casamento','outros'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "data_inicial",
+      "type": "DATE NOT NULL",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "dias_afastamento",
+      "type": "INTEGER NOT NULL CHECK (dias_afastamento BETWEEN 1 AND 365)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "cid",
+      "type": "TEXT CHECK (cid IS NULL OR length(cid) <= 10)",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "medico_nome",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "medico_crm",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "anexo_path",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "observacao",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "status",
+      "type": "TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','validado','recusado','cancelado'))",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "observacao_rh",
+      "type": "TEXT",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "validador_id",
+      "type": "UUID REFERENCES public.profiles(id)",
+      "fk": "profiles.id",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "validado_em",
+      "type": "TIMESTAMPTZ",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "idempotency_key",
+      "type": "UUID",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "TIMESTAMPTZ NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "TIMESTAMPTZ NOT NULL DEFAULT now()",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "public_profiles": {
     "columns": [
      {
@@ -14357,6 +14484,56 @@
     "using": "author_id = auth.uid()",
     "check": "",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "name": "atestados_insert_own",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "atestados_select_own_or_reviewer",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'atestados' AND ( (storage.foldername(name))[1] = auth.uid()::text OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS ( SELECT 1 FROM public.profiles p WHERE p.id = (storage.foldername(name))[1]::uuid AND p.manager_id = auth.uid() ) )",
+    "check": "",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "medical_certificates_select",
+    "table": "medical_certificates",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "atestados_update_own",
+    "table": "storage.objects",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text AND NOT EXISTS ( SELECT 1 FROM public.medical_certificates mc WHERE mc.anexo_path = objects.name AND mc.status <> 'cancelado' )",
+    "check": "bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "atestados_delete_own_or_admin",
+    "table": "storage.objects",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'atestados' AND ( public.is_medical_certificate_reviewer(auth.uid()) OR ( (storage.foldername(name))[1] = auth.uid()::text AND NOT EXISTS ( SELECT 1 FROM public.medical_certificates mc WHERE mc.anexo_path = objects.name AND mc.status <> 'cancelado' ) ) )",
+    "check": "",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "triggers": [
@@ -15241,6 +15418,33 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "name": "medical_certificates_touch_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "medical_certificates",
+    "function": "set_updated_at",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "medical_certificates_notify_reviewers",
+    "when": "AFTER INSERT",
+    "table": "medical_certificates",
+    "function": "_notify_medical_certificate_reviewers",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "medical_certificates_notify_status",
+    "when": "AFTER UPDATE",
+    "table": "medical_certificates",
+    "function": "_notify_medical_certificate_status",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "functions": {
@@ -16877,6 +17081,111 @@
     "body": "BEGIN NEW.updated_by := auth.uid(); RETURN NEW; END;",
     "raises": [],
     "tables": []
+   },
+   "is_medical_certificate_reviewer": {
+    "args": "_viewer uuid",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT _viewer IS NOT NULL AND ( EXISTS (SELECT 1 FROM public.user_roles ur WHERE ur.user_id = _viewer AND ur.role = 'admin') );",
+    "raises": [],
+    "tables": [
+     "user_roles"
+    ]
+   },
+   "_notify_medical_certificate_reviewers": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _manager uuid; _name text; BEGIN SELECT p.full_name, p.manager_id INTO _name, _manager FROM public.profiles p WHERE p.id = NEW.user_id; _name := COALESCE(NULLIF(btrim(_name), ''), 'Um colaborador'); IF _manager IS NOT NULL AND _manager <> NEW.user_id THEN INSERT INTO public.notifications (user_id, type, title, message, link) VALUES (_manager, 'system', 'Novo atestado', left(_name || ' enviou um atestado de ' || NEW.dias_afastamento || ' dia(s).', 2000), '/atestados'); END IF; INSERT INTO public.notifications (user_id, type, title, message, link) SELECT ur.user_id, 'system', 'Novo atestado', left(_name || ' enviou um atestado de ' || NEW.dias_afastamento || ' dia(s).', 2000), '/atesta …",
+    "raises": [],
+    "tables": [
+     "_name",
+     "notifications",
+     "profiles",
+     "user_roles"
+    ]
+   },
+   "_notify_medical_certificate_status": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.status IS DISTINCT FROM OLD.status AND NEW.status <> 'pendente' THEN INSERT INTO public.notifications (user_id, type, title, message, link) VALUES ( NEW.user_id, 'system', CASE NEW.status WHEN 'validado' THEN 'Atestado validado' WHEN 'recusado' THEN 'Atestado recusado' ELSE 'Atestado cancelado' END, CASE NEW.status WHEN 'validado' THEN 'Seu atestado foi validado pelo DP.' WHEN 'recusado' THEN COALESCE(NULLIF(btrim(NEW.observacao_rh), ''), 'Seu atestado foi recusado pelo DP.') ELSE 'Seu atestado foi cancelado.' END, '/atestados' ); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "notifications"
+    ]
+   },
+   "submit_medical_certificate": {
+    "args": "_tipo text, _data_inicial date, _dias_afastamento integer, _cid text DEFAULT NULL, _medico_nome text DEFAULT NULL, _medico_crm text DEFAULT NULL, _observacao text DEFAULT NULL, _anexo_path text DEFAUL …",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _id uuid; _cid text := NULLIF(upper(btrim(COALESCE(_cid, ''))), ''); BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF; IF _tipo IS NULL OR NOT (_tipo = ANY (ARRAY['medico','odontologico','acompanhamento','maternidade','paternidade','luto','casamento','outros'])) THEN RAISE EXCEPTION 'Tipo de atestado inválido'; END IF; IF _data_inicial IS NULL THEN RAISE EXCEPTION 'Informe a data inicial do atestado'; END IF; IF _dias_afastamento IS NULL OR _dias_afastamento < 1 OR _dias_afastamento > 365 THEN RAISE EXCEPTION 'Informe ao menos 1 dia (máximo 365)'; END IF; IF _cid IS NOT NULL AND length(_cid) > 10 THEN RAISE EXCEPTION 'CID deve ter no máxim …",
+    "raises": [
+     "Não autenticado",
+     "Tipo de atestado inválido",
+     "Informe a data inicial do atestado",
+     "Informe ao menos 1 dia (máximo 365)",
+     "CID deve ter no máximo 10 caracteres",
+     "Anexo inválido ou não encontrado"
+    ],
+    "tables": [
+     "_id",
+     "medical_certificates",
+     "storage"
+    ]
+   },
+   "decide_medical_certificate": {
+    "args": "_id uuid, _decision text, _note text DEFAULT NULL",
+    "returns": "public.medical_certificates",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _row public.medical_certificates; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF; IF _decision NOT IN ('validado', 'recusado') THEN RAISE EXCEPTION 'Decisão inválida'; END IF; SELECT * INTO _row FROM public.medical_certificates WHERE id = _id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'Atestado não encontrado'; END IF; IF NOT (public.is_medical_certificate_reviewer(_uid) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = _row.user_id AND p.manager_id = _uid)) THEN RAISE EXCEPTION 'Sem permissão para decidir este atestado'; END IF; IF _decision = 'recusado' AND NULLIF(btrim(COALESCE(_note, '')), '') IS NULL THEN RAISE EXCEPTION 'I …",
+    "raises": [
+     "Não autenticado",
+     "Decisão inválida",
+     "Atestado não encontrado",
+     "Sem permissão para decidir este atestado",
+     "Informe o motivo da recusa",
+     "Este atestado já foi decidido (%)"
+    ],
+    "tables": [
+     "_row",
+     "medical_certificates",
+     "profiles"
+    ]
+   },
+   "cancel_medical_certificate": {
+    "args": "_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _row public.medical_certificates; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF; SELECT * INTO _row FROM public.medical_certificates WHERE id = _id FOR UPDATE; IF NOT FOUND OR _row.user_id <> _uid THEN RAISE EXCEPTION 'Atestado não encontrado'; END IF; IF _row.status <> 'pendente' THEN RAISE EXCEPTION 'Atestado já decidido não pode ser cancelado'; END IF; UPDATE public.medical_certificates SET status = 'cancelado' WHERE id = _id; END;",
+    "raises": [
+     "Não autenticado",
+     "Atestado não encontrado",
+     "Atestado já decidido não pode ser cancelado"
+    ],
+    "tables": [
+     "_row",
+     "medical_certificates"
+    ]
    },
    "Args": {
     "args": "",
@@ -18772,6 +19081,30 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "name": "medical_certificates_user_idempotency_idx",
+    "table": "medical_certificates",
+    "columns": "user_id, idempotency_key",
+    "unique": true,
+    "where": "WHERE idempotency_key IS NOT NULL",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "medical_certificates_user_date_idx",
+    "table": "medical_certificates",
+    "columns": "user_id, data_inicial DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "medical_certificates_pending_idx",
+    "table": "medical_certificates",
+    "columns": "status",
+    "unique": false,
+    "where": "WHERE status = 'pendente'",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "cron_jobs": [
@@ -19060,6 +19393,7 @@
    "supabase/migrations/20270106130000_organization_settings.sql",
    "supabase/migrations/20270106140000_i18n_translations_seed.sql",
    "supabase/migrations/20270107120000_opinion_channel_fix_role.sql",
+   "supabase/migrations/20270108090000_medical_certificates.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -19191,7 +19525,8 @@
    "opinion_channel_replies": "enabled",
    "opinion_channel_authors": "enabled",
    "ai_insights": "enabled",
-   "organization_settings": "enabled"
+   "organization_settings": "enabled",
+   "medical_certificates": "enabled"
   },
   "grants": [
    {
@@ -22553,6 +22888,94 @@
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "is_medical_certificate_reviewer",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_medical_certificate_reviewer",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "medical_certificates",
+    "objkind": "table",
+    "roles": "authenticated, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "medical_certificates",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "medical_certificates",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "submit_medical_certificate",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_medical_certificate",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "decide_medical_certificate",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_medical_certificate",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cancel_medical_certificate",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cancel_medical_certificate",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "raises": [
@@ -23035,6 +23458,81 @@
     "function": "convert_opinion_to_action_plan",
     "msg": "permissao negada",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Não autenticado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Tipo de atestado inválido",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Informe a data inicial do atestado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Informe ao menos 1 dia (máximo 365)",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "CID deve ter no máximo 10 caracteres",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Anexo inválido ou não encontrado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Não autenticado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Decisão inválida",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Atestado não encontrado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Sem permissão para decidir este atestado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Informe o motivo da recusa",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Este atestado já foi decidido (%)",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "cancel_medical_certificate",
+    "msg": "Não autenticado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "cancel_medical_certificate",
+    "msg": "Atestado não encontrado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "cancel_medical_certificate",
+    "msg": "Atestado já decidido não pode ser cancelado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "seed": [
@@ -23236,6 +23734,30 @@
      "get_people_analytics"
     ],
     "deps_count": 77
+   },
+   {
+    "path": "/atestados",
+    "file": "src/pages/Atestados.tsx",
+    "component": "Atestados",
+    "tables_transitive": [
+     "feedbacks",
+     "i18n_languages",
+     "i18n_translations",
+     "medical_certificates",
+     "objectives",
+     "profiles",
+     "trainings",
+     "user_preferences",
+     "user_roles"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [
+     "cancel_medical_certificate",
+     "decide_medical_certificate",
+     "get_my_email",
+     "submit_medical_certificate"
+    ],
+    "deps_count": 80
    },
    {
     "path": "/ausencias",
@@ -24470,6 +24992,13 @@
     "file": "scripts/ai-context/gerar.unit.mjs"
    },
    {
+    "path": "/atestados",
+    "component": "Atestados",
+    "guard": "Protected",
+    "roles": [],
+    "file": "src/App.tsx"
+   },
+   {
     "path": "/ausencias",
     "component": "AusenciasWorkflow",
     "guard": "Protected",
@@ -25049,6 +25578,14 @@
    {
     "name": "useKeyboardShortcutsDialog",
     "file": "src/components/layout/keyboard-shortcuts-context.ts"
+   },
+   {
+    "name": "useMyMedicalCertificates",
+    "file": "src/hooks/atestados/useMedicalCertificates.ts"
+   },
+   {
+    "name": "useCertificateQueue",
+    "file": "src/hooks/atestados/useMedicalCertificates.ts"
    },
    {
     "name": "useAbsences",
@@ -25775,6 +26312,10 @@
    },
    {
     "guard": "Protected",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "Protected",
     "file": "src/test/regressions/hardening-bypass-mocks.test.tsx"
    },
    {
@@ -25954,7 +26495,7 @@
   {
    "module": "src",
    "files": 3,
-   "lines": 161,
+   "lines": 163,
    "tables": [],
    "exports": [
     "App.tsx: App"
@@ -25984,7 +26525,7 @@
   {
    "module": "src/components",
    "files": 289,
-   "lines": 35494,
+   "lines": 35508,
    "tables": [
     "absences",
     "avatars",
@@ -26162,8 +26703,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 111,
-   "lines": 16625,
+   "files": 113,
+   "lines": 16986,
    "tables": [
     "absences",
     "action_plan_tasks",
@@ -26203,6 +26744,7 @@
     "leave_approvals",
     "leave_types",
     "locations",
+    "medical_certificates",
     "nine_box_configs",
     "nine_box_placements",
     "notifications",
@@ -26286,7 +26828,8 @@
     "evaluations.types.ts: Tipo de ciclo: 90º (auto+gestor), 180º (+pares), 360º (+liderados).",
     "useI18n.tsx: eslint-disable react-refresh/only-export-components",
     "useSurveyDateDiagnostics.ts: Hook admin-only que carrega `start_date` / `end_date` brutos das pesquisas de clima (formato YYYY-MM-DD do Postgres) e calcula o round-trip `parseLocalDate → toLocalDateString` para detectar drift de fuso. Não modifica nada — apenas leitura para a tela de diagnóstico em Configurações → Auditoria.",
-    "useRealtimeInstabilityToast.test.tsx: Regressão: o hook `useRealtimeInstabilityToast` deve: - Mostrar um `toast.warning` apenas após MAIS de 3 erros consecutivos (CHANNEL_ERROR ou TIMED_OUT) num mesmo canal — ou seja, na 4ª falha. - Dispensar o toast e emitir um `toast.success` quando o canal volta para `SUBSCRIBED`. - Resetar o contado …"
+    "useRealtimeInstabilityToast.test.tsx: Regressão: o hook `useRealtimeInstabilityToast` deve: - Mostrar um `toast.warning` apenas após MAIS de 3 erros consecutivos (CHANNEL_ERROR ou TIMED_OUT) num mesmo canal — ou seja, na 4ª falha. - Dispensar o toast e emitir um `toast.success` quando o canal volta para `SUBSCRIBED`. - Resetar o contado …",
+    "types.ts: Tipos e regras do envio de atestado pelo celular (E481). Regras de aceite do arquivo (espelham o bucket `atestados` da migration 20270108090000_medical_certificates.sql). O servidor continua sendo a autoridade: estas checagens só evitam uma viagem de rede inútil e devolvem o motivo legível para o co …"
    ],
    "deps": [
     "@supabase/supabase-js",
@@ -26390,7 +26933,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 8219,
+   "lines": 8313,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -26535,8 +27078,8 @@
   },
   {
    "module": "src/pages",
-   "files": 120,
-   "lines": 13904,
+   "files": 123,
+   "lines": 14595,
    "tables": [
     "api_tokens",
     "career_steps",
@@ -26554,6 +27097,7 @@
     "AdminIntegracoes.tsx: AdminIntegracoes",
     "Agenda.tsx: Agenda",
     "AjudaRealtime.tsx: AjudaRealtime",
+    "Atestados.tsx: Atestados",
     "AusenciasWorkflow.tsx: AusenciasWorkflow",
     "Auth.tsx: Auth",
     "Avaliacao.tsx: Avaliacao",
@@ -26583,13 +27127,12 @@
     "Sucessao.tsx: Sucessao",
     "Treinamentos.tsx: Treinamentos",
     "TreinamentosVisaoGeral.tsx: TreinamentosVisaoGeral",
+    "MyCertificatesTab.tsx: SubmitCertificateForm, MyCertificatesTab",
+    "ReviewQueue.tsx: ReviewQueue",
     "ActiveCycleBanner.tsx: ActiveCycleBanner",
     "AnalyticsTab.tsx: AnalyticsTab",
     "CalibrationTab.tsx: CalibrationTab",
-    "CyclesTab.tsx: CyclesTab",
-    "NineBoxTab.tsx: NineBoxTab",
-    "ReceivedTab.tsx: ReceivedTab",
-    "StatsGrid.tsx: StatsGrid"
+    "CyclesTab.tsx: CyclesTab"
    ],
    "docs": [],
    "deps": [
@@ -26620,6 +27163,7 @@
     "src/pages/AdminIntegracoes.tsx",
     "src/pages/Agenda.tsx",
     "src/pages/AjudaRealtime.tsx",
+    "src/pages/Atestados.tsx",
     "src/pages/AusenciasWorkflow.tsx",
     "src/pages/Auth.tsx",
     "src/pages/Avaliacao.tsx",
@@ -26652,6 +27196,8 @@
     "src/pages/__tests__/AdminIntegracoes.test.tsx",
     "src/pages/__tests__/AusenciasWorkflow.test.tsx",
     "src/pages/__tests__/Organizacao.test.tsx",
+    "src/pages/atestados/MyCertificatesTab.tsx",
+    "src/pages/atestados/ReviewQueue.tsx",
     "src/pages/avaliacao/ActiveCycleBanner.tsx",
     "src/pages/avaliacao/AnalyticsTab.tsx",
     "src/pages/avaliacao/CalibrationTab.tsx",
@@ -26692,16 +27238,13 @@
     "src/pages/pinned-searches/PinnedSortableList.tsx",
     "src/pages/pinned-searches/constants.ts",
     "src/pages/pinned-searches/useSearchShortcut.ts",
-    "src/pages/pinned-searches/useSyncToasts.ts",
-    "src/pages/ponto/AdjustmentsTab.tsx",
-    "src/pages/ponto/HistoryTab.tsx",
-    "src/pages/ponto/ManagerTab.tsx"
+    "src/pages/pinned-searches/useSyncToasts.ts"
    ]
   },
   {
    "module": "src/test",
-   "files": 120,
-   "lines": 14520,
+   "files": 122,
+   "lines": 15252,
    "tables": [
     "feature_flags",
     "notifications",
@@ -26790,6 +27333,8 @@
     "src/test/regressions/e157-announce.test.tsx",
     "src/test/regressions/e2e-high-contrast-shortcut.test.tsx",
     "src/test/regressions/e2e-session-switch-notifications.test.tsx",
+    "src/test/regressions/e481-atestados-ui.test.tsx",
+    "src/test/regressions/e481-atestados.test.tsx",
     "src/test/regressions/engagement-insights.test.ts",
     "src/test/regressions/evaluation-load-errors.test.tsx",
     "src/test/regressions/hardening-bypass-mocks.test.tsx",
@@ -26825,9 +27370,7 @@
     "src/test/regressions/notifications-tab-disabled.test.tsx",
     "src/test/regressions/one-on-one-agenda-open.test.tsx",
     "src/test/regressions/one-on-one-agenda-outside-grid.test.tsx",
-    "src/test/regressions/opinion-channel-colaborador.test.tsx",
-    "src/test/regressions/organization-settings-tab.test.tsx",
-    "src/test/regressions/pages-with-app-layout.test.tsx"
+    "src/test/regressions/opinion-channel-colaborador.test.tsx"
    ]
   },
   {
@@ -26894,8 +27437,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 181,
-   "lines": 13200,
+   "files": 182,
+   "lines": 13524,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -27398,6 +27941,11 @@
    "locations": {
     "select": [
      "src/hooks/useOrganization.ts"
+    ]
+   },
+   "medical_certificates": {
+    "select": [
+     "src/hooks/atestados/useMedicalCertificates.ts"
     ]
    },
    "nine_box_configs": {
@@ -28143,6 +28691,9 @@
     "phone",
     "state"
    ],
+   "medical_certificates": [
+    "user_id"
+   ],
    "nine_box_configs": [
     "id",
     "is_default",
@@ -28621,6 +29172,9 @@
    "cancel_leave_request": [
     "src/hooks/useLeaveWorkflow.ts"
    ],
+   "cancel_medical_certificate": [
+    "src/hooks/atestados/useMedicalCertificates.ts"
+   ],
    "convert_opinion_to_action_plan": [
     "src/hooks/useOpinionChannel.ts"
    ],
@@ -28632,6 +29186,9 @@
    ],
    "decide_leave_approval": [
     "src/hooks/useLeaveWorkflow.ts"
+   ],
+   "decide_medical_certificate": [
+    "src/hooks/atestados/useMedicalCertificates.ts"
    ],
    "demo": [
     "scripts/supabase_snapshot/test_snapshot.py"
@@ -28793,6 +29350,9 @@
    "submit_leave_request": [
     "src/hooks/useLeaveWorkflow.ts"
    ],
+   "submit_medical_certificate": [
+    "src/hooks/atestados/useMedicalCertificates.ts"
+   ],
    "submit_opinion_message": [
     "src/hooks/useOpinionChannel.ts"
    ],
@@ -28897,6 +29457,10 @@
     "count": 4
    },
    {
+    "file": "src/hooks/atestados/useMedicalCertificates.ts",
+    "count": 2
+   },
+   {
     "file": "src/lib/reportQuery.ts",
     "count": 1
    },
@@ -28948,6 +29512,7 @@
     "learning_badges",
     "opinion_channel_authors",
     "ai_insights",
+    "medical_certificates",
     "user_roles",
     "user_pinned_searches",
     "user_preferences",
@@ -29005,7 +29570,8 @@
     "learning_points_log",
     "learning_badges",
     "opinion_channel_authors",
-    "ai_insights"
+    "ai_insights",
+    "medical_certificates"
    ],
    "evaluations": [
     "evaluation_ratings"
@@ -29635,6 +30201,41 @@
     "rules": "type=password, required"
    },
    {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "field": "mc-inicio",
+    "rules": "type=date"
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "field": "mc-dias",
+    "rules": "type=number, min=1, max=MEDICAL_CERTIFICATE_MAX_DAYS"
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "field": "mc-file",
+    "rules": "accept=MEDICAL_CERTIFICATE_ACCEPT"
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "field": "mc-cid",
+    "rules": "max"
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "field": "mc-crm",
+    "rules": "max"
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "field": "mc-medico",
+    "rules": "max"
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "field": "mc-obs",
+    "rules": "max"
+   },
+   {
     "file": "src/pages/treinamentos/PathFormDialog.tsx",
     "field": "path-points",
     "rules": "type=number, min=0"
@@ -29845,6 +30446,16 @@
     "file": "src/hooks/useThemeContext.ts",
     "name": "ResolvedTheme",
     "values": "light | dark"
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "name": "MedicalCertificateStatus",
+    "values": "pendente | validado | recusado | cancelado"
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "name": "MEDICAL_CERTIFICATE_TYPES",
+    "values": "\"medico\", \"odontologico\", \"acompanhamento\", \"maternidade\", \"paternidade\", \"luto\", \"casamento\", \"outros\","
    },
    {
     "file": "src/hooks/pinned/constants.ts",
@@ -30864,6 +31475,38 @@
     "msg": "Senhas diferentes"
    },
    {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "msg": "\n            >\n              <AlertCircle className="
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "msg": ">\n                <AlertCircle className="
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "msg": "Atestado não enviado"
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "msg": "Não foi possível abrir o arquivo"
+   },
+   {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "msg": "Não foi possível cancelar"
+   },
+   {
+    "file": "src/pages/atestados/ReviewQueue.tsx",
+    "msg": "\n          >\n            <AlertCircle className="
+   },
+   {
+    "file": "src/pages/atestados/ReviewQueue.tsx",
+    "msg": ">\n                      <AlertCircle className="
+   },
+   {
+    "file": "src/pages/atestados/ReviewQueue.tsx",
+    "msg": "Não foi possível abrir o anexo"
+   },
+   {
     "file": "src/pages/dashboard/ChartsRowSecondary.tsx",
     "msg": "\n              aria-live="
    },
@@ -31076,6 +31719,14 @@
    {
     "file": "src/hooks/ponto/useTeamAttendance.ts",
     "value": "admin"
+   },
+   {
+    "file": "src/pages/Atestados.tsx",
+    "value": "admin"
+   },
+   {
+    "file": "src/pages/Atestados.tsx",
+    "value": "gestor"
    },
    {
     "file": "src/pages/Avaliacao.tsx",
@@ -31470,6 +32121,18 @@
    {
     "file": "src/hooks/useTrainings.ts",
     "text": "apenas alguns números."
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "text": "* Mesmo limite do bucket: 5 MB. */"
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "text": "* Mesmo limite da coluna `dias_afastamento`. */"
+   },
+   {
+    "file": "src/hooks/atestados/useMedicalCertificates.ts",
+    "text": "Sem registro: o arquivo órfão não pode ficar no bucket."
    },
    {
     "file": "src/hooks/pinned/constants.ts",
@@ -36672,6 +37335,56 @@
     "table": "organization_settings",
     "column": "updated_at",
     "rule": "default now()"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "user_id",
+    "rule": "obrigatório; FK → profiles.id ON DELETE CASCADE"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "tipo",
+    "rule": "obrigatório; CHECK tipo IN ('medico','odontologico','acompanhamento','maternidade','paternidade','luto','casamento','outros')"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "data_inicial",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "dias_afastamento",
+    "rule": "obrigatório; CHECK dias_afastamento BETWEEN 1 AND 365"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "cid",
+    "rule": "CHECK cid IS NULL OR length(cid) <= 10"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "status",
+    "rule": "default 'pendente'; CHECK status IN ('pendente','validado','recusado','cancelado')"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "validador_id",
+    "rule": "FK → profiles.id"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "medical_certificates",
+    "column": "updated_at",
+    "rule": "default now()"
    }
   ],
   "params": [
@@ -36934,6 +37647,26 @@
     "file": "src/hooks/useViewPreferences.ts",
     "name": "DEBOUNCE_MS",
     "value": "500"
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "name": "MEDICAL_CERTIFICATE_MAX_BYTES",
+    "value": "5"
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "name": "MEDICAL_CERTIFICATE_MAX_DAYS",
+    "value": "365"
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "name": "MEDICAL_CERTIFICATE_ACCEPT",
+    "value": "\"image/jpeg,image/png,image/webp,application/pdf\""
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "name": "MEDICAL_CERTIFICATE_BUCKET",
+    "value": "\"atestados\""
    },
    {
     "file": "src/hooks/pinned/constants.ts",
@@ -39620,6 +40353,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/pages/atestados/MyCertificatesTab.tsx",
+    "field": "status",
+    "value": "pendente",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/atestados/ReviewQueue.tsx",
+    "field": "status",
+    "value": "pendente",
+    "kind": "compara"
+   },
+   {
     "file": "src/pages/avaliacao/CalibrationTab.tsx",
     "field": "status",
     "value": "closed",
@@ -40382,6 +41127,12 @@
     "name": "fetchFeed",
     "params": "filters: RecognitionFilters, userId: string,",
     "body": "let query = supabase .from(\"recognitions\") .select( \"id, sender_id, receiver_id, value_id, message, points, visibility, created_at\", ) .order(\"created_at\", { ascending: false }) .limit(FEED_LIMIT); if (filters.scope === \"received\") query = query.eq(\"receiver_id\", userId); if (filters.scope === \"sent\") query = query.eq(\"sender_id\", userId); if (filters.valueId) query = query.eq(\"value_id\", filters.valueId); const { data, error } = await query; if (error) throw new Error(error.message); const rows …"
+   },
+   {
+    "file": "src/hooks/atestados/types.ts",
+    "name": "validateMedicalCertificateFile",
+    "params": "file: { name: string; type: string; size: number; }",
+    "body": "if (!file.name?.trim()) return \"Escolha o arquivo do atestado.\"; if (!ALLOWED_MIME.includes(file.type)) { return \"Formato não aceito. Envie foto (JPG, PNG, WEBP) ou PDF.\"; } if (file.size <= 0) return \"O arquivo está vazio.\"; if (file.size > MEDICAL_CERTIFICATE_MAX_BYTES) { return \"Arquivo acima de 5 MB. Tire uma foto menor ou envie um PDF reduzido.\"; } return null;"
    },
    {
     "file": "src/hooks/pinned/storage.ts",
@@ -43592,6 +44343,206 @@
     "name": "não vaza notificação de A para a sessão de B após troca de usuário"
    },
    {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "E481 — tela /atestados"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "colaborador vê a rota dentro do layout e o formulário, mas não a fila do DP"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "perfil %s vê a aba Fila do DP"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "sem atestados, a lista mostra o estado vazio com mensagem clara"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "E481 — formulário de envio (celular)"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "sem arquivo: bloqueia, aponta o que falta e não grava nada"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "dias de afastamento inválidos (%s) são recusados antes do envio"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "prompt de data vazio é recusado com orientação"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "tipo de arquivo não aceito é recusado na hora, com motivo"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "falha de armazenamento mostra mensagem clara, não grava registro e permite tentar de novo"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "envio normal: sobe o arquivo, grava pelo RPC, avisa o colaborador e doa o formulário"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "erro do RPC apaga o arquivo órfão e deixa o colaborador tentar de novo"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "E481 — fila do DP e lista do colaborador"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "fila vazia mostra o recado do estado vazio, sem erro"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "recusa sem motivo é bloqueada com orientação e não chama o banco"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "meus atestados: mostra a resposta do DP e oferece cancelar só enquanto o envio está pendente"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "E481 — fila de atestados (componente direto)"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados-ui.test.tsx",
+    "name": "com item pendente mostra o colaborador e oferece Validar e Recusar"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "validateMedicalCertificateFile (limites de aceite)"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "aceita JPG, PNG, WEBP e PDF dentro do limite"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "aceita arquivo exatamente no limite de 5 MB"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "recusa tipo não aceito com motivo"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "recusa acima de 5 MB com motivo"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "recusa arquivo vazio e sem nome"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "buildStoragePath / extensionForMime"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "gera caminho sob a pasta do usuário com extensão derivada do MIME"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "caminhos são únicos a cada chamada"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "não deixa caracteres perigosos no nome"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "mapeia extensões conhecidas e cai em jpg para o resto"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "submitMedicalCertificate"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "falha no upload devolve mensagem clara e NÃO chama a RPC (nada gravado sem arquivo)"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "sucesso envia os campos ao RPC e devolve o id"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "falha na RPC apaga o arquivo órfão e traduz conflito de idempotência"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "falha de permissão na RPC vira mensagem de sem permissão"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "falha genérica na RPC propaga a mensagem original"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "cancelMedicalCertificate / decideMedicalCertificate"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "cancelar chama a RPC com o id"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "cancelar devolve erro legível quando a RPC falha"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "validar chama a RPC sem nota quando não há nota"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "recusar envia a nota sem espaços nas pontas"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "decisão já tomada por outra pessoa devolve a mensagem do banco (segunda vê a atualização)"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "falha sem message usa fallback"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "signCertificateUrl"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "devolve a URL assinada"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "devolve null quando o storage falha"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "mapCertificate"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "mapeia a linha do banco para o modelo da tela"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "useCertificateQueue (fila do DP)"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "fila vazia termina sem erro"
+   },
+   {
+    "file": "src/test/regressions/e481-atestados.test.tsx",
+    "name": "erro na consulta vira mensagem clara"
+   },
+   {
     "file": "src/test/regressions/engagement-insights.test.ts",
     "name": "mapRiskRows"
    },
@@ -45289,6 +46240,10 @@
    {
     "file": "src/hooks/useTrainings.ts",
     "call": "notify_before_days"
+   },
+   {
+    "file": "src/hooks/atestados/useMedicalCertificates.ts",
+    "call": "notifyError"
    },
    {
     "file": "src/hooks/pinned/history.ts",
@@ -48373,6 +49328,56 @@
     "using": "author_id = auth.uid()",
     "check": "",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "name": "atestados_insert_own",
+    "table": "storage.objects",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "atestados_select_own_or_reviewer",
+    "table": "storage.objects",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'atestados' AND ( (storage.foldername(name))[1] = auth.uid()::text OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS ( SELECT 1 FROM public.profiles p WHERE p.id = (storage.foldername(name))[1]::uuid AND p.manager_id = auth.uid() ) )",
+    "check": "",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "medical_certificates_select",
+    "table": "medical_certificates",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "atestados_update_own",
+    "table": "storage.objects",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text AND NOT EXISTS ( SELECT 1 FROM public.medical_certificates mc WHERE mc.anexo_path = objects.name AND mc.status <> 'cancelado' )",
+    "check": "bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "atestados_delete_own_or_admin",
+    "table": "storage.objects",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "bucket_id = 'atestados' AND ( public.is_medical_certificate_reviewer(auth.uid()) OR ( (storage.foldername(name))[1] = auth.uid()::text AND NOT EXISTS ( SELECT 1 FROM public.medical_certificates mc WHERE mc.anexo_path = objects.name AND mc.status <> 'cancelado' ) ) )",
+    "check": "",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "db_triggers": [
@@ -49257,6 +50262,33 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "name": "medical_certificates_touch_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "medical_certificates",
+    "function": "set_updated_at",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "medical_certificates_notify_reviewers",
+    "when": "AFTER INSERT",
+    "table": "medical_certificates",
+    "function": "_notify_medical_certificate_reviewers",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "name": "medical_certificates_notify_status",
+    "when": "AFTER UPDATE",
+    "table": "medical_certificates",
+    "function": "_notify_medical_certificate_status",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "db_functions": {
@@ -50894,6 +51926,111 @@
     "raises": [],
     "tables": []
    },
+   "is_medical_certificate_reviewer": {
+    "args": "_viewer uuid",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT _viewer IS NOT NULL AND ( EXISTS (SELECT 1 FROM public.user_roles ur WHERE ur.user_id = _viewer AND ur.role = 'admin') );",
+    "raises": [],
+    "tables": [
+     "user_roles"
+    ]
+   },
+   "_notify_medical_certificate_reviewers": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _manager uuid; _name text; BEGIN SELECT p.full_name, p.manager_id INTO _name, _manager FROM public.profiles p WHERE p.id = NEW.user_id; _name := COALESCE(NULLIF(btrim(_name), ''), 'Um colaborador'); IF _manager IS NOT NULL AND _manager <> NEW.user_id THEN INSERT INTO public.notifications (user_id, type, title, message, link) VALUES (_manager, 'system', 'Novo atestado', left(_name || ' enviou um atestado de ' || NEW.dias_afastamento || ' dia(s).', 2000), '/atestados'); END IF; INSERT INTO public.notifications (user_id, type, title, message, link) SELECT ur.user_id, 'system', 'Novo atestado', left(_name || ' enviou um atestado de ' || NEW.dias_afastamento || ' dia(s).', 2000), '/atesta …",
+    "raises": [],
+    "tables": [
+     "_name",
+     "notifications",
+     "profiles",
+     "user_roles"
+    ]
+   },
+   "_notify_medical_certificate_status": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.status IS DISTINCT FROM OLD.status AND NEW.status <> 'pendente' THEN INSERT INTO public.notifications (user_id, type, title, message, link) VALUES ( NEW.user_id, 'system', CASE NEW.status WHEN 'validado' THEN 'Atestado validado' WHEN 'recusado' THEN 'Atestado recusado' ELSE 'Atestado cancelado' END, CASE NEW.status WHEN 'validado' THEN 'Seu atestado foi validado pelo DP.' WHEN 'recusado' THEN COALESCE(NULLIF(btrim(NEW.observacao_rh), ''), 'Seu atestado foi recusado pelo DP.') ELSE 'Seu atestado foi cancelado.' END, '/atestados' ); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "notifications"
+    ]
+   },
+   "submit_medical_certificate": {
+    "args": "_tipo text, _data_inicial date, _dias_afastamento integer, _cid text DEFAULT NULL, _medico_nome text DEFAULT NULL, _medico_crm text DEFAULT NULL, _observacao text DEFAULT NULL, _anexo_path text DEFAUL …",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _id uuid; _cid text := NULLIF(upper(btrim(COALESCE(_cid, ''))), ''); BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF; IF _tipo IS NULL OR NOT (_tipo = ANY (ARRAY['medico','odontologico','acompanhamento','maternidade','paternidade','luto','casamento','outros'])) THEN RAISE EXCEPTION 'Tipo de atestado inválido'; END IF; IF _data_inicial IS NULL THEN RAISE EXCEPTION 'Informe a data inicial do atestado'; END IF; IF _dias_afastamento IS NULL OR _dias_afastamento < 1 OR _dias_afastamento > 365 THEN RAISE EXCEPTION 'Informe ao menos 1 dia (máximo 365)'; END IF; IF _cid IS NOT NULL AND length(_cid) > 10 THEN RAISE EXCEPTION 'CID deve ter no máxim …",
+    "raises": [
+     "Não autenticado",
+     "Tipo de atestado inválido",
+     "Informe a data inicial do atestado",
+     "Informe ao menos 1 dia (máximo 365)",
+     "CID deve ter no máximo 10 caracteres",
+     "Anexo inválido ou não encontrado"
+    ],
+    "tables": [
+     "_id",
+     "medical_certificates",
+     "storage"
+    ]
+   },
+   "decide_medical_certificate": {
+    "args": "_id uuid, _decision text, _note text DEFAULT NULL",
+    "returns": "public.medical_certificates",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _row public.medical_certificates; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF; IF _decision NOT IN ('validado', 'recusado') THEN RAISE EXCEPTION 'Decisão inválida'; END IF; SELECT * INTO _row FROM public.medical_certificates WHERE id = _id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'Atestado não encontrado'; END IF; IF NOT (public.is_medical_certificate_reviewer(_uid) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = _row.user_id AND p.manager_id = _uid)) THEN RAISE EXCEPTION 'Sem permissão para decidir este atestado'; END IF; IF _decision = 'recusado' AND NULLIF(btrim(COALESCE(_note, '')), '') IS NULL THEN RAISE EXCEPTION 'I …",
+    "raises": [
+     "Não autenticado",
+     "Decisão inválida",
+     "Atestado não encontrado",
+     "Sem permissão para decidir este atestado",
+     "Informe o motivo da recusa",
+     "Este atestado já foi decidido (%)"
+    ],
+    "tables": [
+     "_row",
+     "medical_certificates",
+     "profiles"
+    ]
+   },
+   "cancel_medical_certificate": {
+    "args": "_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE _uid uuid := auth.uid(); _row public.medical_certificates; BEGIN IF _uid IS NULL THEN RAISE EXCEPTION 'Não autenticado'; END IF; SELECT * INTO _row FROM public.medical_certificates WHERE id = _id FOR UPDATE; IF NOT FOUND OR _row.user_id <> _uid THEN RAISE EXCEPTION 'Atestado não encontrado'; END IF; IF _row.status <> 'pendente' THEN RAISE EXCEPTION 'Atestado já decidido não pode ser cancelado'; END IF; UPDATE public.medical_certificates SET status = 'cancelado' WHERE id = _id; END;",
+    "raises": [
+     "Não autenticado",
+     "Atestado não encontrado",
+     "Atestado já decidido não pode ser cancelado"
+    ],
+    "tables": [
+     "_row",
+     "medical_certificates"
+    ]
+   },
    "Args": {
     "args": "",
     "returns": "?",
@@ -51508,6 +52645,81 @@
     "function": "convert_opinion_to_action_plan",
     "msg": "permissao negada",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Não autenticado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Tipo de atestado inválido",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Informe a data inicial do atestado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Informe ao menos 1 dia (máximo 365)",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "CID deve ter no máximo 10 caracteres",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "submit_medical_certificate",
+    "msg": "Anexo inválido ou não encontrado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Não autenticado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Decisão inválida",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Atestado não encontrado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Sem permissão para decidir este atestado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Informe o motivo da recusa",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "decide_medical_certificate",
+    "msg": "Este atestado já foi decidido (%)",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "cancel_medical_certificate",
+    "msg": "Não autenticado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "cancel_medical_certificate",
+    "msg": "Atestado não encontrado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "function": "cancel_medical_certificate",
+    "msg": "Atestado já decidido não pode ser cancelado",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "db_generated": [],
@@ -51637,6 +52849,14 @@
    {
     "file": "src/hooks/useSurveyDateDiagnostics.ts",
     "limit": "200"
+   },
+   {
+    "file": "src/hooks/atestados/useMedicalCertificates.ts",
+    "limit": "200"
+   },
+   {
+    "file": "src/hooks/atestados/useMedicalCertificates.ts",
+    "limit": "50"
    },
    {
     "file": "src/hooks/ponto/useTimeAdjustments.ts",
@@ -52066,6 +53286,19 @@
      "type": "public.opinion_message_status NOT NULL DEFAULT 'new'"
     },
     {
+     "table": "medical_certificates",
+     "column": "status",
+     "enum": "",
+     "allowed": [
+      "cancelado",
+      "pendente",
+      "recusado",
+      "validado"
+     ],
+     "default": "pendente",
+     "type": "TEXT NOT NULL DEFAULT 'pendente' CHECK (status IN ('pendente','validado','recusado','cancelado'))"
+    },
+    {
      "table": "v_ausencias_calendar",
      "column": "status",
      "enum": "",
@@ -52329,6 +53562,8 @@
      "pendente": [
       "compara:src/components/ponto/AbsencesCard.tsx",
       "compara:src/components/ponto/ManagerAbsencesQueue.tsx",
+      "compara:src/pages/atestados/MyCertificatesTab.tsx",
+      "compara:src/pages/atestados/ReviewQueue.tsx",
       "escreve:src/hooks/ponto/useAbsences.ts"
      ],
      "rejected": [
@@ -52821,6 +54056,7 @@
    "is_calibration_participant",
    "is_calibration_session_closed",
    "is_manager_of",
+   "is_medical_certificate_reviewer",
    "is_profile_related"
   ],
   "matrix": {
@@ -53762,6 +54998,15 @@
     "DELETE": [
      "authenticated: public.has_role(auth.uid(), 'admin'::app_role)"
     ]
+   },
+   "medical_certificates": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
    },
    "nine_box_configs": {
     "rls": "enabled",
@@ -54855,16 +56100,20 @@
    "supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql",
    "supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql",
    "supabase/migrations/20270106130000_organization_settings.sql",
-   "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   "supabase/migrations/20270107120000_opinion_channel_fix_role.sql",
+   "supabase/migrations/20270108090000_medical_certificates.sql"
   ],
   "security_definer_fns": [
    "_cleanup_index_created_at",
    "_cleanup_job_id",
+   "_notify_medical_certificate_reviewers",
+   "_notify_medical_certificate_status",
    "analyze_hot_tables",
    "audit_feedback_delete",
    "audit_profile_update_by_other",
    "audit_user_roles",
    "cancel_leave_request",
+   "cancel_medical_certificate",
    "check_absence_overlap",
    "check_cleanup_staleness",
    "cleanup_notification_rate_limits",
@@ -54872,6 +56121,7 @@
    "convert_opinion_to_action_plan",
    "create_api_token",
    "decide_leave_approval",
+   "decide_medical_certificate",
    "enqueue_webhook",
    "explain_cleanup_rate_limits",
    "generate_cycle_assignments",
@@ -54922,6 +56172,7 @@
    "is_calibration_participant",
    "is_calibration_session_closed",
    "is_manager_of",
+   "is_medical_certificate_reviewer",
    "is_profile_related",
    "leave_balance_remaining",
    "log_own_security_event",
@@ -54938,6 +56189,7 @@
    "set_org_settings_updated_by",
    "start_employee_onboarding",
    "submit_leave_request",
+   "submit_medical_certificate",
    "submit_opinion_message",
    "sync_asset_status",
    "tg_enqueue_employee_webhook",
@@ -58308,6 +59560,94 @@
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "is_medical_certificate_reviewer",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_medical_certificate_reviewer",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "insert, update, delete",
+    "object": "medical_certificates",
+    "objkind": "table",
+    "roles": "authenticated, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "medical_certificates",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "medical_certificates",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "submit_medical_certificate",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "submit_medical_certificate",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "decide_medical_certificate",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "decide_medical_certificate",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "cancel_medical_certificate",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "cancel_medical_certificate",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270108090000_medical_certificates.sql"
    }
   ],
   "guards": [
@@ -58333,6 +59673,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/App.tsx"
+   },
+   {
+    "guard": "Protected",
     "file": "src/App.tsx"
    },
    {
@@ -58565,6 +59909,13 @@
     "guard": "ProtectedRoute",
     "roles": [],
     "file": "scripts/ai-context/gerar.unit.mjs"
+   },
+   {
+    "path": "/atestados",
+    "component": "Atestados",
+    "guard": "Protected",
+    "roles": [],
+    "file": "src/App.tsx"
    },
    {
     "path": "/ausencias",
@@ -59359,6 +60710,10 @@
     "updated_at",
     "updated_by"
    ],
+   "medical_certificates": [
+    "created_at",
+    "updated_at"
+   ],
    "public_profiles": [
     "created_at",
     "updated_at"
@@ -60026,6 +61381,13 @@
    },
    {
     "kind": "dinâmico",
+    "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "src/hooks/atestados/useMedicalCertificates.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
     "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "src/lib/reportQuery.ts"
@@ -60055,7 +61417,7 @@
    "`v_onboarding_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_pdi_progresso.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`v_recrutamento_pipeline.status_vaga` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "145/147 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
+   "146/148 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `profiles`, `user_roles`, `evaluation_cycles`, `competencies`, `evaluations`, `evaluation_ratings`, `objectives`, `key_results`, `key_result_updates`, `pdi_plans`, `pdi_actions`, `one_on_ones` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -61197,7 +62559,7 @@
   },
   "src/App.tsx": {
    "path": "src/App.tsx",
-   "lines": 144,
+   "lines": 146,
    "exports": [
     "default App"
    ],
@@ -61232,6 +62594,12 @@
     {
      "path": "/ausencias",
      "component": "AusenciasWorkflow",
+     "guard": "Protected",
+     "roles": []
+    },
+    {
+     "path": "/atestados",
+     "component": "Atestados",
      "guard": "Protected",
      "roles": []
     },
@@ -61428,6 +62796,7 @@
    ],
    "guards": [
     "ProtectedRoute",
+    "Protected",
     "Protected",
     "Protected",
     "Protected",
@@ -63458,7 +64827,7 @@
   },
   "src/components/layout/AppHeader.tsx": {
    "path": "src/components/layout/AppHeader.tsx",
-   "lines": 339,
+   "lines": 340,
    "exports": [
     "function AppHeader"
    ]
@@ -63486,7 +64855,7 @@
   },
   "src/components/layout/AppSidebar.tsx": {
    "path": "src/components/layout/AppSidebar.tsx",
-   "lines": 431,
+   "lines": 438,
    "exports": [
     "function AppSidebar"
    ],
@@ -63533,7 +64902,7 @@
   },
   "src/components/layout/MobileNav.tsx": {
    "path": "src/components/layout/MobileNav.tsx",
-   "lines": 116,
+   "lines": 122,
    "exports": [
     "function MobileNav"
    ]
@@ -69902,6 +71271,120 @@
     "retorna total=0 quando data vazio"
    ]
   },
+  "src/hooks/atestados/types.ts": {
+   "path": "src/hooks/atestados/types.ts",
+   "lines": 120,
+   "exports": [
+    "const MEDICAL_CERTIFICATE_TYPES",
+    "type MedicalCertificateType",
+    "const MEDICAL_CERTIFICATE_TYPE_LABEL",
+    "type MedicalCertificateStatus",
+    "const MEDICAL_CERTIFICATE_STATUS_LABEL",
+    "const MEDICAL_CERTIFICATE_STATUS_CLASS",
+    "const MEDICAL_CERTIFICATE_MAX_BYTES",
+    "const MEDICAL_CERTIFICATE_MAX_DAYS",
+    "const MEDICAL_CERTIFICATE_ACCEPT",
+    "const MEDICAL_CERTIFICATE_BUCKET",
+    "interface MedicalCertificate",
+    "interface SubmitMedicalCertificateInput",
+    "function validateMedicalCertificateFile",
+    "function extensionForMime"
+   ],
+   "enums": [
+    {
+     "name": "MedicalCertificateStatus",
+     "values": "pendente | validado | recusado | cancelado"
+    },
+    {
+     "name": "MEDICAL_CERTIFICATE_TYPES",
+     "values": "\"medico\", \"odontologico\", \"acompanhamento\", \"maternidade\", \"paternidade\", \"luto\", \"casamento\", \"outros\","
+    }
+   ],
+   "params": [
+    {
+     "name": "MEDICAL_CERTIFICATE_MAX_BYTES",
+     "value": "5"
+    },
+    {
+     "name": "MEDICAL_CERTIFICATE_MAX_DAYS",
+     "value": "365"
+    },
+    {
+     "name": "MEDICAL_CERTIFICATE_ACCEPT",
+     "value": "\"image/jpeg,image/png,image/webp,application/pdf\""
+    },
+    {
+     "name": "MEDICAL_CERTIFICATE_BUCKET",
+     "value": "\"atestados\""
+    }
+   ],
+   "rule_comments": [
+    "* Mesmo limite do bucket: 5 MB. */",
+    "* Mesmo limite da coluna `dias_afastamento`. */"
+   ],
+   "doc": "Tipos e regras do envio de atestado pelo celular (E481). Regras de aceite do arquivo (espelham o bucket `atestados` da migration 20270108090000_medical_certificates.sql). O servidor continua sendo a autoridade: estas checagens só evitam uma viagem de rede inútil e devolvem o motivo legível para o co …",
+   "calc_fns": [
+    {
+     "name": "validateMedicalCertificateFile",
+     "params": "file: { name: string; type: string; size: number; }",
+     "body": "if (!file.name?.trim()) return \"Escolha o arquivo do atestado.\"; if (!ALLOWED_MIME.includes(file.type)) { return \"Formato não aceito. Envie foto (JPG, PNG, WEBP) ou PDF.\"; } if (file.size <= 0) return \"O arquivo está vazio.\"; if (file.size > MEDICAL_CERTIFICATE_MAX_BYTES) { return \"Arquivo acima de 5 MB. Tire uma foto menor ou envie um PDF reduzido.\"; } return null;"
+    }
+   ]
+  },
+  "src/hooks/atestados/useMedicalCertificates.ts": {
+   "path": "src/hooks/atestados/useMedicalCertificates.ts",
+   "lines": 241,
+   "exports": [
+    "interface MedicalCertificateRow",
+    "const CERTIFICATE_COLUMNS",
+    "function mapCertificate",
+    "interface Result",
+    "function buildStoragePath",
+    "function submitMedicalCertificate",
+    "function cancelMedicalCertificate",
+    "function decideMedicalCertificate",
+    "function signCertificateUrl",
+    "function useMyMedicalCertificates",
+    "type CertificateQueueFilter",
+    "function useCertificateQueue",
+    "function notifyError"
+   ],
+   "tables": [
+    {
+     "table": "medical_certificates",
+     "op": "select"
+    },
+    {
+     "table": "medical_certificates",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "medical_certificates": [
+     "user_id"
+    ]
+   },
+   "dyn_from": 2,
+   "rpc": [
+    "cancel_medical_certificate",
+    "decide_medical_certificate",
+    "submit_medical_certificate"
+   ],
+   "rule_comments": [
+    "Sem registro: o arquivo órfão não pode ficar no bucket."
+   ],
+   "hooks": [
+    "useMyMedicalCertificates",
+    "useCertificateQueue"
+   ],
+   "side_effects": [
+    "notifyError"
+   ],
+   "pagination": [
+    "200",
+    "50"
+   ]
+  },
   "src/hooks/pinned/constants.ts": {
    "path": "src/hooks/pinned/constants.ts",
    "lines": 45,
@@ -70762,7 +72245,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 8163,
+   "lines": 8257,
    "exports": [
     "type Json",
     "type Database",
@@ -72426,6 +73909,17 @@
     "function AjudaRealtime"
    ]
   },
+  "src/pages/Atestados.tsx": {
+   "path": "src/pages/Atestados.tsx",
+   "lines": 40,
+   "exports": [
+    "function Atestados"
+   ],
+   "role_checks": [
+    "admin",
+    "gestor"
+   ]
+  },
   "src/pages/AusenciasWorkflow.tsx": {
    "path": "src/pages/AusenciasWorkflow.tsx",
    "lines": 172,
@@ -73262,6 +74756,77 @@
    "tests": [
     "Organizacao",
     "renderiza abas de estrutura organizacional"
+   ]
+  },
+  "src/pages/atestados/MyCertificatesTab.tsx": {
+   "path": "src/pages/atestados/MyCertificatesTab.tsx",
+   "lines": 412,
+   "exports": [
+    "function SubmitCertificateForm",
+    "function MyCertificatesTab"
+   ],
+   "errors": [
+    "\n            >\n              <AlertCircle className=",
+    ">\n                <AlertCircle className=",
+    "Atestado não enviado",
+    "Não foi possível abrir o arquivo",
+    "Não foi possível cancelar"
+   ],
+   "html_constraints": [
+    {
+     "field": "mc-inicio",
+     "rules": "type=date"
+    },
+    {
+     "field": "mc-dias",
+     "rules": "type=number, min=1, max=MEDICAL_CERTIFICATE_MAX_DAYS"
+    },
+    {
+     "field": "mc-file",
+     "rules": "accept=MEDICAL_CERTIFICATE_ACCEPT"
+    },
+    {
+     "field": "mc-cid",
+     "rules": "max"
+    },
+    {
+     "field": "mc-crm",
+     "rules": "max"
+    },
+    {
+     "field": "mc-medico",
+     "rules": "max"
+    },
+    {
+     "field": "mc-obs",
+     "rules": "max"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "compara"
+    }
+   ]
+  },
+  "src/pages/atestados/ReviewQueue.tsx": {
+   "path": "src/pages/atestados/ReviewQueue.tsx",
+   "lines": 239,
+   "exports": [
+    "function ReviewQueue"
+   ],
+   "errors": [
+    "\n          >\n            <AlertCircle className=",
+    ">\n                      <AlertCircle className=",
+    "Não foi possível abrir o anexo"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "compara"
+    }
    ]
   },
   "src/pages/avaliacao/ActiveCycleBanner.tsx": {
@@ -74337,7 +75902,7 @@
   },
   "src/test/mocks/supabase.ts": {
    "path": "src/test/mocks/supabase.ts",
-   "lines": 63,
+   "lines": 65,
    "is_test": true,
    "exports": [
     "const supabaseMock"
@@ -74947,6 +76512,88 @@
    ],
    "side_effects": [
     "sendNotification"
+   ]
+  },
+  "src/test/regressions/e481-atestados-ui.test.tsx": {
+   "path": "src/test/regressions/e481-atestados-ui.test.tsx",
+   "lines": 363,
+   "is_test": true,
+   "errors": [
+    ");\n    expect(within(alert).getByText("
+   ],
+   "rule_comments": [
+    "para quem revisa, bloqueios do formulário (sem arquivo / dias fora do limite /",
+    "tipo não aceito) e o envio bem-sucedido. Permissão e RLS ficam no banco"
+   ],
+   "doc": "E481 — tela de atestados (autosserviço pelo celular). Cobre o que o colaborador vê e faz: rota dentro do AppLayout, aba da fila só para quem revisa, bloqueios do formulário (sem arquivo / dias fora do limite / tipo não aceito) e o envio bem-sucedido. Permissão e RLS ficam no banco descartável (`supa …",
+   "tests": [
+    "E481 — tela /atestados",
+    "colaborador vê a rota dentro do layout e o formulário, mas não a fila do DP",
+    "perfil %s vê a aba Fila do DP",
+    "sem atestados, a lista mostra o estado vazio com mensagem clara",
+    "E481 — formulário de envio (celular)",
+    "sem arquivo: bloqueia, aponta o que falta e não grava nada",
+    "dias de afastamento inválidos (%s) são recusados antes do envio",
+    "prompt de data vazio é recusado com orientação",
+    "tipo de arquivo não aceito é recusado na hora, com motivo",
+    "falha de armazenamento mostra mensagem clara, não grava registro e permite tentar de novo",
+    "envio normal: sobe o arquivo, grava pelo RPC, avisa o colaborador e doa o formulário",
+    "erro do RPC apaga o arquivo órfão e deixa o colaborador tentar de novo",
+    "E481 — fila do DP e lista do colaborador",
+    "fila vazia mostra o recado do estado vazio, sem erro",
+    "recusa sem motivo é bloqueada com orientação e não chama o banco",
+    "meus atestados: mostra a resposta do DP e oferece cancelar só enquanto o envio está pendente",
+    "E481 — fila de atestados (componente direto)",
+    "com item pendente mostra o colaborador e oferece Validar e Recusar"
+   ]
+  },
+  "src/test/regressions/e481-atestados.test.tsx": {
+   "path": "src/test/regressions/e481-atestados.test.tsx",
+   "lines": 365,
+   "is_test": true,
+   "params": [
+    {
+     "name": "USER",
+     "value": "\"4ef41a6f-d660-4775-a427-82d0e7602e5f\""
+    }
+   ],
+   "rule_comments": [
+    "a decisão do DP e a fila vazia. O teste de RLS/permissão vive no banco"
+   ],
+   "doc": "E481 — atestado pelo celular no People_Hub_V2. Cobre as regras de aceite de arquivo, o envio (upload + RPC + compensação), a decisão do DP e a fila vazia. O teste de RLS/permissão vive no banco descartável (`supabase/migrations/20270108090000_medical_certificates.sql`).",
+   "tests": [
+    "validateMedicalCertificateFile (limites de aceite)",
+    "aceita JPG, PNG, WEBP e PDF dentro do limite",
+    "aceita arquivo exatamente no limite de 5 MB",
+    "recusa tipo não aceito com motivo",
+    "recusa acima de 5 MB com motivo",
+    "recusa arquivo vazio e sem nome",
+    "buildStoragePath / extensionForMime",
+    "gera caminho sob a pasta do usuário com extensão derivada do MIME",
+    "caminhos são únicos a cada chamada",
+    "não deixa caracteres perigosos no nome",
+    "mapeia extensões conhecidas e cai em jpg para o resto",
+    "submitMedicalCertificate",
+    "falha no upload devolve mensagem clara e NÃO chama a RPC (nada gravado sem arquivo)",
+    "sucesso envia os campos ao RPC e devolve o id",
+    "falha na RPC apaga o arquivo órfão e traduz conflito de idempotência",
+    "falha de permissão na RPC vira mensagem de sem permissão",
+    "falha genérica na RPC propaga a mensagem original",
+    "cancelMedicalCertificate / decideMedicalCertificate",
+    "cancelar chama a RPC com o id",
+    "cancelar devolve erro legível quando a RPC falha",
+    "validar chama a RPC sem nota quando não há nota",
+    "recusar envia a nota sem espaços nas pontas",
+    "decisão já tomada por outra pessoa devolve a mensagem do banco (segunda vê a atualização)",
+    "falha sem message usa fallback",
+    "signCertificateUrl",
+    "devolve a URL assinada",
+    "devolve null quando o storage falha",
+    "mapCertificate",
+    "mapeia a linha do banco para o modelo da tela",
+    "useCertificateQueue (fila do DP)",
+    "fila vazia termina sem erro",
+    "erro na consulta vira mensagem clara"
    ]
   },
   "src/test/regressions/engagement-insights.test.ts": {
@@ -76110,7 +77757,7 @@
   },
   "src/test/regressions/routes-smoke.test.tsx": {
    "path": "src/test/regressions/routes-smoke.test.tsx",
-   "lines": 464,
+   "lines": 466,
    "is_test": true,
    "routes": [
     {
@@ -78470,13 +80117,43 @@
    "path": "supabase/migrations/20270107120000_opinion_channel_fix_role.sql",
    "lines": 181,
    "uses_service_role": true
+  },
+  "supabase/migrations/20270108090000_medical_certificates.sql": {
+   "path": "supabase/migrations/20270108090000_medical_certificates.sql",
+   "lines": 324,
+   "uses_service_role": true
   }
  },
  "git": {
-  "sha": "135a91daa35fb97ab00ac366cd8ba4d8d0af8375",
+  "sha": "07ba31e8f65f69c70c73f7e234c4f04ecdc834a7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "07ba31e",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "feat(e481): atestado pelo celular com anexo e validacao pelo DP (#197)",
+    "files": [
+     "docs/estado/verificacao-e481.md",
+     "src/App.tsx",
+     "src/components/layout/AppHeader.tsx",
+     "src/components/layout/AppSidebar.tsx",
+     "src/components/layout/MobileNav.tsx",
+     "src/hooks/atestados/types.ts",
+     "src/hooks/atestados/useMedicalCertificates.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/Atestados.tsx",
+     "src/pages/atestados/MyCertificatesTab.tsx",
+     "src/pages/atestados/ReviewQueue.tsx",
+     "src/test/mocks/supabase.ts",
+     "src/test/regressions/e481-atestados-ui.test.tsx",
+     "src/test/regressions/e481-atestados.test.tsx",
+     "src/test/regressions/routes-smoke.test.tsx",
+     "supabase/_superseded/rollback/20270108090000_medical_certificates.down.sql",
+     "supabase/migrations/20270108090000_medical_certificates.sql"
+    ]
+   },
    {
     "sha": "135a91d",
     "date": "2027-01-01",
@@ -78822,30 +80499,16 @@
      "src/hooks/usePulseTrend.ts",
      "src/test/regressions/clima-pulse-tab.test.tsx"
     ]
-   },
-   {
-    "sha": "30ae86b",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "ci(eslint): trata funcoes de servidor como Deno (E120, BE-036) (#164)",
-    "files": [
-     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-     "docs/plano-execucao-2026-12-25/verificacao-e120.md",
-     "eslint.config.js",
-     "scripts/ci/eslint-baseline.json",
-     "supabase/functions/notify-training-deadlines/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/plano-execucao-2026-12-25/plano_200_etapas.csv",
-    20
+    19
    ],
    [
     "docs/plano-execucao-2026-12-25/matriz_rastreabilidade.md",
-    19
+    18
    ],
    [
     "docs/estado/09-testes.md",
@@ -78854,6 +80517,10 @@
    [
     "docs/plano-execucao-2026-12-25/etapas/05-onda-5-c.md",
     3
+   ],
+   [
+    "src/test/regressions/routes-smoke.test.tsx",
+    2
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e183.md",
@@ -78880,43 +80547,39 @@
     2
    ],
    [
-    "docs/plano-execucao-2026-12-25/verificacao-e193.md",
+    "docs/estado/verificacao-e481.md",
     1
    ],
    [
-    "docs/estado/06-lib-integracoes-e-config.md",
+    "src/App.tsx",
     1
    ],
    [
-    "docs/estado/08-backend-ci-e-documentacao.md",
+    "src/components/layout/AppHeader.tsx",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/verificacao-e083.md",
+    "src/components/layout/AppSidebar.tsx",
     1
    ],
    [
-    "src/components/clima/MonthlySummaryCard.tsx",
+    "src/components/layout/MobileNav.tsx",
     1
    ],
    [
-    "src/components/clima/index.ts",
+    "src/hooks/atestados/types.ts",
     1
    ],
    [
-    "src/pages/Clima.tsx",
+    "src/hooks/atestados/useMedicalCertificates.ts",
     1
    ],
    [
-    "src/test/regressions/monthly-summary-card.test.tsx",
+    "src/integrations/supabase/types.ts",
     1
    ],
    [
-    "docs/plano-execucao-2026-12-25/verificacao-e078.md",
-    1
-   ],
-   [
-    "docs/estado/roteiro-engajamento-estado.md",
+    "src/pages/Atestados.tsx",
     1
    ]
   ]

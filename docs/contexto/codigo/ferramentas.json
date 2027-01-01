@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (726)",
-   "SQL (181)",
-   "Markdown (101)",
+   "TypeScript (733)",
+   "SQL (183)",
+   "Markdown (102)",
    "JavaScript (23)",
    "JSON (14)",
    "YAML (8)",
@@ -371,7 +371,7 @@
   },
   {
    "pasta": "docs/estado",
-   "arquivos_md": 13
+   "arquivos_md": 14
   },
   {
    "pasta": "docs/agentes",
@@ -510,11 +510,11 @@
   "papeis_no_codigo": [
    {
     "papel": "admin",
-    "ocorrencias": 60
+    "ocorrencias": 61
    },
    {
     "papel": "alert",
-    "ocorrencias": 35
+    "ocorrencias": 37
    },
    {
     "papel": "status",
@@ -522,7 +522,7 @@
    },
    {
     "papel": "gestor",
-    "ocorrencias": 11
+    "ocorrencias": 12
    },
    {
     "papel": "group",
@@ -647,7 +647,7 @@
   "guards": [
    "src/components/auth/ProtectedRoute.tsx"
   ],
-  "rotas_protegidas": 33,
+  "rotas_protegidas": 34,
   "rotas_publicas": [
    "/*",
    "/reset-password"

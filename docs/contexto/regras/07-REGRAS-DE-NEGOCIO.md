@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `135a91daa3` · branch `main` · 2027-01-01 06:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `07ba31e8f6` · branch `main` · 2027-01-01 17:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -294,6 +294,11 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `opinion_channel_authors` | Autor ve o proprio vinculo | SELECT | authenticated | permissive | `author_id = auth.uid()` |  |
 | `opinion_channel_authors` | Autor registra o proprio vinculo | INSERT | authenticated | permissive |  | `author_id = auth.uid()` |
 | `opinion_channel_authors` | Autor remove o proprio vinculo | DELETE | authenticated | permissive | `author_id = auth.uid()` |  |
+| `storage.objects` | atestados_insert_own | INSERT | authenticated | permissive |  | `bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text` |
+| `storage.objects` | atestados_select_own_or_reviewer | SELECT | authenticated | permissive | `bucket_id = 'atestados' AND ( (storage.foldername(name))[1] = auth.uid()::text OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS ( SELECT 1 FROM public.profiles p WHERE p.id = (storage.foldername(name))[1]::uuid AND p.manager_id = auth.uid() ) )` |  |
+| `medical_certificates` | medical_certificates_select | SELECT | authenticated | permissive | `user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = medical_certificates.user_id AND p.manager_id = auth.uid())` |  |
+| `storage.objects` | atestados_update_own | UPDATE | authenticated | permissive | `bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text AND NOT EXISTS ( SELECT 1 FROM public.medical_certificates mc WHERE mc.anexo_path = objects.name AND mc.status <> 'cancelado' )` | `bucket_id = 'atestados' AND (storage.foldername(name))[1] = auth.uid()::text` |
+| `storage.objects` | atestados_delete_own_or_admin | DELETE | authenticated | permissive | `bucket_id = 'atestados' AND ( public.is_medical_certificate_reviewer(auth.uid()) OR ( (storage.foldername(name))[1] = auth.uid()::text AND NOT EXISTS ( SELECT 1 FROM public.medical_certificates mc WHERE mc.anexo_path = objects.name AND mc.status <> 'cancelado' ) ) )` |  |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -599,7 +604,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `transportation_vouchers` | `created_at` | default now() |
 | `career_paths` | `id` | PK; default gen_random_uuid() |
 | `career_paths` | `name` | obrigatório |
-| … +692 linhas — lista completa em `context.json` | | |
+| … +702 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -703,6 +708,9 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_org_settings_updated_at | BEFORE UPDATE | `organization_settings` | `set_updated_at` |  |
 | trg_org_settings_updated_by | BEFORE INSERT OR UPDATE | `organization_settings` | `set_org_settings_updated_by` |  |
 | trg_opinion_channel_messages_updated | BEFORE UPDATE | `opinion_channel_messages` | `update_updated_at_column` |  |
+| medical_certificates_touch_updated_at | BEFORE UPDATE | `medical_certificates` | `set_updated_at` |  |
+| medical_certificates_notify_reviewers | AFTER INSERT | `medical_certificates` | `_notify_medical_certificate_reviewers` |  |
+| medical_certificates_notify_status | AFTER UPDATE | `medical_certificates` | `_notify_medical_certificate_status` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -804,6 +812,21 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `log_own_security_event` | Not authenticated | `supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql` |
 | `log_own_security_event` | Invalid action | `supabase/migrations/20270105090000_lgpd_own_audit_rpc.sql` |
 | `convert_opinion_to_action_plan` | permissao negada | `supabase/migrations/20270107120000_opinion_channel_fix_role.sql` |
+| `submit_medical_certificate` | Não autenticado | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `submit_medical_certificate` | Tipo de atestado inválido | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `submit_medical_certificate` | Informe a data inicial do atestado | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `submit_medical_certificate` | Informe ao menos 1 dia (máximo 365) | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `submit_medical_certificate` | CID deve ter no máximo 10 caracteres | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `submit_medical_certificate` | Anexo inválido ou não encontrado | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `decide_medical_certificate` | Não autenticado | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `decide_medical_certificate` | Decisão inválida | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `decide_medical_certificate` | Atestado não encontrado | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `decide_medical_certificate` | Sem permissão para decidir este atestado | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `decide_medical_certificate` | Informe o motivo da recusa | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `decide_medical_certificate` | Este atestado já foi decidido (%) | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `cancel_medical_certificate` | Não autenticado | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `cancel_medical_certificate` | Atestado não encontrado | `supabase/migrations/20270108090000_medical_certificates.sql` |
+| `cancel_medical_certificate` | Atestado já decidido não pode ser cancelado | `supabase/migrations/20270108090000_medical_certificates.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -843,6 +866,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `action_plans` | `status` | `draft`, `active`, `paused`, `completed`, `cancelled` | `draft` |
 | `action_plan_tasks` | `status` | `draft`, `active`, `paused`, `completed`, `cancelled` | `draft` |
 | `opinion_channel_messages` | `status` | `new`, `in_review`, `answered`, `archived` | `new` |
+| `medical_certificates` | `status` | `cancelado`, `pendente`, `recusado`, `validado` | `pendente` |
 | `v_ausencias_calendar` | `status` | **livre (sem enum/CHECK)** |  |
 | `v_ausencias_mensal` | `status` | **livre (sem enum/CHECK)** |  |
 | `v_ausencias_por_status` | `status` | **livre (sem enum/CHECK)** |  |
@@ -904,7 +928,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `not_started` | compara, filtra | `src/hooks/useAgenda.ts`<br>`src/pages/Metas.tsx`<br>`supabase/functions/notify-training-deadlines/index.ts` |
 | `status` | `ok` | compara | `src/components/audit/RateLimitHitsSummaryCard.tsx` |
 | `status` | `outside` | compara | `src/components/ponto/LocationCard.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/lib/ponto/history.ts`<br>`src/pages/ponto/PunchCard.tsx` |
-| `status` | `pendente` | compara, escreve | `src/components/ponto/AbsencesCard.tsx`<br>`src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/hooks/ponto/useAbsences.ts` |
+| `status` | `pendente` | compara, escreve | `src/components/ponto/AbsencesCard.tsx`<br>`src/components/ponto/ManagerAbsencesQueue.tsx`<br>`src/hooks/ponto/useAbsences.ts`<br>`src/pages/atestados/MyCertificatesTab.tsx`<br>`src/pages/atestados/ReviewQueue.tsx` |
 | `status` | `pending` | compara, escreve, filtra | `src/components/ponto/ManagerAdjustmentsQueue.tsx`<br>`src/components/ponto/history/PontoHistoryRow.tsx`<br>`src/hooks/evaluations.types.ts`<br>`src/hooks/ponto/useTimeAdjustments.ts`<br>`src/hooks/useDashboard.ts`<br>… +6 |
 | `status` | `published` | filtra | `supabase/functions/public-api/index.ts` |
 | `status` | `reconnecting` | compara | `src/components/layout/RealtimeStatusDot.tsx` |
@@ -1054,6 +1078,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | Readiness | ready_now \| ready_1_2 \| ready_3_5 \| developing | `src/hooks/useSuccession.ts` |
 | Theme | light \| dark \| system | `src/hooks/useThemeContext.ts` |
 | ResolvedTheme | light \| dark | `src/hooks/useThemeContext.ts` |
+| MedicalCertificateStatus | pendente \| validado \| recusado \| cancelado | `src/hooks/atestados/types.ts` |
+| MEDICAL_CERTIFICATE_TYPES | "medico", "odontologico", "acompanhamento", "maternidade", "paternidade", "luto", "casamento", "outros", | `src/hooks/atestados/types.ts` |
 | PinnedSyncStatus | synced \| syncing \| local_only \| error | `src/hooks/pinned/constants.ts` |
 | PinnedSyncSource | local \| storage-event \| visibility \| poll | `src/hooks/pinned/constants.ts` |
 | ServerSyncSource | server \| realtime | `src/hooks/pinned/serverSync.ts` |
@@ -1207,6 +1233,13 @@ _nenhum item encontrado_
 | `years_of_experience` | type=number, step=0.5, min=0 | `src/pages/MeuPerfil.tsx` |
 | `new-password` | type=password, required | `src/pages/ResetPassword.tsx` |
 | `confirm-password` | type=password, required | `src/pages/ResetPassword.tsx` |
+| `mc-inicio` | type=date | `src/pages/atestados/MyCertificatesTab.tsx` |
+| `mc-dias` | type=number, min=1, max=MEDICAL_CERTIFICATE_MAX_DAYS | `src/pages/atestados/MyCertificatesTab.tsx` |
+| `mc-file` | accept=MEDICAL_CERTIFICATE_ACCEPT | `src/pages/atestados/MyCertificatesTab.tsx` |
+| `mc-cid` | max | `src/pages/atestados/MyCertificatesTab.tsx` |
+| `mc-crm` | max | `src/pages/atestados/MyCertificatesTab.tsx` |
+| `mc-medico` | max | `src/pages/atestados/MyCertificatesTab.tsx` |
+| `mc-obs` | max | `src/pages/atestados/MyCertificatesTab.tsx` |
 | `path-points` | type=number, min=0 | `src/pages/treinamentos/PathFormDialog.tsx` |
 
 ## G. Fórmulas e derivações (como valores são calculados)
@@ -1385,6 +1418,10 @@ _nenhum item encontrado_
   ```
   let query = supabase .from("recognitions") .select( "id, sender_id, receiver_id, value_id, message, points, visibility, created_at", ) .order("created_at", { ascending: false }) .limit(FEED_LIMIT); if (filters.scope === "received") query = query.eq("receiver_id", userId); if (filters.scope === "sent") query = query.eq("sender_id", userId); if (filters.valueId) query = query.eq("value_id", filters.valueId); const { data, error } = await query; if (error) throw new Error(error.message); const rows …
   ```
+- **validateMedicalCertificateFile(file: { name: string; type: string; size: number; })** — `src/hooks/atestados/types.ts`
+  ```
+  if (!file.name?.trim()) return "Escolha o arquivo do atestado."; if (!ALLOWED_MIME.includes(file.type)) { return "Formato não aceito. Envie foto (JPG, PNG, WEBP) ou PDF."; } if (file.size <= 0) return "O arquivo está vazio."; if (file.size > MEDICAL_CERTIFICATE_MAX_BYTES) { return "Arquivo acima de 5 MB. Tire uma foto menor ou envie um PDF reduzido."; } return null;
+  ```
 - **validatePinnedArray(data: unknown)** — `src/hooks/pinned/storage.ts`
   ```
   if (!Array.isArray(data)) return null; const filtered = data.filter( (it): it is RecentItem => it && typeof it.id === "string" && typeof it.kind === "string" && typeof it.label === "string" && typeof it.path === "string" && typeof it.ts === "number", ); if (import.meta.env.DEV && filtered.length !== data.length) { // eslint-disable-next-line no-console console.warn( `[pinned] discarded ${data.length - filtered.length} invalid entrie(s) of ${data.length}`, ); } return filtered;
@@ -1520,6 +1557,10 @@ _nenhum item encontrado_
 | `FEED_LIMIT` | `100` | `src/hooks/useRecognition.ts` |
 | `ALERT_TYPE` | `"sensitive_action_burst"` | `src/hooks/useSecurityAlertSettings.ts` |
 | `DEBOUNCE_MS` | `500` | `src/hooks/useViewPreferences.ts` |
+| `MEDICAL_CERTIFICATE_MAX_BYTES` | `5` | `src/hooks/atestados/types.ts` |
+| `MEDICAL_CERTIFICATE_MAX_DAYS` | `365` | `src/hooks/atestados/types.ts` |
+| `MEDICAL_CERTIFICATE_ACCEPT` | `"image/jpeg,image/png,image/webp,application/pdf"` | `src/hooks/atestados/types.ts` |
+| `MEDICAL_CERTIFICATE_BUCKET` | `"atestados"` | `src/hooks/atestados/types.ts` |
 | `MAX_PINNED_ITEMS` | `50` | `src/hooks/pinned/constants.ts` |
 | `MAX_HISTORY_ENTRIES` | `50` | `src/hooks/pinned/constants.ts` |
 | `HISTORY_TTL_MS` | `5` | `src/hooks/pinned/constants.ts` |
@@ -1637,6 +1678,8 @@ _nenhum item encontrado_
 | 20 | `src/hooks/useObjectiveMutations.ts` |
 | 200 | `src/hooks/useOpinionChannel.ts` |
 | 200 | `src/hooks/useSurveyDateDiagnostics.ts` |
+| 200 | `src/hooks/atestados/useMedicalCertificates.ts` |
+| 50 | `src/hooks/atestados/useMedicalCertificates.ts` |
 | 100 | `src/hooks/ponto/useTimeAdjustments.ts` |
 | 50 | `src/hooks/ponto/useTimeAdjustments.ts` |
 | 2 | `src/hooks/ponto/useTimeConfiguration.ts` |
@@ -1858,6 +1901,14 @@ _nenhum item encontrado_
 | ; import { Skeleton } from  | `src/pages/RelatorioDesenvolvimento.tsx` |
 | Senha inválida | `src/pages/ResetPassword.tsx` |
 | Senhas diferentes | `src/pages/ResetPassword.tsx` |
+|              >               <AlertCircle className= | `src/pages/atestados/MyCertificatesTab.tsx` |
+| >                 <AlertCircle className= | `src/pages/atestados/MyCertificatesTab.tsx` |
+| Atestado não enviado | `src/pages/atestados/MyCertificatesTab.tsx` |
+| Não foi possível abrir o arquivo | `src/pages/atestados/MyCertificatesTab.tsx` |
+| Não foi possível cancelar | `src/pages/atestados/MyCertificatesTab.tsx` |
+|            >             <AlertCircle className= | `src/pages/atestados/ReviewQueue.tsx` |
+| >                       <AlertCircle className= | `src/pages/atestados/ReviewQueue.tsx` |
+| Não foi possível abrir o anexo | `src/pages/atestados/ReviewQueue.tsx` |
 |                aria-live= | `src/pages/dashboard/ChartsRowSecondary.tsx` |
 | ; import { Button } from  | `src/pages/dashboard/ChartsRowSecondary.tsx` |
 |            data-testid= | `src/pages/notificacoes/components/NotificacoesFiltersBar.tsx` |
@@ -1916,6 +1967,8 @@ _nenhum item encontrado_
 | `admin` | `src/hooks/useSlowQueries.ts` |
 | `admin` | `src/hooks/useTrainings.ts` |
 | `admin` | `src/hooks/ponto/useTeamAttendance.ts` |
+| `admin` | `src/pages/Atestados.tsx` |
+| `gestor` | `src/pages/Atestados.tsx` |
 | `admin` | `src/pages/Avaliacao.tsx` |
 | `admin` | `src/pages/Configuracoes.tsx` |
 | `admin` | `src/pages/Notificacoes.tsx` |
@@ -1956,15 +2009,17 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 | `gestor` | `supabase/migrations/20260728170000_9b1e4c72-6d38-4a51-b7f0-3c5a8e1d9f42.sql` |
 
-## K. Testes como especificação (1112 testes em 172 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1162 testes em 174 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
 | `src/lib/__tests__/dates.test.ts` | 48 | parseLocalDate — entradas problemáticas · strings com espaços (trim aplicado antes do regex) · string com espaços em volta de date-only válida é tratada como date-only (trim) · apenas espaço à esquerda preserva o dia 22 sem shift de fuso … |
+| `src/test/regressions/e481-atestados.test.tsx` | 32 | validateMedicalCertificateFile (limites de aceite) · aceita JPG, PNG, WEBP e PDF dentro do limite · aceita arquivo exatamente no limite de 5 MB · recusa tipo não aceito com motivo … |
 | `src/lib/__tests__/reportQuery.test.ts` | 23 | resolveViewName · aceita view com prefixo v_ · remove o schema qualificado · rejeita tabelas operacionais … |
 | `src/test/regressions/e157-announce.test.tsx` | 21 | E157 — useActionPlanMutations anuncia resultado · savePlan criado anuncia sucesso · savePlan atualizado anuncia sucesso · savePlan sem titulo anuncia erro … |
 | `src/test/regressions/notificacoes-custom-range-invalid-detection.test.tsx` | 19 | Notificacoes — detecção de De > Até no intervalo personalizado · sanitizeCustomRange (unitário) · detecta De > Até em datas próximas e zera ambos · detecta De > Até com diferença grande (virada de ano) … |
 | `src/lib/__tests__/toLocalDateString-iso-utc.test.ts` | 18 | toLocalDateString — invariantes válidos em qualquer fuso · runtime detectado: offset=${RUNTIME_OFFSET_MIN}min (${     IS_UTC ?  · toLocalDateString SEMPRE bate com getFullYear/Month/Date locais · date-only  … |
+| `src/test/regressions/e481-atestados-ui.test.tsx` | 18 | E481 — tela /atestados · colaborador vê a rota dentro do layout e o formulário, mas não a fila do DP · perfil %s vê a aba Fila do DP · sem atestados, a lista mostra o estado vazio com mensagem clara … |
 | `src/lib/__tests__/auditDiff.test.ts` | 17 | diffAuditPayload · returns empty list when both null · returns empty list when objects are deeply equal · detects a single changed field … |
 | `src/lib/ponto/__tests__/compensation.test.ts` | 17 | evaluateCompensation · saldo zero → ok e mensagem neutra · saldo positivo < 80% → ok · saldo positivo entre 80% e 100% → warning … |
 | `src/lib/ponto/__tests__/monthlyConsolidation.test.ts` | 17 | consolidateMonth · calcula trabalhado, meta e saldo de um dia util completo · dia futuro nao calcula trabalhado e mantem a meta · hoje em aberto usa now como referencia … |
@@ -2162,6 +2217,7 @@ _nenhum item encontrado_
 | `notify` | `src/hooks/useTrainings.ts` |
 | `notifyBeforeDays` | `src/hooks/useTrainings.ts` |
 | `notify_before_days` | `src/hooks/useTrainings.ts` |
+| `notifyError` | `src/hooks/atestados/useMedicalCertificates.ts` |
 | `notifyHistory` | `src/hooks/pinned/history.ts` |
 | `notify` | `src/hooks/pinned/store.ts` |
 | `notifySync` | `src/hooks/pinned/store.ts` |
@@ -2289,6 +2345,9 @@ _nenhum item encontrado_
 | totais consideram TODOS os reconhecimentos da organização, e não apenas | `src/hooks/useRecognition.ts` |
 | * Não modifica nada — apenas leitura para a tela de diagnóstico em | `src/hooks/useSurveyDateDiagnostics.ts` |
 | apenas alguns números. | `src/hooks/useTrainings.ts` |
+| * Mesmo limite do bucket: 5 MB. */ | `src/hooks/atestados/types.ts` |
+| * Mesmo limite da coluna `dias_afastamento`. */ | `src/hooks/atestados/types.ts` |
+| Sem registro: o arquivo órfão não pode ficar no bucket. | `src/hooks/atestados/useMedicalCertificates.ts` |
 | * Hard storage cap (absolute maximum). O soft-limit voltado ao usuário é | `src/hooks/pinned/constants.ts` |
 | configurável via `usePinnedLimit` (5–50). Esta constante protege apenas o | `src/hooks/pinned/constants.ts` |
 | visual; este módulo apenas espelha as mudanças no servidor (RPC atômica | `src/hooks/pinned/serverSync.ts` |

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 331,
+ "total": 334,
  "orfaos": 0,
  "nomes_duplicados": {
   "SummaryGrid": [
@@ -16,7 +16,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 144,
+   "linhas": 146,
    "dominio": null,
    "hooks_locais": [],
    "tabelas": [],
@@ -1566,7 +1566,7 @@
     "AppHeader"
    ],
    "export_default": null,
-   "linhas": 339,
+   "linhas": 340,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAnnounce",
@@ -1601,7 +1601,7 @@
     "AppSidebar"
    ],
    "export_default": null,
-   "linhas": 431,
+   "linhas": 438,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -1796,7 +1796,7 @@
     "MobileNav"
    ],
    "export_default": null,
-   "linhas": 116,
+   "linhas": 122,
    "dominio": "components/layout",
    "hooks_locais": [],
    "tabelas": [],
@@ -3215,7 +3215,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 96,
+   "usado_por": 98,
    "orfao": false
   },
   {
@@ -3230,7 +3230,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 169,
+   "usado_por": 171,
    "orfao": false
   },
   {
@@ -3264,7 +3264,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 137,
+   "usado_por": 139,
    "orfao": false
   },
   {
@@ -3436,7 +3436,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 55,
+   "usado_por": 56,
    "orfao": false
   },
   {
@@ -3450,7 +3450,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 46,
+   "usado_por": 47,
    "orfao": false
   },
   {
@@ -3466,7 +3466,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 66,
+   "usado_por": 68,
    "orfao": false
   },
   {
@@ -3597,7 +3597,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 83,
+   "usado_por": 85,
    "orfao": false
   },
   {
@@ -3679,7 +3679,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 21,
+   "usado_por": 22,
    "orfao": false
   },
   {
@@ -3694,7 +3694,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 33,
+   "usado_por": 35,
    "orfao": false
   },
   {
@@ -3797,7 +3797,7 @@
     "user_roles"
    ],
    "edges": [],
-   "usado_por": 96,
+   "usado_por": 98,
    "orfao": false
   },
   {
@@ -3900,6 +3900,56 @@
    "linhas": 148,
    "dominio": "pages",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/Atestados.tsx",
+   "exports": [
+    "Atestados"
+   ],
+   "export_default": "Atestados",
+   "linhas": 40,
+   "dominio": "pages",
+   "hooks_locais": [
+    "useAuth"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/atestados/MyCertificatesTab.tsx",
+   "exports": [
+    "MyCertificatesTab",
+    "SubmitCertificateForm"
+   ],
+   "export_default": null,
+   "linhas": 412,
+   "dominio": "pages/atestados",
+   "hooks_locais": [
+    "useAuth",
+    "useMyMedicalCertificates"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/pages/atestados/ReviewQueue.tsx",
+   "exports": [
+    "ReviewQueue"
+   ],
+   "export_default": null,
+   "linhas": 239,
+   "dominio": "pages/atestados",
+   "hooks_locais": [
+    "useCertificateQueue"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `135a91daa3` · branch `main` · 2027-01-01 06:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `07ba31e8f6` · branch `main` · 2027-01-01 17:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -10,7 +10,7 @@
 - Tabelas de perfil/permissão: `user_roles`, `talent_pool_members`
 - Colunas de perfil: `user_roles.role` (app_role NOT NULL), `calibration_participants.role` (text NOT NULL DEFAULT 'member' CHECK (role IN ('facilitator','member','observer')))
 - Claims do JWT usados em políticas/funções: nenhum
-- Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `06`): `get_my_manager_id`, `has_role`, `is_calibration_participant`, `is_calibration_session_closed`, `is_manager_of`, `is_profile_related`
+- Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `06`): `get_my_manager_id`, `has_role`, `is_calibration_participant`, `is_calibration_session_closed`, `is_manager_of`, `is_medical_certificate_reviewer`, `is_profile_related`
 
 ## Matriz tabela × operação → quem pode (derivada das políticas RLS)
 
@@ -84,6 +84,7 @@
 | `leave_request_days` | enabled | authenticated: EXISTS (SELECT 1 FROM public.absences a WHERE a.id = absence_id AND (a.user_id = auth.uid() OR has_role(auth.uid(),'admin') O<br>authenticated: EXISTS (SELECT 1 FROM public.absences a WHERE a.id = absence_id AND ((a.user_id = auth.uid() AND a.status = 'pendente') OR ha | authenticated: EXISTS (SELECT 1 FROM public.absences a WHERE a.id = absence_id AND ((a.user_id = auth.uid() AND a.status = 'pendente') OR ha | authenticated: EXISTS (SELECT 1 FROM public.absences a WHERE a.id = absence_id AND ((a.user_id = auth.uid() AND a.status = 'pendente') OR ha | authenticated: EXISTS (SELECT 1 FROM public.absences a WHERE a.id = absence_id AND ((a.user_id = auth.uid() AND a.status = 'pendente') OR ha |
 | `leave_types` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
 | `locations` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) |
+| `medical_certificates` | enabled | authenticated: user_id = auth.uid() OR public.is_medical_certificate_reviewer(auth.uid()) OR EXISTS (SELECT 1 FROM public.profiles p WHERE p | — | — | — |
 | `nine_box_configs` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) |
 | `nine_box_placements` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::app_role)<br>authenticated: public.is_manager_of(auth.uid(), user_id) OR user_id = auth.uid() | authenticated: public.has_role(auth.uid(), 'admin'::app_role)<br>authenticated: public.is_manager_of(auth.uid(), user_id) AND placed_by = auth.uid() | authenticated: public.has_role(auth.uid(), 'admin'::app_role)<br>authenticated: public.is_manager_of(auth.uid(), user_id) | authenticated: public.has_role(auth.uid(), 'admin'::app_role) |
 | `notification_rate_limit_hits` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | authenticated: false | — | — |
@@ -166,7 +167,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 64 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 65 arquivo(s)
 
 - `scripts/ai-context/cenarios.fixture.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -232,16 +233,20 @@
 - `supabase/migrations/20261229184500_3f7a91c2-5e14-4b8d-9a06-2c7d4e8f1b53.sql`
 - `supabase/migrations/20270106130000_organization_settings.sql`
 - `supabase/migrations/20270107120000_opinion_channel_fix_role.sql`
+- `supabase/migrations/20270108090000_medical_certificates.sql`
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
 - `_cleanup_index_created_at`
 - `_cleanup_job_id`
+- `_notify_medical_certificate_reviewers`
+- `_notify_medical_certificate_status`
 - `analyze_hot_tables`
 - `audit_feedback_delete`
 - `audit_profile_update_by_other`
 - `audit_user_roles`
 - `cancel_leave_request`
+- `cancel_medical_certificate`
 - `check_absence_overlap`
 - `check_cleanup_staleness`
 - `cleanup_notification_rate_limits`
@@ -249,6 +254,7 @@
 - `convert_opinion_to_action_plan`
 - `create_api_token`
 - `decide_leave_approval`
+- `decide_medical_certificate`
 - `enqueue_webhook`
 - `explain_cleanup_rate_limits`
 - `generate_cycle_assignments`
@@ -299,6 +305,7 @@
 - `is_calibration_participant`
 - `is_calibration_session_closed`
 - `is_manager_of`
+- `is_medical_certificate_reviewer`
 - `is_profile_related`
 - `leave_balance_remaining`
 - `log_own_security_event`
@@ -315,6 +322,7 @@
 - `set_org_settings_updated_by`
 - `start_employee_onboarding`
 - `submit_leave_request`
+- `submit_medical_certificate`
 - `submit_opinion_message`
 - `sync_asset_status`
 - `tg_enqueue_employee_webhook`
@@ -338,6 +346,7 @@
 | /ajuda/realtime | Protected |  | `src/App.tsx` |
 | /analytics | Protected |  | `src/App.tsx` |
 | /app | ProtectedRoute |  | `scripts/ai-context/gerar.unit.mjs` |
+| /atestados | Protected |  | `src/App.tsx` |
 | /ausencias | Protected |  | `src/App.tsx` |
 | /avaliacao/* | Protected |  | `src/App.tsx` |
 | /clima/* | Protected |  | `src/App.tsx` |
@@ -379,27 +388,28 @@ Middleware matcher (Next.js): nenhum
 |---|---|---|---|
 | grant | anon | select | `vacancies` |
 | grant | anon, authenticated | select | `i18n_languages`, `i18n_translations` |
-| grant | authenticated | execute | `get_survey_text_responses`, `get_my_email`, `get_user_email`, `get_cron_run_details`, `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log`, `_cleanup_job_id`, `_cleanup_index_created_at`, `compare_cleanup_duration_around_index`, `get_cleanup_job_runs`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits` … +45 |
+| grant | authenticated | execute | `get_survey_text_responses`, `get_my_email`, `get_user_email`, `get_cron_run_details`, `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log`, `_cleanup_job_id`, `_cleanup_index_created_at`, `compare_cleanup_duration_around_index`, `get_cleanup_job_runs`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits` … +48 |
 | grant | authenticated | insert, update, delete | `holidays`, `leave_types`, `i18n_languages`, `i18n_translations`, `locations`, `skills_catalog`, `languages_catalog`, `organization_settings` |
-| grant | authenticated | select | `public_profiles`, `holidays`, `compensation_alert_log`, `leave_types`, `locations`, `pay_grades`, `skills_catalog`, `languages_catalog`, `v_headcount_por_departamento`, `v_ausencias_mensal`, `v_ausencias_por_status`, `v_ausencias_por_colaborador`, `v_treinamentos_por_status`, `v_okr_progresso`, `v_avaliacoes_por_ciclo` … +17 |
+| grant | authenticated | select | `public_profiles`, `holidays`, `compensation_alert_log`, `leave_types`, `locations`, `pay_grades`, `skills_catalog`, `languages_catalog`, `v_headcount_por_departamento`, `v_ausencias_mensal`, `v_ausencias_por_status`, `v_ausencias_por_colaborador`, `v_treinamentos_por_status`, `v_okr_progresso`, `v_avaliacoes_por_ciclo` … +18 |
 | grant | authenticated | select, insert | `document_acknowledgments`, `workflow_history`, `report_executions`, `api_audit_log` |
 | grant | authenticated | select, insert, delete | `recognition_reactions` |
 | grant | authenticated | select, insert, update | `absences`, `webhook_deliveries` |
 | grant | authenticated | select, insert, update, delete | `leave_entitlements`, `leave_request_comments`, `email_templates`, `email_configurations`, `departments`, `job_titles`, `employment_statuses`, `leave_request_days`, `leave_approvals`, `work_shifts`, `employee_work_shifts`, `vacancies`, `candidates`, `candidate_applications`, `interviews` … +38 |
-| grant | authenticated, service_role | execute | `get_nine_box_matrix`, `is_calibration_participant`, `is_calibration_session_closed`, `get_learning_leaderboard`, `get_trainings_metrics`, `get_recognition_metrics`, `get_my_competency_radar`, `get_okr_periods`, `get_okr_metrics`, `get_one_on_one_metrics`, `generate_pulse_occurrence`, `generate_due_pulse_occurrences`, `get_pulse_trend` |
-| grant | service_role | all | `holidays`, `absences`, `compensation_alert_log`, `leave_types`, `leave_entitlements`, `leave_request_comments`, `i18n_languages`, `i18n_translations`, `email_templates`, `email_configurations`, `locations`, `departments`, `job_titles`, `pay_grades`, `employment_statuses` … +60 |
+| grant | authenticated, service_role | execute | `get_nine_box_matrix`, `is_calibration_participant`, `is_calibration_session_closed`, `get_learning_leaderboard`, `get_trainings_metrics`, `get_recognition_metrics`, `get_my_competency_radar`, `get_okr_periods`, `get_okr_metrics`, `get_one_on_one_metrics`, `generate_pulse_occurrence`, `generate_due_pulse_occurrences`, `get_pulse_trend`, `is_medical_certificate_reviewer` |
+| grant | service_role | all | `holidays`, `absences`, `compensation_alert_log`, `leave_types`, `leave_entitlements`, `leave_request_comments`, `i18n_languages`, `i18n_translations`, `email_templates`, `email_configurations`, `locations`, `departments`, `job_titles`, `pay_grades`, `employment_statuses` … +61 |
 | grant | service_role | execute | `analyze_hot_tables`, `verify_api_token`, `enqueue_webhook`, `enqueue_webhook`, `verify_api_token`, `get_current_shift`, `get_climate_heatmap`, `get_feedback_metrics`, `get_engagement_scores`, `get_survey_group_comparison` |
 | revoke | PUBLIC | all | `get_survey_text_responses`, `get_cron_run_details`, `get_rate_limit_hit_types`, `get_rate_limit_hits_summary`, `get_rate_limit_hits`, `analyze_hot_tables`, `get_slow_queries`, `get_db_storage_stats`, `get_db_connections_stats`, `get_climate_heatmap`, `get_people_analytics`, `get_people_analytics`, `generate_pulse_occurrence`, `generate_due_pulse_occurrences`, `get_survey_group_comparison` … +5 |
 | revoke | PUBLIC | execute | `cancel_leave_request`, `check_absence_overlap`, `check_cleanup_staleness`, `create_api_token`, `decide_leave_approval`, `enqueue_webhook`, `get_current_shift`, `leave_balance_remaining`, `resend_compensation_alert`, `start_employee_onboarding`, `submit_leave_request`, `sync_asset_status`, `verify_api_token`, `generate_cycle_assignments`, `get_cycle_progress` … +7 |
 | revoke | PUBLIC, anon | all | `get_compensation_alerts_by_user`, `get_security_audit_by_actor`, `get_recognition_metrics`, `get_my_competency_radar`, `get_okr_periods`, `get_okr_metrics`, `get_one_on_one_metrics`, `get_feedback_metrics`, `get_engagement_risk_scores`, `get_leadership_scores` |
-| revoke | PUBLIC, anon | execute | `get_trainings_metrics` |
+| revoke | PUBLIC, anon | execute | `get_trainings_metrics`, `is_medical_certificate_reviewer` |
 | revoke | PUBLIC, authenticated | execute | `verify_api_token`, `get_current_shift` |
 | revoke | anon | all | `get_cron_run_details`, `submit_opinion_message`, `convert_opinion_to_action_plan`, `convert_opinion_to_action_plan` |
 | revoke | anon | select | `career_paths`, `career_steps`, `time_configurations` |
 | revoke | authenticated | execute | `get_security_audit_log`, `get_security_audit_log`, `get_rate_limit_hits`, `get_cron_job_history`, `get_cron_failures_recent`, `cleanup_notification_rate_limits`, `update_security_alert_settings`, `get_cleanup_run_log`, `get_cleanup_recent_runs`, `get_cron_run_details`, `get_cron_jobs_status`, `run_cleanup_rate_limits_logged`, `get_rate_limit_hits_summary`, `explain_cleanup_rate_limits`, `get_cleanup_job_runs` … +22 |
 | revoke | authenticated, PUBLIC | execute | `has_role`, `is_manager_of`, `is_profile_related`, `get_my_manager_id`, `log_security_event`, `check_absence_overlap`, `sync_asset_status`, `check_cleanup_staleness`, `enqueue_webhook` |
+| revoke | authenticated, anon | insert, update, delete | `medical_certificates` |
 | revoke | public | all | `_cleanup_job_id`, `_cleanup_index_created_at`, `compare_cleanup_duration_around_index`, `get_cleanup_job_runs`, `replace_user_pinned` |
-| revoke | public, anon | all | `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log` |
+| revoke | public, anon | all | `get_cron_jobs_status`, `get_rate_limit_hits`, `get_rate_limit_hits`, `get_security_audit_log`, `submit_medical_certificate`, `decide_medical_certificate`, `cancel_medical_certificate` |
 | revoke | public, anon | execute | `get_security_audit_log`, `get_security_audit_log`, `get_rate_limit_hits`, `get_cron_job_history`, `get_cron_failures_recent`, `cleanup_notification_rate_limits`, `update_security_alert_settings`, `log_security_event`, `get_user_email`, `compare_cleanup_duration_around_index`, `explain_cleanup_rate_limits`, `get_climate_metrics`, `get_survey_text_responses`, `recalc_training_rating`, `get_rate_limit_hits_summary` … +27 |
 
 ## Riscos de acesso detectados
@@ -569,6 +579,7 @@ _nenhuma coluna de tenant identificada — sistema single-tenant ou isolamento p
 | `opinion_channel_authors` | `created_at` |
 | `ai_insights` | `created_at`, `created_by`, `updated_at` |
 | `organization_settings` | `created_at`, `updated_at`, `updated_by` |
+| `medical_certificates` | `created_at`, `updated_at` |
 | `public_profiles` | `created_at`, `updated_at` |
 | `v_onboarding_progresso` | `created_at`, `updated_at` |
 

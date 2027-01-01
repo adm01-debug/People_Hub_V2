@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "135a91daa35fb97ab00ac366cd8ba4d8d0af8375",
+  "commit": "07ba31e8f65f69c70c73f7e234c4f04ecdc834a7",
   "branch": "main",
-  "data_commit": "2027-01-01T03:35:47-03:00",
+  "data_commit": "2027-01-01T14:26:19-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "07ba31e",
+    "data": "2027-01-01",
+    "assunto": "feat(e481): atestado pelo celular com anexo e validacao pelo DP (#197)"
+   },
    {
     "sha": "135a91d",
     "data": "2027-01-01",
@@ -126,18 +131,13 @@
     "sha": "3fd0761",
     "data": "2026-12-31",
     "assunto": "chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)"
-   },
-   {
-    "sha": "68d0a4d",
-    "data": "2026-12-31",
-    "assunto": "docs(plano): fecha registro da etapa E123 (PR #169) (#170)"
    }
   ],
-  "arquivos_mudados_7d": 484,
+  "arquivos_mudados_7d": 495,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/test/regressions",
-    "mudancas": 78
+    "mudancas": 81
    },
    {
     "pasta": "src/components/clima",
@@ -161,7 +161,7 @@
    },
    {
     "pasta": "src/components/layout",
-    "mudancas": 19
+    "mudancas": 22
    },
    {
     "pasta": "docs/contexto/codigo",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "pasta": "src/pages/ponto",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/pages/Clima.tsx",
@@ -258,7 +258,19 @@
     "mudancas": 4
    },
    {
+    "arquivo": "src/App.tsx",
+    "mudancas": 4
+   },
+   {
     "arquivo": "src/components/configuracoes/ProfileTab.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/components/layout/AppHeader.tsx",
+    "mudancas": 4
+   },
+   {
+    "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 4
    },
    {
@@ -284,24 +296,12 @@
    {
     "arquivo": "docs/agentes/banco.md",
     "mudancas": 3
-   },
-   {
-    "arquivo": "docs/agentes/contexto-ia.md",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "docs/agentes/github-ci.md",
-    "mudancas": 3
-   },
-   {
-    "arquivo": "docs/estado/09-testes.md",
-    "mudancas": 3
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 143
+    "commits": 144
    },
    {
     "autor": "Copilot",
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1075,
-  "arquivos_codigo": 753,
-  "linhas_codigo": 110206,
-  "rotas": 35,
+  "arquivos_total": 1085,
+  "arquivos_codigo": 760,
+  "linhas_codigo": 112100,
+  "rotas": 36,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 24,
-  "modulos": 52,
-  "componentes": 331,
-  "hooks": 109,
+  "itens_menu": 25,
+  "modulos": 54,
+  "componentes": 334,
+  "hooks": 110,
   "edge_functions": 15,
-  "tabelas": 131,
-  "migrations": 181,
+  "tabelas": 132,
+  "migrations": 182,
   "cron_jobs": 10,
-  "testes": 196,
+  "testes": 198,
   "workflows": 6,
   "scripts": 14,
-  "docs_md": 101
+  "docs_md": 102
  },
  "por_pasta": {
   "eslint.config.js": {
@@ -372,19 +372,19 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 144
+   "linhas": 146
   },
   "src/components": {
    "arquivos": 289,
-   "linhas": 35494
+   "linhas": 35508
   },
   "src/hooks": {
-   "arquivos": 111,
-   "linhas": 16625
+   "arquivos": 113,
+   "linhas": 16986
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 8219
+   "linhas": 8313
   },
   "src/lib": {
    "arquivos": 58,
@@ -395,12 +395,12 @@
    "linhas": 15
   },
   "src/pages": {
-   "arquivos": 120,
-   "linhas": 13904
+   "arquivos": 123,
+   "linhas": 14595
   },
   "src/test": {
-   "arquivos": 120,
-   "linhas": 14520
+   "arquivos": 122,
+   "linhas": 15252
   },
   "supabase/functions": {
    "arquivos": 19,
@@ -422,7 +422,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 8163
+   "linhas": 8257
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -477,6 +477,10 @@
    "linhas": 445
   },
   {
+   "arquivo": "src/components/layout/AppSidebar.tsx",
+   "linhas": 438
+  },
+  {
    "arquivo": "scripts/ci/typecheck-ratchet.mjs",
    "linhas": 433
   },
@@ -485,16 +489,16 @@
    "linhas": 433
   },
   {
-   "arquivo": "src/components/layout/AppSidebar.tsx",
-   "linhas": 431
-  },
-  {
    "arquivo": "src/hooks/useTrainings.ts",
    "linhas": 425
   },
   {
    "arquivo": "src/components/audit/CleanupRecentDurationCard.tsx",
    "linhas": 414
+  },
+  {
+   "arquivo": "src/pages/atestados/MyCertificatesTab.tsx",
+   "linhas": 412
   },
   {
    "arquivo": "src/components/audit/JobHistoryView.tsx",
@@ -515,10 +519,6 @@
   {
    "arquivo": "src/hooks/useDevelopmentReport.ts",
    "linhas": 361
-  },
-  {
-   "arquivo": "src/pages/OneOnOne.tsx",
-   "linhas": 360
   }
  ],
  "qualidade": {

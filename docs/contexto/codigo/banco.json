@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 181,
+ "migrations": 182,
  "seeds": [],
  "avisos": [
   "3 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
@@ -143,12 +143,15 @@
  "funcoes": [
   "_cleanup_index_created_at",
   "_cleanup_job_id",
+  "_notify_medical_certificate_reviewers",
+  "_notify_medical_certificate_status",
   "_touch_alert_settings",
   "analyze_hot_tables",
   "audit_feedback_delete",
   "audit_profile_update_by_other",
   "audit_user_roles",
   "cancel_leave_request",
+  "cancel_medical_certificate",
   "check_absence_overlap",
   "check_cleanup_staleness",
   "cleanup_notification_rate_limits",
@@ -156,6 +159,7 @@
   "convert_opinion_to_action_plan",
   "create_api_token",
   "decide_leave_approval",
+  "decide_medical_certificate",
   "enqueue_webhook",
   "explain_cleanup_rate_limits",
   "generate_cycle_assignments",
@@ -211,6 +215,7 @@
   "is_calibration_participant",
   "is_calibration_session_closed",
   "is_manager_of",
+  "is_medical_certificate_reviewer",
   "is_profile_related",
   "leave_balance_remaining",
   "log_own_security_event",
@@ -231,6 +236,7 @@
   "set_updated_at",
   "start_employee_onboarding",
   "submit_leave_request",
+  "submit_medical_certificate",
   "submit_opinion_message",
   "sync_action_plan_task_completion",
   "sync_asset_status",
@@ -596,6 +602,27 @@
    "quando": "before",
    "evento": "update",
    "tabela": "locations",
+   "funcao": "set_updated_at"
+  },
+  {
+   "nome": "medical_certificates_notify_reviewers",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "medical_certificates",
+   "funcao": "_notify_medical_certificate_reviewers"
+  },
+  {
+   "nome": "medical_certificates_notify_status",
+   "quando": "after",
+   "evento": "update",
+   "tabela": "medical_certificates",
+   "funcao": "_notify_medical_certificate_status"
+  },
+  {
+   "nome": "medical_certificates_touch_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "medical_certificates",
    "funcao": "set_updated_at"
   },
   {
@@ -987,6 +1014,11 @@
   }
  ],
  "buckets": [
+  {
+   "nome": "atestados",
+   "criado_em_sql": true,
+   "usado_em": 0
+  },
   {
    "nome": "avatars",
    "criado_em_sql": true,
@@ -9352,6 +9384,192 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "medical_certificates": {
+   "colunas": {
+    "anexo_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "cid": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "data_inicial": {
+     "tipo": "date",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "dias_afastamento": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "idempotency_key": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "medico_crm": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "medico_nome": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "observacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "observacao_rh": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    },
+    "validado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "validador_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "profiles"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "medical_certificates_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "medical_certificates_pending_idx",
+     "colunas": "status",
+     "unico": false
+    },
+    {
+     "nome": "medical_certificates_user_date_idx",
+     "colunas": "user_id, data_inicial DESC",
+     "unico": false
+    },
+    {
+     "nome": "medical_certificates_user_idempotency_idx",
+     "colunas": "user_id, idempotency_key",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "user_id->profiles",
+    "validador_id->profiles"
+   ],
+   "criada_em": "20270108090000_medical_certificates.sql",
+   "colunas_types": {
+    "anexo_path": "string | null",
+    "cid": "string | null",
+    "created_at": "string",
+    "data_inicial": "string",
+    "dias_afastamento": "number",
+    "id": "string",
+    "idempotency_key": "string | null",
+    "medico_crm": "string | null",
+    "medico_nome": "string | null",
+    "observacao": "string | null",
+    "observacao_rh": "string | null",
+    "status": "string",
+    "tipo": "string",
+    "updated_at": "string",
+    "user_id": "string",
+    "validado_em": "string | null",
+    "validador_id": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [
+    "medical_certificates_notify_reviewers",
+    "medical_certificates_notify_status",
+    "medical_certificates_touch_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "nine_box_configs": {
    "colunas": {
     "created_at": {
@@ -12928,6 +13146,30 @@
    "colunas": {},
    "rls": false,
    "policies": [
+    {
+     "nome": "atestados_delete_own_or_admin",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "atestados_insert_own",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "atestados_select_own_or_reviewer",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "atestados_update_own",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
     {
      "nome": "Avatares sao publicos para leitura",
      "comando": "select",
@@ -16816,6 +17058,11 @@
    "usada_em": 1
   },
   {
+   "nome": "cancel_medical_certificate",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "convert_opinion_to_action_plan",
    "definida": true,
    "usada_em": 1
@@ -16827,6 +17074,11 @@
   },
   {
    "nome": "decide_leave_approval",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "decide_medical_certificate",
    "definida": true,
    "usada_em": 1
   },
@@ -17037,6 +17289,11 @@
   },
   {
    "nome": "submit_leave_request",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "submit_medical_certificate",
    "definida": true,
    "usada_em": 1
   },

@@ -285,7 +285,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 90,
+   "usado_por": 91,
    "usado_por_modulos": [
     "components/clima",
     "components/configuracoes",
@@ -294,6 +294,7 @@
     "components/ponto",
     "components/trainings",
     "hooks",
+    "hooks/atestados",
     "hooks/pinned",
     "hooks/ponto",
     "integrations/lovable",
@@ -320,7 +321,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 8163,
+   "linhas": 8257,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -487,7 +488,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 53,
+   "usado_por": 55,
    "usado_por_modulos": [
     "components/audit",
     "components/clima",
@@ -505,6 +506,7 @@
     "lib",
     "lib/ponto",
     "pages",
+    "pages/atestados",
     "pages/avaliacao",
     "pages/notificacoes",
     "pages/people-analytics",
@@ -554,12 +556,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 25,
+   "usado_por": 26,
    "usado_por_modulos": [
     "components",
     "components/clima",
     "components/layout",
     "hooks",
+    "hooks/atestados",
     "hooks/pinned",
     "hooks/ponto",
     "lib"
