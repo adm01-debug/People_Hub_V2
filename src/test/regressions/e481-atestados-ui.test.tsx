@@ -18,7 +18,7 @@ import { SubmitCertificateForm } from "@/pages/atestados/MyCertificatesTab";
 import { ReviewQueue } from "@/pages/atestados/ReviewQueue";
 
 const originalFromImpl = supabaseMock.from.getMockImplementation();
-const originalGetUser = supabaseMock.auth.getUser;
+const originalGetUser = (supabaseMock.auth as { getUser?: unknown }).getUser;
 
 function makeFile(name: string, type: string, size = 4096): File {
   return new File([new Uint8Array(Math.min(size, 16))], name, { type });
@@ -40,7 +40,7 @@ function mockUploadOk() {
 beforeEach(() => {
   vi.clearAllMocks();
   resetMockRoles();
-  supabaseMock.auth.getUser = vi.fn().mockResolvedValue({
+  (supabaseMock.auth as { getUser?: unknown }).getUser = vi.fn().mockResolvedValue({
     data: { user: { id: "test-user-id", email: "test@example.com" } },
     error: null,
   });
@@ -49,7 +49,7 @@ beforeEach(() => {
 
 afterEach(() => {
   resetMockRoles();
-  supabaseMock.auth.getUser = originalGetUser;
+  (supabaseMock.auth as { getUser?: unknown }).getUser = originalGetUser;
   vi.mocked(supabaseMock.from).mockImplementation(originalFromImpl!);
 });
 
@@ -188,7 +188,8 @@ describe("E481 — formulário de envio (celular)", () => {
 
     await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
     expect(upload).toHaveBeenCalledTimes(1);
-    const [bucket] = vi.mocked(supabaseMock.storage.from).mock.calls.at(-1) as [string];
+    const calls = vi.mocked(supabaseMock.storage.from).mock.calls;
+    const [bucket] = calls[calls.length - 1] as [string];
     expect(bucket).toBe("atestados");
     expect(supabaseMock.rpc).toHaveBeenCalledWith(
       "submit_medical_certificate",
@@ -242,9 +243,9 @@ describe("E481 — fila do DP e lista do colaborador", () => {
 
   it("recusa sem motivo é bloqueada com orientação e não chama o banco", async () => {
     setMockRoles(["gestor"]);
-    const originalFrom = supabaseMock.from.getMockImplementation()!;
+    const originalFrom = supabaseMock.from.getMockImplementation() as ((...args: unknown[]) => unknown) | undefined;
     supabaseMock.from.mockImplementation(((table: string) => {
-      if (table !== "medical_certificates") return originalFrom(table);
+      if (table !== "medical_certificates") return originalFrom!(table);
       const builder = {
         select: () => builder,
         eq: () => builder,
@@ -275,11 +276,11 @@ describe("E481 — fila do DP e lista do colaborador", () => {
 
   it("meus atestados: mostra a resposta do DP e oferece cancelar só enquanto o envio está pendente", async () => {
     setMockRoles(["colaborador"]);
-    const originalFrom = supabaseMock.from.getMockImplementation()!;
+    const originalFrom = supabaseMock.from.getMockImplementation() as ((...args: unknown[]) => unknown) | undefined;
     const pendente = { ...mineRow(), observacao_rh: null };
     const validado = { ...mineRow(), id: "cert-2", status: "validado", observacao_rh: "Conferido pelo DP." };
     supabaseMock.from.mockImplementation(((table: string) => {
-      if (table !== "medical_certificates") return originalFrom(table);
+      if (table !== "medical_certificates") return originalFrom!(table);
       const builder = {
         select: () => builder,
         eq: () => builder,
@@ -344,9 +345,9 @@ describe("E481 — fila de atestados (componente direto)", () => {
 });
 
 function mockQueue(rows: unknown[]) {
-  const originalFrom = supabaseMock.from.getMockImplementation()!;
+  const originalFrom = supabaseMock.from.getMockImplementation() as ((...args: unknown[]) => unknown) | undefined;
   supabaseMock.from.mockImplementation(((table: string) => {
-    if (table !== "medical_certificates") return originalFrom(table);
+    if (table !== "medical_certificates") return originalFrom!(table);
     const builder = {
       select: () => builder,
       eq: () => builder,

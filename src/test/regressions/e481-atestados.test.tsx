@@ -340,9 +340,9 @@ describe("useCertificateQueue (fila do DP)", () => {
   });
 
   it("erro na consulta vira mensagem clara", async () => {
-    const originalFrom = supabaseMock.from.getMockImplementation()!;
+    const originalFrom = supabaseMock.from.getMockImplementation() as ((...args: unknown[]) => unknown) | undefined;
     supabaseMock.from.mockImplementation(((table: string) => {
-      if (table !== "medical_certificates") return originalFrom(table);
+      if (table !== "medical_certificates") return originalFrom!(table);
       const builder = {
         select: () => builder,
         eq: () => builder,
