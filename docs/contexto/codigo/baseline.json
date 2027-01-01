@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3fd07612463055ecabc830cf1add9f64edda7a17",
+  "commit": "c6e53413a1831a83e818fec022fd372d3a5e4361",
   "branch": "main",
-  "data_commit": "2026-12-31T21:51:34-03:00",
+  "data_commit": "2026-12-31T21:55:36-03:00",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "ultimos_commits": [
+   {
+    "sha": "c6e5341",
+    "data": "2026-12-31",
+    "assunto": "docs: registra merge da E124 (PR #171) (#172)"
+   },
    {
     "sha": "3fd0761",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "b90a84e",
     "data": "2026-12-31",
     "assunto": "chore(deps): remover dependências sem uso (E095) (#143)"
-   },
-   {
-    "sha": "802dd38",
-    "data": "2026-12-31",
-    "assunto": "fix(edge): tratar excecoes com 500 JSON e remover anonKey orfao (E070) (#144)"
    }
   ],
   "arquivos_mudados_7d": 446,
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 120
+    "commits": 121
    },
    {
     "autor": "Copilot",

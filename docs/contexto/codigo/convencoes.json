@@ -57,11 +57,11 @@
  "commits": {
   "convencao": "conventional commits (observado)",
   "exemplos": [
+   "docs: registra merge da E124 (PR #171) (#172)",
    "chore(deps): corrigir vulnerabilidades críticas e altas de produção (E124) (#171)",
    "docs(plano): fecha registro da etapa E123 (PR #169) (#170)",
    "chore(deps): move pacotes de teste para devDependencies (E123) (#169)",
-   "docs(plano): fecha registro das etapas E121 e E149 (#167)",
-   "chore(test): exclui testes e fixtures da cobertura (E121, TS-037) (#166)"
+   "docs(plano): fecha registro das etapas E121 e E149 (#167)"
   ]
  },
  "pr_template": null,

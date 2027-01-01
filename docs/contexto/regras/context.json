@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "3fd07612463055ecabc830cf1add9f64edda7a17",
+  "sha": "c6e53413a1831a83e818fec022fd372d3a5e4361",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
-  "generated_at": "2027-01-01 00:51 UTC",
+  "generated_at": "2027-01-01 00:56 UTC",
   "files_total": 1072,
   "code_files": 927,
   "code_lines": 121844
@@ -77896,10 +77896,19 @@
   }
  },
  "git": {
-  "sha": "3fd07612463055ecabc830cf1add9f64edda7a17",
+  "sha": "c6e53413a1831a83e818fec022fd372d3a5e4361",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/People_Hub_V2",
   "commits": [
+   {
+    "sha": "c6e5341",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs: registra merge da E124 (PR #171) (#172)",
+    "files": [
+     "docs/plano-execucao-2026-12-25/verificacao-e124.md"
+    ]
+   },
    {
     "sha": "3fd0761",
     "date": "2026-12-31",
@@ -78231,16 +78240,6 @@
      "src/pages/avaliacao/useAvaliacaoData.ts",
      "src/pages/ponto/useGuardedPontoAction.ts"
     ]
-   },
-   {
-    "sha": "f70be37",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "chore(ui): remove use-toast duplicado e animacoes accordion sem uso (#138)",
-    "files": [
-     "src/components/ui/use-toast.ts",
-     "tailwind.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -78265,6 +78264,10 @@
     3
    ],
    [
+    "docs/plano-execucao-2026-12-25/verificacao-e124.md",
+    2
+   ],
+   [
     "docs/slo.md",
     2
    ],
@@ -78283,14 +78286,6 @@
    [
     "src/components/ponto/SignedMirrorCard.tsx",
     2
-   ],
-   [
-    "tailwind.config.ts",
-    2
-   ],
-   [
-    "docs/plano-execucao-2026-12-25/verificacao-e124.md",
-    1
    ],
    [
     "docs/plano-execucao-2026-12-25/verificacao-e123.md",
@@ -78322,6 +78317,10 @@
    ],
    [
     "eslint.config.js",
+    1
+   ],
+   [
+    "docs/plano-execucao-2026-12-25/verificacao-e080.md",
     1
    ]
   ]
