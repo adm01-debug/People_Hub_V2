@@ -70,11 +70,9 @@ export function SuccessionCandidatesList({
         icon={AlertTriangle}
         title="Não foi possível carregar os sucessores"
         description="Verifique sua conexão e tente novamente. Nenhum dado foi alterado."
-      >
-        <Button variant="outline" onClick={onRetry}>
-          Tentar novamente
-        </Button>
-      </EmptyState>
+        cta="Tentar novamente"
+        onAction={onRetry}
+      />
     );
   }
 
