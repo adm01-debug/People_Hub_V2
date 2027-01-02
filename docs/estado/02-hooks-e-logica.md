@@ -8,8 +8,8 @@
 
 | Classificação | Qtde | Denominador |
 |---|---|---|
-| ✅ IMPLEMENTADO_TOTAL | 74 | 90 |
-| 🟨 IMPLEMENTADO_PARCIAL | 15 | 90 |
+| ✅ IMPLEMENTADO_TOTAL | 75 | 90 |
+| 🟨 IMPLEMENTADO_PARCIAL | 14 | 90 |
 | 🟦 SUGERIDO_OU_INICIADO | 0 | 90 |
 | ⬛ MORTO_OU_ABANDONADO | 1 | 90 |
 
@@ -33,7 +33,7 @@ Notas metodológicas:
 | `src/hooks/useAnnounce.ts:68,86,114,122` | Wrappers do `LiveAnnouncerContext` (a11y); no-op fora do provider | `src/components/audit/AuditLogTab.tsx:9` | — (sem Supabase) | ✅ | `useLiveAnnouncer` (`:122`) só aparece em testes |
 | `src/hooks/useAuth.tsx:30,97` | Sessão Supabase, perfil e papéis; `hasRole` | `src/components/auth/ProtectedRoute.tsx:2` (45 arquivos fora de hooks) | `profiles`, `user_roles`, RPC `get_my_email` | 🟨 | `loadProfileAndRoles` (`:37-53`) desestrutura só `data` — erro das 3 consultas é engolido; usuário sem papel fica silenciosamente sem permissão |
 | `src/hooks/useCalibration.ts:91` | Sessões de calibração + itens; CRUD completo | `src/pages/avaliacao/CalibrationTab.tsx:53` | `calibration_sessions`, `calibration_items`, `profiles` | ✅ | — |
-| `src/hooks/useCareerProgress.ts:15` | Progresso de carreira do usuário | `src/components/dashboard/EvolutionCard.tsx:7` | `user_career_progress`, `career_steps` | 🟨 | **Dado fictício**: estado inicial hardcoded (`:18-25` "Júnior II"/"Pleno I"/progress 65) e `progress: 45, // Fallback dinâmico para demo` (`:83`), `requirementsCompleted: 3` (`:85`); comentário `:90` "mantém os mocks" |
+| `src/hooks/useCareerProgress.ts:48` | Progresso de carreira do usuário | `src/components/dashboard/EvolutionCard.tsx:7` | `user_career_progress`, `career_steps`, `career_paths` | ✅ | **E506:** sem mocks. Estado inicial vazio (`EMPTY_PROGRESS` `:18-29`), leitura real de `user_career_progress` (`:66`) e `career_steps` (`:81`, `:90`, `:108`); `countRequirements` (`:41-46`) conta requisitos concluídos, percentual real (`:126`), `hasData`/`error` (`:141`) permitem tela vazia ou de erro. Nenhum literal "Júnior II"/"45%"/"3". |
 | `src/hooks/useCleanupDiagnostics.ts:70,94,118,141` | Log de cleanup, EXPLAIN e execução manual (admin) | `src/components/audit/CleanupDiagnosticsView.tsx:37,59,69`; `src/components/audit/CleanupRecentDurationCard.tsx:30` | RPC `get_cleanup_run_log`, `get_cleanup_explain_log`, `explain_cleanup_rate_limits`, `run_cleanup_rate_limits_logged` | ✅ | — |
 | `src/hooks/useCleanupIndexComparison.ts:92` | Compara duração do cleanup antes/depois do índice | `src/components/audit/CleanupIndexComparisonCard.tsx:316` | RPC `compare_cleanup_duration_around_index`, `get_cleanup_job_runs` | ✅ | `runsRes.error` (`:114`) é ignorado sem mensagem |
 | `src/hooks/useCleanupRecentRuns.ts:16` | Execuções recentes do job de cleanup, auto-refresh 60s | `src/components/audit/CleanupRecentDurationCard.tsx:29` | RPC `get_cleanup_recent_runs` | ✅ | Leitura por design |
@@ -97,7 +97,7 @@ Notas metodológicas:
 | `src/hooks/useSecurityAuditLog.ts:37` | Log de auditoria paginado com 7 filtros | `src/components/audit/AuditLogTab.tsx:8` | RPC `get_security_audit_log` | ✅ | Leitura por design |
 | `src/hooks/useSentimentAnalysis.ts:25` | Classifica sentimento de comentários via Edge Function, com cache por hash e circuit breaker | `src/components/clima/CommentsTab.tsx:19` | Edge Function `analyze-sentiment` | ✅ | — |
 | `src/hooks/useSlowQueries.ts:22` | Snapshot de `pg_stat_statements` (admin) | `src/components/audit/SlowQueriesCard.tsx:9` | RPC `get_slow_queries` | ✅ | Leitura por design |
-| `src/hooks/useSuccession.ts:176` | Planos de sucessão, candidatos, talent pools e membros; CRUD completo | `src/pages/Sucessao.tsx:50` | `succession_plans`, `succession_candidates`, `talent_pools`, `talent_pool_members`, `profiles` | ✅ | — |
+| `src/hooks/useSuccession.ts:186` | Planos de sucessão, candidatos, talent pools e membros; CRUD completo | `src/pages/Sucessao.tsx:60` | `succession_plans`, `succession_candidates`, `talent_pools`, `talent_pool_members`, `profiles` | ✅ | — | **E506:** `exceedsTextLimit`/`SUCCESSION_TEXT_MAX = 2000`/`SUCCESSION_TEXT_LIMIT_MESSAGE` (`:10-16`) com guarda nos 4 callbacks (`:252-253` plano, `:280-281` sucessor, `:317-318` grupo, `:346-347` integrante); `23505` traduzido em "Esta pessoa já é sucessora neste cargo." (`:288-289`) e "Esta pessoa já está neste grupo." (`:354-355`). |
 | `src/hooks/useSurveyDateDiagnostics.ts:27` | Detecta drift de fuso em datas de pesquisas (diagnóstico) | `src/components/audit/SurveyDateDiagnosticsView.tsx:18` | `climate_surveys` | ✅ | Leitura por design |
 | `src/hooks/useTheme.tsx:35` (`ThemeProvider`) | Provider de tema + alto contraste, com `prefers-color-scheme`/`prefers-contrast` | `src/App.tsx:11,81` | localStorage | ✅ | — |
 | `src/hooks/useThemeContext.ts:17,22` | Contexto e hook `useTheme` | `src/components/layout/AppHeader.tsx:18`; `src/components/configuracoes/AccessibilityTab.tsx:5`; `src/components/a11y/HighContrastFab.tsx:4` | — | ✅ | — |
@@ -202,7 +202,7 @@ Notas metodológicas:
 | `absences` | `ponto/useAbsences.ts:103,143,162,170,215`; `ponto/useManagerAbsences.ts:64` |
 | `calibration_items` | `useCalibration.ts:60,172,204` |
 | `calibration_sessions` | `useCalibration.ts:48,118,119,134,149` |
-| `career_steps` | `useCareerProgress.ts:61,72` |
+| `career_steps` | `useCareerProgress.ts:81,90,108` |
 | `climate_surveys` | `useClimate.ts:109,346,387,458`; `useDashboard.ts:159`; `useSurveyDateDiagnostics.ts:36` |
 | `company_values` | `useRecognition.ts:140,342,343,354` |
 | `competencies` | `useEvaluationDetail.ts:36`; `useEvaluationsList.ts:66` |
@@ -249,19 +249,19 @@ Notas metodológicas:
 | `recognitions` | `useRecognition.ts:152,280,309` |
 | `security_alert_settings` | `useSecurityAlertSettings.ts:29` |
 | `skills_catalog` | `usePIM.ts:191` |
-| `succession_candidates` | `useSuccession.ts:112,255,256,267` |
-| `succession_plans` | `useSuccession.ts:94,230,231,242` |
+| `succession_candidates` | `useSuccession.ts:122,285-286,302` |
+| `succession_plans` | `useSuccession.ts:104,257-258,269` |
 | `survey_questions` | `useClimate.ts:110,446,453` |
 | `survey_responses` | `useClimate.ts:112,485`; `useDashboard.ts:204` |
-| `talent_pool_members` | `useSuccession.ts:152,308,320` |
-| `talent_pools` | `useSuccession.ts:132,283,284,295` |
+| `talent_pool_members` | `useSuccession.ts:162,351,368` |
+| `talent_pools` | `useSuccession.ts:142,322-323,334` |
 | `time_adjustments` | `ponto/useTimeAdjustments.ts:53,90,134,164` |
 | `time_configurations` | `ponto/useShiftConfig.ts:109`; `ponto/useTimeConfiguration.ts:46` |
 | `time_entries` | `ponto/usePonto.ts:64,115`; `ponto/useTeamAttendance.ts:45`; `ponto/useTimeAdjustments.ts:66,181` |
 | `training_enrollments` | `useAgenda.ts:101`; `useDashboard.ts:145`; `useDevelopmentReport.ts:87`; `useTrainings.ts:123,266,287,304,328,345` |
 | `training_reviews` | `useTrainings.ts:126,410` |
 | `trainings` | `useGlobalSearchIndex.ts:73`; `useTrainings.ts:122,371,377,385,397` |
-| `user_career_progress` | `useCareerProgress.ts:36` |
+| `user_career_progress` | `useCareerProgress.ts:66` |
 | `user_pinned_searches` | `pinned/serverSync.ts:103,266` |
 | `user_preferences` | `usePinnedLimit.ts:73,109` |
 | `user_roles` | `useAuth.tsx:45` |
@@ -276,10 +276,10 @@ Notas metodológicas:
 | `src/hooks/usePIM.ts` (`useList`/`usePIMUpsert`/`usePIMDelete`, param `table: PIMTable`) | `:135,228,231,247` | `employee_dependents`, `employee_emergency_contacts`, `employee_addresses`, `employee_documents`, `employee_work_experience`, `employee_education`, `employee_skills`, `employee_languages` (union em `:12-20`) |
 
 Além dessas, tabelas aparecem **apenas como embed do PostgREST** (join no `select`), sem `.from()` próprio:
-`career_paths` (`useCareerProgress.ts:64`), `pdi_plans` (`useDashboard.ts:167`, `useDevelopmentReport.ts:96`),
+`career_paths` (`useCareerProgress.ts:95`), `pdi_plans` (`useDashboard.ts:167`, `useDevelopmentReport.ts:96`),
 `survey_questions` (`useDashboard.ts:205`), `trainings` (`useDashboard.ts:146`, `useAgenda.ts:103`, `useTrainings.ts:288`),
 `profiles` (múltiplos embeds `!fkey`), `leave_types`/`absences` (`useLeaveWorkflow.ts:52`),
-`talent_pool_members(count)` (`useSuccession.ts:133`), `skills_catalog`/`languages_catalog` (`usePIM.ts:162,178`).
+`talent_pool_members(count)` (`useSuccession.ts:142`), `skills_catalog`/`languages_catalog` (`usePIM.ts:162,178`).
 
 ---
 
@@ -371,9 +371,9 @@ Testado com pelo menos 2 padrões cada; **não apagar**:
 
 | Achado | Local | Detalhe |
 |---|---|---|
-| **Perfil de carreira hardcoded** | `src/hooks/useCareerProgress.ts:18-25` | Estado inicial fixo: `currentLevel: "Júnior II"`, `nextLevel: "Pleno I"`, `progress: 65`, `daysInLevel: 184`, `requirementsCompleted: 3`, `trackName: "Engenharia de Software"`. Se não houver linha em `user_career_progress`, esses valores **permanecem na tela** (`:90-91`: "Se não houver registro, mantém os mocks e marca como carregado") |
-| **Progresso "demo"** | `src/hooks/useCareerProgress.ts:83` | `progress: 45, // Fallback dinâmico para demo` — mesmo com dados reais do banco, o percentual exibido é constante |
-| **Requisitos concluídos fixo** | `src/hooks/useCareerProgress.ts:85` | `requirementsCompleted: 3` também no caminho "com dados" |
+| **Perfil de carreira hardcoded** | `src/hooks/useCareerProgress.ts:18-25` | Estado inicial fixo: `currentLevel: "Júnior II"`, `nextLevel: "Pleno I"`, `progress: 65`, `daysInLevel: 184`, `requirementsCompleted: 3`, `trackName: "Engenharia de Software"`. Se não houver linha em `user_career_progress`, esses valores **permanecem na tela** (`:90-91`: "Se não houver registro, mantém os mocks e marca como carregado") — **Corrigido na E506:** o estado inicial é vazio (`EMPTY_PROGRESS` `:18-29`) e a ausência de registro aparece como estado vazio/erro (`hasData`/`error` `:141`), não como dados fictícios. |
+| **Progresso "demo"** | `src/hooks/useCareerProgress.ts:83` | `progress: 45, // Fallback dinâmico para demo` — mesmo com dados reais do banco, o percentual exibido é constante — **Corrigido na E506:** percentual calculado dos requisitos reais (`:126`). |
+| **Requisitos concluídos fixo** | `src/hooks/useCareerProgress.ts:85` | `requirementsCompleted: 3` também no caminho "com dados" — **Corrigido na E506:** `countRequirements` (`:41-46`) conta os status reais. |
 | **Certificado pseudo-URL** | `src/hooks/useTrainings.ts:301` | `update.certificate_url = \`cert://${enrollmentId}/${encodeURIComponent(title)}\`` — esquema `cert://` inexistente; não é um arquivo real nem um link navegável |
 | **Bug de sobrescrita** | `src/hooks/useRateLimitHitsSummary.ts:52-53` | `setHourlyBuckets(asArray(...))` seguido de `setHourlyBuckets(payload?.hourly_buckets ?? [])` — a segunda linha anula a normalização defensiva da primeira |
 | **UUID sentinela** | `src/hooks/useLearningPaths.ts:179` | `"00000000-0000-0000-0000-000000000000"` usado como placeholder no `not("training_id","in",...)` quando a lista está vazia — funcional, mas é valor mágico |
@@ -392,8 +392,9 @@ $ grep -rni 'TODO\|FIXME\|em breve\|coming soon\|mock\|placeholder\|hardcoded\|s
 
 **Nenhum `TODO`, `FIXME`, "em breve" ou "coming soon" real foi encontrado.** Os 10 hits são falsos
 positivos de português (`TODOS os reconhecimentos`, `todo contador`, `todos os next`, `todos os retries`,
-`em todo mount`, `todos os ajustes`, `de todos, se admin`) — exceto **um** hit legítimo:
-`src/hooks/useCareerProgress.ts:90` — `// Se não houver registro, mantém os mocks e marca como carregado`.
+`em todo mount`, `todos os ajustes`, `de todos, se admin`). **Na E506** o único hit legítimo restante
+(`src/hooks/useCareerProgress.ts:90` — `// Se não houver registro, mantém os mocks e marca como carregado`)
+foi removido junto com o hook reescrito sem mocks; a varredura atual não retorna nenhum hit real.
 
 Também não há blocos de funcionalidade comentada em `src/hooks/`.
 

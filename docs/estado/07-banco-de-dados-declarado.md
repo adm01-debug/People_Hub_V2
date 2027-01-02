@@ -1,6 +1,15 @@
 # 07 — Banco de Dados (declarado nas migrations)
 
 > Todo este documento descreve o que o repositório DECLARA. Nada aqui foi verificado contra o banco vivo — ver seção "Runtime".
+>
+> **Atualização (E506, 2027-01-08):** o repositório passou a declarar mais uma migration —
+> `supabase/migrations/20270108092000_career_progress_self_write.sql` —, com RLS habilitada e
+> policies de `INSERT`/`UPDATE` do próprio usuário (`auth.uid() = user_id`, sem `DELETE`) em
+> `user_career_progress`, e `SELECT`/`INSERT`/`UPDATE` concedidos apenas a `authenticated`
+> (`anon` e `DELETE` revogados). O arquivo de rollback correspondente está em
+> `supabase/_superseded/rollback/20270108092000_career_progress_self_write.down.sql`.
+> As contagens abaixo são as da auditoria original e não foram reescritas; esta migration foi
+> validada (aplicar → desfazer → reaplicar) em banco descartável, não em produção.
 
 **Escopo auditado:** `supabase/migrations/` (164 arquivos `.sql`, 11.293 linhas) + `supabase/config.toml`.
 **Fora de escopo:** `src/`, `supabase/functions/`.
