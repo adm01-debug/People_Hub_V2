@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { CRITICALITY_OPTIONS, RISK_OPTIONS } from "./labels";
 import {
+  SUCCESSION_TEXT_LIMIT_MESSAGE,
   SUCCESSION_TEXT_MAX,
   type Criticality,
   type PersonOption,
@@ -39,6 +40,7 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
   const [risk, setRisk] = useState<RiskLevel>("low");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [tooLong, setTooLong] = useState<{ title?: boolean; department?: boolean; notes?: boolean }>({});
 
   useEffect(() => {
     if (!open) return;
@@ -48,10 +50,21 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
     setCriticality(plan?.criticality ?? "medium");
     setRisk(plan?.incumbent_risk ?? "low");
     setNotes(plan?.notes ?? "");
+    setTooLong({});
   }, [open, plan]);
 
   const handleSave = async () => {
     if (saving || !title.trim()) return;
+    const invalid = {
+      title: title.trim().length > SUCCESSION_TEXT_MAX,
+      department: department.trim().length > SUCCESSION_TEXT_MAX,
+      notes: notes.trim().length > SUCCESSION_TEXT_MAX,
+    };
+    if (invalid.title || invalid.department || invalid.notes) {
+      setTooLong(invalid);
+      return;
+    }
+    setTooLong({});
     setSaving(true);
     try {
       const ok = await onSave(
@@ -87,17 +100,22 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
             <Input
               id="sp-title"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setTooLong((prev) => ({ ...prev, title: false }));
+              }}
               placeholder="Ex.: Head de Engenharia"
               maxLength={SUCCESSION_TEXT_MAX}
               aria-required="true"
-              aria-invalid={!title.trim()}
+              aria-invalid={!title.trim() || Boolean(tooLong.title)}
               aria-describedby="sp-title-help"
             />
-            <p id="sp-title-help" className={!title.trim() ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
-              {!title.trim()
-                ? "Informe o cargo para salvar."
-                : `${title.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
+            <p id="sp-title-help" role={tooLong.title ? "alert" : undefined} className={!title.trim() || tooLong.title ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+              {tooLong.title
+                ? SUCCESSION_TEXT_LIMIT_MESSAGE
+                : !title.trim()
+                  ? "Informe o cargo para salvar."
+                  : `${title.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -115,10 +133,24 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
             <Input
               id="sp-dept"
               value={department}
-              onChange={(e) => setDepartment(e.target.value)}
+              onChange={(e) => {
+                setDepartment(e.target.value);
+                setTooLong((prev) => ({ ...prev, department: false }));
+              }}
               placeholder="Ex.: Tecnologia"
               maxLength={SUCCESSION_TEXT_MAX}
+              aria-invalid={tooLong.department || undefined}
+              aria-describedby={tooLong.department ? "sp-dept-error" : "sp-dept-help"}
             />
+            <p
+              id={tooLong.department ? "sp-dept-error" : "sp-dept-help"}
+              role={tooLong.department ? "alert" : undefined}
+              className={tooLong.department ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
+            >
+              {tooLong.department
+                ? SUCCESSION_TEXT_LIMIT_MESSAGE
+                : `${department.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
+            </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
@@ -146,12 +178,23 @@ export function SuccessionPlanForm({ plan, people, open, onOpenChange, onSave }:
               id="sp-notes"
               rows={3}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => {
+                setNotes(e.target.value);
+                setTooLong((prev) => ({ ...prev, notes: false }));
+              }}
               placeholder="Contexto do cargo, plano de contingência…"
               maxLength={SUCCESSION_TEXT_MAX}
+              aria-invalid={tooLong.notes || undefined}
+              aria-describedby={tooLong.notes ? "sp-notes-error" : "sp-notes-help"}
             />
-            <p className="text-xs text-muted-foreground">
-              {notes.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+            <p
+              id={tooLong.notes ? "sp-notes-error" : "sp-notes-help"}
+              role={tooLong.notes ? "alert" : undefined}
+              className={tooLong.notes ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
+            >
+              {tooLong.notes
+                ? SUCCESSION_TEXT_LIMIT_MESSAGE
+                : `${notes.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
             </p>
           </div>
         </div>

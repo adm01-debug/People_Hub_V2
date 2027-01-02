@@ -30,6 +30,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
 import { cn } from "@/lib/utils";
 import {
+  SUCCESSION_TEXT_LIMIT_MESSAGE,
   SUCCESSION_TEXT_MAX,
   type PersonOption,
   type TalentPool,
@@ -83,6 +84,11 @@ export function TalentPoolsPanel({
   const [description, setDescription] = useState("");
   const [criteria, setCriteria] = useState("");
   const [saving, setSaving] = useState(false);
+  const [tooLong, setTooLong] = useState<{
+    name?: boolean;
+    description?: boolean;
+    criteria?: boolean;
+  }>({});
   const [memberId, setMemberId] = useState("");
   const [adding, setAdding] = useState(false);
   const [poolToDelete, setPoolToDelete] = useState<TalentPool | null>(null);
@@ -95,6 +101,7 @@ export function TalentPoolsPanel({
     setName(editing?.name ?? "");
     setDescription(editing?.description ?? "");
     setCriteria(editing?.criteria ?? "");
+    setTooLong({});
   }, [formOpen, editing]);
 
   const openCreate = () => {
@@ -105,6 +112,16 @@ export function TalentPoolsPanel({
   const handleSave = async () => {
     if (!name.trim()) return;
     if (saving) return;
+    const invalid = {
+      name: name.trim().length > SUCCESSION_TEXT_MAX,
+      description: description.trim().length > SUCCESSION_TEXT_MAX,
+      criteria: criteria.trim().length > SUCCESSION_TEXT_MAX,
+    };
+    if (invalid.name || invalid.description || invalid.criteria) {
+      setTooLong(invalid);
+      return;
+    }
+    setTooLong({});
     setSaving(true);
     try {
       const ok = await onSavePool(
@@ -197,13 +214,9 @@ export function TalentPoolsPanel({
           icon={AlertTriangle}
           title="Não foi possível carregar os grupos de talentos"
           description="Verifique sua conexão e tente novamente. Nenhum dado foi alterado."
-        >
-          {onRetry && (
-            <Button variant="outline" onClick={onRetry}>
-              Tentar novamente
-            </Button>
-          )}
-        </EmptyState>
+          cta={onRetry ? "Tentar novamente" : undefined}
+          onAction={onRetry}
+        />
       ) : pools.length === 0 ? (
         <EmptyState
           icon={Sparkles}
@@ -371,12 +384,25 @@ export function TalentPoolsPanel({
               <Input
                 id="tp-name"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setTooLong((prev) => ({ ...prev, name: false }));
+                }}
                 placeholder="Ex.: Alto Potencial"
                 maxLength={SUCCESSION_TEXT_MAX}
+                aria-invalid={tooLong.name || undefined}
+                aria-describedby={tooLong.name ? "tp-name-error" : "tp-name-help"}
               />
-              <p className="text-xs text-muted-foreground">
-                {name.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+              <p
+                id={tooLong.name ? "tp-name-error" : "tp-name-help"}
+                role={tooLong.name ? "alert" : undefined}
+                className={
+                  tooLong.name ? "text-xs text-destructive" : "text-xs text-muted-foreground"
+                }
+              >
+                {tooLong.name
+                  ? SUCCESSION_TEXT_LIMIT_MESSAGE
+                  : `${name.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
               </p>
             </div>
             <div className="space-y-1.5">
@@ -385,11 +411,24 @@ export function TalentPoolsPanel({
                 id="tp-desc"
                 rows={2}
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                  setTooLong((prev) => ({ ...prev, description: false }));
+                }}
                 maxLength={SUCCESSION_TEXT_MAX}
+                aria-invalid={tooLong.description || undefined}
+                aria-describedby={tooLong.description ? "tp-desc-error" : "tp-desc-help"}
               />
-              <p className="text-xs text-muted-foreground">
-                {description.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+              <p
+                id={tooLong.description ? "tp-desc-error" : "tp-desc-help"}
+                role={tooLong.description ? "alert" : undefined}
+                className={
+                  tooLong.description ? "text-xs text-destructive" : "text-xs text-muted-foreground"
+                }
+              >
+                {tooLong.description
+                  ? SUCCESSION_TEXT_LIMIT_MESSAGE
+                  : `${description.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
               </p>
             </div>
             <div className="space-y-1.5">
@@ -398,12 +437,25 @@ export function TalentPoolsPanel({
                 id="tp-criteria"
                 rows={3}
                 value={criteria}
-                onChange={(e) => setCriteria(e.target.value)}
+                onChange={(e) => {
+                  setCriteria(e.target.value);
+                  setTooLong((prev) => ({ ...prev, criteria: false }));
+                }}
                 placeholder="Ex.: nota ≥ 4 nos últimos 2 ciclos e quadrante 9 no Nine Box"
                 maxLength={SUCCESSION_TEXT_MAX}
+                aria-invalid={tooLong.criteria || undefined}
+                aria-describedby={tooLong.criteria ? "tp-criteria-error" : "tp-criteria-help"}
               />
-              <p className="text-xs text-muted-foreground">
-                {criteria.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+              <p
+                id={tooLong.criteria ? "tp-criteria-error" : "tp-criteria-help"}
+                role={tooLong.criteria ? "alert" : undefined}
+                className={
+                  tooLong.criteria ? "text-xs text-destructive" : "text-xs text-muted-foreground"
+                }
+              >
+                {tooLong.criteria
+                  ? SUCCESSION_TEXT_LIMIT_MESSAGE
+                  : `${criteria.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
               </p>
             </div>
           </div>

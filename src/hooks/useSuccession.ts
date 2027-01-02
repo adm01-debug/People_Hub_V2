@@ -9,6 +9,12 @@ import { useAnnounceError, useAnnounceSuccess } from "@/hooks/useAnnounce";
 // Limite adotado para textos livres: MAX_MESSAGE = 2000 de src/components/recognition/RecognitionForm.tsx:31 (contador em :125).
 export const SUCCESSION_TEXT_MAX = 2000;
 
+export function exceedsTextLimit(...values: Array<string | null | undefined>): boolean {
+  return values.some((value) => (value ?? "").trim().length > SUCCESSION_TEXT_MAX);
+}
+
+export const SUCCESSION_TEXT_LIMIT_MESSAGE = `Máximo de ${SUCCESSION_TEXT_MAX} caracteres neste campo.`;
+
 export type Criticality = "low" | "medium" | "high" | "critical";
 export type RiskLevel = "low" | "medium" | "high";
 export type Readiness = "ready_now" | "ready_1_2" | "ready_3_5" | "developing";
@@ -243,6 +249,9 @@ export function useSuccession(planId: string | null, poolId: string | null) {
   const upsertPlan = useCallback(
     async (input: SuccessionPlanInput, id?: string) => {
       if (!user) return fail("Erro ao salvar plano", { message: "Sessão expirada. Entre novamente." });
+      if (exceedsTextLimit(input.position_title, input.department, input.notes)) {
+        return fail("Erro ao salvar plano", { message: `Máximo de ${SUCCESSION_TEXT_MAX} caracteres neste campo.` });
+      }
       const payload = id ? input : { ...input, created_by: user.id };
       const { error } = id
         ? await supabase.from("succession_plans").update(payload).eq("id", id)
@@ -268,6 +277,9 @@ export function useSuccession(planId: string | null, poolId: string | null) {
 
   const upsertCandidate = useCallback(
     async (targetPlanId: string, input: SuccessionCandidateInput, id?: string) => {
+      if (exceedsTextLimit(input.strengths, input.gaps)) {
+        return fail("Erro ao salvar sucessor", { message: `Máximo de ${SUCCESSION_TEXT_MAX} caracteres neste campo.` });
+      }
       const payload = { ...input, plan_id: targetPlanId };
       const { error } = id
         ? await supabase.from("succession_candidates").update(payload).eq("id", id)
@@ -302,6 +314,9 @@ export function useSuccession(planId: string | null, poolId: string | null) {
       id?: string,
     ) => {
       if (!user) return fail("Erro ao salvar grupo", { message: "Sessão expirada. Entre novamente." });
+      if (exceedsTextLimit(input.name, input.description, input.criteria)) {
+        return fail("Erro ao salvar grupo", { message: `Máximo de ${SUCCESSION_TEXT_MAX} caracteres neste campo.` });
+      }
       const payload = id ? input : { ...input, created_by: user.id };
       const { error } = id
         ? await supabase.from("talent_pools").update(payload).eq("id", id)
@@ -328,6 +343,9 @@ export function useSuccession(planId: string | null, poolId: string | null) {
   const addPoolMember = useCallback(
     async (targetPoolId: string, userId: string, notes: string | null) => {
       if (!user) return fail("Erro ao adicionar integrante", { message: "Sessão expirada. Entre novamente." });
+      if (exceedsTextLimit(notes)) {
+        return fail("Erro ao adicionar integrante", { message: `Máximo de ${SUCCESSION_TEXT_MAX} caracteres neste campo.` });
+      }
       // Unicidade (pool_id, user_id) garantida pela constraint UNIQUE da migration 20260726161329.
       const { error } = await supabase
         .from("talent_pool_members")

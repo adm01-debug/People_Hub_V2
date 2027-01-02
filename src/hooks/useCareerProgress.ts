@@ -58,6 +58,7 @@ export function useCareerProgress() {
     }
 
     let cancelled = false;
+    const currentUserId = userId;
 
     async function loadProgress() {
       try {
@@ -70,7 +71,7 @@ export function useCareerProgress() {
             step_id,
             requirements_status
           `)
-          .eq("user_id", userId)
+          .eq("user_id", currentUserId)
           .maybeSingle();
 
         if (progressError) throw progressError;

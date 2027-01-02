@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { READINESS_OPTIONS, RISK_OPTIONS } from "./labels";
 import {
+  SUCCESSION_TEXT_LIMIT_MESSAGE,
   SUCCESSION_TEXT_MAX,
   type PersonOption,
   type Readiness,
@@ -55,6 +56,7 @@ export function SuccessionCandidateForm({
   const [gaps, setGaps] = useState("");
   const [position, setPosition] = useState("0");
   const [saving, setSaving] = useState(false);
+  const [tooLong, setTooLong] = useState<{ strengths?: boolean; gaps?: boolean }>({});
 
   useEffect(() => {
     if (!open) return;
@@ -65,6 +67,7 @@ export function SuccessionCandidateForm({
     setStrengths(candidate?.strengths ?? "");
     setGaps(candidate?.gaps ?? "");
     setPosition(String(candidate?.position ?? 0));
+    setTooLong({});
   }, [open, candidate]);
 
   const available = people.filter(
@@ -73,6 +76,15 @@ export function SuccessionCandidateForm({
 
   const handleSave = async () => {
     if (saving || !userId) return;
+    const invalid = {
+      strengths: strengths.trim().length > SUCCESSION_TEXT_MAX,
+      gaps: gaps.trim().length > SUCCESSION_TEXT_MAX,
+    };
+    if (invalid.strengths || invalid.gaps) {
+      setTooLong(invalid);
+      return;
+    }
+    setTooLong({});
     setSaving(true);
     try {
       const ok = await onSave(
@@ -161,11 +173,24 @@ export function SuccessionCandidateForm({
               id="sc-strengths"
               rows={2}
               value={strengths}
-              onChange={(e) => setStrengths(e.target.value)}
+              onChange={(e) => {
+                setStrengths(e.target.value);
+                setTooLong((prev) => ({ ...prev, strengths: false }));
+              }}
               maxLength={SUCCESSION_TEXT_MAX}
+              aria-invalid={tooLong.strengths || undefined}
+              aria-describedby={tooLong.strengths ? "sc-strengths-error" : "sc-strengths-help"}
             />
-            <p className="text-xs text-muted-foreground">
-              {strengths.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+            <p
+              id={tooLong.strengths ? "sc-strengths-error" : "sc-strengths-help"}
+              role={tooLong.strengths ? "alert" : undefined}
+              className={
+                tooLong.strengths ? "text-xs text-destructive" : "text-xs text-muted-foreground"
+              }
+            >
+              {tooLong.strengths
+                ? SUCCESSION_TEXT_LIMIT_MESSAGE
+                : `${strengths.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -174,11 +199,24 @@ export function SuccessionCandidateForm({
               id="sc-gaps"
               rows={2}
               value={gaps}
-              onChange={(e) => setGaps(e.target.value)}
+              onChange={(e) => {
+                setGaps(e.target.value);
+                setTooLong((prev) => ({ ...prev, gaps: false }));
+              }}
               maxLength={SUCCESSION_TEXT_MAX}
+              aria-invalid={tooLong.gaps || undefined}
+              aria-describedby={tooLong.gaps ? "sc-gaps-error" : "sc-gaps-help"}
             />
-            <p className="text-xs text-muted-foreground">
-              {gaps.trim().length}/{SUCCESSION_TEXT_MAX} caracteres
+            <p
+              id={tooLong.gaps ? "sc-gaps-error" : "sc-gaps-help"}
+              role={tooLong.gaps ? "alert" : undefined}
+              className={
+                tooLong.gaps ? "text-xs text-destructive" : "text-xs text-muted-foreground"
+              }
+            >
+              {tooLong.gaps
+                ? SUCCESSION_TEXT_LIMIT_MESSAGE
+                : `${gaps.trim().length}/${SUCCESSION_TEXT_MAX} caracteres`}
             </p>
           </div>
           <div className="space-y-1.5">
