@@ -34,7 +34,7 @@ interface RequirementView {
 }
 
 export function PlanoCarreira() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [steps, setSteps] = useState<TimelineStep[]>([]);
   const [requirements, setRequirements] = useState<RequirementView[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,6 +50,10 @@ export function PlanoCarreira() {
   const userId = user?.id ?? null;
 
   const loadData = useCallback(async () => {
+    if (authLoading) {
+      setLoading(true);
+      return;
+    }
     if (!userId) {
       setLoading(false);
       setError(null);
@@ -105,16 +109,22 @@ export function PlanoCarreira() {
                 name: String(r),
                 status: statusMap[String(r)] || "pending",
               })));
+            } else {
+              setRequirements([]);
             }
+          } else {
+            setNextLevel(null);
+            setSteps([]);
+            setRequirements([]);
           }
         } else {
-        setProgressId(null);
-        setCurrentLevel(null);
-        setNextLevel(null);
-        setSteps([]);
-        setRequirements([]);
-      }
-    } catch (err) {
+          setProgressId(null);
+          setCurrentLevel(null);
+          setNextLevel(null);
+          setSteps([]);
+          setRequirements([]);
+        }
+      } catch (err) {
       console.error(err);
       setError("Não foi possível carregar o seu plano de carreira. Verifique sua conexão e tente novamente. Nenhum dado foi alterado.");
       setProgressId(null);
@@ -126,7 +136,7 @@ export function PlanoCarreira() {
     } finally {
       setLoading(false);
     }
-  }, [userId, announceError]);
+  }, [authLoading, userId, announceError]);
 
   useEffect(() => {
     loadData();
@@ -177,7 +187,7 @@ export function PlanoCarreira() {
     }
   };
 
-  if (loading) return (
+  if (loading || authLoading) return (
     <AppLayout>
       <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -202,7 +212,7 @@ export function PlanoCarreira() {
     );
   }
 
-  if (!userId || !progressId) {
+  if (!authLoading && (!userId || !progressId)) {
     return (
       <AppLayout>
         <div className="max-w-7xl mx-auto">

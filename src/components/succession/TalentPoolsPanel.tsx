@@ -284,8 +284,8 @@ export function TalentPoolsPanel({
 
             {canManage && peopleError && (
               <p className="text-xs text-destructive">
-                Não foi possível carregar a lista de pessoas. Use &quot;Tentar
-                novamente&quot; acima para atualizar.
+                Não foi possível carregar a lista de pessoas. Recarregue a
+                página para tentar novamente.
               </p>
             )}
 

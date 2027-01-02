@@ -121,11 +121,9 @@ export default function Sucessao() {
                 icon={AlertTriangle}
                 title="Não foi possível carregar os cargos-chave"
                 description="Verifique sua conexão e tente novamente. Nenhum dado foi alterado."
-              >
-                <Button variant="outline" onClick={retry}>
-                  Tentar novamente
-                </Button>
-              </EmptyState>
+                cta="Tentar novamente"
+                onAction={retry}
+              />
             ) : plans.length === 0 ? (
               <EmptyState
                 icon={Crown}

@@ -272,7 +272,12 @@ export function useSuccession(planId: string | null, poolId: string | null) {
       const { error } = id
         ? await supabase.from("succession_candidates").update(payload).eq("id", id)
         : await supabase.from("succession_candidates").insert(payload);
-      if (error) return fail("Erro ao salvar sucessor", error);
+      if (error) {
+        if (error.code === "23505") {
+          return fail("Erro ao salvar sucessor", { message: "Esta pessoa já é sucessora neste cargo." });
+        }
+        return fail("Erro ao salvar sucessor", error);
+      }
       succeed(id ? "Sucessor atualizado!" : "Sucessor adicionado!");
       invalidate();
       return true;
@@ -323,7 +328,7 @@ export function useSuccession(planId: string | null, poolId: string | null) {
   const addPoolMember = useCallback(
     async (targetPoolId: string, userId: string, notes: string | null) => {
       if (!user) return fail("Erro ao adicionar integrante", { message: "Sessão expirada. Entre novamente." });
-      // Unicidade (pool_id, user_id) já garantida pelo índice único da migration 20260726161329.
+      // Unicidade (pool_id, user_id) garantida pela constraint UNIQUE da migration 20260726161329.
       const { error } = await supabase
         .from("talent_pool_members")
         .insert({ pool_id: targetPoolId, user_id: userId, notes, added_by: user.id });

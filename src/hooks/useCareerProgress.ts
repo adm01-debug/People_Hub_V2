@@ -46,17 +46,18 @@ function countRequirements(requirements: unknown, statusMap: Record<string, stri
 }
 
 export function useCareerProgress() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [data, setData] = useState<CareerProgress>(EMPTY_PROGRESS);
+  const userId = user?.id ?? null;
 
   useEffect(() => {
-    if (!user) {
+    if (authLoading) return;
+    if (!userId) {
       setData((prev) => ({ ...prev, loading: false, error: null }));
       return;
     }
 
     let cancelled = false;
-    const userId = user.id;
 
     async function loadProgress() {
       try {
@@ -84,7 +85,7 @@ export function useCareerProgress() {
           ? Math.max(0, Math.floor((Date.now() - startDate.getTime()) / 86_400_000))
           : 0;
 
-        const { data: stepRaw } = await supabase
+        const { data: stepRaw, error: stepError } = await supabase
           .from("career_steps")
           .select(`
             level_name,
@@ -94,6 +95,7 @@ export function useCareerProgress() {
           `)
           .eq("id", progressRaw.step_id)
           .maybeSingle();
+        if (stepError) throw stepError;
         const step = stepRaw as StepRow | null;
 
         if (step?.order_index == null) {
@@ -106,10 +108,11 @@ export function useCareerProgress() {
           .select("level_name, order_index, requirements")
           .gt("order_index", step.order_index);
         if (step.path_id) nextQuery = nextQuery.eq("path_id", step.path_id);
-        const { data: nextRaw } = await nextQuery
+        const { data: nextRaw, error: nextError } = await nextQuery
           .order("order_index", { ascending: true })
           .limit(1)
           .maybeSingle();
+        if (nextError) throw nextError;
         const next = nextRaw as NextStepRow | null;
 
         const statusMap = (progressRaw.requirements_status as Record<string, string> | null) ?? {};
@@ -144,7 +147,7 @@ export function useCareerProgress() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [authLoading, userId]);
 
   return data;
 }
